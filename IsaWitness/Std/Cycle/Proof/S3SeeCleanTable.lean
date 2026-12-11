@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3HeavyVecFix
 public import IsaWitness.Std.Cycle.Proof.S7Inventory
 import all IsaWitness.Std.Cycle.Proof.S7Inventory
 public import IsaWitness.Std.Cycle.Proof.S3SeeCleanForms
@@ -385,9 +386,9 @@ theorem seeClean_fullInventory (hH : S3HeavySeeFree.HeavyFormsSeeFree) : ∀ (f 
   case «scvtf_float_fix_aarch64_instrs_float_convert_fix» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_FromIntScaled_Scvtf c hc real x)
   case «ucvtf_float_fix_aarch64_instrs_float_convert_fix» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_FromIntScaled_Ucvtf c hc real x)
   case «fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_SimdScaledToFixed_FcvtzsScalar c hc real x)
-  case «fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_SimdScaledToFixed_FcvtzsVector c hc real x)
+  case «fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd» => obtain rfl := Option.some.inj h; exact S3HeavyVecFix.sc_SimdScaledToFixed_FcvtzsVector
   case «fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_SimdScaledToFixed_FcvtzuScalar c hc real x)
-  case «fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_SimdScaledToFixed_FcvtzuVector c hc real x)
+  case «fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd» => obtain rfl := Option.some.inj h; exact S3HeavyVecFix.sc_SimdScaledToFixed_FcvtzuVector
   case «fmov_advsimd_aarch64_instrs_vector_fp16_movi» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_VectorLogical_FmovHalfImmediate c hc real x)
   case «fmov_advsimd_aarch64_instrs_vector_logical» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_VectorLogical_FmovImmediate c hc real x)
   case «fmov_float_imm_aarch64_instrs_float_move_fp_imm» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_FmovImm c hc real x)
@@ -688,9 +689,9 @@ theorem seeClean_fullInventory (hH : S3HeavySeeFree.HeavyFormsSeeFree) : ∀ (f 
   case «usubw_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_wide» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_VectorArithmetic_Usubw c hc real x)
   case «sb_aarch64_instrs_system_barriers_sb» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_System_Sb c hc real x)
   case «scvtf_advsimd_fix_aarch64_instrs_vector_shift_conv_int_sisd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_SimdScaledFromFixed_ScvtfScalar c hc real x)
-  case «scvtf_advsimd_fix_aarch64_instrs_vector_shift_conv_int_simd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_SimdScaledFromFixed_ScvtfVector c hc real x)
+  case «scvtf_advsimd_fix_aarch64_instrs_vector_shift_conv_int_simd» => obtain rfl := Option.some.inj h; exact S3HeavyVecFix.sc_SimdScaledFromFixed_ScvtfVector
   case «ucvtf_advsimd_fix_aarch64_instrs_vector_shift_conv_int_sisd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_SimdScaledFromFixed_UcvtfScalar c hc real x)
-  case «ucvtf_advsimd_fix_aarch64_instrs_vector_shift_conv_int_simd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_SimdScaledFromFixed_UcvtfVector c hc real x)
+  case «ucvtf_advsimd_fix_aarch64_instrs_vector_shift_conv_int_simd» => obtain rfl := Option.some.inj h; exact S3HeavyVecFix.sc_SimdScaledFromFixed_UcvtfVector
   case «scvtf_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_int_sisd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_SimdUnscaledFromFixed_ScvtfScalarHalf c hc real x)
   case «scvtf_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_int_sisd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_SimdUnscaledFromFixed_ScvtfScalarFloat c hc real x)
   case «scvtf_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_int_simd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_SimdUnscaledFromFixed_ScvtfVectorHalf c hc real x)

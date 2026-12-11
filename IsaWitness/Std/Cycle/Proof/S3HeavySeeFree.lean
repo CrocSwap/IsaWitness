@@ -432,19 +432,11 @@ structure HeavyFormsSeeFree : Prop where
       (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_SimdScaledFromFixed_ScvtfScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledFromFixed.ScvtfScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdScaledFromFixed_ScvtfVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledFromFixed.ScvtfVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_SimdScaledFromFixed_UcvtfScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledFromFixed.UcvtfScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdScaledFromFixed_UcvtfVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledFromFixed.UcvtfVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_SimdScaledToFixed_FcvtzsScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledToFixed.FcvtzsScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdScaledToFixed_FcvtzsVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledToFixed.FcvtzsVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_SimdScaledToFixed_FcvtzuScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledToFixed.FcvtzuScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdScaledToFixed_FcvtzuVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledToFixed.FcvtzuVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_SimdUnscaledFromFixed_ScvtfScalarFloat : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfScalarFloat.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
