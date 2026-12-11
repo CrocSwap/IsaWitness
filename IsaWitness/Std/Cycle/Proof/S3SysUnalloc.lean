@@ -31,6 +31,9 @@ open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Regime IsaWitness.Std
 
 namespace IsaWitness.Std.Cycle.Proof.SysOpsW
 set_option autoImplicit false
+-- `el2Sites`/`hostSites` stay folded: unfolding them on symbolic registers (`hasEL2` → `featureAt` on the
+-- feature vector) dominated `unallocC_ps` (75k unfolds), while every proof here only uses `bumpsState_regs`.
+attribute [local irreducible] IsaWitness.Std.SimdAccess.el2Sites IsaWitness.Std.SimdAccess.hostSites
 set_option maxHeartbeats 400000
 set_option maxRecDepth 20000
 set_option linter.unusedSimpArgs false
