@@ -185,8 +185,8 @@ local macro "dc_steps" base:ident ph:ident latch:ident cfg:ident faults:ident : 
     | ev_jp
     | ev_hyp
     | (ev_head Bind.bind; first
-        | refine cachePostBind $base (CreateAccDescDC _) _ dcAccess (cacheDesc $base $ph _) (fun _ ha => ?_)
-        | refine cachePostBind $base (AArch64_TranslateAddress _ _ true 0) _ FaultSafe (cvacTranslated $base $ph $faults _ _ (by assumption)) (fun _ hf => ?_)
+        | with_reducible_and_instances refine cachePostBind $base (CreateAccDescDC _) _ dcAccess (cacheDesc $base $ph _) (fun _ ha => ?_)
+        | with_reducible_and_instances refine cachePostBind $base (AArch64_TranslateAddress _ _ true 0) _ FaultSafe (cvacTranslated $base $ph $faults _ _ (by assumption)) (fun _ hf => ?_)
         | refine cacheBind $base _ _ ?_ (fun _ => ?_))
     | (ev_head occLabel; exact cacheSame $base _ $ph (fun s h => framedQuery s _ h (fun t => ⟨_, _, occLabel_run _ t, rfl⟩)))
     | (ev_head ASID_read; apply cacheQuery $base $ph _ <;> first | apply CacheWalk.CacheOps.asidRegs | apply CacheWalk.CacheOps.asidNoUser)

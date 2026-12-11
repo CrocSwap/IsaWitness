@@ -800,7 +800,7 @@ theorem wfxEl3TrapT_of_el3TrapsAt {W : Footprint} (hW : WriteFpOK W) {sX : IsaWi
       · exact Or.inr htw
       · exact Or.inl htw
     exact hT before (.takeException EL3 rec t.regs._PC 0) hIb
-      (Or.inr ⟨rfl, ⟨hKind, by rw [same.1]; exact h3, hTwx⟩, Or.inl hKindLive, hNoPa, hNoFar, hNoFarC⟩)
+      (Or.inr ⟨rfl, Or.inl ⟨hKind, by rw [same.1]; exact h3, hTwx⟩, Or.inl hKindLive, hNoPa, hNoFar, hNoFarC⟩)
 
 
 end

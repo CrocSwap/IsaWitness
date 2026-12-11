@@ -114,23 +114,30 @@ def EL3WfxTrap (r : Regs) (rec : ExceptionRecord) : Prop :=
   rec.exceptype = .Exception_WFxTrap ∧ SimdAccess.hasEL3 r = true ∧
     (_get_SCR_EL3_Type_TWE (Register.SCR_EL3.get r) = 1#1 ∨ _get_SCR_EL3_Type_TWI (Register.SCR_EL3.get r) = 1#1)
 
+/-- The EL3 PAC trap (decision 128): EL3 implemented, a PAC trap record, and `SCR_EL3.API = 0`.
+`TrapPACUse EL3` ends in `AArch64_TakeException EL3 rec _ 0` with this record (`pacTrap_handoff`). -/
+def EL3PacTrap (r : Regs) (rec : ExceptionRecord) : Prop :=
+  rec.exceptype = .Exception_PACTrap ∧ SimdAccess.hasEL3 r = true ∧
+    _get_SCR_EL3_Type_API (Register.SCR_EL3.get r) = 0#1
+
 /-- The EL3 traps reached from the `userSys` / hint routes (boss: internal assembly, boss-signed), beside
 `S3El3Traps.EL3TrapCall` (modsys): the EL0 FP gate's EL3 branch (`AArch64_SystemAccessTrap 3 7` under
-`CPTR_EL3.TFP`, `SysTable.fpTrap3`; pipeline `FpEl3Trap`) and the WFx trap to EL3 (pipeline `WfxEl3Trap`), with the
-entry-kind side conditions of `EL3TrapCall`'s `takeException` clause. -/
+`CPTR_EL3.TFP`, `SysTable.fpTrap3`; pipeline `FpEl3Trap`) and the WFx and PAC traps to EL3 (decision 128; pipeline
+`WfxEl3Trap`, `PacEl3Trap`), with the entry-kind side conditions of `EL3TrapCall`'s `takeException` clause. -/
 def EL3RouteTrap (u : IsaWitness.Std.State) : Exc → Prop
   | .systemAccessTrap el ec => el = 3#2 ∧ ec = 7 ∧ SysTable.fpTrap3 u.regs = true
   | .takeException el rec _ _ =>
-      el = 3#2 ∧ EL3WfxTrap u.regs rec ∧ EntryLivenessKindExt rec.exceptype ∧ rec.pavalid = false ∧
+      el = 3#2 ∧ (EL3WfxTrap u.regs rec ∨ EL3PacTrap u.regs rec) ∧ EntryLivenessKindExt rec.exceptype ∧
+      rec.pavalid = false ∧
       Exception.reportsFar rec.exceptype = false ∧ (ExceptionClass.ofException rec.exceptype).writesFar = false
   | _ => False
 
 /-- All EL3 trap calls `PartTaken` admits: `EL3TrapCall` (vector / AS0 / exc-route FP) or `EL3RouteTrap` (userSys FP,
-WFx). -/
+WFx and PAC trap to EL3, decision 128). -/
 def EL3TrapCallR (u : IsaWitness.Std.State) (e : Exc) : Prop := EL3TrapCall u e ∨ EL3RouteTrap u e
 
 /-- The EL3 trap gap (Gap 3b) at `W sX`, as handed to the `userSys` / `sys` terminal routes so that pipeline's
-`FpEl3Trap W sX` / `WfxEl3Trap W sX` close against it. -/
+`FpEl3Trap W sX` / `WfxEl3Trap W sX` / `PacEl3Trap W sX` close against it. -/
 def EL3TrapsAt (W : Footprint) (sX : IsaWitness.Std.State) : Prop :=
   ∀ (t : IsaWitness.Std.State) (e : Exc), ExecInvW W sX t → EL3TrapCallR t e →
     RunOK2 (ExecInvW W sX) (ExecW sX) (ExcTakenDone W sX) ((Call.exc e).run t)
@@ -179,7 +186,8 @@ def PartTakenQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
     acc.transactional = false ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
     acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false ∧
     acc.write = true ∧ acc.read = false ∧ acc.atomicop = false ∧ acc.rcw = false ∧
-    (acc.exclusive = true → acc.acctype = .AccessType_GPR)
+    (acc.exclusive = true → acc.acctype = .AccessType_GPR) ∧
+    ((acc.acqsc || acc.acqpc || acc.relsc) = true → acc.acctype = .AccessType_GPR)
   | _, _, .mem (.writeP _ n acc pair _) =>
     (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
     acc.el = EL0 ∧ acc.ss = SecurityState.SS_NonSecure ∧

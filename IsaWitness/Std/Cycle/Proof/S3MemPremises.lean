@@ -288,7 +288,17 @@ def MemWritePremise (u : IsaWitness.Std.State) (va : BitVec 64) (n : Nat) (acc :
         ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
           Translate.isMMIO pa = false ∧ pa + 1 ≤ 2 ^ 56 ∧
           ∀ j < n, ∀ a ∈ (Translate.translate c (Translate.memOf u) (Translate.accessOf acc true)
-            (va + BitVec.ofNat 64 j)).reads, ∀ k < 8, pa ≠ a + k))
+            (va + BitVec.ofNat 64 j)).reads, ∀ k < 8, pa ≠ a + k)) ∨
+  (n = 16 ∧ ∃ c : Translate.Cfg,
+    Translate.InScope u va acc c ∧ Mem.Store.StoreAcc acc ∧ Mem.Store.MemPremises u ∧
+    va.toNat % 8 = 0 ∧ acc.acctype = .AccessType_ASIMD ∧
+    Translate.runVal (BigEndian acc.acctype) u = some false ∧
+    (∀ alt ∈ (Translate.translate c (Translate.memOf u) (Translate.accessOf acc (IsAligned__1 va 16)) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp → (∀ i < 8, Translate.isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56) ∧
+    (∀ low t, Mem.Store.PairPost u (Translate.translate c (Translate.memOf u) (Translate.accessOf acc (IsAligned__1 va 16)) va) c.ee 8 low t →
+      Translate.InScope t (BitVec.addInt va 8) acc c ∧
+      ∀ alt ∈ (Translate.translate c (Translate.memOf t) (Translate.accessOf acc (IsAligned__1 va 16)) (BitVec.addInt va 8)).alts,
+        ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp → (∀ i < 8, Translate.isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56))
 
 /-- Call-site arguments for `Mem.Call.writeP` (`Mem_set__1`), wiring `S3StoreCall.memSet1_runOK2`,
 `S3StoreCall.memSet1Pair_runOK2`, and `S3StxrCall.exclusiveMemStore_runOK2`. -/

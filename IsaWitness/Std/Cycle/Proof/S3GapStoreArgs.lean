@@ -6,6 +6,7 @@ public import IsaWitness.Std.Cycle.Proof.S3GapReadArgs
 public import IsaWitness.Std.Cycle.Proof.S3StoreCall
 public import IsaWitness.Std.Cycle.Proof.S3StoreByteCrossValue
 import IsaWitness.Std.Cycle.Kit.Taken.Internal.TakenInv
+public import IsaWitness.Std.Cycle.Proof.S3GapCtx
 import all IsaWitness.Std.Cycle.Proof.S3StoreByteCrossValue
 import all IsaWitness.Std.Cycle.Proof.S3StoreCall
 import all IsaWitness.Std.Cycle.Proof.S3GapReadArgs
@@ -43,7 +44,8 @@ public section
   acc.transactional = false ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
   acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false ∧
   acc.write = true ∧ acc.read = false ∧ acc.atomicop = false ∧ acc.rcw = false ∧
-  (acc.exclusive = true → acc.acctype = .AccessType_GPR)
+  (acc.exclusive = true → acc.acctype = .AccessType_GPR) ∧
+  ((acc.acqsc || acc.acqpc || acc.relsc) = true → acc.acctype = .AccessType_GPR)
 
 theorem writeQ_of {u : IsaWitness.Std.State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     {v : BitVec (n * 8)} (hQ : PartTakenQ u (.mem (.write va n acc v))) : WriteQ n acc := by
@@ -163,11 +165,11 @@ theorem memWritePremise_exclusive {W : Footprint} {sX u : IsaWitness.Std.State}
     (hEx : acc.exclusive = true) :
     MemWritePremise u va n acc v := by
   obtain ⟨c, hSc⟩ := writeQ_scope hB hI hQ va
-  obtain ⟨hWd, -, -, hTy, -, -, -, -, -, -, hWr, -, -, hRcw, hExG⟩ := hQ
+  obtain ⟨hWd, -, -, hTy, -, -, -, -, -, -, hWr, -, -, hRcw, hExG, -⟩ := hQ
   have hG := hExG hEx
   unfold MemWritePremise
-  refine Or.inr (Or.inr ⟨c, hSc, hG, hEx, hRcw, hWr, memPremises_of_execInvW hB hI hM,
-    bigEndian_false_of_execInvW hB hI _ (wNotNV2 (Or.inl hG)), hWd, fun hIn alt halt pa a g p hok => ?_⟩)
+  refine Or.inr (Or.inr (Or.inl ⟨c, hSc, hG, hEx, hRcw, hWr, memPremises_of_execInvW hB hI hM,
+    bigEndian_false_of_execInvW hB hI _ (wNotNV2 (Or.inl hG)), hWd, fun hIn alt halt pa a g p hok => ?_⟩))
   obtain ⟨h1, h2, -⟩ := quantityBacked_of_execInvW hB hI hSc.cfg (wAccessOf_fetch _ (Or.inl hG)) hWd hIn alt halt
     pa a g p hok
   exact ⟨h1, h2⟩
@@ -363,6 +365,48 @@ theorem writeHalves_body {W : Footprint} {sX u : IsaWitness.Std.State}
     obtain ⟨hmm, hlt, -⟩ := quantityBacked_of_execInvW hB hIt hcfgT (wAccessOf_fetch _ hTy)
       (n := 8) (by simp) (half_inQuantity h8') alt halt pa a g p hok
     exact ⟨hmm, hlt⟩
+
+/-- **Gap 5, `.write`**: every `MemWritePremise` disjunct from the `.write` clause, by cases (exclusive / ASIMD
+halves / ordered / in one quantity). `hNS` is decision 111's explicit per-access premise. `hOrdG` (an ordered store
+is GPR) is true of every inventory emitter (decision 132 census) but is not in the `.write` clause; it closes the
+ordered ASIMD-halves case, which no disjunct covers. -/
+theorem memWritePremise_of_writeQ {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
+    (ha64 : sX.regs.PSTATE.nRW = 0#1)
+    (hB : DataMemoryBacked sX) (hM : Mem.Store.MemPremises sX) (hI : ExecInvW W sX u)
+    {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} (v : BitVec (n * 8)) (hQ : WriteQ n acc)
+    (hNS : NoVaRangeStraddle va n)
+    (hOrdG : (acc.acqsc || acc.acqpc || acc.relsc) = true → acc.acctype = .AccessType_GPR) :
+    MemWritePremise u va n acc v := by
+  cases hEx : acc.exclusive
+  · cases hH : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8)
+    · cases hOrd : (acc.acqsc || acc.acqpc || acc.relsc)
+      · by_cases hIn : inQuantity16 va n
+        · exact memWritePremise_inQuantity hW ha64 hB hM hI v hQ hEx hOrd hIn hH
+        · unfold MemWritePremise
+          exact Or.inr (Or.inr (Or.inr (Or.inl (writeCross_body hB hM hI hQ hEx hOrd hIn hNS hH))))
+      · exact memWritePremise_ordered hB hM hI v hQ hEx hOrd hNS hH
+    · simp only [Bool.and_eq_true, beq_iff_eq] at hH
+      obtain ⟨⟨hAsB, rfl⟩, hAl8⟩ := hH
+      have hAs : acc.acctype = .AccessType_ASIMD := by
+        revert hAsB; cases acc.acctype <;> intro h <;> first | rfl | exact absurd h (by decide)
+      cases hOrd : (acc.acqsc || acc.acqpc || acc.relsc)
+      · unfold MemWritePremise
+        exact Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, writeHalves_body hB hM hI hQ hEx hOrd hAs hAl8 hNS⟩)))
+      · exact absurd ((hOrdG hOrd).symm.trans hAs) (fun h => by cases h)
+  · exact memWritePremise_exclusive hB hM hI v hQ hEx
+
+/-- **Gap 5 closer (`.write`)**: `memStoreArgs.1` from the gap context, `MemPremises sX` from `S3HypBase.memCfg`
+along the prefix (as for Gaps 4 and 6). `hW` / `ha64` are in scope at the dispatcher (`memWrite_runOK2_of_premise`). -/
+theorem memWriteArgs_of_gapCtx {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
+    (ha64 : sX.regs.PSTATE.nRW = 0#1) (hC : GapCtx W sX) (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u)
+    (hNS : ∀ va n acc v, PartTakenQ u (.mem (.write va n acc v)) → NoVaRangeStraddle va n)
+    (hOrdG : ∀ va n (acc : AccessDescriptor) v, PartTakenQ u (.mem (.write va n acc v)) →
+      (acc.acqsc || acc.acqpc || acc.relsc) = true → acc.acctype = .AccessType_GPR) :
+    ∀ va n acc v, PartTakenQ u (.mem (.write va n acc v)) → MemWritePremise u va n acc v := by
+  intro va n acc v hQ
+  obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
+  exact memWritePremise_of_writeQ hW ha64 hB (memPremises_reachExec H hReach H.memCfg) hI v (writeQ_of hQ)
+    (hNS va n acc v hQ) (hOrdG va n acc v hQ)
 
 end
 

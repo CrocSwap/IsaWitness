@@ -142,7 +142,7 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
       (∀ va n acc pair, Q u (.mem (.readP va n acc pair)) → MemReadPPremise u va n acc pair))
     -- **Gap 5 (`Mem.Call.write`/`writeP`/`writePO` call arguments & `StorePost` tags)**.
     (memStoreArgs : ∀ {W : Footprint} {sX u : IsaWitness.Std.State},
-      GapCtx W sX →
+      GapCtx W sX → WriteFpOK W → sX.regs.PSTATE.nRW = 0#1 →
       DataMemoryBacked sX → ExecInvW W sX u →
       (∀ va n acc v, Q u (.mem (.write va n acc v)) → MemWritePremise u va n acc v) ∧
       (∀ va n acc pair v, Q u (.mem (.writeP va n acc pair v)) → MemWritePPremise u va n acc pair v) ∧
@@ -243,9 +243,10 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
     (otherCalls : ∀ {W : Footprint} {sX u : IsaWitness.Std.State},
       GapCtx W sX →
       WriteFpOK W → W.Pairwise Exception.Disj → sX.regs.PSTATE.nRW = 0#1 → ExecInvW W sX u →
-      (∀ op, Q u (.profile op) →
+      EL3TrapsAt W sX →
+      (∀ op, Q u (.profile op) → (∀ l ∈ CycleAmbient.tail, l ∈ W) →
         RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.profile op).run u)) ∧
-      (∀ op, Q u (.pac op) →
+      (∀ op, Q u (.pac op) → Loc.field .RC ∈ W →
         RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.pac op).run u)) ∧
       (∀ {α : Type} (q : RegQuery α), Q u (.query q) → LdstKit.BigEnd.bigEndPre u.regs → q.pre u.regs) ∧
       (∀ d, Q u (.defect d) →
@@ -304,7 +305,7 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
           (fun e h => excArgs e hI h)
           (fun e h => el3Traps e hCtx hWriteFpOK hWriteDisj ha64 hI h)
           (memReadArgs hCtx hBacked hI)
-          (memStoreArgs hCtx hBacked hI)
+          (memStoreArgs hCtx hWriteFpOK ha64 hBacked hI)
           (fun va cmp op acc h => memAtomicArgs va cmp op acc hCtx hBacked hI h)
           (fun va sz => ⟨fun hk hq => (memExclusiveArgs va sz hCtx hWriteDisj hBacked hMemX hI).1
               (mem_execWritesFp_of_mem (List.mem_append_right _ (monitor_mem_callWrites hk))) hq,
@@ -336,7 +337,11 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
           (fun op hne hnt h => userSysOtherCalls op hCtx hne hnt hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hI h)
           (fun op h => debugCalls op hCtx hWriteFpOK hWriteDisj ha64 hI h)
           (failDsbTransaction hCtx hI)
-          (otherCalls hCtx hWriteFpOK hWriteDisj ha64 hI))
+          (let hO := otherCalls hCtx hWriteFpOK hWriteDisj ha64 hI hEL3
+           ⟨fun op hk hq => hO.1 op hq
+              (fun l hl => mem_execWritesFp_of_mem (List.mem_append_right _ (profile_mem_callWrites hk hl))),
+            fun op hk hq => hO.2.1 op hq
+              (mem_execWritesFp_of_mem (List.mem_append_right _ (rc_mem_callWrites hk))), hO.2.2⟩))
       (fun c u _ hI hQ hT =>
         runOK2_weaken_taken (E2 := fun t => t.regs.PSTATE.EL ≠ 0#2 → ExcTakenDone W' sX t)
           (fun _ h hne => h.elim id fun h0 => absurd h0.2 hne) <|

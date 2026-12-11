@@ -70,7 +70,7 @@ theorem execForm_runOK_of_gaps {Q : ∀ {α : Type}, IsaWitness.Std.State → Ca
       (∀ va n acc pair, Q u (.mem (.readP va n acc pair)) → MemReadPPremise u va n acc pair))
     -- **Gap 5 (`Mem.Call.write`/`writeP`/`writePO` call arguments & `StorePost` tags)**.
     (memStoreArgs : ∀ {W : Footprint} {sX u : IsaWitness.Std.State},
-      DataMemoryBacked sX → ExecInvW W sX u →
+      WriteFpOK W → sX.regs.PSTATE.nRW = 0#1 → DataMemoryBacked sX → ExecInvW W sX u →
       (∀ va n acc v, Q u (.mem (.write va n acc v)) → MemWritePremise u va n acc v) ∧
       (∀ va n acc pair v, Q u (.mem (.writeP va n acc pair v)) → MemWritePPremise u va n acc pair v) ∧
       (∀ va n acc pair hi v, Q u (.mem (.writePO va n acc pair hi v)) → MemWritePOPremise u va n acc pair hi v))
@@ -218,7 +218,7 @@ theorem execForm_runOK_of_gaps {Q : ∀ {α : Type}, IsaWitness.Std.State → Ca
           (fun e h => excArgs e hI h)
           (fun e h => el3Traps e hWriteFpOK hWriteDisj ha64 hI h)
           (memReadArgs hBacked hI)
-          (memStoreArgs hBacked hI)
+          (memStoreArgs hWriteFpOK ha64 hBacked hI)
           (fun va cmp op acc h => memAtomicArgs va cmp op acc hBacked hI h)
           (fun va sz => ⟨fun _ => (memExclusiveArgs va sz hI).1, (memExclusiveArgs va sz hI).2⟩)
           (memGcsGuard hI)
@@ -238,7 +238,8 @@ theorem execForm_runOK_of_gaps {Q : ∀ {α : Type}, IsaWitness.Std.State → Ca
           (fun op hne hnt h => userSysOtherCalls op hne hnt hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hI h)
           (fun op h => debugCalls op hWriteFpOK hWriteDisj ha64 hI h)
           (failDsbTransaction hI)
-          (otherCalls hWriteFpOK hWriteDisj ha64 hI))
+          (let hO := otherCalls hWriteFpOK hWriteDisj ha64 hI
+           ⟨fun op _ hq => hO.1 op hq, fun op _ hq => hO.2.1 op hq, hO.2.2⟩))
       (fun c u _ hI hQ hT =>
         runOK2_weaken_taken (E2 := fun t => t.regs.PSTATE.EL ≠ 0#2 → ExcTakenDone W' sX t)
           (fun _ h hne => h.elim id fun h0 => absurd h0.2 hne) <|
@@ -305,7 +306,7 @@ theorem s3_partRetire_of_takenGaps {Q : ∀ {α : Type}, IsaWitness.Std.State �
       (∀ va n acc pair, Q u (.mem (.readP va n acc pair)) → MemReadPPremise u va n acc pair))
     -- **Gap 5 (`Mem.Call.write`/`writeP`/`writePO` call arguments & `StorePost` tags)**.
     (memStoreArgs : ∀ {W : Footprint} {sX u : IsaWitness.Std.State},
-      DataMemoryBacked sX → ExecInvW W sX u →
+      WriteFpOK W → sX.regs.PSTATE.nRW = 0#1 → DataMemoryBacked sX → ExecInvW W sX u →
       (∀ va n acc v, Q u (.mem (.write va n acc v)) → MemWritePremise u va n acc v) ∧
       (∀ va n acc pair v, Q u (.mem (.writeP va n acc pair v)) → MemWritePPremise u va n acc pair v) ∧
       (∀ va n acc pair hi v, Q u (.mem (.writePO va n acc pair hi v)) → MemWritePOPremise u va n acc pair hi v))

@@ -330,7 +330,8 @@ theorem el3RouteTrap_systemAccessTrap {u : IsaWitness.Std.State} {el : BitVec 2}
 theorem el3RouteTrap_takeException {u : IsaWitness.Std.State} {el : BitVec 2} {rec : ExceptionRecord}
     {ret : BitVec 64} {off : Int} :
     EL3RouteTrap u (.takeException el rec ret off) ↔
-      el = 3#2 ∧ EL3WfxTrap u.regs rec ∧ EntryLivenessKindExt rec.exceptype ∧ rec.pavalid = false ∧
+      el = 3#2 ∧ (EL3WfxTrap u.regs rec ∨ EL3PacTrap u.regs rec) ∧ EntryLivenessKindExt rec.exceptype ∧
+      rec.pavalid = false ∧
       Exception.reportsFar rec.exceptype = false ∧ (ExceptionClass.ofException rec.exceptype).writesFar = false :=
   Iff.rfl
 
@@ -352,7 +353,15 @@ theorem el3RouteTrap_wfx_sat : ∃ (u : IsaWitness.Std.State) (rec : ExceptionRe
     EL3RouteTrap u (.takeException 3#2 rec 0#64 0) :=
   ⟨{ (default : IsaWitness.Std.State) with regs := el3RegsR 0#64 0x2000#64 },
     { (default : ExceptionRecord) with exceptype := .Exception_WFxTrap },
-    rfl, ⟨rfl, by decide, Or.inl (by decide)⟩,
+    rfl, Or.inl ⟨rfl, by decide, Or.inl (by decide)⟩,
+    Or.inl ((entryLivenessKind_iff _).2 (Or.inl (by simp))), rfl, by decide, by decide⟩
+
+/-- Non-vacuity (PAC branch, decision 128): EL3 implemented, `SCR_EL3.API = 0`, a PAC trap record. -/
+theorem el3RouteTrap_pac_sat : ∃ (u : IsaWitness.Std.State) (rec : ExceptionRecord),
+    EL3RouteTrap u (.takeException 3#2 rec 0#64 0) :=
+  ⟨{ (default : IsaWitness.Std.State) with regs := el3RegsR 0#64 0#64 },
+    { (default : ExceptionRecord) with exceptype := .Exception_PACTrap },
+    rfl, Or.inr ⟨rfl, by decide, by decide⟩,
     Or.inl ((entryLivenessKind_iff _).2 (Or.inl (by simp))), rfl, by decide, by decide⟩
 
 /-- Negative control: with `SCR_EL3.TWE = TWI = 0` the WFx record is not an EL3 route trap. -/
@@ -361,7 +370,11 @@ theorem not_el3RouteTrap_wfx_clear : ∃ (u : IsaWitness.Std.State) (rec : Excep
       ¬ EL3RouteTrap u (.takeException 3#2 rec 0#64 0) :=
   ⟨{ (default : IsaWitness.Std.State) with regs := el3RegsR 0#64 0#64 },
     { (default : ExceptionRecord) with exceptype := .Exception_WFxTrap }, by decide, rfl,
-    fun h => by rcases h.2.1.2.2 with h' | h' <;> exact absurd h' (by decide)⟩
+    fun h => by
+      rcases h.2.1 with ⟨_, _, h' | h'⟩ | ⟨hk, _⟩
+      · exact absurd h' (by decide)
+      · exact absurd h' (by decide)
+      · exact absurd hk (by simp)⟩
 
 /-- Under the invariant (`noAArch32Above`, `FEAT_AA64EL0`), the model's `EL2Enabled` is the pure `el2At` the programs
 test (ct-1 f6f3: path guards record `el2At`, never the state computation). -/
@@ -449,11 +462,14 @@ theorem memWrite_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : Is
     ⟨c, hSc, hSt, hM, hNH, hWth, hQ, hL, hRam, hT⟩ |
     ⟨c, hSc, hD, hNH, hEx, hAt, hRcw, hWr, hM, hWth, hOrd, hL, hLn, hWh, hBy⟩ |
     ⟨c, hSc, hG, hEx, hRcw, hWr, hM, hL, hWth, hBk⟩ |
-    ⟨c, hSc, hScs, hSt, hM, hNH, hWth, hMis, hCr, hL, hRam⟩
+    ⟨c, hSc, hScs, hSt, hM, hNH, hWth, hMis, hCr, hL, hRam⟩ |
+    ⟨rfl, c, hSc, hSt, hM, hAl, hAs, hL, hF, hS⟩
   · exact memSet_runOK2 hW ha64 hB hI hSc hSt hM hNH hWth hQ hL v hRam hT
   · exact memSetOrderedData_runOK2V hW ha64 hB hI hSc hD hNH hEx hAt hRcw hWr hM v hWth hOrd hL hLn hWh hBy
   · exact exclusiveMemStore_runOK2 hW ha64 hB hI hSc hG hEx hRcw hWr hM v hL hWth hBk
   · exact memSet_byteCross_runOK2V hW ha64 hB hI hSc hScs hSt hM hNH v hWth hMis hCr hL hRam
+  · unfold Mem_set
+    exact memSet2SimdHalves_runOK2 hW ha64 hB hI hSc hSt hM false hAl hAs hL _ hF hS
 
 theorem memWriteP_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
     (ha64 : sX.regs.PSTATE.nRW = 0#1) (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u)
@@ -531,6 +547,19 @@ theorem monitor_mem_callWrites {cs : List CallKind} (h : CallKind.setExclusive �
   unfold callWrites
   have : Loc.bBool .__ExclusiveMonitorSet ∈ cs.flatMap callKindWrites :=
     List.mem_flatMap.2 ⟨_, h, by simp [callKindWrites]⟩
+  simpa [List.mem_eraseDups] using this
+
+/-- A form with a `profile` call writes the cycle-ambient profiling state (decision 112). -/
+theorem profile_mem_callWrites {cs : List CallKind} (h : CallKind.profile ∈ cs) {l : Loc} (hl : l ∈ CycleAmbient.tail) :
+    l ∈ callWrites cs := by
+  unfold callWrites
+  have : l ∈ cs.flatMap callKindWrites := List.mem_flatMap.2 ⟨_, h, by simpa [callKindWrites] using hl⟩
+  simpa [List.mem_eraseDups] using this
+
+/-- A form with a `pac` call writes `RC` (`callKindWrites .pac = [.field .RC]`). -/
+theorem rc_mem_callWrites {cs : List CallKind} (h : CallKind.pac ∈ cs) : Loc.field .RC ∈ callWrites cs := by
+  unfold callWrites
+  have : Loc.field .RC ∈ cs.flatMap callKindWrites := List.mem_flatMap.2 ⟨_, h, by simp [callKindWrites]⟩
   simpa [List.mem_eraseDups] using this
 
 theorem callTaken_of_done {W : Footprint} {sX t : IsaWitness.Std.State} (h : ExcTakenDone W sX t) :
@@ -619,9 +648,9 @@ theorem call_runOK2_of_gaps {Q : ∀ {α : Type}, IsaWitness.Std.State → Call 
     (failDsbTransaction : Q u .failDsbTransaction →
       RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (Call.failDsbTransaction.run u))
     (otherCalls :
-      (∀ op, Q u (.profile op) →
+      (∀ op, CallKind.profile ∈ calls → Q u (.profile op) →
         RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.profile op).run u)) ∧
-      (∀ op, Q u (.pac op) →
+      (∀ op, CallKind.pac ∈ calls → Q u (.pac op) →
         RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.pac op).run u)) ∧
       (∀ {β : Type} (q : RegQuery β), Q u (.query q) → LdstKit.BigEnd.bigEndPre u.regs → q.pre u.regs) ∧
       (∀ d, Q u (.defect d) →
@@ -700,9 +729,9 @@ theorem call_runOK2_of_gaps {Q : ∀ {α : Type}, IsaWitness.Std.State → Call 
   | failDsbTransaction =>
     exact failDsbTransaction hQ
   | profile op =>
-    exact otherCalls.1 op hQ
+    exact otherCalls.1 op hk hQ
   | pac op =>
-    exact otherCalls.2.1 op hQ
+    exact otherCalls.2.1 op hk hQ
   | query q =>
     exact runOK2_weaken_taken (fun _ => callTaken_of_done) <| query_runOK2 hI q (otherCalls.2.2.1 q hQ (bigEndPre_of_execInvW hI))
   | defect d =>
@@ -947,7 +976,8 @@ theorem s3_partTaken_of_gaps {Q : ∀ {α : Type}, IsaWitness.Std.State → Call
           (fun op hne hnt h => userSysOtherCalls op hne hnt hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hI h)
           (fun op h => debugCalls op hWriteFpOK hWriteDisj ha64 hI h)
           (failDsbTransaction hI)
-          (otherCalls hWriteFpOK hWriteDisj ha64 hI))
+          (let hO := otherCalls hWriteFpOK hWriteDisj ha64 hI
+           ⟨fun op _ hq => hO.1 op hq, fun op _ hq => hO.2.1 op hq, hO.2.2⟩))
       (fun c u _ hI hQ hT =>
         runOK2_weaken_taken (E2 := fun t => t.regs.PSTATE.EL ≠ 0#2 → ExcTakenDone W' sX t)
           (fun _ h hne => h.elim id fun h0 => absurd h0.2 hne) <|

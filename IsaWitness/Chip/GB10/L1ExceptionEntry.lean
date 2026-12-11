@@ -85,7 +85,16 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
       releaseDecodeReceipts.map (fun (form, evidence) => ⟨"NoME: " ++ form.name, some evidence⟩),
     cycle := IsaWitness.Std.L1.current.cycle ++ [
       ⟨"GB10 cycle uses lawful Sail reals (the standard Rat instance satisfies SailReal.Laws)",
-        some ⟨_, gb10_release_real_scope_inhabited⟩⟩],
+        some ⟨_, gb10_release_real_scope_inhabited⟩⟩,
+      -- Decision-named S3 residuals (decision 136): open hypotheses of `s3_partTaken_final`, listed so a card reader
+      -- sees them. Each row stays `none` until its gap discharges the hypothesis.
+      ⟨"S3 residual (decision 111, memReadArgs/memStoreArgs): NoVaRangeStraddle - the bytes of an EL0 data access " ++
+        "share VA bit 55 (TTBR0/TTBR1 select); per-access premise in S3GapReadArgs", none⟩,
+      ⟨"ordered pair loads (LDIAPP, FEAT_LRCPC3) outside 16-byte halves not covered; vacuous on GB10 (LRCPC3 off)",
+        none⟩,
+      ⟨"EL0 DC/IC by-VA operations: translation contract not yet proved", none⟩,
+      ⟨"Sys register/instruction callees never raise SEE (model text: Error_See only in decode_*); proof pending NoUser tool fix",
+        none⟩],
     userView := IsaWitness.Std.L1.current.userView.map fun row =>
       if row.key = "projected per-form effect completeness" then
         { row with evidence := some ⟨_, @gb10_release_projectedEffects⟩ }

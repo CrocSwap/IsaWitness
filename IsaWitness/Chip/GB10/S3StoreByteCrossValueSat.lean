@@ -315,8 +315,8 @@ theorem memSet_byteCross_runOK2V_sat :
   refine ⟨[], s1, s1, 0xF#64, 2, dacc, c1, witFp, rfl, MappedRW.dataBacked, s1_inv, hS, scopes, store,
     MappedRW.memPremises, rfl, Or.inl rfl, hMis, crossesF, little, ram, fun v => ?_⟩
   unfold MemWritePremise
-  exact Or.inr (Or.inr (Or.inr ⟨c1, hS, scopes, store, MappedRW.memPremises, rfl, Or.inl rfl, hMis, crossesF,
-    little, ram⟩))
+  exact Or.inr (Or.inr (Or.inr (Or.inl ⟨c1, hS, scopes, store, MappedRW.memPremises, rfl, Or.inl rfl, hMis, crossesF,
+    little, ram⟩)))
 
 /-- The witnesses are genuine instances. -/
 example : True := by

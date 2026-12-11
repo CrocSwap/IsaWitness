@@ -3,6 +3,8 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Chip.GB10.CycleL2Sat
+public import IsaWitness.Std.Cycle.Proof.S3MemPremises
+import all IsaWitness.Std.Cycle.Proof.S3MemPremises
 public import IsaWitness.Chip.GB10.CycleL2Cfg
 public import IsaWitness.Std.Cycle.Proof.S3StoreOrderedCross
 public import IsaWitness.Std.Cycle.Proof.S3StoreCross
@@ -263,6 +265,52 @@ example : True := by
   obtain ⟨W, sX, u, va, acc, c, pair, hW, ha, hB, hI, hs, hst, hm, h8, hsimd, hl, h1, h2, ht⟩ :=
     memSet2SimdHalves_runOK2_sat
   have _ := memSet2SimdHalves_runOK2 hW ha hB hI hs hst hm pair h8 hsimd hl 0 h1 h2
+  trivial
+
+set_option maxRecDepth 100000 in
+/-- **Satisfiability of `MemWritePremise` disjunct 5** (decision 132): the 16-byte SIMD store at `B + 8` with
+pair = false, the hypotheses `memSet2SimdHalves_runOK2` takes there, and the premise itself. -/
+theorem memWritePremise_simdHalves_sat :
+    ∃ (W : Footprint) (sX u : State) (va : BitVec 64) (acc : AccessDescriptor) (c : Translate.Cfg),
+      WriteFpOK W ∧ sX.regs.PSTATE.nRW = 0#1 ∧ DataMemoryBacked sX ∧ ExecInvW W sX u ∧ InScope u va acc c ∧
+      StoreAcc acc ∧ MemPremises u ∧ va.toNat % 8 = 0 ∧ acc.acctype = .AccessType_ASIMD ∧
+      runVal (BigEndian acc.acctype) u = some false ∧
+      (∀ alt ∈ (translate c (memOf u) (accessOf acc (IsAligned__1 va 16)) va).alts,
+        ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+          (∀ i < 8, isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56) ∧
+      (∀ low t, PairPost u (translate c (memOf u) (accessOf acc (IsAligned__1 va 16)) va) c.ee 8 low t →
+        InScope t (BitVec.addInt va 8) acc c ∧
+          ∀ alt ∈ (translate c (memOf t) (accessOf acc (IsAligned__1 va 16)) (BitVec.addInt va 8)).alts,
+            ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+              (∀ i < 8, isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56) ∧
+      ∀ v : BitVec (16 * 8), MemWritePremise u (B + BitVec.ofNat 64 8) 16 (dacc .AccessType_ASIMD false) v := by
+  have hS := witScope 8 (by decide) simdData false
+  have h8 : (B + BitVec.ofNat 64 8).toNat % 8 = 0 := by decide +kernel
+  have h1 : ∀ alt ∈ (translate c0 (memOf s0) (accessOf (dacc .AccessType_ASIMD false)
+      (IsAligned__1 (B + BitVec.ofNat 64 8) 16)) (B + BitVec.ofNat 64 8)).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < 8, isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56 :=
+    fun alt hm pa a g p hok => (noOk_oor _ (oorAt 8 (by decide) simdData false _) alt hm pa a g p hok).elim
+  have h2 : ∀ low t, PairPost s0 (translate c0 (memOf s0) (accessOf (dacc .AccessType_ASIMD false)
+      (IsAligned__1 (B + BitVec.ofNat 64 8) 16)) (B + BitVec.ofNat 64 8)) c0.ee 8 low t →
+      InScope t (BitVec.addInt (B + BitVec.ofNat 64 8) 8) (dacc .AccessType_ASIMD false) c0 ∧
+        ∀ alt ∈ (translate c0 (memOf t) (accessOf (dacc .AccessType_ASIMD false)
+          (IsAligned__1 (B + BitVec.ofNat 64 8) 16)) (BitVec.addInt (B + BitVec.ofNat 64 8) 8)).alts,
+          ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+            (∀ i < 8, isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56 := by
+    intro low t post
+    obtain ⟨alt, member, pa, a, g, p, ok, _⟩ := post
+    exact (noOk_oor _ (oorAt 8 (by decide) simdData false _) alt member pa a g p ok).elim
+  refine ⟨[], s0, s0, B + BitVec.ofNat 64 8, dacc .AccessType_ASIMD false, c0, witFp, s0_urc.aarch64,
+    Mapped.dataBacked, s0_inv, hS, witSimdAcc, s0_memory, h8, rfl, little _, h1, h2, fun v => ?_⟩
+  unfold MemWritePremise
+  exact Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, c0, hS, witSimdAcc, s0_memory, h8, rfl, little _, h1, h2⟩)))
+
+/-- The disjunct 5 witness is a genuine instance of `memSet2SimdHalves_runOK2` at pair = false. -/
+example : True := by
+  obtain ⟨W, sX, u, va, acc, c, hW, ha, hB, hI, hs, hst, hm, h8, hsimd, hl, h1, h2, -⟩ :=
+    memWritePremise_simdHalves_sat
+  have _ := memSet2SimdHalves_runOK2 hW ha hB hI hs hst hm false h8 hsimd hl 0 h1 h2
   trivial
 
 /-! ## Ordered stores (`S3StoreOrdered`, `S3StoreOrderedCross`) -/
