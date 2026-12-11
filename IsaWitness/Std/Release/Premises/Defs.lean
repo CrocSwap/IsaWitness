@@ -56,6 +56,12 @@ structure ChipPremises (s : State) : Prop where
     featureAt s.regs .FEAT_LS64 = true
   noMteStoreOnly : featureAt s.regs .FEAT_MTE_STORE_ONLY = false
   mte4PAuth2 : featureAt s.regs .FEAT_MTE4 = true → featureAt s.regs .FEAT_PAuth2 = true
+  /-- decision 172/177: RES0 of `CPTR_EL3.ESM` without FEAT_SME and of `SCR_EL3.PIEn` without FEAT_S1PIE / S1POE
+  (L2: `Gb10CptrEl3EsmRes0`, `Gb10ScrPienRes0`). -/
+  el3SysTrapRes0 :
+    (featureAt s.regs .FEAT_SME = false → _get_CPTR_EL3_Type_ESM (Register.CPTR_EL3.get s.regs) = 0#1) ∧
+      (featureAt s.regs .FEAT_S1PIE = false → featureAt s.regs .FEAT_S1POE = false →
+        _get_SCR_EL3_Type_PIEn (Register.SCR_EL3.get s.regs) = 0#1)
 
 /-- Premises the EL1/EL2 software sets and maintains at every EL0 cycle start. -/
 structure OsMaintainedPremises (s : State) : Prop where

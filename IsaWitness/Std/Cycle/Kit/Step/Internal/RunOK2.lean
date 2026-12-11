@@ -393,8 +393,8 @@ theorem kmc_of_agree {r r' : Regs} (h : Agree kmcLocs r r') (k : KernelMaintaine
   have b5 := e64 .PMSCR_EL2 (by simp [kmcLocs])
   have b6 := e64 .BRBCR_EL1 (by simp [kmcLocs])
   have b7 := e64 .BRBCR_EL2 (by simp [kmcLocs])
-  obtain ⟨atoms, edscr, mair⟩ := k
-  refine ⟨?_, ?_, ?_⟩
+  obtain ⟨atoms, edscr, mair, e0pd1⟩ := k
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro a ha
     have h0 := atoms a ha
     simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
@@ -407,6 +407,8 @@ theorem kmc_of_agree {r r' : Regs} (h : Agree kmcLocs r r') (k : KernelMaintaine
     have hfa : ∀ f, featureAt r' f = featureAt r f := fun f => by simp only [featureAt, hf]
     unfold MairEncodingsWellFormed MairByteOk at mair ⊢
     simpa only [m1, m2, m3, hfa] using mair
+  · exact EL0E0pd1.congr hf (e64 .SCR_EL3 (by simp [kmcLocs])) (e64 .HCR_EL2 (by simp [kmcLocs]))
+      (e64 .TCR_EL1 (by simp [kmcLocs])) (e64 .TCR_EL2 (by simp [kmcLocs])) (e32 .SCR (by simp [kmcLocs])) e0pd1
 
 theorem s3DataLocs_kmc_disjoint : ∀ k ∈ kmcLocs, ∀ l ∈ s3DataLocs, UserView.LocAlg.overlap k l = false := by
   rw [s3DataLocs_eq, censusDataLocs_eq]; decide +kernel

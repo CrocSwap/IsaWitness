@@ -9,6 +9,7 @@ public import IsaWitness.Std.Arch.Exception.Internal.EntryIesb
 public import IsaWitness.Std.Kit.Translate.Internal.Equiv
 public import IsaWitness.Std.Arch.Memory.Defs.MemPlanStmt
 public import IsaWitness.Std.Cycle.AllForms.Defs
+public import IsaWitness.Std.Base.Regime.Defs
 
 /-!
 # L1 Cycle Layer: Sorry-Free Definitions (Mirror of Frozen `Statements.lean`)
@@ -44,12 +45,62 @@ def kernelMaintainedCfgAtoms : Ctx :=
     .sys64 .BRBCR_EL2 0 1 0#1
   ]
 
+/-- `EL0E0pd1` (below) on the registers it reads: the implemented features, SCR_EL3, SCR, HCR_EL2 (what
+`ELIsInHost(EL0)` reads) and the two TCRs. -/
+def EL0E0pd1Of (fi : Vector Bool 259) (scr3 hcr tcr1 tcr2 : BitVec 64) (scr : BitVec 32) : Prop :=
+  let d : Regs := default
+  let r : Regs := { d with
+    FeatureImpl := fi
+    bank_BitVec_64 := ((((d.bank_BitVec_64.set .SCR_EL3 scr3).set .HCR_EL2 hcr).set .TCR_EL1 tcr1).set .TCR_EL2 tcr2)
+    bank_BitVec_32 := d.bank_BitVec_32.set .SCR scr }
+  featureAt r .FEAT_E0PD = true ∧
+    if (Regime.elIsInHost0 { (default : State) with regs := r }).1 then
+      _get_TCR_EL2_Type_E0PD1 tcr2 = 1#1
+    else
+      _get_TCR_EL1_Type_E0PD1 tcr1 = 1#1
+
+/-- The kernel denies EL0 access to the upper (TTBR1) VA range: FEAT_E0PD is implemented (without it the bit is
+RES0 and the walk ignores it) and `E0PD1 = 1` in the TCR that the EL0 translation regime uses. That is TCR_EL2 when EL0 is in the EL2&0 host regime (`elIsInHost0`, i.e. FEAT_VHE, EL2 enabled,
+HCR_EL2.{E2H,TGE} = 11), and TCR_EL1 otherwise.
+
+Decision 178 (Doug review). `E0PD1` makes every EL0 access to a VA with bit 55 set take a level-0 translation fault,
+with no walk and no descriptor update (`Translate.translate`, the `e0pd` arm). That is what retires the VA-range
+straddle scope row (plan item 3.6). Without it, the straddle closer would need facts about the kernel's own TTBR1
+tables. It is the same class as the PMSCR/BRBCR atoms: a control-register value the kernel sets at boot and keeps.
+It is regime-aware rather than an atom because in the EL2&0 host regime the kernel's TCR is TCR_EL2 (its TCR_EL1
+writes are redirected there under E2H), and TCR_EL1 then belongs to guests and is not kernel-maintained.
+Evidence on GB10 (measured 2026-12-11, kernel 7.0.0-1019-nvidia, current boot 2026-10-25): the kernel is built
+with CONFIG_ARM64_E0PD=y and its boot log reports 'CPU features: detected: E0PD'; the capability's enable hook
+cpu_enable_e0pd sets TCR_E0PD1 through tcr_el1, which under E2H is TCR_EL2. This is kernel evidence, not a raw TCR
+read. Bit 56 lies outside the measured VHE host TCR mask (`vheTcrMask`); the witness fills it as an unmeasured bit
+(`vheWitnessChoices.tcrUnmeasured`). Decision 178a. -/
+def EL0E0pd1 (r : Regs) : Prop :=
+  EL0E0pd1Of r.FeatureImpl (r.bank_BitVec_64 .SCR_EL3) (r.bank_BitVec_64 .HCR_EL2) (r.bank_BitVec_64 .TCR_EL1)
+    (r.bank_BitVec_64 .TCR_EL2) (r.bank_BitVec_32 .SCR)
+
+/-- `EL0E0pd1` reads only `FeatureImpl`, SCR_EL3, SCR, HCR_EL2, TCR_EL1 and TCR_EL2. -/
+theorem EL0E0pd1.congr {r1 r2 : Regs} (hf : r2.FeatureImpl = r1.FeatureImpl)
+    (hscr3 : r2.bank_BitVec_64 .SCR_EL3 = r1.bank_BitVec_64 .SCR_EL3)
+    (hhcr : r2.bank_BitVec_64 .HCR_EL2 = r1.bank_BitVec_64 .HCR_EL2)
+    (ht1 : r2.bank_BitVec_64 .TCR_EL1 = r1.bank_BitVec_64 .TCR_EL1)
+    (ht2 : r2.bank_BitVec_64 .TCR_EL2 = r1.bank_BitVec_64 .TCR_EL2)
+    (hscr : r2.bank_BitVec_32 .SCR = r1.bank_BitVec_32 .SCR) (h : EL0E0pd1 r1) : EL0E0pd1 r2 := by
+  unfold EL0E0pd1; rw [hf, hscr3, hhcr, ht1, ht2, hscr]; exact h
+
+/-- `EL0E0pd1.congr` when the whole 64-bit bank agrees. -/
+theorem EL0E0pd1.congr64 {r1 r2 : Regs} (hf : r2.FeatureImpl = r1.FeatureImpl)
+    (h64 : r2.bank_BitVec_64 = r1.bank_BitVec_64) (hscr : r2.bank_BitVec_32 .SCR = r1.bank_BitVec_32 .SCR)
+    (h : EL0E0pd1 r1) : EL0E0pd1 r2 :=
+  EL0E0pd1.congr hf (by rw [h64]) (by rw [h64]) (by rw [h64]) (by rw [h64]) hscr h
+
 structure KernelMaintainedCfg (r : Regs) : Prop where
   atoms : kernelMaintainedCfgAtoms.Holds r
   edscrNonDebug :
     (Atom.sys32 ._EDSCR 0 6 1#6).holds r = true ∨ (Atom.sys32 ._EDSCR 0 6 2#6).holds r = true
   /-- The kernel keeps the MAIR attribute encodings well formed (amendment F1, Doug 2026-12-09). -/
   mair : MairEncodingsWellFormed r
+  /-- EL0 is denied the upper VA range (`EL0E0pd1`, decision 178). -/
+  e0pd1 : EL0E0pd1 r
 
 /-- Model assumption: the Sail model's TLB is disabled, so every translation walks the tables. -/
 def ModelTlbDisabled (s : State) : Prop := Register.__tlb_enabled.get s.regs = false

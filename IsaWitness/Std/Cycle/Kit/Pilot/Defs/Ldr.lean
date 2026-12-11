@@ -130,10 +130,11 @@ private theorem witRegsLdr_feat_false (f : Feature)
     (h1 : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL1))
     (h3 : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL3))
     (hl : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_LSE2))
-    (hr : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_RAS)) :
+    (hr : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_RAS))
+    (he : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_E0PD) := by decide) :
     featureAt witRegsLdr f = false := by
   rw [witRegsLdr_feat_ne f hf hl]
-  exact witRegs_feat_false f hf h0 h1 h3 hl hr
+  exact witRegs_feat_false f hf h0 h1 h3 hl hr he
 
 private theorem witRegsLdr_feat_aa64el0 : featureAt witRegsLdr .FEAT_AA64EL0 = true := by
   rw [witRegsLdr_feat_ne .FEAT_AA64EL0 (by decide) (by decide)]; exact witRegs_feat_aa64el0
@@ -183,7 +184,7 @@ private theorem witRegsLdr_census : CensusReady witRegsLdr := by
     split <;> exact ⟨‹_›, hok0, hok0⟩
 
 private theorem witRegsLdr_kernelCfg : KernelMaintainedCfg witRegsLdr := by
-  refine ⟨?_, Or.inr (by decide +kernel), witRegsLdr_census.encoding.mairEncodings⟩
+  refine ⟨?_, Or.inr (by decide +kernel), witRegsLdr_census.encoding.mairEncodings, by unfold EL0E0pd1 EL0E0pd1Of; decide +kernel⟩
   intro a ha
   simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
   rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
@@ -1358,7 +1359,8 @@ theorem pilotC1_ldrImm_dataAbort {real : Type} [SailReal real] [SailReal.Laws re
       rw [hFetchRegs]; simp [fetchRegs, Register.InGuardedPage, Register.__InstructionStep,
         Register.BTypeCompatible, Regs.ref_Bool, RegMap.set]
     have hKerFetch : KernelMaintainedCfg sFetch.regs := by
-      refine ⟨?_, ?_, mair_congr hFi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReadyAddr.cfg.software.mair⟩
+      refine ⟨?_, ?_, mair_congr hFi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReadyAddr.cfg.software.mair,
+        EL0E0pd1.congr64 hFi h64 (by rw [h32]) hReadyAddr.cfg.software.e0pd1⟩
       · intro a ha
         have hold := hReadyAddr.cfg.software.atoms a ha
         simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha

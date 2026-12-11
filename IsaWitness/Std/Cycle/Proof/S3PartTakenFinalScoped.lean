@@ -34,10 +34,10 @@ set_option autoImplicit false
 
 public section
 
-/-- **Call scope of the land theorem** (decisions 159, 160), besides `MemScopeQ`: no MSR (register) to the four `SysRegWriteExcluded` encodings or into the IMPLEMENTATION DEFINED
-SYS space (`SysImpScope`, decision 173), and (decision 167) no `.defect` call (the reachable LDXP/LDAXP overlapping-register UNKNOWN draw). -/
+/-- **Call scope of the land theorem** (decisions 159, 160), besides `MemScopeQ`: no `SYS` / `SYSL` / `SYSP` into the IMPLEMENTATION
+DEFINED SYS space (`SysImpScope`, decision 173; the `MSR` encoding exclusions were retired by decisions 172 and 184), and (decision 167) no `.defect` call (the reachable LDXP/LDAXP overlapping-register UNKNOWN draw). -/
 @[expose] def CallScopeQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
-  | _, _, .sys op => SysRegCallScope op ∧ SysImpScope op
+  | _, _, .sys op => SysImpScope op
   | _, _, .defect _ => False
   | _, _, _ => True
 
@@ -90,7 +90,7 @@ theorem s3_partTaken_final_scoped :
         (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
           sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 (dcRes hC).1 (dcRes hC).2)
         (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
-        (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes (fun _ h => h.2.1))
+        (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes)
         (userSysOtherCalls := fun op _ hne hnt _ _ _ _ _ _ h =>
           userSysOtherCalls_gap op hne hnt h.1)
         (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hEsb hQ => by
@@ -136,7 +136,7 @@ theorem s3_partTaken_final_scoped :
         (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
           sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 (dcRes hC).1 (dcRes hC).2)
         (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
-        (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes (fun _ h => h.2.1))
+        (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes)
         (userSysOtherCalls := fun op _ hne hnt _ _ _ _ _ _ h =>
           userSysOtherCalls_gap op hne hnt h.1)
         (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hEsb hQ => by

@@ -27,6 +27,9 @@ theorem gb10_aa64el0 : ∀ i : Fin gb10.peCount, (gb10.core i).implemented .FEAT
 theorem gb10_aa32el1 : ∀ i : Fin gb10.peCount, (gb10.core i).implemented .FEAT_AA32EL1 = some false := by decide
 theorem gb10_aa32el2 : ∀ i : Fin gb10.peCount, (gb10.core i).implemented .FEAT_AA32EL2 = some false := by decide
 theorem gb10_aa32el3 : ∀ i : Fin gb10.peCount, (gb10.core i).implemented .FEAT_AA32EL3 = some false := by decide
+/-- No GB10 core implements FEAT_SME (chip table). Consistent kernel evidence, not an ID-register read: the kernel
+boot log of the current GB10 boot (2026-10-25, kernel 7.0.0-1019-nvidia, captured 2026-12-11) detects none of SME,
+MTE, S1POE and GCS, although the kernel is built with CONFIG_ARM64_SME/MTE/POE/GCS=y. -/
 theorem gb10_no_sme  : ∀ i : Fin gb10.peCount, (gb10.core i).implemented .FEAT_SME = some false := by decide
 theorem gb10_no_fa64 : ∀ i : Fin gb10.peCount, (gb10.core i).implemented .FEAT_SME_FA64 = some false := by decide
 theorem gb10_sve_128 : ∀ i : Fin gb10.peCount, (gb10.core i).microarchitecture.maxSveVectorBits = some 128 := by decide

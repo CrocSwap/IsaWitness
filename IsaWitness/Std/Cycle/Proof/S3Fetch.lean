@@ -67,7 +67,7 @@ theorem s4_chain (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (acc
     rw [hsPrefEq]; exact kernelCfg_pipe s2.regs hKernel1
   have hKernelAddr : KernelMaintainedCfg s4.regs := by
     rw [hs4]
-    refine ⟨fun a ha => ?_, hKernelPref.edscrNonDebug, hKernelPref.mair⟩
+    refine ⟨fun a ha => ?_, hKernelPref.edscrNonDebug, hKernelPref.mair, hKernelPref.e0pd1⟩
     have hold := hKernelPref.atoms a ha
     simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>

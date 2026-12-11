@@ -170,12 +170,12 @@ theorem s3Hyp_sat_mapped :
       Cycle.Proof.S3Hyp inv s c acc ∧
       ∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts, ∃ pa a g p, alt.outcome = .ok pa a g p ∧ classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none := by
   obtain ⟨s, c, acc, inv, m, k, _, emu, el0, a64, see, ss, hacc, htr, hnv, hw, _, hcls, btt, res, ldx, il, sync,
-    intc, ls, ns, mc, db, gcs, ls64d, canon, nimp, esb, mso, pmu, m4⟩ := GB10.CycleL2Sat.gb10_cycle_hyps_sat_mapped_1210
+    intc, ls, ns, mc, db, gcs, ls64d, canon, nimp, esb, mso, pmu, m4, e3⟩ := GB10.CycleL2Sat.gb10_cycle_hyps_sat_mapped_1210
   exact ⟨inv, s, c, acc,
     { ready := GB10.CycleL2Cfg.gb10_userReadyCycle s m k emu el0 a64 see, hacc := hacc, tr := htr, witnessed := hw,
        classified := hcls, noResidual := res, noLdxpDefect := ldx, noStep := ss, hnoReset := btt, hnoIllegal := il,
        syncCfg := sync, intCfg := intc, ls64Out := ls, nonSecure := ns,
-       memCfg := mc, gcsEnRes0 := gcs, invCanon := canon, ls64Dep := ls64d, noImpDefSys := nimp, esbCfg := esb, noMteStoreOnly := mso, pmuUserOff := pmu, mte4PAuth2 := m4, hdataBacked := db }, hnv⟩
+       memCfg := mc, gcsEnRes0 := gcs, invCanon := canon, ls64Dep := ls64d, noImpDefSys := nimp, esbCfg := esb, noMteStoreOnly := mso, pmuUserOff := pmu, mte4PAuth2 := m4, el3SysTrapRes0 := e3, hdataBacked := db }, hnv⟩
 
 -- CORE: The fault-path GB10 state meets the S3 hypothesis set except data backing, for every canonical inventory.
 /-- **S3 (classified variant), fault path**: the fault-path GB10 state meets `S3HypBase` (every hypothesis except
@@ -185,13 +185,13 @@ theorem s3HypBase_sat_fault :
     ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor), ∀ inv : InventoryWitnesses,
       (∀ (f : Form) (w : FormWitness f), inv f = some w → Cycle.Proof.fullInventory f = some w) →
       Cycle.Proof.S3HypBase inv s c acc := by
-  obtain ⟨s, c, acc, m, k, _, emu, el0, a64, see, ss, hacc, htr, hw, _, hcls, btt, res, ldx, il, sync, intc, ls, ns, mc, gcs, ls64d, nimp, esb, mso, pmu, m4⟩ :=
+  obtain ⟨s, c, acc, m, k, _, emu, el0, a64, see, ss, hacc, htr, hw, _, hcls, btt, res, ldx, il, sync, intc, ls, ns, mc, gcs, ls64d, nimp, esb, mso, pmu, m4, e3⟩ :=
     GB10.CycleL2Sat.gb10_cycle_hyps_sat_1210
   exact ⟨s, c, acc, fun inv canon =>
     { ready := GB10.CycleL2Cfg.gb10_userReadyCycle s m k emu el0 a64 see, hacc := hacc, tr := htr,
        witnessed := hw inv, classified := hcls, noResidual := res, noLdxpDefect := ldx, noStep := ss,
        hnoReset := btt, hnoIllegal := il, syncCfg := sync, intCfg := intc, ls64Out := ls inv, nonSecure := ns,
-       memCfg := mc, gcsEnRes0 := gcs, invCanon := canon, ls64Dep := ls64d, noImpDefSys := nimp, esbCfg := esb, noMteStoreOnly := mso, pmuUserOff := pmu, mte4PAuth2 := m4 }⟩
+       memCfg := mc, gcsEnRes0 := gcs, invCanon := canon, ls64Dep := ls64d, noImpDefSys := nimp, esbCfg := esb, noMteStoreOnly := mso, pmuUserOff := pmu, mte4PAuth2 := m4, el3SysTrapRes0 := e3 }⟩
 
 -- CORE: A GB10 state with a mapped fetch meets every hypothesis of the general S3 (scope variant) after the amendment.
 /-- **S3 (scope variant), full satisfiability**: the mapped GB10 state meets every hypothesis of `s3_topLevel_cycle`
@@ -209,7 +209,7 @@ theorem s3_hyps_sat_mapped_1210 :
       (featureAt s.regs .FEAT_LS64 = true → ∀ f ∈ Cycle.Proof.ls64Forms, inv f = none) ∧
       UserView.NonSecureCycle s.regs ∧ Mem.Store.MemPremises s ∧ Cycle.DataMemoryBacked s := by
   obtain ⟨s, c, acc, inv, m, k, _, emu, el0, a64, see, ss, hacc, htr, _, hw, hscope, _, btt, res, ldx, il, sync,
-    intc, ls, ns, mc, db, gcs, ls64d, canon, nimp, esb, mso, pmu, _⟩ := GB10.CycleL2Sat.gb10_cycle_hyps_sat_mapped_1210
+    intc, ls, ns, mc, db, gcs, ls64d, canon, nimp, esb, mso, pmu, _, _⟩ := GB10.CycleL2Sat.gb10_cycle_hyps_sat_mapped_1210
   exact ⟨inv, s, c, acc, GB10.CycleL2Cfg.gb10_userReadyCycle s m k emu el0 a64 see, ss, btt, hacc, htr, hw, hscope,
     res, ldx, il, sync, intc, ls, ns, mc, db⟩
 

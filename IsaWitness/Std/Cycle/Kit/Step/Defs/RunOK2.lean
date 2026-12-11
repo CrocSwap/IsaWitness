@@ -101,7 +101,9 @@ def kmcLocs : List Loc :=
   [.bBitVec_32 ._EDSCR, .bBitVec_32 .EDESR, .bBitVec_32 ._EDECCR, .bBitVec_64 .OSECCR_EL1, .bBitVec_32 .EDECR,
    .bBitVec_64 .MDSCR_EL1, .bBitVec_64 .PMBLIMITR_EL1, .bBitVec_64 .PMSCR_EL1, .bBitVec_64 .PMSCR_EL2,
    .bBool .SPESampleInFlight, .bBitVec_64 .BRBCR_EL1, .bBitVec_64 .BRBCR_EL2,
-   .bBitVec_64 .MAIR_EL1, .bBitVec_64 .MAIR_EL2, .bBitVec_64 .MAIR_EL3, .field .FeatureImpl]
+   .bBitVec_64 .MAIR_EL1, .bBitVec_64 .MAIR_EL2, .bBitVec_64 .MAIR_EL3, .field .FeatureImpl,
+   -- `EL0E0pd1` (decision 178a): ELIsInHost(EL0)'s registers and the two TCRs
+   .bBitVec_64 .SCR_EL3, .bBitVec_64 .HCR_EL2, .bBitVec_64 .TCR_EL1, .bBitVec_64 .TCR_EL2, .bBitVec_32 .SCR]
 
 /-- The invariant with the write footprint: `ExecInv`, and the registers differ from `sX` only on `W`. -/
 def ExecInvW (W : Footprint) (sX u : State) : Prop :=

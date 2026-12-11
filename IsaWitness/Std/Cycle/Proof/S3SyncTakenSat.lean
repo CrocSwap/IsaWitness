@@ -694,7 +694,8 @@ theorem s3_exc_sync_taken_sat (real : Type) [SailReal real] [SailReal.Laws real]
       rw [hFetchRegs]; simp [fetchRegs, Register.InGuardedPage, Register.__InstructionStep,
         Register.BTypeCompatible, Regs.ref_Bool, RegMap.set]
     have hKerFetch : KernelMaintainedCfg sFetch.regs := by
-      refine ⟨?_, ?_, mair_congr hFi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReadyAddr.cfg.software.mair⟩
+      refine ⟨?_, ?_, mair_congr hFi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReadyAddr.cfg.software.mair,
+        EL0E0pd1.congr64 hFi h64 (by rw [h32]) hReadyAddr.cfg.software.e0pd1⟩
       · intro a ha
         have hold := hReadyAddr.cfg.software.atoms a ha
         simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha

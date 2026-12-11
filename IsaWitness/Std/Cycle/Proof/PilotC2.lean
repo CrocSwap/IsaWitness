@@ -292,7 +292,8 @@ theorem pilotC2_autiaHint_seeRetry
       rw [hFetchRegs]; simp [fetchRegs, Register.InGuardedPage, Register.__InstructionStep,
         Register.BTypeCompatible, Regs.ref_Bool, RegMap.set]
     have hKerFetch : KernelMaintainedCfg sFetch.regs := by
-      refine ⟨?_, ?_, mair_congr hFi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReadyAddr.cfg.software.mair⟩
+      refine ⟨?_, ?_, mair_congr hFi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReadyAddr.cfg.software.mair,
+        EL0E0pd1.congr64 hFi h64 (by rw [h32]) hReadyAddr.cfg.software.e0pd1⟩
       · intro a ha
         have hold := hReadyAddr.cfg.software.atoms a ha
         simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
@@ -399,7 +400,8 @@ theorem pilotC2_autiaHint_seeRetry
       have h64 : sRet.regs.bank_BitVec_64 = sMid.regs.bank_BitVec_64 := by rw [hRetRegs]; rfl
       have hbool : sRet.regs.bank_Bool = sMid.regs.bank_Bool := by rw [hRetRegs]; rfl
       have hfi : sRet.regs.FeatureImpl = sMid.regs.FeatureImpl := by rw [hRetRegs]; rfl
-      refine ⟨?_, ?_, mair_congr hfi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReadyMid.cfg.software.mair⟩
+      refine ⟨?_, ?_, mair_congr hfi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReadyMid.cfg.software.mair,
+        EL0E0pd1.congr64 hfi h64 (by rw [h32]) hReadyMid.cfg.software.e0pd1⟩
       · intro a ha
         have hold := hReadyMid.cfg.software.atoms a ha
         simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha

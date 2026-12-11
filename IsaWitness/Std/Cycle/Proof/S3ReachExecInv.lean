@@ -176,18 +176,18 @@ private theorem setupStable_speInFlight : SetupStable (fun r : Regs => r.bank_Bo
 private theorem kmc_stable (sF sX : IsaWitness.Std.State) (w : BitVec 32)
     (hStepF : StepReady sF) (hMid : userMid .__A64 w sF = .ok () sX)
     (hKmcF : KernelMaintainedCfg sF.regs) : KernelMaintainedCfg sX.regs := by
-  have e32 : ∀ k ∈ ([._EDSCR, .EDESR, ._EDECCR, .EDECR] : List Bank_BitVec_32),
+  have e32 : ∀ k ∈ ([._EDSCR, .EDESR, ._EDECCR, .EDECR, .SCR] : List Bank_BitVec_32),
       sX.regs.bank_BitVec_32 k = sF.regs.bank_BitVec_32 k := by
     intro k hk
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
-    rcases hk with rfl | rfl | rfl | rfl <;>
+    rcases hk with rfl | rfl | rfl | rfl | rfl <;>
       exact userMid_stable (setupStable_b32 _ (by decide)) sF .__A64 w hStepF hMid
   have e64 : ∀ k ∈ ([.OSECCR_EL1, .MDSCR_EL1, .PMBLIMITR_EL1, .PMSCR_EL1, .PMSCR_EL2,
-      .BRBCR_EL1, .BRBCR_EL2, .MAIR_EL1, .MAIR_EL2, .MAIR_EL3] : List Bank_BitVec_64),
+      .BRBCR_EL1, .BRBCR_EL2, .MAIR_EL1, .MAIR_EL2, .MAIR_EL3, .SCR_EL3, .HCR_EL2, .TCR_EL1, .TCR_EL2] : List Bank_BitVec_64),
       sX.regs.bank_BitVec_64 k = sF.regs.bank_BitVec_64 k := by
     intro k hk
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
-    rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       exact userMid_stable (setupStable_b64 _ (by decide) (by decide) (by decide) (by decide) (by decide)) sF .__A64 w hStepF hMid
   have eSpe : sX.regs.bank_Bool .SPESampleInFlight = sF.regs.bank_Bool .SPESampleInFlight :=
     userMid_stable setupStable_speInFlight sF .__A64 w hStepF hMid
@@ -196,7 +196,7 @@ private theorem kmc_stable (sF sX : IsaWitness.Std.State) (w : BitVec 32)
   refine kmc_of_agree (r := sF.regs) (r' := sX.regs) ?_ hKmcF
   intro l hl
   simp only [kmcLocs, List.mem_cons, List.not_mem_nil, or_false] at hl
-  rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact copy_eq_self_of_eq (by simp only [Loc.copy, e32 ._EDSCR (by simp)])
   · exact copy_eq_self_of_eq (by simp only [Loc.copy, e32 .EDESR (by simp)])
   · exact copy_eq_self_of_eq (by simp only [Loc.copy, e32 ._EDECCR (by simp)])
@@ -213,6 +213,11 @@ private theorem kmc_stable (sF sX : IsaWitness.Std.State) (w : BitVec 32)
   · exact copy_eq_self_of_eq (by simp only [Loc.copy, e64 .MAIR_EL2 (by simp)])
   · exact copy_eq_self_of_eq (by simp only [Loc.copy, e64 .MAIR_EL3 (by simp)])
   · exact copy_eq_self_of_eq (by simp only [Loc.copy, eFI])
+  · exact copy_eq_self_of_eq (by simp only [Loc.copy, e64 .SCR_EL3 (by simp)])
+  · exact copy_eq_self_of_eq (by simp only [Loc.copy, e64 .HCR_EL2 (by simp)])
+  · exact copy_eq_self_of_eq (by simp only [Loc.copy, e64 .TCR_EL1 (by simp)])
+  · exact copy_eq_self_of_eq (by simp only [Loc.copy, e64 .TCR_EL2 (by simp)])
+  · exact copy_eq_self_of_eq (by simp only [Loc.copy, e32 .SCR (by simp)])
 
 private def isTransCtlLocShape : Loc → Bool
   | .bBitVec_64 k => k != .PMCCNTR_EL0 && k != .PMOVSCLR_EL0 && k != .PMOVSSET_EL0 &&
@@ -426,7 +431,7 @@ theorem reachExec_execInv_base {inv : InventoryWitnesses} {s : IsaWitness.Std.St
     simp only [kmcLocs, List.mem_cons, List.not_mem_nil, or_false] at hl
     have hSpeF : (fetchRegs s4 s4.regs._PC).bank_Bool .SPESampleInFlight = s4.regs.bank_Bool .SPESampleInFlight := by
       simp [fetchRegs, RegMap.set_ne]
-    rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
     · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
     · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
@@ -437,6 +442,11 @@ theorem reachExec_execInv_base {inv : InventoryWitnesses} {s : IsaWitness.Std.St
     · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
     · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
     · exact copy_eq_self_of_eq (by simp only [Loc.copy, hSpeF])
+    · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
+    · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
+    · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
+    · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
+    · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
     · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
     · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])
     · exact copy_eq_self_of_eq (by simp [Loc.copy, fetchRegs, RegMap.set_ne])

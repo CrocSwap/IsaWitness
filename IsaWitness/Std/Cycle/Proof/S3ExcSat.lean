@@ -84,10 +84,11 @@ private theorem witRegsIrqS3_feat_false (f : Feature)
     (h1 : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL1))
     (h3 : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL3))
     (hr : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_RAS))
-    (hl : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_LSE2)) :
+    (hl : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_LSE2))
+    (he : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_E0PD) := by decide) :
     featureAt witRegsIrqS3 f = false := by
   rw [witRegsIrqS3_feat_ne f hf hl, witRegsIrq_feat_ne f hf hr]
-  exact witRegs_feat_false f hf h0 h1 h3 hl hr
+  exact witRegs_feat_false f hf h0 h1 h3 hl hr he
 
 private theorem witRegsIrqS3_census : CensusReady witRegsIrqS3 := by
   have hDbg89 : featureAt witRegsIrqS3 .FEAT_Debugv8p9 = false :=
@@ -134,7 +135,7 @@ private theorem witRegsIrqS3_census : CensusReady witRegsIrqS3 := by
     split <;> exact ⟨‹_›, hok0, hok0⟩
 
 private theorem witRegsIrqS3_kernelCfg : KernelMaintainedCfg witRegsIrqS3 := by
-  refine ⟨?_, Or.inr (by decide +kernel), witRegsIrqS3_census.encoding.mairEncodings⟩
+  refine ⟨?_, Or.inr (by decide +kernel), witRegsIrqS3_census.encoding.mairEncodings, by unfold EL0E0pd1 EL0E0pd1Of; decide +kernel⟩
   intro a ha
   simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
   rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>

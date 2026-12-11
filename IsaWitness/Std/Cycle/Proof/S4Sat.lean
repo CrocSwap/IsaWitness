@@ -67,7 +67,7 @@ private theorem witStateMis_debugOff : Debug.Off witStateMis where
 
 private theorem witStateMis_cfg : Cycle.Cfg witStateMis where
   software := by
-    refine ⟨fun a ha => ?_, witRegs_kernelCfg.edscrNonDebug, witRegs_kernelCfg.mair⟩
+    refine ⟨fun a ha => ?_, witRegs_kernelCfg.edscrNonDebug, witRegs_kernelCfg.mair, witRegs_kernelCfg.e0pd1⟩
     have hold := witRegs_kernelCfg.atoms a ha
     simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
@@ -165,7 +165,7 @@ private theorem witStateIL_debugOff : Debug.Off witStateIL where
 
 private theorem witStateIL_cfg : Cycle.Cfg witStateIL where
   software := by
-    refine ⟨fun a ha => ?_, witRegs_kernelCfg.edscrNonDebug, witRegs_kernelCfg.mair⟩
+    refine ⟨fun a ha => ?_, witRegs_kernelCfg.edscrNonDebug, witRegs_kernelCfg.mair, witRegs_kernelCfg.e0pd1⟩
     have hold := witRegs_kernelCfg.atoms a ha
     simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>

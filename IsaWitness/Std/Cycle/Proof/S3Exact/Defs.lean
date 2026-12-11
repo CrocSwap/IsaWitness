@@ -72,7 +72,8 @@ def ReadySet (g : State → Regs → Regs) (fp : Footprint) : Prop :=
 
 /-- The non-GPR/Z data locations of (c): every location any of the 661 walked witnesses writes, outside the
 branch registers (walker census, ct-1 scratch walk1.tsv), plus the EL0-writable system state written by the system
-forms (rows 5-8) and the exclusive-monitor and wait state (ct-1). -/
+forms (rows 5-8), the exclusive-monitor and wait state (ct-1), and the registers written by EL0 `MSR SCXTNUM_EL0` /
+`MSR DBGDTRTX_EL0` (decision 184). -/
 def censusDataLocs : List Loc :=
   [.bInt .SEE, .bBitVec_8 .SPESampleSubclass, .bBitVec_2 .SPESampleClass, .bBool .SPESampleSubclassValid,
    .field .SP_EL0, .field .FPSR, .nzcv, .bBitVec_64 .SPESampleEvents, .field .SPESampleOpType,
@@ -86,7 +87,9 @@ def censusDataLocs : List Loc :=
    .bBitVec_64 .CNTP_CTL_EL0, .bBitVec_64 .CNTP_CVAL_EL0, .bInt .__clock_divider, .bInt .__last_cycle_count,
    -- exclusive monitor and wait state (ct-1)
    .bBool .__ExclusiveMonitorSet, .bBitVec_1 .EventRegister, .bBool .IsWFEsleep, .bBool .IsWFIsleep,
-   .bBitVec_32 ._DormantCtlReg, .field .RC]
+   .bBitVec_32 ._DormantCtlReg, .field .RC,
+   -- EL0 MSR targets (decision 184, cleanup 3.3)
+   .bBitVec_64 .SCXTNUM_EL0, .bBitVec_64 .DBGDTRTX_EL0]
 
 /-- The uniform data write list for (c): every GPR and Z register, plus the census data locations. -/
 def s3DataLocs : List Loc :=

@@ -35,7 +35,8 @@ theorem L1CycleStartPremises.toS3Hyp {inv : InventoryWitnesses} {s : State} {c :
     memCfg := h.osMaintained.memCfg, gcsEnRes0 := h.chip.gcsEnRes0, invCanon := h.word.invCanon,
     ls64Dep := h.chip.ls64Dep, noImpDefSys := h.word.noImpDefSys, esbCfg := h.word.esbCfg,
     noMteStoreOnly := h.chip.noMteStoreOnly, pmuUserOff := h.osMaintained.pmuUserOff,
-    mte4PAuth2 := h.chip.mte4PAuth2, hdataBacked := h.osMaintained.dataBacked }
+    mte4PAuth2 := h.chip.mte4PAuth2, el3SysTrapRes0 := h.chip.el3SysTrapRes0,
+    hdataBacked := h.osMaintained.dataBacked }
 
 theorem L1CycleStartPremises.ofS3Hyp {inv : InventoryWitnesses} {s : State} {c : Translate.Cfg}
     {acc : AccessDescriptor} (h : S3Hyp inv s c acc) : L1CycleStartPremises inv s c acc :=
@@ -44,7 +45,8 @@ theorem L1CycleStartPremises.ofS3Hyp {inv : InventoryWitnesses} {s : State} {c :
         implementationParameters := h.ready.implementationParameters,
         securityEncoding := h.ready.securityEncoding, census := h.ready.census, intCfg := h.intCfg,
         nonSecure := h.nonSecure, gcsEnRes0 := h.gcsEnRes0, ls64Dep := h.ls64Dep,
-        noMteStoreOnly := h.noMteStoreOnly, mte4PAuth2 := h.mte4PAuth2 }
+        noMteStoreOnly := h.noMteStoreOnly, mte4PAuth2 := h.mte4PAuth2,
+        el3SysTrapRes0 := h.el3SysTrapRes0 }
     osMaintained :=
       { software := h.ready.cfg.software, debugOff := h.ready.cfg.debugOff, catchQuiet := h.ready.cfg.catchQuiet,
         cycleReady := h.ready.cfg.cycleReady, syncCfg := h.syncCfg, memCfg := h.memCfg,

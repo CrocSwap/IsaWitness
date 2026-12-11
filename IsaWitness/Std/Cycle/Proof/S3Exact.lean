@@ -258,7 +258,7 @@ theorem censusDataLocs_eq : censusDataLocs =
      .bBitVec_64 .CNTP_CTL_EL0, .bBitVec_64 .CNTP_CVAL_EL0, .bInt .__clock_divider, .bInt .__last_cycle_count,
      -- exclusive monitor and wait state (ct-1)
      .bBool .__ExclusiveMonitorSet, .bBitVec_1 .EventRegister, .bBool .IsWFEsleep, .bBool .IsWFIsleep,
-     .bBitVec_32 ._DormantCtlReg, .field .RC] := by
+     .bBitVec_32 ._DormantCtlReg, .field .RC, .bBitVec_64 .SCXTNUM_EL0, .bBitVec_64 .DBGDTRTX_EL0] := by
   unfold censusDataLocs; rfl
 
 theorem s3DataLocs_eq : s3DataLocs = (List.finRange 31).map Loc.gpr ++ (List.finRange 32).map Loc.z ++ censusDataLocs := by

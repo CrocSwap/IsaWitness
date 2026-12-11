@@ -107,10 +107,9 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
         "(the exact obligation does not build under 200 s)", none⟩,
       ⟨"Per-form call arguments satisfy the current PartTakenQ (strengthened clauses of decisions 124/136/138/143); " ++
         "proved for the old Q (ExcArgsOK), strengthened conjuncts pending (CensusSlow.q_X)", none⟩,
-      ⟨"SCOPE (Gap 11R, SysRegWriteExcluded): runs that execute MSR (register) to SVCR, POR_EL0, SCXTNUM_EL0 or " ++
-        "DBGDTRTX_EL0 are outside scope. At EL0 these handlers, when enabled (FEAT_SME / FEAT_S1POE / " ++
-        "SCTLR_EL1.EnSCXT = 1 / MDSCR_EL1.TDCC = 0), write registers outside the S3 data locations; the theorem's " ++
-        "hypotheses do not pin those enables (run hypothesis CallArgs LandScopeQ).", none⟩,
+      ⟨"EL3 trap configuration (decisions 172/177, S3HypBase.el3SysTrapRes0 from Gb10CptrEl3EsmRes0 / " ++
+        "Gb10ScrPienRes0): CPTR_EL3.ESM = 0 and SCR_EL3.PIEn = 0 on GB10 (EL3 firmware configuration; unmeasured, " ++
+        "EL3 registers are not readable from EL1/EL2)", none⟩,
       ⟨"SCOPE (D167): runs whose instruction program makes a defect call (LDXP/LDAXP with Rt = Rt2 at sz=1: the " ++
         "overlapping-register CONSTRAINED UNPREDICTABLE draw reaches an UNKNOWN value) are outside scope (run " ++
         "hypothesis CallArgs LandScopeQ). Post-land fix: model the UNKNOWN as an arbitrary value, not a defect.", none⟩,

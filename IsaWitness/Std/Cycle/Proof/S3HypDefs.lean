@@ -117,6 +117,14 @@ structure S3HypBase (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (
   EffectiveMTX = 1 and no PAuth2): MTX with no enhanced PAC is unsupported by the model. EffectiveMTX = 1 needs
   FEAT_MTE4, and HaveEnhancedPAC2 is FEAT_PAuth2, so this field removes both asserts (sail 21805 and 21665). -/
   mte4PAuth2 : featureAt s.regs .FEAT_MTE4 = true → featureAt s.regs .FEAT_PAuth2 = true
+  /-- AMENDMENT (decision 172, Doug): RES0 of `CPTR_EL3.ESM` without FEAT_SME and of `SCR_EL3.PIEn` without
+  FEAT_S1PIE / FEAT_S1POE. They are the last EL3 gates before an EL0 `MSR SVCR` / `MSR POR_EL0` write; the model's
+  handlers never read the features, so without this field those writes would reach registers outside the S3 data
+  locations (L2: `Gb10CptrEl3EsmRes0`, `Gb10ScrPienRes0`). -/
+  el3SysTrapRes0 :
+    (featureAt s.regs .FEAT_SME = false → _get_CPTR_EL3_Type_ESM (Register.CPTR_EL3.get s.regs) = 0#1) ∧
+      (featureAt s.regs .FEAT_S1PIE = false → featureAt s.regs .FEAT_S1POE = false →
+        _get_SCR_EL3_Type_PIEn (Register.SCR_EL3.get s.regs) = 0#1)
 
 /-- **The S3 hypotheses**: `S3HypBase` and data-memory backing. -/
 structure S3Hyp (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) : Prop

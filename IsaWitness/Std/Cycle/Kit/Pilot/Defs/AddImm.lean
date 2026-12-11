@@ -64,7 +64,8 @@ def witFeats : Vector Bool 259 :=
     i.val == Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL1) ||
     i.val == Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL3) ||
     i.val == Sail.Int.toNatChecked (num_of_Feature .FEAT_LSE2) ||
-    i.val == Sail.Int.toNatChecked (num_of_Feature .FEAT_RAS)
+    i.val == Sail.Int.toNatChecked (num_of_Feature .FEAT_RAS) ||
+    i.val == Sail.Int.toNatChecked (num_of_Feature .FEAT_E0PD)
 
 def witAddFields : Forms.AddSubImm.Fields :=
   { Rd := 0#5, Rn := 1#5, imm12 := 1#12, sh := 0#1, sf := 1#1 }
@@ -99,7 +100,7 @@ def witBank32 : Bank_BitVec_32 → BitVec 32
 def witBank64 : Bank_BitVec_64 → BitVec 64
   | .SCR_EL3 => 1#64
   | .SCTLR_EL1 => 1#64
-  | .TCR_EL1 => 0x0000000500000010#64
+  | .TCR_EL1 => 0x0100000500000010#64
   | .MAIR_EL1 => 0x00000000000000FF#64
   | _ => 0#64
 

@@ -61,7 +61,9 @@ branch bookkeeping (`_PC`, `Branchtypetaken`, `__BranchTaken`, `BTypeNext`: BTI,
      .bBitVec_64 .CNTP_CTL_EL0, .bBitVec_64 .CNTP_CVAL_EL0, .bInt .__clock_divider, .bInt .__last_cycle_count,
      -- exclusive monitor and wait state (ct-1)
      .bBool .__ExclusiveMonitorSet, .bBitVec_1 .EventRegister, .bBool .IsWFEsleep, .bBool .IsWFIsleep,
-     .bBitVec_32 ._DormantCtlReg, .field .RC]) ++
+     .bBitVec_32 ._DormantCtlReg, .field .RC,
+     -- EL0 MSR targets (decision 184, cleanup 3.3): SCXTNUM_EL0, DBGDTRTX_EL0
+     .bBitVec_64 .SCXTNUM_EL0, .bBitVec_64 .DBGDTRTX_EL0]) ++
     [.field ._PC, .field .Branchtypetaken, .field .«__BranchTaken», .field .BTypeNext]
 
 /-- A form's declared writes restricted to `takenLocs`: the pre-entry register writes of a taken exception. -/

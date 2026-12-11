@@ -110,7 +110,9 @@ theorem kernelCfg_pipe (r : Regs) (h : KernelMaintainedCfg r) :
       (r.bank_BitVec_32 ._EDSCR).extractLsb' 21 1 := hb.2.1
   have h06 : ((pipeRegister.set () r).bank_BitVec_32 ._EDSCR).extractLsb' 0 6 =
       (r.bank_BitVec_32 ._EDSCR).extractLsb' 0 6 := hb.2.2
-  refine ⟨?_, ?_, mair_congr rfl rfl rfl rfl h.mair⟩
+  refine ⟨?_, ?_, mair_congr rfl rfl rfl rfl h.mair,
+    EL0E0pd1.congr rfl rfl rfl rfl rfl
+      (by simp [pipeRegister, Register._EDSCR, Regs.ref_BitVec_32, RegMap.set]) h.e0pd1⟩
   · intro a ha
     have hold := h.atoms a ha
     simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
@@ -288,8 +290,12 @@ private theorem kernelCfg_of_cycleAmbient {r1 r2 : Regs}
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, hedesr, hedeccr, hedecr, hoseccr, hmdscr,
     hpmbl, hpm1, hpm2, hbr1, hbr2, _, hspe⟩ := restore_cycleAmbient_eq h
   have hed' : r2.bank_BitVec_32 ._EDSCR = r1.bank_BitVec_32 ._EDSCR := hed
-  obtain ⟨_, _, _, _, hm1, hm2, hm3, _⟩ := restore_cycleAmbient_census h
-  refine ⟨?_, ?_, mair_congr (restore_cycleAmbient_eq h).2.2.1 hm1 hm2 hm3 hk.mair⟩
+  obtain ⟨_, _, _, _, hm1, hm2, hm3, ht1, ht2, _, _, _, _, hscr3⟩ := restore_cycleAmbient_census h
+  have hhcr := congrArg (fun r : Regs => r.bank_BitVec_64 .HCR_EL2) h
+  have hscr := congrArg (fun r : Regs => r.bank_BitVec_32 .SCR) h
+  simp only [Footprint.restore, CycleAmbient, List.foldl_cons, List.foldl_nil, Loc.copy, RegMap.set] at hhcr hscr
+  refine ⟨?_, ?_, mair_congr (restore_cycleAmbient_eq h).2.2.1 hm1 hm2 hm3 hk.mair,
+    EL0E0pd1.congr (restore_cycleAmbient_eq h).2.2.1 hscr3 hhcr ht1 ht2 hscr hk.e0pd1⟩
   · intro a ha
     have hold := hk.atoms a ha
     simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
@@ -400,7 +406,7 @@ theorem prefix_chain (s : State)
   have hKernelPref : KernelMaintainedCfg sPref.regs := by
     rw [hsPrefEq]; exact kernelCfg_pipe s1.regs hKernel1
   have hKernelAddr : KernelMaintainedCfg sAddr.regs := by
-    refine ⟨fun a ha => ?_, hKernelPref.edscrNonDebug, hKernelPref.mair⟩
+    refine ⟨fun a ha => ?_, hKernelPref.edscrNonDebug, hKernelPref.mair, hKernelPref.e0pd1⟩
     have hold := hKernelPref.atoms a ha
     simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
@@ -530,7 +536,10 @@ theorem userMid_chain (sFetch : State) (w : BitVec 32)
     have hEqSpe : bRec.regs.bank_Bool .SPESampleInFlight = a.regs.bank_Bool .SPESampleInFlight := by
       change b.regs.bank_Bool .SPESampleInFlight = _; rw [hRegsB]; simp [aFlags, Register.__ExclusiveMonitorSet, Regs.ref_Bool, RegMap.set]
     have hFeq : bRec.regs.FeatureImpl = a.regs.FeatureImpl := by change b.regs.FeatureImpl = _; rw [hRegsB]; rfl
-    refine ⟨?_, ?_, mair_congr hFeq (by rw [hEq64]) (by rw [hEq64]) (by rw [hEq64]) hKerA.mair⟩
+    have hEqScr : bRec.regs.bank_BitVec_32 .SCR = a.regs.bank_BitVec_32 .SCR := by
+      change (b.regs.bank_BitVec_32.set .__ThisInstr w) .SCR = _; simp [RegMap.set, hRegsB, aFlags]
+    refine ⟨?_, ?_, mair_congr hFeq (by rw [hEq64]) (by rw [hEq64]) (by rw [hEq64]) hKerA.mair,
+      EL0E0pd1.congr64 hFeq hEq64 hEqScr hKerA.e0pd1⟩
     · intro at' hat
       have hold := hKerA.atoms at' hat
       simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at hat
@@ -735,7 +744,8 @@ private theorem add_decodeExecute_chain {real : Type} [SailReal real]
     by_cases hd : x.Rd.toNat < 31 <;> simp [hd]
   obtain ⟨h32, h64, hBool, hPc, hPs, hFi, hEnc, hBt, hIt, hSs⟩ := hPostRegsField
   have hKerPost : KernelMaintainedCfg sMidPost.regs := by
-    refine ⟨?_, ?_, mair_congr hFi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReady.cfg.software.mair⟩
+    refine ⟨?_, ?_, mair_congr hFi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReady.cfg.software.mair,
+      EL0E0pd1.congr64 hFi h64 (by rw [h32]) hReady.cfg.software.e0pd1⟩
     · intro a ha
       have hold := hReady.cfg.software.atoms a ha
       simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
@@ -842,7 +852,8 @@ theorem pilot_addImm_topLevel_clean {real : Type} [SailReal real]
       rw [hFetchRegs]; simp [fetchRegs, Register.InGuardedPage, Register.__InstructionStep,
         Register.BTypeCompatible, Regs.ref_Bool, RegMap.set]
     have hKerFetch : KernelMaintainedCfg sFetch.regs := by
-      refine ⟨?_, ?_, mair_congr hFi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReadyAddr.cfg.software.mair⟩
+      refine ⟨?_, ?_, mair_congr hFi (by rw [h64]) (by rw [h64]) (by rw [h64]) hReadyAddr.cfg.software.mair,
+        EL0E0pd1.congr64 hFi h64 (by rw [h32]) hReadyAddr.cfg.software.e0pd1⟩
       · intro a ha
         have hold := hReadyAddr.cfg.software.atoms a ha
         simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha

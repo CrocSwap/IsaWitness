@@ -102,7 +102,8 @@ private theorem witFeats_get (f : Feature) (hf : Sail.Int.toNatChecked (num_of_F
        Sail.Int.toNatChecked (num_of_Feature f) == Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL1) ||
        Sail.Int.toNatChecked (num_of_Feature f) == Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL3) ||
        Sail.Int.toNatChecked (num_of_Feature f) == Sail.Int.toNatChecked (num_of_Feature .FEAT_LSE2) ||
-       Sail.Int.toNatChecked (num_of_Feature f) == Sail.Int.toNatChecked (num_of_Feature .FEAT_RAS)) := by
+       Sail.Int.toNatChecked (num_of_Feature f) == Sail.Int.toNatChecked (num_of_Feature .FEAT_RAS) ||
+       Sail.Int.toNatChecked (num_of_Feature f) == Sail.Int.toNatChecked (num_of_Feature .FEAT_E0PD)) := by
   change witFeats[Sail.Int.toNatChecked (num_of_Feature f)]! = _
   rw [getElem!_pos witFeats _ hf]
   simp only [witFeats, Vector.getElem_ofFn]
@@ -122,10 +123,11 @@ private theorem witRegs_feat_false (f : Feature)
     (h1 : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL1))
     (h3 : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL3))
     (h4 : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_LSE2))
-    (h5 : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_RAS)) :
+    (h5 : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_RAS))
+    (h6 : Sail.Int.toNatChecked (num_of_Feature f) ≠ Sail.Int.toNatChecked (num_of_Feature .FEAT_E0PD) := by decide) :
     featureAt witRegs f = false := by
   rw [witFeats_get _ hf]
-  simp [h0, h1, h3, h4, h5]
+  simp [h0, h1, h3, h4, h5, h6]
 
 private theorem witRegs_census : CensusReady witRegs := by
   have hDbg89 : featureAt witRegs .FEAT_Debugv8p9 = false := witRegs_feat_false _ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -165,7 +167,7 @@ private theorem witRegs_census : CensusReady witRegs := by
     split <;> exact ⟨‹_›, hok0, hok0⟩
 
 private theorem witRegs_kernelCfg : KernelMaintainedCfg witRegs := by
-  refine ⟨?_, Or.inr (by decide +kernel), witRegs_census.encoding.mairEncodings⟩
+  refine ⟨?_, Or.inr (by decide +kernel), witRegs_census.encoding.mairEncodings, by unfold EL0E0pd1 EL0E0pd1Of; decide +kernel⟩
   intro a ha
   simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
   rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
@@ -572,7 +574,7 @@ private theorem witStateS5_debugOff : Debug.Off witStateS5 where
 
 private theorem witStateS5_cfg : Cycle.Cfg witStateS5 where
   software := by
-    refine ⟨fun a ha => ?_, witRegs_kernelCfg.edscrNonDebug, witRegs_kernelCfg.mair⟩
+    refine ⟨fun a ha => ?_, witRegs_kernelCfg.edscrNonDebug, witRegs_kernelCfg.mair, witRegs_kernelCfg.e0pd1⟩
     have hold := witRegs_kernelCfg.atoms a ha
     simp only [kernelMaintainedCfgAtoms, List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>

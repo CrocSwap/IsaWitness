@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Chip.GB10.GcsEnRes0
+public import IsaWitness.Chip.GB10.El3TrapRes0
 public import IsaWitness.Std.Cycle.Defs
 public import IsaWitness.Std.Arch.Fetch.FetchStmt
 public import IsaWitness.Std.Arch.Memory.Defs.StoreStmt
@@ -85,6 +86,9 @@ private theorem vheRegs :
     (featureAt (vheWitness (-1)).regs .FEAT_LS64_ACCDATA = false) := by
   decide +kernel
 private theorem vKmc : ∀ a ∈ Cycle.kernelMaintainedCfgAtoms, a.holds (vheWitness (-1)).regs = true := vheRegs.1
+/-- The VHE witness's host TCR_EL2 has `E0PD1` set (bit 56 of the unmeasured fill, decision 178a). -/
+private theorem vE0pd : Cycle.EL0E0pd1 (vheWitness (-1)).regs := by
+  unfold Cycle.EL0E0pd1 Cycle.EL0E0pd1Of; decide +kernel
 private theorem vEdscr : (Atom.sys32 ._EDSCR 0 6 2#6).holds (vheWitness (-1)).regs = true := vheRegs.2.1
 private theorem vTlb : Register.__tlb_enabled.get (vheWitness (-1)).regs = false := vheRegs.2.2.1
 private theorem vEmu : Register.__emulator_termination_opcode.get (vheWitness (-1)).regs = none := vheRegs.2.2.2.1
@@ -277,7 +281,7 @@ private theorem gb10FaultState_cfg :
     Cycle.ModelTlbDisabled gb10FaultState ∧ Cycle.ModelEmulatorOff gb10FaultState ∧
     gb10FaultState.regs.PSTATE.EL = 0#2 ∧ gb10FaultState.regs.PSTATE.nRW = 0#1 ∧
     Register.SEE.get gb10FaultState.regs < 0 := by
-  exact ⟨vheWitnessMatches (-1), ⟨vKmc, Or.inr vEdscr, vheWitnessMairReady (-1)⟩, vTlb, vEmu, rfl, rfl,
+  exact ⟨vheWitnessMatches (-1), ⟨vKmc, Or.inr vEdscr, vheWitnessMairReady (-1), vE0pd⟩, vTlb, vEmu, rfl, rfl,
     vSee⟩
 
 namespace Mapped
@@ -624,7 +628,7 @@ private theorem st_cfg {u : Bool} :
     MatchesChipCensus gb10 (st u).regs ∧ Cycle.KernelMaintainedCfg (st u).regs ∧
     Cycle.ModelTlbDisabled (st u) ∧ Cycle.ModelEmulatorOff (st u) ∧
     (st u).regs.PSTATE.EL = 0#2 ∧ (st u).regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get (st u).regs < 0 := by
-  exact ⟨vheWitnessMatches (-1), ⟨vKmc, Or.inr vEdscr, vheWitnessMairReady (-1)⟩, vTlb, vEmu, rfl, rfl,
+  exact ⟨vheWitnessMatches (-1), ⟨vKmc, Or.inr vEdscr, vheWitnessMairReady (-1), vE0pd⟩, vTlb, vEmu, rfl, rfl,
     vSee⟩
 
 
@@ -981,7 +985,11 @@ theorem gb10_cycle_hyps_sat_1210 :
       featureAt s.regs .FEAT_MTE_STORE_ONLY = false ∧
       PerfUserAccessOff s ∧
       -- decision 133: FEAT_MTE4 -> FEAT_PAuth2 (GB10: FEAT_MTE4 not implemented, Data.lean)
-      (featureAt s.regs .FEAT_MTE4 = true → featureAt s.regs .FEAT_PAuth2 = true) := by
+      (featureAt s.regs .FEAT_MTE4 = true → featureAt s.regs .FEAT_PAuth2 = true) ∧
+      -- decision 172 (Doug): RES0 of CPTR_EL3.ESM without FEAT_SME and of SCR_EL3.PIEn without FEAT_S1PIE / S1POE
+      ((featureAt s.regs .FEAT_SME = false → _get_CPTR_EL3_Type_ESM (Register.CPTR_EL3.get s.regs) = 0#1) ∧
+        (featureAt s.regs .FEAT_S1PIE = false → featureAt s.regs .FEAT_S1POE = false →
+          _get_SCR_EL3_Type_PIEn (Register.SCR_EL3.get s.regs) = 0#1)) := by
   obtain ⟨m, k, tlb, emu, el0, a64, see⟩ := gb10FaultState_cfg
   obtain ⟨btt, il, ss, ls64, ns⟩ := vhe_regs_new
   have mteSO : featureAt (vheWitness (-1)).regs .FEAT_MTE_STORE_ONLY = false := vMteSO
@@ -997,7 +1005,8 @@ theorem gb10_cycle_hyps_sat_1210 :
       have ha : featureAt (vheWitness (-1)).regs .FEAT_LS64_ACCDATA = false := vLs64Acc
       change featureAt (vheWitness (-1)).regs .FEAT_LS64_V = true ∨
         featureAt (vheWitness (-1)).regs .FEAT_LS64_ACCDATA = true at h
-      rw [hv, ha] at h; simp at h), ?_, ?_, mteSO, pmuOff, mte4⟩
+      rw [hv, ha] at h; simp at h), ?_, ?_, mteSO, pmuOff, mte4, ⟨fun _ => by change _get_CPTR_EL3_Type_ESM (Register.CPTR_EL3.get (vheWitness (-1)).regs) = 0#1; exact (gb10CptrEl3EsmRes0_iff _).1 (gb10CptrEl3EsmRes0_vheWitness (-1)),
+      fun _ _ => by change _get_SCR_EL3_Type_PIEn (Register.SCR_EL3.get (vheWitness (-1)).regs) = 0#1; exact (gb10ScrPienRes0_iff _).1 (gb10ScrPienRes0_vheWitness (-1))⟩⟩
   · intro _ alt halt pa a g p hok
     rw [allFault alt halt] at hok; cases hok
   · intro alt halt pa a g p hok
@@ -1055,7 +1064,11 @@ theorem gb10_cycle_hyps_sat_mapped_1210 :
       featureAt s.regs .FEAT_MTE_STORE_ONLY = false ∧
       PerfUserAccessOff s ∧
       -- decision 133: FEAT_MTE4 -> FEAT_PAuth2 (GB10: FEAT_MTE4 not implemented, Data.lean)
-      (featureAt s.regs .FEAT_MTE4 = true → featureAt s.regs .FEAT_PAuth2 = true) := by
+      (featureAt s.regs .FEAT_MTE4 = true → featureAt s.regs .FEAT_PAuth2 = true) ∧
+      -- decision 172 (Doug): RES0 of CPTR_EL3.ESM without FEAT_SME and of SCR_EL3.PIEn without FEAT_S1PIE / S1POE
+      ((featureAt s.regs .FEAT_SME = false → _get_CPTR_EL3_Type_ESM (Register.CPTR_EL3.get s.regs) = 0#1) ∧
+        (featureAt s.regs .FEAT_S1PIE = false → featureAt s.regs .FEAT_S1POE = false →
+          _get_SCR_EL3_Type_PIEn (Register.SCR_EL3.get s.regs) = 0#1)) := by
   obtain ⟨s, c, acc, inv, m, k, tlb, emu, el0, a64, see, hacc, htr, hnv, hw, hscope, hcls⟩ := gb10_cycle_hyps_sat_mapped
   -- unfold the existential to the concrete state for the new conjuncts
   obtain ⟨m, k, tlb, emu, el0, a64, see⟩ := Mapped.st_cfg (u := false)
@@ -1076,7 +1089,8 @@ theorem gb10_cycle_hyps_sat_mapped_1210 :
       change featureAt (vheWitness (-1)).regs .FEAT_LS64_V = true ∨
         featureAt (vheWitness (-1)).regs .FEAT_LS64_ACCDATA = true at h
       rw [hv, ha] at h; simp at h),
-    (fun _ _ h => h), ?_, ?_, mteSO, pmuOff, mte4⟩
+    (fun _ _ h => h), ?_, ?_, mteSO, pmuOff, mte4, ⟨fun _ => by change _get_CPTR_EL3_Type_ESM (Register.CPTR_EL3.get (vheWitness (-1)).regs) = 0#1; exact (gb10CptrEl3EsmRes0_iff _).1 (gb10CptrEl3EsmRes0_vheWitness (-1)),
+      fun _ _ => by change _get_SCR_EL3_Type_PIEn (Register.SCR_EL3.get (vheWitness (-1)).regs) = 0#1; exact (gb10ScrPienRes0_iff _).1 (gb10ScrPienRes0_vheWitness (-1))⟩⟩
   · have hne : (translate (Mapped.wCfg false) (memOf (Mapped.st false)) (accessOf (Mapped.wAcc false) true)
         (Mapped.st false).regs._PC).alts ≠ [] := by
       rw [Mapped.pc0, Mapped.memOf_st]; exact Mapped.altsNe

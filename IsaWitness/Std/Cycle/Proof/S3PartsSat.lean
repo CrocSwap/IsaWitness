@@ -181,6 +181,7 @@ private theorem wS3HypBase : S3HypBase wInv (witState witMemMapped) witMappedCfg
     by show featureAt witRegs .FEAT_RAS = true; rw [witFeats_get _ (by decide)]; decide⟩
   memCfg := wMemPremises
   gcsEnRes0 := fun _ => by decide
+  el3SysTrapRes0 := ⟨fun _ => by decide, fun _ _ => by decide⟩
   invCanon := by
     intro f w hw
     by_cases hf : f = addImmForm
