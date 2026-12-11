@@ -50,7 +50,7 @@ theorem getS1_e0pd_upper (s0 : State) (b : Bool) (hE : EvalTo (HaveE0PDExt ()) s
     exact el20_e0pd_upper s0 b hE
   · show OkRval (AArch64_S1TTWParamsEL10 (AArch64_GetVARange va)) s0 _
     rw [hv]
-    exact OkRval.ofOkR (el10_e0pd_upper s0 b hE)
+    exact el10_e0pd_upper s0 b hE
 
 /-- The same, read off a successful run (`CfgFacts.wpRun`). -/
 theorem wp_e0pd_upper {s : State} {regime : Regime} {va : BitVec 64} {wp : S1TTWParams}
