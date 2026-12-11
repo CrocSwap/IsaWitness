@@ -169,6 +169,7 @@ local macro "ua_leaf" : tactic => `(tactic| first
        · decide
        · first | exact Or.inl rfl | exact Or.inr ⟨rfl, by rw [el2Val _ (by ua_frame)]; simp_all [hostAt]⟩))
 
+set_option maxHeartbeats 3000000 in
 /-- Case A: CRn 11/15 with `op0` 00/10 (the IMPDEF scope's complement there): only the TIDCP1 block can trap. -/
 theorem unallocA_ps (hW : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
     (op0 : BitVec 2) (op1 : BitVec 3) (crn : BitVec 4) (op2 : BitVec 3) (crm : BitVec 4) (read : Bool) (t : Int)
@@ -204,7 +205,7 @@ theorem unallocA_ps (hW : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
   ua_eval
   all_goals ua_leaf
 
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 8000000 in
 /-- Case C: an ID-space read (`op0 = 11`, CRn 0): the feature-space trap (EL2 under TGE, else EL1), or Undefined. -/
 theorem unallocC_ps (hW : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
     (op0 : BitVec 2) (op1 : BitVec 3) (crn : BitVec 4) (op2 : BitVec 3) (crm : BitVec 4) (t : Int)

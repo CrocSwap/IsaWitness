@@ -6,6 +6,7 @@ public import IsaWitness.Std.Cycle.Proof.S3EsbHint
 public import IsaWitness.Std.Cycle.Proof.S3SysOpsWCall
 public import IsaWitness.Std.Cycle.Proof.S3PartTaken
 import all IsaWitness.Std.Cycle.Proof.S3EsbHint
+import all IsaWitness.Std.Cycle.Proof.S3EsbStep
 import all IsaWitness.Std.Cycle.Proof.S3PartTaken
 import IsaWitness.Std.Cycle.Proof.S3ExcCallsRunOK
 import all IsaWitness.Std.Cycle.Kit.Pilot.Internal.ExecInvSat

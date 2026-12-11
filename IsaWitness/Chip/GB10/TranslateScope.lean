@@ -89,7 +89,55 @@ theorem eq_of_isSomeNS {o : Option SecurityState} (h : isSomeNS o = true) : o = 
 
 theorem scope_regs : scopeState.regs = (vheWitness (-1)).regs := rfl
 
-theorem scopeCfg_isSome : (cfgAt scopeState 0#64).isSome = true := by decide +kernel
+/-- Every concrete-state query about `scopeState`, as one Boolean that the kernel evaluates once: within one
+declaration the kernel's caches share the model's reductions of the witness state, which separate
+`decide +kernel` calls each re-ran (about 3 s apiece). -/
+noncomputable def scopeChecks : Bool :=
+  (cfgAt scopeState 0#64).any (fun c => isEL20 c.regime &&
+      (c.ha &&
+      (c.hd &&
+      (decide ((translate c (fun _ => 0#8) (accessOf scopeAcc true) 0#64).reads = [0]))))) &&
+  (decide (runVal (AArch64_S1Enabled .Regime_EL20 scopeAcc.acctype) scopeState = some true) &&
+  (decide (scopeState.regs.PSTATE.EL = 0#2) &&
+  (decide (scopeState.regs.PSTATE.nRW = 0#1) &&
+  (featureAt scopeState.regs .FEAT_AA64EL0 &&
+  (decide (featureAt scopeState.regs .FEAT_AA32EL1 = false) &&
+  (decide (featureAt scopeState.regs .FEAT_AA32EL2 = false) &&
+  (decide (featureAt scopeState.regs .FEAT_AA32EL3 = false) &&
+  (isSomeNS (runVal (CurrentSecurityState ()) scopeState) &&
+  (decide (Register.SPESampleInFlight.get scopeState.regs = false) &&
+  ((runVal (AArch64_GenerateDebugExceptions ()) scopeState).isSome &&
+  (decide (_get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get scopeState.regs) = 0#1) &&
+  (decide (runVal (HaltOnBreakpointOrWatchpoint ()) scopeState = some false)))))))))))))
+
+theorem scopeChecks_ok : scopeChecks = true := by decide +kernel
+
+theorem scope_facts :
+    (cfgAt scopeState 0#64).any (fun c => isEL20 c.regime &&
+      (c.ha &&
+      (c.hd &&
+      (decide ((translate c (fun _ => 0#8) (accessOf scopeAcc true) 0#64).reads = [0]))))) = true ∧
+    runVal (AArch64_S1Enabled .Regime_EL20 scopeAcc.acctype) scopeState = some true ∧
+    scopeState.regs.PSTATE.EL = 0#2 ∧
+    scopeState.regs.PSTATE.nRW = 0#1 ∧
+    featureAt scopeState.regs .FEAT_AA64EL0 = true ∧
+    featureAt scopeState.regs .FEAT_AA32EL1 = false ∧
+    featureAt scopeState.regs .FEAT_AA32EL2 = false ∧
+    featureAt scopeState.regs .FEAT_AA32EL3 = false ∧
+    isSomeNS (runVal (CurrentSecurityState ()) scopeState) = true ∧
+    Register.SPESampleInFlight.get scopeState.regs = false ∧
+    (runVal (AArch64_GenerateDebugExceptions ()) scopeState).isSome = true ∧
+    _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get scopeState.regs) = 0#1 ∧
+    runVal (HaltOnBreakpointOrWatchpoint ()) scopeState = some false := by
+  have h := scopeChecks_ok
+  simp only [scopeChecks, Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h
+
+theorem scopeCfg_isSome : (cfgAt scopeState 0#64).isSome = true := by
+  have h := scope_facts.1
+  cases hc : cfgAt scopeState 0#64 with
+  | none => rw [hc] at h; exact absurd h (by decide)
+  | some c => rfl
 
 /-- The translation configuration at the witness. -/
 noncomputable def scopeCfg : Cfg := (cfgAt scopeState 0#64).get scopeCfg_isSome
@@ -97,9 +145,21 @@ noncomputable def scopeCfg : Cfg := (cfgAt scopeState 0#64).get scopeCfg_isSome
 theorem scopeCfg_eq : cfgAt scopeState 0#64 = some scopeCfg := (Option.some_get _).symm
 
 /-- The regime is VHE EL2&0 with hardware AF and dirty-state management. -/
-theorem scopeCfg_regime : scopeCfg.regime = .Regime_EL20 := eq_of_isEL20 (by decide +kernel)
-theorem scopeCfg_ha : scopeCfg.ha = true := by decide +kernel
-theorem scopeCfg_hd : scopeCfg.hd = true := by decide +kernel
+private theorem scopeCfg_facts : (isEL20 scopeCfg.regime &&
+    (scopeCfg.ha &&
+    (scopeCfg.hd &&
+    (decide ((translate scopeCfg (fun _ => 0#8) (accessOf scopeAcc true) 0#64).reads = [0]))))) = true := by
+  have h := scope_facts.1
+  rw [scopeCfg_eq, Option.any_some] at h
+  exact h
+
+
+theorem scopeCfg_regime : scopeCfg.regime = .Regime_EL20 := by
+  have h := scopeCfg_facts; simp only [Bool.and_eq_true, decide_eq_true_eq] at h; exact eq_of_isEL20 h.1
+theorem scopeCfg_ha : scopeCfg.ha = true := by
+  have h := scopeCfg_facts; simp only [Bool.and_eq_true, decide_eq_true_eq] at h; exact h.2.1
+theorem scopeCfg_hd : scopeCfg.hd = true := by
+  have h := scopeCfg_facts; simp only [Bool.and_eq_true, decide_eq_true_eq] at h; exact h.2.2.1
 
 theorem memOf_scope : memOf scopeState = fun _ => 0#8 := by
   funext a
@@ -109,10 +169,11 @@ theorem memOf_scope : memOf scopeState = fun _ => 0#8 := by
   exact Std.ExtHashMap.getD_empty
 
 theorem scope_reads : (translate scopeCfg (memOf scopeState) (accessOf scopeAcc true) 0#64).reads = [0] := by
-  rw [memOf_scope]; decide +kernel
+  have h := scopeCfg_facts; simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  rw [memOf_scope]; exact h.2.2.2
 
-theorem scope_debug_isSome : (runVal (AArch64_GenerateDebugExceptions ()) scopeState).isSome = true := by
-  decide +kernel
+theorem scope_debug_isSome : (runVal (AArch64_GenerateDebugExceptions ()) scopeState).isSome = true :=
+  scope_facts.2.2.2.2.2.2.2.2.2.2.1
 
 /-- `InScope` holds at the GB10 witness. -/
 theorem gb10_inScope : InScope scopeState 0#64 scopeAcc scopeCfg where
@@ -121,14 +182,14 @@ theorem gb10_inScope : InScope scopeState 0#64 scopeAcc scopeCfg where
   nonsecure := rfl
   kind := Or.inl rfl
   plain := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
-  s1on := by decide +kernel
-  execEL0 := by decide +kernel
-  aarch64 := by decide +kernel
-  aa64el0 := by decide +kernel
-  noA32 := by decide +kernel
-  curSS := eq_of_isSomeNS (by decide +kernel)
-  noSPE := by decide +kernel
-  debugQuiet := ⟨⟨_, (Option.some_get scope_debug_isSome).symm, Or.inr (by decide +kernel)⟩, by decide +kernel⟩
+  s1on := by rw [scopeCfg_regime]; exact scope_facts.2.1
+  execEL0 := scope_facts.2.2.1
+  aarch64 := scope_facts.2.2.2.1
+  aa64el0 := scope_facts.2.2.2.2.1
+  noA32 := ⟨scope_facts.2.2.2.2.2.1, scope_facts.2.2.2.2.2.2.1, scope_facts.2.2.2.2.2.2.2.1⟩
+  curSS := eq_of_isSomeNS scope_facts.2.2.2.2.2.2.2.2.1
+  noSPE := scope_facts.2.2.2.2.2.2.2.2.2.1
+  debugQuiet := ⟨⟨_, (Option.some_get scope_debug_isSome).symm, Or.inr scope_facts.2.2.2.2.2.2.2.2.2.2.2.1⟩, scope_facts.2.2.2.2.2.2.2.2.2.2.2.2⟩
   descMem := by
     intro a ha i hi
     rw [scope_reads] at ha
@@ -219,35 +280,111 @@ theorem memOf_mapped : memOf mappedState = mappedMem := by
   unfold mappedMem
   cases mappedBytes.reverse.find? (fun p => p.1 == a) <;> rfl
 
-theorem mappedCfg_isSome : (cfgAt mappedState 0#64).isSome = true := by decide +kernel
+/-- Whether an outcome is a successful translation. -/
+def outcomeOk : Translate.Outcome → Bool
+  | .ok .. => true
+  | .fault .. => false
+
+/-- Every concrete-state query about `mappedState`, as one Boolean that the kernel evaluates once: within one
+declaration the kernel's caches share the model's reductions of the witness state, which separate
+`decide +kernel` calls each re-ran (about 3 s apiece). -/
+noncomputable def mappedChecks : Bool :=
+  (cfgAt mappedState 0#64).any (fun c => isEL20 c.regime &&
+      (c.ha &&
+      (c.hd &&
+      (decide ((translate c mappedMem (accessOf scopeAcc true) 0#64).reads = [0, 0x1000]) &&
+      ((translate c mappedMem (accessOf scopeAcc false) 0#64).leaf.isSome &&
+      ((translate c mappedMem (accessOf scopeAcc false) 0#64).alts.all (fun alt => outcomeOk alt.outcome) &&
+      ((translate c mappedMem (accessOf scopeAcc true) 0#64).leaf.isSome &&
+      ((translate c mappedMem (accessOf scopeAcc true) 0#64).alts.all (fun alt => outcomeOk alt.outcome))))))))) &&
+  (decide (runVal (AArch64_S1Enabled .Regime_EL20 scopeAcc.acctype) mappedState = some true) &&
+  (decide (mappedState.regs.PSTATE.EL = 0#2) &&
+  (decide (mappedState.regs.PSTATE.nRW = 0#1) &&
+  (featureAt mappedState.regs .FEAT_AA64EL0 &&
+  (decide (featureAt mappedState.regs .FEAT_AA32EL1 = false) &&
+  (decide (featureAt mappedState.regs .FEAT_AA32EL2 = false) &&
+  (decide (featureAt mappedState.regs .FEAT_AA32EL3 = false) &&
+  (isSomeNS (runVal (CurrentSecurityState ()) mappedState) &&
+  (decide (Register.SPESampleInFlight.get mappedState.regs = false) &&
+  ((runVal (AArch64_GenerateDebugExceptions ()) mappedState).isSome &&
+  (decide (_get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get mappedState.regs) = 0#1) &&
+  (decide (runVal (HaltOnBreakpointOrWatchpoint ()) mappedState = some false)))))))))))))
+
+theorem mappedChecks_ok : mappedChecks = true := by decide +kernel
+
+theorem mapped_facts :
+    (cfgAt mappedState 0#64).any (fun c => isEL20 c.regime &&
+      (c.ha &&
+      (c.hd &&
+      (decide ((translate c mappedMem (accessOf scopeAcc true) 0#64).reads = [0, 0x1000]) &&
+      ((translate c mappedMem (accessOf scopeAcc false) 0#64).leaf.isSome &&
+      ((translate c mappedMem (accessOf scopeAcc false) 0#64).alts.all (fun alt => outcomeOk alt.outcome) &&
+      ((translate c mappedMem (accessOf scopeAcc true) 0#64).leaf.isSome &&
+      ((translate c mappedMem (accessOf scopeAcc true) 0#64).alts.all (fun alt => outcomeOk alt.outcome))))))))) = true ∧
+    runVal (AArch64_S1Enabled .Regime_EL20 scopeAcc.acctype) mappedState = some true ∧
+    mappedState.regs.PSTATE.EL = 0#2 ∧
+    mappedState.regs.PSTATE.nRW = 0#1 ∧
+    featureAt mappedState.regs .FEAT_AA64EL0 = true ∧
+    featureAt mappedState.regs .FEAT_AA32EL1 = false ∧
+    featureAt mappedState.regs .FEAT_AA32EL2 = false ∧
+    featureAt mappedState.regs .FEAT_AA32EL3 = false ∧
+    isSomeNS (runVal (CurrentSecurityState ()) mappedState) = true ∧
+    Register.SPESampleInFlight.get mappedState.regs = false ∧
+    (runVal (AArch64_GenerateDebugExceptions ()) mappedState).isSome = true ∧
+    _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get mappedState.regs) = 0#1 ∧
+    runVal (HaltOnBreakpointOrWatchpoint ()) mappedState = some false := by
+  have h := mappedChecks_ok
+  simp only [mappedChecks, Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h
+
+theorem mappedCfg_isSome : (cfgAt mappedState 0#64).isSome = true := by
+  have h := mapped_facts.1
+  cases hc : cfgAt mappedState 0#64 with
+  | none => rw [hc] at h; exact absurd h (by decide)
+  | some c => rfl
 
 /-- The translation configuration at the mapped witness. -/
 noncomputable def mappedCfg : Cfg := (cfgAt mappedState 0#64).get mappedCfg_isSome
 
 theorem mappedCfg_eq : cfgAt mappedState 0#64 = some mappedCfg := (Option.some_get _).symm
 
-theorem mappedCfg_regime : mappedCfg.regime = .Regime_EL20 := eq_of_isEL20 (by decide +kernel)
-theorem mappedCfg_ha : mappedCfg.ha = true := by decide +kernel
-theorem mappedCfg_hd : mappedCfg.hd = true := by decide +kernel
+private theorem mappedCfg_facts : (isEL20 mappedCfg.regime &&
+    (mappedCfg.ha &&
+    (mappedCfg.hd &&
+    (decide ((translate mappedCfg mappedMem (accessOf scopeAcc true) 0#64).reads = [0, 0x1000]) &&
+    ((translate mappedCfg mappedMem (accessOf scopeAcc false) 0#64).leaf.isSome &&
+    ((translate mappedCfg mappedMem (accessOf scopeAcc false) 0#64).alts.all (fun alt => outcomeOk alt.outcome) &&
+    ((translate mappedCfg mappedMem (accessOf scopeAcc true) 0#64).leaf.isSome &&
+    ((translate mappedCfg mappedMem (accessOf scopeAcc true) 0#64).alts.all (fun alt => outcomeOk alt.outcome))))))))) = true := by
+  have h := mapped_facts.1
+  rw [mappedCfg_eq, Option.any_some] at h
+  exact h
+
+
+theorem mappedCfg_regime : mappedCfg.regime = .Regime_EL20 := by
+  have h := mappedCfg_facts; simp only [Bool.and_eq_true, decide_eq_true_eq] at h; exact eq_of_isEL20 h.1
+theorem mappedCfg_ha : mappedCfg.ha = true := by
+  have h := mappedCfg_facts; simp only [Bool.and_eq_true, decide_eq_true_eq] at h; exact h.2.1
+theorem mappedCfg_hd : mappedCfg.hd = true := by
+  have h := mappedCfg_facts; simp only [Bool.and_eq_true, decide_eq_true_eq] at h; exact h.2.2.1
 
 theorem mapped_reads :
     (translate mappedCfg (memOf mappedState) (accessOf scopeAcc true) 0#64).reads = [0, 0x1000] := by
-  rw [memOf_mapped]; decide +kernel
-
-/-- Whether an outcome is a successful translation. -/
-def outcomeOk : Translate.Outcome → Bool
-  | .ok .. => true
-  | .fault .. => false
+  have h := mappedCfg_facts; simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  rw [memOf_mapped]; exact h.2.2.2.1
 
 /-- The walk reaches the level-1 block leaf, and every allowed outcome is a successful translation. -/
 theorem mapped_success (aligned : Bool) :
     (translate mappedCfg (memOf mappedState) (accessOf scopeAcc aligned) 0#64).leaf.isSome = true ∧
       (translate mappedCfg (memOf mappedState) (accessOf scopeAcc aligned) 0#64).alts.all
         (fun alt => outcomeOk alt.outcome) = true := by
-  rw [memOf_mapped]; cases aligned <;> decide +kernel
+  have h := mappedCfg_facts; simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  rw [memOf_mapped]; cases aligned
+  · exact ⟨h.2.2.2.2.1, h.2.2.2.2.2.1⟩
+  · exact ⟨h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2⟩
 
-theorem mapped_debug_isSome : (runVal (AArch64_GenerateDebugExceptions ()) mappedState).isSome = true := by
-  decide +kernel
+theorem mapped_debug_isSome : (runVal (AArch64_GenerateDebugExceptions ()) mappedState).isSome = true :=
+  mapped_facts.2.2.2.2.2.2.2.2.2.2.1
 
 /-- `InScope` holds at the mapped GB10 witness. -/
 theorem gb10_inScope_mapped : InScope mappedState 0#64 scopeAcc mappedCfg where
@@ -256,14 +393,14 @@ theorem gb10_inScope_mapped : InScope mappedState 0#64 scopeAcc mappedCfg where
   nonsecure := rfl
   kind := Or.inl rfl
   plain := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
-  s1on := by decide +kernel
-  execEL0 := by decide +kernel
-  aarch64 := by decide +kernel
-  aa64el0 := by decide +kernel
-  noA32 := by decide +kernel
-  curSS := eq_of_isSomeNS (by decide +kernel)
-  noSPE := by decide +kernel
-  debugQuiet := ⟨⟨_, (Option.some_get mapped_debug_isSome).symm, Or.inr (by decide +kernel)⟩, by decide +kernel⟩
+  s1on := by rw [mappedCfg_regime]; exact mapped_facts.2.1
+  execEL0 := mapped_facts.2.2.1
+  aarch64 := mapped_facts.2.2.2.1
+  aa64el0 := mapped_facts.2.2.2.2.1
+  noA32 := ⟨mapped_facts.2.2.2.2.2.1, mapped_facts.2.2.2.2.2.2.1, mapped_facts.2.2.2.2.2.2.2.1⟩
+  curSS := eq_of_isSomeNS mapped_facts.2.2.2.2.2.2.2.2.1
+  noSPE := mapped_facts.2.2.2.2.2.2.2.2.2.1
+  debugQuiet := ⟨⟨_, (Option.some_get mapped_debug_isSome).symm, Or.inr mapped_facts.2.2.2.2.2.2.2.2.2.2.2.1⟩, mapped_facts.2.2.2.2.2.2.2.2.2.2.2.2⟩
   descMem := by
     intro a ha i hi
     rw [mapped_reads] at ha

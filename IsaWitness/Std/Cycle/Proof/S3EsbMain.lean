@@ -5,6 +5,7 @@ module
 public import IsaWitness.Std.Cycle.Proof.S3EsbHint
 public import IsaWitness.Std.Cycle.Proof.S3PartTaken
 import all IsaWitness.Std.Cycle.Proof.S3EsbHint
+import all IsaWitness.Std.Cycle.Proof.S3EsbStep
 import all IsaWitness.Std.Cycle.Proof.S3UserSysReg
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.Weaken

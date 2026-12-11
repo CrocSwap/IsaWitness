@@ -67,6 +67,36 @@ structure PrimNoSee : Prop where
   drawSame : ∀ {α : Type} (u : Undef α) (l : ChoiceLabel) (s t : IsaWitness.Std.State) (v : α),
     u.run l s = .ok v t → Drive.Same s t
 
+/-- `Raises ks` without `.see` in `ks` gives `NoSee` (calls and draws are `PrimNoSee`'s business). -/
+theorem Prog.NoSee.of_raises {ks : List RaiseKind} (hks : RaiseKind.see ∉ ks) {p : Prog} (h : p.Raises ks) :
+    Prog.NoSee p := by
+  induction h with
+  | done => exact .done
+  | setRegs _ ih => exact .setRegs ih
+  | bump _ ih => exact .bump ih
+  | skip _ ih => exact .skip ih
+  | peek _ ih => exact .peek ih
+  | choose _ ih => exact .choose ih
+  | test _ _ iht ihe => exact .test iht ihe
+  | call _ ih => exact .call ih
+  | @raise e hr =>
+    refine .raise fun s => ?_
+    have h1 := hr s
+    cases hE : e s <;> rw [hE] at h1 <;> first | rfl | exact absurd h1 hks
+
+/-- Every `NoSee` program is `SeeClean`. -/
+theorem Prog.SeeClean.of_noSee {p : Prog} (h : Prog.NoSee p) : Prog.SeeClean p := by
+  cases h with
+  | done => exact .done
+  | setRegs hk => exact .setRegs hk
+  | bump hk => exact .bump (Prog.SeeClean.of_noSee hk)
+  | skip hk => exact .skip (Prog.SeeClean.of_noSee hk)
+  | peek hk => exact .peek fun v => Prog.SeeClean.of_noSee (hk v)
+  | choose hk => exact .choose fun v => Prog.SeeClean.of_noSee (hk v)
+  | test ht he => exact .test (Prog.SeeClean.of_noSee ht) (Prog.SeeClean.of_noSee he)
+  | call hk => exact .call hk
+  | raise _ => exact .raise
+
 theorem Prog.NoSee.run (hP : PrimNoSee) {p : Prog} (hp : Prog.NoSee p) :
     ∀ {s t : IsaWitness.Std.State} {e : exception}, p.run s = .error (.User e) t → IsSEE e = false := by
   induction hp with

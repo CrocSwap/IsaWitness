@@ -1,1 +1,0 @@
-Parked for the Cycle land: S3SysUnalloc went red under ct-1 stage 2 (12d8708), with whnf heartbeat timeouts at 204/208; it was green before. S3SysUnallocSat is its only importer, and nothing imports that. Re-add with ct-1's fix.
