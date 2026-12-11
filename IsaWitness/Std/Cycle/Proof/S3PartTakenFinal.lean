@@ -87,17 +87,17 @@ abbrev EsbHintRes : Prop :=
   ∀ {W : Footprint} {sX u : IsaWitness.Std.State}, GapCtx W sX →
     PartTakenTerm (Call.userSys (.hint .SystemHintOp_ESB)) →
     WriteFpOK W → W.Pairwise Exception.Disj → sX.regs.PSTATE.nRW = 0#1 → DataMemoryBacked sX →
-    UserView.CycleInterruptEntryConfig u.regs → (∀ h, UserSysOp.hint .SystemHintOp_ESB = .hint h → HintWaitPremise W h) →
+    UserView.CycleInterruptEntryConfig u.regs →
     EL3TrapsAt W sX → ExecInvW W sX u → PartTakenQ u (.userSys (.hint .SystemHintOp_ESB)) →
     RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.userSys (.hint .SystemHintOp_ESB)).run u)
 
 /-- **S3 part-taken at `PartTakenQ`** (decision 145 binding). Bound: Gaps 3, 4, 5 (`.write`, `.writeP`, `.writePO`),
 6, 7, 8, 9, 11, 11R, 11T, 12, 12T, 13, 14, 15 and `el3Traps`. Still open (ct-1's or unbound): `census`,
-`drawsSafe`, `seeRetryInv`, `timedWaitArgs`, `hintWaitArgs`; plus the residuals above. -/
+`drawsSafe`, `seeRetryInv`, `timedWaitArgs` (only `waitStateLocs ⊆ W`, decision 147); plus the residuals above. -/
 theorem s3_partTaken_final :
     type_of% (fun census drawsSafe seeRetryInv
         (memRes : MemCallRes) timedWaitArgs (dcRes : DcLeavesRes) (psRes : WritePStateRes)
-        (dispRes : SysRegDispatchRes) hintWaitArgs (esbRes : EsbHintRes) =>
+        (dispRes : SysRegDispatchRes) (esbRes : EsbHintRes) =>
       s3_partTaken_of_gaps2 (Q := @PartTakenQ) (census := census) (drawsSafe := drawsSafe)
         (seeRetryInv := seeRetryInv) (excArgs := excArgs_gap) (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
         (memReadArgs := fun hC hB hI =>
@@ -114,16 +114,16 @@ theorem s3_partTaken_final :
         (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
           sysCalls_gap op hC hNT hW hWd ha64 hI hQ (dcRes hC).1 (dcRes hC).2)
         (sysCallsT := sysCallsT_of_writePState psRes)
-        (sysRegCallsT := sysRegCallsT_of_dispatchQ dispRes) (hintWaitArgs := hintWaitArgs)
+        (sysRegCallsT := sysRegCallsT_of_dispatchQ dispRes)
         (userSysOtherCalls := userSysOtherCalls_gap)
-        (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hHW hT hI hQ => by
+        (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hQ => by
           by_cases hE : op = .hint .SystemHintOp_ESB
-          · subst hE; exact esbRes hC hTerm hW hWd ha64 hB hCfg hHW hT hI hQ
+          · subst hE; exact esbRes hC hTerm hW hWd ha64 hB hCfg hT hI hQ
           · exact userSysCallsT_gap op hC hTerm hW hWd ha64 hB hCfg hT hI hQ
               (fun f o hQ' => sysCallsT_of_writePState psRes f o hC hI hQ') (fun h => absurd h hE))
         (debugCalls := fun op _ => debugCalls_gap op) (failDsbTransaction := fun hC hI hQ => failDsbTransaction_gap hC hI hQ)
         (otherCalls := fun hC hW hWd ha64 hI hT => otherCalls_gap hC hW hWd ha64 hI hT)) :=
-  fun census drawsSafe seeRetryInv memRes timedWaitArgs dcRes psRes dispRes hintWaitArgs esbRes =>
+  fun census drawsSafe seeRetryInv memRes timedWaitArgs dcRes psRes dispRes esbRes =>
     s3_partTaken_of_gaps2 (Q := @PartTakenQ) (census := census) (drawsSafe := drawsSafe)
       (seeRetryInv := seeRetryInv) (excArgs := excArgs_gap) (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
       (memReadArgs := fun hC hB hI =>
@@ -140,11 +140,11 @@ theorem s3_partTaken_final :
       (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
         sysCalls_gap op hC hNT hW hWd ha64 hI hQ (dcRes hC).1 (dcRes hC).2)
       (sysCallsT := sysCallsT_of_writePState psRes)
-      (sysRegCallsT := sysRegCallsT_of_dispatchQ dispRes) (hintWaitArgs := hintWaitArgs)
+      (sysRegCallsT := sysRegCallsT_of_dispatchQ dispRes)
       (userSysOtherCalls := userSysOtherCalls_gap)
-      (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hHW hT hI hQ => by
+      (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hQ => by
         by_cases hE : op = .hint .SystemHintOp_ESB
-        · subst hE; exact esbRes hC hTerm hW hWd ha64 hB hCfg hHW hT hI hQ
+        · subst hE; exact esbRes hC hTerm hW hWd ha64 hB hCfg hT hI hQ
         · exact userSysCallsT_gap op hC hTerm hW hWd ha64 hB hCfg hT hI hQ
             (fun f o hQ' => sysCallsT_of_writePState psRes f o hC hI hQ') (fun h => absurd h hE))
       (debugCalls := fun op _ => debugCalls_gap op) (failDsbTransaction := fun hC hI hQ => failDsbTransaction_gap hC hI hQ)

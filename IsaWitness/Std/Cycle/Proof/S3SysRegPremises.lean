@@ -126,6 +126,60 @@ theorem el3SysTrap24_of_gapCtx {W : Footprint} {sX u : State} (hC : GapCtx W sX)
     RunOK2 (ExecInvW W sX) (ExecW sX) (ExcTakenDone W sX) ((Call.exc (.systemAccessTrap 3#2 24)).run u) :=
   el3SysTrap24_of_gapFp hC.foot hW ha64 hI
 
+
+/-! ## The gap footprint's upper bound (for frame side conditions such as pipeline's `dbgW`) -/
+
+/-- Every location a gap footprint can contain. -/
+def gapFpBound : List Loc :=
+  Cycle.takenLocs ++ CycleAmbient.tail ++ [Loc.bBool .«__ExclusiveMonitorSet», .field .RC, .bInt .SEE]
+
+theorem mem_gapFpBound_of_gapCtx {W : Footprint} {sX : State} (hC : GapCtx W sX) : ∀ l ∈ W, l ∈ gapFpBound := by
+  obtain ⟨ws, cs, rfl, hws⟩ := hC.foot
+  exact fun l hl => mem_gapFp hws hl
+
+/-- A location list disjoint from `gapFpBound` (a closed `decide` fact) is disjoint from every gap footprint. -/
+theorem noOverlap_of_gapCtx {W : Footprint} {sX : State} (hC : GapCtx W sX) {L : List Loc}
+    (hL : ∀ k ∈ L, ∀ l ∈ gapFpBound, UserView.LocAlg.overlap k l = false) :
+    ∀ k ∈ L, ∀ l ∈ W, UserView.LocAlg.overlap k l = false :=
+  fun k hk l hl => hL k hk l (mem_gapFpBound_of_gapCtx hC l hl)
+
+
+/-! ## The census readiness atoms at the fetch state (pipeline's `dbg`) -/
+
+/-- `CensusReady` at the pre-decode state, from the gap context (the census part of `userReady_of_reachExec`, which
+needs no form). Gives the sysreg dispatch's `dbg : DebugResourcesWellFormed sX.regs` as `.debugResources`. -/
+theorem censusReady_of_gapCtx {W : Footprint} {sX : State} (hC : GapCtx W sX) : CensusReady sX.regs := by
+  obtain ⟨inv, s, c, acc, sF, drawn, w, H0, hReach⟩ := hC.reach
+  have H := H0.toS3HypBase
+  obtain ⟨s4, hRF, hFetch, hMid⟩ := hReach
+  obtain ⟨hU4, -⟩ := s4_chain inv s c acc H H.hnoReset s4 drawn hRF
+  obtain ⟨_, _, hRegsF, hStepF, -⟩ := fetchInstr_ok_facts inv s c acc H H.hnoReset H.noResidual H.hnoIllegal
+    H.syncCfg H.nonSecure s4 drawn hRF _ sF hFetch
+  have tr : ∀ {α : Type} {p : Regs → α}, SetupStable p → p sX.regs = p s4.regs := fun st => by
+    have h1 := userMid_stable st sF .__A64 w hStepF hMid
+    rw [hRegsF] at h1
+    exact h1.trans (st.fetch s4 _)
+  have hFI : sX.regs.FeatureImpl = s4.regs.FeatureImpl := tr setupStable_featureImpl
+  have hInt : sX.regs.bank_Int = s4.regs.bank_Int := tr setupStable_bIntAll
+  have b64 : ∀ k : Bank_BitVec_64, k ≠ .PMCCNTR_EL0 → k ≠ .PMOVSCLR_EL0 → k ≠ .PMOVSSET_EL0 →
+      k ≠ .PMICNTR_EL0 → k ≠ .SPESampleEvents → sX.regs.bank_BitVec_64 k = s4.regs.bank_BitVec_64 k :=
+    fun k h1 h2 h3 h4 h5 => tr (setupStable_b64 k h1 h2 h3 h4 h5)
+  exact censusReady_of_fields (r1 := s4.regs) hFI hInt
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    (b64 _ (by decide) (by decide) (by decide) (by decide) (by decide))
+    hU4.census
+
 /-! ## SVE / SME access traps to EL3 (`ec = 25`, `29`) -/
 
 /-- Classes 25 and 29 are plain `ExceptionSyndrome` records (as class 0 in `scalarSystemSyndrome_keeps`). -/

@@ -233,7 +233,7 @@ theorem execForm_runOK_of_gaps {Q : ∀ {α : Type}, IsaWitness.Std.State → Ca
             fun va v acc hkc => hOpen.2.2.2.2.2 va v acc
               ((execInvW_featureAt_eq hI .FEAT_LS64).trans
                 (hLs64Off (hLs64Calls .store64BRet (by simp) hkc)))⟩)
-          (fun tw h => timedWaitArgs tw hI h)
+          (fun tw h => timedWait_runOK2_of_premise hWriteFpOK hWriteDisj ha64 hI tw (timedWaitArgs tw hI h))
           (fun op hne h => sysCalls op hne hWriteFpOK hWriteDisj ha64 hI h)
           (fun op hne hnt h => userSysOtherCalls op hne hnt hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hI h)
           (fun op h => debugCalls op hWriteFpOK hWriteDisj ha64 hI h)

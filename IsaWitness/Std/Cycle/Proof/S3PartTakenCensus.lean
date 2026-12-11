@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3TimedWaitEl3
 public import IsaWitness.Std.Cycle.Proof.S3WaitPremises
 import all IsaWitness.Std.Cycle.Proof.S3WaitPremises
 public import IsaWitness.Std.Cycle.Proof.S3TakenOutcome
@@ -102,6 +103,19 @@ then `PartTakenCensusOK`'s fields 4–7 unchanged. -/
     (inv : InventoryWitnesses) : Prop :=
   ∀ f (w : FormWitness f), inv f = some w → PartTakenCensusOK2 Q w
 
+
+/-- Gap 10 run (decision 147): a timed wait ends in `CallTaken`, the EL3 `TWE` / `TWI` trap included
+(`S3TimedWaitEl3`); only `waitStateLocs ⊆ W` is needed. -/
+theorem timedWait_runOK2_el3 {W : Footprint} (hW : WriteFpOK W) (hWd : W.Pairwise Exception.Disj)
+    (hWait : ∀ l ∈ waitStateLocs, l ∈ W) {sX u : IsaWitness.Std.State} (ha64 : sX.regs.PSTATE.nRW = 0#1)
+    (hI : ExecInvW W sX u) (hT : EL3TrapsAt W sX) (tw : TimedWait) :
+    RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.userSys (.timedWait tw)).run u) := by
+  refine runOK2_weaken_taken (fun _ => callTaken_of_timedWaitTaken) ?_
+  have hE := wfxEl3TrapT_of_el3TrapsAt hW ha64 hT
+  cases tw with
+  | event timeout => exact hintWfeTimedE3_runOK2 hW hWd hWait ha64 hI hE timeout.toNat
+  | interrupt timeout => exact hintWfiTimedE3_runOK2 hW hWd hWait ha64 hI hE timeout.toNat
+
 /-- `s3_partTaken_of_gaps` with the reshaped census (`PartTakenInventoryCensus2`): the write footprint is the census
 footprint `execWritesFp (censusWrites w ++ callWrites w.effects.calls)`, register updates are census updates
 (`prog_runOK_execInvTS_sets`), and `WriteFpOK` comes from `CensusFpOK`. `drawsSafe` is guarded by `S3Hyp`
@@ -185,10 +199,11 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
       (∀ va v acc, featureAt u.regs .FEAT_LS64_V = false ∧ featureAt u.regs .FEAT_LS64_ACCDATA = false →
         Q u (.mem (.store64BRet va v acc)) →
         RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.mem (.store64BRet va v acc)).run u)))
-    -- **Gap 10 (`UserSysOp.timedWait` — EL3 `SCR_EL3.TWE`/`TWI = 0#1`, `waitStateLocs ⊆ W`, and EL0 `EndOfInstruction ()`)**.
+    -- **Gap 10 (`UserSysOp.timedWait`; decision 147: the EL3 `TWE`/`TWI` trap is an allowed outcome
+    -- (`S3TimedWaitEl3`, decision 111 option B), so only `waitStateLocs ⊆ W` is left)**.
     (timedWaitArgs : ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (tw : TimedWait),
       GapCtx W sX →
-      ExecInvW W sX u → Q u (.userSys (.timedWait tw)) → TimedWaitPremise W sX u tw)
+      ExecInvW W sX u → Q u (.userSys (.timedWait tw)) → ∀ l ∈ waitStateLocs, l ∈ W)
     -- **Gap 11 (non-terminal `Call.sys`: `accessCheck`, `instr`, `instrR`, `instr128`, `read128`, `write128`; strong
     -- shape)**.
     (sysCalls : ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (op : SysOp), GapCtx W sX → ¬ PartTakenTerm (Call.sys op) →
@@ -208,9 +223,6 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
       WriteFpOK W → W.Pairwise Exception.Disj → sX.regs.PSTATE.nRW = 0#1 → DataMemoryBacked sX →
       UserView.CycleInterruptEntryConfig u.regs → EL3TrapsAt W sX → ExecInvW W sX u → Q u (.sys op) →
       RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.sys op).run u))
-    -- **Gap 10b (plain `WFE` / `WFI` hint wait premise, `HintWaitPremise`)**.
-    (hintWaitArgs : ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (op : SystemHintOp),
-      ExecInvW W sX u → Q u (.userSys (.hint op)) → HintWaitPremise W op)
     -- **Gap 12 (Non-`timedWait`, non-terminal `Call.userSys`: `dcZva`; strong shape)**.
     (userSysOtherCalls : ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (op : UserSysOp),
       GapCtx W sX →
@@ -226,7 +238,7 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
       GapCtx W sX →
       PartTakenTerm (Call.userSys op) →
       WriteFpOK W → W.Pairwise Exception.Disj → sX.regs.PSTATE.nRW = 0#1 → DataMemoryBacked sX →
-      UserView.CycleInterruptEntryConfig u.regs → (∀ h, op = .hint h → HintWaitPremise W h) →
+      UserView.CycleInterruptEntryConfig u.regs →
       EL3TrapsAt W sX → ExecInvW W sX u → Q u (.userSys op) →
       RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.userSys op).run u))
     -- **Gap 13 (`Call.debug` — rows 9–10)**.
@@ -333,7 +345,7 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
               · cases h : featureAt s.regs .FEAT_LS64_ACCDATA with
                 | false => rfl
                 | true => exact absurd (H.ls64Dep (Or.inr h)) (by rw [hs]; decide))⟩)
-          (fun tw h => timedWaitArgs tw hCtx hI h)
+          (fun tw h => timedWait_runOK2_el3 hWriteFpOK hWriteDisj (timedWaitArgs tw hCtx hI h) ha64 hI hEL3 tw)
           (fun op hne h => sysCalls op hCtx hne hWriteFpOK hWriteDisj ha64 hI h)
           (fun op hne hnt h => userSysOtherCalls op hCtx hne hnt hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hI h)
           (fun op h => debugCalls op hCtx hWriteFpOK hWriteDisj ha64 hI h)
@@ -348,8 +360,7 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
           (fun _ h hne => h.elim id fun h0 => absurd h0.2 hne) <|
         callT_runOK2_of_gaps c hQ hT (fun f o h => sysCallsT f o hCtx hI h)
           (fun op ht hne h => sysRegCallsT op hCtx ht hne hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hEL3 hI h)
-          (fun op ht h => userSysCallsT op hCtx ht hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI)
-            (fun h' hop => by subst hop; exact hintWaitArgs h' hI h) hEL3 hI h))
+          (fun op ht h => userSysCallsT op hCtx ht hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hEL3 hI h))
       (fun e u hrk hI => by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hrk
         rcases hrk with hU | hS | hT | hP
