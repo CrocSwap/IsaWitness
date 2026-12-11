@@ -382,5 +382,4 @@ theorem exactSegment {real : Type} [Sail.SailReal real] (pc : Int) (word : BitVe
     Sail.BitVec.castWidth_eq, Nat.reduceSub, Nat.reduceAdd, singletonSlice, Bool.and_assoc,
     Bool.or_assoc] <;> rfl
 
-#print axioms exactSegment
 end IsaWitness.Std.Decode.SimdSegments.S03

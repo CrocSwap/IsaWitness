@@ -409,7 +409,6 @@ theorem runSegments_snoc (tail : SailM Unit) (before : List (SailM Bool)) (last 
       EStateM.bind segment (fun skip => if skip then runSegments tail (rest ++ [last]) else pure ())
     rw [ih]
 
-#print axioms runTerminal_eq
 
 @[expose] def certifiedSegment (routes : List (List Route)) (index : Nat) (mask value : BitVec 32)
     (floor : Option Int) (target : Int) (excluded : List Guard := []) : Bool :=
@@ -445,14 +444,6 @@ theorem findCertifiedSegment {word mask value : BitVec 32} (blocks : List (List 
   have proof := List.all_eq_true.mp splitCertificate.1 _ inRoutes
   exact runSegment_skip block s floor pinned lower excluded rejects proof
 
-#print axioms findCertifiedSegment
 
-#print axioms decodeTop
-#print axioms decodeSegments
-#print axioms runSegments_take
 
-#print axioms runSegment_skip
-#print axioms runSegment_take
-#print axioms Guard.determine_sound
-#print axioms singletonSlice
 end IsaWitness.Std.Decode.SimdRouting

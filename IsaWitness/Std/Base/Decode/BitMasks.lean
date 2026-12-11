@@ -149,6 +149,5 @@ theorem decodeMasks_run (N : BitVec 1) (imms immr : BitVec 6) (imm : Bool) (widt
         bind, EStateM.bind, pure, EStateM.pure, Sail.BitVec.castWidth_eq, sailThrow, PreSail.sailThrow, throw,
         MonadExceptOf.throw, EStateM.throw] <;> rfl
 
-#print axioms decodeMasks_run
 
 end IsaWitness.Std.BitMasks

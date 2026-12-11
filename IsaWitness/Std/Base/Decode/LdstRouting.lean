@@ -84,6 +84,4 @@ theorem iteBind (c : Prop) [Decidable c] (a b : SailM Unit) :
       if c then (a >>= fun _ => pure false) else (b >>= fun _ => pure false) := by
   split <;> rfl
 
-#print axioms decodeTop
-#print axioms slice0Extract
 end IsaWitness.Std.Decode.LdstRouting

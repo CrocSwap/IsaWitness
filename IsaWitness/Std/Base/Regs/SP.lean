@@ -26,5 +26,3 @@ theorem sp_set_el0 (v : BitVec 64) (s : State) (el0 : s.regs.PSTATE.EL = 0#2) :
     simp [bind, EStateM.bind, PreSail.readReg_apply, PreSail.writeReg_apply, Register.PSTATE, Register.SP_EL0, h, el0, EL0]
 
 end IsaWitness.Std.Regs
-#print axioms IsaWitness.Std.Regs.sp_read_el0
-#print axioms IsaWitness.Std.Regs.sp_set_el0

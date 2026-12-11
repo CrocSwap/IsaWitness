@@ -391,5 +391,4 @@ theorem exactSegment (pc : Int) (word : BitVec 32) :
     Sail.BitVec.castWidth_eq, Nat.reduceSub, Nat.reduceAdd, singletonSlice, Bool.and_assoc,
     Bool.or_assoc, bne, nestedGuard, iteTrueFalse, slice0Extract] <;> rfl
 
-#print axioms exactSegment
 end IsaWitness.Std.Decode.LdstSegments.S07

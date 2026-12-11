@@ -63,5 +63,4 @@ theorem decodeCertified {real : Type} [Sail.SailReal real]
   decodeCertifiedWith (real := real) pc s index inside floor target arm pinned top lower ready []
     (fun _ h => by cases h) certificate winner
 
-#print axioms decodeCertified
 end IsaWitness.Std.Decode.LdstSegments

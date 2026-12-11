@@ -21,4 +21,3 @@ theorem featureAt_congr {r r' : Regs} (h : r.FeatureImpl = r'.FeatureImpl) (f : 
   unfold featureAt; rw [h]
 
 end IsaWitness.Std
-#print axioms IsaWitness.Std.featureAt_congr

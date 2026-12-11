@@ -39,7 +39,5 @@ theorem bump_eq {α : Type} (site : Nat) (u : Undef α) (hu : u.Pure) (k : Prog)
     simp only [bind, EStateM.bind, h, hv]
   · simp only [bind, EStateM.bind, h]
 
-#print axioms undef_pure
-#print axioms bump_eq
 
 end IsaWitness.Std
