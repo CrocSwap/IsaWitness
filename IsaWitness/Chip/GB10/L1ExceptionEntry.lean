@@ -100,7 +100,9 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
       ⟨"FP-kernel/LDP heavy forms (~77, listed in HeavyFormsSeeFree) raise only Undefined/ExceptionTaken/" ++
         "Unpredictable; proof pending FP-library summary lemmas", none⟩,
       ⟨"EL0 system-register access and PSTATE writes: per-register handlers proved for 1563 of 1610 roots " ++
-        "(ledger committed); the top-level SysRegRead/Write wrapper composition and 47 handlers are pending", none⟩],
+        "(ledger committed); the top-level SysRegRead/Write wrapper composition and 47 handlers are pending", none⟩,
+      ⟨"census-slow forms (listed in CensusSlow): the census obligation of each such form holds; proof pending " ++
+        "(the exact obligation does not build under 200 s)", none⟩],
     userView := IsaWitness.Std.L1.current.userView.map fun row =>
       if row.key = "projected per-form effect completeness" then
         { row with evidence := some ⟨_, @gb10_release_projectedEffects⟩ }
