@@ -86,12 +86,10 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
     cycle := IsaWitness.Std.L1.current.cycle ++ [
       ⟨"GB10 cycle uses lawful Sail reals (the standard Rat instance satisfies SailReal.Laws)",
         some ⟨_, gb10_release_real_scope_inhabited⟩⟩,
-      -- Decision-named S3 residuals (decision 136): open hypotheses of `s3_partTaken_final`, listed so a card reader
+      -- Decision-named S3 residuals (decision 136): open hypotheses of `s3_partTaken_final_scoped` and its scope (`LandScopeQ`), listed so a card reader
       -- sees them. Each row stays `none` until its gap discharges the hypothesis.
-      ⟨"S3 residual (decision 111, memReadArgs/memStoreArgs): NoVaRangeStraddle - the bytes of an EL0 data access " ++
-        "share VA bit 55 (TTBR0/TTBR1 select); per-access premise in S3GapReadArgs", none⟩,
-      ⟨"ordered pair loads (LDIAPP, FEAT_LRCPC3) outside 16-byte halves not covered; vacuous on GB10 (LRCPC3 off)",
-        none⟩,
+      ⟨"SCOPE (decisions 111/121/160, MemScopeQ): runs containing a memory access whose byte range straddles VA " ++
+        "bit 55, or an ordered ASIMD pair load outside 16-byte halves, are outside scope (run hypothesis CallArgs LandScopeQ)", none⟩,
       ⟨"EL0 DC/IC by-VA operations: translation contract not yet proved", none⟩,
       ⟨"system-register/instruction and memory-access callees never raise SEE (model text: Error_See only in decode_*); proof pending",
         none⟩,
@@ -99,16 +97,21 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
         "unmeasured on GB10 unless ID_AA64DFR1_EL1 decides SPMU)", none⟩,
       ⟨"FP-kernel/LDP heavy forms (~77, listed in HeavyFormsSeeFree) raise only Undefined/ExceptionTaken/" ++
         "Unpredictable; proof pending FP-library summary lemmas", none⟩,
-      ⟨"EL0 system-register access and PSTATE writes: per-register handlers proved for 1563 of 1610 roots " ++
+      ⟨"EL0 system-register access (SysRegDispatchRes): per-register handlers proved for 1563 of 1610 roots " ++
         "(ledger committed); the top-level SysRegRead/Write wrapper composition and 47 handlers are pending", none⟩,
       ⟨"census-slow forms (listed in CensusSlow): the census obligation of each such form holds; proof pending " ++
         "(the exact obligation does not build under 200 s)", none⟩,
       ⟨"Per-form call arguments satisfy the current PartTakenQ (strengthened clauses of decisions 124/136/138/143); " ++
         "proved for the old Q (ExcArgsOK), strengthened conjuncts pending (CensusSlow.q_X)", none⟩,
-      ⟨"TimedWaitFootprintRes: a form that makes a timed-wait call (WFET/WFIT) declares the wait-state locations " ++
-        "waitStateLocs (EventRegister, IsWFEsleep, IsWFIsleep, _DormantCtlReg …) in its write footprint.", none⟩,
-      ⟨"EsbHintRes: ESB hint call facts at the call state (EsbCallFacts u.regs: PSTATE.A = 0, vESB inactive, " ++
-        "EDSCR.INTdis = 0), from the fetched ESB word (S3HypBase.esbCfg).", none⟩],
+      ⟨"SCOPE (D160): runs whose instruction program makes a timed-wait call (WFET/WFIT) are outside scope (run " ++
+        "hypothesis CallArgs LandScopeQ). Their declared writes omit the wait-state registers (waitStateLocs); " ++
+        "post-land fix.", none⟩,
+      ⟨"SCOPE (D160): runs whose instruction program makes a hint-ESB call (the ESB instruction) are outside scope " ++
+        "(run hypothesis CallArgs LandScopeQ). Post-land: fetched-word link.", none⟩,
+      ⟨"SCOPE (Gap 11R, SysRegWriteExcluded): runs that execute MSR (register) to SVCR, POR_EL0, SCXTNUM_EL0 or " ++
+        "DBGDTRTX_EL0 are outside scope. At EL0 these handlers, when enabled (FEAT_SME / FEAT_S1POE / " ++
+        "SCTLR_EL1.EnSCXT = 1 / MDSCR_EL1.TDCC = 0), write registers outside the S3 data locations; the theorem's " ++
+        "hypotheses do not pin those enables (run hypothesis CallArgs LandScopeQ).", none⟩],
     userView := IsaWitness.Std.L1.current.userView.map fun row =>
       if row.key = "projected per-form effect completeness" then
         { row with evidence := some ⟨_, @gb10_release_projectedEffects⟩ }

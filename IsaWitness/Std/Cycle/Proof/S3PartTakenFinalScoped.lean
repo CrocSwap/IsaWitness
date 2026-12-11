@@ -1,0 +1,152 @@
+module
+public import IsaWitness.Std.Cycle.Proof.S3PartTakenScoped
+public import IsaWitness.Std.Cycle.Proof.S3PartTakenFinal
+import all IsaWitness.Std.Cycle.Proof.S3PartTakenFinal
+import all IsaWitness.Std.Cycle.Proof.S3GapReadArgs
+import all IsaWitness.Std.Cycle.Proof.S3GapReadArgsClose
+import all IsaWitness.Std.Cycle.Proof.S3GapStoreArgs
+public import IsaWitness.Std.Cycle.Proof.S3GapOpenKinds
+public import IsaWitness.Std.Cycle.Proof.S3GapDebug
+public import IsaWitness.Std.Cycle.Proof.S3GapExclusive
+public import IsaWitness.Std.Cycle.Proof.S3PartTakenCensus
+public import IsaWitness.Std.Cycle.Proof.S3El3TrapsGap
+public import IsaWitness.Std.Cycle.Proof.S3FailDsbGap
+public import IsaWitness.Std.Cycle.Proof.S3GapAtomicArgs
+public import IsaWitness.Std.Cycle.Proof.S3GapReadArgsClose
+public import IsaWitness.Std.Cycle.Proof.S3GapStoreArgs
+public import IsaWitness.Std.Cycle.Proof.S3SysCalls
+public import IsaWitness.Std.Cycle.Proof.S3UserSysCallsT
+public import IsaWitness.Std.Cycle.Proof.S3OtherCalls
+public import IsaWitness.Std.Cycle.Proof.S3SysRegClose
+public import IsaWitness.Std.Cycle.Proof.S3SeeRetryFinal
+import all IsaWitness.Std.Cycle.Proof.S3TakenQ
+public import IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysGenArmPS
+
+/-! # `s3_partTaken_final_scoped` (decision 159.3) -/
+
+open Sail ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+
+namespace IsaWitness.Std.Cycle.Proof
+set_option autoImplicit false
+
+public section
+
+/-- **Call scope of the land theorem** (decisions 159, 160), besides `MemScopeQ`: no hint-ESB call (the ESB
+instruction), no timed-wait call (WFET / WFIT), and no MSR (register) to the four `SysRegWriteExcluded` encodings. -/
+@[expose] def CallScopeQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
+  | _, _, .userSys (.hint .SystemHintOp_ESB) => False
+  | _, _, .userSys (.timedWait _) => False
+  | _, _, .sys op => SysRegCallScope op
+  | _, _, _ => True
+
+/-- The land theorem's run scope `S` (decision 160): `MemScopeQ ∧ CallScopeQ`. -/
+@[expose] def LandScopeQ {α : Type} (u : IsaWitness.Std.State) (c : Call α) : Prop := MemScopeQ u c ∧ CallScopeQ u c
+
+/-- Gap 11T, PROVED (decision 160): burn-5's `SysGen.sys_writePState_runOK2`. -/
+theorem writePStateRes_proved : WritePStateRes :=
+  fun field operand hI hQ => SysGen.sys_writePState_runOK2 field operand hI hQ
+
+/-- **S3 part-taken at `PartTakenQ`, scoped (decision 159.3)**: `s3_partTaken_final` without the false
+`MemCallRes`; its conclusion is `PartTakenScopedBy MemScopeQ` (runs with a bit-55-straddling data access, or an ordered ASIMD pair
+load outside its halves, are outside scope). -/
+theorem s3_partTaken_final_scoped :
+    type_of% (fun census drawsSafe (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
+        (dcRes : DcLeavesRes) (dispRes : SysRegDispatchRes) =>
+      s3_partTaken_of_gaps2_scoped (Q := @PartTakenQ) (S := @LandScopeQ) (P := fun u c => PartTakenQ u c ∧ LandScopeQ u c)
+        (census := census) (drawsSafe := drawsSafe) (hP := fun _ _ h1 h2 => ⟨h1, h2⟩)
+        (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
+          S3SeeRetryFinal.seeRetryInv_of_link hMNS hHeavy H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
+        (excArgs := fun e hI h => excArgs_gap e hI h.1)
+        (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
+        (memReadArgs := fun hC hB hI => by
+          obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
+          have hM := memPremises_reachExec H hReach H.memCfg
+          exact ⟨fun va n acc hQ => memReadPremise_of_readQ hB hM hI (readQ_of hQ.1) hQ.2.1,
+            fun va n acc pair hQ => memReadPPremise_of_readPQ hB hM hI (readPQ_of hQ.1) hQ.2.1.1 hQ.2.1.2⟩)
+        (memStoreArgs := fun hC hW ha64 hB hI => by
+          obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
+          have hM := memPremises_reachExec H hReach H.memCfg
+          exact ⟨fun va n acc v hQ => memWritePremise_of_writeQ hW ha64 hB hM hI v (writeQ_of hI hQ.1) hQ.2.1,
+            fun va n acc pair v hQ => memWritePPremise_of_writePQ hW ha64 hB hM hI v (writePQ_of hI hQ.1) hQ.2.1,
+            fun _ _ _ _ _ _ hQ => (writePO_absurd hQ.1).elim⟩)
+        (memAtomicArgs := fun va cmp op acc hC hB hI hQ => by
+          obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
+          exact memAtomicArgs_of_gapCtx va cmp op acc H hReach H.noMteStoreOnly hB hI hQ.1)
+        (memExclusiveArgs := fun va size _ hWd hB hM hI =>
+          ⟨fun hW h => (memExclusiveArgs_gap va size hWd hB hM hI).1 hW h.1,
+           fun h => (memExclusiveArgs_gap va size hWd hB hM hI).2 h.1⟩)
+        (memGcsGuard := fun hI => ⟨fun v h => (memGcsGuard_gap hI).1 v h.1, fun v k h => (memGcsGuard_gap hI).2 v k h.1⟩)
+        (memOpenKinds := fun _ hW hWd ha64 hB hI =>
+          let r := memOpenKinds_gap hW hWd ha64 hB hI
+          ⟨fun va cmp op acc h => r.1 va cmp op acc h.1, fun va acc h => r.2.1 va acc h.1,
+           fun va acc tag h => r.2.2.1 va acc tag h.1, fun va acc hf h => r.2.2.2.1 va acc hf h.1,
+           fun va v acc hf h => r.2.2.2.2.1 va v acc hf h.1, fun va v acc hf h => r.2.2.2.2.2 va v acc hf h.1⟩)
+        (timedWaitArgs := fun _ _ _ h => (h.2.2 : False).elim)
+        (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
+          sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 (dcRes hC).1 (dcRes hC).2)
+        (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
+        (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes (fun _ h => h.2))
+        (userSysOtherCalls := fun op hC hne hnt hW hWd ha64 hB hInt hI h =>
+          userSysOtherCalls_gap op hC hne hnt hW hWd ha64 hB hInt hI h.1)
+        (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hQ => by
+          by_cases hE : op = .hint .SystemHintOp_ESB
+          · subst hE; exact (hQ.2.2 : False).elim
+          · exact userSysCallsT_gap op hC hTerm hW hWd ha64 hB hCfg hT hI hQ.1
+              (fun f o hQ' => sysCallsT_of_writePState writePStateRes_proved f o hC hI hQ') (fun h => absurd h hE))
+        (debugCalls := fun op _ hW hWd ha64 hI h => debugCalls_gap op hW hWd ha64 hI h.1)
+        (failDsbTransaction := fun hC hI hQ => failDsbTransaction_gap hC hI hQ.1)
+        (otherCalls := fun hC hW hWd ha64 hI hT =>
+          let r := otherCalls_gap hC hW hWd ha64 hI hT
+          ⟨fun op h => r.1 op h.1, fun op h => r.2.1 op h.1, fun q h => r.2.2.1 q h.1, fun d h => r.2.2.2 d h.1⟩)) :=
+  fun census drawsSafe hMNS hHeavy dcRes dispRes =>
+    s3_partTaken_of_gaps2_scoped (Q := @PartTakenQ) (S := @LandScopeQ) (P := fun u c => PartTakenQ u c ∧ LandScopeQ u c)
+        (census := census) (drawsSafe := drawsSafe) (hP := fun _ _ h1 h2 => ⟨h1, h2⟩)
+        (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
+          S3SeeRetryFinal.seeRetryInv_of_link hMNS hHeavy H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
+        (excArgs := fun e hI h => excArgs_gap e hI h.1)
+        (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
+        (memReadArgs := fun hC hB hI => by
+          obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
+          have hM := memPremises_reachExec H hReach H.memCfg
+          exact ⟨fun va n acc hQ => memReadPremise_of_readQ hB hM hI (readQ_of hQ.1) hQ.2.1,
+            fun va n acc pair hQ => memReadPPremise_of_readPQ hB hM hI (readPQ_of hQ.1) hQ.2.1.1 hQ.2.1.2⟩)
+        (memStoreArgs := fun hC hW ha64 hB hI => by
+          obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
+          have hM := memPremises_reachExec H hReach H.memCfg
+          exact ⟨fun va n acc v hQ => memWritePremise_of_writeQ hW ha64 hB hM hI v (writeQ_of hI hQ.1) hQ.2.1,
+            fun va n acc pair v hQ => memWritePPremise_of_writePQ hW ha64 hB hM hI v (writePQ_of hI hQ.1) hQ.2.1,
+            fun _ _ _ _ _ _ hQ => (writePO_absurd hQ.1).elim⟩)
+        (memAtomicArgs := fun va cmp op acc hC hB hI hQ => by
+          obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
+          exact memAtomicArgs_of_gapCtx va cmp op acc H hReach H.noMteStoreOnly hB hI hQ.1)
+        (memExclusiveArgs := fun va size _ hWd hB hM hI =>
+          ⟨fun hW h => (memExclusiveArgs_gap va size hWd hB hM hI).1 hW h.1,
+           fun h => (memExclusiveArgs_gap va size hWd hB hM hI).2 h.1⟩)
+        (memGcsGuard := fun hI => ⟨fun v h => (memGcsGuard_gap hI).1 v h.1, fun v k h => (memGcsGuard_gap hI).2 v k h.1⟩)
+        (memOpenKinds := fun _ hW hWd ha64 hB hI =>
+          let r := memOpenKinds_gap hW hWd ha64 hB hI
+          ⟨fun va cmp op acc h => r.1 va cmp op acc h.1, fun va acc h => r.2.1 va acc h.1,
+           fun va acc tag h => r.2.2.1 va acc tag h.1, fun va acc hf h => r.2.2.2.1 va acc hf h.1,
+           fun va v acc hf h => r.2.2.2.2.1 va v acc hf h.1, fun va v acc hf h => r.2.2.2.2.2 va v acc hf h.1⟩)
+        (timedWaitArgs := fun _ _ _ h => (h.2.2 : False).elim)
+        (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
+          sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 (dcRes hC).1 (dcRes hC).2)
+        (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
+        (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes (fun _ h => h.2))
+        (userSysOtherCalls := fun op hC hne hnt hW hWd ha64 hB hInt hI h =>
+          userSysOtherCalls_gap op hC hne hnt hW hWd ha64 hB hInt hI h.1)
+        (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hQ => by
+          by_cases hE : op = .hint .SystemHintOp_ESB
+          · subst hE; exact (hQ.2.2 : False).elim
+          · exact userSysCallsT_gap op hC hTerm hW hWd ha64 hB hCfg hT hI hQ.1
+              (fun f o hQ' => sysCallsT_of_writePState writePStateRes_proved f o hC hI hQ') (fun h => absurd h hE))
+        (debugCalls := fun op _ hW hWd ha64 hI h => debugCalls_gap op hW hWd ha64 hI h.1)
+        (failDsbTransaction := fun hC hI hQ => failDsbTransaction_gap hC hI hQ.1)
+        (otherCalls := fun hC hW hWd ha64 hI hT =>
+          let r := otherCalls_gap hC hW hWd ha64 hI hT
+          ⟨fun op h => r.1 op h.1, fun op h => r.2.1 op h.1, fun q h => r.2.2.1 q h.1, fun d h => r.2.2.2 d h.1⟩)
+
+end
+
+end IsaWitness.Std.Cycle.Proof

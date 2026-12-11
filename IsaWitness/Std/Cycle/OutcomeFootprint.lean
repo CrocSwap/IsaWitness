@@ -42,7 +42,7 @@ def callWrites (cs : List CallKind) : Footprint :=
 
 /-- DECISION (A) (boss 2026-12-11, strictly stronger receipt; for signature in l6-2's batch 2): the locations a census
 program may leave changed when it takes an exception: every GPR and Z register, the census data locations, and the
-branch bookkeeping (`_PC`, `Branchtypetaken`, `__BranchTaken`). Equal to `S3Exact.s3DataLocs ++ branchLocs`
+branch bookkeeping (`_PC`, `Branchtypetaken`, `__BranchTaken`, `BTypeNext`: BTI, decision 159.2). Equal to `S3Exact.s3DataLocs ++ branchLocs`
 (`S3CensusFp.censusLocs_eq_taken`). -/
 @[expose] def takenLocs : Footprint :=
   ((List.finRange 31).map Loc.gpr ++ (List.finRange 32).map Loc.z ++
@@ -59,7 +59,7 @@ branch bookkeeping (`_PC`, `Branchtypetaken`, `__BranchTaken`). Equal to `S3Exac
      -- exclusive monitor and wait state (ct-1)
      .bBool .__ExclusiveMonitorSet, .bBitVec_1 .EventRegister, .bBool .IsWFEsleep, .bBool .IsWFIsleep,
      .bBitVec_32 ._DormantCtlReg, .field .RC]) ++
-    [.field ._PC, .field .Branchtypetaken, .field .«__BranchTaken»]
+    [.field ._PC, .field .Branchtypetaken, .field .«__BranchTaken», .field .BTypeNext]
 
 /-- A form's declared writes restricted to `takenLocs`: the pre-entry register writes of a taken exception. -/
 @[expose] def takenWrites (ws : List Loc) : Footprint :=

@@ -36,7 +36,8 @@ set_option autoImplicit false
 
 public section
 
-/-- The `.write` clause of `PartTakenQ` (S3TakenQ). -/
+/-- The `.write` clause of `PartTakenQ` (S3TakenQ) with its state-relative `el`/`ss`/`transactional` fixed under the
+invariant (decision 157): an EL0 non-secure non-transactional store. -/
 @[expose] def WriteQ (n : Nat) (acc : AccessDescriptor) : Prop :=
   (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
   acc.el = EL0 ∧ acc.ss = SecurityState.SS_NonSecure ∧
@@ -48,9 +49,12 @@ public section
   ((acc.acqsc || acc.acqpc || acc.relsc) = true → acc.acctype = .AccessType_GPR)
 
 theorem writeQ_of {u : IsaWitness.Std.State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
-    {v : BitVec (n * 8)} (hQ : PartTakenQ u (.mem (.write va n acc v))) : WriteQ n acc := by
+    {v : BitVec (n * 8)} {W : Footprint} {sX : IsaWitness.Std.State} (hI : ExecInvW W sX u)
+    (hQ : PartTakenQ u (.mem (.write va n acc v))) : WriteQ n acc := by
   unfold PartTakenQ at hQ
-  exact hQ
+  obtain ⟨hN, hEl, hSs, hTy, hTx, rest⟩ := hQ
+  obtain ⟨hEl0, hNs, hTx0⟩ := accFixed_of_execInvW hI hEl hSs hTx
+  exact ⟨hN, hEl0, hNs, hTy, hTx0, rest⟩
 
 theorem writeQ_scope {W : Footprint} {sX u : IsaWitness.Std.State}
     (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u) {n : Nat} {acc : AccessDescriptor} (hQ : WriteQ n acc)
@@ -404,7 +408,7 @@ theorem memWriteArgs_of_gapCtx {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWit
     ∀ va n acc v, PartTakenQ u (.mem (.write va n acc v)) → MemWritePremise u va n acc v := by
   intro va n acc v hQ
   obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
-  exact memWritePremise_of_writeQ hW ha64 hB (memPremises_reachExec H hReach H.memCfg) hI v (writeQ_of hQ)
+  exact memWritePremise_of_writeQ hW ha64 hB (memPremises_reachExec H hReach H.memCfg) hI v (writeQ_of hI hQ)
     (hNS va n acc v hQ)
 
 
@@ -468,7 +472,8 @@ theorem memSet1Pair_tags {W : Footprint} (hW : WriteFpOK W) {sX u : State} (ha64
   unfold Mem_set__1
   exact memSet2Pair_tags hW ha64 h scope store gpr memory width quantity little _ ram
 
-/-- The `.writeP` clause of `PartTakenQ` (S3TakenQ). -/
+/-- The `.writeP` clause of `PartTakenQ` (S3TakenQ) with `el`/`ss`/`transactional` fixed under the invariant
+(decision 157). -/
 @[expose] def WritePQ (n : Nat) (acc : AccessDescriptor) (pair : Bool) : Prop :=
   (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
   acc.el = EL0 ∧ acc.ss = SecurityState.SS_NonSecure ∧
@@ -484,9 +489,12 @@ theorem memSet1Pair_tags {W : Footprint} (hW : WriteFpOK W) {sX u : State} (ha64
   pair = true
 
 theorem writePQ_of {u : IsaWitness.Std.State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {pair : Bool}
-    {v : BitVec (n * 8)} (hQ : PartTakenQ u (.mem (.writeP va n acc pair v))) : WritePQ n acc pair := by
+    {v : BitVec (n * 8)} {W : Footprint} {sX : IsaWitness.Std.State} (hI : ExecInvW W sX u)
+    (hQ : PartTakenQ u (.mem (.writeP va n acc pair v))) : WritePQ n acc pair := by
   unfold PartTakenQ at hQ
-  exact hQ
+  obtain ⟨hN, hEl, hSs, hTy, hTx, rest⟩ := hQ
+  obtain ⟨hEl0, hNs, hTx0⟩ := accFixed_of_execInvW hI hEl hSs hTx
+  exact ⟨hN, hEl0, hNs, hTy, hTx0, rest⟩
 
 theorem writePQ_scope {W : Footprint} {sX u : IsaWitness.Std.State}
     (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u) {n : Nat} {acc : AccessDescriptor} {pair : Bool}
@@ -676,7 +684,7 @@ theorem memWritePArgs_of_gapCtx {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWi
     ∀ va n acc pair v, PartTakenQ u (.mem (.writeP va n acc pair v)) → MemWritePPremise u va n acc pair v := by
   intro va n acc pair v hQ
   obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
-  exact memWritePPremise_of_writePQ hW ha64 hB (memPremises_reachExec H hReach H.memCfg) hI v (writePQ_of hQ)
+  exact memWritePPremise_of_writePQ hW ha64 hB (memPremises_reachExec H hReach H.memCfg) hI v (writePQ_of hI hQ)
     (hNS va n acc pair v hQ)
 
 end

@@ -46,7 +46,7 @@ public section
   (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
   (acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD) ∧ acc.write = false ∧ acc.read = true ∧
   acc.atomicop = false ∧ acc.rcw = false ∧
-  acc.el = u.regs.PSTATE.EL ∧ acc.ss = Mem.security0 u.regs ∧ acc.transactional = Mem.tmeFlag u.regs ∧
+  (acc.el = u.regs.PSTATE.EL ∨ acc.el = EL0) ∧ (acc.ss = Mem.security0 u.regs ∨ acc.ss = SecurityState.SS_NonSecure) ∧ (acc.transactional = Mem.tmeFlag u.regs ∨ acc.transactional = false) ∧
   acc.nonfault = false ∧ acc.firstfault = false ∧ acc.ls64 = false ∧ acc.tagaccess = false ∧
   acc.a32lsmd = false ∧ (acc.exclusive = true → acc.acctype = .AccessType_GPR)
 
@@ -71,7 +71,7 @@ theorem readQ_scope {W : Footprint} {sX u : IsaWitness.Std.State}
     (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u) {n : Nat} {acc : AccessDescriptor} (hQ : ReadQ u n acc)
     (va : BitVec 64) : ∃ c : Translate.Cfg, Translate.InScope u va acc c := by
   obtain ⟨_, hTy, _, _, _, _, hEl, hSs, hTx, hNf, hFf, hLs, hTa, hA32, _⟩ := hQ
-  obtain ⟨hEl0, hNs, hTx0⟩ := atomicAcc_fixed_of_execInvW hI hEl hSs hTx
+  obtain ⟨hEl0, hNs, hTx0⟩ := accFixed_of_execInvW hI hEl hSs hTx
   exact inScope_of_execInvW hB hI va acc hEl0 hNs hTy ⟨hTx0, hNf, hFf, hLs, hTa, hA32⟩
 
 private theorem notNV2 {acc : AccessDescriptor}
@@ -244,7 +244,7 @@ theorem memReadPremise_simdHalves {W : Footprint} {sX u : IsaWitness.Std.State}
     MemReadPremise u va 16 acc := by
   obtain ⟨c, hSc⟩ := readQ_scope hB hI hQ va
   obtain ⟨_, hTy, hWr, hRd, hAt, hRcw, hEl, hSs, hTx, hNf, hFf, hLs, hTa, hA32, -⟩ := hQ
-  obtain ⟨hEl0, hNs, hTx0⟩ := atomicAcc_fixed_of_execInvW hI hEl hSs hTx
+  obtain ⟨hEl0, hNs, hTx0⟩ := accFixed_of_execInvW hI hEl hSs hTx
   have h8 : va.toNat % 8 = 0 := by
     have h := (readAlignment_eq va (n := 8) (by simp)).symm.trans hAl8
     unfold isAligned at h
@@ -285,7 +285,7 @@ theorem memReadPremise_simdMid {W : Footprint} {sX u : IsaWitness.Std.State}
     MemReadPremise u va 16 acc := by
   obtain ⟨c, hSc⟩ := readQ_scope hB hI hQ va
   obtain ⟨_, hTy, hWr, hRd, hAt, hRcw, hEl, hSs, hTx, hNf, hFf, hLs, hTa, hA32, -⟩ := hQ
-  obtain ⟨hEl0, hNs, hTx0⟩ := atomicAcc_fixed_of_execInvW hI hEl hSs hTx
+  obtain ⟨hEl0, hNs, hTx0⟩ := accFixed_of_execInvW hI hEl hSs hTx
   have h8 : va.toNat % 8 = 0 := by
     have h := (readAlignment_eq va (n := 8) (by simp)).symm.trans hAl8
     unfold isAligned at h
@@ -352,7 +352,7 @@ theorem memReadPremise_of_readQ {W : Footprint} {sX u : IsaWitness.Std.State}
   (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
   (pair = true → n = 8 ∨ n = 16) ∧
   Mem.Store.DataLoadAcc acc ∧
-  acc.el = u.regs.PSTATE.EL ∧ acc.ss = Mem.security0 u.regs ∧ acc.transactional = Mem.tmeFlag u.regs ∧
+  (acc.el = u.regs.PSTATE.EL ∨ acc.el = EL0) ∧ (acc.ss = Mem.security0 u.regs ∨ acc.ss = SecurityState.SS_NonSecure) ∧ (acc.transactional = Mem.tmeFlag u.regs ∨ acc.transactional = false) ∧
   acc.nonfault = false ∧ acc.firstfault = false ∧ acc.ls64 = false ∧ acc.tagaccess = false ∧
   acc.a32lsmd = false
 
@@ -368,7 +368,7 @@ theorem readPQ_scope {W : Footprint} {sX u : IsaWitness.Std.State}
     (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u) {n : Nat} {acc : AccessDescriptor} {pair : Bool}
     (hQ : ReadPQ u n acc pair) (va : BitVec 64) : ∃ c : Translate.Cfg, Translate.InScope u va acc c := by
   obtain ⟨_, _, hD, hEl, hSs, hTx, hNf, hFf, hLs, hTa, hA32⟩ := hQ
-  obtain ⟨hEl0, hNs, hTx0⟩ := atomicAcc_fixed_of_execInvW hI hEl hSs hTx
+  obtain ⟨hEl0, hNs, hTx0⟩ := accFixed_of_execInvW hI hEl hSs hTx
   exact inScope_of_execInvW hB hI va acc hEl0 hNs hD.data ⟨hTx0, hNf, hFf, hLs, hTa, hA32⟩
 
 /-- `.readP` as a `.read`-clause view (the facts `readQ_scopes` uses). -/

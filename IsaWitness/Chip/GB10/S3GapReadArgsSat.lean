@@ -44,7 +44,8 @@ private theorem rdAcc_readQ (x o : Bool) (k : AccessType) (n : Nat) (hn : n = 8 
     unfold Mem.tmeFlag
     rw [hNoTme]; rfl
   refine ⟨by rcases hn with rfl | rfl <;> simp, hk, rfl, rfl, rfl, hS.plain.2.2.2.2.2 ▸ rfl,
-    hS.el0.trans hI.1.1.1.1.user.el0.symm, hS.nonsecure.trans hSec.symm, hS.plain.1.trans hTme.symm,
+    Or.inl (hS.el0.trans hI.1.1.1.1.user.el0.symm), Or.inl (hS.nonsecure.trans hSec.symm),
+    Or.inl (hS.plain.1.trans hTme.symm),
     hS.plain.2.1, hS.plain.2.2.1, hS.plain.2.2.2.1, hS.plain.2.2.2.2.1, hS.plain.2.2.2.2.2, hx⟩
 
 private theorem gprQ8 (x o : Bool) : ReadQ witSt 8 (rdAcc x o .AccessType_GPR) :=

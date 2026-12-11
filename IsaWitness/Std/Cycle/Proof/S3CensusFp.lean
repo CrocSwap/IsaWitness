@@ -353,7 +353,7 @@ theorem Prog.writes_filter {A B : List Loc} {p : Prog} (hA : p.Writes A) (hB : p
   | raise => exact .raise
 
 /-- The branch bookkeeping branch programs write besides data: PC, branch type, branch-taken flag. -/
-@[expose] def branchLocs : List Loc := [.field ._PC, .field .Branchtypetaken, .field .«__BranchTaken»]
+@[expose] def branchLocs : List Loc := [.field ._PC, .field .Branchtypetaken, .field .«__BranchTaken», .field .BTypeNext]
 
 /-- The locations a census program may write: data and branch bookkeeping. -/
 @[expose] def censusLocs : List Loc := s3DataLocs ++ branchLocs

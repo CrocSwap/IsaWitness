@@ -44,25 +44,40 @@ def SysRegTScope : SysOp → Prop
   | _ => True
 
 /-- burn-5's field condition of `SysGen.sys_writePState_runOK2`. -/
-def PStateFieldScope (field : PSTATEField) (u : IsaWitness.Std.State) : Prop :=
+abbrev PStateFieldScope (field : PSTATEField) (u : IsaWitness.Std.State) : Prop :=
   field ∈ [.PSTATEField_SSBS, .PSTATEField_DIT, .PSTATEField_TCO, .PSTATEField_DAIFSet, .PSTATEField_DAIFClr] ∨
     featureAt u.regs .FEAT_SME = true
 
-/-- The dispatch facts the closer consumes: pipeline's `sysRegRead_gt` / `sysRegWrite_gt` conclusions. -/
+/-- **Scope exclusion (decision 159).** The `MSR` (register) encodings, in the model's order
+`(op0, op1, CRn, CRm, op2)`, of `SVCR`, `POR_EL0`, `SCXTNUM_EL0` and `DBGDTRTX_EL0`. Enabled at EL0 (`FEAT_SME`,
+`FEAT_S1POE`, `SCTLR_EL1.EnSCXT = 1`, `MDSCR_EL1.TDCC = 0`), their handlers write registers outside the S3 data
+locations, and the theorem's hypotheses do not pin those enables. -/
+def SysRegWriteExcluded (op0 op1 crn crm op2 : Int) : Prop :=
+  (op0, op1, crn, crm, op2) ∈ [((3 : Int), (3 : Int), (4 : Int), (2 : Int), (2 : Int)), (3, 3, 10, 2, 4),
+    (3, 3, 13, 0, 7), (2, 3, 0, 5, 0)]
+
+/-- The run-level scope of a system-register call: a write is not to an excluded encoding. -/
+def SysRegCallScope : SysOp → Prop
+  | .write op0 op1 crn crm op2 _ => ¬ SysRegWriteExcluded op0 op1 crn crm op2
+  | _ => True
+
+/-- The dispatch facts the closer consumes: pipeline's `sysRegRead_gt` / `sysRegWrite_gt` conclusions, writes outside
+the excluded encodings. -/
 def SysRegDispatchOK (W : Footprint) (sX : IsaWitness.Std.State) : Prop :=
   (∀ op0 op1 crn crm op2 t : Int, 0 ≤ t ∧ t ≤ 31 → SysGT W sX (AArch64_SysRegRead op0 op1 crn crm op2 t)) ∧
-  (∀ op0 op1 crn crm op2 t : Int, 0 ≤ t ∧ t ≤ 31 → SysGT W sX (AArch64_SysRegWrite op0 op1 crn crm op2 t))
+  (∀ op0 op1 crn crm op2 t : Int, 0 ≤ t ∧ t ≤ 31 → ¬ SysRegWriteExcluded op0 op1 crn crm op2 →
+    SysGT W sX (AArch64_SysRegWrite op0 op1 crn crm op2 t))
 
 /-- **Gap 11R closer.** The binder's statement of `sysRegCallsT`, given the dispatch facts and the `t` scope. -/
 theorem sysRegCallsT_gap {W : Footprint} {sX u : IsaWitness.Std.State} (op : SysOp)
     (hT : PartTakenTerm (Call.sys op)) (hne : ∀ f o, op ≠ .writePState f o)
-    (hI : ExecInvW W sX u) (hDisp : SysRegDispatchOK W sX) (ht : SysRegTScope op) :
+    (hI : ExecInvW W sX u) (hDisp : SysRegDispatchOK W sX) (ht : SysRegTScope op) (hx : SysRegCallScope op) :
     RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.sys op).run u) := by
   cases op with
   | read op0 op1 crn crm op2 t =>
       exact runOK2_mono_exc (E2 := CallTaken W sX) (fun _ h => Or.inl h) (hDisp.1 op0 op1 crn crm op2 t ht u hI)
   | write op0 op1 crn crm op2 t =>
-      exact runOK2_mono_exc (E2 := CallTaken W sX) (fun _ h => Or.inl h) (hDisp.2 op0 op1 crn crm op2 t ht u hI)
+      exact runOK2_mono_exc (E2 := CallTaken W sX) (fun _ h => Or.inl h) (hDisp.2 op0 op1 crn crm op2 t ht hx u hI)
   | writePState f o => exact absurd rfl (hne f o)
   | _ => exact absurd hT (by unfold PartTakenTerm; exact id)
 
@@ -82,14 +97,14 @@ hypotheses (`hDisp`, then the `t` scope from `Q` once decided). -/
 theorem sysRegCallsT_of_dispatch {Q : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop}
     (hDisp : ∀ {W : Footprint} {sX : IsaWitness.Std.State}, GapCtx W sX → WriteFpOK W → W.Pairwise Exception.Disj →
       sX.regs.PSTATE.nRW = 0#1 → SysRegDispatchOK W sX)
-    (hScope : ∀ {u : IsaWitness.Std.State} (op : SysOp), Q u (.sys op) → SysRegTScope op) :
+    (hScope : ∀ {u : IsaWitness.Std.State} (op : SysOp), Q u (.sys op) → SysRegTScope op ∧ SysRegCallScope op) :
     ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (op : SysOp), GapCtx W sX → PartTakenTerm (Call.sys op) →
       (∀ f o, op ≠ .writePState f o) →
       WriteFpOK W → W.Pairwise Exception.Disj → sX.regs.PSTATE.nRW = 0#1 → DataMemoryBacked sX →
       UserView.CycleInterruptEntryConfig u.regs → EL3TrapsAt W sX → ExecInvW W sX u → Q u (.sys op) →
       RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.sys op).run u) :=
   fun op hC hT hne hW hD ha64 _ _ _ hI hQ =>
-    sysRegCallsT_gap op hT hne hI (hDisp hC hW hD ha64) (hScope op hQ)
+    sysRegCallsT_gap op hT hne hI (hDisp hC hW hD ha64) (hScope op hQ).1 (hScope op hQ).2
 
 
 /-! ## At `Q := PartTakenQ` (decision 143): the scopes come from `Q` -/
@@ -111,16 +126,20 @@ theorem sysCallsT_of_writePState
       RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.sys (.writePState field operand)).run u) :=
   fun field operand _ hI hQ => sysCallsT_gap field operand hI hPS (pStateFieldScope_of_partTakenQ field operand hQ)
 
-/-- **Gap 11R at `PartTakenQ`**, in the binder shape of `sysRegCallsT`, from pipeline's dispatch (`hDisp`). -/
-theorem sysRegCallsT_of_dispatchQ
+/-- **Gap 11R at `Q ∧ S`** (decision 160, `gaps2_scoped`), in the binder shape of `sysRegCallsT`, from pipeline's
+dispatch (`hDisp`): the `t` scope comes from `PartTakenQ`, the excluded encodings from the run scope `S` (`hS`). -/
+theorem sysRegCallsT_of_dispatchQS {S : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop}
     (hDisp : ∀ {W : Footprint} {sX : IsaWitness.Std.State}, GapCtx W sX → WriteFpOK W → W.Pairwise Exception.Disj →
-      sX.regs.PSTATE.nRW = 0#1 → SysRegDispatchOK W sX) :
+      sX.regs.PSTATE.nRW = 0#1 → SysRegDispatchOK W sX)
+    (hS : ∀ {u : IsaWitness.Std.State} (op : SysOp), S u (.sys op) → SysRegCallScope op) :
     ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (op : SysOp), GapCtx W sX → PartTakenTerm (Call.sys op) →
       (∀ f o, op ≠ .writePState f o) →
       WriteFpOK W → W.Pairwise Exception.Disj → sX.regs.PSTATE.nRW = 0#1 → DataMemoryBacked sX →
-      UserView.CycleInterruptEntryConfig u.regs → EL3TrapsAt W sX → ExecInvW W sX u → PartTakenQ u (.sys op) →
+      UserView.CycleInterruptEntryConfig u.regs → EL3TrapsAt W sX → ExecInvW W sX u →
+      (PartTakenQ u (.sys op) ∧ S u (.sys op)) →
       RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.sys op).run u) :=
-  sysRegCallsT_of_dispatch (Q := @PartTakenQ) hDisp (fun op hQ => sysRegTScope_of_partTakenQ op hQ)
+  sysRegCallsT_of_dispatch (Q := fun u c => PartTakenQ u c ∧ S u c) hDisp
+    (fun op hQ => ⟨sysRegTScope_of_partTakenQ op hQ.1, hS op hQ.2⟩)
 
 end
 

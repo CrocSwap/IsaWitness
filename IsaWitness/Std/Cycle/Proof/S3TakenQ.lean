@@ -171,7 +171,7 @@ def PartTakenQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
     (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
     (acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD) ∧ acc.write = false ∧ acc.read = true ∧
     acc.atomicop = false ∧ acc.rcw = false ∧
-    acc.el = u.regs.PSTATE.EL ∧ acc.ss = Mem.security0 u.regs ∧ acc.transactional = Mem.tmeFlag u.regs ∧
+    (acc.el = u.regs.PSTATE.EL ∨ acc.el = EL0) ∧ (acc.ss = Mem.security0 u.regs ∨ acc.ss = SecurityState.SS_NonSecure) ∧ (acc.transactional = Mem.tmeFlag u.regs ∨ acc.transactional = false) ∧
     acc.nonfault = false ∧ acc.firstfault = false ∧ acc.ls64 = false ∧ acc.tagaccess = false ∧
     acc.a32lsmd = false ∧ (acc.exclusive = true → acc.acctype = .AccessType_GPR)
   | _, u, .mem (.readP _ n acc pair) =>
@@ -179,23 +179,23 @@ def PartTakenQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
     (pair = true → n = 8 ∨ n = 16) ∧
     Mem.Store.DataLoadAcc acc ∧
     (acc.acctype = .AccessType_GPR → (acc.acqsc || acc.acqpc || acc.relsc) = false) ∧
-    acc.el = u.regs.PSTATE.EL ∧ acc.ss = Mem.security0 u.regs ∧ acc.transactional = Mem.tmeFlag u.regs ∧
+    (acc.el = u.regs.PSTATE.EL ∨ acc.el = EL0) ∧ (acc.ss = Mem.security0 u.regs ∨ acc.ss = SecurityState.SS_NonSecure) ∧ (acc.transactional = Mem.tmeFlag u.regs ∨ acc.transactional = false) ∧
     acc.nonfault = false ∧ acc.firstfault = false ∧ acc.ls64 = false ∧ acc.tagaccess = false ∧
     acc.a32lsmd = false
-  | _, _, .mem (.write _ n acc _) =>
+  | _, u, .mem (.write _ n acc _) =>
     (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
-    acc.el = EL0 ∧ acc.ss = SecurityState.SS_NonSecure ∧
+    (acc.el = u.regs.PSTATE.EL ∨ acc.el = EL0) ∧ (acc.ss = Mem.security0 u.regs ∨ acc.ss = SecurityState.SS_NonSecure) ∧
     (acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD) ∧
-    acc.transactional = false ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
+    (acc.transactional = Mem.tmeFlag u.regs ∨ acc.transactional = false) ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
     acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false ∧
     acc.write = true ∧ acc.read = false ∧ acc.atomicop = false ∧ acc.rcw = false ∧
     (acc.exclusive = true → acc.acctype = .AccessType_GPR) ∧
     ((acc.acqsc || acc.acqpc || acc.relsc) = true → acc.acctype = .AccessType_GPR)
-  | _, _, .mem (.writeP _ n acc pair _) =>
+  | _, u, .mem (.writeP _ n acc pair _) =>
     (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
-    acc.el = EL0 ∧ acc.ss = SecurityState.SS_NonSecure ∧
+    (acc.el = u.regs.PSTATE.EL ∨ acc.el = EL0) ∧ (acc.ss = Mem.security0 u.regs ∨ acc.ss = SecurityState.SS_NonSecure) ∧
     (acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD) ∧
-    acc.transactional = false ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
+    (acc.transactional = Mem.tmeFlag u.regs ∨ acc.transactional = false) ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
     acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false ∧
     acc.write = true ∧ acc.read = false ∧ acc.atomicop = false ∧ acc.rcw = false ∧
     (acc.exclusive = true → acc.acctype = .AccessType_GPR) ∧

@@ -527,6 +527,26 @@ theorem atomicAcc_fixed_of_execInvW {W : Footprint} {sX u : IsaWitness.Std.State
   · unfold Mem.tmeFlag
     rw [hNoTme]; rfl
 
+/-- A data access's level, security state and TME flag under the invariant (decision 157): each is the call state's
+or the fixed EL0 one (`PartTakenQ`'s `.read`/`.readP`/`.write`/`.writeP` clauses), so it is EL0, non-secure,
+non-transactional. -/
+theorem accFixed_of_execInvW {W : Footprint} {sX u : IsaWitness.Std.State} (hI : ExecInvW W sX u)
+    {acc : AccessDescriptor} (hEl : acc.el = u.regs.PSTATE.EL ∨ acc.el = EL0)
+    (hSs : acc.ss = Mem.security0 u.regs ∨ acc.ss = SecurityState.SS_NonSecure)
+    (hTx : acc.transactional = Mem.tmeFlag u.regs ∨ acc.transactional = false) :
+    acc.el = EL0 ∧ acc.ss = SecurityState.SS_NonSecure ∧ acc.transactional = false := by
+  have hStep := hI.1.1.1.1
+  have hNonSec := hI.1.1.1.2
+  have hNoTme : featureAt u.regs .FEAT_TME = false := hI.1.1.2.1.1.2.1
+  have hS0 : Mem.security0 u.regs = SecurityState.SS_NonSecure := by
+    unfold Mem.security0
+    simp only [hNonSec.1, hNonSec.2.1, hNonSec.2.2, Bool.false_eq_true, ↓reduceIte, beq_self_eq_true]
+    rfl
+  have hT0 : Mem.tmeFlag u.regs = false := by
+    unfold Mem.tmeFlag
+    rw [hNoTme]; rfl
+  exact ⟨hEl.elim (·.trans hStep.user.el0) id, hSs.elim (·.trans hS0) id, hTx.elim (·.trans hT0) id⟩
+
 /-- `PartTakenQ`'s atomic clause at a call state in the invariant, in the fixed form (as before boss 97ac item 1). -/
 theorem partTakenQ_atomic_fixed {W : Footprint} {sX u : IsaWitness.Std.State} (hI : ExecInvW W sX u)
     {k : Nat} {va : BitVec 64} {cmp op : BitVec k} {acc : AccessDescriptor}
