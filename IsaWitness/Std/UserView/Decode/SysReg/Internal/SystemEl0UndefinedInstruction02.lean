@@ -1,0 +1,30 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Std.UserView.Decode.SysReg.Internal.SystemEl0UndefinedGenerator
+
+public section
+
+namespace IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+set_option Elab.async false
+set_option linter.unusedSimpArgs false
+
+#system_el0_undefined ArmFull.Functions.TLBI_VMALLS12E1OS_SysOpsWrite_1c9b124b11d1cf42
+#system_el0_undefined ArmFull.Functions.TLBI_VMALLE1OS_SysOpsWrite_71ae489ebaf642d0
+#system_el0_undefined ArmFull.Functions.TLBI_ALLE1_SysOpsWrite_b217b426d8c641ae
+#system_el0_undefined ArmFull.Functions.TLBI_ALLE2OS_SysOpsWrite_b46584bc29297df9
+#system_el0_undefined ArmFull.Functions.TLBI_VMALLE1_SysOpsWrite_d94c690b16646ffd
+#system_el0_undefined ArmFull.Functions.TLBI_ALLE3IS_SysOpsWrite_f68dcd86f3998afd
+#system_el0_undefined ArmFull.Functions.GCSPUSHX_SysOpsWrite_c023a281d843c45a
+#system_el0_undefined ArmFull.Functions.TLBI_ALLE1OS_SysOpsWrite_a4cd3a06ce23d819
+#system_el0_undefined ArmFull.Functions.BRB_INJ_SysOpsWrite_9a0dba3ea5bd7523
+#system_el0_undefined ArmFull.Functions.IC_IALLUIS_SysOpsWrite_3eb8cc845c2f9444
+#system_el0_undefined ArmFull.Functions.TLBI_VMALLS12E1_SysOpsWrite_04d7802e0a5bffbf
+#system_el0_undefined ArmFull.Functions.TLBI_VMALLS12E1IS_SysOpsWrite_3dfe7b46e2ce9676
+#system_el0_undefined ArmFull.Functions.TLBI_PAALLOS_SysOpsWrite_b02935bd045e4472
+#system_el0_undefined ArmFull.Functions.IC_IALLU_SysOpsWrite_11cf556c15dd6d58
+#system_el0_undefined ArmFull.Functions.TLBI_ALLE3OS_SysOpsWrite_7d60d9e9832a86fc
+
+end IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+end

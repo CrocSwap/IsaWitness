@@ -1,0 +1,23 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Std.UserView.Translate.Internal.Frames.CacheWalkStageOneFrame
+import all IsaWitness.Std.UserView.Translate.Internal.Frames.CacheWalkFrame
+public import IsaWitness.Std.Arch.Translate.Internal.Run
+
+/-! Walk-snapshot frame for the stage-1 walk leaf `AArch64_TTEntryAddress` (one frame per file, G7). -/
+
+public section
+open IsaWitness.Std IsaWitness.Std.Translate.Proof IsaWitness.Std.Kit.Core.ObservationFrame
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std.UserView.Decode.CacheWalk
+set_option autoImplicit false
+set_option maxRecDepth 8192
+set_option maxHeartbeats 4000000
+set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.UserView.Decode.CacheWalk.stageTwo_snapshot"
+
+source_footprint_frame S1WF.ArmFull.Functions.AArch64_TTEntryAddress :
+  (fun (a0 : Int) (a1 : BitVec 1) (a2 : BitVec 2) (a3 : TGx) (a4 : BitVec 6) (a5 : BitVec 64) (a6 : FullAddress) => AArch64_TTEntryAddress a0 a1 a2 a3 a4 a5 a6) using walkSnapshot
+
+end

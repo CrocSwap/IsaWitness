@@ -1,0 +1,30 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Std.UserView.Decode.SysReg.Internal.SystemEl0UndefinedGenerator
+
+public section
+
+namespace IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+set_option Elab.async false
+set_option linter.unusedSimpArgs false
+
+#system_el0_undefined ArmFull.Functions.ICH_LR_EL2_SysRegRead_77cba5409a6a519d
+#system_el0_undefined ArmFull.Functions.ICH_LR_EL2_SysRegRead_6fc0cefa24d83ad7
+#system_el0_undefined ArmFull.Functions.ICH_LR_EL2_SysRegRead_699f2fe4ff960178
+#system_el0_undefined ArmFull.Functions.ICH_LR_EL2_SysRegRead_b2fb82f050f6bc86
+#system_el0_undefined ArmFull.Functions.ICH_LR_EL2_SysRegRead_760236e55a89ef60
+#system_el0_undefined ArmFull.Functions.MDCCINT_EL1_SysRegRead_8ab11d15362084e3
+#system_el0_undefined ArmFull.Functions.POR_EL2_SysRegRead_b9e6082fd3098e22
+#system_el0_undefined ArmFull.Functions.POR_EL2_SysRegRead_1719ba3e87a9ae64
+#system_el0_undefined ArmFull.Functions.APIBKeyHi_EL1_SysRegRead_8d14ffa361259fa2
+#system_el0_undefined ArmFull.Functions.SP_EL2_SysRegRead_d604bd0fb0757c08
+#system_el0_undefined ArmFull.Functions.SPMCFGR_EL1_SysRegRead_3bbfca307eea028a
+#system_el0_undefined ArmFull.Functions.TCR2_EL2_SysRegRead_5dd157d2d7e53a90
+#system_el0_undefined ArmFull.Functions.TCR2_EL2_SysRegRead_d12dd160e7a3b2d0
+#system_el0_undefined ArmFull.Functions.ESR_EL1_SysRegRead_00d45479b3791ebf
+#system_el0_undefined ArmFull.Functions.ESR_EL1_SysRegRead_a03e2d9d46c81b7f
+
+end IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+end

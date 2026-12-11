@@ -1,0 +1,36 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Std.UserView.Decode.SysReg.Internal.SystemEl0UndefinedGenerator
+
+public section
+
+namespace IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+set_option Elab.async false
+set_option linter.unusedSimpArgs false
+
+#system_el0_undefined ArmFull.Functions.TFSR_EL2_SysRegWrite_e50f9758a2aeae18
+#system_el0_undefined ArmFull.Functions.TFSR_EL3_SysRegWrite_f3f90e5ae77101da
+#system_el0_undefined ArmFull.Functions.TPIDRRO_EL0_SysRegWrite_7203698352c87d5e
+#system_el0_undefined ArmFull.Functions.TTBR0_EL1_SysRegWrite_1418275ded3dcceb
+#system_el0_undefined ArmFull.Functions.TTBR0_EL2_SysRegWrite_4eaec85b078ecd3b
+#system_el0_undefined ArmFull.Functions.TTBR0_EL2_SysRegWrite_6f2504a3aff125cc
+#system_el0_undefined ArmFull.Functions.TTBR1_EL1_SysRegWrite_4d156e352c93f29e
+#system_el0_undefined ArmFull.Functions.TTBR1_EL1_SysRegWrite_949dc27ace2a7dbe
+#system_el0_undefined ArmFull.Functions.TTBR1_EL2_SysRegWrite_2b203badd6cd49c7
+#system_el0_undefined ArmFull.Functions.UAO_SysRegWrite_3265e241e210a049
+#system_el0_undefined ArmFull.Functions.VBAR_EL3_SysRegWrite_a4ea3bd6f4a6393d
+#system_el0_undefined ArmFull.Functions.VDISR_EL2_SysRegWrite_22757a602e967277
+#system_el0_undefined ArmFull.Functions.VDISR_EL2_SysRegWrite_d4de228de4dce7ee
+#system_el0_undefined ArmFull.Functions.VMECID_P_EL2_SysRegWrite_b0549714107a13fc
+#system_el0_undefined ArmFull.Functions.VMPIDR_EL2_SysRegWrite_652dff4d193b16d2
+#system_el0_undefined ArmFull.Functions.VSESR_EL2_SysRegWrite_9e724bce6c5a8288
+#system_el0_undefined ArmFull.Functions.VTTBR_EL2_SysRegWrite_e5049cda9fc04134
+#system_el0_undefined ArmFull.Functions.ZCR_EL1_SysRegWrite_28a1dc91762b9c5d
+#system_el0_undefined ArmFull.Functions.ZCR_EL1_SysRegWrite_8900d1c129d0830f
+#system_el0_undefined ArmFull.Functions.ZCR_EL2_SysRegWrite_bd0a9b879ec59921
+#system_el0_undefined ArmFull.Functions.ZCR_EL3_SysRegWrite_8b6f2f3c0ab9da70
+
+end IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+end

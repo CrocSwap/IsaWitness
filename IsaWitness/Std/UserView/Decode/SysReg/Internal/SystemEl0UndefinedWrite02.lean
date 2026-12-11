@@ -1,0 +1,28 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Std.UserView.Decode.SysReg.Internal.SystemEl0UndefinedGenerator
+
+public section
+
+namespace IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+set_option Elab.async false
+set_option linter.unusedSimpArgs false
+
+#system_el0_undefined ArmFull.Functions.TCR_EL3_SysRegWrite_7cd20b115677d482
+#system_el0_undefined ArmFull.Functions.ALLINT_SysRegWrite_28e93c037c43b390
+#system_el0_undefined ArmFull.Functions.PMECR_EL1_SysRegWrite_bfd14cc2e39e3a19
+#system_el0_undefined ArmFull.Functions.OSLAR_EL1_SysRegWrite_749a6107662da2a0
+#system_el0_undefined ArmFull.Functions.ELR_EL2_SysRegWrite_428ab6f83a3c959c
+#system_el0_undefined ArmFull.Functions.ELR_EL2_SysRegWrite_9fa5a0aa6e6a37d8
+#system_el0_undefined ArmFull.Functions.SPMROOTCR_EL3_SysRegWrite_0baeba57352c9f52
+#system_el0_undefined ArmFull.Functions.CNTHPS_CTL_EL2_SysRegWrite_c59654dd3579a2a6
+#system_el0_undefined ArmFull.Functions.VMECID_A_EL2_SysRegWrite_d4d52ce2ee2e86c2
+#system_el0_undefined ArmFull.Functions.MECID_RL_A_EL3_SysRegWrite_be910360ddec275a
+#system_el0_undefined ArmFull.Functions.HSTR_EL2_SysRegWrite_bdeca187ad74c419
+#system_el0_undefined ArmFull.Functions.MAIR_EL1_SysRegWrite_544016ebf1c83382
+#system_el0_undefined ArmFull.Functions.MAIR_EL1_SysRegWrite_853552cc3b84fd15
+
+end IsaWitness.Std.UserView.Decode.SystemEl0Undefined
+end

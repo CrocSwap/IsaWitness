@@ -1,0 +1,14 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Std.UserView.Leak.MaintenanceDecode.Part02
+import all IsaWitness.Std.UserView.Leak.Internal.Leak.MaintenanceEvents
+import all IsaWitness.Std.Model.Closure.Events
+
+public section
+namespace IsaWitness.Std.Leak
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std.Kit.Closure
+#maint_decode_slice 4200 5600 IsaWitness.Std.Leak.MaintFreeRun IsaWitness.Std.Leak.MaintenanceAuto by
+  maintenance_decode_steps
+end IsaWitness.Std.Leak
+end

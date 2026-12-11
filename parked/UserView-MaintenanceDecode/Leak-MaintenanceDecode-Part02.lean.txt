@@ -1,0 +1,30 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Std.UserView.Leak.MaintenanceDecode.Part01
+import all IsaWitness.Std.UserView.Leak.Internal.Leak.MaintenanceEvents
+import all IsaWitness.Std.Model.Closure.Events
+
+public section
+namespace IsaWitness.Std.Leak
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std.Kit.Closure
+#maint_decode_slice 2800 2866 IsaWitness.Std.Leak.MaintFreeRun IsaWitness.Std.Leak.MaintenanceAuto by
+  maintenance_decode_steps
+
+-- InitFeatureImpl (cone index 2866) needs the reset-family budget (1.6M) in the fresh tree module view; at the
+-- plan default 200000 it times out, and TakeReset / AArch64_SysRegWrite then fail after it. Probe: 5.2 s.
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 1600000 in
+set_option synthInstance.maxHeartbeats 1600000 in
+set_option synthInstance.maxSize 4096 in
+theorem _root_.IsaWitness.Std.Leak.MaintenanceAuto.ArmFull.Functions.InitFeatureImpl :
+    prop_stmt% @ArmFull.Functions.InitFeatureImpl @IsaWitness.Std.Leak.MaintFreeRun := by
+  intros
+  first | (delta ArmFull.Functions.InitFeatureImpl; ev_head WellFounded.Nat.fix) | (delta ArmFull.Functions.InitFeatureImpl; ev_head_unary) | unfold ArmFull.Functions.InitFeatureImpl
+  (maintenance_decode_steps)
+  done
+
+#maint_decode_slice 2867 4200 IsaWitness.Std.Leak.MaintFreeRun IsaWitness.Std.Leak.MaintenanceAuto by
+  maintenance_decode_steps
+end IsaWitness.Std.Leak
+end

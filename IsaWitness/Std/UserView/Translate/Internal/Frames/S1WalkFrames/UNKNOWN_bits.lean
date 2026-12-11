@@ -1,0 +1,23 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Std.UserView.Translate.Internal.Frames.CacheWalkStageOneFrame
+import all IsaWitness.Std.UserView.Translate.Internal.Frames.CacheWalkFrame
+public import IsaWitness.Std.Arch.Translate.Internal.Run
+
+/-! Walk-snapshot frame for the stage-1 walk leaf `__UNKNOWN_bits` (one frame per file, G7). -/
+
+public section
+open IsaWitness.Std IsaWitness.Std.Translate.Proof IsaWitness.Std.Kit.Core.ObservationFrame
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std.UserView.Decode.CacheWalk
+set_option autoImplicit false
+set_option maxRecDepth 8192
+set_option maxHeartbeats 4000000
+set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.UserView.Decode.CacheWalk.stageTwo_snapshot"
+
+source_footprint_frame S1WF.ArmFull.Functions.__UNKNOWN_bits :
+  (fun (a0 : Nat) => __UNKNOWN_bits a0) using walkSnapshot
+
+end

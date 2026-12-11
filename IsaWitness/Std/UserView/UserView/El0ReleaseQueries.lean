@@ -1,0 +1,85 @@
+/-
+SPDX-License-Identifier: Apache-2.0
+-/
+module
+public import IsaWitness.Std.UserView.Fetch.Internal.CycleFetchScope
+public import IsaWitness.Std.Arch.Exception.Internal.EntryCatchRuns
+import all IsaWitness.Std.Arch.Exception.Internal.EntryCatchRuns
+import all IsaWitness.Std.Arch.Fetch.FetchControl
+import all IsaWitness.Std.UserView.Fetch.Internal.CycleFetchScope
+import all IsaWitness.Std.Kit.Translate.Internal.Equiv
+import all IsaWitness.Std.Base.Readiness
+
+public section
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
+open IsaWitness.Std.Regime IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
+open IsaWitness.Std.Exception IsaWitness.Std.SimdAccess IsaWitness.Std.Mem
+
+namespace IsaWitness.Std.UserView
+set_option autoImplicit false
+set_option maxRecDepth 14000
+
+/-- The EL2&0 translation bank supplies stage-1 enablement for each access kind. -/
+theorem s1Enabled_host {s : State} (kind : AccessType)
+    (m : _get_SCTLR_EL2_Type_M (Register.SCTLR_EL2.get s.regs) = 1#1) :
+    runVal (AArch64_S1Enabled .Regime_EL20 kind) s = some true := by
+  change some (_get_SCTLR_EL2_Type_M (Register.SCTLR_EL2.get s.regs) == 1#1) = some true
+  rw [m]
+  rfl
+
+theorem alignment_at_host {s t : State} (el : (Register.PSTATE.get s.regs).EL = EL0)
+    (regime : TranslationRegime EL0 s = .ok .Regime_EL20 t)
+    (ctrl : _get_SCTLR_EL2_Type_A (Register.SCTLR_EL2.get t.regs) = 0#1) :
+    runVal (AlignmentEnforced ()) s = some false := by
+  unfold AlignmentEnforced
+  simp only [PreSail.readReg, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get,
+    pure, EStateM.pure, el, regime, runVal]
+  change some (_get_SCTLR_EL2_Type_A (Register.SCTLR_EL2.get t.regs) == 1#1) = some false
+  rw [ctrl]
+  rfl
+
+/-- The model's PA-width query returns any supported value stored in its implementation slot. -/
+theorem paMax_from_slot {s : State} (wf : PAMaxWellFormed s.regs) :
+    runVal (AArch64_PAMax ()) s = some (Register.__supported_pa_size.get s.regs) := by
+  change Register.__supported_pa_size.get s.regs ∈ ([32,36,40,42,44,48,52,56] : List Int) at wf
+  have readWidth : __IMPDEF_integer "Maximum Physical Address Size" s =
+      .ok (Register.__supported_pa_size.get s.regs) s := rfl
+  unfold AArch64_PAMax
+  simp only [runVal, bind, EStateM.bind, readWidth]
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at wf
+  rcases wf with h | h | h | h | h | h | h | h <;> rw [h] <;> rfl
+
+private def debugReadFrame (s : State) := (s.regs, s.mem, s.tags, s.events)
+source_success_projection_frame haltingAllowed_frame :
+  (fun (_ : Unit) => HaltingAllowed ()) using debugReadFrame
+
+/-- MDE, the halting-debug control and the current non-secure EL0 context discharge the
+two debug queries used in a translation's InScope premise. -/
+theorem el0_scope_debug {s : State} (u : Debug.UserCtx s) (off : Debug.Off s)
+    (noRme : featureAt s.regs .FEAT_RME = false) (sec : security0 s.regs = .SS_NonSecure) :
+    (∃ g, runVal (AArch64_GenerateDebugExceptions ()) s = some g ∧
+        (g = false ∨ _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1)) ∧
+      runVal (HaltOnBreakpointOrWatchpoint ()) s = some false := by
+  obtain ⟨g, _, generated, _⟩ := generateNS s u.el0 u.noAArch32Above u.securityEncoding sec
+  refine ⟨⟨g, by simp only [runVal, generated], .inr off.mdscr.2⟩, ?_⟩
+  obtain ⟨b, t, allowed⟩ := haltingAllowed_ok s noRme u.noAArch32Above
+    (fun h => absurd (u.el0.symm.trans h) (by decide))
+  have frame := haltingAllowed_frame () s b t allowed
+  have same : Drive.Same s t := ⟨congrArg Prod.fst frame, congrArg (·.2.1) frame,
+    congrArg (·.2.2.1) frame, congrArg (·.2.2.2) frame⟩
+  obtain ⟨w, answer, hde, _, _⟩ := off.noHalt.edscr
+  obtain ⟨_, read, _⟩ := answer t same
+  cases b <;> simp [HaltOnBreakpointOrWatchpoint, runVal, bind, EStateM.bind, allowed, read, hde, pure, EStateM.pure]
+
+/-- The actual descriptor returned for the fetch contains all the plain access fields. -/
+theorem el0_fetch_descriptor {s : State} (u : Debug.UserCtx s)
+    (sec : security0 s.regs = .SS_NonSecure) :
+    ∃ a, ifetchAcc s = some a ∧ a.el = EL0 ∧ a.ss = .SS_NonSecure ∧
+      a.acctype = .AccessType_IFETCH ∧ accessOf a true = fetchAccess ∧
+      a.transactional = false ∧ a.nonfault = false ∧ a.firstfault = false ∧
+      a.ls64 = false ∧ a.tagaccess = false ∧ a.a32lsmd = false := by
+  obtain ⟨a, actual, fields⟩ := ifetchAcc_scoped u.el0 u.noAArch32Above u.aa64el0 u.aarch64 u.securityEncoding sec
+  exact ⟨a, actual, fields.el, fields.ss, fields.kind, fields.access, fields.plain⟩
+
+end IsaWitness.Std.UserView
+end

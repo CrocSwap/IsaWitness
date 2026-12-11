@@ -1,0 +1,23 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemReadTactics
+
+namespace IsaWitness.Std.UserView.ConcreteSystemRead
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
+open IsaWitness.Std.UserView.ConcreteSystemAgreement IsaWitness.Std.Kit.Closure
+set_option maxHeartbeats 3200000
+set_option maxRecDepth 24000
+set_option autoImplicit false
+public section
+
+theorem Leaf.ArmFull.Functions.FPCR_SysRegRead_48b824e8174adfc0 :
+    prop_stmt% @_root_.ArmFull.Functions.FPCR_SysRegRead_48b824e8174adfc0 (@Agreement IsaWitness.Std.UserView.ConcreteSystemReadScope.direct) := by
+  intros
+  unfold _root_.ArmFull.Functions.FPCR_SysRegRead_48b824e8174adfc0
+  systemReadStep
+
+
+end
+end IsaWitness.Std.UserView.ConcreteSystemRead
