@@ -32,23 +32,27 @@ private noncomputable def witStoreAcc : AccessDescriptor :=
 private def faultsAll' (alts : List Alt) : Bool :=
   alts.all fun a => match a.outcome with | .fault _ _ => true | _ => false
 
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 2000000 in
-private theorem witStore_inScope : InScope witStateLdr 0x40000000#64 witStoreAcc witLdrDataCfg where
-  cfg := witLdrCfg_data_eq
-  el0 := witRead_inScope.el0
-  nonsecure := witRead_inScope.nonsecure
-  kind := Or.inl rfl
-  plain := witRead_inScope.plain
-  s1on := witRead_inScope.s1on
-  execEL0 := rfl
-  aarch64 := rfl
-  aa64el0 := witRegsLdr_feat_aa64el0
-  noA32 := witRead_inScope.noA32
-  curSS := witRead_inScope.curSS
-  noSPE := rfl
-  debugQuiet := witRead_inScope.debugQuiet
-  descMem := by
+/-- The fields `witStoreAcc` shares with `witReadAcc` (all but `read`/`write`, which only `descMem` reads through
+`accessOf`) come from ReadSat's `witRead_inScope`; `dsimp only [witStoreAcc]` first, since the struct update hides the
+projections behind a `have` and plain defeq unfolds `witLdrAcc` instead. -/
+private theorem witStore_inScope : InScope witStateLdr 0x40000000#64 witStoreAcc witLdrDataCfg := by
+  have h := witRead_inScope
+  constructor
+  case cfg => exact witLdrCfg_data_eq
+  case el0 => (try dsimp only [witStoreAcc]); exact h.el0
+  case nonsecure => (try dsimp only [witStoreAcc]); exact h.nonsecure
+  case plain => (try dsimp only [witStoreAcc]); exact h.plain
+  case s1on => (try dsimp only [witStoreAcc]); exact h.s1on
+  case noA32 => (try dsimp only [witStoreAcc]); exact h.noA32
+  case curSS => (try dsimp only [witStoreAcc]); exact h.curSS
+  case debugQuiet => (try dsimp only [witStoreAcc]); exact h.debugQuiet
+  case kind => exact Or.inl rfl
+  case execEL0 => rfl
+  case aarch64 => rfl
+  case aa64el0 => exact witRegsLdr_feat_aa64el0
+  case noSPE => rfl
+  case descMem =>
     intro a ha i hi
     have hreads : (translate witLdrDataCfg (memOf witStateLdr) (accessOf witStoreAcc true) 0x40000000#64).reads =
         [0, 0x2008] := by

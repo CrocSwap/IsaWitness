@@ -33,41 +33,28 @@ set_option autoImplicit false
 /-- Pilot C1's plain read descriptor made exclusive (LDXR-shaped). -/
 private noncomputable def witExclAcc : AccessDescriptor := { witReadAcc with exclusive := true }
 
-set_option maxHeartbeats 2000000 in
-private theorem witExcl_inScope : InScope witStateLdr 0x40000000#64 witExclAcc witLdrDataCfg where
-  cfg := witLdrCfg_data_eq
-  el0 := by decide +kernel
-  nonsecure := Option.some.inj (eq_of_isSomeNS (by decide +kernel))
-  kind := Or.inl rfl
-  plain := by refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
-  s1on := by decide +kernel
-  execEL0 := rfl
-  aarch64 := rfl
-  aa64el0 := witRegsLdr_feat_aa64el0
-  noA32 := ⟨witRegsLdr_feat_false _ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
-            witRegsLdr_feat_false _ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
-            witRegsLdr_feat_false _ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  curSS := by
-    have ns : witExclAcc.ss = .SS_NonSecure :=
-      Option.some.inj (eq_of_isSomeNS (by decide +kernel))
-    rw [ns]
-    exact eq_of_isSomeNS (by decide +kernel)
-  noSPE := rfl
-  debugQuiet := ⟨⟨true, by decide +kernel, Or.inr (by decide +kernel)⟩, by decide +kernel⟩
-  descMem := by
-    intro a ha i hi
-    have hreads : (translate witLdrDataCfg (memOf witStateLdr) (accessOf witExclAcc true) 0x40000000#64).reads =
-        [0, 0x2008] := by
-      rw [memOf_witLdr]; decide +kernel
-    rw [hreads] at ha
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
-    rcases ha with rfl | rfl <;>
-    · match i, hi with
-      | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ =>
-        refine ⟨?_, by decide +kernel, by decide +kernel⟩
-        show ((insertEntries witLdrEntries ∅).get? _).isSome = true
-        rw [insertEntries_get?_empty]
-        decide
+/-- `witExclAcc` differs from `witReadAcc` only in `exclusive`, which no `InScope` field reads (`accessOf` keeps
+`acctype`/`read`/`write`): each field is ReadSat's `witRead_inScope` (`dsimp only [witExclAcc]` first: the struct update
+hides the projections behind a `have`), instead of ~25 kernel evaluations on `witStateLdr`. -/
+private theorem witExcl_inScope : InScope witStateLdr 0x40000000#64 witExclAcc witLdrDataCfg := by
+  have h := witRead_inScope
+  constructor
+  case cfg => (try dsimp only [witExclAcc]); exact h.cfg
+  case el0 => (try dsimp only [witExclAcc]); exact h.el0
+  case nonsecure => (try dsimp only [witExclAcc]); exact h.nonsecure
+  case kind => (try dsimp only [witExclAcc]); exact h.kind
+  case plain => (try dsimp only [witExclAcc]); exact h.plain
+  case s1on => (try dsimp only [witExclAcc]); exact h.s1on
+  case execEL0 => (try dsimp only [witExclAcc]); exact h.execEL0
+  case aarch64 => (try dsimp only [witExclAcc]); exact h.aarch64
+  case aa64el0 => (try dsimp only [witExclAcc]); exact h.aa64el0
+  case noA32 => (try dsimp only [witExclAcc]); exact h.noA32
+  case curSS => (try dsimp only [witExclAcc]); exact h.curSS
+  case noSPE => (try dsimp only [witExclAcc]); exact h.noSPE
+  case debugQuiet => (try dsimp only [witExclAcc]); exact h.debugQuiet
+  case descMem =>
+    rw [show accessOf witExclAcc true = accessOf witReadAcc true by unfold witExclAcc accessOf; rfl]
+    exact h.descMem
 
 private theorem witExcl_faults :
     ∀ alt ∈ (translate witLdrDataCfg (memOf witStateLdr) (accessOf witExclAcc (IsAligned__1 0x40000000#64 8))
