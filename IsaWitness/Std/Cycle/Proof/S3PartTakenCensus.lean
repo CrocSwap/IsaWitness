@@ -135,9 +135,10 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
     -- to `sExec` preserves `ExecInv` and modifies only `Register.SEE` (proved for all 3 shadowing families
     -- in `S3SeeRetry`).
     (seeRetryInv : ∀ {real : Type} [SailReal real] [SailReal.Laws real] {inv : InventoryWitnesses}
+      {s0 : IsaWitness.Std.State} {c0' : Translate.Cfg} {acc0 : AccessDescriptor}
       {w : BitVec 32} {sX sExec : IsaWitness.Std.State} {d0 : DecodedForm inv}
       {c0 : Case d0.witness.spec.Fields} {e : exception},
-      classify inv w = some d0 → c0 ∈ d0.witness.spec.cases → c0.ctx.Holds sX.regs →
+      S3Hyp inv s0 c0' acc0 → classify inv w = some d0 → c0 ∈ d0.witness.spec.cases → c0.ctx.Holds sX.regs →
       (c0.prog real d0.fields).run sX = .error (.User e) sExec → IsSEE e = true →
       ExecInv sX sX → ExecInvW [.bInt .SEE] sX sExec)
     -- **Gap 3 (`Exc` call arguments — Q-side `ExcArgsOK` + EL3 disjuncts; all 10 `Exc` constructors wired)**.
@@ -301,7 +302,7 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
     rcases hExecArm with ⟨_, hEq⟩ | ⟨d0, c0, e0, hcl0, hc0, hctx0, hrun0, hsee0, _, _⟩
     · rw [hEq]; exact ⟨hExec, Exception.restore_self W' sX.regs⟩
     · have hSeeInv : ExecInvW [.bInt .SEE] sX sExec :=
-        seeRetryInv hcl0 hc0 hctx0 hrun0 hsee0 hExec
+        seeRetryInv H hcl0 hc0 hctx0 hrun0 hsee0 hExec
       refine ⟨hSeeInv.1, ?_⟩
       have hPerm : W'.Perm (.bInt .SEE :: W'.erase (.bInt .SEE)) :=
         List.perm_cons_erase (see_mem_execWritesFp _)
