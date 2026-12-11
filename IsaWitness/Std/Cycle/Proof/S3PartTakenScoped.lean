@@ -73,6 +73,7 @@ import all IsaWitness.Std.Cycle.Proof.S3PartTaken
 import all IsaWitness.Std.Cycle.Proof.S3CensusFp
 import IsaWitness.Std.Cycle.Proof.S3PartTakenBridge
 public import IsaWitness.Std.Cycle.Proof.S3GapCtx
+public import IsaWitness.Std.Cycle.Proof.S3EsbScope
 
 /-! # S3 part-taken with the run-level memory scope exclusion (decision 159.3)
 
@@ -127,6 +128,13 @@ predicate `S` at every call (`RunScope S`: a SCOPE EXCLUSION on the actual run, 
       tE.regs.PSTATE.EL ≠ 0#2 →
       ∃ t cls, ExceptionOutcomeTaken (takenWrites d.witness.effects.writes ++ callWrites d.witness.effects.calls ++ [.bInt .SEE]) cls sX tE ∧
         SyncEnd tE t ∧ EdscrOk t
+
+/-- A form with a `timedWait` call writes the wait state (`callKindWrites .timedWait`, cleanup 3.4). -/
+theorem waitState_mem_callWrites {cs : List CallKind} (h : CallKind.timedWait ∈ cs) {l : Loc} (hl : l ∈ waitStateLocs) :
+    l ∈ callWrites cs := by
+  unfold callWrites
+  have : l ∈ cs.flatMap callKindWrites := List.mem_flatMap.2 ⟨_, h, by simpa [callKindWrites, waitStateLocs] using hl⟩
+  simpa [List.mem_eraseDups] using this
 
 /-- `CallArgs` is monotone in the call condition. -/
 theorem Prog.CallArgs.monoQ {Q P : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop}
@@ -230,9 +238,6 @@ theorem s3_partTaken_of_gaps2_scoped {Q P S : ∀ {α : Type}, IsaWitness.Std.St
         RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.mem (.store64BRet va v acc)).run u)))
     -- **Gap 10 (`UserSysOp.timedWait`; decision 147: the EL3 `TWE`/`TWI` trap is an allowed outcome
     -- (`S3TimedWaitEl3`, decision 111 option B), so only `waitStateLocs ⊆ W` is left)**.
-    (timedWaitArgs : ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (tw : TimedWait),
-      GapCtx W sX →
-      ExecInvW W sX u → P u (.userSys (.timedWait tw)) → ∀ l ∈ waitStateLocs, l ∈ W)
     -- **Gap 11 (non-terminal `Call.sys`: `accessCheck`, `instr`, `instrR`, `instr128`, `read128`, `write128`; strong
     -- shape)**.
     (sysCalls : ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (op : SysOp), GapCtx W sX → ¬ PartTakenTerm (Call.sys op) →
@@ -268,7 +273,7 @@ theorem s3_partTaken_of_gaps2_scoped {Q P S : ∀ {α : Type}, IsaWitness.Std.St
       PartTakenTerm (Call.userSys op) →
       WriteFpOK W → W.Pairwise Exception.Disj → sX.regs.PSTATE.nRW = 0#1 → DataMemoryBacked sX →
       UserView.CycleInterruptEntryConfig u.regs →
-      EL3TrapsAt W sX → ExecInvW W sX u → P u (.userSys op) →
+      EL3TrapsAt W sX → ExecInvW W sX u → (op = .hint .SystemHintOp_ESB → EsbCallFacts u.regs) → P u (.userSys op) →
       RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.userSys op).run u))
     -- **Gap 13 (`Call.debug` — rows 9–10)**.
     (debugCalls : ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (op : DebugOp),
@@ -295,6 +300,7 @@ theorem s3_partTaken_of_gaps2_scoped {Q P S : ∀ {α : Type}, IsaWitness.Std.St
         RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.defect d).run u))) :
     PartTakenScopedBy S := by
   intro real _ _ inv s c acc H sF sX sExec drawn w d cs hReach hExecF hScope tE hRun hNeEl0
+  have hEsbR := esbRunR_callArgs H hReach hExecF
   obtain ⟨hcs, _, hExecArm⟩ := hExecF
   have hInv : inv d.form = some d.witness := d.inInv
   obtain ⟨⟨hSets, _, hDedup, hWriteDisj, hNodup⟩, hViewQuiet, hRaisesAllowed, hCallArgs, hLs64Calls⟩ :=
@@ -343,7 +349,7 @@ theorem s3_partTaken_of_gaps2_scoped {Q P S : ∀ {α : Type}, IsaWitness.Std.St
       (fun c u hk hI hQ hNT =>
         runOK2_weaken_taken (E2 := fun t => t.regs.PSTATE.EL ≠ 0#2 → ExcTakenDone W' sX t)
           (fun _ h hne => h.elim id fun h0 => absurd h0.2 hne) <|
-        call_runOK2_of_gaps hWriteFpOK hWriteDisj ha64 hBacked c hk hI hQ hNT
+        call_runOK2_of_gaps hWriteFpOK hWriteDisj ha64 hBacked c hk hI hQ.1 hNT
           (fun e h => excArgs e hI h)
           (fun e h => el3Traps e hCtx hWriteFpOK hWriteDisj ha64 hI h)
           (memReadArgs hCtx hBacked hI)
@@ -374,7 +380,8 @@ theorem s3_partTaken_of_gaps2_scoped {Q P S : ∀ {α : Type}, IsaWitness.Std.St
               · cases h : featureAt s.regs .FEAT_LS64_ACCDATA with
                 | false => rfl
                 | true => exact absurd (H.ls64Dep (Or.inr h)) (by rw [hs]; decide))⟩)
-          (fun tw _ h => timedWait_runOK2_el3 hWriteFpOK hWriteDisj (timedWaitArgs tw hCtx hI h) ha64 hI hEL3 tw)
+          (fun tw hk _ => timedWait_runOK2_el3 hWriteFpOK hWriteDisj
+            (fun _ hl => mem_execWritesFp_of_mem (List.mem_append_right _ (waitState_mem_callWrites hk hl))) ha64 hI hEL3 tw)
           (fun op hne h => sysCalls op hCtx hne hWriteFpOK hWriteDisj ha64 hI h)
           (fun op hne hnt h => userSysOtherCalls op hCtx hne hnt hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hI h)
           (fun op h => debugCalls op hCtx hWriteFpOK hWriteDisj ha64 hI h)
@@ -387,9 +394,9 @@ theorem s3_partTaken_of_gaps2_scoped {Q P S : ∀ {α : Type}, IsaWitness.Std.St
       (fun c u _ hI hQ hT =>
         runOK2_weaken_taken (E2 := fun t => t.regs.PSTATE.EL ≠ 0#2 → ExcTakenDone W' sX t)
           (fun _ h hne => h.elim id fun h0 => absurd h0.2 hne) <|
-        callT_runOK2_of_gaps c hQ hT (fun f o h => sysCallsT f o hCtx hI h)
-          (fun op ht hne h => sysRegCallsT op hCtx ht hne hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hEL3 hI h)
-          (fun op ht h => userSysCallsT op hCtx ht hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hEL3 hI h))
+        callT_runOK2_of_gaps c hQ hT (fun f o h => sysCallsT f o hCtx hI h.1)
+          (fun op ht hne h => sysRegCallsT op hCtx ht hne hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hEL3 hI h.1)
+          (fun op ht h => userSysCallsT op hCtx ht hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hEL3 hI (esbFacts_of_runR hI h.2) h.1))
       (fun e u hrk hI => by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hrk
         rcases hrk with hU | hS | hT | hP
@@ -408,7 +415,7 @@ theorem s3_partTaken_of_gaps2_scoped {Q P S : ∀ {α : Type}, IsaWitness.Std.St
       (d.witness.effects.calls_ok cs hcs real d.fields)
       (hRaisesAllowed real cs hcs d.fields)
       (drawsSafe inv s c acc H d.form d.witness hInv real cs hcs d.fields)
-      (Prog.CallArgs.monoQ (fun u c hc => hP u c hc.1 hc.2) (Prog.CallArgs.and (hCallArgs real cs hcs d.fields) hScope))
+      (Prog.CallArgs.and (Prog.CallArgs.monoQ (fun u c hc => hP u c hc.1 hc.2) (Prog.CallArgs.and (hCallArgs real cs hcs d.fields) hScope)) hEsbR)
       sExec hStart
   rw [hRun] at hRunOK
   have hDoneW' : ExcTakenDone W' sX tE := by

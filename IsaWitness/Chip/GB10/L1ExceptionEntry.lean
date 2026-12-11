@@ -107,11 +107,6 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
         "(the exact obligation does not build under 200 s)", none⟩,
       ⟨"Per-form call arguments satisfy the current PartTakenQ (strengthened clauses of decisions 124/136/138/143); " ++
         "proved for the old Q (ExcArgsOK), strengthened conjuncts pending (CensusSlow.q_X)", none⟩,
-      ⟨"SCOPE (D160): runs whose instruction program makes a timed-wait call (WFET/WFIT) are outside scope (run " ++
-        "hypothesis CallArgs LandScopeQ). Their declared writes omit the wait-state registers (waitStateLocs); " ++
-        "post-land fix.", none⟩,
-      ⟨"SCOPE (D160): runs whose instruction program makes a hint-ESB call (the ESB instruction) are outside scope " ++
-        "(run hypothesis CallArgs LandScopeQ). Post-land: fetched-word link.", none⟩,
       ⟨"SCOPE (Gap 11R, SysRegWriteExcluded): runs that execute MSR (register) to SVCR, POR_EL0, SCXTNUM_EL0 or " ++
         "DBGDTRTX_EL0 are outside scope. At EL0 these handlers, when enabled (FEAT_SME / FEAT_S1POE / " ++
         "SCTLR_EL1.EnSCXT = 1 / MDSCR_EL1.TDCC = 0), write registers outside the S3 data locations; the theorem's " ++

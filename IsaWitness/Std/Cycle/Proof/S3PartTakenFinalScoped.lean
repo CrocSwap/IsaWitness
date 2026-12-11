@@ -21,6 +21,7 @@ public import IsaWitness.Std.Cycle.Proof.S3OtherCalls
 public import IsaWitness.Std.Cycle.Proof.S3SysRegClose
 public import IsaWitness.Std.Cycle.Proof.S3SeeRetryFinal
 import all IsaWitness.Std.Cycle.Proof.S3TakenQ
+import all IsaWitness.Std.Cycle.Proof.S3EsbWiring
 public import IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysGenArmPS
 
 /-! # `s3_partTaken_final_scoped` (decision 159.3) -/
@@ -33,12 +34,9 @@ set_option autoImplicit false
 
 public section
 
-/-- **Call scope of the land theorem** (decisions 159, 160), besides `MemScopeQ`: no hint-ESB call (the ESB
-instruction), no timed-wait call (WFET / WFIT), no MSR (register) to the four `SysRegWriteExcluded` encodings or into the IMPLEMENTATION DEFINED
+/-- **Call scope of the land theorem** (decisions 159, 160), besides `MemScopeQ`: no MSR (register) to the four `SysRegWriteExcluded` encodings or into the IMPLEMENTATION DEFINED
 SYS space (`SysImpScope`, decision 173), and (decision 167) no `.defect` call (the reachable LDXP/LDAXP overlapping-register UNKNOWN draw). -/
 @[expose] def CallScopeQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
-  | _, _, .userSys (.hint .SystemHintOp_ESB) => False
-  | _, _, .userSys (.timedWait _) => False
   | _, _, .sys op => SysRegCallScope op ∧ SysImpScope op
   | _, _, .defect _ => False
   | _, _, _ => True
@@ -89,16 +87,15 @@ theorem s3_partTaken_final_scoped :
           ⟨fun va cmp op acc h => r.1 va cmp op acc h.1, fun va acc h => r.2.1 va acc h.1,
            fun va acc tag h => r.2.2.1 va acc tag h.1, fun va acc hf h => r.2.2.2.1 va acc hf h.1,
            fun va v acc hf h => r.2.2.2.2.1 va v acc hf h.1, fun va v acc hf h => r.2.2.2.2.2 va v acc hf h.1⟩)
-        (timedWaitArgs := fun _ _ _ h => (h.2.2 : False).elim)
         (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
           sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 (dcRes hC).1 (dcRes hC).2)
         (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
         (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes (fun _ h => h.2.1))
-        (userSysOtherCalls := fun op hC hne hnt hW hWd ha64 hB hInt hI h =>
-          userSysOtherCalls_gap op hC hne hnt hW hWd ha64 hB hInt hI h.1)
-        (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hQ => by
+        (userSysOtherCalls := fun op _ hne hnt _ _ _ _ _ _ h =>
+          userSysOtherCalls_gap op hne hnt h.1)
+        (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hEsb hQ => by
           by_cases hE : op = .hint .SystemHintOp_ESB
-          · subst hE; exact (hQ.2.2 : False).elim
+          · subst hE; obtain ⟨hA, hV, hInt⟩ := hEsb rfl; exact hintEsbCall_runOK2 hI hCfg hA hV hInt
           · exact userSysCallsT_gap op hC hTerm hW hWd ha64 hB hCfg hT hI hQ.1
               (fun f o hQ' => sysCallsT_of_writePState writePStateRes_proved f o hC hI hQ') (fun h => absurd h hE))
         (debugCalls := fun op _ hW hWd ha64 hI h => debugCalls_gap op hW hWd ha64 hI h.1)
@@ -136,16 +133,15 @@ theorem s3_partTaken_final_scoped :
           ⟨fun va cmp op acc h => r.1 va cmp op acc h.1, fun va acc h => r.2.1 va acc h.1,
            fun va acc tag h => r.2.2.1 va acc tag h.1, fun va acc hf h => r.2.2.2.1 va acc hf h.1,
            fun va v acc hf h => r.2.2.2.2.1 va v acc hf h.1, fun va v acc hf h => r.2.2.2.2.2 va v acc hf h.1⟩)
-        (timedWaitArgs := fun _ _ _ h => (h.2.2 : False).elim)
         (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
           sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 (dcRes hC).1 (dcRes hC).2)
         (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
         (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes (fun _ h => h.2.1))
-        (userSysOtherCalls := fun op hC hne hnt hW hWd ha64 hB hInt hI h =>
-          userSysOtherCalls_gap op hC hne hnt hW hWd ha64 hB hInt hI h.1)
-        (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hQ => by
+        (userSysOtherCalls := fun op _ hne hnt _ _ _ _ _ _ h =>
+          userSysOtherCalls_gap op hne hnt h.1)
+        (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hEsb hQ => by
           by_cases hE : op = .hint .SystemHintOp_ESB
-          · subst hE; exact (hQ.2.2 : False).elim
+          · subst hE; obtain ⟨hA, hV, hInt⟩ := hEsb rfl; exact hintEsbCall_runOK2 hI hCfg hA hV hInt
           · exact userSysCallsT_gap op hC hTerm hW hWd ha64 hB hCfg hT hI hQ.1
               (fun f o hQ' => sysCallsT_of_writePState writePStateRes_proved f o hC hI hQ') (fun h => absurd h hE))
         (debugCalls := fun op _ hW hWd ha64 hI h => debugCalls_gap op hW hWd ha64 hI h.1)

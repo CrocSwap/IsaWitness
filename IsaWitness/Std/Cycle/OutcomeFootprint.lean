@@ -26,14 +26,17 @@ set_option autoImplicit false
 /-- AMENDMENT (signed by Doug 2026-12-10): internal non-architectural / monitor registers written by a
 program's calls on a path before a later call can take an exception (`.setExclusive` writes
 `__ExclusiveMonitorSet` before `LDXR`/`LDXP` loads; `.pac` writes QARMA scratch `RC` before
-`LDRAA`/`LDRAB` loads). Complete across all 35 `CallKind`s: every other call kind either writes no
-registers on normal return or is terminal. -/
+`LDRAA`/`LDRAB` loads; `.timedWait` (WFET / WFIT) writes the wait state on normal return: decision 165, cleanup
+3.4). Complete across all 35 `CallKind`s: every other call kind either writes no registers on normal return or is
+terminal. -/
 @[expose] def callKindWrites : CallKind → Footprint
   | .setExclusive => [.bBool .«__ExclusiveMonitorSet»]
   | .pac => [.field .RC]
   -- decision 112 / pipeline item 6: `.profile` is called mid-program (takenTail BRBE/SPE, Branch/Address,
   -- ConditionalCore, IsbBody) and writes the cycle-ambient profiling state (`profAmbient = CycleAmbient.tail`)
   | .profile => CycleAmbient.tail
+  -- cleanup 3.4: the wait state (`S3TimedWaitCall.waitStateLocs`), all already in `takenLocs`
+  | .timedWait => [.bBitVec_1 .EventRegister, .bBool .IsWFEsleep, .bBool .IsWFIsleep, .bBitVec_32 ._DormantCtlReg]
   | _ => []
 
 /-- The union of `callKindWrites` over a form's declared calls (deduplicated). -/

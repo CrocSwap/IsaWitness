@@ -281,6 +281,8 @@ private theorem mem_gapFp {ws : List Loc} {cs : List CallKind} (hws : ∀ l ∈ 
   · unfold callWrites at hb
     obtain ⟨k, _, hk⟩ := List.mem_flatMap.1 (List.mem_eraseDups.1 hb)
     cases k <;> simp_all [callKindWrites]
+    -- `timedWait` (cleanup 3.4): the wait state is in `takenLocs`
+    all_goals (rcases hk with rfl | rfl | rfl | rfl <;> decide +kernel)
 
 /-- The EL3 entry footprint fact from the gap footprint shape `GapFp W` (its unfolding) and `WriteFpOK W`. -/
 private theorem gap_e1_e3 : ∀ b ∈ Cycle.takenLocs ++ CycleAmbient.tail ++

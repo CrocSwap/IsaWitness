@@ -41,11 +41,8 @@ public section
 
 /-- Gap 12 at `PartTakenQ`: a non-`timedWait`, non-terminal `userSys` call is `dcZva`, which `PartTakenQ` rules
 out (decision 124). -/
-theorem userSysOtherCalls_gap {W : Footprint} {sX u : IsaWitness.Std.State} (op : UserSysOp) (_hC : GapCtx W sX)
-    (hne : ∀ tw, op ≠ .timedWait tw) (hnt : ¬ PartTakenTerm (Call.userSys op)) (_hW : WriteFpOK W)
-    (_hWd : W.Pairwise Exception.Disj) (_ha64 : sX.regs.PSTATE.nRW = 0#1) (_hB : DataMemoryBacked sX)
-    (_hInt : UserView.CycleInterruptEntryConfig u.regs) (_hI : ExecInvW W sX u)
-    (hQ : PartTakenQ u (Call.userSys op)) :
+theorem userSysOtherCalls_gap {W : Footprint} {sX u : IsaWitness.Std.State} (op : UserSysOp)
+    (hne : ∀ tw, op ≠ .timedWait tw) (hnt : ¬ PartTakenTerm (Call.userSys op)) (hQ : PartTakenQ u (Call.userSys op)) :
     RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.userSys op).run u) := by
   cases op with
   | dcZva t => exact absurd hQ (by simp [PartTakenQ])
