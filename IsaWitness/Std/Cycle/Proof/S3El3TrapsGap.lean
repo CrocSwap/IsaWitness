@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.Std.Cycle.Proof.S3WriteFpSee
 public import IsaWitness.Std.Cycle.Proof.S3ExcCallsRunOK
 public import IsaWitness.Std.Cycle.Proof.S3El3Traps
 public import IsaWitness.Std.Cycle.Proof.S3PartTaken
@@ -337,11 +338,7 @@ theorem s3_el3TrapsGap_sat :
     execInv_start _ ((cycleExecReady_iff _).2 ⟨witState_stepReady witMemMapped, nonSecure⟩)
       ⟨witRegs_syncCfg, thisInstrA64_iff.2 rfl⟩ witRegs_kernelCfg rfl
   have ha64 : (witState witMemMapped).regs.PSTATE.nRW = 0#1 := hExec.1.1.1.user.aarch64
-  have hW : WriteFpOK [.bInt .SEE] := writeFpOK_of_strict fun el hel => by
-    unfold Exception.Disj
-    change (Exception.entryFootprint el (Exception.Iesb.entrySub.sve ++ Exception.Iesb.entrySub.brbe ++
-      (Exception.Iesb.entrySub.spe ++ [.bInt .SEE]))).Pairwise _ ∧ _
-    rcases hel with rfl | rfl | rfl <;> exact ⟨by decide, by decide⟩
+  have hW : WriteFpOK [.bInt .SEE] := writeFpOK_SEE
   have hW3 : (S3CensusFpCore.entryFp 3#2 ++ S3CensusFpCore.dedupFp 3#2 [.bInt .SEE]).Pairwise Disj ∧
       (S3CensusFpCore.entryFp 3#2 ++ S3CensusFpCore.dedupFp 3#2 [.bInt .SEE]).Nodup := by
     unfold Exception.Disj S3CensusFpCore.dedupFp S3CensusFpCore.entryFp; exact ⟨by decide +kernel, by decide +kernel⟩

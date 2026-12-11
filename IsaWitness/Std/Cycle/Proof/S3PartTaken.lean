@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.Std.Cycle.Proof.S3WriteFpSee
 public import IsaWitness.Std.Cycle.Proof.S3WaitPremises
 import all IsaWitness.Std.Cycle.Proof.S3WaitPremises
 public import IsaWitness.Std.Cycle.Proof.S3TakenOutcome
@@ -1081,9 +1082,7 @@ theorem s3_exc_more_sat :
       ExcTakenDone [.bInt .SEE] sX tUn := by
   obtain ⟨sX, hExec⟩ := execInv_pilot
   have ha64 : sX.regs.PSTATE.nRW = 0#1 := hExec.1.1.1.user.aarch64
-  have hW : WriteFpOK [.bInt .SEE] := writeFpOK_of_strict fun el hel => by
-    unfold Exception.Disj
-    rcases hel with rfl | rfl <;> exact ⟨by decide, by decide⟩
+  have hW : WriteFpOK [.bInt .SEE] := writeFpOK_SEE
   have hStart : ExecInvW [.bInt .SEE] sX sX := ⟨hExec, Exception.restore_self [.bInt .SEE] sX.regs⟩
   have hSp := spAlignmentFault_runOK2 hW ha64 hStart
   have hUn := undefinedFault_runOK2 hW ha64 hStart

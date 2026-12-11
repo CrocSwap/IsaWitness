@@ -4,6 +4,9 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.Std.Model.Closure.CSKeep
 public import IsaWitness.Std.Kit.Tools.ReadCongr
+public import IsaWitness.Std.Kit.Tools.ProjectionFrame
+import all IsaWitness.Std.Kit.Tools.ProjectionFrame
+public meta import Lean
 public section
 
 /-! # `Branchtypetaken ≠ RESET` is kept by the model's programs
@@ -37,6 +40,15 @@ theorem bttKeep_iff {α : Type} (p : M α) : BttKeep p ↔
 
 theorem of_frame {α : Type} (p : M α) (h : ∀ s : St, (fin (p s)).regs.Branchtypetaken = s.regs.Branchtypetaken) :
     BttKeep p := (bttKeep_iff p).2 fun s hs => (h s).symm ▸ hs
+
+/-- A program that keeps `Branchtypetaken` on every run (a projection frame) keeps `BttKeep`. -/
+theorem of_preserves {α : Type} (p : M α)
+    (h : IsaWitness.Std.Kit.Core.ObservationFrame.Preserves (fun s : St => s.regs.Branchtypetaken) p) :
+    BttKeep p :=
+  of_frame p fun s => by
+    have hs := h s
+    revert hs
+    cases p s <;> exact id
 
 theorem pureK {α : Type} (a : α) : BttKeep (pure a : M α) := of_frame _ (fun _ => rfl)
 theorem throwK {α : Type} (e : Sail.Error ArmFull.exception) : BttKeep (EStateM.throw e : M α) :=
@@ -118,209 +130,174 @@ macro "btt_write" : tactic => `(tactic| first
   | (refine IsaWitness.Std.UserView.Btt.writeRegBtt _ ?_; btt_ne)
   | (refine IsaWitness.Std.UserView.Btt.writeRegOther _ _ ?_; intro _; reg_read_eq))
 
-/-- Functions taking a branch type parameter: kept when the argument is not `RESET` (each rule guarded by its head). -/
+/-- Functions taking a branch type parameter: kept when the argument is not `RESET`. -/
 macro "btt_param" : tactic => `(tactic| first
-  | (ev_head ArmFull.Functions.Hint_Branch; refine IsaWitness.Std.UserView.Btt.BP.hint_Branch _ ?_; btt_ne)
-  | (ev_head ArmFull.Functions.BranchTo; refine IsaWitness.Std.UserView.Btt.BP.branchTo _ _ _ ?_; btt_ne)
-  | (ev_head ArmFull.Functions.BranchToAddr; refine IsaWitness.Std.UserView.Btt.BP.branchToAddr _ _ ?_; btt_ne)
-  | (ev_head ArmFull.Functions.BXWritePC; refine IsaWitness.Std.UserView.Btt.BP.bxWritePC _ _ ?_; btt_ne)
-  | (ev_head ArmFull.Functions.BranchWritePC; refine IsaWitness.Std.UserView.Btt.BP.branchWritePC _ _ ?_; btt_ne)
-  | (ev_head ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_immediate; refine IsaWitness.Std.UserView.Btt.BP.branchImm _ _ ?_; btt_ne)
-  | (ev_head ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_register; refine IsaWitness.Std.UserView.Btt.BP.branchReg _ _ _ _ _ _ ?_; btt_ne))
+  | (refine IsaWitness.Std.UserView.Btt.BP.hint_Branch _ ?_; btt_ne)
+  | (refine IsaWitness.Std.UserView.Btt.BP.branchTo _ _ _ ?_; btt_ne)
+  | (refine IsaWitness.Std.UserView.Btt.BP.branchToAddr _ _ ?_; btt_ne)
+  | (refine IsaWitness.Std.UserView.Btt.BP.bxWritePC _ _ ?_; btt_ne)
+  | (refine IsaWitness.Std.UserView.Btt.BP.branchWritePC _ _ ?_; btt_ne)
+  | (refine IsaWitness.Std.UserView.Btt.BP.branchImm _ _ ?_; btt_ne)
+  | (refine IsaWitness.Std.UserView.Btt.BP.branchReg _ _ _ _ _ _ ?_; btt_ne))
 
-macro "btt_old_step" : tactic => `(tactic| first
-  | cs_heads IsaWitness.Std.UserView.Btt.bttClosed
+macro "btt_free" : tactic => `(tactic| repeat' (first
   | ev_known IsaWitness.Std.UserView.Btt.BttAuto
+  | cs_heads IsaWitness.Std.UserView.Btt.bttClosed
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; btt_write)
   | (ev_head ArmFull.writeReg; unfold ArmFull.writeReg; btt_write)
   | btt_param
   | cs_prims IsaWitness.Std.UserView.Btt.bttClosed
   | (ev_unfold_head)
-  | (subst_vars; dsimp -zeta only [Eq.ndrec_symm]))
-
-open Lean Elab Tactic Meta in
-/-- Read the goal's program once and choose the one rule its head selects (old full step as fallback). -/
-meta def bttPick (t : Expr) : TacticM (TSyntax `tactic) := do
-  let some p0 := t.getAppArgs.back? | `(tactic| btt_old_step)
-  let isRun := p0.getAppFn.constName? == some ``ExceptT.run
-  let p := if isRun then p0.getAppArgs.back!.consumeMData else p0
-  let f := p.getAppFn
-  if f.isLambda then return ← `(tactic| first | ev_beta | btt_old_step)
-  if p.isLet then return ← `(tactic| first | ev_jp | btt_old_step)
-  let some n := f.constName? | `(tactic| btt_old_step)
-  if isRun then
-    match n with
-    | ``Bind.bind => `(tactic| first | refine IsaWitness.Std.Kit.Closure.CS.bindE IsaWitness.Std.UserView.Btt.bttClosed _ _ ?_ (fun _ => ?_) | btt_old_step)
-    | ``ite => `(tactic| first | refine IsaWitness.Std.Kit.Closure.CS.iteE IsaWitness.Std.UserView.Btt.bttClosed _ _ _ ?_ ?_ | btt_old_step)
-    | ``dite => `(tactic| first | refine IsaWitness.Std.Kit.Closure.CS.diteE IsaWitness.Std.UserView.Btt.bttClosed _ _ _ (fun _ => ?_) (fun _ => ?_) | btt_old_step)
-    | ``Pure.pure => `(tactic| first | exact IsaWitness.Std.Kit.Closure.CS.pureE IsaWitness.Std.UserView.Btt.bttClosed _ | btt_old_step)
-    | ``MonadExcept.throw | ``MonadExceptOf.throw => `(tactic| first | exact IsaWitness.Std.Kit.Closure.CS.throwE IsaWitness.Std.UserView.Btt.bttClosed _ | btt_old_step)
-    | ``ExceptT.lift => `(tactic| first | refine IsaWitness.Std.Kit.Closure.CS.liftE IsaWitness.Std.UserView.Btt.bttClosed _ ?_ | btt_old_step)
-    | ``MonadLiftT.monadLift | ``MonadLift.monadLift | ``liftM => `(tactic| first | refine IsaWitness.Std.Kit.Closure.CS.monadLiftE IsaWitness.Std.UserView.Btt.bttClosed _ ?_ | btt_old_step)
-    | ``ArmFull.SailME.throw => `(tactic| first | exact IsaWitness.Std.Kit.Closure.CS.throwSME IsaWitness.Std.UserView.Btt.bttClosed _ | btt_old_step)
-    | ``Functor.map => `(tactic| first | refine IsaWitness.Std.Kit.Closure.CS.mapE IsaWitness.Std.UserView.Btt.bttClosed _ _ ?_ | btt_old_step)
-    | _ => `(tactic| btt_old_step)
-  else
-    if (← getEnv).contains (`IsaWitness.Std.UserView.Btt.BttAuto ++ n) && !(bttParamHeads.contains n) then
-      return ← `(tactic| first | ev_known IsaWitness.Std.UserView.Btt.BttAuto | btt_old_step)
-    if bttParamHeads.contains n then return ← `(tactic| first | btt_param | btt_old_step)
-    match n with
-    | ``Bind.bind => `(tactic| first | refine (IsaWitness.Std.UserView.Btt.bttClosed).bind _ _ ?_ (fun _ => ?_) | btt_old_step)
-    | ``ite => `(tactic| first | refine IsaWitness.Std.Kit.Closure.CS.iteG IsaWitness.Std.UserView.Btt.bttClosed _ _ _ ?_ ?_ | btt_old_step)
-    | ``dite => `(tactic| first | refine IsaWitness.Std.Kit.Closure.CS.diteG IsaWitness.Std.UserView.Btt.bttClosed _ _ _ (fun _ => ?_) (fun _ => ?_) | btt_old_step)
-    | ``Functor.map => `(tactic| first | refine IsaWitness.Std.Kit.Closure.CS.mapG IsaWitness.Std.UserView.Btt.bttClosed _ _ ?_ | btt_old_step)
-    | ``Pure.pure => `(tactic| first | cs_pure IsaWitness.Std.UserView.Btt.bttClosed | exact (IsaWitness.Std.UserView.Btt.bttClosed).pure _ | btt_old_step)
-    | ``Sail.ConcurrencyInterfaceV1.PreSail.readReg => `(tactic| first | exact (IsaWitness.Std.UserView.Btt.bttClosed).readReg _ | btt_old_step)
-    | ``EStateM.throw => `(tactic| first | exact (IsaWitness.Std.UserView.Btt.bttClosed).throw _ | btt_old_step)
-    | ``Sail.ConcurrencyInterfaceV1.PreSail.writeReg => `(tactic| first | btt_write | btt_old_step)
-    | ``ArmFull.writeReg => `(tactic| first | (unfold ArmFull.writeReg; btt_write) | btt_old_step)
-    | ``ArmFull.SailME.run => `(tactic| first | refine IsaWitness.Std.Kit.Closure.CS.runSME IsaWitness.Std.UserView.Btt.bttClosed _ ?_ | btt_old_step)
-    | ``ArmFull.readReg => `(tactic| first | exact (IsaWitness.Std.UserView.Btt.bttClosed).readReg _ | btt_old_step)
-    | ``ArmFull.sailThrow => `(tactic| first | exact (IsaWitness.Std.UserView.Btt.bttClosed).throw _ | btt_old_step)
-    | ``ArmFull.occLabel => `(tactic| first | exact (IsaWitness.Std.UserView.Btt.bttClosed).occLabel _ | btt_old_step)
-    | ``ArmFull.assert => `(tactic| first | exact IsaWitness.Std.Kit.Closure.CS.assertG IsaWitness.Std.UserView.Btt.bttClosed _ _ | btt_old_step)
-    | ``Eq.ndrec_symm => `(tactic| first | refine IsaWitness.Std.Kit.Closure.CS.ndrecG IsaWitness.Std.UserView.Btt.bttClosed _ _ ?_ | btt_old_step)
-    | ``Sail.ConcurrencyInterfaceV1.PreSail.logEvent => `(tactic| first | exact (IsaWitness.Std.UserView.Btt.bttClosed).logEvent _ | btt_old_step)
-    | ``Sail.ConcurrencyInterfaceV1.PreSail.occLabel => `(tactic| first | exact (IsaWitness.Std.UserView.Btt.bttClosed).occLabel _ | btt_old_step)
-    | ``Sail.ConcurrencyInterfaceV1.PreSail.chooseAt => `(tactic| first | exact (IsaWitness.Std.UserView.Btt.bttClosed).chooseAt _ _ | btt_old_step)
-    | _ =>
-      let env ← getEnv
-      if Lean.Meta.isMatcherCore env n then `(tactic| first | ev_cases | btt_old_step)
-      else if isCasesOnRecursor env n || (env.find? n matches some (.recInfo _)) then `(tactic| first | ev_casesOn | btt_old_step)
-      else if (`ArmFull.Functions).isPrefixOf n then `(tactic| first | ev_unfold_head | btt_old_step)
-      else if (`ArmFull).isPrefixOf n && (n.toString.startsWith "ArmFull.undefined_" || n == ``ArmFull.internal_pick_at) then
-        `(tactic| first | cs_prims IsaWitness.Std.UserView.Btt.bttClosed | btt_old_step)
-      else `(tactic| btt_old_step)
-where bttParamHeads : List Name := [``ArmFull.Functions.Hint_Branch, ``ArmFull.Functions.BranchTo,
-    ``ArmFull.Functions.BranchToAddr, ``ArmFull.Functions.BXWritePC, ``ArmFull.Functions.BranchWritePC,
-    ``ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_immediate,
-    ``ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_register]
+  | (subst_vars; dsimp -zeta only [Eq.ndrec_symm])))
 
 
-open Lean Elab Tactic Meta in
-/-- Direct proof terms for the three hottest combinator heads (no syntax elaboration): `bind`, `ite`, `dite`.
-`none` when the head is another one or the closing check fails (the caller then runs the syntax rule). -/
-meta def bttDirect (g : MVarId) (t : Expr) : MetaM (Option (List MVarId)) := do
-  let args := t.getAppArgs
-  unless args.size == 2 do return none
-  let p := args[1]!
-  let C := mkConst ``IsaWitness.Std.UserView.Btt.bttClosed
-  let cTy ← whnf (← inferType C)
-  unless cTy.isAppOfArity ``IsaWitness.Std.Kit.Closure.CS.ClosedCS 1 do return none
-  let P := cTy.appArg!
-  let goalOf (ty e : Expr) : Expr := mkAppN t.getAppFn #[ty, e]
-  let α := args[0]!
-  if p.isAppOfArity ``Bind.bind 6 then
-    let pa := p.getAppArgs
-    let (a, b, x, f) := (pa[2]!, pa[3]!, pa[4]!, pa[5]!)
-    let hx ← mkFreshExprSyntheticOpaqueMVar (goalOf a x)
-    let hfTy ← withLocalDeclD `a a fun v => do mkForallFVars #[v] (goalOf b (mkApp f v).headBeta)
-    let hf ← mkFreshExprSyntheticOpaqueMVar hfTy
-    let pf := mkAppN (mkConst ``IsaWitness.Std.Kit.Closure.CS.ClosedCS.bind) #[P, C, a, b, x, f, hx, hf]
-    unless ← isDefEq (← inferType pf) t do return none
-    g.assign pf
-    let (_, hf') ← hf.mvarId!.intro1P
-    return some [hx.mvarId!, hf']
-  if p.isAppOfArity ``ite 5 then
-    let pa := p.getAppArgs
-    let hp ← mkFreshExprSyntheticOpaqueMVar (goalOf α pa[3]!)
-    let hq ← mkFreshExprSyntheticOpaqueMVar (goalOf α pa[4]!)
-    let pf := mkAppN (mkConst ``IsaWitness.Std.Kit.Closure.CS.iteG) #[P, C, α, pa[1]!, pa[2]!, pa[3]!, pa[4]!, hp, hq]
-    unless ← isDefEq (← inferType pf) t do return none
-    g.assign pf
-    return some [hp.mvarId!, hq.mvarId!]
-  if p.isAppOfArity ``dite 5 then
-    let pa := p.getAppArgs
-    let c := pa[1]!
-    let hpTy ← withLocalDeclD `h c fun v => do mkForallFVars #[v] (goalOf α (mkApp pa[3]! v).headBeta)
-    let hqTy ← withLocalDeclD `h (mkNot c) fun v => do mkForallFVars #[v] (goalOf α (mkApp pa[4]! v).headBeta)
-    let hp ← mkFreshExprSyntheticOpaqueMVar hpTy
-    let hq ← mkFreshExprSyntheticOpaqueMVar hqTy
-    let pf := mkAppN (mkConst ``IsaWitness.Std.Kit.Closure.CS.diteG) #[P, C, α, c, pa[2]!, pa[3]!, pa[4]!, hp, hq]
-    unless ← isDefEq (← inferType pf) t do return none
-    g.assign pf
-    let (_, hp') ← hp.mvarId!.intro1P
-    let (_, hq') ← hq.mvarId!.intro1P
-    return some [hp', hq']
+/-! ## Generation: frame first, closure rule where `Branchtypetaken` is mentioned
 
-  -- a call of a local join point `jp xs`: the hypothesis whose type ends in a call of that same `jp`
-  if p.getAppFn.isFVar then
-    let f := p.getAppFn
-    for d in (← getLCtx) do
-      if d.isImplementationDetail then continue
-      let mut ty := d.type
-      while ty.isForall do ty := ty.bindingBody!
-      if let some q := ty.getAppArgs.back? then
-        if q.getAppFn == f then
-          let pf := mkAppN d.toExpr p.getAppArgs
-          if ← isDefEq (← inferType pf) t then
-            g.assign pf
-            return some []
-    return none
-  -- one-lemma rules by head, applied natively (`MVarId.apply`), binder subgoals introduced
-  let (q, isRun) := if p.isAppOf ``ExceptT.run then (p.appArg!.consumeMData, true) else (p, false)
-  let some n := q.getAppFn.constName? | return none
-  let F (c : Name) : Expr := mkAppN (mkConst c) #[P, C]
-  let rule? : Option Expr := if isRun then
-      match n with
-      | ``Bind.bind => some (F ``IsaWitness.Std.Kit.Closure.CS.bindE) | ``Pure.pure => some (F ``IsaWitness.Std.Kit.Closure.CS.pureE)
-      | ``ite => some (F ``IsaWitness.Std.Kit.Closure.CS.iteE) | ``dite => some (F ``IsaWitness.Std.Kit.Closure.CS.diteE)
-      | ``liftM | ``MonadLiftT.monadLift | ``MonadLift.monadLift => some (F ``IsaWitness.Std.Kit.Closure.CS.monadLiftE)
-      | ``ExceptT.lift => some (F ``IsaWitness.Std.Kit.Closure.CS.liftE) | ``Functor.map => some (F ``IsaWitness.Std.Kit.Closure.CS.mapE)
-      | ``MonadExcept.throw | ``MonadExceptOf.throw => some (F ``IsaWitness.Std.Kit.Closure.CS.throwE)
-      | ``ArmFull.SailME.throw => some (F ``IsaWitness.Std.Kit.Closure.CS.throwSME)
-      | _ => none
-    else
-      match n with
-      | ``ArmFull.readReg | ``Sail.ConcurrencyInterfaceV1.PreSail.readReg => some (F ``IsaWitness.Std.Kit.Closure.CS.ClosedCS.readReg)
-      | ``ArmFull.sailThrow | ``EStateM.throw => some (F ``IsaWitness.Std.Kit.Closure.CS.ClosedCS.throw)
-      | ``Pure.pure => some (F ``IsaWitness.Std.Kit.Closure.CS.ClosedCS.pure)
-      | ``ArmFull.occLabel | ``Sail.ConcurrencyInterfaceV1.PreSail.occLabel => some (F ``IsaWitness.Std.Kit.Closure.CS.ClosedCS.occLabel)
-      | ``Sail.ConcurrencyInterfaceV1.PreSail.logEvent => some (F ``IsaWitness.Std.Kit.Closure.CS.ClosedCS.logEvent)
-      | ``ArmFull.SailME.run => some (F ``IsaWitness.Std.Kit.Closure.CS.runSME)
-      | ``Functor.map => some (F ``IsaWitness.Std.Kit.Closure.CS.mapG)
-      | ``Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch => some (F ``IsaWitness.Std.Kit.Closure.CS.sailTryCatchG)
-      | ``ArmFull.sailTryCatch => some (F ``IsaWitness.Std.Kit.Closure.CS.armTryCatchG)
-      | _ => none
-  -- `h ▸ m`: the equality proof is taken from the program (unification would not assign a proof argument)
-  if !isRun && q.isAppOfArity ``Eq.ndrec_symm 6 then
-    let pa := q.getAppArgs
-    let hm ← mkFreshExprSyntheticOpaqueMVar (goalOf α pa[3]!)
-    let pf := mkAppN (F ``IsaWitness.Std.Kit.Closure.CS.ndrecG) #[pa[0]!, α, pa[1]!, pa[4]!, pa[3]!, pa[5]!, hm]
-    unless ← isDefEq (← inferType pf) t do return none
-    g.assign pf
-    return some [hm.mvarId!]
-  let some rule := rule? | return none
-  let st ← saveState
-  try
-    let gs ← g.apply rule { synthAssignedInstances := false }
-    let mut out : List MVarId := []
-    for h in gs do
-      if ← h.isAssigned then continue
-      let mut h' := h
-      while (← h'.getType).isForall do
-        let (_, h2) ← h'.intro1P
-        h' := h2
-      -- only property goals may remain (a proof argument left open means unification skipped it)
-      unless (← instantiateMVars (← h'.getType)).getAppFn == t.getAppFn do throwError "non-property subgoal"
-      out := out ++ [h']
-    return some out
-  catch _ =>
-    st.restore
-    return none
+A monadic function whose body never mentions `Branchtypetaken` (directly or through any model function it reaches)
+keeps the register unchanged on every run. For such a function the generator proves the projection frame
+`BttFrame.f : ∀ xs, Preserves (·.regs.Branchtypetaken) (f xs)` with the kernel-checked source frame prover
+(`source_projection_frame`, the direct callees' frames as leaves) and derives `BttAuto.f` by `of_preserves`. The
+remaining functions (those that reach a write of `Branchtypetaken`: the branch family and its callers) are proved by
+`btt_free`, which cites the callee lemmas by name. Any frame attempt that fails falls back to `btt_free`. -/
 
-open Lean Elab Tactic Meta in
-/-- One generator step: a direct proof term for the hottest heads, else the one rule the head selects (`bttPick`),
-whose fallback is the full rule list. -/
-elab "btt_step" : tactic => withMainContext do
-  let g ← getMainGoal
-  let t ← instantiateMVars (← g.getType)
-  match ← (try bttDirect g t catch _ => pure none) with
-  | some gs => replaceMainGoal gs
-  | none => evalTactic (← bttPick t)
+open Lean Elab Term Meta in
+/-- `btt_eta% f`: `fun xs => f xs` over all of `f`'s binders. -/
+elab "btt_eta% " f:ident : term => do
+  let c ← mkConstWithLevelParams (← realizeGlobalConstNoOverload f)
+  forallTelescope (← inferType c) fun xs _ => mkLambdaFVars xs (mkAppN c xs)
 
-/-- The `BttKeep` generator tactic: head-directed steps (`btt_step`) until no rule applies. -/
-macro "btt_free" : tactic => `(tactic| repeat' btt_step)
+/-- The model function a frame theorem `∀ xs, Preserves proj (f xs)` is about. -/
+meta def frameRoot? (type : Lean.Expr) : Option Lean.Name :=
+  let rec concl : Lean.Expr → Lean.Expr
+    | .forallE _ _ b _ => concl b
+    | e => e
+  let c := concl type
+  if c.isAppOf `IsaWitness.Std.Kit.Core.ObservationFrame.Preserves then
+    c.getAppArgs.back!.getAppFn.constName?
+  else none
+
+open Lean Elab Command Meta in
+/-- Generate `BttAuto.f` for the monadic functions at positions `[lo, hi)` of the callee-first order of `root`.
+1. Frames, callers first: one `source_projection_frame` run per function not yet covered proves it and summarises every
+   model callee it reaches (one cache per run); each summary is re-exported as `BttFrame.g`, and later runs take the
+   `BttFrame` theorems of everything they reach as leaves.
+2. `BttAuto.f := of_preserves (BttFrame.f xs)` for every framed function.
+3. `btt_free`, callees first, for the rest (they cite the lemmas of steps 2 and 3 by name). -/
+meta def bttGenRun (root : Ident) (lo : Nat) (hiOpt : Option Nat) (dbg : Bool := false) : CommandElabM Unit := do
+  let env ← getEnv
+  let ns ← getCurrNamespace
+  let order := IsaWitness.Std.Kit.Closure.callOrder env root.getId
+  let hi := (hiOpt.getD order.size).min order.size
+  -- mention (does the body reach `Branchtypetaken`?) and monadic direct dependencies, callee-first
+  let mut mention : Std.HashMap Name Bool := {}
+  let mut deps : Std.HashMap Name (Array Name) := {}
+  let mut monadic : NameSet := {}
+  for n in order do
+    if ← IsaWitness.Std.Kit.Closure.isMonadicFn n then monadic := monadic.insert n
+  -- `mention`: least fixpoint (a call cycle mentions only if some member does)
+  let mut changed := true
+  while changed do
+    changed := false
+    for n in order do
+      let mut m := false
+      let mut ds : Array Name := #[]
+      if let some (.defnInfo d) := env.find? n then
+        for c in d.value.getUsedConstants do
+          if let .str _ s := c then
+            if s == "Branchtypetaken" then m := true
+          if c == n || !(`ArmFull.Functions).isPrefixOf c then continue
+          m := m || mention.getD c false
+          if monadic.contains c then ds := ds.push c
+          else ds := ds ++ deps.getD c #[]
+      if mention.getD n false != m then changed := true
+      mention := mention.insert n m
+      deps := deps.insert n ds.toList.eraseDups.toArray
+  let slice := (order.extract lo hi).filter monadic.contains
+  let autoOf (n : Name) : Name := `IsaWitness.Std.UserView.Btt.BttAuto ++ n
+  let frameOf (n : Name) : Name := ns ++ `BttFrame ++ n
+  let todo ← slice.filterM fun n => return !(← getEnv).contains (autoOf n)
+  let frameable := todo.filter fun n => !(mention.getD n true)
+  -- 1. frames, callees first, one prover cache for the whole slice (callee frames are its summaries)
+  let mut runs : Nat := 0
+  let mut nFail : Nat := 0
+  let cur ← getEnv
+  let mut seed : NameMap Name := {}
+  for (n, _) in deps.toList do
+    if cur.contains (frameOf n) then seed := seed.insert n (frameOf n)
+  let actions ← IO.mkRef ({} : Std.HashMap Expr Expr)
+  let summ ← IO.mkRef seed
+  let pending ← IO.mkRef ({} : NameSet)
+  let cache : IsaWitness.Std.Kit.Tools.ProjectionFrame.Cache :=
+    { actions, summaries := summ, pending, stem := ns ++ `BttFrame ++ `_s }
+  let mut tProve : Nat := 0
+  let mut tCor : Nat := 0
+  let mut tTac : Nat := 0
+  for n in frameable do
+    if (← getEnv).contains (frameOf n) then continue
+    runs := runs + 1
+    let t0 ← IO.monoMsNow
+    let ok ← liftTermElabM do
+      let saved ← saveState
+      tryCatchRuntimeEx (do
+        withTheReader Core.Context (fun c => { c with maxHeartbeats := 40000 * 1000, maxRecDepth := 100000 }) <|
+          Core.withCurrHeartbeats do
+            let c ← mkConstWithLevelParams n
+            let proj ← Term.elabTerm (← `(fun s : IsaWitness.Std.Kit.Closure.St => s.regs.Branchtypetaken)) none
+            let proj ← instantiateMVars proj
+            let (type, value) ← forallTelescope (← inferType c) fun xs _ => do
+              let p := mkAppN c xs
+              let proof ← IsaWitness.Std.Kit.Tools.ProjectionFrame.prove cache proj p 0
+              let proof ← instantiateMVars proof
+              let target ← mkAppM ``IsaWitness.Std.Kit.Core.ObservationFrame.Preserves #[proj, p]
+              return (← mkForallFVars xs target, ← mkLambdaFVars xs (← mkExpectedTypeHint proof target))
+            if value.hasMVar || value.hasSorry || value.hasFVar then throwError "incomplete"
+            addDecl (.thmDecl { name := frameOf n, levelParams := [], type, value })
+            summ.modify (·.insert n (frameOf n))
+            return true) fun e => do
+        saved.restore
+        if dbg then logInfo m!"FAILED {n}: {(← e.toMessageData.toString).take 200}"
+        return false
+    unless ok do nFail := nFail + 1
+    tProve := tProve + ((← IO.monoMsNow) - t0)
+  -- 2. corollaries
+  let mut nFrame : Nat := 0
+  let t1 ← IO.monoMsNow
+  for n in todo do
+    let env ← getEnv
+    unless env.contains (frameOf n) && !env.contains (autoOf n) do continue
+    let ok ← liftTermElabM do
+      try
+        let c ← mkConstWithLevelParams n
+        let (type, value) ← forallTelescope (← inferType c) fun xs _ => do
+          let p := mkAppN c xs
+          let type ← mkForallFVars xs (← mkAppM ``IsaWitness.Std.UserView.Btt.BttKeep #[p])
+          let value ← mkLambdaFVars xs
+            (← mkAppM ``IsaWitness.Std.UserView.Btt.of_preserves #[p, mkAppN (mkConst (frameOf n)) xs])
+          return (type, value)
+        addDecl (.thmDecl { name := autoOf n, levelParams := [], type, value })
+        return true
+      catch _ => return false
+    if ok then nFrame := nFrame + 1
+  tCor := (← IO.monoMsNow) - t1
+  -- 3. the closure rule for the rest
+  let t2 ← IO.monoMsNow
+  let holds : Ident := mkIdent `IsaWitness.Std.UserView.Btt.BttKeep
+  let pfx : Ident := mkIdent `IsaWitness.Std.UserView.Btt.BttAuto
+  let tac ← `(Lean.Parser.Tactic.tacticSeq| btt_free)
+  let rest ← todo.filterM fun n => return !(← getEnv).contains (autoOf n)
+  IsaWitness.Std.Kit.Closure.propGenNames m!"#btt_gen_fast {root.getId} [{lo}:{hi}] of {order.size}: frame runs {runs} (failed {nFail}), framed {nFrame}; btt_free"
+    rest holds pfx tac
+  tTac := (← IO.monoMsNow) - t2
+  if dbg then logInfo m!"timing ms: prove {tProve} corollary {tCor} btt_free {tTac}"
+
+open Lean Elab Command in
+/-- `BttAuto.f` for every monadic Sail function reachable from `root` (frame first, `btt_free` otherwise). -/
+elab "#btt_gen_fast " root:ident : command => bttGenRun root 0 none
+elab "#btt_gen_dbg " root:ident lo:num hi:num : command => bttGenRun root lo.getNat (some hi.getNat) true
+
+open Lean Elab Command in
+/-- `#btt_gen_fast` over positions `[lo, hi)` of the callee-first order. -/
+elab "#btt_gen_fast_slice " root:ident lo:num hi:num : command => bttGenRun root lo.getNat (some hi.getNat)
 
 namespace BttAuto
 theorem ArmFull.Functions.Hint_Branch : True := trivial
@@ -331,13 +308,13 @@ theorem ArmFull.Functions.BranchWritePC : True := trivial
 theorem ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_immediate : True := trivial
 theorem ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_register : True := trivial
 end BttAuto
-#prop_gen ArmFull.Functions.AArch64_BranchAddr IsaWitness.Std.UserView.Btt.BttKeep IsaWitness.Std.UserView.Btt.BttAuto by btt_free
-#prop_gen ArmFull.Functions.BRBEBranch IsaWitness.Std.UserView.Btt.BttKeep IsaWitness.Std.UserView.Btt.BttAuto by btt_free
-#prop_gen ArmFull.Functions.HaveBRBExt IsaWitness.Std.UserView.Btt.BttKeep IsaWitness.Std.UserView.Btt.BttAuto by btt_free
-#prop_gen ArmFull.Functions.HaveStatisticalProfiling IsaWitness.Std.UserView.Btt.BttKeep IsaWitness.Std.UserView.Btt.BttAuto by btt_free
-#prop_gen ArmFull.Functions.SPEBranch IsaWitness.Std.UserView.Btt.BttKeep IsaWitness.Std.UserView.Btt.BttAuto by btt_free
-#prop_gen ArmFull.Functions.UsingAArch32 IsaWitness.Std.UserView.Btt.BttKeep IsaWitness.Std.UserView.Btt.BttAuto by btt_free
-#prop_gen ArmFull.Functions.ZeroExtend1 IsaWitness.Std.UserView.Btt.BttKeep IsaWitness.Std.UserView.Btt.BttAuto by btt_free
+#btt_gen_fast ArmFull.Functions.AArch64_BranchAddr
+#btt_gen_fast ArmFull.Functions.BRBEBranch
+#btt_gen_fast ArmFull.Functions.HaveBRBExt
+#btt_gen_fast ArmFull.Functions.HaveStatisticalProfiling
+#btt_gen_fast ArmFull.Functions.SPEBranch
+#btt_gen_fast ArmFull.Functions.UsingAArch32
+#btt_gen_fast ArmFull.Functions.ZeroExtend1
 namespace BP
 set_option maxRecDepth 100000
 theorem hint_Branch (b : BranchType) (hb : b ≠ BranchType.BranchType_RESET) : BttKeep (Hint_Branch b) := by
@@ -351,10 +328,10 @@ theorem branchToAddr {k_N : Nat} (target : BitVec k_N) (b : BranchType) (hb : b 
 end BP
 
 -- the callees of the remaining parametric functions (each function is last in its callee-first order)
-#prop_gen_slice ArmFull.Functions.BXWritePC IsaWitness.Std.UserView.Btt.BttKeep IsaWitness.Std.UserView.Btt.BttAuto 0 277 by btt_free
-#prop_gen_slice ArmFull.Functions.BranchWritePC IsaWitness.Std.UserView.Btt.BttKeep IsaWitness.Std.UserView.Btt.BttAuto 0 276 by btt_free
-#prop_gen_slice ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_immediate IsaWitness.Std.UserView.Btt.BttKeep IsaWitness.Std.UserView.Btt.BttAuto 0 1673 by btt_free
-#prop_gen_slice ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_register IsaWitness.Std.UserView.Btt.BttKeep IsaWitness.Std.UserView.Btt.BttAuto 0 1752 by btt_free
+#btt_gen_fast_slice ArmFull.Functions.BXWritePC 0 277
+#btt_gen_fast_slice ArmFull.Functions.BranchWritePC 0 276
+#btt_gen_fast_slice ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_immediate 0 1673
+#btt_gen_fast_slice ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_register 0 1752
 
 namespace BP
 set_option maxRecDepth 100000

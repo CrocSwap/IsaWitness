@@ -21,6 +21,7 @@ import all IsaWitness.Std.Arch.Translate.Internal.L2.TopAddr
 import all IsaWitness.Std.Arch.Translate.Internal.L2.Tail
 import all IsaWitness.Std.Arch.Translate.Internal.L4.Block
 public import Sail.AbstractRealRat
+import IsaWitness.Std.UserView.Agreement.Internal.HostWalkQueries
 
 /-! Concrete GB10 VHE reached-safe state-pair audit sample for the EL0
 `SYS` (`Sys.fullWitness`) step certificate, using `IC IVAU, X0`
@@ -150,13 +151,77 @@ private theorem eq_some_el20 {o : Option Regime} (h : isSomeEL20 o = true) :
   | none => cases h
   | some r => cases r <;> first | rfl | cases h
 
+/-- Every concrete fact about `sNoMSee` this file needs, as one Bool decided once by the kernel: separate
+`decide +kernel` calls each re-reduced the state (about 10 s each in the fresh tree). -/
+private noncomputable def seeChecks : Bool :=
+  isSomeEL20 (runVal (TranslationRegime EL0) sNoMSee) &&
+  ((runVal (AArch64_GenerateDebugExceptions ()) sNoMSee).isSome &&
+  (decide (runVal (HaltOnBreakpointOrWatchpoint ()) sNoMSee = some false) &&
+  ((runVal (CurrentSecurityState ()) sNoMSee).isSome &&
+  (decide (runVal (AArch64_S1Enabled .Regime_EL20 .AccessType_IC) sNoMSee = some false) &&
+  ((runVal (AArch64_GetS1TTWParams .Regime_EL20 .SS_NonSecure 0#64) sNoMSee).isSome &&
+  ((runVal (AArch64_PAMax ()) sNoMSee).isSome &&
+  ((runVal (VMID_read ()) sNoMSee).isSome &&
+  (el2At sNoMSee.regs &&
+   decide (Register.HCR_EL2.get sNoMSee.regs = vheHcr)))))))))
+
+private theorem seeChecks_ok : seeChecks = true := by decide +kernel
+
+private theorem see_facts :
+    isSomeEL20 (runVal (TranslationRegime EL0) sNoMSee) = true ∧
+    (runVal (AArch64_GenerateDebugExceptions ()) sNoMSee).isSome = true ∧
+    runVal (HaltOnBreakpointOrWatchpoint ()) sNoMSee = some false ∧
+    (runVal (CurrentSecurityState ()) sNoMSee).isSome = true ∧
+    runVal (AArch64_S1Enabled .Regime_EL20 .AccessType_IC) sNoMSee = some false ∧
+    (runVal (AArch64_GetS1TTWParams .Regime_EL20 .SS_NonSecure 0#64) sNoMSee).isSome = true ∧
+    (runVal (AArch64_PAMax ()) sNoMSee).isSome = true ∧
+    (runVal (VMID_read ()) sNoMSee).isSome = true ∧
+    el2At sNoMSee.regs = true ∧
+    Register.HCR_EL2.get sNoMSee.regs = vheHcr := by
+  have h := seeChecks_ok
+  simp only [seeChecks, Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h
+
+/-- The register facts `icIvau_wrapper_runs` and `sNoMSee_el2Enabled` read off `sNoMSee`, decided once by the
+kernel (as `rfl` each one re-reduced the concrete registers in the elaborator). -/
+private noncomputable def wrapChecks : Bool :=
+  decide ((_get_HCR_EL2_Type_E2H (Register.HCR_EL2.get sNoMSee.regs) +++
+      _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get sNoMSee.regs) == 3#2) = true) &&
+  (decide ((_get_HCR_EL2_Type_E2H (Register.HCR_EL2.get sNoMSee.regs) +++
+      _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get sNoMSee.regs) != 3#2) = false) &&
+  (decide ((_get_SCTLR_EL2_Type_UCI (Register.SCTLR_EL2.get sNoMSee.regs) == 0#1) = false) &&
+  (decide ((sNoMSee.regs.PSTATE.EL == EL0) = true) &&
+  (decide (featureAt sNoMSee.regs .FEAT_AA64EL2 = true) &&
+  (decide (featureAt sNoMSee.regs .FEAT_AA64EL3 = true) &&
+  (decide (haveAArch64 sNoMSee.regs = true) &&
+  ((decide ((_get_SCRType_NS (Mk_SCRType (Register.SCR_EL3.get sNoMSee.regs)) == 1#1) = true) &&
+   decide (sNoMSee.regs.bank_Bool .InGuardedPage = false)))))))))
+
+private theorem wrapChecks_ok : wrapChecks = true := by decide +kernel
+
+private theorem wrap_facts :
+    (_get_HCR_EL2_Type_E2H (Register.HCR_EL2.get sNoMSee.regs) +++
+      _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get sNoMSee.regs) == 3#2) = true ∧
+    (_get_HCR_EL2_Type_E2H (Register.HCR_EL2.get sNoMSee.regs) +++
+      _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get sNoMSee.regs) != 3#2) = false ∧
+    (_get_SCTLR_EL2_Type_UCI (Register.SCTLR_EL2.get sNoMSee.regs) == 0#1) = false ∧
+    (sNoMSee.regs.PSTATE.EL == EL0) = true ∧
+    featureAt sNoMSee.regs .FEAT_AA64EL2 = true ∧
+    featureAt sNoMSee.regs .FEAT_AA64EL3 = true ∧
+    haveAArch64 sNoMSee.regs = true ∧
+    (_get_SCRType_NS (Mk_SCRType (Register.SCR_EL3.get sNoMSee.regs)) == 1#1) = true ∧
+    sNoMSee.regs.bank_Bool .InGuardedPage = false := by
+  have h := wrapChecks_ok
+  simp only [wrapChecks, Bool.and_eq_true, decide_eq_true_eq] at h
+  exact h
+
 private theorem sNoM_regime :
     IsaWitness.Std.Translate.runVal (TranslationRegime EL0) sNoM = some .Regime_EL20 :=
   eq_some_el20 (by decide +kernel)
 
 private theorem sNoMSee_regime :
     runVal (TranslationRegime EL0) sNoMSee = some .Regime_EL20 :=
-  eq_some_el20 (by decide +kernel)
+  eq_some_el20 see_facts.1
 
 private theorem sysIcIvau_entry :
     SysEl0Entry sysIcIvauFields (sysEntryState 0#8) (sysEntryState 1#8) := by
@@ -174,33 +239,31 @@ private theorem sNoMSee_userCtx : Debug.UserCtx sNoMSee := by
   constructor <;> assumption
 
 private theorem sNoMSee_gde_isSome :
-    (runVal (AArch64_GenerateDebugExceptions ()) sNoMSee).isSome = true := by
-  decide +kernel
+    (runVal (AArch64_GenerateDebugExceptions ()) sNoMSee).isSome = true :=
+  see_facts.2.1
 
 private theorem sNoMSee_halt_false :
-    runVal (HaltOnBreakpointOrWatchpoint ()) sNoMSee = some false := by
-  decide +kernel
+    runVal (HaltOnBreakpointOrWatchpoint ()) sNoMSee = some false :=
+  see_facts.2.2.1
 
 private theorem sNoMSee_cssFrame : RegsFrameOk (CurrentSecurityState ()) sNoMSee := by
-  have his : (runVal (CurrentSecurityState ()) sNoMSee).isSome = true := by decide +kernel
-  have hdet : DetH (CurrentSecurityState ()) (CurrentSecurityState ()) sNoMSee Eq := by
-    unfold CurrentSecurityState; det_tac
-  have hev := EvalTo.ofDetH hdet (Option.some_get his).symm rfl
-  intro t ht
-  obtain ⟨u, hrun, hfr⟩ := hev t ht
-  exact ⟨_, u, hrun, hfr⟩
+  intro t same
+  have user := userCtx_congr sNoMSee_userCtx same
+  have ran := securityStateAtEL_run' _ user.el0 t user.noAArch32Above user.securityEncoding
+  have read : (readReg Register.PSTATE : SailM ProcState) t = .ok t.regs.PSTATE t := rfl
+  exact ⟨_, _, (bind_okS read).trans ran, IntHookEl0.skip_frame _ _⟩
 
 private theorem sNoMSee_s1off :
-    runVal (AArch64_S1Enabled .Regime_EL20 .AccessType_IC) sNoMSee = some false := by
-  decide +kernel
+    runVal (AArch64_S1Enabled .Regime_EL20 .AccessType_IC) sNoMSee = some false :=
+  see_facts.2.2.2.2.1
 
 private theorem sNoMSee_wp_isSome :
-    (runVal (AArch64_GetS1TTWParams .Regime_EL20 .SS_NonSecure 0#64) sNoMSee).isSome = true := by
-  decide +kernel
+    (runVal (AArch64_GetS1TTWParams .Regime_EL20 .SS_NonSecure 0#64) sNoMSee).isSome = true :=
+  see_facts.2.2.2.2.2.1
 
 private theorem sNoMSee_pamax_isSome :
-    (runVal (AArch64_PAMax ()) sNoMSee).isSome = true := by
-  decide +kernel
+    (runVal (AArch64_PAMax ()) sNoMSee).isSome = true :=
+  see_facts.2.2.2.2.2.2.1
 
 private theorem sNoMSee_pamax_runs {t : State} (hregs : t.regs = sNoMSee.regs) :
     ∃ m u, AArch64_PAMax () t = .ok m u ∧ u.regs = sNoMSee.regs ∧ 32 ≤ m := by
@@ -217,7 +280,8 @@ private theorem sNoMSee_wp_runs {t : State} (hregs : t.regs = sNoMSee.regs) :
   have htg : EvalTo (AArch64_HaveS1TG .TGx_4KB) sNoMSee true := by
     have hdet : DetH (AArch64_HaveS1TG .TGx_4KB) (AArch64_HaveS1TG .TGx_4KB) sNoMSee Eq := by
       unfold AArch64_HaveS1TG; det_tac
-    exact EvalTo.ofDetH hdet (by decide +kernel) rfl
+    -- hostGranule holds at every state; deciding it on sNoMSee cost 25 s of kernel time (IMPDEF string lookup)
+    exact EvalTo.ofDetH hdet (hostGranule .TGx_4KB sNoMSee) rfl
   have hdet := WpEL20Lo_det 0#64 sNoMSee .TGx_4KB (by decide) rfl htg
   obtain ⟨w0, hw0⟩ : ∃ w0, runVal (AArch64_GetS1TTWParams .Regime_EL20 .SS_NonSecure 0#64) sNoMSee = some w0 :=
     ⟨_, (Option.some_get sNoMSee_wp_isSome).symm⟩
@@ -234,11 +298,8 @@ private theorem setInGuardedPage_noop {t : State} (hregs : t.regs = sNoMSee.regs
     SetInGuardedPage false t = .ok () t := by
   unfold SetInGuardedPage writeReg PreSail.writeReg
   have hset : Register.InGuardedPage.set false sNoMSee.regs = sNoMSee.regs := by
-    unfold Register.InGuardedPage Regs.ref_Bool
-    dsimp only
-    congr 1
-    funext k
-    cases k <;> rfl
+    show { sNoMSee.regs with bank_Bool := RegMap.set sNoMSee.regs.bank_Bool .InGuardedPage false } = sNoMSee.regs
+    rw [← wrap_facts.2.2.2.2.2.2.2.2, IsaWitness.Std.rset_self]
   change EStateM.Result.ok () { t with regs := Register.InGuardedPage.set false t.regs } = .ok () t
   rw [hregs, hset, ← hregs]
 
@@ -507,6 +568,35 @@ private theorem icDesc_off (c : CacheRecord) (s : State) (hregs : s.regs = sNoMS
     simp [security0, noRme, el3]
     exact ns
 
+-- The VMID/ASID read facts as top-level lemmas, each with its own heartbeat budget: inside icByVa_off_runs
+-- both det_tac runs shared one declaration budget, which the ASID one exceeded in the fresh tree.
+private theorem sNoMSee_vmid_det : DetH (VMID_read ()) (VMID_read ()) sNoMSee Eq := by unfold VMID_read; det_tac
+private theorem sNoMSee_vmid_isSome : (runVal (VMID_read ()) sNoMSee).isSome = true := see_facts.2.2.2.2.2.2.2.1
+/-- `ASID_read` on any state with `sNoMSee`'s registers, by hand (as `asidRun` in SysCacheQueryNoME):
+`det_tac` over the whole `ASID_read` tree cost more than 90 s in the fresh tree. -/
+private theorem sNoMSee_asid_runs (s : State) (hs : s.regs = sNoMSee.regs) :
+    ∃ v t, ASID_read () s = .ok v t ∧ t.regs = s.regs := by
+  have user : Debug.UserCtx s := userCtx_congr sNoMSee_userCtx hs
+  have enabled : (el2Enabled s).1 = true := by
+    rw [(EStateM.Result.ok.inj ((el2Enabled_run s).symm.trans
+      (el2Query_run s user.noAArch32Above user.aa64el0))).1, hs]
+    exact see_facts.2.2.2.2.2.2.2.2.1
+  let t := (el2Enabled s).2
+  let u := (elUsing EL2 t).2
+  have ht : t.regs = s.regs := el2Enabled_regs s
+  have hu : u.regs = s.regs := (elUsing_regs EL2 t).trans ht
+  have query : EL2Enabled () s = .ok true t := by
+    rw [el2Enabled_run, enabled]
+  have mode : ELUsingAArch32 EL2 t = .ok false u :=
+    elUsingAbove_run EL2 t (ht.symm ▸ user.noAArch32Above) (by decide)
+  have hcr : Register.HCR_EL2.get u.regs = vheHcr := by
+    rw [hu, hs]; exact see_facts.2.2.2.2.2.2.2.2.2
+  have both : ((_get_HCR_EL2_Type_E2H vheHcr +++ _get_HCR_EL2_Type_TGE vheHcr) == 0b11#2) = true := rfl
+  unfold ASID_read
+  simp only [bind, EStateM.bind, query, mode, pure, EStateM.pure, Bool.not_false, ↓reduceIte,
+    PreSail.readReg_apply, hcr, both]
+  split <;> exact ⟨_, u, rfl, hu⟩
+
 private theorem icByVa_off_runs {t : State} (hregs : t.regs = sNoMSee.regs) :
     Runs (AArch64_IC__1 0#64 .CacheOpScope_PoU) t (fun _ u => u.regs = sNoMSee.regs) := by
   rw [funext (aarch64_ic_pou_eq_prefix_tail 0#64)]
@@ -525,8 +615,8 @@ private theorem icByVa_off_runs {t : State} (hregs : t.regs = sNoMSee.regs) :
       · simp only [Bool.false_eq_true, ↓reduceIte]; exact Runs.pure hu2
       · simp only [↓reduceIte]
         have hel0 : u2.regs.PSTATE.EL = EL0 := by rw [hu2]; rfl
-        have hdet : DetH (VMID_read ()) (VMID_read ()) sNoMSee Eq := by unfold VMID_read; det_tac
-        have his : (runVal (VMID_read ()) sNoMSee).isSome = true := by decide +kernel
+        have hdet := sNoMSee_vmid_det
+        have his := sNoMSee_vmid_isSome
         have hev := EvalTo.ofDetH hdet (Option.some_get his).symm rfl
         obtain ⟨u3, hrun, g3⟩ := hev u2 hu2
         refine ⟨{ c with is_vmid_valid := true, vmid := (runVal (VMID_read ()) sNoMSee).get his }, u3, ?_, g3.1.trans hu2⟩
@@ -536,11 +626,8 @@ private theorem icByVa_off_runs {t : State} (hregs : t.regs = sNoMSee.regs) :
     intro c s hs
     unfold dcAsid
     have hel0 : s.regs.PSTATE.EL = EL0 := by rw [hs]; rfl
-    have hdet : DetH (ASID_read ()) (ASID_read ()) sNoMSee Eq := by unfold ASID_read; det_tac
-    have his : (runVal (ASID_read ()) sNoMSee).isSome = true := by decide +kernel
-    have hev := EvalTo.ofDetH hdet (Option.some_get his).symm rfl
-    obtain ⟨u, hrun, g⟩ := hev s hs
-    refine ⟨{ c with is_asid_valid := true, asid := (runVal (ASID_read ()) sNoMSee).get his }, u, ?_, g.1.trans hs⟩
+    obtain ⟨v, u, hrun, g⟩ := sNoMSee_asid_runs s hs
+    refine ⟨{ c with is_asid_valid := true, asid := v }, u, ?_, g.trans hs⟩
     simp only [Bind.bind, EStateM.bind, Pure.pure, EStateM.pure, readReg, PreSail.readReg,
       Register.PSTATE, get, MonadState.get, getThe, MonadStateOf.get, EStateM.get, hel0, beq_self_eq_true, ↓reduceIte, hrun]
   refine Runs.bind (Runs.mono (P := fun res u => res.2 = true ∧ u.regs = sNoMSee.regs) ?_ fun res u hres => ?_)
@@ -573,10 +660,10 @@ private theorem sNoMSee_el2Enabled (u : State) (hu : u.regs = sNoMSee.regs) :
   rw [Regime.el2Enabled_run]
   unfold Regime.el2Enabled Regime.isSecureEL2Enabled Regime.haveEL Regime.scrGen
   simp only [hu, EL0, EL1, EL2, EL3, BitVec.reduceBEq, Bool.or_false,
-    show featureAt sNoMSee.regs .FEAT_AA64EL2 = true from rfl,
-    show featureAt sNoMSee.regs .FEAT_AA64EL3 = true from rfl,
-    show haveAArch64 sNoMSee.regs = true from rfl,
-    show (_get_SCRType_NS (Mk_SCRType (Register.SCR_EL3.get sNoMSee.regs)) == 1#1) = true from rfl,
+    show featureAt sNoMSee.regs .FEAT_AA64EL2 = true from wrap_facts.2.2.2.2.1,
+    show featureAt sNoMSee.regs .FEAT_AA64EL3 = true from wrap_facts.2.2.2.2.2.1,
+    show haveAArch64 sNoMSee.regs = true from wrap_facts.2.2.2.2.2.2.1,
+    show (_get_SCRType_NS (Mk_SCRType (Register.SCR_EL3.get sNoMSee.regs)) == 1#1) = true from wrap_facts.2.2.2.2.2.2.2.1,
     Bool.true_or, ↓reduceIte, Bool.not_true, Bool.false_eq_true]
 
 private theorem icIvau_wrapper_runs (s1 : State) (hs1 : s1.regs = sNoMSee.regs) :
@@ -589,11 +676,11 @@ private theorem icIvau_wrapper_runs (s1 : State) (hs1 : s1.regs = sNoMSee.regs) 
       dsimp only at hu; subst hu
       unfold X_read; rfl
   have hcr_eq : (_get_HCR_EL2_Type_E2H (Register.HCR_EL2.get sNoMSee.regs) +++
-      _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get sNoMSee.regs) == 3#2) = true := rfl
+      _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get sNoMSee.regs) == 3#2) = true := wrap_facts.1
   have hcr_ne : (_get_HCR_EL2_Type_E2H (Register.HCR_EL2.get sNoMSee.regs) +++
-      _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get sNoMSee.regs) != 3#2) = false := rfl
-  have hsctlr2 : (_get_SCTLR_EL2_Type_UCI (Register.SCTLR_EL2.get sNoMSee.regs) == 0#1) = false := rfl
-  have hel0 : (s1.regs.PSTATE.EL == EL0) = true := by rw [hs1]; rfl
+      _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get sNoMSee.regs) != 3#2) = false := wrap_facts.2.1
+  have hsctlr2 : (_get_SCTLR_EL2_Type_UCI (Register.SCTLR_EL2.get sNoMSee.regs) == 0#1) = false := wrap_facts.2.2.1
+  have hel0 : (s1.regs.PSTATE.EL == EL0) = true := by rw [hs1]; exact wrap_facts.2.2.2.1
   have hsctlr2_s1 : (_get_SCTLR_EL2_Type_UCI (Register.SCTLR_EL2.get s1.regs) == 0#1) = false := by
     rw [hs1]; exact hsctlr2
   unfold IC_IVAU_SysOpsWrite_f40d5c6453a840a5

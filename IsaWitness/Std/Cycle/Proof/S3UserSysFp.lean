@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.Std.Cycle.Proof.S3WriteFpSee
 public import IsaWitness.Std.Cycle.Kit.Step.Internal.Weaken
 public import IsaWitness.Std.Arch.SysTableFpModel
 import all IsaWitness.Std.Cycle.Proof.S3UserSysReg
@@ -186,11 +187,7 @@ theorem s3_userSysFp_sat :
     execInv_start _ ((cycleExecReady_iff _).2 ⟨witState_stepReady witMemMapped, nonSecure⟩)
       ⟨witRegs_syncCfg, thisInstrA64_iff.2 rfl⟩ witRegs_kernelCfg rfl
   have ha64 : (witState witMemMapped).regs.PSTATE.nRW = 0#1 := hExec.1.1.1.user.aarch64
-  have hW : WriteFpOK [.bInt .SEE] := writeFpOK_of_strict fun el hel => by
-    unfold Exception.Disj
-    change (Exception.entryFootprint el (Exception.Iesb.entrySub.sve ++ Exception.Iesb.entrySub.brbe ++
-      (Exception.Iesb.entrySub.spe ++ [.bInt .SEE]))).Pairwise _ ∧ _
-    rcases hel with rfl | rfl <;> exact ⟨by decide, by decide⟩
+  have hW : WriteFpOK [.bInt .SEE] := writeFpOK_SEE
   have hStart : ExecInvW [.bInt .SEE] (witState witMemMapped) (witState witMemMapped) :=
     ⟨hExec, Exception.restore_self [.bInt .SEE] _⟩
   have hOff : fpTrap3 (witState witMemMapped).regs = false := by decide +kernel

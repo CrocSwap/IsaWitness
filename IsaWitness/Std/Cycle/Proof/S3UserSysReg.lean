@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.Std.Cycle.Proof.S3WriteFpSee
 public import IsaWitness.Std.Cycle.Kit.Step.Internal.Weaken
 public import IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
@@ -807,11 +808,7 @@ theorem s3_userSysReg_sat :
         ((Call.userSys (.write .tpidr_el0 0#5)).run sX) := by
   obtain ⟨sX, hExec⟩ := execInv_pilot
   have ha64 : sX.regs.PSTATE.nRW = 0#1 := hExec.1.1.1.user.aarch64
-  have hW : WriteFpOK [.bInt .SEE] := writeFpOK_of_strict fun el hel => by
-    unfold Exception.Disj
-    change (Exception.entryFootprint el (Exception.Iesb.entrySub.sve ++ Exception.Iesb.entrySub.brbe ++
-      (Exception.Iesb.entrySub.spe ++ [.bInt .SEE]))).Pairwise _ ∧ _
-    rcases hel with rfl | rfl <;> exact ⟨by decide, by decide⟩
+  have hW : WriteFpOK [.bInt .SEE] := writeFpOK_SEE
   have hStart : ExecInvW [.bInt .SEE] sX sX := ⟨hExec, Exception.restore_self [.bInt .SEE] sX.regs⟩
   exact ⟨sX,
     pt_iff.1 (userSysRead_nzcv_pt _ sX 0#5) sX hStart,
