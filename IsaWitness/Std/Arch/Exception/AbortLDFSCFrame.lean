@@ -1,0 +1,21 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Std.Arch.Exception.Internal.EntryInterruptLevel
+import all IsaWitness.Std.Arch.Exception.Internal.EntryInterruptLevel
+
+public section
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Kit.Tools.NoUser
+namespace IsaWitness.Std.Exception
+set_option autoImplicit false
+set_option Elab.async false
+set_option maxRecDepth 24000
+set_option maxHeartbeats 4000000
+
+source_no_user ldfsc_noUser : fun code level => EncodeLDFSC code level
+source_projection_frame ldfsc_frame : fun code level => EncodeLDFSC code level using entryLevelControls
+
+end IsaWitness.Std.Exception
+end
