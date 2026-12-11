@@ -1,0 +1,16 @@
+# Layer package Base (docs/armcert/l1l2-architecture.md). Hand-maintained; one lib per layer.
+name = "IsaWitnessBase"
+enableArtifactCache = false
+restoreAllArtifacts = false
+moreLeanArgs = ["-M12288", "-j1", "-EhasSorry"]
+srcDir = "../.."
+defaultTargets = ["IsaWitnessBase"]
+
+[[require]]
+name = "IsaWitnessModel"
+path = "../../.model"
+
+[[lean_lib]]
+name = "IsaWitnessBase"
+roots = []
+globs = ["IsaWitness.Std.Base", "IsaWitness.Std.Base.+"]

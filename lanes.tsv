@@ -1,0 +1,18 @@
+# prefix	layer	lane	owner   (architecture section 2; longest prefix wins; land check reads this)
+IsaWitness.Std.Base	1	base	launch-1
+IsaWitness.Std.Model	2	model	launch-1
+IsaWitness.Std.Kit	3	kit	launch-1
+IsaWitness.Std.Arch.Translate	4	arch-translate	surge-stageb
+IsaWitness.Std.Arch.Exception	4	arch-exception	surge-stageb
+IsaWitness.Std.Arch.Memory	4	arch-memory	surge-stageb
+IsaWitness.Std.Arch	4	arch-debug-choice	surge-stageb
+IsaWitness.Std.Forms.Support	5	formsupport	ct-1
+IsaWitness.Std.Forms	5	forms	ct-1
+IsaWitness.Std.UserView.Decode	6	uv-decode	modsys
+IsaWitness.Std.UserView	6	userview	pipeline
+IsaWitness.Std.Cycle.Stmt	7	cycle-stmt	l6-2
+IsaWitness.Std.Cycle.Kit	8	cycle-kit	modsys
+IsaWitness.Std.Cycle.Assembly	10	cycle-assembly	l6-2
+IsaWitness.Std.Cycle	9	cycle-proof	(per-call owners)
+IsaWitness.Std.Release	10	release	l6-2
+IsaWitness.Chip	L2	chip	surge-stageb

@@ -1,0 +1,44 @@
+# Layer package Release (docs/armcert/l1l2-architecture.md). Hand-maintained; one lib per layer.
+name = "IsaWitnessRelease"
+enableArtifactCache = false
+restoreAllArtifacts = false
+moreLeanArgs = ["-M12288", "-j1", "-EhasSorry"]
+srcDir = "../.."
+defaultTargets = ["IsaWitnessRelease"]
+
+[[require]]
+name = "IsaWitnessModel"
+path = "../../.model"
+
+[[require]]
+name = "IsaWitnessBase"
+path = "../Base"
+
+[[require]]
+name = "IsaWitnessModel"
+path = "../Model"
+
+[[require]]
+name = "IsaWitnessKit"
+path = "../Kit"
+
+[[require]]
+name = "IsaWitnessArch"
+path = "../Arch"
+
+[[require]]
+name = "IsaWitnessForms"
+path = "../Forms"
+
+[[require]]
+name = "IsaWitnessUserView"
+path = "../UserView"
+
+[[require]]
+name = "IsaWitnessCycle"
+path = "../Cycle"
+
+[[lean_lib]]
+name = "IsaWitnessRelease"
+roots = []
+globs = ["IsaWitness.Std.Release", "IsaWitness.Std.Release.+"]

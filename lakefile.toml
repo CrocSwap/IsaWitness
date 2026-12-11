@@ -1,0 +1,41 @@
+# IsaWitnessF: L1 (IsaWitness.Std) and L2 (IsaWitness.Chip), one Lake package per layer.
+name = "IsaWitnessF"
+enableArtifactCache = false
+restoreAllArtifacts = false
+moreLeanArgs = ["-M12288", "-j1", "-EhasSorry"]
+
+[[require]]
+name = "IsaWitnessBase"
+path = "packages/Base"
+
+[[require]]
+name = "IsaWitnessModel"
+path = "packages/Model"
+
+[[require]]
+name = "IsaWitnessKit"
+path = "packages/Kit"
+
+[[require]]
+name = "IsaWitnessArch"
+path = "packages/Arch"
+
+[[require]]
+name = "IsaWitnessForms"
+path = "packages/Forms"
+
+[[require]]
+name = "IsaWitnessUserView"
+path = "packages/UserView"
+
+[[require]]
+name = "IsaWitnessCycle"
+path = "packages/Cycle"
+
+[[require]]
+name = "IsaWitnessRelease"
+path = "packages/Release"
+
+[[require]]
+name = "IsaWitnessChip"
+path = "packages/Chip"

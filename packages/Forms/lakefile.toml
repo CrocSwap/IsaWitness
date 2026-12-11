@@ -1,0 +1,32 @@
+# Layer package Forms (docs/armcert/l1l2-architecture.md). Hand-maintained; one lib per layer.
+name = "IsaWitnessForms"
+enableArtifactCache = false
+restoreAllArtifacts = false
+moreLeanArgs = ["-M12288", "-j1", "-EhasSorry"]
+srcDir = "../.."
+defaultTargets = ["IsaWitnessForms"]
+
+[[require]]
+name = "IsaWitnessModel"
+path = "../../.model"
+
+[[require]]
+name = "IsaWitnessBase"
+path = "../Base"
+
+[[require]]
+name = "IsaWitnessModel"
+path = "../Model"
+
+[[require]]
+name = "IsaWitnessKit"
+path = "../Kit"
+
+[[require]]
+name = "IsaWitnessArch"
+path = "../Arch"
+
+[[lean_lib]]
+name = "IsaWitnessForms"
+roots = []
+globs = ["IsaWitness.Std.Forms", "IsaWitness.Std.Forms.+"]
