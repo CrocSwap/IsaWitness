@@ -199,15 +199,9 @@ def PartTakenQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
     (pair = true → n = 8 ∨ n = 16) ∧
     (pair = true → acc.acctype = .AccessType_GPR ∧ acc.exclusive = false) ∧
     (acc.exclusive = false → acc.acqsc = false ∧ acc.acqpc = false ∧ acc.relsc = false) ∧
-    (acc.exclusive = true → pair = false)
-  | _, _, .mem (.writePO _ n acc pair _ _) =>
-    (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
-    (pair = true → n = 8 ∨ n = 16) ∧
-    acc.el = EL0 ∧ acc.ss = SecurityState.SS_NonSecure ∧
-    (acc.acctype = AccessType.AccessType_GPR ∨ acc.acctype = AccessType.AccessType_ASIMD) ∧
-    acc.transactional = false ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
-    acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false ∧
-    acc.write = true ∧ acc.read = false ∧ acc.atomicop = false ∧ acc.rcw = false
+    (acc.exclusive = true → pair = false) ∧
+    pair = true
+  | _, _, .mem (.writePO _ _ _ _ _ _) => False
   | _, u, .mem (@Mem.Call.atomic k _ _ _ acc) =>
     acc.el = u.regs.PSTATE.EL ∧ acc.ss = Mem.security0 u.regs ∧
     acc.acctype = AccessType.AccessType_GPR ∧

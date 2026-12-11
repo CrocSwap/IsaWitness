@@ -301,7 +301,8 @@ def MemWritePremise (u : IsaWitness.Std.State) (va : BitVec 64) (n : Nat) (acc :
         ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp → (∀ i < 8, Translate.isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56))
 
 /-- Call-site arguments for `Mem.Call.writeP` (`Mem_set__1`), wiring `S3StoreCall.memSet1_runOK2`,
-`S3StoreCall.memSet1Pair_runOK2`, and `S3StxrCall.exclusiveMemStore_runOK2`. -/
+`S3StoreCall.memSet1Pair_runOK2`, `S3StxrCall.exclusiveMemStore_runOK2`, and at pair := true (decision 138)
+`S3StoreCross.memSet2PairCross_runOK2` and `S3StoreByteCrossValue.memSet2DataByteCross_runOK2V`. -/
 def MemWritePPremise (u : IsaWitness.Std.State) (va : BitVec 64) (n : Nat) (acc : AccessDescriptor)
     (pair : Bool) (v : BitVec (n * 8)) : Prop :=
   (pair = false ∧ ∃ c : Translate.Cfg,
@@ -329,7 +330,37 @@ def MemWritePPremise (u : IsaWitness.Std.State) (va : BitVec 64) (n : Nat) (acc 
     (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
     (Mem.Store.inQuantity16 va n →
       ∀ alt ∈ (Translate.translate c (Translate.memOf u) (Translate.accessOf acc (IsAligned__1 va n)) va).alts,
-        ∀ pa a g p, alt.outcome = .ok pa a g p → (∀ i < n, Translate.isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56))
+        ∀ pa a g p, alt.outcome = .ok pa a g p → (∀ i < n, Translate.isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56)) ∨
+  (pair = true ∧ ∃ c : Translate.Cfg,
+    Translate.InScope u va acc c ∧ Mem.Store.StoreAcc acc ∧ acc.acctype = .AccessType_GPR ∧
+    Mem.Store.MemPremises u ∧ (n = 8 ∨ n = 16) ∧ Mem.Store.isAligned va (n / 2) = true ∧
+    ¬ Mem.Store.inQuantity16 va n ∧ Translate.runVal (BigEndian acc.acctype) u = some false ∧
+    (∀ alt ∈ (Translate.translate c (Translate.memOf u) (Translate.accessOf acc true) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < Mem.Store.readHalf n, Translate.isMMIO (pa + i) = false) ∧ pa + Mem.Store.readHalf n ≤ 2 ^ 56) ∧
+    (∀ low t,
+      Mem.Store.StorePost u (Translate.translate c (Translate.memOf u) (Translate.accessOf acc true) va) c.ee
+        (Mem.Store.readHalf n) low t →
+      Translate.InScope t (BitVec.addInt va (Mem.Store.readHalf n)) acc c ∧
+        ∀ alt ∈ (Translate.translate c (Translate.memOf t) (Translate.accessOf acc true)
+          (BitVec.addInt va (Mem.Store.readHalf n))).alts, ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+            (∀ i < Mem.Store.readHalf n, Translate.isMMIO (pa + i) = false) ∧ pa + Mem.Store.readHalf n ≤ 2 ^ 56)) ∨
+  (pair = true ∧ ∃ c : Translate.Cfg,
+    Translate.InScope u va acc c ∧
+    (∀ i < n, Translate.InScope u (va + BitVec.ofNat 64 i) acc c) ∧
+    Mem.Store.StoreAcc acc ∧ Mem.Store.MemPremises u ∧
+    (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false ∧
+    (n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
+    IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) = false ∧
+    ¬ Mem.Store.inQuantity16 va n ∧ Translate.runVal (BigEndian acc.acctype) u = some false ∧
+    (∀ i < n, ∀ aligned (t : IsaWitness.Std.State), t.regs = u.regs →
+      Translate.Proof.CrossingReadMemory u c acc va n t.mem →
+      Translate.Proof.StoreWalked c acc va n u.mem t.mem →
+      ∀ alt ∈ (Translate.translate c (Translate.memOf t) (Translate.accessOf acc aligned) (va + BitVec.ofNat 64 i)).alts,
+        ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+          Translate.isMMIO pa = false ∧ pa + 1 ≤ 2 ^ 56 ∧
+          ∀ j < n, ∀ a ∈ (Translate.translate c (Translate.memOf u) (Translate.accessOf acc true)
+            (va + BitVec.ofNat 64 j)).reads, ∀ k < 8, pa ≠ a + k))
 
 /-- Call-site arguments for `Mem.Call.writePO` (`Mem_set__2`), wiring `S3StoreCall.memSet2_runOK2`,
 `S3StoreCall.memSet2Pair_runOK2`, `S3StoreCross.memSet2PairCross_runOK2`,

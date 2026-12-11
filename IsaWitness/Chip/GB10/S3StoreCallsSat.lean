@@ -313,6 +313,77 @@ example : True := by
   have _ := memSet2SimdHalves_runOK2 hW ha hB hI hs hst hm false h8 hsimd hl 0 h1 h2
   trivial
 
+set_option maxRecDepth 100000 in
+/-- **Satisfiability of `MemWritePPremise` disjunct 4** (decision 138): `memSet2PairCross_runOK2_sat`'s 16-byte pair
+store at `B + 8`, as a `.writeP` call at pair = true. -/
+theorem memWritePPremise_pairCross_sat :
+    ∃ (u : State) (va : BitVec 64) (acc : AccessDescriptor), ∀ v : BitVec (16 * 8), MemWritePPremise u va 16 acc true v := by
+  refine ⟨s0, B + BitVec.ofNat 64 8, dacc .AccessType_GPR false, fun v => ?_⟩
+  unfold MemWritePPremise
+  refine Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, c0, witScope 8 (by decide) gprData false, witStoreAcc, rfl, s0_memory,
+    Or.inr rfl, by decide +kernel, by unfold inQuantity16; decide +kernel, little _,
+    fun alt hm pa a g p hok => (noOk_oor _ (oorAt 8 (by decide) gprData false _) alt hm pa a g p hok).elim,
+    fun low t post => ?_⟩)))
+  obtain ⟨alt, member, pa, a, g, p, ok, _⟩ := post
+  exact (noOk_oor _ (oorAt 8 (by decide) gprData false _) alt member pa a g p ok).elim
+
+private theorem B15_add (i : Nat) : B + BitVec.ofNat 64 15 + BitVec.ofNat 64 i = B + BitVec.ofNat 64 (15 + i) := by
+  rw [BitVec.add_assoc, BitVec.ofNat_add]
+
+set_option maxRecDepth 100000 in
+/-- **Satisfiability of `MemWritePPremise` disjunct 5 and of `memSet2DataByteCross_runOK2V` at pair = true**
+(decision 138): a 4-byte pair store (two 2-byte halves) at `B + 15`, unaligned to its half and crossing the 16-byte
+quantity; every lane is out of range, so no lane walk returns a page. -/
+theorem memWritePPremise_byteCross_sat :
+    ∃ (W : Footprint) (sX u : State) (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (c : Translate.Cfg),
+      WriteFpOK W ∧ sX.regs.PSTATE.nRW = 0#1 ∧ DataMemoryBacked sX ∧ ExecInvW W sX u ∧ InScope u va acc c ∧
+      (∀ i < n, InScope u (va + BitVec.ofNat 64 i) acc c) ∧ StoreAcc acc ∧ MemPremises u ∧
+      (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false ∧
+      (n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
+      IsAligned__1 va (if true then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) = false ∧
+      ¬ inQuantity16 va n ∧ runVal (BigEndian acc.acctype) u = some false ∧
+      (∀ i < n, ∀ aligned (t : State), t.regs = u.regs → CrossingReadMemory u c acc va n t.mem →
+        StoreWalked c acc va n u.mem t.mem →
+        ∀ alt ∈ (translate c (memOf t) (accessOf acc aligned) (va + BitVec.ofNat 64 i)).alts,
+          ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+            isMMIO pa = false ∧ pa + 1 ≤ 2 ^ 56 ∧
+            ∀ j < n, ∀ a ∈ (translate c (memOf u) (accessOf acc true) (va + BitVec.ofNat 64 j)).reads,
+              ∀ k < 8, pa ≠ a + k) ∧
+      ∀ v : BitVec (n * 8), MemWritePPremise u va n acc true v := by
+  have hS : InScope s0 (B + BitVec.ofNat 64 15) (dacc .AccessType_GPR false) c0 := witScope 15 (by decide) gprData false
+  have hScs : ∀ i < 4, InScope s0 (B + BitVec.ofNat 64 15 + BitVec.ofNat 64 i) (dacc .AccessType_GPR false) c0 :=
+    fun i hi => by rw [B15_add]; exact witScope (15 + i) (by omega) gprData false
+  have hNH : ((dacc .AccessType_GPR false).acctype == .AccessType_ASIMD && 4 == 16 &&
+      IsAligned__1 (B + BitVec.ofNat 64 15) 8) = false := by decide +kernel
+  have hMis : IsAligned__1 (B + BitVec.ofNat 64 15)
+      (if true then Int.toNatChecked (((4 : Nat) : Int).ediv 2) else ((4 : Nat) : Int)) = false := by decide +kernel
+  have hCr : ¬ inQuantity16 (B + BitVec.ofNat 64 15) 4 := by unfold inQuantity16; decide +kernel
+  have hRam : ∀ i < 4, ∀ aligned (t : State), t.regs = s0.regs →
+      CrossingReadMemory s0 c0 (dacc .AccessType_GPR false) (B + BitVec.ofNat 64 15) 4 t.mem →
+      StoreWalked c0 (dacc .AccessType_GPR false) (B + BitVec.ofNat 64 15) 4 s0.mem t.mem →
+      ∀ alt ∈ (translate c0 (memOf t) (accessOf (dacc .AccessType_GPR false) aligned)
+        (B + BitVec.ofNat 64 15 + BitVec.ofNat 64 i)).alts,
+        ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+          isMMIO pa = false ∧ pa + 1 ≤ 2 ^ 56 ∧
+          ∀ j < 4, ∀ a ∈ (translate c0 (memOf s0) (accessOf (dacc .AccessType_GPR false) true)
+            (B + BitVec.ofNat 64 15 + BitVec.ofNat 64 j)).reads, ∀ k < 8, pa ≠ a + k := by
+    intro i hi aligned t _ _ _ alt hm pa a g p hok
+    rw [B15_add] at hm
+    exact (noOk_oor _ (oorAt (15 + i) (by omega) gprData false aligned) alt hm pa a g p hok).elim
+  refine ⟨[], s0, s0, B + BitVec.ofNat 64 15, 4, dacc .AccessType_GPR false, c0, witFp, s0_urc.aarch64,
+    Mapped.dataBacked, s0_inv, hS, hScs, witStoreAcc, s0_memory, hNH, Or.inr (Or.inl rfl), hMis, hCr, little _, hRam,
+    fun v => ?_⟩
+  unfold MemWritePPremise
+  exact Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, c0, hS, hScs, witStoreAcc, s0_memory, hNH, Or.inr (Or.inl rfl), hMis,
+    hCr, little _, hRam⟩)))
+
+/-- The disjunct 5 witness is a genuine instance of `memSet2DataByteCross_runOK2V` at pair = true. -/
+example : True := by
+  obtain ⟨W, sX, u, va, n, acc, c, hW, ha, hB, hI, hs, hss, hst, hm, hh, hw, hmis, hc, hl, hr, -⟩ :=
+    memWritePPremise_byteCross_sat
+  have _ := memSet2DataByteCross_runOK2V hW ha hB hI hs hss hst hm hh 0 hw true hmis hc hl hr
+  trivial
+
 /-! ## Ordered stores (`S3StoreOrdered`, `S3StoreOrderedCross`) -/
 
 set_option maxRecDepth 100000 in

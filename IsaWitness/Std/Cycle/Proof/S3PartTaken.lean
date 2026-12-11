@@ -480,10 +480,16 @@ theorem memWriteP_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : I
   rcases hP with
     ⟨rfl, c, hSc, hSt, hM, hNH, hWth, hQ, hL, hRam, hT⟩ |
     ⟨rfl, c, hSc, hSt, hG, hM, hWth, hQ, hL, hRam, hT⟩ |
-    ⟨rfl, c, hSc, hG, hEx, hRcw, hWr, hM, hL, hWth, hBk⟩
+    ⟨rfl, c, hSc, hG, hEx, hRcw, hWr, hM, hL, hWth, hBk⟩ |
+    ⟨rfl, c, hSc, hSt, hG, hM, hWth, hAl, hCr, hL, hF, hS⟩ |
+    ⟨rfl, c, hSc, hScs, hSt, hM, hNH, hWth, hMis, hCr, hL, hRam⟩
   · exact memSet1_runOK2 hW ha64 hB hI hSc hSt hM hNH hWth hQ hL v hRam hT
   · exact memSet1Pair_runOK2 hW ha64 hB hI hSc hSt hG hM hWth hQ hL v hRam hT
   · exact exclusiveMemStore_runOK2 hW ha64 hB hI hSc hG hEx hRcw hWr hM v hL hWth hBk
+  · unfold Mem_set__1
+    exact memSet2PairCross_runOK2 hW ha64 hB hI hSc hSt hG hM hWth hAl hCr hL _ hF hS
+  · unfold Mem_set__1
+    exact memSet2DataByteCross_runOK2V hW ha64 hB hI hSc hScs hSt hM hNH _ hWth true hMis hCr hL hRam
 
 theorem memWritePO_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
     (ha64 : sX.regs.PSTATE.nRW = 0#1) (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u)
