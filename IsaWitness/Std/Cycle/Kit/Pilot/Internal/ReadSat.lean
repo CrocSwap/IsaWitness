@@ -37,27 +37,26 @@ private def faultsAll (alts : List Alt) : Bool :=
   alts.all fun a => match a.outcome with | .fault _ _ => true | _ => false
 
 set_option maxHeartbeats 2000000 in
-private theorem witRead_inScope : InScope witStateLdr 0x40000000#64 witReadAcc witLdrDataCfg where
-  cfg := witLdrCfg_data_eq
-  el0 := by decide +kernel
-  nonsecure := Option.some.inj (eq_of_isSomeNS (by decide +kernel))
-  kind := Or.inl rfl
-  plain := by refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
-  s1on := by decide +kernel
-  execEL0 := rfl
-  aarch64 := rfl
-  aa64el0 := witRegsLdr_feat_aa64el0
-  noA32 := ⟨witRegsLdr_feat_false _ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
-            witRegsLdr_feat_false _ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
-            witRegsLdr_feat_false _ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  curSS := by
-    have ns : witReadAcc.ss = .SS_NonSecure :=
-      Option.some.inj (eq_of_isSomeNS (by decide +kernel))
-    rw [ns]
-    exact eq_of_isSomeNS (by decide +kernel)
-  noSPE := rfl
-  debugQuiet := ⟨⟨true, by decide +kernel, Or.inr (by decide +kernel)⟩, by decide +kernel⟩
-  descMem := by
+/-- Fields that only read `witReadAcc`'s copied `witLdrAcc` fields (`el`, `ss`, the plain flags) or the state come
+from Ldr's `witLdr_inScope` (`dsimp only [witReadAcc]` first: the struct update hides the projections behind a `have`);
+each was a separate kernel evaluation of `witLdrAcc` on `witStateLdr`. -/
+private theorem witRead_inScope : InScope witStateLdr 0x40000000#64 witReadAcc witLdrDataCfg := by
+  have h := witLdr_inScope
+  constructor
+  case cfg => exact witLdrCfg_data_eq
+  case el0 => dsimp only [witReadAcc]; exact h.el0
+  case nonsecure => dsimp only [witReadAcc]; exact h.nonsecure
+  case kind => exact Or.inl rfl
+  case plain => dsimp only [witReadAcc]; exact h.plain
+  case s1on => decide +kernel
+  case execEL0 => exact h.execEL0
+  case aarch64 => exact h.aarch64
+  case aa64el0 => exact h.aa64el0
+  case noA32 => exact h.noA32
+  case curSS => dsimp only [witReadAcc]; exact h.curSS
+  case noSPE => exact h.noSPE
+  case debugQuiet => exact h.debugQuiet
+  case descMem =>
     intro a ha i hi
     have hreads : (translate witLdrDataCfg (memOf witStateLdr) (accessOf witReadAcc true) 0x40000000#64).reads =
         [0, 0x2008] := by
