@@ -4,6 +4,16 @@ public import IsaWitness.Std.Cycle.Proof.S3CensusQ
 public import IsaWitness.Std.Cycle.Proof.S3SeeRaisesAll
 public import IsaWitness.Std.Cycle.Proof.S3HeavySeeFree
 public import IsaWitness.Std.Cycle.Proof.S3CensusSlow
+public import IsaWitness.Std.Cycle.Proof.S3CallsQE2
+public import IsaWitness.Std.Cycle.Proof.S3CallsQE3
+public import IsaWitness.Std.Cycle.Proof.S3CallsQE4
+public import IsaWitness.Std.Cycle.Proof.S3CallsQE5
+public import IsaWitness.Std.Cycle.Proof.S3CallsQE11
+public import IsaWitness.Std.Cycle.Proof.S3CallsQE12
+public import IsaWitness.Std.Cycle.Proof.S3CallsQE13
+public import IsaWitness.Std.Cycle.Proof.S3CallsQE22
+public import IsaWitness.Std.Cycle.Proof.S3CallsQE83
+public import IsaWitness.Std.Cycle.Proof.S3CallsQE88
 public import IsaWitness.Std.Cycle.Proof.S3RaisesSee
 public import IsaWitness.Std.Cycle.Proof.S3PartTakenCensus
 public import IsaWitness.Std.Cycle.Proof.S3Vts3
@@ -390,14 +400,14 @@ theorem pc_MoveWide_Movk (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3Cens
   refine ⟨S3Fp.fp_MoveWide_Movk, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_MoveWide_Movk cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_MoveWide_Movk cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_MoveWide_Movk cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_MoveWide_Movk cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_VectorArithmetic_MulElement (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.VectorArithmetic.MulElement.witness) := by
   refine ⟨S3Fp.fp_VectorArithmetic_MulElement, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_VectorArithmetic_MulElement cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_VectorArithmetic_MulElement cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_VectorArithmetic_MulElement cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_VectorArithmetic_MulElement cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_System_PacibHint (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.System.PacibHint.witness) := by
@@ -411,84 +421,84 @@ theorem pc_Reversal_Rev32 (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3Cen
   refine ⟨S3Fp.fp_Reversal_Rev32, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_Reversal_Rev32 cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_Reversal_Rev32 cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_Reversal_Rev32 cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_Reversal_Rev32 cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_VectorArithmetic_SabaVector (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.VectorArithmetic.SabaVector.witness) := by
   refine ⟨S3Fp.fp_VectorArithmetic_SabaVector, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_VectorArithmetic_SabaVector cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_VectorArithmetic_SabaVector cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_VectorArithmetic_SabaVector cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_VectorArithmetic_SabaVector cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_VectorArithmetic_Sadalp (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.VectorArithmetic.Sadalp.witness) := by
   refine ⟨S3Fp.fp_VectorArithmetic_Sadalp, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_VectorArithmetic_Sadalp cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_VectorArithmetic_Sadalp cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_VectorArithmetic_Sadalp cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_VectorArithmetic_Sadalp cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_VectorArithmetic_Saddlv (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.VectorArithmetic.Saddlv.witness) := by
   refine ⟨S3Fp.fp_VectorArithmetic_Saddlv, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_VectorArithmetic_Saddlv cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_VectorArithmetic_Saddlv cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_VectorArithmetic_Saddlv cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_VectorArithmetic_Saddlv cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_ScalarFP_SimdScaledFromFixed_ScvtfVector (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.ScalarFP.SimdScaledFromFixed.ScvtfVector.witness) := by
   refine ⟨S3Fp.fp_ScalarFP_SimdScaledFromFixed_ScvtfVector, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_ScalarFP_SimdScaledFromFixed_ScvtfVector cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (hH.s_ScalarFP_SimdScaledFromFixed_ScvtfVector cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_ScalarFP_SimdScaledFromFixed_ScvtfVector cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_ScalarFP_SimdScaledFromFixed_ScvtfVector cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_ScalarFP_SimdUnscaledFromFixed_UcvtfScalarFloat (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfScalarFloat.witness) := by
   refine ⟨S3Fp.fp_ScalarFP_SimdUnscaledFromFixed_UcvtfScalarFloat, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_ScalarFP_SimdUnscaledFromFixed_UcvtfScalarFloat cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (hH.s_ScalarFP_SimdUnscaledFromFixed_UcvtfScalarFloat cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_ScalarFP_SimdUnscaledFromFixed_UcvtfScalarFloat cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_ScalarFP_SimdUnscaledFromFixed_UcvtfScalarFloat cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_VectorArithmetic_UdotElement (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.VectorArithmetic.UdotElement.witness) := by
   refine ⟨S3Fp.fp_VectorArithmetic_UdotElement, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_VectorArithmetic_UdotElement cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_VectorArithmetic_UdotElement cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_VectorArithmetic_UdotElement cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_VectorArithmetic_UdotElement cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_Crypto_SHA256H (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.Crypto.SHA256H.witness) := by
   refine ⟨S3Fp.fp_Crypto_SHA256H, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_Crypto_SHA256H cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_Crypto_SHA256H cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_Crypto_SHA256H cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_Crypto_SHA256H cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_VectorArithmetic_ShaddVector (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.VectorArithmetic.ShaddVector.witness) := by
   refine ⟨S3Fp.fp_VectorArithmetic_ShaddVector, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_VectorArithmetic_ShaddVector cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_VectorArithmetic_ShaddVector cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_VectorArithmetic_ShaddVector cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_VectorArithmetic_ShaddVector cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_VectorArithmetic_SliVector (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.VectorArithmetic.SliVector.witness) := by
   refine ⟨S3Fp.fp_VectorArithmetic_SliVector, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_VectorArithmetic_SliVector cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_VectorArithmetic_SliVector cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_VectorArithmetic_SliVector cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_VectorArithmetic_SliVector cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_Crypto_SM4E (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.Crypto.SM4E.witness) := by
   refine ⟨S3Fp.fp_Crypto_SM4E, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_Crypto_SM4E cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_Crypto_SM4E cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_Crypto_SM4E cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_Crypto_SM4E cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_VectorArithmetic_SminVector (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.VectorArithmetic.SminVector.witness) := by
   refine ⟨S3Fp.fp_VectorArithmetic_SminVector, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_VectorArithmetic_SminVector cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_VectorArithmetic_SminVector cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_VectorArithmetic_SminVector cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_VectorArithmetic_SminVector cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 end
