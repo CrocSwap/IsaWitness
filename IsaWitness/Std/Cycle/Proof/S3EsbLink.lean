@@ -76,7 +76,8 @@ theorem esbWord_of_mask {w : BitVec 32} (hm : w &&& Form.«esb_aarch64_instrs_sy
   have hM : Form.«esb_aarch64_instrs_system_hints».mask = 0xFFFFFFFF#32 := by decide
   have hV : Form.«esb_aarch64_instrs_system_hints».value = 0xD503221F#32 := by decide
   rw [hM, hV] at hm
-  have : w &&& 0xFFFFFFFF#32 = w := by bv_decide
+  have : w &&& 0xFFFFFFFF#32 = w := by
+    rw [show (0xFFFFFFFF#32 : BitVec 32) = BitVec.allOnes 32 by decide]; exact BitVec.and_allOnes
   rw [this] at hm
   simp [EsbWord, hm]
 
