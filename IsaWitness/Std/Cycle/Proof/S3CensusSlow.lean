@@ -325,60 +325,7 @@ public section
 
 /-- The census obligations left open at the land cutoff (decision 153). -/
 structure CensusSlow : Prop where
-  d_Branch_TBZ : ∀ c ∈ (IsaWitness.Std.Forms.Branch.TBZ.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  d_LoadStore_Atomic_SWPH : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.SWPH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  d_ScalarFP_NegatedArithmetic_Fmsub : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fmsub.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
   d_Sve_Cntd : ∀ c ∈ (IsaWitness.Std.Forms.Sve.Cntd.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  d_System_XpacHint : ∀ c ∈ (IsaWitness.Std.Forms.System.XpacHint.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  d_VectorArithmetic_SqrshrunScalar : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.SqrshrunScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  d_VectorArithmetic_SrshrScalar : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.SrshrScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  d_VectorArithmetic_Sshll : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.Sshll.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  d_VectorArithmetic_UqshlImmediateScalar : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UqshlImmediateScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  d_VectorArithmetic_UqxtnScalar : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UqxtnScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  d_VectorArithmetic_UrshrScalar : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UrshrScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  d_VectorArithmetic_Ursqrte : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.Ursqrte.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  d_VectorArithmetic_UsdotElement : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UsdotElement.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
-  t_Branch_TBNZ : ∀ c ∈ (IsaWitness.Std.Forms.Branch.TBNZ.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_Branch_TBZ : ∀ c ∈ (IsaWitness.Std.Forms.Branch.TBZ.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_Cssc_Umax : ∀ c ∈ (IsaWitness.Std.Forms.Cssc.Umax.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_IntegerPac_Xpac : ∀ c ∈ (IsaWitness.Std.Forms.IntegerPac.Xpac.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_LoadStore_Atomic_SWPB : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.SWPB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_LoadStore_Atomic_SWPH : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.SWPH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_LoadStore_St64bv : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.St64bv.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_LoadStore_St64bv0 : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.St64bv0.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_ScalarFP_Fmadd : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.Fmadd.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_ScalarFP_MinMax_Fmax : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.MinMax.Fmax.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_ScalarFP_MinMax_Fminnm : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.MinMax.Fminnm.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_ScalarFP_NegatedArithmetic_Fmsub : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fmsub.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_ScalarFP_NegatedArithmetic_Fnmsub : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmsub.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_ScalarFP_NegatedArithmetic_Fnmul : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmul.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_System_Sysl_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Sysl.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_System_Sysp_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Sysp.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_System_Udf : ∀ c ∈ (IsaWitness.Std.Forms.System.Udf.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_System_Wfet_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Wfet.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_System_Wfit_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Wfit.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_System_XpacHint : ∀ c ∈ (IsaWitness.Std.Forms.System.XpacHint.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_Smmla : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.Smmla.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_SqxtunVector : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.SqxtunVector.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_SrhaddVector : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.SrhaddVector.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_SriVector : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.SriVector.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_SrshrScalar : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.SrshrScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_SrsraVector : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.SrsraVector.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_Sshll : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.Sshll.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_SshrScalar : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.SshrScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_SsraVector : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.SsraVector.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_SudotElement : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.SudotElement.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_Urecpe : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.Urecpe.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_UrshrScalar : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UrshrScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_Ursqrte : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.Ursqrte.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_UrsraVector : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UrsraVector.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_UsdotElement : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UsdotElement.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_UsdotVector : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UsdotVector.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_UshrScalar : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UshrScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_UsqaddScalar : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UsqaddScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_UsqaddVector : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UsqaddVector.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorArithmetic_UsraVector : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.UsraVector.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
-  t_VectorPermute_Zip2 : ∀ c ∈ (IsaWitness.Std.Forms.VectorPermute.Zip2.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm
   q_Branch_B : ∀ c ∈ (IsaWitness.Std.Forms.Branch.B.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_Branch_BCCond : ∀ c ∈ (IsaWitness.Std.Forms.Branch.BCCond.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_Branch_BCond : ∀ c ∈ (IsaWitness.Std.Forms.Branch.BCond.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)

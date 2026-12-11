@@ -1,6 +1,8 @@
 module
 public import IsaWitness.Std.Cycle.Proof.S3PartTakenCensus
 public import IsaWitness.Std.Cycle.Proof.S3CensusSlow
+public import IsaWitness.Std.Cycle.Proof.S3CensusDT0
+public import IsaWitness.Std.Cycle.Proof.S3CensusDT1
 public import IsaWitness.Std.Cycle.Proof.S7Complete
 public import IsaWitness.Std.Cycle.Proof.S3Census0
 public import IsaWitness.Std.Cycle.Proof.S3Census1
@@ -1513,7 +1515,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «uqrshrn_advsimd_aarch64_instrs_vector_shift_right_narrow_uniform_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UqrshrnVector cs hc real fields
   case «uqshrn_advsimd_aarch64_instrs_vector_shift_right_narrow_uniform_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UqshrnScalar cs hc real fields
   case «uqshrn_advsimd_aarch64_instrs_vector_shift_right_narrow_uniform_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UqshrnVector cs hc real fields
-  case «sqrshrun_advsimd_aarch64_instrs_vector_shift_right_narrow_nonuniform_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_VectorArithmetic_SqrshrunScalar cs hc real fields
+  case «sqrshrun_advsimd_aarch64_instrs_vector_shift_right_narrow_nonuniform_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqrshrunScalar cs hc real fields
   case «sqrshrun_advsimd_aarch64_instrs_vector_shift_right_narrow_nonuniform_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqrshrunVector cs hc real fields
   case «sqshrun_advsimd_aarch64_instrs_vector_shift_right_narrow_nonuniform_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqshrunScalar cs hc real fields
   case «sqshrun_advsimd_aarch64_instrs_vector_shift_right_narrow_nonuniform_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqshrunVector cs hc real fields
@@ -1521,7 +1523,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «sqshl_advsimd_imm_aarch64_instrs_vector_shift_left_sat_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqshlImmediateVector cs hc real fields
   case «sqshlu_advsimd_aarch64_instrs_vector_shift_left_sat_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqshluImmediateScalar cs hc real fields
   case «sqshlu_advsimd_aarch64_instrs_vector_shift_left_sat_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqshluImmediateVector cs hc real fields
-  case «uqshl_advsimd_imm_aarch64_instrs_vector_shift_left_sat_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_VectorArithmetic_UqshlImmediateScalar cs hc real fields
+  case «uqshl_advsimd_imm_aarch64_instrs_vector_shift_left_sat_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UqshlImmediateScalar cs hc real fields
   case «uqshl_advsimd_imm_aarch64_instrs_vector_shift_left_sat_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UqshlImmediateVector cs hc real fields
   case «sqsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_saturating_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqsubScalar cs hc real fields
   case «sqsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_saturating_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqsubVector cs hc real fields
@@ -1529,7 +1531,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «uqsub_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_sub_saturating_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UqsubVector cs hc real fields
   case «sqxtn_advsimd_aarch64_instrs_vector_arithmetic_unary_extract_sat_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqxtnScalar cs hc real fields
   case «sqxtn_advsimd_aarch64_instrs_vector_arithmetic_unary_extract_sat_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqxtnVector cs hc real fields
-  case «uqxtn_advsimd_aarch64_instrs_vector_arithmetic_unary_extract_sat_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_VectorArithmetic_UqxtnScalar cs hc real fields
+  case «uqxtn_advsimd_aarch64_instrs_vector_arithmetic_unary_extract_sat_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UqxtnScalar cs hc real fields
   case «uqxtn_advsimd_aarch64_instrs_vector_arithmetic_unary_extract_sat_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UqxtnVector cs hc real fields
   case «sqxtun_advsimd_aarch64_instrs_vector_arithmetic_unary_extract_sqxtun_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqxtunScalar cs hc real fields
   case «sqxtun_advsimd_aarch64_instrs_vector_arithmetic_unary_extract_sqxtun_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SqxtunVector cs hc real fields
@@ -1537,7 +1539,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «urhadd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_halving_rounding» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UrhaddVector cs hc real fields
   case «sri_advsimd_aarch64_instrs_vector_shift_right_insert_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SriScalar cs hc real fields
   case «sri_advsimd_aarch64_instrs_vector_shift_right_insert_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SriVector cs hc real fields
-  case «srshr_advsimd_aarch64_instrs_vector_shift_right_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_VectorArithmetic_SrshrScalar cs hc real fields
+  case «srshr_advsimd_aarch64_instrs_vector_shift_right_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SrshrScalar cs hc real fields
   case «srshr_advsimd_aarch64_instrs_vector_shift_right_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SrshrVector cs hc real fields
   case «srsra_advsimd_aarch64_instrs_vector_shift_right_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SrsraScalar cs hc real fields
   case «srsra_advsimd_aarch64_instrs_vector_shift_right_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SrsraVector cs hc real fields
@@ -1545,7 +1547,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «sshr_advsimd_aarch64_instrs_vector_shift_right_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SshrVector cs hc real fields
   case «ssra_advsimd_aarch64_instrs_vector_shift_right_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SsraScalar cs hc real fields
   case «ssra_advsimd_aarch64_instrs_vector_shift_right_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SsraVector cs hc real fields
-  case «urshr_advsimd_aarch64_instrs_vector_shift_right_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_VectorArithmetic_UrshrScalar cs hc real fields
+  case «urshr_advsimd_aarch64_instrs_vector_shift_right_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UrshrScalar cs hc real fields
   case «urshr_advsimd_aarch64_instrs_vector_shift_right_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UrshrVector cs hc real fields
   case «ursra_advsimd_aarch64_instrs_vector_shift_right_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UrsraScalar cs hc real fields
   case «ursra_advsimd_aarch64_instrs_vector_shift_right_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UrsraVector cs hc real fields
@@ -1553,7 +1555,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «ushr_advsimd_aarch64_instrs_vector_shift_right_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UshrVector cs hc real fields
   case «usra_advsimd_aarch64_instrs_vector_shift_right_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UsraScalar cs hc real fields
   case «usra_advsimd_aarch64_instrs_vector_shift_right_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UsraVector cs hc real fields
-  case «sshll_advsimd_aarch64_instrs_vector_shift_left_long» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_VectorArithmetic_Sshll cs hc real fields
+  case «sshll_advsimd_aarch64_instrs_vector_shift_left_long» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_Sshll cs hc real fields
   case «ushll_advsimd_aarch64_instrs_vector_shift_left_long» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_Ushll cs hc real fields
   case «st64b_aarch64_instrs_memory_atomicops_st_acc_st64b» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_LoadStore_St64b cs hc real fields
   case «st64bv_aarch64_instrs_memory_atomicops_st_acc_st64bv» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_LoadStore_St64bv cs hc real fields
@@ -1561,7 +1563,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «subp_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddress» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_SubtractPointer_Subp cs hc real fields
   case «subps_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddresssetflags» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_SubtractPointer_Subps cs hc real fields
   case «sudot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mat_mul_int_dotp» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SudotElement cs hc real fields
-  case «usdot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mat_mul_int_dotp» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_VectorArithmetic_UsdotElement cs hc real fields
+  case «usdot_advsimd_elt_aarch64_instrs_vector_arithmetic_binary_element_mat_mul_int_dotp» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UsdotElement cs hc real fields
   case «suqadd_advsimd_aarch64_instrs_vector_arithmetic_unary_add_saturating_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SuqaddScalar cs hc real fields
   case «suqadd_advsimd_aarch64_instrs_vector_arithmetic_unary_add_saturating_simd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_SuqaddVector cs hc real fields
   case «usqadd_advsimd_aarch64_instrs_vector_arithmetic_unary_add_saturating_sisd» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UsqaddScalar cs hc real fields
@@ -1569,7 +1571,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «svc_aarch64_instrs_system_exceptions_runtime_svc» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_System_Svc cs hc real fields
   case «swp_aarch64_instrs_memory_atomicops_swp» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_LoadStore_Atomic_SWP cs hc real fields
   case «swpb_aarch64_instrs_memory_atomicops_swp» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_LoadStore_Atomic_SWPB cs hc real fields
-  case «swph_aarch64_instrs_memory_atomicops_swp» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_LoadStore_Atomic_SWPH cs hc real fields
+  case «swph_aarch64_instrs_memory_atomicops_swp» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_LoadStore_Atomic_SWPH cs hc real fields
   case «swpp_aarch64_instrs_memory_atomicops_swp_128» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_LoadStore_Atomic_SWPP cs hc real fields
   case «sys_aarch64_instrs_system_sysops» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_System_Sys_full cs hc real fields
   case «sysl_aarch64_instrs_system_sysops» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_System_Sysl_full cs hc real fields
@@ -1577,7 +1579,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «tbl_advsimd_aarch64_instrs_vector_transfer_vector_table» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorTransfer_Tbl cs hc real fields
   case «tbx_advsimd_aarch64_instrs_vector_transfer_vector_table» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorTransfer_Tbx cs hc real fields
   case «tbnz_aarch64_instrs_branch_conditional_test» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_Branch_TBNZ cs hc real fields
-  case «tbz_aarch64_instrs_branch_conditional_test» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_Branch_TBZ cs hc real fields
+  case «tbz_aarch64_instrs_branch_conditional_test» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_Branch_TBZ cs hc real fields
   case «trn1_advsimd_aarch64_instrs_vector_transfer_vector_permute_transpose» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorPermute_Trn1 cs hc real fields
   case «trn2_advsimd_aarch64_instrs_vector_transfer_vector_permute_transpose» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorPermute_Trn2 cs hc real fields
   case «udf_perm_undef_aarch64_instrs_udf» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_System_Udf cs hc real fields
@@ -1585,7 +1587,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «umin_reg_aarch64_instrs_integer_arithmetic_max_min_umin_reg» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_Cssc_Umin cs hc real fields
   case «umov_advsimd_aarch64_instrs_vector_transfer_integer_move_unsigned» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorTransfer_Umov cs hc real fields
   case «urecpe_advsimd_aarch64_instrs_vector_arithmetic_unary_special_recip_int» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_Urecpe cs hc real fields
-  case «ursqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_int» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_VectorArithmetic_Ursqrte cs hc real fields
+  case «ursqrte_advsimd_aarch64_instrs_vector_arithmetic_unary_special_sqrt_est_int» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_Ursqrte cs hc real fields
   case «uzp1_advsimd_aarch64_instrs_vector_transfer_vector_permute_unzip» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorPermute_Uzp1 cs hc real fields
   case «uzp2_advsimd_aarch64_instrs_vector_transfer_vector_permute_unzip» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorPermute_Uzp2 cs hc real fields
   case «wfet_aarch64_instrs_system_sysinstwithreg_wfet» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_System_Wfet_full cs hc real fields
@@ -1593,7 +1595,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «xaflag_aarch64_instrs_integer_flags_xaflag» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_FlagManipulate_Xaflag cs hc real fields
   case «xar_advsimd_aarch64_instrs_vector_crypto_sha3_xar» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_Crypto_XAR cs hc real fields
   case «xpac_aarch64_instrs_integer_pac_strip_dp_1src» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_IntegerPac_Xpac cs hc real fields
-  case «xpac_aarch64_instrs_integer_pac_strip_hint» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_System_XpacHint cs hc real fields
+  case «xpac_aarch64_instrs_integer_pac_strip_hint» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_System_XpacHint cs hc real fields
   case «xtn_advsimd_aarch64_instrs_vector_arithmetic_unary_extract_nosat» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_Xtn cs hc real fields
   case «zip1_advsimd_aarch64_instrs_vector_transfer_vector_permute_zip» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorPermute_Zip1 cs hc real fields
   case «zip2_advsimd_aarch64_instrs_vector_transfer_vector_permute_zip» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorPermute_Zip2 cs hc real fields
@@ -1609,7 +1611,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «fmaxnm_float_aarch64_instrs_float_arithmetic_max_min» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_ScalarFP_MinMax_Fmaxnm cs hc real fields
   case «fmin_float_aarch64_instrs_float_arithmetic_max_min» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_ScalarFP_MinMax_Fmin cs hc real fields
   case «fminnm_float_aarch64_instrs_float_arithmetic_max_min» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_ScalarFP_MinMax_Fminnm cs hc real fields
-  case «fmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_ScalarFP_NegatedArithmetic_Fmsub cs hc real fields
+  case «fmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_ScalarFP_NegatedArithmetic_Fmsub cs hc real fields
   case «fmul_float_aarch64_instrs_float_arithmetic_mul_product» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_ScalarFP_Fmul cs hc real fields
   case «fnmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_ScalarFP_NegatedArithmetic_Fnmadd cs hc real fields
   case «fnmsub_float_aarch64_instrs_float_arithmetic_mul_add_sub» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_ScalarFP_NegatedArithmetic_Fnmsub cs hc real fields
