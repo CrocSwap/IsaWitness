@@ -98,7 +98,9 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
       ⟨"System PMU EL0 access off: FEAT_SPMU = false ∨ MDSCR_EL1.EnSPM = 0 (EL1 kernel configuration; " ++
         "unmeasured on GB10 unless ID_AA64DFR1_EL1 decides SPMU)", none⟩,
       ⟨"FP-kernel/LDP heavy forms (~77, listed in HeavyFormsSeeFree) raise only Undefined/ExceptionTaken/" ++
-        "Unpredictable; proof pending FP-library summary lemmas", none⟩],
+        "Unpredictable; proof pending FP-library summary lemmas", none⟩,
+      ⟨"EL0 system-register access and PSTATE writes: per-register handlers proved for 1563 of 1610 roots " ++
+        "(ledger committed); the top-level SysRegRead/Write wrapper composition and 47 handlers are pending", none⟩],
     userView := IsaWitness.Std.L1.current.userView.map fun row =>
       if row.key = "projected per-form effect completeness" then
         { row with evidence := some ⟨_, @gb10_release_projectedEffects⟩ }

@@ -15,6 +15,7 @@ public import IsaWitness.Std.Cycle.Proof.S3SysRegClose
 public import IsaWitness.Std.Cycle.Proof.S3SeeRetryFinal
 import all IsaWitness.Std.Cycle.Proof.S3TakenQ
 
+import all IsaWitness.Std.Cycle.Proof.S3EsbWiring
 /-! # `PartTaken` at `PartTakenQ`: the assembled S3 part-taken theorem
 
 `s3_partTaken_of_gaps2` (census2, the signed `PartTaken` conclusion, `GapCtx` premises; decisions 109, 117, 123)
@@ -83,14 +84,12 @@ abbrev SysRegDispatchRes : Prop :=
   ∀ {W : Footprint} {sX : IsaWitness.Std.State}, GapCtx W sX → WriteFpOK W → W.Pairwise Exception.Disj →
     sX.regs.PSTATE.nRW = 0#1 → SysRegDispatchOK W sX
 
-/-- Gap 12T residual: the `ESB` hint case, in the gap's own shape. -/
+/-- Gap 12T residual (`ESB` hint), narrowed: only the three ESB register facts at the call state. The run itself
+is `hintEsbCall_runOK2` (S3EsbMain). The facts come from the fetched `ESB` word (`S3HypBase.esbCfg`,
+`esbCallFacts_reachExec`, `esbCallFacts_execInvW`); that link is word-scoped (Q12d), not form-local. -/
 abbrev EsbHintRes : Prop :=
-  ∀ {W : Footprint} {sX u : IsaWitness.Std.State}, GapCtx W sX →
-    PartTakenTerm (Call.userSys (.hint .SystemHintOp_ESB)) →
-    WriteFpOK W → W.Pairwise Exception.Disj → sX.regs.PSTATE.nRW = 0#1 → DataMemoryBacked sX →
-    UserView.CycleInterruptEntryConfig u.regs →
-    EL3TrapsAt W sX → ExecInvW W sX u → PartTakenQ u (.userSys (.hint .SystemHintOp_ESB)) →
-    RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.userSys (.hint .SystemHintOp_ESB)).run u)
+  ∀ {W : Footprint} {sX u : IsaWitness.Std.State}, GapCtx W sX → ExecInvW W sX u →
+    PartTakenQ u (.userSys (.hint .SystemHintOp_ESB)) → EsbCallFacts u.regs
 
 /-- **S3 part-taken at `PartTakenQ`** (decision 145 binding). Bound: Gaps 3, 4, 5 (`.write`, `.writeP`, `.writePO`),
 6, 7, 8, 9, 11, 11R, 11T, 12, 12T, 13, 14, 15 and `el3Traps`. Still open (ct-1's or unbound): `census`,
@@ -120,7 +119,7 @@ theorem s3_partTaken_final :
         (userSysOtherCalls := userSysOtherCalls_gap)
         (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hQ => by
           by_cases hE : op = .hint .SystemHintOp_ESB
-          · subst hE; exact esbRes hC hTerm hW hWd ha64 hB hCfg hT hI hQ
+          · subst hE; obtain ⟨hA, hV, hInt⟩ := esbRes hC hI hQ; exact hintEsbCall_runOK2 hI hCfg hA hV hInt
           · exact userSysCallsT_gap op hC hTerm hW hWd ha64 hB hCfg hT hI hQ
               (fun f o hQ' => sysCallsT_of_writePState psRes f o hC hI hQ') (fun h => absurd h hE))
         (debugCalls := fun op _ => debugCalls_gap op) (failDsbTransaction := fun hC hI hQ => failDsbTransaction_gap hC hI hQ)
@@ -147,7 +146,7 @@ theorem s3_partTaken_final :
       (userSysOtherCalls := userSysOtherCalls_gap)
       (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hQ => by
         by_cases hE : op = .hint .SystemHintOp_ESB
-        · subst hE; exact esbRes hC hTerm hW hWd ha64 hB hCfg hT hI hQ
+        · subst hE; obtain ⟨hA, hV, hInt⟩ := esbRes hC hI hQ; exact hintEsbCall_runOK2 hI hCfg hA hV hInt
         · exact userSysCallsT_gap op hC hTerm hW hWd ha64 hB hCfg hT hI hQ
             (fun f o hQ' => sysCallsT_of_writePState psRes f o hC hI hQ') (fun h => absurd h hE))
       (debugCalls := fun op _ => debugCalls_gap op) (failDsbTransaction := fun hC hI hQ => failDsbTransaction_gap hC hI hQ)
