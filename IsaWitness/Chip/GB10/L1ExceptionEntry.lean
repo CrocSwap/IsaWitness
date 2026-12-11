@@ -94,7 +94,13 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
       -- sees them. Each row stays `none` until its gap discharges the hypothesis.
       ⟨"SCOPE (decisions 111/121/160, MemScopeQ): runs containing a memory access whose byte range straddles VA " ++
         "bit 55, or an ordered ASIMD pair load outside 16-byte halves, are outside scope (run hypothesis CallArgs LandScopeQ)", none⟩,
-      ⟨"EL0 DC/IC by-VA operations: translation contract not yet proved", none⟩,
+      ⟨"EL0 DC/IC by-VA operations (14 leaves, DcVa.dcByVa_sysLeafOK, proved): under the DC/IC translation " ++
+        "contract (DcVa.DcTranslateContract, decisions 170/194): every outcome of building the DC/IC access " ++
+        "descriptor and translating the VA keeps the invariant, is a non-IFETCH translation fault that keeps the " ++
+        "registers and tags, or is an allowed exception. Named until Translate.InScope covers the DC/IC access " ++
+        "types (plan 2.6a)", none⟩,
+      ⟨"EL0 DC ZVA (DcLeavesRes, decision 195): the zeroing leaf keeps the invariant; proof pending (AArch64_MemZero " ++
+        "summary)", none⟩,
       ⟨"system-register/instruction and memory-access callees never raise SEE (model text: Error_See only in decode_*); proof pending",
         none⟩,
       ⟨"System PMU EL0 access off: FEAT_SPMU = false ∨ MDSCR_EL1.EnSPM = 0 (EL1 kernel configuration; " ++
@@ -115,7 +121,10 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
         "hypothesis CallArgs LandScopeQ). Post-land fix: model the UNKNOWN as an arbitrary value, not a defect.", none⟩,
       ⟨"SCOPE (D173): runs whose instruction program makes an IMPLEMENTATION DEFINED system instruction call " ++
         "(SYS/SYSL/SYSP with op0 = 01 and CRn = C11 or C15; SysImpScope) are outside scope (run hypothesis CallArgs " ++
-        "LandScopeQ). Their effect is IMPLEMENTATION DEFINED in the model.", none⟩],
+        "LandScopeQ). Their effect is IMPLEMENTATION DEFINED in the model.", none⟩,
+      ⟨"SCOPE (D195): DC GVA/GZVA: the model does not gate them on FEAT_MTE2 (architecturally UNDEFINED without " ++
+        "MTE2; GB10 has no MTE per the 2026-12-11 boot log); runs executing them are out of scope (SYS with op0 = 01, " ++
+        "op1 = 3, CRn = C7, CRm = C4, op2 = 3 or 4; SysTagZeroScope; run hypothesis CallArgs LandScopeQ).", none⟩],
     userView := IsaWitness.Std.L1.current.userView.map fun row =>
       if row.key = "projected per-form effect completeness" then
         { row with evidence := some ⟨_, @gb10_release_projectedEffects⟩ }

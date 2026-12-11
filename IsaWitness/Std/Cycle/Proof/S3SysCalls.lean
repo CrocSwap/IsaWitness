@@ -82,7 +82,7 @@ theorem gcsEn_zero_of_gapCtx {W : Footprint} {sX : IsaWitness.Std.State} (hC : G
 abbrev SysLeaf := BitVec 2 → BitVec 2 → BitVec 3 → BitVec 4 → BitVec 3 → BitVec 4 → Int → SailM Unit
 
 /-- The 14 EL0 by-VA cache-maintenance leaves (`X_read t`, then `AArch64_DC` / `AArch64_IC__1` translating a user VA
-with acctype DC / IC). Open pending a DC/IC translation contract (boss: option (d) now, (b) later). -/
+with acctype DC / IC). Proved under the DC/IC translation contract (decisions 170, 194; `DcVa.dcByVa_sysLeafOK`). -/
 def dcByVaLeaves : List SysLeaf :=
   [DC_CVAC_SysOpsWrite_a3e7839db596aa73, DC_CVADP_SysOpsWrite_2fe8e7b346963113,
    DC_CIVAC_SysOpsWrite_aa1291714e4724c8, DC_CVAP_SysOpsWrite_6979d303ac43aa55,
@@ -92,9 +92,30 @@ def dcByVaLeaves : List SysLeaf :=
    DC_CGDVAP_SysOpsWrite_341059a5c0ebf49f, DC_CIGVAC_SysOpsWrite_8404661bd642a412,
    DC_CGVADP_SysOpsWrite_6e93030bf0a27352, DC_CGVAP_SysOpsWrite_884677eb0934135e]
 
-/-- The 3 EL0 zeroing leaves (`AArch64_MemZero`: ZVA data, GVA tags, GZVA data + tags). Same blocker. -/
-def dcZeroLeaves : List SysLeaf :=
-  [DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc, DC_GVA_SysOpsWrite_26c60f1734aa9835, DC_GZVA_SysOpsWrite_6a4bc458b38a36cd]
+/-- **DC GVA / DC GZVA encodings** (decision 195): `op0 = 01, op1 = 011, CRn = C7, CRm = C4, op2 = 011 / 100`.
+Architecturally UNDEFINED without FEAT_MTE2, but the model dispatches them by encoding alone and zeroes tag memory
+(`AArch64_MemZero _ CacheType_Tag`). `SysTagZeroOut` says a SYS call is neither. -/
+@[expose] def SysTagZeroOut (op0 op1 crn crm op2 : Int) : Prop :=
+  (((((integer_subrange crm 3 0 == 0b0100#4) && (integer_subrange crn 3 0 == 0b0111#4)) &&
+    (integer_subrange op0 1 0 == 0b01#2)) && (integer_subrange op1 2 0 == 0b011#3)) &&
+    (integer_subrange op2 2 0 == 0b011#3 || integer_subrange op2 2 0 == 0b100#3)) = false
+
+/-- Decision 195 call scope: no `SYS` at the DC GVA / GZVA encodings (a model-fidelity defect, out of scope). -/
+@[expose] def SysTagZeroScope : SysOp → Prop
+  | .instr op0 op1 crn crm op2 _ => SysTagZeroOut op0 op1 crn crm op2
+  | _ => True
+
+theorem not_gva_of_out {op0 op1 crn crm op2 : Int} (h : SysTagZeroOut op0 op1 crn crm op2) :
+    ¬ (((((integer_subrange crm 3 0 == 0b0100#4) && (integer_subrange crn 3 0 == 0b0111#4)) &&
+      (integer_subrange op0 1 0 == 0b01#2)) && (integer_subrange op1 2 0 == 0b011#3)) &&
+      (integer_subrange op2 2 0 == 0b011#3)) = true := by
+  intro hc; simp only [Bool.and_eq_true] at hc; simp [SysTagZeroOut, hc] at h
+
+theorem not_gzva_of_out {op0 op1 crn crm op2 : Int} (h : SysTagZeroOut op0 op1 crn crm op2) :
+    ¬ (((((integer_subrange crm 3 0 == 0b0100#4) && (integer_subrange crn 3 0 == 0b0111#4)) &&
+      (integer_subrange op0 1 0 == 0b01#2)) && (integer_subrange op1 2 0 == 0b011#3)) &&
+      (integer_subrange op2 2 0 == 0b100#3)) = true := by
+  intro hc; simp only [Bool.and_eq_true] at hc; simp [SysTagZeroOut, hc] at h
 
 /-- A leaf runs in the gap's `RunOK2` shape from every strong state, for every in-range `t`. -/
 def SysLeafOK (W : Footprint) (sX : IsaWitness.Std.State) (leaf : SysLeaf) : Prop :=
@@ -106,9 +127,10 @@ def SysLeafOK (W : Footprint) (sX : IsaWitness.Std.State) (leaf : SysLeaf) : Pro
 theorem sysCalls_gap {W : Footprint} {sX u : IsaWitness.Std.State} (op : SysOp) (hC : GapCtx W sX)
     (hNT : ¬ PartTakenTerm (Call.sys op)) (hW : WriteFpOK W) (hWd : W.Pairwise Exception.Disj)
     (ha64 : sX.regs.PSTATE.nRW = 0#1) (hI : ExecInvW W sX u) (hQ : PartTakenQ u (.sys op))
-    -- OPEN (boss, option (d)): the 17 translating DC / IC leaves, as named premises.
+    (hTZ : SysTagZeroScope op)
+    -- The 14 by-VA DC / IC leaves (proved under the translation contract, decision 194) and DC ZVA (named, decision 195).
     (hDcByVa : ∀ leaf ∈ dcByVaLeaves, SysLeafOK W sX leaf)
-    (hDcZero : ∀ leaf ∈ dcZeroLeaves, SysLeafOK W sX leaf) :
+    (hZva : SysLeafOK W sX DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc) :
     RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.sys op).run u) := by
   have hg : _get_SCR_EL3_Type_GCSEn (sX.regs.bank_BitVec_64 Bank_BitVec_64.SCR_EL3) = 0#1 :=
     gcsEn_zero_of_gapCtx hC
@@ -131,15 +153,12 @@ theorem sysCalls_gap {W : Footprint} {sX u : IsaWitness.Std.State} (op : SysOp) 
   | instr op0 op1 crn crm op2 t =>
     obtain ⟨h01, ht, himp⟩ := hS
     -- S3SysOpsWCall.lean:433 `SysOpsW.sysInstr_call` (GCSSS1 / GCSPUSHM closed inside via `hg`; 197 trap/undef
-    -- branches closed in S3SysOpsWT1a..d). Its 21 per-operation premises: 4 RCTX closed, 17 from `hDcByVa` / `hDcZero`.
+    -- branches closed in S3SysOpsWT1a..d). Its 21 per-operation premises: 4 RCTX closed, 14 from `hDcByVa`, ZVA from `hZva`,
+    -- GVA / GZVA absurd at their encodings under `hTZ` (decision 195).
     have V : ∀ leaf ∈ dcByVaLeaves, ∀ el, ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX)
         (leaf el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0)
           (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s) :=
       fun leaf hl el => hDcByVa leaf hl el _ _ _ _ _ t ht
-    have Z : ∀ leaf ∈ dcZeroLeaves, ∀ el, ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX)
-        (leaf el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0)
-          (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s) :=
-      fun leaf hl el => hDcZero leaf hl el _ _ _ _ _ t ht
     exact SysOpsW.sysInstr_call hW ha64 hg op0 op1 crn crm op2 t ht h01 himp
       (fun el => SysOpsW.opsWe.cfpRctx hW ha64 el _ _ _ _ _ t ht)    -- S3RctxRestrict.lean:249
       (fun el => SysOpsW.opsWe.dvpRctx hW ha64 el _ _ _ _ _ t ht)    -- S3RctxRestrict.lean:259
@@ -147,14 +166,14 @@ theorem sysCalls_gap {W : Footprint} {sX u : IsaWitness.Std.State} (op : SysOp) 
       (V _ (by simp [dcByVaLeaves]))                                  -- CVAC
       (fun el => SysOpsW.opsWe.cospRctx hW ha64 el _ _ _ _ _ t ht)   -- S3RctxRestrict.lean:279
       (V _ (by simp [dcByVaLeaves])) (V _ (by simp [dcByVaLeaves])) (V _ (by simp [dcByVaLeaves]))  -- CVADP CIVAC CVAP
-      (Z _ (by simp [dcZeroLeaves]))                                  -- ZVA
+      (fun el => hZva el _ _ _ _ _ t ht)                              -- ZVA
       (V _ (by simp [dcByVaLeaves])) (V _ (by simp [dcByVaLeaves]))  -- IVAU CVAU
       (V _ (by simp [dcByVaLeaves])) (V _ (by simp [dcByVaLeaves])) (V _ (by simp [dcByVaLeaves]))
       (V _ (by simp [dcByVaLeaves]))                                  -- CGVAC CIGDVAC CGDVADP CGDVAC
-      (Z _ (by simp [dcZeroLeaves]))                                  -- GVA
+      (fun h => absurd h (not_gva_of_out hTZ))                        -- GVA (decision 195 scope)
       (V _ (by simp [dcByVaLeaves])) (V _ (by simp [dcByVaLeaves])) (V _ (by simp [dcByVaLeaves]))
       (V _ (by simp [dcByVaLeaves]))                                  -- CGDVAP CIGVAC CGVADP CGVAP
-      (Z _ (by simp [dcZeroLeaves]))                                  -- GZVA
+      (fun h => absurd h (not_gzva_of_out hTZ))                       -- GZVA (decision 195 scope)
       u hI
   | instrR op0 op1 crn crm op2 t =>
     obtain ⟨_, _, himp⟩ := hS
@@ -164,10 +183,8 @@ theorem sysCalls_gap {W : Footprint} {sX u : IsaWitness.Std.State} (op : SysOp) 
   | read _ _ _ _ _ _ => exact absurd trivial hNT
   | write _ _ _ _ _ _ => exact absurd trivial hNT
 
-/-! Assembly: with ct-1's `GapCtx W sX →` premise on the `sysCalls` gap,
-  `(fun op hne ... h hC => sysCalls_gap op hC hne hWriteFpOK hWriteDisj ha64 hI h hDcByVa hDcZero)`.
-  PROPOSED S3PartTaken edit (ct-1): the sysCalls gap gains the two named premises `hDcByVa` / `hDcZero`
-  (open, boss option (d)); they move to `s3_partTaken_final` as the remaining sys hypotheses. -/
+/-! Assembly: `s3_partTaken_final_scoped` passes `hTZ` from `CallScopeQ` (decision 195), `hDcByVa` from
+  `DcVa.dcByVa_sysLeafOK` under `DcTranslateRes`, and `hZva` from `DcZeroRes`. -/
 
 end
 

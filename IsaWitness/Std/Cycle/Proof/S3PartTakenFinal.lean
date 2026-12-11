@@ -9,6 +9,7 @@ public import IsaWitness.Std.Cycle.Proof.S3GapAtomicArgs
 public import IsaWitness.Std.Cycle.Proof.S3GapReadArgsClose
 public import IsaWitness.Std.Cycle.Proof.S3GapStoreArgs
 public import IsaWitness.Std.Cycle.Proof.S3SysCalls
+public import IsaWitness.Std.Cycle.Proof.DcVa.Defs
 public import IsaWitness.Std.Cycle.Proof.S3UserSysCallsT
 public import IsaWitness.Std.Cycle.Proof.S3OtherCalls
 public import IsaWitness.Std.Cycle.Proof.S3SysRegClose
@@ -52,7 +53,7 @@ theorem userSysOtherCalls_gap {W : Footprint} {sX u : IsaWitness.Std.State} (op 
 /-! ## Residuals of the bound gaps (decision 145)
 
 Each covers only what the gap closers leave open; the card rows and named exclusions keep their decision numbers:
-the per-call card rows of Gaps 4/5 (decisions 111, 121), the 17 DC / IC leaves of Gap 11 (decision 123), burn-5's
+the per-call card rows of Gaps 4/5 (decisions 111, 121), the DC / IC translation contract and DC ZVA of Gap 11 (decisions 123, 194, 195), burn-5's
 PSTATE write (11T), pipeline's register dispatch (11R; it carries `OpenRootsOK`, `UnallocOK`, `SpmOffAt`), and the
 `ESB` hint case of Gap 12T (its call facts are word-scoped, decision 115 Q12d). -/
 
@@ -65,10 +66,11 @@ abbrev MemCallRes : Prop :=
     (∀ va n acc v, PartTakenQ u (.mem (.write va n acc v)) → NoVaRangeStraddle va n) ∧
     (∀ va n acc pair v, PartTakenQ u (.mem (.writeP va n acc pair v)) → NoVaRangeStraddle va n)
 
-/-- Gap 11 residual: the translating DC / IC leaves (decision 123). -/
+/-- Gap 11 residuals (decisions 123, 194, 195): the DC / IC translation contract (the 14 by-VA leaves are proved under
+it, `DcVa.dcByVa_sysLeafOK`) and the DC ZVA leaf. DC GVA / GZVA are out of scope (`SysTagZeroScope`, decision 195). -/
 abbrev DcLeavesRes : Prop :=
   ∀ {W : Footprint} {sX : IsaWitness.Std.State}, GapCtx W sX →
-    (∀ leaf ∈ dcByVaLeaves, SysLeafOK W sX leaf) ∧ (∀ leaf ∈ dcZeroLeaves, SysLeafOK W sX leaf)
+    DcVa.DcTranslateContract W sX ∧ SysLeafOK W sX DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc
 
 /-- Gap 11T residual: burn-5's `SysGen.sys_writePState_runOK2`. -/
 abbrev WritePStateRes : Prop :=

@@ -1,9 +1,11 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3HeavyDone16
 public import IsaWitness.Std.Cycle.Proof.S3CallsQ2
 public import IsaWitness.Std.Cycle.Proof.S3CensusQ
 public import IsaWitness.Std.Cycle.Proof.S3SeeRaisesAll
 public import IsaWitness.Std.Cycle.Proof.S3HeavySeeFree
 public import IsaWitness.Std.Cycle.Proof.S3CensusSlow
+public import IsaWitness.Std.Cycle.Proof.S3CallsQLS71
 public import IsaWitness.Std.Cycle.Proof.S3CensusDT2
 public import IsaWitness.Std.Cycle.Proof.S3CensusDT3
 public import IsaWitness.Std.Cycle.Proof.S3CensusDT4
@@ -452,7 +454,7 @@ theorem pc_LoadStore_Atomic_SWPH (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow 
   refine ⟨S3Fp.fp_LoadStore_Atomic_SWPH, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_LoadStore_Atomic_SWPH cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_LoadStore_Atomic_SWPH cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_LoadStore_Atomic_SWPH cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_LoadStore_Atomic_SWPH cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_Branch_TBZ (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.Branch.TBZ.witness) := by
@@ -486,7 +488,7 @@ theorem pc_Sve_Cntd (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlo
 theorem pc_ScalarFP_NegatedArithmetic_Fmsub (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fmsub.witness) := by
   refine ⟨S3Fp.fp_ScalarFP_NegatedArithmetic_Fmsub, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_ScalarFP_NegatedArithmetic_Fmsub cs hc real fields
-  · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (hH.s_ScalarFP_NegatedArithmetic_Fmsub cs hc real fields); rw [allowedKinds_eq] at h; exact h
+  · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_ScalarFP_NegatedArithmetic_Fmsub cs hc real fields); rw [allowedKinds_eq] at h; exact h
   · intro real _ _ cs hc fields; exact S3CallsQ.qx_ScalarFP_NegatedArithmetic_Fmsub cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 

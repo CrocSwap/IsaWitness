@@ -16,6 +16,7 @@ public import IsaWitness.Std.Cycle.Proof.S3GapAtomicArgs
 public import IsaWitness.Std.Cycle.Proof.S3GapReadArgsClose
 public import IsaWitness.Std.Cycle.Proof.S3GapStoreArgs
 public import IsaWitness.Std.Cycle.Proof.S3SysCalls
+public import IsaWitness.Std.Cycle.Proof.DcVa.Leaves
 public import IsaWitness.Std.Cycle.Proof.S3UserSysCallsT
 public import IsaWitness.Std.Cycle.Proof.S3OtherCalls
 public import IsaWitness.Std.Cycle.Proof.S3SysRegClose
@@ -35,9 +36,10 @@ set_option autoImplicit false
 public section
 
 /-- **Call scope of the land theorem** (decisions 159, 160), besides `MemScopeQ`: no `SYS` / `SYSL` / `SYSP` into the IMPLEMENTATION
-DEFINED SYS space (`SysImpScope`, decision 173; the `MSR` encoding exclusions were retired by decisions 172 and 184), and (decision 167) no `.defect` call (the reachable LDXP/LDAXP overlapping-register UNKNOWN draw). -/
+DEFINED SYS space (`SysImpScope`, decision 173; the `MSR` encoding exclusions were retired by decisions 172 and 184), no `SYS` at the
+DC GVA / GZVA encodings (`SysTagZeroScope`, decision 195: the model does not gate them on FEAT_MTE2), and (decision 167) no `.defect` call (the reachable LDXP/LDAXP overlapping-register UNKNOWN draw). -/
 @[expose] def CallScopeQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
-  | _, _, .sys op => SysImpScope op
+  | _, _, .sys op => SysImpScope op ∧ SysTagZeroScope op
   | _, _, .defect _ => False
   | _, _, _ => True
 
@@ -46,7 +48,7 @@ DEFINED SYS space (`SysImpScope`, decision 173; the `MSR` encoding exclusions we
 
 /-- The land scope names no `.defect` call (decision 167), so the census condition `CensusQ` gives `PartTakenQ` under it. -/
 theorem noDefect_of_callScope {α : Type} (u : IsaWitness.Std.State) (c : Call α) (h : CallScopeQ u c) : NoDefectQ u c := by
-  cases c <;> first | trivial | exact h | exact h.2
+  cases c <;> first | trivial | exact h | exact h.1 | exact h.2
 
 /-- Gap 11T, PROVED (decision 160): burn-5's `SysGen.sys_writePState_runOK2`. -/
 theorem writePStateRes_proved : WritePStateRes :=
@@ -88,7 +90,8 @@ theorem s3_partTaken_final_scoped :
            fun va acc tag h => r.2.2.1 va acc tag h.1, fun va acc hf h => r.2.2.2.1 va acc hf h.1,
            fun va v acc hf h => r.2.2.2.2.1 va v acc hf h.1, fun va v acc hf h => r.2.2.2.2.2 va v acc hf h.1⟩)
         (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
-          sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 (dcRes hC).1 (dcRes hC).2)
+          sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 hQ.2.2.2
+            (DcVa.dcByVa_sysLeafOK hW ha64 (dcRes hC).1) (dcRes hC).2)
         (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
         (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes)
         (userSysOtherCalls := fun op _ hne hnt _ _ _ _ _ _ h =>
@@ -134,7 +137,8 @@ theorem s3_partTaken_final_scoped :
            fun va acc tag h => r.2.2.1 va acc tag h.1, fun va acc hf h => r.2.2.2.1 va acc hf h.1,
            fun va v acc hf h => r.2.2.2.2.1 va v acc hf h.1, fun va v acc hf h => r.2.2.2.2.2 va v acc hf h.1⟩)
         (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
-          sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 (dcRes hC).1 (dcRes hC).2)
+          sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 hQ.2.2.2
+            (DcVa.dcByVa_sysLeafOK hW ha64 (dcRes hC).1) (dcRes hC).2)
         (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
         (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes)
         (userSysOtherCalls := fun op _ hne hnt _ _ _ _ _ _ h =>

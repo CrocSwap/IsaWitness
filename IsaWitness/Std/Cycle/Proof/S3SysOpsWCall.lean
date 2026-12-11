@@ -175,9 +175,19 @@ theorem e_ite {α : Type} {c : Prop} [Decidable c] {p q : SailM α}
   · rw [ite_cond_eq_true _ _ (eq_true hc)]; exact hp s hs
   · rw [ite_cond_eq_false _ _ (eq_false hc)]; exact hq s hs
 
+/-- `e_ite` with the then-branch premise under its condition (decision 195: the DC GVA / GZVA branches are
+needed only at their encodings, which the land scope excludes). -/
+theorem e_iteC {α : Type} {c : Prop} [Decidable c] {p q : SailM α}
+    (hp : c → ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (p s)) (hq : ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (q s)) :
+    ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((if c then p else q) s) := fun s hs => by
+  by_cases hc : c
+  · rw [ite_cond_eq_true _ _ (eq_true hc)]; exact hp hc s hs
+  · rw [ite_cond_eq_false _ _ (eq_false hc)]; exact hq s hs
+
 /-- **`AArch64_AutoGen_SysOpsWrite` at EL0, call level** (`CallTaken`: exception entry or an EL0 early end):
 197 `Ps` branches, GCSSS1 and GCSPUSHM closed (GCS off), the unallocated fallback; the 21 remaining branches
-(RCTX x4, by-VA cache maintenance x17) are premises. -/
+(RCTX x4, by-VA cache maintenance x17) are premises; the DC GVA / GZVA premises are needed only at their own
+encodings (decision 195). -/
 theorem autoGen_sysOpsW_call (hW : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
     (hg : _get_SCR_EL3_Type_GCSEn (sX.regs.bank_BitVec_64 Bank_BitVec_64.SCR_EL3) = 0#1)
     (el op0 : BitVec 2) (op1 : BitVec 3) (crn : BitVec 4) (op2 : BitVec 3) (crm : BitVec 4)
@@ -198,12 +208,12 @@ theorem autoGen_sysOpsW_call (hW : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1
     (hDC_CIGDVAC : ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CIGDVAC_SysOpsWrite_2ef9f271e7e2809f el op0 op1 crn op2 crm t s))
     (hDC_CGDVADP : ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CGDVADP_SysOpsWrite_8e52ffae1d90dad3 el op0 op1 crn op2 crm t s))
     (hDC_CGDVAC : ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CGDVAC_SysOpsWrite_ec22b0e1f02114c3 el op0 op1 crn op2 crm t s))
-    (hDC_GVA : ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_GVA_SysOpsWrite_26c60f1734aa9835 el op0 op1 crn op2 crm t s))
+    (hDC_GVA : (((((crm == 0b0100#4) && (crn == 0b0111#4)) && (op0 == 0b01#2)) && (op1 == 0b011#3)) && (op2 == 0b011#3)) = true → ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_GVA_SysOpsWrite_26c60f1734aa9835 el op0 op1 crn op2 crm t s))
     (hDC_CGDVAP : ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CGDVAP_SysOpsWrite_341059a5c0ebf49f el op0 op1 crn op2 crm t s))
     (hDC_CIGVAC : ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CIGVAC_SysOpsWrite_8404661bd642a412 el op0 op1 crn op2 crm t s))
     (hDC_CGVADP : ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CGVADP_SysOpsWrite_6e93030bf0a27352 el op0 op1 crn op2 crm t s))
     (hDC_CGVAP : ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CGVAP_SysOpsWrite_884677eb0934135e el op0 op1 crn op2 crm t s))
-    (hDC_GZVA : ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_GZVA_SysOpsWrite_6a4bc458b38a36cd el op0 op1 crn op2 crm t s)) :
+    (hDC_GZVA : (((((crm == 0b0100#4) && (crn == 0b0111#4)) && (op0 == 0b01#2)) && (op1 == 0b011#3)) && (op2 == 0b100#3)) = true → ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_GZVA_SysOpsWrite_6a4bc458b38a36cd el op0 op1 crn op2 crm t s)) :
     ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (AArch64_AutoGen_SysOpsWrite el op0 op1 crn op2 crm t s) := by
   obtain ⟨h11, h15⟩ := crn_of_impdef h01 himp
   unfold AArch64_AutoGen_SysOpsWrite
@@ -376,7 +386,7 @@ theorem autoGen_sysOpsW_call (hW : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1
   refine e_ite hDC_CGDVADP ?_
   refine e_ite hDC_CGDVAC ?_
   refine e_ite (e_of_ps (opsW.DC_IGVAC_SysOpsWrite_79e5a655957681f5 el op0 op1 crn op2 crm t)) ?_
-  refine e_ite hDC_GVA ?_
+  refine e_iteC hDC_GVA ?_
   refine e_ite hDC_CGDVAP ?_
   refine e_ite (e_of_ps (opsW.DC_CIGSW_SysOpsWrite_72fc6e114637ba18 el op0 op1 crn op2 crm t)) ?_
   refine e_ite (e_of_ps (opsW.DC_CGSW_SysOpsWrite_1f93959761278ed4 el op0 op1 crn op2 crm t)) ?_
@@ -385,7 +395,7 @@ theorem autoGen_sysOpsW_call (hW : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1
   refine e_ite hDC_CGVADP ?_
   refine e_ite (e_of_ps (opsW.DC_CGDSW_SysOpsWrite_928589dc16baf135 el op0 op1 crn op2 crm t)) ?_
   refine e_ite hDC_CGVAP ?_
-  refine e_ite hDC_GZVA ?_
+  refine e_iteC hDC_GZVA ?_
   refine e_ite (e_of_ps (opsW.DC_IGSW_SysOpsWrite_b40e0b982eab4603 el op0 op1 crn op2 crm t)) ?_
   refine e_ite (e_of_ps (opsW.DC_IGDVAC_SysOpsWrite_2b2dc8b1efa4218a el op0 op1 crn op2 crm t)) ?_
   refine e_ite (e_of_ps (opsW.TLBI_ALLE2IS_SysOpsWrite_710719471e64d3ba el op0 op1 crn op2 crm t)) ?_
@@ -450,12 +460,12 @@ theorem sysInstr_call (hW : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
     (hDC_CIGDVAC : ∀ el s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CIGDVAC_SysOpsWrite_2ef9f271e7e2809f el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s))
     (hDC_CGDVADP : ∀ el s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CGDVADP_SysOpsWrite_8e52ffae1d90dad3 el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s))
     (hDC_CGDVAC : ∀ el s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CGDVAC_SysOpsWrite_ec22b0e1f02114c3 el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s))
-    (hDC_GVA : ∀ el s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_GVA_SysOpsWrite_26c60f1734aa9835 el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s))
+    (hDC_GVA : (((((integer_subrange crm 3 0 == 0b0100#4) && (integer_subrange crn 3 0 == 0b0111#4)) && (integer_subrange op0 1 0 == 0b01#2)) && (integer_subrange op1 2 0 == 0b011#3)) && (integer_subrange op2 2 0 == 0b011#3)) = true → ∀ el s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_GVA_SysOpsWrite_26c60f1734aa9835 el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s))
     (hDC_CGDVAP : ∀ el s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CGDVAP_SysOpsWrite_341059a5c0ebf49f el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s))
     (hDC_CIGVAC : ∀ el s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CIGVAC_SysOpsWrite_8404661bd642a412 el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s))
     (hDC_CGVADP : ∀ el s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CGVADP_SysOpsWrite_6e93030bf0a27352 el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s))
     (hDC_CGVAP : ∀ el s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_CGVAP_SysOpsWrite_884677eb0934135e el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s))
-    (hDC_GZVA : ∀ el s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_GZVA_SysOpsWrite_6a4bc458b38a36cd el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s)) :
+    (hDC_GZVA : (((((integer_subrange crm 3 0 == 0b0100#4) && (integer_subrange crn 3 0 == 0b0111#4)) && (integer_subrange op0 1 0 == 0b01#2)) && (integer_subrange op1 2 0 == 0b011#3)) && (integer_subrange op2 2 0 == 0b100#3)) = true → ∀ el s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (DC_GZVA_SysOpsWrite_6a4bc458b38a36cd el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t s)) :
     ∀ s, ExecInvW W sX s → RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) (AArch64_SysInstr op0 op1 crn crm op2 t s) := fun s hs => by
   unfold AArch64_SysInstr
   refine runOK2_bind_ok' rfl ?_
@@ -475,12 +485,12 @@ theorem sysInstr_call (hW : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
     (hDC_CIGDVAC _)
     (hDC_CGDVADP _)
     (hDC_CGDVAC _)
-    (hDC_GVA _)
+    (fun h => hDC_GVA h _)
     (hDC_CGDVAP _)
     (hDC_CIGVAC _)
     (hDC_CGVADP _)
     (hDC_CGVAP _)
-    (hDC_GZVA _)
+    (fun h => hDC_GZVA h _)
     _ hs
 
 end

@@ -1,9 +1,19 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3HeavyDone12
+public import IsaWitness.Std.Cycle.Proof.S3HeavyDone15
+public import IsaWitness.Std.Cycle.Proof.S3HeavyDone9
 public import IsaWitness.Std.Cycle.Proof.S3HeavyVecFix
 public import IsaWitness.Std.Cycle.Proof.S3CensusQ
 public import IsaWitness.Std.Cycle.Proof.S3SeeRaisesAll
 public import IsaWitness.Std.Cycle.Proof.S3HeavySeeFree
 public import IsaWitness.Std.Cycle.Proof.S3CensusSlow
+public import IsaWitness.Std.Cycle.Proof.S3CallsQLS80
+public import IsaWitness.Std.Cycle.Proof.S3CallsQLS81
+public import IsaWitness.Std.Cycle.Proof.S3CallsQLS106
+public import IsaWitness.Std.Cycle.Proof.S3CallsQLS168
+public import IsaWitness.Std.Cycle.Proof.S3CallsQLS169
+public import IsaWitness.Std.Cycle.Proof.S3CallsQLS212
+public import IsaWitness.Std.Cycle.Proof.S3CallsQLS225
 public import IsaWitness.Std.Cycle.Proof.S3CallsQE44
 public import IsaWitness.Std.Cycle.Proof.S3CallsQE49
 public import IsaWitness.Std.Cycle.Proof.S3CallsQE52
@@ -363,7 +373,7 @@ theorem pc_ScalarFP_SimdScaledToFixed_FcvtzuVector (hH : S3HeavySeeFree.HeavyFor
 theorem pc_ScalarFP_ScalarRoundIntegralN_Frint32x (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32x.witness) := by
   refine ⟨S3Fp.fp_ScalarFP_ScalarRoundIntegralN_Frint32x, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_ScalarFP_ScalarRoundIntegralN_Frint32x cs hc real fields
-  · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (hH.s_ScalarFP_ScalarRoundIntegralN_Frint32x cs hc real fields); rw [allowedKinds_eq] at h; exact h
+  · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_ScalarFP_ScalarRoundIntegralN_Frint32x cs hc real fields); rw [allowedKinds_eq] at h; exact h
   · intro real _ _ cs hc fields; exact S3CallsQ.qx_ScalarFP_ScalarRoundIntegralN_Frint32x cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
@@ -384,7 +394,7 @@ theorem pc_ScalarFP_SimdRoundIntegral_FrintZHalf (hH : S3HeavySeeFree.HeavyForms
 theorem pc_ScalarFP_ScalarRoundIntegral_FrintZ (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegral.FrintZ.witness) := by
   refine ⟨S3Fp.fp_ScalarFP_ScalarRoundIntegral_FrintZ, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_ScalarFP_ScalarRoundIntegral_FrintZ cs hc real fields
-  · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (hH.s_ScalarFP_ScalarRoundIntegral_FrintZ cs hc real fields); rw [allowedKinds_eq] at h; exact h
+  · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_ScalarFP_ScalarRoundIntegral_FrintZ cs hc real fields); rw [allowedKinds_eq] at h; exact h
   · intro real _ _ cs hc fields; exact S3CallsQ.qx_ScalarFP_ScalarRoundIntegral_FrintZ cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
@@ -427,21 +437,21 @@ theorem pc_LoadStore_Atomic_LDADDB (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlo
   refine ⟨S3Fp.fp_LoadStore_Atomic_LDADDB, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_LoadStore_Atomic_LDADDB cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_LoadStore_Atomic_LDADDB cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_LoadStore_Atomic_LDADDB cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_LoadStore_Atomic_LDADDB cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_LoadStore_Atomic_LDSET (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.LoadStore.Atomic.LDSET.witness) := by
   refine ⟨S3Fp.fp_LoadStore_Atomic_LDSET, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_LoadStore_Atomic_LDSET cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_LoadStore_Atomic_LDSET cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_LoadStore_Atomic_LDSET cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_LoadStore_Atomic_LDSET cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_LoadStore_Atomic_LDSMINH (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.LoadStore.Atomic.LDSMINH.witness) := by
   refine ⟨S3Fp.fp_LoadStore_Atomic_LDSMINH, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_LoadStore_Atomic_LDSMINH cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_LoadStore_Atomic_LDSMINH cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_LoadStore_Atomic_LDSMINH cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_LoadStore_Atomic_LDSMINH cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_LoadStore_Ordered_LDAPR_WB (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.LoadStore.Ordered.LDAPR_WB.witness) := by
@@ -455,14 +465,14 @@ theorem pc_LoadStore_Ordered_LDAPURSW (hH : S3HeavySeeFree.HeavyFormsSeeFree) (h
   refine ⟨S3Fp.fp_LoadStore_Ordered_LDAPURSW, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_LoadStore_Ordered_LDAPURSW cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_LoadStore_Ordered_LDAPURSW cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_LoadStore_Ordered_LDAPURSW cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_LoadStore_Ordered_LDAPURSW cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_LoadStore_Ordered_LDARH (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.LoadStore.Ordered.LDARH.witness) := by
   refine ⟨S3Fp.fp_LoadStore_Ordered_LDARH, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_LoadStore_Ordered_LDARH cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_LoadStore_Ordered_LDARH cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_LoadStore_Ordered_LDARH cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_LoadStore_Ordered_LDARH cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_LoadStore_Ordered_STLR_WB (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.LoadStore.Ordered.STLR_WB.witness) := by
@@ -476,7 +486,7 @@ theorem pc_LoadStore_Exclusive_LDAXRB (hH : S3HeavySeeFree.HeavyFormsSeeFree) (h
   refine ⟨S3Fp.fp_LoadStore_Exclusive_LDAXRB, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_LoadStore_Exclusive_LDAXRB cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_LoadStore_Exclusive_LDAXRB cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_LoadStore_Exclusive_LDAXRB cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_LoadStore_Exclusive_LDAXRB cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_LoadStore_Exclusive_STXR (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.LoadStore.Exclusive.STXR.witness) := by
@@ -490,13 +500,13 @@ theorem pc_SimdFpPair_LdpPost (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S
   refine ⟨S3Fp.fp_SimdFpPair_LdpPost, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_SimdFpPair_LdpPost cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_SimdFpPair_LdpPost cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_SimdFpPair_LdpPost cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_SimdFpPair_LdpPost cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_LoadStore_LdpOffset (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.LoadStore.LdpOffset.witness) := by
   refine ⟨S3Fp.fp_LoadStore_LdpOffset, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_LoadStore_LdpOffset cs hc real fields
-  · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (hH.s_LoadStore_LdpOffset cs hc real fields); rw [allowedKinds_eq] at h; exact h
+  · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_LoadStore_LdpOffset cs hc real fields); rw [allowedKinds_eq] at h; exact h
   · intro real _ _ cs hc fields; exact hSlow.q_LoadStore_LdpOffset cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 

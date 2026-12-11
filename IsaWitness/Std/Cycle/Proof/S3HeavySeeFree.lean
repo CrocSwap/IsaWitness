@@ -312,155 +312,19 @@ public section
 
 /-- **Residual (decision 144):** heavy FP-kernel / pair-load forms raise only `seeFreeKinds`. -/
 structure HeavyFormsSeeFree : Prop where
-  s_LoadStore_LdpOffset : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdpOffset.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_LoadStore_LdpPost : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdpPost.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_LoadStore_LdpPre : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdpPre.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_LoadStore_LdpswOffset : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdpswOffset.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_LoadStore_LdpswPost : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdpswPost.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_LoadStore_LdpswPre : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdpswPre.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_LoadStore_StpOffset : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.StpOffset.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_LoadStore_StpPost : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.StpPost.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_LoadStore_StpPre : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.StpPre.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_Fadd : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.Fadd.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtasFullScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtasFullScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtasFullVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtasFullVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtauFullScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtauFullScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtauFullVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtauFullVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtmsFullScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtmsFullScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtmsFullVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtmsFullVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtmuFullScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtmuFullScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtmuFullVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtmuFullVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtnsFullScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtnsFullScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtnsFullVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtnsFullVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtnuFullScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtnuFullScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtnuFullVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtnuFullVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtpsFullScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtpsFullScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtpsFullVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtpsFullVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtpuFullScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtpuFullScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtpuFullVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtpuFullVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_FcvtxnScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtxnScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_FcvtxnVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtxnVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtzsFullScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtzsFullScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtzsFullVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtzsFullVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtzuFullScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtzuFullScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtzuFullVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtzuFullVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_Fdiv : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.Fdiv.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_Fmadd : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.Fmadd.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_FmovGen : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FmovGen.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_Fmul : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.Fmul.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_FromIntScaled_Scvtf : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FromIntScaled.Scvtf.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_FromIntScaled_Ucvtf : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FromIntScaled.Ucvtf.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_Fsub : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.Fsub.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_MinMax_Fmax : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.MinMax.Fmax.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_MinMax_Fmaxnm : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.MinMax.Fmaxnm.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_MinMax_Fmin : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.MinMax.Fmin.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_MinMax_Fminnm : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.MinMax.Fminnm.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_NegatedArithmetic_Fmsub : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fmsub.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_NegatedArithmetic_Fnmadd : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmadd.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_NegatedArithmetic_Fnmsub : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmsub.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_NegatedArithmetic_Fnmul : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.NegatedArithmetic.Fnmul.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ScalarRoundIntegral_FrintA : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegral.FrintA.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ScalarRoundIntegral_FrintI : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegral.FrintI.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ScalarRoundIntegral_FrintM : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegral.FrintM.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ScalarRoundIntegral_FrintN : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegral.FrintN.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ScalarRoundIntegral_FrintP : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegral.FrintP.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ScalarRoundIntegral_FrintX : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegral.FrintX.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ScalarRoundIntegral_FrintZ : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegral.FrintZ.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ScalarRoundIntegralN_Frint32x : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32x.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ScalarRoundIntegralN_Frint32z : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32z.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ScalarRoundIntegralN_Frint64x : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64x.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ScalarRoundIntegralN_Frint64z : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64z.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_Scvtf : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.Scvtf.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdScaledFromFixed_ScvtfScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledFromFixed.ScvtfScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdScaledFromFixed_UcvtfScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledFromFixed.UcvtfScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdScaledToFixed_FcvtzsScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledToFixed.FcvtzsScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdScaledToFixed_FcvtzuScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdScaledToFixed.FcvtzuScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdUnscaledFromFixed_ScvtfScalarFloat : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfScalarFloat.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdUnscaledFromFixed_ScvtfScalarHalf : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfScalarHalf.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdUnscaledFromFixed_ScvtfVectorFloat : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfVectorFloat.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdUnscaledFromFixed_ScvtfVectorHalf : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfVectorHalf.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdUnscaledFromFixed_UcvtfScalarFloat : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfScalarFloat.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdUnscaledFromFixed_UcvtfScalarHalf : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfScalarHalf.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdUnscaledFromFixed_UcvtfVectorFloat : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfVectorFloat.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_SimdUnscaledFromFixed_UcvtfVectorHalf : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfVectorHalf.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_ToIntScaled_Fcvtzs : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ToIntScaled.Fcvtzs.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
   s_ScalarFP_ToIntScaled_Fcvtzu : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ToIntScaled.Fcvtzu.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_Ucvtf : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.Ucvtf.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_SimdStructure_Ld4Lane : ∀ c ∈ (IsaWitness.Std.Forms.SimdStructure.Ld4Lane.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds
   s_Sve_Cntd : ∀ c ∈ (IsaWitness.Std.Forms.Sve.Cntd.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
       (c.prog real x).Raises seeFreeKinds

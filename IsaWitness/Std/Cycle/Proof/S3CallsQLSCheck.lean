@@ -326,12 +326,17 @@ import IsaWitness.Std.Cycle.Proof.S3CallsQLS9
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS10
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS11
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS12
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS13
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS14
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS15
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS16
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS17
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS18
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS19
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS20
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS21
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS22
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS23
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS24
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS25
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS26
@@ -341,9 +346,11 @@ import IsaWitness.Std.Cycle.Proof.S3CallsQLS29
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS30
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS31
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS32
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS33
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS34
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS35
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS36
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS37
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS38
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS39
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS40
@@ -351,6 +358,7 @@ import IsaWitness.Std.Cycle.Proof.S3CallsQLS41
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS42
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS43
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS44
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS45
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS46
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS47
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS48
@@ -358,11 +366,13 @@ import IsaWitness.Std.Cycle.Proof.S3CallsQLS49
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS50
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS51
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS52
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS53
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS54
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS55
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS56
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS57
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS58
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS59
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS60
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS61
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS62
@@ -399,49 +409,66 @@ import IsaWitness.Std.Cycle.Proof.S3CallsQLS92
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS93
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS101
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS102
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS103
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS104
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS106
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS107
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS109
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS111
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS112
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS114
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS116
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS117
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS118
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS119
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS121
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS124
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS125
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS127
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS128
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS130
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS131
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS132
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS134
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS135
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS137
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS138
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS139
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS140
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS141
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS144
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS145
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS148
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS149
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS152
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS155
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS156
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS157
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS159
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS160
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS161
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS163
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS164
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS165
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS166
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS168
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS169
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS170
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS172
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS175
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS178
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS179
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS180
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS181
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS200
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS201
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS202
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS205
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS209
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS212
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS215
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS218
+import IsaWitness.Std.Cycle.Proof.S3CallsQLS220
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS222
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS223
 import IsaWitness.Std.Cycle.Proof.S3CallsQLS225
@@ -476,6 +503,8 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDSMIN.witness).spec.
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDSMIN
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.STLLRH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_STLLRH
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_STLLRH
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrshImmPre.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrshImmPre
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrshImmPre
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ldtrsh.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldtrsh
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldtrsh
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDSMINB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDSMINB
@@ -486,8 +515,16 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrshImmU.witness).spec.case
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrshImmU
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ldtrsw.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldtrsw
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldtrsw
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Sttr.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Sttr
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Sttr
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Sttrb.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Sttrb
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Sttrb
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Sttrh.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Sttrh
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Sttrh
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDUMAXH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDUMAXH
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDUMAXH
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.StrImmPost.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrImmPost
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrImmPost
 example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpImmediate.Ldur.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpImmediate_Ldur
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpImmediate_Ldur
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDCLRB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDCLRB
@@ -506,12 +543,16 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.LDAPR.witness).spec.
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPR
 example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpImmediate.LdrPost.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpImmediate_LdrPost
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpImmediate_LdrPost
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.StrbImmPre.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrbImmPre
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrbImmPre
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ldurh.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldurh
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldurh
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.PrfmImm.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_PrfmImm
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_PrfmImm
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.St64b.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_St64b
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_St64b
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.LDAPR_WB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPR_WB
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPR_WB
 example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpImmediate.LdrPre.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpImmediate_LdrPre
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpImmediate_LdrPre
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.StrbImmU.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrbImmU
@@ -526,6 +567,8 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.St64bv0.witness).spec.cases,
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_St64bv0
 example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpImmediate.StrPost.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpImmediate_StrPost
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpImmediate_StrPost
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.StrhImmPre.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrhImmPre
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrhImmPre
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ldursw.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldursw
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldursw
 example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpImmediate.StrPre.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpImmediate_StrPre
@@ -540,6 +583,8 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpUnsigned.Str.witness).spec.cases
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpUnsigned_Str
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrReg.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrReg
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrReg
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Stur.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Stur
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Stur
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrLit.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrLit
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrLit
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrbReg.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrbReg
@@ -550,6 +595,8 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrswLit.witness).spec.cases
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrswLit
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrhReg.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrhReg
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrhReg
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Sturh.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Sturh
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Sturh
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.PrfmLit.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_PrfmLit
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_PrfmLit
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrsbReg.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrsbReg
@@ -622,10 +669,16 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDSMAXB.witness).spec
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDSMAXB
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.STLLR.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_STLLR
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_STLLR
+example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpPair.StpPre.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpPair_StpPre
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpPair_StpPre
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrsbImmU.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrsbImmU
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrsbImmU
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDSMINH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDSMINH
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDSMINH
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.STLR_WB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_STLR_WB
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_STLR_WB
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrswImmPost.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrswImmPost
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrswImmPost
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDUMAX.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDUMAX
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDUMAX
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.STLRB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_STLRB
@@ -636,6 +689,8 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDUMAXB.witness).spec
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDUMAXB
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.STLRH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_STLRH
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_STLRH
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdpswPre.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdpswPre
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdpswPre
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrswImmU.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrswImmU
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrswImmU
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDUMIN.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDUMIN
@@ -646,6 +701,8 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpImmediate.Stur.witness).spec.cas
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpImmediate_Stur
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDUMINB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDUMINB
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDUMINB
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.STLXP.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STLXP
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STLXP
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.StrImmU.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrImmU
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrImmU
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ldur.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldur
@@ -654,16 +711,22 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.SimdStructure.Ld1Lane.witness).spec.ca
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdStructure_Ld1Lane
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDUMINH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDUMINH
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDUMINH
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.STXP.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STXP
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STXP
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.StrbImmPost.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrbImmPost
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrbImmPost
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ldurb.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldurb
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldurb
 example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpUnsigned.Ldr.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpUnsigned_Ldr
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpUnsigned_Ldr
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.StrhImmPost.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrhImmPost
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_StrhImmPost
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ldursh.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldursh
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ldursh
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.LDAPRH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPRH
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPRH
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDXR.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_LDXR
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_LDXR
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.LDAPUR.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPUR
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPUR
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDXRB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_LDXRB
@@ -674,10 +737,14 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ld64b.witness).spec.cases, �
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ld64b
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.LDAPURSB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPURSB
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPURSB
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.STLXRB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STLXRB
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STLXRB
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDADD.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDADD
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDADD
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.LDAPURSH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPURSH
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPURSH
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.STLXRH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STLXRH
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STLXRH
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDCLRH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDCLRH
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDCLRH
 example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpOrdered.Ldapur.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpOrdered_Ldapur
@@ -690,6 +757,8 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDADDB.witness).spec.
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDADDB
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.LDAPURSW.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPURSW
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDAPURSW
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.STXR.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STXR
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STXR
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDEOR.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDEOR
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDEOR
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrbImmPre.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrbImmPre
@@ -698,8 +767,18 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.LDSETH.witness).spec.
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Atomic_LDSETH
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Ordered.LDLARB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDLARB
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Ordered_LDLARB
+example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpPair.LdpOffset.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpPair_LdpOffset
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpPair_LdpOffset
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdrsbImmPost.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrsbImmPost
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdrsbImmPost
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.STXRH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STXRH
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STXRH
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdpPost.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdpPost
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdpPost
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdpPre.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdpPre
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdpPre
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.LdpswOffset.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdpswOffset
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_LdpswOffset
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXR.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_LDAXR
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_LDAXR
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXRB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_LDAXRB
@@ -708,6 +787,8 @@ example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXRH.witness).sp
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_LDAXRH
 example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDXRH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_LDXRH
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_LDXRH
+example : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.STXRB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STXRB
+#print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_LoadStore_Exclusive_STXRB
 example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpPair.Ldnp.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpPair_Ldnp
 #print axioms IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpPair_Ldnp
 example : ∀ c ∈ (IsaWitness.Std.Forms.SimdFpPair.Stnp.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True) := IsaWitness.Std.Cycle.Proof.S3CallsQ.qx_SimdFpPair_Stnp

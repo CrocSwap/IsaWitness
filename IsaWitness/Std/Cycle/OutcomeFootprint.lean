@@ -63,7 +63,10 @@ branch bookkeeping (`_PC`, `Branchtypetaken`, `__BranchTaken`, `BTypeNext`: BTI,
      .bBool .__ExclusiveMonitorSet, .bBitVec_1 .EventRegister, .bBool .IsWFEsleep, .bBool .IsWFIsleep,
      .bBitVec_32 ._DormantCtlReg, .field .RC,
      -- EL0 MSR targets (decision 184, cleanup 3.3): SCXTNUM_EL0, DBGDTRTX_EL0
-     .bBitVec_64 .SCXTNUM_EL0, .bBitVec_64 .DBGDTRTX_EL0]) ++
+     .bBitVec_64 .SCXTNUM_EL0, .bBitVec_64 .DBGDTRTX_EL0,
+     -- EL0 CNTP_* / CNTV_* under VHE redirection (E2H = TGE = 1) write the EL2 timers (decision 209)
+     .bBitVec_64 .CNTHP_CTL_EL2, .bBitVec_64 .CNTHP_CVAL_EL2, .bBitVec_64 .CNTHV_CTL_EL2, .bBitVec_64 .CNTHV_CVAL_EL2,
+     .bBitVec_64 .CNTHPS_CTL_EL2, .bBitVec_64 .CNTHPS_CVAL_EL2, .bBitVec_64 .CNTHVS_CTL_EL2, .bBitVec_64 .CNTHVS_CVAL_EL2]) ++
     [.field ._PC, .field .Branchtypetaken, .field .«__BranchTaken», .field .BTypeNext]
 
 /-- A form's declared writes restricted to `takenLocs`: the pre-entry register writes of a taken exception. -/
