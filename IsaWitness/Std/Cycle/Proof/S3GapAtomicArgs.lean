@@ -85,6 +85,22 @@ theorem memAtomicPremise_of_gapCtx {W : Footprint} {sX u : IsaWitness.Std.State}
   exact memAtomicPremise_of_execInvW va cmp op acc hB hM hI hQ hSize hRW hSO
 
 
+
+/-- **Gap 6 closer**: the atomic call-site premise from the gap context alone. `hSize` and `hRW` come from
+`PartTakenQ`'s `.atomic` clause (S3TakenQ, port db975ea). -/
+theorem memAtomicArgs_of_gapCtx {W : Footprint} {sX u : IsaWitness.Std.State} {k : Nat}
+    (va : BitVec 64) (cmp op : BitVec k) (acc : AccessDescriptor)
+    {inv : InventoryWitnesses} {s : IsaWitness.Std.State} {c : Translate.Cfg} {acc0 : AccessDescriptor}
+    {sF : IsaWitness.Std.State} {drawn : __InstrEnc × BitVec 32} {w : BitVec 32}
+    (H : S3Hyp inv s c acc0) (hReach : ReachExec s sF sX drawn w)
+    (hSO0 : featureAt s.regs .FEAT_MTE_STORE_ONLY = false)
+    (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u) (hQ : PartTakenQ u (.mem (.atomic va cmp op acc))) :
+    MemAtomicPremise u va cmp op acc := by
+  have hQ' := hQ
+  unfold PartTakenQ at hQ'
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hSize, hR, hW, hE⟩ := hQ'
+  exact memAtomicPremise_of_gapCtx va cmp op acc H hReach hSO0 hB hI hQ hSize ⟨hR, hW, hE⟩
+
 end
 
 end IsaWitness.Std.Cycle.Proof
