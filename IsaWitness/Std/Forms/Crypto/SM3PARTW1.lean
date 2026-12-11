@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Std.Forms.Crypto.Sm3Binding
-public import IsaWitness.Std.Forms.Crypto.Sm3Partw1
+public import IsaWitness.Std.Forms.Crypto.Sm3Partw1Defs
 
 @[expose] public section
 
