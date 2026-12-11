@@ -1,40 +1,40 @@
 # Layer package Cycle (docs/armcert/l1l2-architecture.md). Hand-maintained; one lib per layer.
-name = "IsaWitnessCycle"
+name = "IsaWitnessStdCycle"
 enableArtifactCache = false
 restoreAllArtifacts = false
 moreLeanArgs = ["-M12288", "-j1", "-EhasSorry"]
 srcDir = "../.."
-defaultTargets = ["IsaWitnessCycle"]
+defaultTargets = ["IsaWitnessStdCycle"]
 
 [[require]]
 name = "IsaWitnessModel"
 path = "../../.model"
 
 [[require]]
-name = "IsaWitnessBase"
+name = "IsaWitnessStdBase"
 path = "../Base"
 
 [[require]]
-name = "IsaWitnessModel"
+name = "IsaWitnessStdModel"
 path = "../Model"
 
 [[require]]
-name = "IsaWitnessKit"
+name = "IsaWitnessStdKit"
 path = "../Kit"
 
 [[require]]
-name = "IsaWitnessArch"
+name = "IsaWitnessStdArch"
 path = "../Arch"
 
 [[require]]
-name = "IsaWitnessForms"
+name = "IsaWitnessStdForms"
 path = "../Forms"
 
 [[require]]
-name = "IsaWitnessUserView"
+name = "IsaWitnessStdUserView"
 path = "../UserView"
 
 [[lean_lib]]
-name = "IsaWitnessCycle"
+name = "IsaWitnessStdCycle"
 roots = []
 globs = ["IsaWitness.Std.Cycle", "IsaWitness.Std.Cycle.+"]

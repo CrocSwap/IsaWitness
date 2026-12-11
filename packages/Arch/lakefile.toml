@@ -1,28 +1,28 @@
 # Layer package Arch (docs/armcert/l1l2-architecture.md). Hand-maintained; one lib per layer.
-name = "IsaWitnessArch"
+name = "IsaWitnessStdArch"
 enableArtifactCache = false
 restoreAllArtifacts = false
 moreLeanArgs = ["-M12288", "-j1", "-EhasSorry"]
 srcDir = "../.."
-defaultTargets = ["IsaWitnessArch"]
+defaultTargets = ["IsaWitnessStdArch"]
 
 [[require]]
 name = "IsaWitnessModel"
 path = "../../.model"
 
 [[require]]
-name = "IsaWitnessBase"
+name = "IsaWitnessStdBase"
 path = "../Base"
 
 [[require]]
-name = "IsaWitnessModel"
+name = "IsaWitnessStdModel"
 path = "../Model"
 
 [[require]]
-name = "IsaWitnessKit"
+name = "IsaWitnessStdKit"
 path = "../Kit"
 
 [[lean_lib]]
-name = "IsaWitnessArch"
+name = "IsaWitnessStdArch"
 roots = []
 globs = ["IsaWitness.Std.Arch", "IsaWitness.Std.Arch.+"]

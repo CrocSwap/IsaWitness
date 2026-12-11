@@ -11,11 +11,11 @@ name = "IsaWitnessModel"
 path = "../../.model"
 
 [[require]]
-name = "IsaWitnessBase"
+name = "IsaWitnessStdBase"
 path = "../Base"
 
 [[require]]
-name = "IsaWitnessRelease"
+name = "IsaWitnessStdRelease"
 path = "../Release"
 
 [[lean_lib]]

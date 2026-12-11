@@ -5,37 +5,41 @@ restoreAllArtifacts = false
 moreLeanArgs = ["-M12288", "-j1", "-EhasSorry"]
 
 [[require]]
-name = "IsaWitnessBase"
+name = "IsaWitnessStdBase"
 path = "packages/Base"
 
 [[require]]
-name = "IsaWitnessModel"
+name = "IsaWitnessStdModel"
 path = "packages/Model"
 
 [[require]]
-name = "IsaWitnessKit"
+name = "IsaWitnessStdKit"
 path = "packages/Kit"
 
 [[require]]
-name = "IsaWitnessArch"
+name = "IsaWitnessStdArch"
 path = "packages/Arch"
 
 [[require]]
-name = "IsaWitnessForms"
+name = "IsaWitnessStdForms"
 path = "packages/Forms"
 
 [[require]]
-name = "IsaWitnessUserView"
+name = "IsaWitnessStdUserView"
 path = "packages/UserView"
 
 [[require]]
-name = "IsaWitnessCycle"
+name = "IsaWitnessStdCycle"
 path = "packages/Cycle"
 
 [[require]]
-name = "IsaWitnessRelease"
+name = "IsaWitnessStdRelease"
 path = "packages/Release"
 
 [[require]]
 name = "IsaWitnessChip"
 path = "packages/Chip"
+
+[[require]]
+name = "IsaWitnessModel"
+path = ".model"
