@@ -177,7 +177,14 @@ def MemReadPremise (u : IsaWitness.Std.State) (va : BitVec 64) (n : Nat) (acc : 
             Kit.Closure.UserOnly.ReadBacked 1 pa {t with mem := Translate.applyUpdate c.ee t.mem alt.update})) ∨
   (∃ c : Translate.Cfg, ExclReadArgs u va n acc c) ∨
   (n = 16 ∧ ∃ c : Translate.Cfg, SimdReadArgs u va acc c false) ∨
-  (n = 16 ∧ ∃ c : Translate.Cfg, SimdMidReadArgs u va acc c)
+  (n = 16 ∧ ∃ c : Translate.Cfg, SimdMidReadArgs u va acc c) ∨
+  (∃ c : Translate.Cfg,
+    Translate.InScope u va acc c ∧
+    (∀ (m : Translate.PhysMem) aligned, ∀ alt ∈ (Translate.translate c m (Translate.accessOf acc aligned) va).alts,
+      ∃ kind level, alt.outcome = .fault kind level) ∧
+    (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false ∧
+    Mem.Store.DataLoadAcc acc ∧ Mem.Store.MemPremises u ∧
+    (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧ ¬ Mem.Store.inQuantity16 va n)
 
 open IsaWitness.Std.Mem.Store IsaWitness.Std.Translate Kit.Closure.UserOnly in
 /-- Call-site arguments of the pair aligned-half crossing read: `Mem_read__2`'s `ispair && aligned` branch outside
@@ -236,7 +243,52 @@ def MemReadPPremise (u : IsaWitness.Std.State) (va : BitVec 64) (n : Nat) (acc :
           (∀ k < 1, Translate.isMMIO (pa + k) = false) ∧ pa + 1 ≤ 2 ^ 56 ∧
             Kit.Closure.UserOnly.ReadBacked 1 pa { t with mem := Translate.applyUpdate c.ee t.mem alt.update })) ∨
   (n = 16 ∧ ∃ c : Translate.Cfg, SimdReadArgs u va acc c pair) ∨
-  (pair = true ∧ ∃ c : Translate.Cfg, PairCrossReadArgs u va n acc c)
+  (pair = true ∧ ∃ c : Translate.Cfg, PairCrossReadArgs u va n acc c) ∨
+  (∃ c : Translate.Cfg,
+    Translate.InScope u va acc c ∧
+    (∀ (m : Translate.PhysMem) aligned, ∀ alt ∈ (Translate.translate c m (Translate.accessOf acc aligned) va).alts,
+      ∃ kind level, alt.outcome = .fault kind level) ∧
+    (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false ∧
+    Mem.Store.DataLoadAcc acc ∧ Mem.Store.MemPremises u ∧
+    (acc.acqsc || acc.acqpc || acc.relsc) = false ∧
+    (n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
+    IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) = false ∧
+    ¬ Mem.Store.inQuantity16 va n) ∨
+  (pair = false ∧ (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧ MemReadPremise u va n acc) ∨
+  (pair = true ∧ ∃ c : Translate.Cfg,
+    Translate.InScope u va acc c ∧
+    (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false ∧
+    Mem.Store.DataLoadAcc acc ∧
+    (acc.acqsc || acc.acqpc || acc.relsc) = true ∧
+    (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
+    Mem.Store.MemPremises u ∧
+    Translate.runVal (BigEndian acc.acctype) u = some false ∧
+    (¬ Mem.Store.inQuantity16 va n →
+      IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) = false) ∧
+    (Mem.Store.inQuantity16 va n →
+      ∀ alt ∈ (Translate.translate c (Translate.memOf u) (Translate.accessOf acc
+        (IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)))) va).alts,
+        ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+          (∀ i < n, Translate.isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
+            Kit.Closure.UserOnly.ReadBacked n pa { u with mem := Translate.applyUpdate c.ee u.mem alt.update }) ∧
+    (¬ Mem.Store.inQuantity16 va n → ∀ i < n, Translate.InScope u (va + BitVec.ofNat 64 i) acc c) ∧
+    (¬ Mem.Store.inQuantity16 va n → ∀ i < n, ∀ aligned (t : IsaWitness.Std.State), t.regs = u.regs →
+      Translate.Proof.CrossingReadMemory u c acc va n t.mem →
+      Translate.Proof.WalkUpdated c acc va n u.mem t.mem →
+      ∀ alt ∈ (Translate.translate c (Translate.memOf t) (Translate.accessOf acc aligned) (va + BitVec.ofNat 64 i)).alts,
+        ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+          (∀ k < 1, Translate.isMMIO (pa + k) = false) ∧ pa + 1 ≤ 2 ^ 56 ∧
+            Kit.Closure.UserOnly.ReadBacked 1 pa { t with mem := Translate.applyUpdate c.ee t.mem alt.update })) ∨
+  (pair = true ∧ ∃ c : Translate.Cfg,
+    Translate.InScope u va acc c ∧
+    (∀ (m : Translate.PhysMem) aligned, ∀ alt ∈ (Translate.translate c m (Translate.accessOf acc aligned) va).alts,
+      ∃ kind level, alt.outcome = .fault kind level) ∧
+    (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false ∧
+    Mem.Store.DataLoadAcc acc ∧ Mem.Store.MemPremises u ∧
+    (acc.acqsc || acc.acqpc || acc.relsc) = true ∧
+    (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
+    IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) = false ∧
+    ¬ Mem.Store.inQuantity16 va n)
 
 /-- Call-site arguments for `Mem.Call.write` (`Mem_set`), wiring `S3StoreCall.memSet_runOK2`,
 `S3StoreOrderedData.memSetOrderedData_runOK2V` (ordered GPR / ASIMD, any alignment). -/
@@ -298,7 +350,16 @@ def MemWritePremise (u : IsaWitness.Std.State) (va : BitVec 64) (n : Nat) (acc :
     (∀ low t, Mem.Store.PairPost u (Translate.translate c (Translate.memOf u) (Translate.accessOf acc (IsAligned__1 va 16)) va) c.ee 8 low t →
       Translate.InScope t (BitVec.addInt va 8) acc c ∧
       ∀ alt ∈ (Translate.translate c (Translate.memOf t) (Translate.accessOf acc (IsAligned__1 va 16)) (BitVec.addInt va 8)).alts,
-        ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp → (∀ i < 8, Translate.isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56))
+        ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp → (∀ i < 8, Translate.isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56)) ∨
+  (∃ c : Translate.Cfg,
+    Translate.InScope u va acc c ∧
+    (∀ (m : Translate.PhysMem) aligned, ∀ alt ∈ (Translate.translate c m (Translate.accessOf acc aligned) va).alts,
+      ∃ kind level, alt.outcome = .fault kind level) ∧
+    (acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD) ∧
+    (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false ∧ acc.exclusive = false ∧
+    acc.atomicop = false ∧ acc.rcw = false ∧ acc.write = true ∧ acc.read = false ∧ Mem.Store.MemPremises u ∧
+    (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧ Translate.runVal (BigEndian acc.acctype) u = some false ∧
+    ¬ Mem.Store.inQuantity16 va n)
 
 /-- Call-site arguments for `Mem.Call.writeP` (`Mem_set__1`), wiring `S3StoreCall.memSet1_runOK2`,
 `S3StoreCall.memSet1Pair_runOK2`, `S3StxrCall.exclusiveMemStore_runOK2`, and at pair := true (decision 138)
@@ -360,7 +421,16 @@ def MemWritePPremise (u : IsaWitness.Std.State) (va : BitVec 64) (n : Nat) (acc 
         ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
           Translate.isMMIO pa = false ∧ pa + 1 ≤ 2 ^ 56 ∧
           ∀ j < n, ∀ a ∈ (Translate.translate c (Translate.memOf u) (Translate.accessOf acc true)
-            (va + BitVec.ofNat 64 j)).reads, ∀ k < 8, pa ≠ a + k))
+            (va + BitVec.ofNat 64 j)).reads, ∀ k < 8, pa ≠ a + k)) ∨
+  (pair = true ∧ ∃ c : Translate.Cfg,
+    Translate.InScope u va acc c ∧
+    (∀ (m : Translate.PhysMem) aligned, ∀ alt ∈ (Translate.translate c m (Translate.accessOf acc aligned) va).alts,
+      ∃ kind level, alt.outcome = .fault kind level) ∧
+    Mem.Store.StoreAcc acc ∧ Mem.Store.MemPremises u ∧
+    (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false ∧
+    (n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
+    IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) = false ∧
+    ¬ Mem.Store.inQuantity16 va n ∧ Translate.runVal (BigEndian acc.acctype) u = some false)
 
 /-- Call-site arguments for `Mem.Call.writePO` (`Mem_set__2`), wiring `S3StoreCall.memSet2_runOK2`,
 `S3StoreCall.memSet2Pair_runOK2`, `S3StoreCross.memSet2PairCross_runOK2`,

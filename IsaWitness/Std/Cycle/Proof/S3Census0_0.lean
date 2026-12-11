@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3HeavyDone19
 public import IsaWitness.Std.Cycle.Proof.S3HeavyDone17
 public import IsaWitness.Std.Cycle.Proof.S3CallsQ2
 public import IsaWitness.Std.Cycle.Proof.S3CensusQ
@@ -502,7 +503,7 @@ theorem pc_ScalarFP_Fcvtmu (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3Ce
 theorem pc_ScalarFP_FmovGen (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.ScalarFP.FmovGen.witness) := by
   refine ⟨S3Fp.fp_ScalarFP_FmovGen, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_ScalarFP_FmovGen cs hc real fields
-  · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (hH.s_ScalarFP_FmovGen cs hc real fields); rw [allowedKinds_eq] at h; exact h
+  · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_ScalarFP_FmovGen cs hc real fields); rw [allowedKinds_eq] at h; exact h
   · intro real _ _ cs hc fields; exact S3CallsQ.qx_ScalarFP_FmovGen cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 

@@ -312,22 +312,6 @@ public section
 
 /-- **Residual (decision 144):** heavy FP-kernel / pair-load forms raise only `seeFreeKinds`. -/
 structure HeavyFormsSeeFree : Prop where
-  s_ScalarFP_FcvtxnScalar : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtxnScalar.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FcvtxnVector : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FcvtxnVector.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FmovGen : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FmovGen.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FromIntScaled_Scvtf : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FromIntScaled.Scvtf.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_FromIntScaled_Ucvtf : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.FromIntScaled.Ucvtf.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ToIntScaled_Fcvtzs : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ToIntScaled.Fcvtzs.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_ScalarFP_ToIntScaled_Fcvtzu : ∀ c ∈ (IsaWitness.Std.Forms.ScalarFP.ToIntScaled.Fcvtzu.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
-  s_Sve_Cntd : ∀ c ∈ (IsaWitness.Std.Forms.Sve.Cntd.witness).spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] x,
-      (c.prog real x).Raises seeFreeKinds
 
 /-- The census's view: the same forms raise only `allowedKinds`. -/
 theorem allowed_of_seeFree {p : Prog} (h : p.Raises seeFreeKinds) : p.Raises allowedKinds :=

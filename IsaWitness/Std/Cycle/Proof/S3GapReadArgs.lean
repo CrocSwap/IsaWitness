@@ -298,8 +298,8 @@ theorem memReadPremise_simdMid {W : Footprint} {sX u : IsaWitness.Std.State}
   have hcfg8 : Translate.cfgAt u (BitVec.addInt va 8) = some c := by
     rw [show BitVec.addInt va 8 = va + BitVec.ofNat 64 8 from addInt_natCast va 8]; exact (straddle_cfgs hI hSc.cfg hNS).1 8 (by omega)
   unfold MemReadPremise
-  refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, c, hmid, hOrd, hSc, ⟨hTy, hWr, hRd, hEx, hAt, hRcw⟩, hAs,
-    memPremises_of_execInvW hB hI hM, bigEndian_false_of_execInvW hB hI _ (notNV2 hTy), ?_, ?_⟩))))
+  refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, c, hmid, hOrd, hSc, ⟨hTy, hWr, hRd, hEx, hAt, hRcw⟩,
+    hAs, memPremises_of_execInvW hB hI hM, bigEndian_false_of_execInvW hB hI _ (notNV2 hTy), ?_, ?_⟩)))))
   · intro alt halt pa a g p hok
     obtain ⟨hmm, hlt, hsome⟩ := quantityBacked_of_execInvW hB hI hSc.cfg (accessOf_fetch _ hTy)
       (n := 8) (by simp) (half_inQuantity h8) alt halt pa a g p hok
@@ -490,7 +490,7 @@ theorem memReadPPremise_of_readPQ {W : Footprint} {sX u : IsaWitness.Std.State}
         exact quantityBacked_of_execInvW hB hI hSc.cfg (accessOf_fetch _ hTy) hW hIn alt halt pa a g p hok
       · by_cases hPA : pair = true ∧ isAligned va (n / 2) = true
         · obtain ⟨rfl, hAl⟩ := hPA
-          exact Or.inr (Or.inr (Or.inr ⟨rfl, c, pairCrossReadArgs_of hB hM hI hSc hD (hPW rfl) hAl hIn hH hNS⟩))
+          exact Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, c, pairCrossReadArgs_of hB hM hI hSc hD (hPW rfl) hAl hIn hH hNS⟩)))
         · obtain ⟨hcfgsU, hcfgsX⟩ := straddle_cfgs hI hSc.cfg hNS
           have hScs := readQ_scopes hB hI (readQ_of_readPQ hQ hD.plain.1) hcfgsU
           have hMis : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) = false := by

@@ -77,9 +77,11 @@ public import IsaWitness.Std.Cycle.Proof.S3EsbScope
 
 /-! # S3 part-taken with the run-level memory scope exclusion (decision 159.3)
 
-`MemCallRes` (a call condition over every VA) is false; it is replaced by a SCOPE exclusion on the run: the
-executing case program's memory data accesses do not straddle VA bit 55, and its ordered ASIMD pair loads stay
-inside their 16-byte halves (`MemScopeQ`). `s3_partTaken_of_gaps2_scoped` is `s3_partTaken_of_gaps2` with the
+`MemCallRes` (a call condition over every VA) is false; it was replaced by a SCOPE exclusion on the run
+(`MemScopeQ`). Both of its parts are now discharged, so `MemScopeQ` is `True`: accesses straddling VA bit 55 fault at
+their first byte under the kernel's `E0PD1` (plan item 3.6), and ordered `.readP` calls outside the AdvSIMD 16-byte
+halves have their own call premises (plan item 3.7, decision 224; `S3GapStraddleArgs`). The name is kept so that
+statements over `LandScopeQ` keep their shape. `s3_partTaken_of_gaps2_scoped` is `s3_partTaken_of_gaps2` with the
 census at `Q`, the gaps at `P`, and `Q ∧ MemScopeQ → P`. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -91,12 +93,13 @@ set_option autoImplicit false
 
 public section
 
+/-- The run-level memory scope (decision 159.3), retired by plan items 3.6 / 3.7 (decisions 210 / 224): it holds of
+every call. -/
 @[expose] def MemScopeQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
-  | _, _, .mem (.read va n _) => NoVaRangeStraddle va n
-  | _, _, .mem (.readP va n acc pair) => NoVaRangeStraddle va n ∧ ¬ OrderedOffHalvesP va n acc pair
-  | _, _, .mem (.write va n _ _) => NoVaRangeStraddle va n
-  | _, _, .mem (.writeP va n _ _ _) => NoVaRangeStraddle va n
   | _, _, _ => True
+
+/-- `MemScopeQ` holds of every call. -/
+theorem memScopeQ_holds {α : Type} (u : IsaWitness.Std.State) (c : Call α) : MemScopeQ u c := trivial
 
 /-- Two call conditions, proved separately on the same program and guard, hold together. -/
 theorem Prog.CallArgs.and {Q S : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop} :

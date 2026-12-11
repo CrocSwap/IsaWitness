@@ -304,7 +304,7 @@ theorem memWritePremise_simdHalves_sat :
   refine ⟨[], s0, s0, B + BitVec.ofNat 64 8, dacc .AccessType_ASIMD false, c0, witFp, s0_urc.aarch64,
     Mapped.dataBacked, s0_inv, hS, witSimdAcc, s0_memory, h8, rfl, little _, h1, h2, fun v => ?_⟩
   unfold MemWritePremise
-  exact Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, c0, hS, witSimdAcc, s0_memory, h8, rfl, little _, h1, h2⟩)))
+  exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, c0, hS, witSimdAcc, s0_memory, h8, rfl, little _, h1, h2⟩))))
 
 /-- The disjunct 5 witness is a genuine instance of `memSet2SimdHalves_runOK2` at pair = false. -/
 example : True := by
@@ -374,8 +374,8 @@ theorem memWritePPremise_byteCross_sat :
     Mapped.dataBacked, s0_inv, hS, hScs, witStoreAcc, s0_memory, hNH, Or.inr (Or.inl rfl), hMis, hCr, little _, hRam,
     fun v => ?_⟩
   unfold MemWritePPremise
-  exact Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, c0, hS, hScs, witStoreAcc, s0_memory, hNH, Or.inr (Or.inl rfl), hMis,
-    hCr, little _, hRam⟩)))
+  exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, c0, hS, hScs, witStoreAcc, s0_memory, hNH, Or.inr (Or.inl rfl),
+    hMis, hCr, little _, hRam⟩))))
 
 /-- The disjunct 5 witness is a genuine instance of `memSet2DataByteCross_runOK2V` at pair = true. -/
 example : True := by

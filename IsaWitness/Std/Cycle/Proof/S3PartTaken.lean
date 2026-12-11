@@ -38,6 +38,8 @@ public import IsaWitness.Std.Cycle.Proof.S3StoreOrderedCross
 public import IsaWitness.Std.Cycle.Proof.S3StoreByteCross
 public import IsaWitness.Std.Cycle.Proof.S3StoreByteCrossValue
 public import IsaWitness.Std.Cycle.Proof.S3StoreOrderedData
+public import IsaWitness.Std.Cycle.Proof.S3StraddleCall
+public import IsaWitness.Std.Cycle.Proof.S3ReadPOrdered
 public import IsaWitness.Std.Cycle.Proof.S3ReadCrossValue
 public import IsaWitness.Std.Cycle.Proof.S3ReadOrderedDataValue
 public import IsaWitness.Std.Cycle.Proof.S3StxrCall
@@ -416,16 +418,17 @@ theorem exc_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitn
     simp only [ExcCallPremise, ← el2Enabled_fst_of_execInvW hI] at hP
     exact takeException_ext_runOK2 hW ha64 hI el rec ret off hP.1 hP.2.1 hP.2.2.1 hP.2.2.2.1 hP.2.2.2.2
 
-theorem memRead_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
+/-- `memRead_runOK2_of_premise` before weakening the terminal to `ExcTakenDone`. -/
+private theorem memRead_runOK2_of_premise_rd {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
     (ha64 : sX.regs.PSTATE.nRW = 0#1) (hI : ExecInvW W sX u)
     {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} (hP : MemReadPremise u va n acc) :
-    RunOK2 (ExecInvW W sX) (ExecW sX) (ExcTakenDone W sX) (Mem_read va n acc u) := by
-  refine runOK2_mono_exc (fun _ => excTakenDone_of_readAbortDone) ?_
+    RunOK2 (ExecInvW W sX) (ExecW sX) (ReadAbortDone W sX) (Mem_read va n acc u) := by
   rcases hP with
     ⟨c, hScope, hNoH, hWth, hData, hNoOrd, hQ, hMem, hLit, hBack⟩ |
     ⟨c, hScope, hScopes, hNoH, hData, hMem, hNoOrd, hWth, hMis, hCross, hBack⟩ |
     ⟨c, hScope, hNH, hData, hOrd, hWth, hMem, hLit, hWhole, hLanes, hBytes⟩ |
-    ⟨c, hEx⟩ | ⟨rfl, c, hSimd⟩ | ⟨rfl, c, hMid⟩
+    ⟨c, hEx⟩ | ⟨rfl, c, hSimd⟩ | ⟨rfl, c, hMid⟩ |
+    ⟨c, hScope, hFault, hNH, hData, hMem, hWth, hCross⟩
   · exact memRead_runOK2NT hW ha64 hI hScope hNoH hWth hData hNoOrd hQ hMem hLit hBack
   · exact memRead_byteCross_runOK2V hW ha64 hI hScope hScopes hNoH hData hMem hNoOrd hWth hMis hCross hBack
   · exact memRead_orderedData_runOK2V hW ha64 hI hScope hNH hData hOrd hWth hMem hLit hWhole hLanes hBytes
@@ -435,6 +438,14 @@ theorem memRead_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : Isa
     exact hO W sX u va acc c ⟨hW, ha64, hI, hSimd⟩
   · -- decision 113 b1 (surge-stageb 2fc8679): the ordered 16-byte AdvSIMD read at 8 mod 16
     exact memReadSimdMid_runOK2_of_args hW ha64 hI hMid
+  · -- plan item 3.6: a straddling access, its first byte's walk only faulting
+    exact S3StraddleCall.memRead_straddle_runOK2 hW ha64 hI hScope hFault hNH hData hMem hWth hCross
+
+theorem memRead_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
+    (ha64 : sX.regs.PSTATE.nRW = 0#1) (hI : ExecInvW W sX u)
+    {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} (hP : MemReadPremise u va n acc) :
+    RunOK2 (ExecInvW W sX) (ExecW sX) (ExcTakenDone W sX) (Mem_read va n acc u) :=
+  runOK2_mono_exc (fun _ => excTakenDone_of_readAbortDone) (memRead_runOK2_of_premise_rd hW ha64 hI hP)
 
 theorem memReadP_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
     (ha64 : sX.regs.PSTATE.nRW = 0#1) (hI : ExecInvW W sX u)
@@ -446,13 +457,26 @@ theorem memReadP_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : Is
     ⟨c, hScope, hNoH, hWth, hPWth, hData, hNoOrd, hQ, hMem, hLit, hBack⟩ |
     ⟨c, hScope, hScopes, hNoH, hData, hMem, hNoOrd, hWth, hMis, hCross, hBack⟩ |
     ⟨rfl, c, hSimd⟩ |
-    ⟨rfl, c, hPairCross⟩
+    ⟨rfl, c, hPairCross⟩ |
+    ⟨c, hScope, hFault, hNoH, hData, hMem, hNoOrd, hWth, hMis, hCross⟩ |
+    ⟨rfl, hSW, hSingle⟩ |
+    ⟨rfl, c, hScope, hNH, hData, hOrd, hWth, hMem, hLit, hMis, hWhole, hLanes, hBytes⟩ |
+    ⟨rfl, c, hScope, hFault, hNH, hData, hMem, hOrd, hWth, hMis, hCross⟩
   · exact memReadP_runOK2NT hW ha64 hI pair hScope hNoH hWth hPWth hData hNoOrd hQ hMem hLit hBack
   · exact memReadP_byteCross_runOK2V hW ha64 hI hScope hScopes hNoH hData hMem hNoOrd hWth pair hMis hCross hBack
   · have hO := simdHalvesReadPObligationNT; unfold SimdHalvesReadPObligationNT at hO
     exact hO W sX u va acc c pair ⟨hW, ha64, hI, hSimd⟩
   · -- decision 113 P4a/P4b (surge-stageb 989a2f6): pair read at a half-aligned address crossing a 16-byte quantity
     exact memReadPPairCross_runOK2_of_args hW ha64 hI hPairCross
+  · -- plan item 3.6: a straddling access, its first byte's walk only faulting
+    exact S3StraddleCall.memReadP_straddle_runOK2 hW ha64 hI hScope hFault hNoH hData hMem hNoOrd hWth hMis hCross
+  · -- plan item 3.7 (decision 224): a single `.readP` is `Mem_read`
+    rw [memRead1_false_eq va acc hSW]
+    exact memRead_runOK2_of_premise_rd hW ha64 hI hSingle
+  · -- plan item 3.7 (decision 224): an ordered pair read outside the AdvSIMD halves
+    exact memReadP_orderedData_runOK2V hW ha64 hI true hScope hNH hData hOrd hWth hMem hLit hMis hWhole hLanes hBytes
+  · -- plan items 3.6 / 3.7: an ordered straddling pair read, its first byte's walk only faulting
+    exact memReadP_ordered_lane0_runOK2 hW ha64 hI true hScope hFault hNH hData hOrd hWth hMem hMis hCross
 
 theorem memWrite_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
     (ha64 : sX.regs.PSTATE.nRW = 0#1) (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u)
@@ -465,13 +489,16 @@ theorem memWrite_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : Is
     ⟨c, hSc, hD, hNH, hEx, hAt, hRcw, hWr, hM, hWth, hOrd, hL, hLn, hWh, hBy⟩ |
     ⟨c, hSc, hG, hEx, hRcw, hWr, hM, hL, hWth, hBk⟩ |
     ⟨c, hSc, hScs, hSt, hM, hNH, hWth, hMis, hCr, hL, hRam⟩ |
-    ⟨rfl, c, hSc, hSt, hM, hAl, hAs, hL, hF, hS⟩
+    ⟨rfl, c, hSc, hSt, hM, hAl, hAs, hL, hF, hS⟩ |
+    ⟨c, hSc, hFault, hTy, hNH, hEx, hAt, hRcw, hWr, hRd, hM, hWth, hL, hCr⟩
   · exact memSet_runOK2 hW ha64 hB hI hSc hSt hM hNH hWth hQ hL v hRam hT
   · exact memSetOrderedData_runOK2V hW ha64 hB hI hSc hD hNH hEx hAt hRcw hWr hM v hWth hOrd hL hLn hWh hBy
   · exact exclusiveMemStore_runOK2 hW ha64 hB hI hSc hG hEx hRcw hWr hM v hL hWth hBk
   · exact memSet_byteCross_runOK2V hW ha64 hB hI hSc hScs hSt hM hNH v hWth hMis hCr hL hRam
   · unfold Mem_set
     exact memSet2SimdHalves_runOK2 hW ha64 hB hI hSc hSt hM false hAl hAs hL _ hF hS
+  · -- plan item 3.6: a straddling access, its first byte's walk only faulting
+    exact S3StraddleCall.memWrite_straddle_runOK2 hW ha64 hI hSc hFault hTy hNH hEx hAt hRcw hWr hRd hM hWth hL hCr v
 
 theorem memWriteP_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
     (ha64 : sX.regs.PSTATE.nRW = 0#1) (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u)
@@ -484,7 +511,8 @@ theorem memWriteP_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : I
     ⟨rfl, c, hSc, hSt, hG, hM, hWth, hQ, hL, hRam, hT⟩ |
     ⟨rfl, c, hSc, hG, hEx, hRcw, hWr, hM, hL, hWth, hBk⟩ |
     ⟨rfl, c, hSc, hSt, hG, hM, hWth, hAl, hCr, hL, hF, hS⟩ |
-    ⟨rfl, c, hSc, hScs, hSt, hM, hNH, hWth, hMis, hCr, hL, hRam⟩
+    ⟨rfl, c, hSc, hScs, hSt, hM, hNH, hWth, hMis, hCr, hL, hRam⟩ |
+    ⟨rfl, c, hSc, hFault, hSt, hM, hNH, hWth, hMis, hCr, hL⟩
   · exact memSet1_runOK2 hW ha64 hB hI hSc hSt hM hNH hWth hQ hL v hRam hT
   · exact memSet1Pair_runOK2 hW ha64 hB hI hSc hSt hG hM hWth hQ hL v hRam hT
   · exact exclusiveMemStore_runOK2 hW ha64 hB hI hSc hG hEx hRcw hWr hM v hL hWth hBk
@@ -492,6 +520,8 @@ theorem memWriteP_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : I
     exact memSet2PairCross_runOK2 hW ha64 hB hI hSc hSt hG hM hWth hAl hCr hL _ hF hS
   · unfold Mem_set__1
     exact memSet2DataByteCross_runOK2V hW ha64 hB hI hSc hScs hSt hM hNH _ hWth true hMis hCr hL hRam
+  · -- plan item 3.6: a straddling access, its first byte's walk only faulting
+    exact S3StraddleCall.memWriteP_straddle_runOK2 hW ha64 hI hSc hFault hSt hM hNH hWth hMis hCr hL v
 
 theorem memWritePO_runOK2_of_premise {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
     (ha64 : sX.regs.PSTATE.nRW = 0#1) (hB : DataMemoryBacked sX) (hI : ExecInvW W sX u)

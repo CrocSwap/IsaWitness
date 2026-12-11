@@ -1,6 +1,7 @@
 module
 public import IsaWitness.Std.Cycle.Proof.S3PartTakenCensus
 public import IsaWitness.Std.Cycle.Proof.S3CensusSlow
+public import IsaWitness.Std.Cycle.Proof.S3DrawsCntd
 public import IsaWitness.Std.Cycle.Proof.S3CensusDT0
 public import IsaWitness.Std.Cycle.Proof.S3CensusDT1
 public import IsaWitness.Std.Cycle.Proof.S7Complete
@@ -1603,7 +1604,7 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «ummla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_mla» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_Ummla cs hc real fields
   case «usmmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_mla» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_Usmmla cs hc real fields
   case «usdot_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_usdot» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_UsdotVector cs hc real fields
-  case «CNTD_R_S__» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => hSlow.d_Sve_Cntd cs hc real fields
+  case «CNTD_R_S__» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_Sve_Cntd cs hc real fields
   case «fadd_float_aarch64_instrs_float_arithmetic_add_sub» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_ScalarFP_Fadd cs hc real fields
   case «fdiv_float_aarch64_instrs_float_arithmetic_div» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_ScalarFP_Fdiv cs hc real fields
   case «fmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_ScalarFP_Fmadd cs hc real fields

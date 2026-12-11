@@ -92,8 +92,6 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
         some ⟨_, gb10_release_real_scope_inhabited⟩⟩,
       -- Decision-named S3 residuals (decision 136): open hypotheses of `s3_partTaken_final_scoped` and its scope (`LandScopeQ`), listed so a card reader
       -- sees them. Each row stays `none` until its gap discharges the hypothesis.
-      ⟨"SCOPE (decisions 111/121/160, MemScopeQ): runs containing a memory access whose byte range straddles VA " ++
-        "bit 55, or an ordered ASIMD pair load outside 16-byte halves, are outside scope (run hypothesis CallArgs LandScopeQ)", none⟩,
       ⟨"EL0 DC/IC by-VA operations (14 leaves, DcVa.dcByVa_sysLeafOK, proved): under the DC/IC translation " ++
         "contract (DcVa.DcTranslateContract, decisions 170/194): every outcome of building the DC/IC access " ++
         "descriptor and translating the VA keeps the invariant, is a non-IFETCH translation fault that keeps the " ++

@@ -15,6 +15,7 @@ public import IsaWitness.Std.Cycle.Proof.S3FailDsbGap
 public import IsaWitness.Std.Cycle.Proof.S3GapAtomicArgs
 public import IsaWitness.Std.Cycle.Proof.S3GapReadArgsClose
 public import IsaWitness.Std.Cycle.Proof.S3GapStoreArgs
+public import IsaWitness.Std.Cycle.Proof.S3GapStraddleArgs
 public import IsaWitness.Std.Cycle.Proof.S3SysCalls
 public import IsaWitness.Std.Cycle.Proof.DcVa.Leaves
 public import IsaWitness.Std.Cycle.Proof.S3UserSysCallsT
@@ -43,7 +44,7 @@ DC GVA / GZVA encodings (`SysTagZeroScope`, decision 195: the model does not gat
   | _, _, .defect _ => False
   | _, _, _ => True
 
-/-- The land theorem's run scope `S` (decision 160): `MemScopeQ ∧ CallScopeQ`. -/
+/-- The land theorem's run scope `S` (decision 160): `MemScopeQ ∧ CallScopeQ`; `MemScopeQ` is `True` (plan item 3.7). -/
 @[expose] def LandScopeQ {α : Type} (u : IsaWitness.Std.State) (c : Call α) : Prop := MemScopeQ u c ∧ CallScopeQ u c
 
 /-- The land scope names no `.defect` call (decision 167), so the census condition `CensusQ` gives `PartTakenQ` under it. -/
@@ -55,8 +56,8 @@ theorem writePStateRes_proved : WritePStateRes :=
   fun field operand hI hQ => SysGen.sys_writePState_runOK2 field operand hI hQ
 
 /-- **S3 part-taken at `PartTakenQ`, scoped (decisions 159.3, 160)**: `s3_partTaken_final` without the false
-`MemCallRes`; its conclusion is `PartTakenScopedBy LandScopeQ` (runs with a bit-55-straddling data access, or an ordered ASIMD pair
-load outside its halves, are outside scope). -/
+`MemCallRes`; its conclusion is `PartTakenScopedBy LandScopeQ` (runs with an ordered ASIMD pair load outside its
+halves are outside scope; bit-55-straddling data accesses are in scope, plan item 3.6). -/
 theorem s3_partTaken_final_scoped :
     type_of% (fun census drawsSafe (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
         (dcRes : DcLeavesRes) (dispRes : SysRegDispatchRes) =>
@@ -69,13 +70,13 @@ theorem s3_partTaken_final_scoped :
         (memReadArgs := fun hC hB hI => by
           obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
           have hM := memPremises_reachExec H hReach H.memCfg
-          exact ⟨fun va n acc hQ => memReadPremise_of_readQ hB hM hI (readQ_of hQ.1) hQ.2.1,
-            fun va n acc pair hQ => memReadPPremise_of_readPQ hB hM hI (readPQ_of hQ.1) hQ.2.1.1 hQ.2.1.2⟩)
+          exact ⟨fun va n acc hQ => memReadPremise_of_readQ_any hB hM hI (readQ_of hQ.1),
+            fun va n acc pair hQ => memReadPPremise_of_readPQ_any hB hM hI (readPQ_of hQ.1)⟩)
         (memStoreArgs := fun hC hW ha64 hB hI => by
           obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
           have hM := memPremises_reachExec H hReach H.memCfg
-          exact ⟨fun va n acc v hQ => memWritePremise_of_writeQ hW ha64 hB hM hI v (writeQ_of hI hQ.1) hQ.2.1,
-            fun va n acc pair v hQ => memWritePPremise_of_writePQ hW ha64 hB hM hI v (writePQ_of hI hQ.1) hQ.2.1,
+          exact ⟨fun va n acc v hQ => memWritePremise_of_writeQ_any hW ha64 hB hM hI v (writeQ_of hI hQ.1),
+            fun va n acc pair v hQ => memWritePPremise_of_writePQ_any hW ha64 hB hM hI v (writePQ_of hI hQ.1),
             fun _ _ _ _ _ _ hQ => (writePO_absurd hQ.1).elim⟩)
         (memAtomicArgs := fun va cmp op acc hC hB hI hQ => by
           obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
@@ -116,13 +117,13 @@ theorem s3_partTaken_final_scoped :
         (memReadArgs := fun hC hB hI => by
           obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
           have hM := memPremises_reachExec H hReach H.memCfg
-          exact ⟨fun va n acc hQ => memReadPremise_of_readQ hB hM hI (readQ_of hQ.1) hQ.2.1,
-            fun va n acc pair hQ => memReadPPremise_of_readPQ hB hM hI (readPQ_of hQ.1) hQ.2.1.1 hQ.2.1.2⟩)
+          exact ⟨fun va n acc hQ => memReadPremise_of_readQ_any hB hM hI (readQ_of hQ.1),
+            fun va n acc pair hQ => memReadPPremise_of_readPQ_any hB hM hI (readPQ_of hQ.1)⟩)
         (memStoreArgs := fun hC hW ha64 hB hI => by
           obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
           have hM := memPremises_reachExec H hReach H.memCfg
-          exact ⟨fun va n acc v hQ => memWritePremise_of_writeQ hW ha64 hB hM hI v (writeQ_of hI hQ.1) hQ.2.1,
-            fun va n acc pair v hQ => memWritePPremise_of_writePQ hW ha64 hB hM hI v (writePQ_of hI hQ.1) hQ.2.1,
+          exact ⟨fun va n acc v hQ => memWritePremise_of_writeQ_any hW ha64 hB hM hI v (writeQ_of hI hQ.1),
+            fun va n acc pair v hQ => memWritePPremise_of_writePQ_any hW ha64 hB hM hI v (writePQ_of hI hQ.1),
             fun _ _ _ _ _ _ hQ => (writePO_absurd hQ.1).elim⟩)
         (memAtomicArgs := fun va cmp op acc hC hB hI hQ => by
           obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach

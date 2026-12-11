@@ -190,7 +190,7 @@ theorem gb10_memReadPArgs_sat :
   exact ⟨⟨[], witSt, witSt, 8#64, 16, _, true, hB, hM, hI, hQx, rfl, hCx, hNSx, hOffx,
       memReadPPremise_of_readPQ hB hM hI hQx hNSx hOffx⟩,
     ⟨[], witSt, witSt, 12#64, 8, _, cs, hB, hM, hI, hScs, hDs, rfl, Or.inl rfl, hAls, hCs, hNHs, hNSs, hPCs,
-      by unfold MemReadPPremise; exact Or.inr (Or.inr (Or.inr ⟨rfl, cs, hPCs⟩))⟩,
+      by unfold MemReadPPremise; exact Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, cs, hPCs⟩)))⟩,
     ⟨[], witSt, witSt, 0#64, _, false, cq, hB, hM, hI, hScq, hQq.2.2.1, rfl, hAl8, hOq, hNS16,
       simdReadArgs_of hB hM hI hScq hQq.2.2.1 rfl hAl8 hOq hNS16⟩⟩
 

@@ -1,4 +1,9 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3HeavyCntd
+public import IsaWitness.Std.Cycle.Proof.S3HeavyDone19
+public import IsaWitness.Std.Cycle.Proof.S3HeavyDone20
+public import IsaWitness.Std.Cycle.Proof.S3HeavyDone21
+public import IsaWitness.Std.Cycle.Proof.S3HeavyDone22
 public import IsaWitness.Std.Cycle.Proof.S3HeavyDone0
 public import IsaWitness.Std.Cycle.Proof.S3HeavyDone1
 public import IsaWitness.Std.Cycle.Proof.S3HeavyDone10
@@ -361,7 +366,7 @@ theorem seeClean_fullInventory (hH : S3HeavySeeFree.HeavyFormsSeeFree) : ∀ (f 
   case «fcvtzs_float_int_aarch64_instrs_float_convert_int» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_Fcvtzs c hc real x)
   case «fcvtzu_float_int_aarch64_instrs_float_convert_int» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_Fcvtzu c hc real x)
   case «fjcvtzs_aarch64_instrs_float_convert_int» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_Fjcvtzs c hc real x)
-  case «fmov_float_gen_aarch64_instrs_float_convert_int» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_FmovGen c hc real x)
+  case «fmov_float_gen_aarch64_instrs_float_convert_int» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_FmovGen c hc real x)
   case «scvtf_float_int_aarch64_instrs_float_convert_int» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_Scvtf c hc real x)
   case «ucvtf_float_int_aarch64_instrs_float_convert_int» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_Ucvtf c hc real x)
   case «fcvtl_advsimd_aarch64_instrs_vector_arithmetic_unary_float_widen» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_Fcvtl c hc real x)
@@ -398,12 +403,12 @@ theorem seeClean_fullInventory (hH : S3HeavySeeFree.HeavyFormsSeeFree) : ∀ (f 
   case «fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_fp16_conv_float_bulk_simd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_FcvtzuHalfVector c hc real x)
   case «fcvtzu_advsimd_int_aarch64_instrs_vector_arithmetic_unary_float_conv_float_bulk_simd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_FcvtzuFullVector c hc real x)
   case «fcvtn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_narrow» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_Fcvtn c hc real x)
-  case «fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_FcvtxnScalar c hc real x)
-  case «fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_simd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_FcvtxnVector c hc real x)
-  case «fcvtzs_float_fix_aarch64_instrs_float_convert_fix» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_ToIntScaled_Fcvtzs c hc real x)
-  case «fcvtzu_float_fix_aarch64_instrs_float_convert_fix» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_ToIntScaled_Fcvtzu c hc real x)
-  case «scvtf_float_fix_aarch64_instrs_float_convert_fix» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_FromIntScaled_Scvtf c hc real x)
-  case «ucvtf_float_fix_aarch64_instrs_float_convert_fix» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_ScalarFP_FromIntScaled_Ucvtf c hc real x)
+  case «fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_sisd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_FcvtxnScalar c hc real x)
+  case «fcvtxn_advsimd_aarch64_instrs_vector_arithmetic_unary_float_xtn_simd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_FcvtxnVector c hc real x)
+  case «fcvtzs_float_fix_aarch64_instrs_float_convert_fix» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_ToIntScaled_Fcvtzs c hc real x)
+  case «fcvtzu_float_fix_aarch64_instrs_float_convert_fix» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_ToIntScaled_Fcvtzu c hc real x)
+  case «scvtf_float_fix_aarch64_instrs_float_convert_fix» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_FromIntScaled_Scvtf c hc real x)
+  case «ucvtf_float_fix_aarch64_instrs_float_convert_fix» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_FromIntScaled_Ucvtf c hc real x)
   case «fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_SimdScaledToFixed_FcvtzsScalar c hc real x)
   case «fcvtzs_advsimd_fix_aarch64_instrs_vector_shift_conv_float_simd» => obtain rfl := Option.some.inj h; exact S3HeavyVecFix.sc_SimdScaledToFixed_FcvtzsVector
   case «fcvtzu_advsimd_fix_aarch64_instrs_vector_shift_conv_float_sisd» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_SimdScaledToFixed_FcvtzuScalar c hc real x)
@@ -940,7 +945,7 @@ theorem seeClean_fullInventory (hH : S3HeavySeeFree.HeavyFormsSeeFree) : ∀ (f 
   case «ummla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_mla» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_VectorArithmetic_Ummla c hc real x)
   case «usmmla_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_mla» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_VectorArithmetic_Usmmla c hc real x)
   case «usdot_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mat_mul_int_usdot» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_VectorArithmetic_UsdotVector c hc real x)
-  case «CNTD_R_S__» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => hH.s_Sve_Cntd c hc real x)
+  case «CNTD_R_S__» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_Sve_Cntd c hc real x)
   case «fadd_float_aarch64_instrs_float_arithmetic_add_sub» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_Fadd c hc real x)
   case «fdiv_float_aarch64_instrs_float_arithmetic_div» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_Fdiv c hc real x)
   case «fmadd_float_aarch64_instrs_float_arithmetic_mul_add_sub» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_ScalarFP_Fmadd c hc real x)

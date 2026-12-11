@@ -10,3 +10,5 @@ IsaWitness.Std.Cycle.Proof.S3CallsQLS201	105	single EodCases case, census ca_cas
 IsaWitness.Std.Cycle.Proof.S3CallsQLS202	104	single EodCases case, census ca_cases search
 IsaWitness.Std.Cycle.Proof.S3CallsQLS205	101	single EodCases case, census ca_cases search
 IsaWitness.Std.Cycle.Proof.S3CallsQLS220	108	single EodCases case, census ca_cases search
+IsaWitness.Std.Cycle.Proof.S3CallsQLS303	67	single EodCases case, census ca_cases search
+IsaWitness.Std.Cycle.Proof.S3CallsQLS308	75	checkSVE wrapper walked once for an arbitrary guard (cntd_check)

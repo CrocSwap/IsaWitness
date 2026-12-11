@@ -325,7 +325,6 @@ public section
 
 /-- The census obligations left open at the land cutoff (decision 153). -/
 structure CensusSlow : Prop where
-  d_Sve_Cntd : ∀ c ∈ (IsaWitness.Std.Forms.Sve.Cntd.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).DrawsSafe
   q_Branch_B : ∀ c ∈ (IsaWitness.Std.Forms.Branch.B.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_Branch_BCCond : ∀ c ∈ (IsaWitness.Std.Forms.Branch.BCCond.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_Branch_BCond : ∀ c ∈ (IsaWitness.Std.Forms.Branch.BCond.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)

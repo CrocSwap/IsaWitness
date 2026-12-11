@@ -396,7 +396,7 @@ theorem memWritePremise_of_writeQ {W : Footprint} (hW : WriteFpOK W) {sX u : Isa
         revert hAsB; cases acc.acctype <;> intro h <;> first | rfl | exact absurd h (by decide)
       cases hOrd : (acc.acqsc || acc.acqpc || acc.relsc)
       · unfold MemWritePremise
-        exact Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, writeHalves_body hB hM hI hQ hEx hOrd hAs hAl8 hNS⟩)))
+        exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, writeHalves_body hB hM hI hQ hEx hOrd hAs hAl8 hNS⟩))))
       · exact absurd ((hOrdG hOrd).symm.trans hAs) (fun h => by cases h)
   · exact memWritePremise_exclusive hB hM hI v hQ hEx
 
@@ -673,7 +673,7 @@ theorem memWritePPremise_of_writePQ {W : Footprint} (hW : WriteFpOK W) {sX u : I
   · exact memWritePPremise_pairInQuantity hW ha64 hB hM hI v hQ hIn
   · cases hAl : Mem.Store.isAligned va (n / 2)
     · unfold MemWritePPremise
-      exact Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, writePByteCross_body hB hM hI hQ hAl hIn hNS⟩)))
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, writePByteCross_body hB hM hI hQ hAl hIn hNS⟩))))
     · unfold MemWritePPremise
       exact Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, writePairCross_body hB hM hI hQ hAl hIn hNS⟩)))
 
