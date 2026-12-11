@@ -102,7 +102,13 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
       ⟨"EL0 system-register access and PSTATE writes: per-register handlers proved for 1563 of 1610 roots " ++
         "(ledger committed); the top-level SysRegRead/Write wrapper composition and 47 handlers are pending", none⟩,
       ⟨"census-slow forms (listed in CensusSlow): the census obligation of each such form holds; proof pending " ++
-        "(the exact obligation does not build under 200 s)", none⟩],
+        "(the exact obligation does not build under 200 s)", none⟩,
+      ⟨"Per-form call arguments satisfy the current PartTakenQ (strengthened clauses of decisions 124/136/138/143); " ++
+        "proved for the old Q (ExcArgsOK), strengthened conjuncts pending (CensusSlow.q_X)", none⟩,
+      ⟨"TimedWaitFootprintRes: a form that makes a timed-wait call (WFET/WFIT) declares the wait-state locations " ++
+        "waitStateLocs (EventRegister, IsWFEsleep, IsWFIsleep, _DormantCtlReg …) in its write footprint.", none⟩,
+      ⟨"EsbHintRes: ESB hint call facts at the call state (EsbCallFacts u.regs: PSTATE.A = 0, vESB inactive, " ++
+        "EDSCR.INTdis = 0), from the fetched ESB word (S3HypBase.esbCfg).", none⟩],
     userView := IsaWitness.Std.L1.current.userView.map fun row =>
       if row.key = "projected per-form effect completeness" then
         { row with evidence := some ⟨_, @gb10_release_projectedEffects⟩ }

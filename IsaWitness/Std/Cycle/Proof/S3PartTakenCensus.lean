@@ -116,6 +116,20 @@ theorem timedWait_runOK2_el3 {W : Footprint} (hW : WriteFpOK W) (hWd : W.Pairwis
   | event timeout => exact hintWfeTimedE3_runOK2 hW hWd hWait ha64 hI hE timeout.toNat
   | interrupt timeout => exact hintWfiTimedE3_runOK2 hW hWd hWait ha64 hI hE timeout.toNat
 
+/-- **`PartTaken` with the timed-wait scope exclusion** (decision 159, item 4): `PartTaken` for runs whose decoded form
+declares no timed-wait call (`CallKind.timedWait ∉ d.witness.effects.calls`, i.e. not WFET / WFIT). The excluded forms'
+declared writes omit the wait-state registers `Hint_WFE` / `Hint_WFI` write (`waitStateLocs`); post-land fix. -/
+@[expose] def PartTakenNoWait : Prop :=
+  ∀ (real : Type) [SailReal real] [SailReal.Laws real] (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg)
+    (acc : AccessDescriptor), S3Hyp inv s c acc →
+    ∀ sF sX sExec drawn w (d : DecodedForm inv) (cs : Case d.witness.spec.Fields),
+      ReachExec s sF sX drawn w → ExecForm real inv w sX sExec d cs →
+      CallKind.timedWait ∉ d.witness.effects.calls →
+    ∀ tE, (cs.prog real d.fields).run sExec = .error (.User (.Error_ExceptionTaken ())) tE →
+      tE.regs.PSTATE.EL ≠ 0#2 →
+      ∃ t cls, ExceptionOutcomeTaken (takenWrites d.witness.effects.writes ++ callWrites d.witness.effects.calls ++ [.bInt .SEE]) cls sX tE ∧
+        SyncEnd tE t ∧ EdscrOk t
+
 /-- `s3_partTaken_of_gaps` with the reshaped census (`PartTakenInventoryCensus2`): the write footprint is the census
 footprint `execWritesFp (censusWrites w ++ callWrites w.effects.calls)`, register updates are census updates
 (`prog_runOK_execInvTS_sets`), and `WriteFpOK` comes from `CensusFpOK`. `drawsSafe` is guarded by `S3Hyp`
@@ -200,11 +214,6 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
       (∀ va v acc, featureAt u.regs .FEAT_LS64_V = false ∧ featureAt u.regs .FEAT_LS64_ACCDATA = false →
         Q u (.mem (.store64BRet va v acc)) →
         RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.mem (.store64BRet va v acc)).run u)))
-    -- **Gap 10 (`UserSysOp.timedWait`; decision 147: the EL3 `TWE`/`TWI` trap is an allowed outcome
-    -- (`S3TimedWaitEl3`, decision 111 option B), so only `waitStateLocs ⊆ W` is left)**.
-    (timedWaitArgs : ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (tw : TimedWait),
-      GapCtx W sX →
-      ExecInvW W sX u → Q u (.userSys (.timedWait tw)) → ∀ l ∈ waitStateLocs, l ∈ W)
     -- **Gap 11 (non-terminal `Call.sys`: `accessCheck`, `instr`, `instrR`, `instr128`, `read128`, `write128`; strong
     -- shape)**.
     (sysCalls : ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (op : SysOp), GapCtx W sX → ¬ PartTakenTerm (Call.sys op) →
@@ -265,8 +274,8 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
       (∀ {α : Type} (q : RegQuery α), Q u (.query q) → LdstKit.BigEnd.bigEndPre u.regs → q.pre u.regs) ∧
       (∀ d, Q u (.defect d) →
         RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.defect d).run u))) :
-    PartTaken := by
-  intro real _ _ inv s c acc H sF sX sExec drawn w d cs hReach hExecF tE hRun hNeEl0
+    PartTakenNoWait := by
+  intro real _ _ inv s c acc H sF sX sExec drawn w d cs hReach hExecF hNoWait tE hRun hNeEl0
   obtain ⟨hcs, _, hExecArm⟩ := hExecF
   have hInv : inv d.form = some d.witness := d.inInv
   obtain ⟨⟨hSets, _, hDedup, hWriteDisj, hNodup⟩, hViewQuiet, hRaisesAllowed, hCallArgs, hLs64Calls⟩ :=
@@ -346,7 +355,7 @@ theorem s3_partTaken_of_gaps2 {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
               · cases h : featureAt s.regs .FEAT_LS64_ACCDATA with
                 | false => rfl
                 | true => exact absurd (H.ls64Dep (Or.inr h)) (by rw [hs]; decide))⟩)
-          (fun tw h => timedWait_runOK2_el3 hWriteFpOK hWriteDisj (timedWaitArgs tw hCtx hI h) ha64 hI hEL3 tw)
+          (fun _ hkc _ => absurd hkc hNoWait)
           (fun op hne h => sysCalls op hCtx hne hWriteFpOK hWriteDisj ha64 hI h)
           (fun op hne hnt h => userSysOtherCalls op hCtx hne hnt hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hI h)
           (fun op h => debugCalls op hCtx hWriteFpOK hWriteDisj ha64 hI h)

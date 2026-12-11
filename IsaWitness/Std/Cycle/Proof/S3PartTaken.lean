@@ -645,7 +645,7 @@ theorem call_runOK2_of_gaps {Q : ∀ {α : Type}, IsaWitness.Std.State → Call 
         RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.mem (.store64B va v acc)).run u)) ∧
       (∀ va v acc, CallKind.store64BRet ∈ calls → Q u (.mem (.store64BRet va v acc)) →
         RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.mem (.store64BRet va v acc)).run u)))
-    (timedWaitCalls : ∀ (tw : TimedWait), Q u (.userSys (.timedWait tw)) →
+    (timedWaitCalls : ∀ (tw : TimedWait), CallKind.timedWait ∈ calls → Q u (.userSys (.timedWait tw)) →
       RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.userSys (.timedWait tw)).run u))
     (sysCalls : ∀ (op : SysOp), ¬ PartTakenTerm (Call.sys op) → Q u (.sys op) →
       RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.sys op).run u))
@@ -718,7 +718,7 @@ theorem call_runOK2_of_gaps {Q : ∀ {α : Type}, IsaWitness.Std.State → Call 
   | userSys op =>
     cases op with
     | timedWait tw =>
-      exact timedWaitCalls tw hQ
+      exact timedWaitCalls tw hk hQ
     | read r t =>
       exact absurd trivial hNT
     | write r t =>
@@ -980,7 +980,7 @@ theorem s3_partTaken_of_gaps {Q : ∀ {α : Type}, IsaWitness.Std.State → Call
               · cases h : featureAt s.regs .FEAT_LS64_ACCDATA with
                 | false => rfl
                 | true => exact absurd (H.ls64Dep (Or.inr h)) (by rw [hs]; decide))⟩)
-          (fun tw h => timedWait_runOK2_of_premise hWriteFpOK hWriteDisj ha64 hI tw (timedWaitArgs tw hI h))
+          (fun tw _ h => timedWait_runOK2_of_premise hWriteFpOK hWriteDisj ha64 hI tw (timedWaitArgs tw hI h))
           (fun op hne h => sysCalls op hne hWriteFpOK hWriteDisj ha64 hI h)
           (fun op hne hnt h => userSysOtherCalls op hne hnt hWriteFpOK hWriteDisj ha64 hBacked (hIntU hI) hI h)
           (fun op h => debugCalls op hWriteFpOK hWriteDisj ha64 hI h)

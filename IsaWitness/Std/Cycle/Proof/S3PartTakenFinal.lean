@@ -93,10 +93,11 @@ abbrev EsbHintRes : Prop :=
 
 /-- **S3 part-taken at `PartTakenQ`** (decision 145 binding). Bound: Gaps 3, 4, 5 (`.write`, `.writeP`, `.writePO`),
 6, 7, 8, 9, 11, 11R, 11T, 12, 12T, 13, 14, 15 and `el3Traps`. Still open (ct-1's or unbound): `census`,
-`drawsSafe`, the `seeRetryInv` residuals `ModelCallsNoSee` / `HeavyFormsSeeFree` (decisions 134, 139, 144), `timedWaitArgs` (only `waitStateLocs ⊆ W`, decision 147); plus the residuals above. -/
+`drawsSafe`, the `seeRetryInv` residuals `ModelCallsNoSee` / `HeavyFormsSeeFree` (decisions 134, 139, 144); plus the residuals above. Conclusion `PartTakenNoWait`: scope exclusion of the timed-wait (WFET / WFIT)
+forms (decision 159 item 4). -/
 theorem s3_partTaken_final :
     type_of% (fun census drawsSafe (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
-        (memRes : MemCallRes) timedWaitArgs (dcRes : DcLeavesRes) (psRes : WritePStateRes)
+        (memRes : MemCallRes) (dcRes : DcLeavesRes) (psRes : WritePStateRes)
         (dispRes : SysRegDispatchRes) (esbRes : EsbHintRes) =>
       s3_partTaken_of_gaps2 (Q := @PartTakenQ) (census := census) (drawsSafe := drawsSafe)
         (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
@@ -111,7 +112,7 @@ theorem s3_partTaken_final :
           obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
           exact memAtomicArgs_of_gapCtx va cmp op acc H hReach H.noMteStoreOnly hB hI hQ)
         (memExclusiveArgs := fun va size _ => memExclusiveArgs_gap va size) (memGcsGuard := memGcsGuard_gap)
-        (memOpenKinds := fun _ => memOpenKinds_gap) (timedWaitArgs := timedWaitArgs)
+        (memOpenKinds := fun _ => memOpenKinds_gap) 
         (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
           sysCalls_gap op hC hNT hW hWd ha64 hI hQ (dcRes hC).1 (dcRes hC).2)
         (sysCallsT := sysCallsT_of_writePState psRes)
@@ -124,7 +125,7 @@ theorem s3_partTaken_final :
               (fun f o hQ' => sysCallsT_of_writePState psRes f o hC hI hQ') (fun h => absurd h hE))
         (debugCalls := fun op _ => debugCalls_gap op) (failDsbTransaction := fun hC hI hQ => failDsbTransaction_gap hC hI hQ)
         (otherCalls := fun hC hW hWd ha64 hI hT => otherCalls_gap hC hW hWd ha64 hI hT)) :=
-  fun census drawsSafe hMNS hHeavy memRes timedWaitArgs dcRes psRes dispRes esbRes =>
+  fun census drawsSafe hMNS hHeavy memRes dcRes psRes dispRes esbRes =>
     s3_partTaken_of_gaps2 (Q := @PartTakenQ) (census := census) (drawsSafe := drawsSafe)
       (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
           S3SeeRetryFinal.seeRetryInv_of_link hMNS hHeavy H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI) (excArgs := excArgs_gap) (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
@@ -138,7 +139,7 @@ theorem s3_partTaken_final :
           obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
           exact memAtomicArgs_of_gapCtx va cmp op acc H hReach H.noMteStoreOnly hB hI hQ)
       (memExclusiveArgs := fun va size _ => memExclusiveArgs_gap va size) (memGcsGuard := memGcsGuard_gap)
-      (memOpenKinds := fun _ => memOpenKinds_gap) (timedWaitArgs := timedWaitArgs)
+      (memOpenKinds := fun _ => memOpenKinds_gap) 
       (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
         sysCalls_gap op hC hNT hW hWd ha64 hI hQ (dcRes hC).1 (dcRes hC).2)
       (sysCallsT := sysCallsT_of_writePState psRes)
