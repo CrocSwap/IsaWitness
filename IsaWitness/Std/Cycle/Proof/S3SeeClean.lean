@@ -6,6 +6,7 @@ public import IsaWitness.Std.Cycle.Proof.S3SeeRetry
 public import IsaWitness.Std.Cycle.Proof.S3TimedWaitCall
 import all IsaWitness.Std.Cycle.Proof.S3SeeRetry
 import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall
+import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall.Core
 import all IsaWitness.Std.Model.Run
 
 /-!

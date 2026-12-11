@@ -12,6 +12,7 @@ public import IsaWitness.Std.UserView.Decode.Forms.Internal.PacEntry
 import all IsaWitness.Std.Cycle.Proof.S3El3RouteDischarge
 import all IsaWitness.Std.Cycle.Proof.S3WaitHint
 import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall
+import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall.Core
 import all IsaWitness.Std.Cycle.Proof.S3ExcCalls
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
 import all IsaWitness.Std.Arch.Exception.Internal.EntryLiveness

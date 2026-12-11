@@ -15,6 +15,7 @@ public import IsaWitness.Std.UserView.Decode.Outcome.Internal.HintWaitOutcome
 public import IsaWitness.Std.Cycle.Proof.S3TimedWaitCall
 public import IsaWitness.Std.Cycle.Proof.S3PartTaken
 import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall
+import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall.Core
 import IsaWitness.Std.UserView.Decode.Handoff.Internal.TakeException
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
 import all IsaWitness.Std.Cycle.Kit.Pilot.Internal.ExecInvSat

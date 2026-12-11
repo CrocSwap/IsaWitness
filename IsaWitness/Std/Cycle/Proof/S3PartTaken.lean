@@ -61,6 +61,7 @@ import all IsaWitness.Std.Cycle.Proof.EntrySyncEnd
 import all IsaWitness.Std.Arch.Exception.Internal.UndefEntry
 import all IsaWitness.Std.Cycle.Kit.Pilot.Internal.ExecInvSat
 import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall
+import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall.Core
 import all IsaWitness.Std.Cycle.Proof.S3ReadTagFreeStmt
 public import IsaWitness.Std.Cycle.Proof.S3ReadPairCross
 public import IsaWitness.Std.Cycle.Proof.S3GapReadSimdMid

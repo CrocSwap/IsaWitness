@@ -26,6 +26,7 @@ import all IsaWitness.Std.Kit.LoadStore.Align
 import all IsaWitness.Std.Model.Regime
 import all IsaWitness.Std.Base.Draw
 import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall
+import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall.Core
 import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall.Defs
 public import IsaWitness.Std.Cycle.Proof.S3UserSysFp
 import all IsaWitness.Std.Cycle.Proof.S3UserSysFp

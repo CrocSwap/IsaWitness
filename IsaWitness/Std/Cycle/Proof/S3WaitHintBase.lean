@@ -9,6 +9,7 @@ public import IsaWitness.Std.Cycle.Proof.S3WaitHint
 public import IsaWitness.Std.Cycle.Proof.S3UserSysReg
 import all IsaWitness.Std.Cycle.Proof.S3WaitHint
 import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall
+import all IsaWitness.Std.Cycle.Proof.S3TimedWaitCall.Core
 import all IsaWitness.Std.Cycle.Proof.S3UserSysReg
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
