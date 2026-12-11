@@ -94,7 +94,11 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
         none⟩,
       ⟨"EL0 DC/IC by-VA operations: translation contract not yet proved", none⟩,
       ⟨"system-register/instruction and memory-access callees never raise SEE (model text: Error_See only in decode_*); proof pending",
-        none⟩],
+        none⟩,
+      ⟨"System PMU EL0 access off: FEAT_SPMU = false ∨ MDSCR_EL1.EnSPM = 0 (EL1 kernel configuration; " ++
+        "unmeasured on GB10 unless ID_AA64DFR1_EL1 decides SPMU)", none⟩,
+      ⟨"FP-kernel/LDP heavy forms (~77, listed in HeavyFormsSeeFree) raise only Undefined/ExceptionTaken/" ++
+        "Unpredictable; proof pending FP-library summary lemmas", none⟩],
     userView := IsaWitness.Std.L1.current.userView.map fun row =>
       if row.key = "projected per-form effect completeness" then
         { row with evidence := some ⟨_, @gb10_release_projectedEffects⟩ }
