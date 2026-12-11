@@ -347,6 +347,29 @@ theorem e_run {P : ArmFull.exception → Prop} {α : Type} (m : ArmFull.SailME �
 
 open Lean Meta Elab Term Command
 
+/-- A leaf that always ends `ok`: `nu_ok` with the result computed (`whnfD`), closed by `rfl`; no tactic syntax. -/
+meta def okLeaf (pred action : Expr) : TermElabM (Option Expr) := do
+  if ← isE action then return none
+  let goal ← mkFreshExprSyntheticOpaqueMVar (← judgeType pred action)
+  let saved ← saveState
+  try
+    let gs ← goal.mvarId!.apply (← mkConstWithFreshMVarLevels ``nu_ok)
+    let gs ← gs.filterM fun g => return !(← g.isAssigned)
+    let [g] := gs | throwError "nu_ok shape"
+    let (s, g) ← g.intro1P
+    g.withContext do
+      let r ← whnfD (mkApp action (mkFVar s))
+      unless r.isAppOfArity ``EStateM.Result.ok 5 do throwError "not ok"
+      let g ← g.existsIntro (r.getArg! 3)
+      let g ← g.existsIntro (r.getArg! 4)
+      g.refl
+    let pf ← instantiateMVars goal
+    if pf.hasMVar then throwError "open"
+    return some pf
+  catch _ =>
+    saved.restore
+    return none
+
 /-- The fixed leaf tactic. -/
 meta def leafProof (target : Expr) : TermElabM (Option Expr) := do
   let saved ← saveState
@@ -392,6 +415,28 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
     if head == jp then
       return mkAppN evidence args
   let e ← isE action
+  -- direct leaves (no tactic syntax): `pure` by `nu_pure`/`e_pure`, applied natively to the judged type
+  if head.isConstOf ``Pure.pure && args.size == 4 then
+    let goal ← mkFreshExprSyntheticOpaqueMVar (← judgeType pred action)
+    let saved ← saveState
+    try
+      let gs ← goal.mvarId!.apply (← mkConstWithFreshMVarLevels (if e then ``e_pure else ``nu_pure))
+      if (← gs.allM fun g => g.isAssigned) then
+        let pf ← instantiateMVars goal
+        unless pf.hasMVar do return pf
+      saved.restore
+    catch _ => saved.restore
+  -- `liftM`/`monadLift` into an early-return block: the `ExceptT.lift` law (the kernel unfolds the lift)
+  if e && (head.isConstOf ``liftM || head.isConstOf ``MonadLiftT.monadLift || head.isConstOf ``MonadLift.monadLift) && args.size >= 1 then
+    let x := args.back!
+    let saved ← saveState
+    try
+      let hx ← proveCore cache stem pred x known (depth+1)
+      let .app (.app (.app (.const ``ExceptT _) ε') _) _ ← whnfR (← inferType action) |
+        throwError "no-user: lift type shape"
+      let γ := ε'.getAppArgs.back!
+      return ← checkLaw pred (← mkAppOptM ``e_lift #[none, none, some γ, none, some x, some hx]) action "liftM"
+    catch _ => saved.restore
   -- early-return block run
   if head.isConstOf ``ArmFull.SailME.run && args.size == 2 then
     let m := args[1]!
@@ -553,7 +598,10 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
               return ← mkExpectedTypeHint proof (← judgeType pred action)
         let value := definition.value.instantiateLevelParams definition.levelParams levels
         return ← mkExpectedTypeHint (← proveCore cache stem pred (mkAppN value args).headBeta known (depth+1)) (← judgeType pred action)
-  if let some proof ← leafProof (← judgeType pred action) then return proof
+  if let some proof ← okLeaf pred action then return proof
+  -- an `assert` is never closed by the leaf tactic (its condition is a parameter): unfold it directly
+  unless head.isConstOf ``ArmFull.assert || head.isConstOf ``Sail.ConcurrencyInterfaceV1.PreSail.assert do
+    if let some proof ← leafProof (← judgeType pred action) then return proof
   if let some unfolded ← unfoldDefinition? action then
     if unfolded != action then
       return ← mkExpectedTypeHint (← proveCore cache stem pred unfolded known (depth+1)) (← judgeType pred action)
