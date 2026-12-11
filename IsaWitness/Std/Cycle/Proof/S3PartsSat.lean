@@ -192,6 +192,7 @@ private theorem wS3HypBase : S3HypBase wInv (witState witMemMapped) witMappedCfg
   ls64Dep := fun h => by rcases h with h | h <;> exact absurd h (by decide)
   noMteStoreOnly := by decide +kernel
   pmuUserOff := by unfold PerfUserAccessOff; decide +kernel
+  mte4PAuth2 := fun h => absurd h (by decide +kernel)
   esbCfg := by
     intro alt halt pa a g p hok hesb
     obtain ⟨a', g', p', hout, hupd⟩ := altGood_spec (List.all_eq_true.mp wAlts_good alt halt)

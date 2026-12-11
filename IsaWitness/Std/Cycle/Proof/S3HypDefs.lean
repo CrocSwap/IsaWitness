@@ -113,6 +113,10 @@ structure S3HypBase (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (
   only via the `perf_user_access` sysctl, off by default): the schema's `PerfUserAccessOff`
   (`PMUSERENR_EL0` bits EN, CR, ER, UEN, IR clear; text aligned with burn-5's `PerfOffAt`). -/
   pmuUserOff : PerfUserAccessOff s
+  /-- AMENDMENT (decision 133): excludes the configuration where the Arm model asserts (AddPAC/Auth with
+  EffectiveMTX = 1 and no PAuth2): MTX with no enhanced PAC is unsupported by the model. EffectiveMTX = 1 needs
+  FEAT_MTE4, and HaveEnhancedPAC2 is FEAT_PAuth2, so this field removes both asserts (sail 21805 and 21665). -/
+  mte4PAuth2 : featureAt s.regs .FEAT_MTE4 = true → featureAt s.regs .FEAT_PAuth2 = true
 
 /-- **The S3 hypotheses**: `S3HypBase` and data-memory backing. -/
 structure S3Hyp (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) : Prop

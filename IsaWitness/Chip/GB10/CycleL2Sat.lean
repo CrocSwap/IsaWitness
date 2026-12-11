@@ -94,6 +94,7 @@ private theorem vSS : (vheWitness (-1)).regs.PSTATE.SS = 0#1 := vheRegs.2.2.2.2.
 private theorem vLs64 : featureAt (vheWitness (-1)).regs .FEAT_LS64 = false := vheRegs.2.2.2.2.2.2.2.1
 private theorem vBtt : (match (vheWitness (-1)).regs.Branchtypetaken with | .BranchType_RESET => false | _ => true) = true := vheRegs.2.2.2.2.2.2.2.2.1
 private theorem vMteSO : featureAt (vheWitness (-1)).regs .FEAT_MTE_STORE_ONLY = false := vheRegs.2.2.2.2.2.2.2.2.2.1
+private theorem vMte4 : featureAt (vheWitness (-1)).regs .FEAT_MTE4 = false := by decide +kernel
 private theorem vPmu : Register.PMUSERENR_EL0.get (vheWitness (-1)).regs &&& 0x3D#64 = 0#64 := vheRegs.2.2.2.2.2.2.2.2.2.2.1
 private theorem vLs64V : featureAt (vheWitness (-1)).regs .FEAT_LS64_V = false := vheRegs.2.2.2.2.2.2.2.2.2.2.2.1
 private theorem vLs64Acc : featureAt (vheWitness (-1)).regs .FEAT_LS64_ACCDATA = false := vheRegs.2.2.2.2.2.2.2.2.2.2.2.2
@@ -978,11 +979,15 @@ theorem gb10_cycle_hyps_sat_1210 :
             _get_EDSCR_Type_INTdis (Register._EDSCR.get s.regs) = 0b00#2) ∧
       -- signed batch 2 (2026-12-11): FEAT_MTE_STORE_ONLY off; EL0 PMU access off (decision 45)
       featureAt s.regs .FEAT_MTE_STORE_ONLY = false ∧
-      PerfUserAccessOff s := by
+      PerfUserAccessOff s ∧
+      -- decision 133: FEAT_MTE4 -> FEAT_PAuth2 (GB10: FEAT_MTE4 not implemented, Data.lean)
+      (featureAt s.regs .FEAT_MTE4 = true → featureAt s.regs .FEAT_PAuth2 = true) := by
   obtain ⟨m, k, tlb, emu, el0, a64, see⟩ := gb10FaultState_cfg
   obtain ⟨btt, il, ss, ls64, ns⟩ := vhe_regs_new
   have mteSO : featureAt (vheWitness (-1)).regs .FEAT_MTE_STORE_ONLY = false := vMteSO
   have pmuOff : Register.PMUSERENR_EL0.get (vheWitness (-1)).regs &&& 0x3D#64 = 0#64 := vPmu
+  have mte4 : featureAt (vheWitness (-1)).regs .FEAT_MTE4 = true →
+      featureAt (vheWitness (-1)).regs .FEAT_PAuth2 = true := fun h => by rw [vMte4] at h; cases h
   obtain ⟨sync, intc⟩ := gb10_entryConfigs gb10FaultState m (CycleL2Cfg.gb10_userReadyCycle _ m k emu el0 a64 see)
   refine ⟨gb10FaultState, wCfg, wAcc, m, k, tlb, emu, el0, a64, see, ss, acc_eq, htr, ?_, ?_, ?_, btt,
     fault_residuals, ?_, il, sync, intc, (fun _ h => by change featureAt (vheWitness (-1)).regs .FEAT_LS64 = true at h; rw [ls64] at h; cases h), ns, memPremises,
@@ -992,7 +997,7 @@ theorem gb10_cycle_hyps_sat_1210 :
       have ha : featureAt (vheWitness (-1)).regs .FEAT_LS64_ACCDATA = false := vLs64Acc
       change featureAt (vheWitness (-1)).regs .FEAT_LS64_V = true ∨
         featureAt (vheWitness (-1)).regs .FEAT_LS64_ACCDATA = true at h
-      rw [hv, ha] at h; simp at h), ?_, ?_, mteSO, pmuOff⟩
+      rw [hv, ha] at h; simp at h), ?_, ?_, mteSO, pmuOff, mte4⟩
   · intro _ alt halt pa a g p hok
     rw [allFault alt halt] at hok; cases hok
   · intro alt halt pa a g p hok
@@ -1048,13 +1053,17 @@ theorem gb10_cycle_hyps_sat_mapped_1210 :
             _get_EDSCR_Type_INTdis (Register._EDSCR.get s.regs) = 0b00#2) ∧
       -- signed batch 2 (2026-12-11): FEAT_MTE_STORE_ONLY off; EL0 PMU access off (decision 45)
       featureAt s.regs .FEAT_MTE_STORE_ONLY = false ∧
-      PerfUserAccessOff s := by
+      PerfUserAccessOff s ∧
+      -- decision 133: FEAT_MTE4 -> FEAT_PAuth2 (GB10: FEAT_MTE4 not implemented, Data.lean)
+      (featureAt s.regs .FEAT_MTE4 = true → featureAt s.regs .FEAT_PAuth2 = true) := by
   obtain ⟨s, c, acc, inv, m, k, tlb, emu, el0, a64, see, hacc, htr, hnv, hw, hscope, hcls⟩ := gb10_cycle_hyps_sat_mapped
   -- unfold the existential to the concrete state for the new conjuncts
   obtain ⟨m, k, tlb, emu, el0, a64, see⟩ := Mapped.st_cfg (u := false)
   obtain ⟨btt, il, ss, ls64, ns⟩ := vhe_regs_new
   have mteSO : featureAt (vheWitness (-1)).regs .FEAT_MTE_STORE_ONLY = false := vMteSO
   have pmuOff : Register.PMUSERENR_EL0.get (vheWitness (-1)).regs &&& 0x3D#64 = 0#64 := vPmu
+  have mte4 : featureAt (vheWitness (-1)).regs .FEAT_MTE4 = true →
+      featureAt (vheWitness (-1)).regs .FEAT_PAuth2 = true := fun h => by rw [vMte4] at h; cases h
   obtain ⟨sync, intc⟩ := gb10_entryConfigs (Mapped.st false) m (CycleL2Cfg.gb10_userReadyCycle _ m k emu el0 a64 see)
   have hldx : Cycle.Proof.LdxpOverlap128Word (Mapped.wordAt false) = false := by decide +kernel
   refine ⟨Mapped.st false, Mapped.wCfg false, Mapped.wAcc false, Cycle.Proof.fullInventory, m, k, tlb, emu, el0, a64, see, ss,
@@ -1067,7 +1076,7 @@ theorem gb10_cycle_hyps_sat_mapped_1210 :
       change featureAt (vheWitness (-1)).regs .FEAT_LS64_V = true ∨
         featureAt (vheWitness (-1)).regs .FEAT_LS64_ACCDATA = true at h
       rw [hv, ha] at h; simp at h),
-    (fun _ _ h => h), ?_, ?_, mteSO, pmuOff⟩
+    (fun _ _ h => h), ?_, ?_, mteSO, pmuOff, mte4⟩
   · have hne : (translate (Mapped.wCfg false) (memOf (Mapped.st false)) (accessOf (Mapped.wAcc false) true)
         (Mapped.st false).regs._PC).alts ≠ [] := by
       rw [Mapped.pc0, Mapped.memOf_st]; exact Mapped.altsNe

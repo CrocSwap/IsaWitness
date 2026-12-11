@@ -87,6 +87,37 @@ private theorem OkR.runVal {α : Type} {m : SailM α} {s0 s : State} {P : α →
   · rename_i w u hr; cases hv; exact (h _ _ _ hs hr).2
   · cases hv
 
+set_option maxRecDepth 100000 in
+/-- Run-OK facts the stage 1 parameter programs reach several times, proved once (`det_tac` per call site
+re-derived each, 12 s for the granule query alone). -/
+private theorem haveS1TG_ok (tgx : TGx) (s0 : State) : OkR (AArch64_HaveS1TG tgx) s0 (fun _ => True) :=
+  OkR.ofDetH (R := fun _ _ => True) (by det_tac)
+
+set_option maxRecDepth 100000 in
+private theorem el2Enabled_ok (s0 : State) : OkR (EL2Enabled ()) s0 (fun _ => True) :=
+  OkR.ofDetH (R := fun _ _ => True) (by det_tac)
+
+set_option maxRecDepth 100000 in
+private theorem sctlr2El2_ok (s0 : State) : OkR (IsSCTLR2EL2Enabled ()) s0 (fun _ => True) :=
+  OkR.ofDetH (R := fun _ _ => True) (by det_tac)
+
+set_option maxRecDepth 100000 in
+private theorem tcr2El1_ok (s0 : State) : OkR (IsTCR2EL1Enabled ()) s0 (fun _ => True) :=
+  OkR.ofDetH (R := fun _ _ => True) (by det_tac)
+
+set_option maxRecDepth 100000 in
+private theorem tcr2El2_ok (s0 : State) : OkR (IsTCR2EL2Enabled ()) s0 (fun _ => True) :=
+  OkR.ofDetH (R := fun _ _ => True) (by det_tac)
+
+set_option maxRecDepth 100000 in
+private theorem undefS1TTW_ok (l : ChoiceLabel) (s0 : State) :
+    OkR (undefined_S1TTWParams l ()) s0 (fun _ => True) :=
+  OkR.ofDetH (R := fun _ _ => True) (by det_tac)
+
+private theorem iteFalse_ok {c : Prop} [Decidable c] {x : SailM Bool} {s0 : State}
+    (h : OkR x s0 (fun _ => True)) : OkR (if c then x else pure false) s0 (fun _ => True) :=
+  OkR.ite (fun _ => h) (fun _ => OkR.pure trivial)
+
 /-- Walk parameters whose stage 1 controls (`ee`, `ha`, `hd`) equal those of `w`. -/
 private abbrev SameCtl (w a : S1TTWParams) : Prop := a.ee = w.ee ∧ a.ha = w.ha ∧ a.hd = w.hd
 
@@ -156,6 +187,17 @@ meta def okrStepCore : Lean.Elab.Tactic.TacticM Unit := do
       let saved ← Lean.Elab.Tactic.saveState
       try
         run (← `(tactic| (refine OkR.bind (OkR.ofEvalTo (by first | assumption | eval_tac)) (fun _ h => ?_); subst h)))
+        return
+      catch _ => saved.restore (restoreInfo := false)
+      let saved ← Lean.Elab.Tactic.saveState
+      try
+        run (← `(tactic| first
+          | refine OkR.bind (haveS1TG_ok _ _) (fun _ _ => ?_)
+          | refine OkR.bind (el2Enabled_ok _) (fun _ _ => ?_)
+          | refine OkR.bind (iteFalse_ok (sctlr2El2_ok _)) (fun _ _ => ?_)
+          | refine OkR.bind (iteFalse_ok (tcr2El1_ok _)) (fun _ _ => ?_)
+          | refine OkR.bind (iteFalse_ok (tcr2El2_ok _)) (fun _ _ => ?_)
+          | refine OkR.bind (undefS1TTW_ok _ _) (fun _ _ => ?_)))
         return
       catch _ => saved.restore (restoreInfo := false)
       let saved ← Lean.Elab.Tactic.saveState
