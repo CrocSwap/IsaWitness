@@ -93,7 +93,7 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
       ⟨"ordered pair loads (LDIAPP, FEAT_LRCPC3) outside 16-byte halves not covered; vacuous on GB10 (LRCPC3 off)",
         none⟩,
       ⟨"EL0 DC/IC by-VA operations: translation contract not yet proved", none⟩,
-      ⟨"Sys register/instruction callees never raise SEE (model text: Error_See only in decode_*); proof pending NoUser tool fix",
+      ⟨"system-register/instruction and memory-access callees never raise SEE (model text: Error_See only in decode_*); proof pending",
         none⟩],
     userView := IsaWitness.Std.L1.current.userView.map fun row =>
       if row.key = "projected per-form effect completeness" then

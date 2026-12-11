@@ -65,7 +65,7 @@ private theorem cfgAt_agree (s m : State) (va : BitVec 64) (ha : Agree translati
   unfold cfgAt
   rw [E q_regime]
   cases hr : runVal (TranslationRegime EL0) s with
-  | none => rfl
+  | none => dsimp only [Bind.bind, Option.bind]
   | some r =>
     cases r
     case Regime_EL10 =>
