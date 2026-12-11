@@ -1,0 +1,108 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Chip.GB10.CycleEntryNoME
+public import IsaWitness.Chip.GB10.CycleInterruptNoME
+public import IsaWitness.Std.Release.Card.Internal.L1Card
+public import IsaWitness.Chip.GB10.ReleaseBttCatalogue
+public import IsaWitness.Chip.GB10.ReleaseDecodeReceipts
+public import IsaWitness.Chip.GB10.ReleaseProjection
+public import IsaWitness.Chip.GB10.ReleaseOutcomeCatalogue
+public import IsaWitness.Chip.GB10.ReleaseSelectedCycle
+import IsaWitness.Std.Arch.Exception.RoutedFootprint
+
+public section
+open Sail ArmFull
+open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.UserView
+open IsaWitness.Chip
+
+namespace IsaWitness.Chip.GB10
+set_option autoImplicit false
+
+/-- Both complete-entry obligations of the GB10 release, under the execution
+phase, the matching chip profile, and the approved instruction-fetch backing. -/
+theorem gb10_completeExceptionEntry_noME {I : State → Prop}
+    (phase : ∀ s, I s → CycleExecReady s)
+    (profile : ∀ s, I s → ∃ f, UserReady f s ∧ MatchesChipFull gb10 s.regs)
+    (fetchMem : ∀ s, I s → FetchScope s → ∃ c, cfgAt s s.regs._PC = some c ∧
+      (∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
+        ∀ pa attrs nG gp, alt.outcome = .ok pa attrs nG gp → attrs.device = false) ∧
+      ReleaseFetchBacking gb10 s c) :
+    ExcEntryNoME I ∧ IntEntryNoME I :=
+  ⟨gb10_excEntryNoME phase profile fetchMem, gb10_intEntryNoME phase profile⟩
+
+private theorem releaseForms_covered {indices : List Nat}
+    (checked : gb10ReleaseForms.all (fun form => decide (form.ctorIdx ∈ indices)) = true) :
+    ∀ form ∈ gb10ReleaseForms, form.ctorIdx ∈ indices :=
+  fun form inRelease => of_decide_eq_true (List.all_eq_true.mp checked form inRelease)
+
+private def completeDecodeNoME : Option L1.Evidence :=
+  if checked : gb10ReleaseForms.all (fun form => decide
+      (form.ctorIdx ∈ releaseDecodeReceipts.map (fun row => row.1.ctorIdx))) = true then
+    let covered : ∀ form ∈ gb10ReleaseForms, ∃ certified proof,
+        (certified, proof) ∈ releaseDecodeReceipts ∧ certified.ctorIdx = form.ctorIdx := by
+      intro form inRelease
+      obtain ⟨⟨certified, proof⟩, receipt, same⟩ :=
+        List.mem_map.mp (releaseForms_covered checked form inRelease)
+      exact ⟨certified, proof, receipt, same⟩
+    some ⟨_, covered⟩
+  else none
+
+private def completeBranchDecode : Option L1.Evidence :=
+  if checked : gb10ReleaseForms.all (fun form =>
+      decide (form.ctorIdx ∈ gb10BranchDecodeForms.map Form.ctorIdx)) = true then
+    some ⟨_, And.intro (releaseForms_covered checked) (@gb10_selectedDecodeKeepsBtt)⟩
+  else none
+
+private theorem releaseOutcomeForms_covered (empty : releaseOutcomePending = []) :
+    ∀ form ∈ gb10ReleaseForms, form.ctorIdx ∈ gb10ReleaseOutcomeRows.map (fun row => row.form.ctorIdx) := by
+  intro form inRelease
+  by_cases present : form.ctorIdx ∈ gb10ReleaseOutcomeRows.map (fun row => row.form.ctorIdx)
+  · exact present
+  have filtered : form ∈ gb10ReleaseForms.filter
+      (fun f => !(gb10ReleaseOutcomeRows.map (fun row => row.form.ctorIdx)).contains f.ctorIdx) :=
+    List.mem_filter.mpr ⟨inRelease, by simp [present]⟩
+  rw [gb10_release_outcome_audit.2.2.1, empty] at filtered
+  exact (List.not_mem_nil filtered).elim
+
+private def completeSelectedCycle : Option L1.Evidence :=
+  if empty : releaseOutcomePending.isEmpty = true then
+    some ⟨_, And.intro (releaseOutcomeForms_covered (List.isEmpty_iff.mp empty)) (@gb10_release_selected_cycle_debugOff gb10ReleaseOutcomeRows)⟩
+  else none
+
+/-- The release card attaches the checked GB10 form and exception-entry proofs. -/
+def releaseL1Card : IsaWitness.Std.L1.Card :=
+  { IsaWitness.Std.L1.current with
+    forms := (IsaWitness.Std.L1.current.forms.map fun row =>
+      if row.key = IsaWitness.Std.L1.releaseDecodeNoMEKey then
+        { row with evidence := completeDecodeNoME }
+      else if row.key = "per-form decode-execute keeps Branchtypetaken != RESET at EL0 (hDec of bttPreserved_at)" then
+        { row with evidence := completeBranchDecode }
+      else row) ++ [
+      ⟨"checked decoder branch-state preservation at the release latch",
+        some ⟨_, @gb10_selectedDecodeKeepsBtt⟩⟩] ++
+      releaseDecodeReceipts.map (fun (form, evidence) => ⟨"NoME: " ++ form.name, some evidence⟩),
+    cycle := IsaWitness.Std.L1.current.cycle ++ [
+      ⟨"GB10 cycle uses lawful Sail reals (the standard Rat instance satisfies SailReal.Laws)",
+        some ⟨_, gb10_release_real_scope_inhabited⟩⟩],
+    userView := IsaWitness.Std.L1.current.userView.map fun row =>
+      if row.key = "projected per-form effect completeness" then
+        { row with evidence := some ⟨_, @gb10_release_projectedEffects⟩ }
+      else row,
+    exception := IsaWitness.Std.L1.current.exception.map fun row =>
+      if row.key = IsaWitness.Std.L1.completeExceptionEntryNoMEKey then
+        { row with evidence := some ⟨_, @gb10_completeExceptionEntry_noME⟩ }
+      else if row.key = "TakeException footprint restoration" then
+        { row with evidence := some ⟨_, Exception.Iesb.routed_footprintRestore⟩ }
+      else if row.key = "no step throws an SError (NoSErrorStep, hypothesis of cycle_noModelError)" then
+        { row with evidence := completeSelectedCycle }
+      else row,
+    debug := IsaWitness.Std.L1.current.debug.map fun row =>
+      if row.key = "complete per-cycle off-frame coverage" then
+        { row with evidence := completeSelectedCycle }
+      else row }
+
+
+end IsaWitness.Chip.GB10
+end
