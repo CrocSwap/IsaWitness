@@ -77,11 +77,11 @@ public import IsaWitness.Std.Cycle.Proof.S3EsbScope
 
 /-! # S3 part-taken with the run-level memory scope exclusion (decision 159.3)
 
-`MemCallRes` (a call condition over every VA) is false; it was replaced by a SCOPE exclusion on the run
-(`MemScopeQ`). Both of its parts are now discharged, so `MemScopeQ` is `True`: accesses straddling VA bit 55 fault at
+The per-call memory residual of decisions 111/121 (a call condition over every VA) was false; it was replaced by a
+SCOPE exclusion on the run (`MemScopeQ`). Both of its parts are now discharged, so `MemScopeQ` is `True`: accesses straddling VA bit 55 fault at
 their first byte under the kernel's `E0PD1` (plan item 3.6), and ordered `.readP` calls outside the AdvSIMD 16-byte
-halves have their own call premises (plan item 3.7, decision 224; `S3GapStraddleArgs`). The name is kept so that
-statements over `LandScopeQ` keep their shape. `s3_partTaken_of_gaps2_scoped` is `s3_partTaken_of_gaps2` with the
+halves have their own call premises (plan item 3.7, decision 224; `S3GapStraddleArgs`). The land scope `LandScopeQ`
+no longer names it (decision 239); it is kept for the statements that do. `s3_partTaken_of_gaps2_scoped` is `s3_partTaken_of_gaps2` with the
 census at `Q`, the gaps at `P`, and `Q ∧ MemScopeQ → P`. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

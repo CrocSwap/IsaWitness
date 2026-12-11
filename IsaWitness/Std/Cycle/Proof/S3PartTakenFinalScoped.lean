@@ -36,7 +36,7 @@ set_option autoImplicit false
 
 public section
 
-/-- **Call scope of the land theorem** (decisions 159, 160), besides `MemScopeQ`: no `SYS` / `SYSL` / `SYSP` into the IMPLEMENTATION
+/-- **Call scope of the land theorem** (decisions 159, 160): no `SYS` / `SYSL` / `SYSP` into the IMPLEMENTATION
 DEFINED SYS space (`SysImpScope`, decision 173; the `MSR` encoding exclusions were retired by decisions 172 and 184), no `SYS` at the
 DC GVA / GZVA encodings (`SysTagZeroScope`, decision 195: the model does not gate them on FEAT_MTE2), and (decision 167) no `.defect` call (the reachable LDXP/LDAXP overlapping-register UNKNOWN draw). -/
 @[expose] def CallScopeQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
@@ -44,8 +44,9 @@ DC GVA / GZVA encodings (`SysTagZeroScope`, decision 195: the model does not gat
   | _, _, .defect _ => False
   | _, _, _ => True
 
-/-- The land theorem's run scope `S` (decision 160): `MemScopeQ ∧ CallScopeQ`; `MemScopeQ` is `True` (plan item 3.7). -/
-@[expose] def LandScopeQ {α : Type} (u : IsaWitness.Std.State) (c : Call α) : Prop := MemScopeQ u c ∧ CallScopeQ u c
+/-- The land theorem's run scope `S` (decisions 160, 239): `CallScopeQ`. The memory conjunct `MemScopeQ` was dropped
+once it became `True` (plan item 3.7, `memScopeQ_holds`). -/
+@[expose] def LandScopeQ {α : Type} (u : IsaWitness.Std.State) (c : Call α) : Prop := CallScopeQ u c
 
 /-- The land scope names no `.defect` call (decision 167), so the census condition `CensusQ` gives `PartTakenQ` under it. -/
 theorem noDefect_of_callScope {α : Type} (u : IsaWitness.Std.State) (c : Call α) (h : CallScopeQ u c) : NoDefectQ u c := by
@@ -56,13 +57,13 @@ theorem writePStateRes_proved : WritePStateRes :=
   fun field operand hI hQ => SysGen.sys_writePState_runOK2 field operand hI hQ
 
 /-- **S3 part-taken at `PartTakenQ`, scoped (decisions 159.3, 160)**: `s3_partTaken_final` without the false
-`MemCallRes`; its conclusion is `PartTakenScopedBy LandScopeQ` (runs with an ordered ASIMD pair load outside its
-halves are outside scope; bit-55-straddling data accesses are in scope, plan item 3.6). -/
+per-call memory residual of decisions 111/121; its conclusion is `PartTakenScopedBy LandScopeQ`, a call scope only
+(bit-55-straddling data accesses and ordered pair loads outside the AdvSIMD halves are in scope, plan items 3.6 and 3.7). -/
 theorem s3_partTaken_final_scoped :
     type_of% (fun census drawsSafe (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
         (dcRes : DcLeavesRes) (dispRes : SysRegDispatchRes) =>
       s3_partTaken_of_gaps2_scoped (Q := @CensusQ) (S := @LandScopeQ) (P := fun u c => PartTakenQ u c ∧ LandScopeQ u c)
-        (census := census) (drawsSafe := drawsSafe) (hP := fun u c h1 h2 => ⟨h1 (noDefect_of_callScope u c h2.2), h2⟩)
+        (census := census) (drawsSafe := drawsSafe) (hP := fun u c h1 h2 => ⟨h1 (noDefect_of_callScope u c h2), h2⟩)
         (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
           S3SeeRetryFinal.seeRetryInv_of_link hMNS hHeavy H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
         (excArgs := fun e hI h => excArgs_gap e hI h.1)
@@ -91,7 +92,7 @@ theorem s3_partTaken_final_scoped :
            fun va acc tag h => r.2.2.1 va acc tag h.1, fun va acc hf h => r.2.2.2.1 va acc hf h.1,
            fun va v acc hf h => r.2.2.2.2.1 va v acc hf h.1, fun va v acc hf h => r.2.2.2.2.2 va v acc hf h.1⟩)
         (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
-          sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 hQ.2.2.2
+          sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 hQ.2.2
             (DcVa.dcByVa_sysLeafOK hW ha64 (dcRes hC).1) (dcRes hC).2)
         (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
         (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes)
@@ -109,7 +110,7 @@ theorem s3_partTaken_final_scoped :
           ⟨fun op h => r.1 op h.1, fun op h => r.2.1 op h.1, fun q h => r.2.2.1 q h.1, fun d h => r.2.2.2 d h.1⟩)) :=
   fun census drawsSafe hMNS hHeavy dcRes dispRes =>
     s3_partTaken_of_gaps2_scoped (Q := @CensusQ) (S := @LandScopeQ) (P := fun u c => PartTakenQ u c ∧ LandScopeQ u c)
-        (census := census) (drawsSafe := drawsSafe) (hP := fun u c h1 h2 => ⟨h1 (noDefect_of_callScope u c h2.2), h2⟩)
+        (census := census) (drawsSafe := drawsSafe) (hP := fun u c h1 h2 => ⟨h1 (noDefect_of_callScope u c h2), h2⟩)
         (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
           S3SeeRetryFinal.seeRetryInv_of_link hMNS hHeavy H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
         (excArgs := fun e hI h => excArgs_gap e hI h.1)
@@ -138,7 +139,7 @@ theorem s3_partTaken_final_scoped :
            fun va acc tag h => r.2.2.1 va acc tag h.1, fun va acc hf h => r.2.2.2.1 va acc hf h.1,
            fun va v acc hf h => r.2.2.2.2.1 va v acc hf h.1, fun va v acc hf h => r.2.2.2.2.2 va v acc hf h.1⟩)
         (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
-          sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 hQ.2.2.2
+          sysCalls_gap op hC hNT hW hWd ha64 hI hQ.1 hQ.2.2
             (DcVa.dcByVa_sysLeafOK hW ha64 (dcRes hC).1) (dcRes hC).2)
         (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
         (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes)

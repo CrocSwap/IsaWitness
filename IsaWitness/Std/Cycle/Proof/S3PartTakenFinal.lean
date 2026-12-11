@@ -53,18 +53,9 @@ theorem userSysOtherCalls_gap {W : Footprint} {sX u : IsaWitness.Std.State} (op 
 /-! ## Residuals of the bound gaps (decision 145)
 
 Each covers only what the gap closers leave open; the card rows and named exclusions keep their decision numbers:
-the per-call card rows of Gaps 4/5 (decisions 111, 121), the DC / IC translation contract and DC ZVA of Gap 11 (decisions 123, 194, 195), burn-5's
+the DC / IC translation contract and DC ZVA of Gap 11 (decisions 123, 194, 195), burn-5's
 PSTATE write (11T), pipeline's register dispatch (11R; it carries `OpenRootsOK`, `UnallocOK`, `SpmOffAt`), and the
 `ESB` hint case of Gap 12T (its call facts are word-scoped, decision 115 Q12d). -/
-
-/-- Gaps 4 / 5 per-call residuals: `NoVaRangeStraddle` (decision 111) and `¬ OrderedOffHalvesP` (decision 121). -/
-abbrev MemCallRes : Prop :=
-  ∀ {W : Footprint} {sX u : IsaWitness.Std.State}, GapCtx W sX → ExecInvW W sX u →
-    (∀ va n acc, PartTakenQ u (.mem (.read va n acc)) → NoVaRangeStraddle va n) ∧
-    (∀ va n acc pair, PartTakenQ u (.mem (.readP va n acc pair)) → NoVaRangeStraddle va n) ∧
-    (∀ va n acc pair, PartTakenQ u (.mem (.readP va n acc pair)) → ¬ OrderedOffHalvesP va n acc pair) ∧
-    (∀ va n acc v, PartTakenQ u (.mem (.write va n acc v)) → NoVaRangeStraddle va n) ∧
-    (∀ va n acc pair v, PartTakenQ u (.mem (.writeP va n acc pair v)) → NoVaRangeStraddle va n)
 
 /-- Gap 11 residuals (decisions 123, 194, 195): the DC / IC translation contract (the 14 by-VA leaves are proved under
 it, `DcVa.dcByVa_sysLeafOK`) and the DC ZVA leaf. DC GVA / GZVA are out of scope (`SysTagZeroScope`, decision 195). -/
