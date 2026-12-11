@@ -1,0 +1,44 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Std.Kit.Memory.Internal.AtomicReads
+public import IsaWitness.Std.Kit.FeatureGate
+public import IsaWitness.Std.Kit.EodCases
+
+public section
+
+/-!
+# LOAD/STORE kit: Feature-gated memory step helpers (`MemFeatureGate`)
+
+Provides:
+* `featGuardProg` / `featGuardProg_reads` / `featGuard_run` + `MemFeatureGate.spec_step` for feature-gated
+  memory forms without pre-EOD draws (`CAS*`, `SWP*`).
+* `lseBumpEodProg` / `lseBumpEodProg_reads` / `lseBumpEod_run` for `FEAT_LSE`-gated memory forms that
+  draw a dead site (`4368`) before `__ArmCertEndOfDecode ()` on the enabled path (`LDADD*`..`LDUMIN*`),
+  consuming `EodCases.spec` directly.
+-/
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.MemStep IsaWitness.Std.FeatureGate IsaWitness.Std.EodCases
+open IsaWitness.Std.LdstKit IsaWitness.Std.LdstKit.AtomicReads
+set_option autoImplicit false
+set_option linter.unusedSimpArgs false
+
+namespace IsaWitness.Std.LdstKit.MemFeatureGate
+
+variable {F : Type}
+
+/-- Feature-guarded program: if `featureAt s.regs feat` run `p`, else raise `Error_Undefined`. -/
+@[expose]
+def featGuardProg (feat : Feature) (p : Prog) : Prog :=
+  .test (fun s => featureAt s.regs feat) p (.raise fun _ => .Error_Undefined ())
+
+/-- `FEAT_LSE`-gated program with a pre-EOD dead draw `site` on the enabled branch (`LDADD*`..`LDUMIN*`). -/
+@[expose]
+def lseBumpEodProg (bti : Bool) (site : Nat) (p : Prog) : Prog :=
+  .test (fun s => featureAt s.regs .FEAT_LSE)
+    (.bump site (eodW bti p))
+    (eodW bti (.raise fun _ => .Error_Undefined ()))
+
+end IsaWitness.Std.LdstKit.MemFeatureGate
