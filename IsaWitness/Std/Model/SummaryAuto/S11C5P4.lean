@@ -1,0 +1,149 @@
+module
+public import IsaWitness.Std.Model.Summary.Gen
+public import IsaWitness.Std.Model.SummaryAuto.S01C1P1
+public import IsaWitness.Std.Model.SummaryAuto.S01C1P2
+public import IsaWitness.Std.Model.SummaryAuto.S01C1P3
+public import IsaWitness.Std.Model.SummaryAuto.S01C1P4
+public import IsaWitness.Std.Model.SummaryAuto.S01C2P1
+public import IsaWitness.Std.Model.SummaryAuto.S01C2P2
+public import IsaWitness.Std.Model.SummaryAuto.S01C2P3
+public import IsaWitness.Std.Model.SummaryAuto.S01C2P4
+public import IsaWitness.Std.Model.SummaryAuto.S01C3P1
+public import IsaWitness.Std.Model.SummaryAuto.S01C3P2
+public import IsaWitness.Std.Model.SummaryAuto.S01C3P3
+public import IsaWitness.Std.Model.SummaryAuto.S01C3P4
+public import IsaWitness.Std.Model.SummaryAuto.S01C4P1
+public import IsaWitness.Std.Model.SummaryAuto.S01C4P2
+public import IsaWitness.Std.Model.SummaryAuto.S01C4P3
+public import IsaWitness.Std.Model.SummaryAuto.S01C4P4
+public import IsaWitness.Std.Model.SummaryAuto.S02C1P1
+public import IsaWitness.Std.Model.SummaryAuto.S02C1P2
+public import IsaWitness.Std.Model.SummaryAuto.S02C1P3
+public import IsaWitness.Std.Model.SummaryAuto.S02C1P4
+public import IsaWitness.Std.Model.SummaryAuto.S02C2P1
+public import IsaWitness.Std.Model.SummaryAuto.S02C2P2
+public import IsaWitness.Std.Model.SummaryAuto.S02C2P3
+public import IsaWitness.Std.Model.SummaryAuto.S02C2P4
+public import IsaWitness.Std.Model.SummaryAuto.S03C1P1
+public import IsaWitness.Std.Model.SummaryAuto.S03C1P2
+public import IsaWitness.Std.Model.SummaryAuto.S03C1P3
+public import IsaWitness.Std.Model.SummaryAuto.S03C1P4
+public import IsaWitness.Std.Model.SummaryAuto.S04C1P1
+public import IsaWitness.Std.Model.SummaryAuto.S04C1P2
+public import IsaWitness.Std.Model.SummaryAuto.S04C1P3
+public import IsaWitness.Std.Model.SummaryAuto.S04C1P4
+public import IsaWitness.Std.Model.SummaryAuto.S05C1P1
+public import IsaWitness.Std.Model.SummaryAuto.S05C1P2
+public import IsaWitness.Std.Model.SummaryAuto.S05C1P3
+public import IsaWitness.Std.Model.SummaryAuto.S06C1
+public import IsaWitness.Std.Model.SummaryAuto.S07C1P1
+public import IsaWitness.Std.Model.SummaryAuto.S07C1P2
+public import IsaWitness.Std.Model.SummaryAuto.S09C2P1
+public import IsaWitness.Std.Model.SummaryAuto.S09C2P2
+public import IsaWitness.Std.Model.SummaryAuto.S09C2P3
+public import IsaWitness.Std.Model.SummaryAuto.S10C1P1
+public import IsaWitness.Std.Model.SummaryAuto.S10C1P2
+public import IsaWitness.Std.Model.SummaryAuto.S10C1P3
+import all IsaWitness.Std.Model.Summary.Gen
+import all IsaWitness.Std.Model.Summary.Laws
+import all IsaWitness.Std.Model.Summary.Laws.Core
+import all IsaWitness.Std.Model.SummaryAuto.S01C1P1
+import all IsaWitness.Std.Model.SummaryAuto.S01C1P2
+import all IsaWitness.Std.Model.SummaryAuto.S01C1P3
+import all IsaWitness.Std.Model.SummaryAuto.S01C1P4
+import all IsaWitness.Std.Model.SummaryAuto.S01C2P1
+import all IsaWitness.Std.Model.SummaryAuto.S01C2P2
+import all IsaWitness.Std.Model.SummaryAuto.S01C2P3
+import all IsaWitness.Std.Model.SummaryAuto.S01C2P4
+import all IsaWitness.Std.Model.SummaryAuto.S01C3P1
+import all IsaWitness.Std.Model.SummaryAuto.S01C3P2
+import all IsaWitness.Std.Model.SummaryAuto.S01C3P3
+import all IsaWitness.Std.Model.SummaryAuto.S01C3P4
+import all IsaWitness.Std.Model.SummaryAuto.S01C4P1
+import all IsaWitness.Std.Model.SummaryAuto.S01C4P2
+import all IsaWitness.Std.Model.SummaryAuto.S01C4P3
+import all IsaWitness.Std.Model.SummaryAuto.S01C4P4
+import all IsaWitness.Std.Model.SummaryAuto.S02C1P1
+import all IsaWitness.Std.Model.SummaryAuto.S02C1P2
+import all IsaWitness.Std.Model.SummaryAuto.S02C1P3
+import all IsaWitness.Std.Model.SummaryAuto.S02C1P4
+import all IsaWitness.Std.Model.SummaryAuto.S02C2P1
+import all IsaWitness.Std.Model.SummaryAuto.S02C2P2
+import all IsaWitness.Std.Model.SummaryAuto.S02C2P3
+import all IsaWitness.Std.Model.SummaryAuto.S02C2P4
+import all IsaWitness.Std.Model.SummaryAuto.S03C1P1
+import all IsaWitness.Std.Model.SummaryAuto.S03C1P2
+import all IsaWitness.Std.Model.SummaryAuto.S03C1P3
+import all IsaWitness.Std.Model.SummaryAuto.S03C1P4
+import all IsaWitness.Std.Model.SummaryAuto.S04C1P1
+import all IsaWitness.Std.Model.SummaryAuto.S04C1P2
+import all IsaWitness.Std.Model.SummaryAuto.S04C1P3
+import all IsaWitness.Std.Model.SummaryAuto.S04C1P4
+import all IsaWitness.Std.Model.SummaryAuto.S05C1P1
+import all IsaWitness.Std.Model.SummaryAuto.S05C1P2
+import all IsaWitness.Std.Model.SummaryAuto.S05C1P3
+import all IsaWitness.Std.Model.SummaryAuto.S06C1
+import all IsaWitness.Std.Model.SummaryAuto.S07C1P1
+import all IsaWitness.Std.Model.SummaryAuto.S07C1P2
+import all IsaWitness.Std.Model.SummaryAuto.S09C2P1
+import all IsaWitness.Std.Model.SummaryAuto.S09C2P2
+import all IsaWitness.Std.Model.SummaryAuto.S09C2P3
+import all IsaWitness.Std.Model.SummaryAuto.S10C1P1
+import all IsaWitness.Std.Model.SummaryAuto.S10C1P2
+import all IsaWitness.Std.Model.SummaryAuto.S10C1P3
+/-! Generated by the SummaryAuto planner from `ArmFull.Functions.__TopLevel`: stage 11, callee levels 24-24, 222 functions.
+Do not edit: regenerate with the planner. Piece 4/5 of S11C5 (split for the 60 s module budget). -/
+
+public section
+
+open IsaWitness.Std IsaWitness.Std.SummaryPhase0 IsaWitness.Std.SummaryPhase0.Gen
+
+set_option Elab.async false
+
+#sum_gen_slice [
+  ArmFull.Functions.PMXEVCNTR_EL0_SysRegWrite_d3c59aa061d63534,
+  ArmFull.Functions.POR_EL0_SysRegWrite_ebaa371431c9b104,
+  ArmFull.Functions.RCWSMASK_EL1_SysRegRead_431036cb88e83e2a,
+  ArmFull.Functions.RCWSMASK_EL1_SysRegWrite128_d70b97b0479af313,
+  ArmFull.Functions.REVIDR_EL1_SysRegRead_ec0a78562653e4de,
+  ArmFull.Functions.RGSR_EL1_SysRegWrite_bd35adfccbaf05b5,
+  ArmFull.Functions.RMR_EL2_SysRegRead_0cc9a425a7ab6f44,
+  ArmFull.Functions.S3_op1_Cn_Cm_op2_SysRegWrite128_54572e14feed5fe8,
+  ArmFull.Functions.SCTLR2_EL2_SysRegWrite_5e16f7d77f725c0b,
+  ArmFull.Functions.SCXTNUM_EL0_SysRegWrite_9142402a828d0db8,
+  ArmFull.Functions.SCXTNUM_EL2_SysRegWrite_79fa24deaac0a4f5,
+  ArmFull.Functions.SMCR_EL3_SysRegWrite_f161cc4d183ca3de,
+  ArmFull.Functions.SPMACCESSR_EL2_SysRegWrite_5752c6190c2458e4,
+  ArmFull.Functions.SPMCNTENCLR_EL0_SysRegRead_1114ed6fac10af30,
+  ArmFull.Functions.SPMDEVARCH_EL1_SysRegRead_f379f5d64ab8b025,
+  ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_17c3b03e92e863c8,
+  ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_47746fabe04a4008,
+  ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_ab354cbb8f86428d,
+  ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_08629c5414f88eb2,
+  ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_5ea3d20a15000ec4,
+  ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_be305c61a9d21074,
+  ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_433638c7dd5d7f8c,
+  ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_b92ce31d6b189d89,
+  ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_15fbb8b13e7509b3,
+  ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_4603ea69874f5bc4,
+  ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_cb01e2f00db2e33f,
+  ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_56d1d9f5e0f84f06,
+  ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_9b069b7382cb8ace,
+  ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_182705557e8ea81d,
+  ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_6ac937d3ce7c080c,
+  ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_d5a6ac5fd18a3308,
+  ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_63f86d87692f2f5f,
+  ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_a31ff8f9d8fc694e,
+  ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_eff783e04019e7d0,
+  ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_4cd57f5297b70cc6,
+  ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_ccaf15f0e189ded0,
+  ArmFull.Functions.SPMOVSCLR_EL0_SysRegRead_f68ae6919a317d03,
+  ArmFull.Functions.SPMSELR_EL0_SysRegRead_423f70f41ec02ca1,
+  ArmFull.Functions.SPSR_EL2_SysRegWrite_5e3ca78864ff5189,
+  ArmFull.Functions.SPSR_und_SysRegWrite_684160009ec60b5e,
+  ArmFull.Functions.TCR_EL2_SysRegRead_424c76a4449d67b2,
+  ArmFull.Functions.TFSR_EL2_SysRegRead_c301d170f18e0e34,
+  ArmFull.Functions.TLBIP_IPAS2LE1OS_SysOpsWrite128_eb8e7b685976ccc1,
+  ArmFull.Functions.TLBIP_RIPAS2E1OS_SysOpsWrite128_65e5b4cfbd986df8,
+  ArmFull.Functions.TLBIP_RIPAS2LE1IS_SysOpsWrite128_86e34ca39816527e
+]
