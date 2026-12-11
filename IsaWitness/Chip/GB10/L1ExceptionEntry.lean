@@ -118,7 +118,10 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
         "hypotheses do not pin those enables (run hypothesis CallArgs LandScopeQ).", none⟩,
       ⟨"SCOPE (D167): runs whose instruction program makes a defect call (LDXP/LDAXP with Rt = Rt2 at sz=1: the " ++
         "overlapping-register CONSTRAINED UNPREDICTABLE draw reaches an UNKNOWN value) are outside scope (run " ++
-        "hypothesis CallArgs LandScopeQ). Post-land fix: model the UNKNOWN as an arbitrary value, not a defect.", none⟩],
+        "hypothesis CallArgs LandScopeQ). Post-land fix: model the UNKNOWN as an arbitrary value, not a defect.", none⟩,
+      ⟨"SCOPE (D173): runs whose instruction program makes an IMPLEMENTATION DEFINED system instruction call " ++
+        "(SYS/SYSL/SYSP with op0 = 01 and CRn = C11 or C15; SysImpScope) are outside scope (run hypothesis CallArgs " ++
+        "LandScopeQ). Their effect is IMPLEMENTATION DEFINED in the model.", none⟩],
     userView := IsaWitness.Std.L1.current.userView.map fun row =>
       if row.key = "projected per-form effect completeness" then
         { row with evidence := some ⟨_, @gb10_release_projectedEffects⟩ }

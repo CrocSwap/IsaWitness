@@ -1,5 +1,6 @@
 module
 public import IsaWitness.Std.Cycle.Proof.S3CallArgsAuto
+public import IsaWitness.Std.Cycle.Proof.S3CensusDefectScope
 import all IsaWitness.Std.Cycle.Proof.S3CallArgsAuto
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
 import all IsaWitness.Std.Forms.System.Immediate
@@ -510,11 +511,11 @@ structure CensusSlow : Prop where
   q_LoadStore_Atomic_SWPB : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.SWPB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_LoadStore_Atomic_SWPH : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.SWPH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_LoadStore_Atomic_SWPP : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Atomic.SWPP.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_LoadStore_Exclusive_LDAXP : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXP.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
+  q_LoadStore_Exclusive_LDAXP : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXP.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs CensusQ (fun _ => True)
   q_LoadStore_Exclusive_LDAXR : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXR.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_LoadStore_Exclusive_LDAXRB : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXRB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_LoadStore_Exclusive_LDAXRH : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXRH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_LoadStore_Exclusive_LDXP : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDXP.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
+  q_LoadStore_Exclusive_LDXP : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDXP.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs CensusQ (fun _ => True)
   q_LoadStore_Exclusive_LDXR : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDXR.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_LoadStore_Exclusive_LDXRB : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDXRB.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_LoadStore_Exclusive_LDXRH : ∀ c ∈ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDXRH.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
@@ -850,19 +851,6 @@ structure CensusSlow : Prop where
   q_SubtractPointer_Subp : ∀ c ∈ (IsaWitness.Std.Forms.SubtractPointer.Subp.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_SubtractPointer_Subps : ∀ c ∈ (IsaWitness.Std.Forms.SubtractPointer.Subps.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_Sve_Cntd : ∀ c ∈ (IsaWitness.Std.Forms.Sve.Cntd.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Dcps1_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Dcps1.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Dcps2_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Dcps2.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Dcps3_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Dcps3.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Hint : ∀ c ∈ (IsaWitness.Std.Forms.System.Hint.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Hlt : ∀ c ∈ (IsaWitness.Std.Forms.System.Hlt.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Mrs_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_MsrImmediate_full : ∀ c ∈ (IsaWitness.Std.Forms.System.MsrImmediate.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Msr_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Msr.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Sys_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Sys.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Sysl_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Sysl.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Sysp_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Sysp.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Wfet_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Wfet.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
-  q_System_Wfit_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Wfit.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_VariableShift_Asrv : ∀ c ∈ (IsaWitness.Std.Forms.VariableShift.Asrv.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_VariableShift_Lslv : ∀ c ∈ (IsaWitness.Std.Forms.VariableShift.Lslv.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)
   q_VariableShift_Lsrv : ∀ c ∈ (IsaWitness.Std.Forms.VariableShift.Lsrv.witness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).CallArgs PartTakenQ (fun _ => True)

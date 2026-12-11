@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3CallsQ5
 public import IsaWitness.Std.Cycle.Proof.S3CallsQ1
 public import IsaWitness.Std.Cycle.Proof.S3CensusQ
 public import IsaWitness.Std.Cycle.Proof.S3SeeRaisesAll
@@ -397,7 +398,7 @@ theorem pc_System_MsrImmediate_full (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSl
   refine ⟨S3Fp.fp_System_MsrImmediate_full, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_System_MsrImmediate_full cs hc real fields
   · intro real _ _ cs hc fields; have h := S3Raises.r_System_MsrImmediate_full cs hc real fields; rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_System_MsrImmediate_full cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_System_MsrImmediate_full cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_IntegerPac_Pacia (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.IntegerPac.Pacia.witness) := by

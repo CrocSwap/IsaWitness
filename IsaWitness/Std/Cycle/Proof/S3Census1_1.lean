@@ -462,7 +462,7 @@ theorem pc_LoadStore_Ordered_LDLARH (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSl
   · intro real _ _ cs hc fields; exact hSlow.q_LoadStore_Ordered_LDLARH cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
-theorem pc_LoadStore_Exclusive_LDAXP (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXP.witness) := by
+theorem pc_LoadStore_Exclusive_LDAXP (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 CensusQ (IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXP.witness) := by
   refine ⟨S3Fp.fp_LoadStore_Exclusive_LDAXP, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_LoadStore_Exclusive_LDAXP cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_LoadStore_Exclusive_LDAXP cs hc real fields); rw [allowedKinds_eq] at h; exact h

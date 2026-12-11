@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3CallsQ3
 public import IsaWitness.Std.Cycle.Proof.S3CallsQ2
 public import IsaWitness.Std.Cycle.Proof.S3CensusQ
 public import IsaWitness.Std.Cycle.Proof.S3SeeRaisesAll
@@ -398,7 +399,7 @@ theorem pc_System_Hint (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3Census
   refine ⟨S3Fp.fp_System_Hint, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_System_Hint cs hc real fields
   · intro real _ _ cs hc fields; have h := S3Raises.r_System_Hint cs hc real fields; rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_System_Hint cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_System_Hint cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_System_Yield (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.System.Yield.witness) := by
@@ -447,7 +448,7 @@ theorem pc_System_Dcps3_full (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3
   refine ⟨S3Fp.fp_System_Dcps3_full, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_System_Dcps3_full cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_System_Dcps3_full cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_System_Dcps3_full cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_System_Dcps3_full cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_Crypto_EOR3 (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.Crypto.EOR3.witness) := by

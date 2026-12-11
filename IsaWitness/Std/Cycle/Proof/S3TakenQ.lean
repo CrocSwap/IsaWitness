@@ -149,7 +149,9 @@ def SysImpOut (op0 crn : Int) : Prop :=
     (integer_subrange crn 3 0 == 0b1011#4 || integer_subrange crn 3 0 == 0b1111#4)) = false
 
 /-- Call-argument scope of the non-terminal `.sys` calls (decision 109 D1): SYS/SYSL have `op0 = 0b01` and
-`0 ≤ t ≤ 31`; every non-terminal system encoding is outside the IMPDEF space. The terminal `MRS` / `MSR` calls
+`0 ≤ t ≤ 31`, and the SYS / SYSL / SYSP calls are outside the IMPLEMENTATION DEFINED space (`SysImpOut`). That is NOT
+guaranteed by the decoder or the access check: `op0 = 0b01`, `CRn = C11 / C15` reaches these calls, so the land
+theorem takes it as run scope (`SysImpScope`, decision 173). The terminal `MRS` / `MSR` calls
 (`.read` / `.write`) have `0 ≤ t ≤ 31` (decision 143: the form passes `rt.toNat`, `rt : BitVec 5`). -/
 def SysScope : SysOp → Prop
   | .instr op0 _ crn _ _ t => integer_subrange op0 1 0 = 0b01#2 ∧ (0 ≤ t ∧ t ≤ 31) ∧ SysImpOut op0 crn

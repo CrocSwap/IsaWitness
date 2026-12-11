@@ -1,4 +1,6 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3CallsQ6
+public import IsaWitness.Std.Cycle.Proof.S3CallsQ4
 public import IsaWitness.Std.Cycle.Proof.S3CensusQ
 public import IsaWitness.Std.Cycle.Proof.S3SeeRaisesAll
 public import IsaWitness.Std.Cycle.Proof.S3HeavySeeFree
@@ -434,11 +436,11 @@ theorem pc_VectorArithmetic_UsqaddVector (hH : S3HeavySeeFree.HeavyFormsSeeFree)
   · intro real _ _ cs hc fields; exact hSlow.q_VectorArithmetic_UsqaddVector cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
-theorem pc_System_Sysp_full (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.System.Sysp.fullWitness) := by
+theorem pc_System_Sysp_full (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 CensusQ (IsaWitness.Std.Forms.System.Sysp.fullWitness) := by
   refine ⟨S3Fp.fp_System_Sysp_full, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact hSlow.t_System_Sysp_full cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_System_Sysp_full cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_System_Sysp_full cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_System_Sysp_full cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_Cssc_Umax (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.Cssc.Umax.witness) := by
@@ -452,7 +454,7 @@ theorem pc_System_Wfit_full (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3C
   refine ⟨S3Fp.fp_System_Wfit_full, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact hSlow.t_System_Wfit_full cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_System_Wfit_full cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_System_Wfit_full cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_System_Wfit_full cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_VectorArithmetic_Smmla (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.VectorArithmetic.Smmla.witness) := by
