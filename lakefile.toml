@@ -1,5 +1,5 @@
-# IsaWitnessF: L1 (IsaWitness.Std) and L2 (IsaWitness.Chip), one Lake package per layer.
-name = "IsaWitnessF"
+# IsaWitness: L1 (IsaWitness.Std) and L2 (IsaWitness.Chip), one Lake package per layer.
+name = "IsaWitness"
 enableArtifactCache = false
 restoreAllArtifacts = false
 moreLeanArgs = ["-M12288", "-j1", "-EhasSorry"]

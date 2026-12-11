@@ -81,6 +81,6 @@
    "dir": "packages/Base",
    "copy": false,
    "configFile": "lakefile.toml"}],
- "name": "IsaWitnessF",
+ "name": "IsaWitness",
  "lakeDir": ".lake",
  "fixedToolchain": false}
