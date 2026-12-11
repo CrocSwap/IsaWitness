@@ -457,7 +457,7 @@ private def setFlagCommonValue (s : State) (spsr : BitVec 64) : State :=
 
 private theorem setFlagCommon_run (s : State) (spsr : BitVec 64) :
     setFlagCommon spsr s = .ok () (setFlagCommonValue s spsr) := by
-  simp only [setFlagCommon_eq, setCommonSimple, bind_putPstate, putWhen_run]
+  simp only [setFlagCommon_eq, setCommonSimple, bind_putPstate, putWhen_run, afterPstate_comp]
   rfl
 
 private theorem setFlagCommon_nrw (s : State) (spsr : BitVec 64) :
