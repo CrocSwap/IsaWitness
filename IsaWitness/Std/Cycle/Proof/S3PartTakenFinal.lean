@@ -6,6 +6,12 @@ public import IsaWitness.Std.Cycle.Proof.S3PartTakenCensus
 public import IsaWitness.Std.Cycle.Proof.S3El3TrapsGap
 public import IsaWitness.Std.Cycle.Proof.S3FailDsbGap
 public import IsaWitness.Std.Cycle.Proof.S3GapAtomicArgs
+public import IsaWitness.Std.Cycle.Proof.S3GapReadArgsClose
+public import IsaWitness.Std.Cycle.Proof.S3GapStoreArgs
+public import IsaWitness.Std.Cycle.Proof.S3SysCalls
+public import IsaWitness.Std.Cycle.Proof.S3UserSysCallsT
+public import IsaWitness.Std.Cycle.Proof.S3OtherCalls
+public import IsaWitness.Std.Cycle.Proof.S3SysRegClose
 import all IsaWitness.Std.Cycle.Proof.S3TakenQ
 
 /-! # `PartTaken` at `PartTakenQ`: the assembled S3 part-taken theorem
@@ -44,37 +50,105 @@ theorem userSysOtherCalls_gap {W : Footprint} {sX u : IsaWitness.Std.State} (op 
   | timedWait tw => exact absurd rfl (hne tw)
   | _ => exact absurd trivial hnt
 
-/-- **S3 part-taken at `PartTakenQ`.** The hypotheses are exactly the still-open gaps of `s3_partTaken_of_gaps2`
-(census, drawsSafe, seeRetryInv, memReadArgs, memStoreArgs,
-timedWaitArgs, sysCalls, sysCallsT, sysRegCallsT, hintWaitArgs, userSysCallsT,
-otherCalls), each at `Q := PartTakenQ`. -/
+/-! ## Residuals of the bound gaps (decision 145)
+
+Each covers only what the gap closers leave open; the card rows and named exclusions keep their decision numbers:
+the per-call card rows of Gaps 4/5 (decisions 111, 121), the 17 DC / IC leaves of Gap 11 (decision 123), burn-5's
+PSTATE write (11T), pipeline's register dispatch (11R; it carries `OpenRootsOK`, `UnallocOK`, `SpmOffAt`), and the
+`ESB` hint case of Gap 12T (its call facts are word-scoped, decision 115 Q12d). -/
+
+/-- Gaps 4 / 5 per-call residuals: `NoVaRangeStraddle` (decision 111) and `¬ OrderedOffHalvesP` (decision 121). -/
+abbrev MemCallRes : Prop :=
+  ∀ {W : Footprint} {sX u : IsaWitness.Std.State}, GapCtx W sX → ExecInvW W sX u →
+    (∀ va n acc, PartTakenQ u (.mem (.read va n acc)) → NoVaRangeStraddle va n) ∧
+    (∀ va n acc pair, PartTakenQ u (.mem (.readP va n acc pair)) → NoVaRangeStraddle va n) ∧
+    (∀ va n acc pair, PartTakenQ u (.mem (.readP va n acc pair)) → ¬ OrderedOffHalvesP va n acc pair) ∧
+    (∀ va n acc v, PartTakenQ u (.mem (.write va n acc v)) → NoVaRangeStraddle va n) ∧
+    (∀ va n acc pair v, PartTakenQ u (.mem (.writeP va n acc pair v)) → NoVaRangeStraddle va n)
+
+/-- Gap 11 residual: the translating DC / IC leaves (decision 123). -/
+abbrev DcLeavesRes : Prop :=
+  ∀ {W : Footprint} {sX : IsaWitness.Std.State}, GapCtx W sX →
+    (∀ leaf ∈ dcByVaLeaves, SysLeafOK W sX leaf) ∧ (∀ leaf ∈ dcZeroLeaves, SysLeafOK W sX leaf)
+
+/-- Gap 11T residual: burn-5's `SysGen.sys_writePState_runOK2`. -/
+abbrev WritePStateRes : Prop :=
+  ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (field : PSTATEField) (operand : BitVec 4),
+    ExecInvW W sX u → PStateFieldScope field u →
+    RunOK2 (ExecW sX) (ExecW sX) (ExcTakenDone W sX) ((Call.sys (.writePState field operand)).run u)
+
+/-- Gap 11R residual: pipeline's `sysRegRead_gt` / `sysRegWrite_gt`. -/
+abbrev SysRegDispatchRes : Prop :=
+  ∀ {W : Footprint} {sX : IsaWitness.Std.State}, GapCtx W sX → WriteFpOK W → W.Pairwise Exception.Disj →
+    sX.regs.PSTATE.nRW = 0#1 → SysRegDispatchOK W sX
+
+/-- Gap 12T residual: the `ESB` hint case, in the gap's own shape. -/
+abbrev EsbHintRes : Prop :=
+  ∀ {W : Footprint} {sX u : IsaWitness.Std.State}, GapCtx W sX →
+    PartTakenTerm (Call.userSys (.hint .SystemHintOp_ESB)) →
+    WriteFpOK W → W.Pairwise Exception.Disj → sX.regs.PSTATE.nRW = 0#1 → DataMemoryBacked sX →
+    UserView.CycleInterruptEntryConfig u.regs → (∀ h, UserSysOp.hint .SystemHintOp_ESB = .hint h → HintWaitPremise W h) →
+    EL3TrapsAt W sX → ExecInvW W sX u → PartTakenQ u (.userSys (.hint .SystemHintOp_ESB)) →
+    RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.userSys (.hint .SystemHintOp_ESB)).run u)
+
+/-- **S3 part-taken at `PartTakenQ`** (decision 145 binding). Bound: Gaps 3, 4, 5 (`.write`, `.writeP`, `.writePO`),
+6, 7, 8, 9, 11, 11R, 11T, 12, 12T, 13, 14, 15 and `el3Traps`. Still open (ct-1's or unbound): `census`,
+`drawsSafe`, `seeRetryInv`, `timedWaitArgs`, `hintWaitArgs`; plus the residuals above. -/
 theorem s3_partTaken_final :
-    type_of% (fun census drawsSafe seeRetryInv memReadArgs memStoreArgs
-        timedWaitArgs sysCalls sysCallsT sysRegCallsT hintWaitArgs userSysCallsT
-        otherCalls =>
+    type_of% (fun census drawsSafe seeRetryInv
+        (memRes : MemCallRes) timedWaitArgs (dcRes : DcLeavesRes) (psRes : WritePStateRes)
+        (dispRes : SysRegDispatchRes) hintWaitArgs (esbRes : EsbHintRes) =>
       s3_partTaken_of_gaps2 (Q := @PartTakenQ) (census := census) (drawsSafe := drawsSafe)
         (seeRetryInv := seeRetryInv) (excArgs := excArgs_gap) (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
-        (memReadArgs := memReadArgs) (memStoreArgs := memStoreArgs) (memAtomicArgs := fun va cmp op acc hC hB hI hQ => by
+        (memReadArgs := fun hC hB hI =>
+          memReadArgs_of_gapCtx hC hB hI (memRes hC hI).1 (memRes hC hI).2.1 (memRes hC hI).2.2.1)
+        (memStoreArgs := fun hC hW ha64 hB hI =>
+          ⟨memWriteArgs_of_gapCtx hW ha64 hC hB hI (memRes hC hI).2.2.2.1,
+           memWritePArgs_of_gapCtx hW ha64 hC hB hI (memRes hC hI).2.2.2.2,
+           fun _ _ _ _ _ _ hQ => (writePO_absurd hQ).elim⟩)
+        (memAtomicArgs := fun va cmp op acc hC hB hI hQ => by
           obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
           exact memAtomicArgs_of_gapCtx va cmp op acc H hReach H.noMteStoreOnly hB hI hQ)
         (memExclusiveArgs := fun va size _ => memExclusiveArgs_gap va size) (memGcsGuard := memGcsGuard_gap)
-        (memOpenKinds := fun _ => memOpenKinds_gap) (timedWaitArgs := timedWaitArgs) (sysCalls := sysCalls)
-        (sysCallsT := sysCallsT) (sysRegCallsT := sysRegCallsT) (hintWaitArgs := hintWaitArgs)
-        (userSysOtherCalls := userSysOtherCalls_gap) (userSysCallsT := userSysCallsT)
-        (debugCalls := fun op _ => debugCalls_gap op) (failDsbTransaction := fun hC hI hQ => failDsbTransaction_gap hC hI hQ) (otherCalls := otherCalls)) :=
-  fun census drawsSafe seeRetryInv memReadArgs memStoreArgs
-      timedWaitArgs sysCalls sysCallsT sysRegCallsT hintWaitArgs userSysCallsT
-      otherCalls =>
+        (memOpenKinds := fun _ => memOpenKinds_gap) (timedWaitArgs := timedWaitArgs)
+        (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
+          sysCalls_gap op hC hNT hW hWd ha64 hI hQ (dcRes hC).1 (dcRes hC).2)
+        (sysCallsT := sysCallsT_of_writePState psRes)
+        (sysRegCallsT := sysRegCallsT_of_dispatchQ dispRes) (hintWaitArgs := hintWaitArgs)
+        (userSysOtherCalls := userSysOtherCalls_gap)
+        (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hHW hT hI hQ => by
+          by_cases hE : op = .hint .SystemHintOp_ESB
+          · subst hE; exact esbRes hC hTerm hW hWd ha64 hB hCfg hHW hT hI hQ
+          · exact userSysCallsT_gap op hC hTerm hW hWd ha64 hB hCfg hT hI hQ
+              (fun f o hQ' => sysCallsT_of_writePState psRes f o hC hI hQ') (fun h => absurd h hE))
+        (debugCalls := fun op _ => debugCalls_gap op) (failDsbTransaction := fun hC hI hQ => failDsbTransaction_gap hC hI hQ)
+        (otherCalls := fun hC hW hWd ha64 hI hT => otherCalls_gap hC hW hWd ha64 hI hT)) :=
+  fun census drawsSafe seeRetryInv memRes timedWaitArgs dcRes psRes dispRes hintWaitArgs esbRes =>
     s3_partTaken_of_gaps2 (Q := @PartTakenQ) (census := census) (drawsSafe := drawsSafe)
       (seeRetryInv := seeRetryInv) (excArgs := excArgs_gap) (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
-      (memReadArgs := memReadArgs) (memStoreArgs := memStoreArgs) (memAtomicArgs := fun va cmp op acc hC hB hI hQ => by
+      (memReadArgs := fun hC hB hI =>
+        memReadArgs_of_gapCtx hC hB hI (memRes hC hI).1 (memRes hC hI).2.1 (memRes hC hI).2.2.1)
+      (memStoreArgs := fun hC hW ha64 hB hI =>
+        ⟨memWriteArgs_of_gapCtx hW ha64 hC hB hI (memRes hC hI).2.2.2.1,
+         memWritePArgs_of_gapCtx hW ha64 hC hB hI (memRes hC hI).2.2.2.2,
+         fun _ _ _ _ _ _ hQ => (writePO_absurd hQ).elim⟩)
+      (memAtomicArgs := fun va cmp op acc hC hB hI hQ => by
           obtain ⟨_, _, _, _, _, _, _, H, hReach⟩ := hC.reach
           exact memAtomicArgs_of_gapCtx va cmp op acc H hReach H.noMteStoreOnly hB hI hQ)
       (memExclusiveArgs := fun va size _ => memExclusiveArgs_gap va size) (memGcsGuard := memGcsGuard_gap)
-      (memOpenKinds := fun _ => memOpenKinds_gap) (timedWaitArgs := timedWaitArgs) (sysCalls := sysCalls)
-      (sysCallsT := sysCallsT) (sysRegCallsT := sysRegCallsT) (hintWaitArgs := hintWaitArgs)
-      (userSysOtherCalls := userSysOtherCalls_gap) (userSysCallsT := userSysCallsT)
-      (debugCalls := fun op _ => debugCalls_gap op) (failDsbTransaction := fun hC hI hQ => failDsbTransaction_gap hC hI hQ) (otherCalls := otherCalls)
+      (memOpenKinds := fun _ => memOpenKinds_gap) (timedWaitArgs := timedWaitArgs)
+      (sysCalls := fun op hC hNT hW hWd ha64 hI hQ =>
+        sysCalls_gap op hC hNT hW hWd ha64 hI hQ (dcRes hC).1 (dcRes hC).2)
+      (sysCallsT := sysCallsT_of_writePState psRes)
+      (sysRegCallsT := sysRegCallsT_of_dispatchQ dispRes) (hintWaitArgs := hintWaitArgs)
+      (userSysOtherCalls := userSysOtherCalls_gap)
+      (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hHW hT hI hQ => by
+        by_cases hE : op = .hint .SystemHintOp_ESB
+        · subst hE; exact esbRes hC hTerm hW hWd ha64 hB hCfg hHW hT hI hQ
+        · exact userSysCallsT_gap op hC hTerm hW hWd ha64 hB hCfg hT hI hQ
+            (fun f o hQ' => sysCallsT_of_writePState psRes f o hC hI hQ') (fun h => absurd h hE))
+      (debugCalls := fun op _ => debugCalls_gap op) (failDsbTransaction := fun hC hI hQ => failDsbTransaction_gap hC hI hQ)
+      (otherCalls := fun hC hW hWd ha64 hI hT => otherCalls_gap hC hW hWd ha64 hI hT)
 
 end
 
