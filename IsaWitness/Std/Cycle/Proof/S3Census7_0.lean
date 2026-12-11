@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3CallsQ2
 public import IsaWitness.Std.Cycle.Proof.S3CensusQ
 public import IsaWitness.Std.Cycle.Proof.S3SeeRaisesAll
 public import IsaWitness.Std.Cycle.Proof.S3HeavySeeFree
@@ -369,7 +370,7 @@ theorem pc_System_Autib (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3Censu
   refine ⟨S3Fp.fp_System_Autib, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_System_Autib cs hc real fields
   · intro real _ _ cs hc fields; have h := S3Raises.r_System_Autib cs hc real fields; rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_System_Autib cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_System_Autib cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_Bitfield_Sbfm (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.Bitfield.Sbfm.witness) := by
@@ -390,7 +391,7 @@ theorem pc_System_Brk (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusS
   refine ⟨S3Fp.fp_System_Brk, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_System_Brk cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_System_Brk cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_System_Brk cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_System_Brk cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_System_Hint (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.System.Hint.witness) := by

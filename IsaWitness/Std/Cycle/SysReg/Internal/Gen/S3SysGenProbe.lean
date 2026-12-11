@@ -1519,7 +1519,7 @@ meta def sysAttempt (n : Name) (mode : Nat) (pfx : Name) (hb : Nat) : TermElabM 
   let v ← instantiateMVars mv
   let stmt ← instantiateMVars stmt
   if v.hasMVar || v.hasSorry || stmt.hasMVar || stmt.hasLevelMVar || v.hasLevelMVar then
-    return ← fail (false, [], false, "unassigned metavariables or sorry")
+    return ← fail (false, [], false, "unassigned metavariables or a placeholder proof")
   let lvls := (collectLevelParams {} stmt).params.toList
   try
     addDecl (Declaration.thmDecl { name := lem, levelParams := lvls, type := stmt, value := v })

@@ -22,13 +22,6 @@ theorem s3_partTaken_bound :
       s3_partTaken_final_scoped (S3PartTakenCensus.census_s3 hHeavy hSlow) (S3PartTakenCensus.drawsSafe_s3 hSlow) hMNS hHeavy) :=
   fun hMNS hHeavy hSlow => s3_partTaken_final_scoped (S3PartTakenCensus.census_s3 hHeavy hSlow) (S3PartTakenCensus.drawsSafe_s3 hSlow) hMNS hHeavy
 
-/-- **Scoped S3 part-taken, census bound** (decision 159.3): `s3_partTaken_final_scoped` (no `MemCallRes`; the
-conclusion `PartTakenScoped` carries the run hypothesis `CallArgs MemScopeQ`) with census and drawsSafe bound. -/
-theorem s3_partTaken_bound_scoped :
-    type_of% (fun (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) =>
-      s3_partTaken_final_scoped (S3PartTakenCensus.census_s3 hHeavy hSlow) (S3PartTakenCensus.drawsSafe_s3 hSlow) hMNS hHeavy) :=
-  fun hMNS hHeavy hSlow => s3_partTaken_final_scoped (S3PartTakenCensus.census_s3 hHeavy hSlow) (S3PartTakenCensus.drawsSafe_s3 hSlow) hMNS hHeavy
-
 end
 
 end IsaWitness.Std.Cycle.Proof

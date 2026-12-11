@@ -165,7 +165,7 @@ def SysScope : SysOp → Prop
 field 6: `CallArgs PartTakenQ (fun _ => True)`). Contains only pure Q-side shape/guard facts
 (no state invariants such as `InScope`, `MemPremises`, `BigEndian`, or backing). Every clause is discharged inside L1
 by the census (decisions 106, 109, 112, 115); none is a hypothesis of `s3_partTaken_final`. -/
-def PartTakenQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
+@[expose] def PartTakenQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
   | _, u, .exc e => ExcCallPremise u e ∨ EL3TrapCallR u e
   | _, u, .mem (.read _ n acc) =>
     (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧

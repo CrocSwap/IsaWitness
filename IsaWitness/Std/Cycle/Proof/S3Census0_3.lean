@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3CallsQ2
 public import IsaWitness.Std.Cycle.Proof.S3CensusQ
 public import IsaWitness.Std.Cycle.Proof.S3SeeRaisesAll
 public import IsaWitness.Std.Cycle.Proof.S3HeavySeeFree
@@ -438,7 +439,7 @@ theorem pc_System_Svc (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusS
   refine ⟨S3Fp.fp_System_Svc, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_System_Svc cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_System_Svc cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_System_Svc cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_System_Svc cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_VectorTransfer_Tbl (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.VectorTransfer.Tbl.witness) := by

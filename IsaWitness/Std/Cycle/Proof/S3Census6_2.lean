@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Cycle.Proof.S3CallsQ1
 public import IsaWitness.Std.Cycle.Proof.S3CensusQ
 public import IsaWitness.Std.Cycle.Proof.S3SeeRaisesAll
 public import IsaWitness.Std.Cycle.Proof.S3HeavySeeFree
@@ -396,7 +397,7 @@ theorem pc_IntegerPac_Pacdb (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3C
   refine ⟨S3Fp.fp_IntegerPac_Pacdb, ?_, ?_, ?_, ?_⟩
   · intro real _ _ cs hc fields; exact S3Vts.t_IntegerPac_Pacdb cs hc real fields
   · intro real _ _ cs hc fields; have h := S3HeavySeeFree.allowed_of_seeFree (S3SeeRaises.s_IntegerPac_Pacdb cs hc real fields); rw [allowedKinds_eq] at h; exact h
-  · intro real _ _ cs hc fields; exact hSlow.q_IntegerPac_Pacdb cs hc real fields
+  · intro real _ _ cs hc fields; exact S3CallsQ.qx_IntegerPac_Pacdb cs hc real fields
   · first | decide +kernel | (intro k hk hc; exfalso; revert k hc; decide +kernel)
 
 theorem pc_Crypto_RAX1 (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) : PartTakenCensusOK2 PartTakenQ (IsaWitness.Std.Forms.Crypto.RAX1.witness) := by

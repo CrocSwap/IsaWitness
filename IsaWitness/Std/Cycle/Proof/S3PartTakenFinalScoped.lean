@@ -33,11 +33,13 @@ set_option autoImplicit false
 public section
 
 /-- **Call scope of the land theorem** (decisions 159, 160), besides `MemScopeQ`: no hint-ESB call (the ESB
-instruction), no timed-wait call (WFET / WFIT), and no MSR (register) to the four `SysRegWriteExcluded` encodings. -/
+instruction), no timed-wait call (WFET / WFIT), no MSR (register) to the four `SysRegWriteExcluded` encodings, and
+(decision 167) no `.defect` call (the reachable LDXP/LDAXP overlapping-register UNKNOWN draw). -/
 @[expose] def CallScopeQ : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
   | _, _, .userSys (.hint .SystemHintOp_ESB) => False
   | _, _, .userSys (.timedWait _) => False
   | _, _, .sys op => SysRegCallScope op
+  | _, _, .defect _ => False
   | _, _, _ => True
 
 /-- The land theorem's run scope `S` (decision 160): `MemScopeQ ∧ CallScopeQ`. -/
@@ -47,8 +49,8 @@ instruction), no timed-wait call (WFET / WFIT), and no MSR (register) to the fou
 theorem writePStateRes_proved : WritePStateRes :=
   fun field operand hI hQ => SysGen.sys_writePState_runOK2 field operand hI hQ
 
-/-- **S3 part-taken at `PartTakenQ`, scoped (decision 159.3)**: `s3_partTaken_final` without the false
-`MemCallRes`; its conclusion is `PartTakenScopedBy MemScopeQ` (runs with a bit-55-straddling data access, or an ordered ASIMD pair
+/-- **S3 part-taken at `PartTakenQ`, scoped (decisions 159.3, 160)**: `s3_partTaken_final` without the false
+`MemCallRes`; its conclusion is `PartTakenScopedBy LandScopeQ` (runs with a bit-55-straddling data access, or an ordered ASIMD pair
 load outside its halves, are outside scope). -/
 theorem s3_partTaken_final_scoped :
     type_of% (fun census drawsSafe (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)

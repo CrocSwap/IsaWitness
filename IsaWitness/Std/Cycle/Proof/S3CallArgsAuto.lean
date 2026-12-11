@@ -223,61 +223,12 @@ public def ExcOK (r : Regs) : Exc → Prop
   | .alignmentAbort _ acc => acc.ls64 = false ∧ (acc.acctype == .AccessType_IFETCH) = false
   | _ => True
 
-/-- **The census call condition**: `PartTakenQ`'s clauses (S3PartTaken), with the exception clause as `ExcOK`. -/
+/-- **The census call condition**: `PartTakenQ` itself on every call but an exception, where it is `ExcOK` (the
+program's own vocabulary, which `excOK_partTaken` lifts). One definition, so the census and `PartTakenQ` cannot drift
+(cleanup 1.4). -/
 public def ExcArgsOK : ∀ {α : Type}, State → Call α → Prop
   | _, s, .exc e => ExcOK s.regs e
-  | _, _, .mem (.read _ n acc) =>
-    (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
-    (acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD) ∧ acc.write = false ∧ acc.read = true ∧
-    acc.atomicop = false ∧ acc.rcw = false
-  | _, _, .mem (.readP _ n acc pair) =>
-    (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
-    (pair = true → n = 8 ∨ n = 16) ∧
-    Mem.Store.DataLoadAcc acc ∧
-    (acc.acctype = .AccessType_GPR → (acc.acqsc || acc.acqpc || acc.relsc) = false)
-  | _, _, .mem (.write _ n acc _) =>
-    (acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD) ∧ acc.write = true ∧ acc.read = false ∧
-    acc.atomicop = false ∧ acc.rcw = false ∧ (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
-  | _, _, .mem (.writeP _ n acc pair _) =>
-    (acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD) ∧ acc.write = true ∧ acc.read = false ∧
-    acc.atomicop = false ∧ acc.rcw = false ∧
-    (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
-    (pair = true → n = 8 ∨ n = 16)
-  | _, _, .mem (.writePO _ n acc pair _ _) =>
-    (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
-    (pair = true → n = 8 ∨ n = 16) ∧
-    acc.el = EL0 ∧ acc.ss = SecurityState.SS_NonSecure ∧
-    (acc.acctype = AccessType.AccessType_GPR ∨ acc.acctype = AccessType.AccessType_ASIMD) ∧
-    acc.transactional = false ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
-    acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false ∧
-    acc.write = true ∧ acc.read = false ∧ acc.atomicop = false ∧ acc.rcw = false
-  | _, u, .mem (.atomic _ _ _ acc) =>
-    acc.el = u.regs.PSTATE.EL ∧ acc.ss = Mem.security0 u.regs ∧
-    acc.acctype = AccessType.AccessType_GPR ∧
-    acc.transactional = Mem.tmeFlag u.regs ∧ acc.nonfault = false ∧ acc.firstfault = false ∧
-    acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false ∧
-    acc.atomicop = true ∧ acc.rcw = false
-  | _, _, .mem (.setExclusive _ size) => size = 1 ∨ size = 2 ∨ size = 4 ∨ size = 8 ∨ size = 16
-  | _, _, .mem (.exclusivePass _ size) => size = 1 ∨ size = 2 ∨ size = 4 ∨ size = 8 ∨ size = 16
-  | _, u, .mem (.gcsPush _) => gcsPushAt u.regs = true
-  | _, u, .mem (.gcsPop _ _) => gcsPushAt u.regs = true
-  | _, _, .mem (.atomicRCW _ _ _ _) => False
-  | _, _, .mem (.tagRead _ _) => False
-  | _, _, .mem (.tagWrite _ _ _) => False
-  | _, u, .mem (.load64B _ _) => featureAt u.regs .FEAT_LS64 = true
-  | _, u, .mem (.store64B _ _ _) => featureAt u.regs .FEAT_LS64 = true
-  | _, u, .mem (.store64BRet _ _ _) =>
-    featureAt u.regs .FEAT_LS64_V = true ∨ featureAt u.regs .FEAT_LS64_ACCDATA = true
-  | _, u, .debug (.changeState _) => haltedAt u.regs = true
-  | _, u, .debug .haltInstruction => Forms.System.HaltControl.hde u.regs = true
-  | _, u, .failDsbTransaction => Forms.System.DsbBody.inTransaction u.regs = true
-  | _, u, .profile (.speSetDataVA _) => Register.SPESampleInFlight.get u.regs = true
-  | _, u, .profile (.speSampleExtendedLoadStore _ _ _ _) => Register.SPESampleInFlight.get u.regs = true
-  | _, u, .query q => LdstKit.BigEnd.bigEndPre u.regs → q.pre u.regs
-  | _, u, .sys (.writePState f _) =>
-    f ∈ [PSTATEField.PSTATEField_SSBS, .PSTATEField_DIT, .PSTATEField_TCO, .PSTATEField_DAIFSet,
-      .PSTATEField_DAIFClr] ∨ featureAt u.regs .FEAT_SME = true
-  | _, _, _ => True
+  | _, s, c => PartTakenQ s c
 
 end IsaWitness.Std.Cycle.Proof.S3CallArgsAuto
 
@@ -572,6 +523,9 @@ macro "ca_close" : tactic => `(tactic| first
   | rfl
   | ca_hde
   | (left; simp only [List.mem_cons, List.not_mem_nil, reduceCtorEq, or_false, false_or, true_or, or_true]; done)
+  | (left; first | rfl | (simp; done))
+  | (right; first | rfl | (simp; done))
+  | ((repeat' split) <;> (first | exact ⟨1, by decide, by decide⟩ | exact ⟨2, by decide, by decide⟩ | exact ⟨4, by decide, by decide⟩ | exact ⟨8, by decide, by decide⟩ | exact ⟨16, by decide, by decide⟩))
   | (left; first | assumption | ca_regs)
   | (right; first | assumption | ca_regs)
   | (simp only [Bool.and_eq_true] at *; split_ands; first | assumption | ca_regs)
@@ -585,32 +539,6 @@ macro "ca_close" : tactic => `(tactic| first
 
 /-- A memory call: its descriptor is pinned by a path fact; the clause's conjuncts are then closed field by field. -/
 macro "ca_mem" : tactic => `(tactic| (split_ands; subst_vars; (try (unfold PeekRange at *; split_ands; subst_vars)); ca_dexp; and_intros <;> ca_close))
-
-/-- Census diagnostics: log the call (or program head) of each remaining goal and the conjuncts left after the
-memory-clause pipeline, then admit them. -/
-elab "ca_report" : tactic => do
-  for g in ← getGoals do
-    let t ← g.withContext do whnfR (← instantiateMVars (← g.getType))
-    if t.getAppFn.isConstOf ``ExcArgsOK then
-      let c := t.appArg!
-      let head := if c.isAppOf ``Call.mem || c.isAppOf ``Call.exc then c.appArg!.getAppFn else c.getAppFn
-      setGoals [g]
-      try evalTactic (← `(tactic| (ca_red; split_ands; subst_vars; (try (unfold PeekRange at *; split_ands; subst_vars)); (try ca_dexp); (try and_intros); all_goals try ca_close)))
-      catch _ => pure ()
-      let left ← getGoals
-      let mut parts : Array String := #[]
-      for g' in left do
-        let ty ← g'.withContext do ppExpr (← instantiateMVars (← g'.getType))
-        let flat := (toString ty).replace "\n" " "
-        parts := parts.push (if flat.length ≤ 260 then flat else (flat.take 120).toString ++ " … " ++ (flat.takeEnd 140).toString)
-        g'.admit
-      logWarning m!"ca_left call {head} :: {parts.toList}"
-    else
-      g.withContext do
-        if isCA t then logWarning m!"ca_left prog {t.getAppArgs.back!.consumeMData.headBeta.getAppFn}"
-        else logWarning m!"ca_left goal {(((toString (← ppExpr t)).replace "\n" " ").take 160).toString}"
-      g.admit
-  setGoals []
 
 macro "ca_call" : tactic =>
   `(tactic| (intro s hG; ca_red; first
@@ -850,10 +778,15 @@ public def CheckedKinds : List CallKind :=
   [.systemAccessTrap, .fpAccessTrap, .takeException, .alignmentAbort,
    .read, .readP, .write, .writeP, .writePO, .atomic, .atomicRCW, .tagRead, .tagWrite, .load64B, .store64B,
    .store64BRet, .setExclusive, .exclusivePass, .gcsPush, .gcsPop, .debug, .failDsbTransaction, .profile, .query,
-   .sys]
+   .sys, .sysInstr128, .userSys]
+
+/-- `false` exactly on the model-defect kinds (their call condition is `False`). -/
+public def kindNotDefect : CallKind → Bool
+  | .defect _ => false
+  | _ => true
 
 /-- A program whose call kinds avoid the checked ones meets the call condition: every other call is `True`. -/
-public theorem ca_of_calls {cs : List CallKind} (hcs : ∀ k ∈ cs, k ∉ CheckedKinds) {p : Prog} (h : p.Calls cs) :
+public theorem ca_of_calls {cs : List CallKind} (hcs : ∀ k ∈ cs, k ∉ CheckedKinds ∧ kindNotDefect k = true) {p : Prog} (h : p.Calls cs) :
     ∀ {G : Regs → Prop}, p.CallArgs ExcArgsOK G := by
   induction h with
   | done => intro _; exact .done
@@ -866,8 +799,9 @@ public theorem ca_of_calls {cs : List CallKind} (hcs : ∀ k ∈ cs, k ∉ Check
   | @call α c k hk _ ih =>
     intro G
     refine .call (fun s _ => ?_) (fun v => ih v)
-    have hn := hcs _ (hk s)
-    generalize c s = call at hn ⊢
+    have hn := (hcs _ (hk s)).1
+    have hd := (hcs _ (hk s)).2
+    generalize c s = call at hn hd ⊢
     cases call with
     | exc e => cases e <;> first | exact trivial | simp_all [Call.kind, Exc.kind, CheckedKinds]
     | mem mc => cases mc <;> simp_all [Call.kind, Mem.Call.kind, CheckedKinds]
@@ -876,6 +810,8 @@ public theorem ca_of_calls {cs : List CallKind} (hcs : ∀ k ∈ cs, k ∉ Check
     | failDsbTransaction => simp_all [Call.kind, CheckedKinds]
     | query q => simp_all [Call.kind, CheckedKinds]
     | sys op => cases op <;> first | exact trivial | simp_all [Call.kind, CheckedKinds]
+    | userSys op => cases op <;> first | exact trivial | simp_all [Call.kind, CheckedKinds]
+    | defect d => simp [Call.kind, kindNotDefect] at hd
     | _ => exact trivial
   | raise => intro _; exact .raise
 

@@ -6,9 +6,13 @@ public import IsaWitness.Chip.GB10.CycleEntryNoME
 public import IsaWitness.Chip.GB10.CycleInterruptNoME
 public import IsaWitness.Std.Release.Card.Internal.L1Card
 public import IsaWitness.Chip.GB10.ReleaseBttCatalogue
+import all IsaWitness.Chip.GB10.ReleaseBttCatalogue
 public import IsaWitness.Chip.GB10.ReleaseDecodeReceipts
+import all IsaWitness.Chip.GB10.ReleaseDecodeReceipts
 public import IsaWitness.Chip.GB10.ReleaseProjection
+import all IsaWitness.Chip.GB10.ReleaseProjection
 public import IsaWitness.Chip.GB10.ReleaseOutcomeCatalogue
+import all IsaWitness.Chip.GB10.ReleaseOutcomeCatalogue
 public import IsaWitness.Chip.GB10.ReleaseSelectedCycle
 import IsaWitness.Std.Arch.Exception.RoutedFootprint
 
@@ -37,7 +41,7 @@ private theorem releaseForms_covered {indices : List Nat}
     ∀ form ∈ gb10ReleaseForms, form.ctorIdx ∈ indices :=
   fun form inRelease => of_decide_eq_true (List.all_eq_true.mp checked form inRelease)
 
-private def completeDecodeNoME : Option L1.Evidence :=
+def completeDecodeNoME : Option L1.Evidence :=
   if checked : gb10ReleaseForms.all (fun form => decide
       (form.ctorIdx ∈ releaseDecodeReceipts.map (fun row => row.1.ctorIdx))) = true then
     let covered : ∀ form ∈ gb10ReleaseForms, ∃ certified proof,
@@ -49,7 +53,7 @@ private def completeDecodeNoME : Option L1.Evidence :=
     some ⟨_, covered⟩
   else none
 
-private def completeBranchDecode : Option L1.Evidence :=
+def completeBranchDecode : Option L1.Evidence :=
   if checked : gb10ReleaseForms.all (fun form =>
       decide (form.ctorIdx ∈ gb10BranchDecodeForms.map Form.ctorIdx)) = true then
     some ⟨_, And.intro (releaseForms_covered checked) (@gb10_selectedDecodeKeepsBtt)⟩
@@ -66,7 +70,7 @@ private theorem releaseOutcomeForms_covered (empty : releaseOutcomePending = [])
   rw [gb10_release_outcome_audit.2.2.1, empty] at filtered
   exact (List.not_mem_nil filtered).elim
 
-private def completeSelectedCycle : Option L1.Evidence :=
+def completeSelectedCycle : Option L1.Evidence :=
   if empty : releaseOutcomePending.isEmpty = true then
     some ⟨_, And.intro (releaseOutcomeForms_covered (List.isEmpty_iff.mp empty)) (@gb10_release_selected_cycle_debugOff gb10ReleaseOutcomeRows)⟩
   else none
@@ -111,7 +115,10 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
       ⟨"SCOPE (Gap 11R, SysRegWriteExcluded): runs that execute MSR (register) to SVCR, POR_EL0, SCXTNUM_EL0 or " ++
         "DBGDTRTX_EL0 are outside scope. At EL0 these handlers, when enabled (FEAT_SME / FEAT_S1POE / " ++
         "SCTLR_EL1.EnSCXT = 1 / MDSCR_EL1.TDCC = 0), write registers outside the S3 data locations; the theorem's " ++
-        "hypotheses do not pin those enables (run hypothesis CallArgs LandScopeQ).", none⟩],
+        "hypotheses do not pin those enables (run hypothesis CallArgs LandScopeQ).", none⟩,
+      ⟨"SCOPE (D167): runs whose instruction program makes a defect call (LDXP/LDAXP with Rt = Rt2 at sz=1: the " ++
+        "overlapping-register CONSTRAINED UNPREDICTABLE draw reaches an UNKNOWN value) are outside scope (run " ++
+        "hypothesis CallArgs LandScopeQ). Post-land fix: model the UNKNOWN as an arbitrary value, not a defect.", none⟩],
     userView := IsaWitness.Std.L1.current.userView.map fun row =>
       if row.key = "projected per-form effect completeness" then
         { row with evidence := some ⟨_, @gb10_release_projectedEffects⟩ }
@@ -129,6 +136,13 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
         { row with evidence := completeSelectedCycle }
       else row }
 
+
+/-- **Acceptance check (3), in the card module (cleanup 1.5).** The three overrides of `releaseL1Card` are `some`: the
+release forms are covered by the decode receipts, by the branch-decode forms, and no outcome row is pending. Checked by
+the kernel; the catalogue lists are read through `import all`, so a reader of the card does not need their bodies. -/
+theorem releaseL1Card_overrides_some :
+    completeDecodeNoME.isSome = true ∧ completeBranchDecode.isSome = true ∧ completeSelectedCycle.isSome = true := by
+  decide +kernel
 
 end IsaWitness.Chip.GB10
 end

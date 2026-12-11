@@ -372,8 +372,8 @@ theorem writeHalves_body {W : Footprint} {sX u : IsaWitness.Std.State}
 
 /-- **Gap 5, `.write`**: every `MemWritePremise` disjunct from the `.write` clause, by cases (exclusive / ASIMD
 halves / ordered / in one quantity). `hNS` is decision 111's explicit per-access premise. `hOrdG` (an ordered store
-is GPR) is true of every inventory emitter (decision 132 census) but is not in the `.write` clause; it closes the
-ordered ASIMD-halves case, which no disjunct covers. -/
+is GPR) is read off `WriteQ`'s last conjunct (`qw`); it closes the ordered ASIMD-halves case, which no
+`MemWritePremise` disjunct covers. -/
 theorem memWritePremise_of_writeQ {W : Footprint} (hW : WriteFpOK W) {sX u : IsaWitness.Std.State}
     (ha64 : sX.regs.PSTATE.nRW = 0#1)
     (hB : DataMemoryBacked sX) (hM : Mem.Store.MemPremises sX) (hI : ExecInvW W sX u)

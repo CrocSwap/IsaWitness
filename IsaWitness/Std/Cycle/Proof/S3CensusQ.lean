@@ -14,7 +14,8 @@ import all IsaWitness.Std.Cycle.Proof.S3ExcCallsSveSme
 
 The `CallArgs` census proves `ExcArgsOK` at every call. Its clauses are `PartTakenQ`'s, except that the exception
 clause is `ExcOK`, which states the EL3 traps as disjuncts of one condition. `excOK_partTaken` splits it into
-`ExcCallPremise ∨ EL3TrapCall`, and `excArgsOK_partTakenQ` lifts that to every call.
+`ExcCallPremise ∨ EL3TrapCall`; every other clause is `PartTakenQ`'s by definition, so `callArgs_partTakenQ`
+lifts a census proof to `CallArgs PartTakenQ`.
 -/
 
 open Sail ArmFull IsaWitness.Std IsaWitness.Std.SimdAccess IsaWitness.Std.Cycle.Proof
@@ -39,6 +40,13 @@ public theorem excOK_partTaken {u : State} {e : Exc} (h : ExcOK u.regs e) :
   | _ => exact .inl trivial
 
 
+/-- **Census condition to `PartTakenQ`**, call by call: off the exception clause `ExcArgsOK` is `PartTakenQ` by
+definition (cleanup 1.4); on it `excOK_partTaken` gives the two-way split. -/
+public theorem excArgsOK_partTakenQ {α : Type} {u : State} {c : Call α} (h : ExcArgsOK u c) : PartTakenQ u c := by
+  cases c with
+  | exc e => exact (excOK_partTaken h).imp_right Or.inl
+  | _ => exact h
+
 /-- `CallArgs` is monotone in the call condition. -/
 public theorem callArgs_mapQ {Q Q' : ∀ {α : Type}, State → Call α → Prop}
     (hQ : ∀ {α : Type} (s : State) (c : Call α), Q s c → Q' s c) :
@@ -56,5 +64,10 @@ public theorem callArgs_mapQ {Q Q' : ∀ {α : Type}, State → Call α → Prop
     exact ⟨fun s hs => hQ _ _ (h.1 s hs), fun v => callArgs_mapQ hQ (h.2 v)⟩
   | .raise _, _, _ => by simp only [Prog.CallArgs]
 
+
+/-- The census lifted along a program: `CallArgs ExcArgsOK` gives `CallArgs PartTakenQ`. -/
+public theorem callArgs_partTakenQ {G : Regs → Prop} {p : Prog} (h : p.CallArgs ExcArgsOK G) :
+    p.CallArgs PartTakenQ G :=
+  callArgs_mapQ (fun _ _ hq => excArgsOK_partTakenQ hq) h
 
 end IsaWitness.Std.Cycle.Proof.S3CallArgsAuto
