@@ -49,7 +49,7 @@ call), and end-to-end proofs about whole programs built on this layer.
 1. **Build it.** With Lean installed (version in `lean-toolchain`):
 
    ```sh
-   ./scripts/fetch-lean-sail   # fetches and verifies the pinned Sail runtime
+   ./scripts/fetch-lean-sail   # optional: the pinned Sail runtime is committed; this re-fetches and verifies it
    lake build
    ```
 

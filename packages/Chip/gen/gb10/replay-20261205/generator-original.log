@@ -1,0 +1,5 @@
+check errata independent of pe: true
+check boot map all NonSecure: true
+check cpuNumbers = id: true
+check id observations merge: true
+wrote Data.lean

@@ -4,12 +4,15 @@ __pycache__/
 # model/.lake: build outputs (locally a link to the shared model build)
 /model/.lake
 
-# Runtime sources/configuration are fetched and verified locally (./scripts/fetch-lean-sail); do not distribute them.
+# lean-sail runtime: the 11 build sources (upstream c816ea7a + edits.json, plus 2 first-party files) are committed
+# (boss D441, 2026-12-12) so the build needs no network fetch; sha256s in vendor/lean-sail/UPSTREAM.json "sources" and
+# vendor/lean-sail/RUNTIME-SOURCES.sha256. Everything else fetched there (tests, upstream config) stays local.
 /vendor/lean-sail/*
 !/vendor/lean-sail/UPSTREAM.json
 !/vendor/lean-sail/edits.json
 !/vendor/lean-sail/lakefile.lean
+!/vendor/lean-sail/RUNTIME-SOURCES.sha256
+!/vendor/lean-sail/Sail.lean
 !/vendor/lean-sail/Sail/
 /vendor/lean-sail/Sail/*
-!/vendor/lean-sail/Sail/AbstractReal.lean
-!/vendor/lean-sail/Sail/AbstractRealRat.lean
+!/vendor/lean-sail/Sail/*.lean

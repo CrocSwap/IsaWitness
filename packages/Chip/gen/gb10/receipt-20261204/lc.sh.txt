@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# .lc.sh <Module.Path> : capped compile of an L2 module (IsaWitness.Chip*) against the L0 model oleans + L1 (isawitness-std/.ol).
+m="$1"; f=$(echo $m | tr . /).lean
+T=/home/doug/.elan/toolchains/leanprover--lean4---v4.35.0
+W=/home/doug/fleet/isawitness-chip
+cd $W
+export LEAN_PATH=$W/.ol:/home/doug/fleet/isawitness-std/.ol:/home/doug/fleet/sprint/pipeline-t1-pinned-source-aa1a/.pipeline-audit/fesquare-canonical-r4fc-aa1a.TlQgbJ/farm:$T/lib/lean
+ls /home/doug/fleet/sprint/*PAUSE* 2>/dev/null && { echo PAUSE; exit 9; }
+mkdir -p .ol/$(dirname $f) .logs
+systemd-run --user --scope --slice=fleet.slice -p MemoryMax=12G -q nice -n 19 timeout 550 $T/bin/lean -j1 -M12288 -D maxHeartbeats=200000 --root=. $f -o .ol/${f%.lean}.olean -i .ol/${f%.lean}.ilean > .logs/$m.log 2>&1; rc=$?
+echo "$m rc=$rc errors=$(grep -c "error" .logs/$m.log) nonstd=$(tr "\n" " " < .logs/$m.log | grep -o "depends on axioms: \[[^]]*\]" | sed "s/.*\[//; s/\]//" | tr "," "\n" | tr -d " " | grep -v -x -e propext -e Classical.choice -e Quot.sound -e "" | sort -u | tr "\n" " ")"
+exit $rc
