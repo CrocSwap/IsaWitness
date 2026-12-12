@@ -1,0 +1,47 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Chip.GB10.SveStoreIndex
+import all IsaWitness.Std.Cycle.RegistryV2.Sve.Patterns
+import all IsaWitness.Std.Cycle.RegistryV2.Sve.Descriptors
+import all IsaWitness.Std.Cycle.OutcomeDefs
+public section
+namespace IsaWitness.Chip.GB10
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof IsaWitness.Chip
+open IsaWitness.Std.RegistryV2 IsaWitness.Std.RegistryV2.Sve IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode
+open IsaWitness.Std.Leak IsaWitness.Std.Exception.SvcDecode
+set_option autoImplicit false
+set_option maxRecDepth 16000
+theorem gb10_sve_store_index_exact {real : Type} [SailReal real]
+    {w : BitVec 32} {s final : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    (H : SveFetchHyp s c acc) (matched : MatchesChipFull gb10 s.regs)
+    (host : Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20) (wb : WBMap s)
+    (aligned : s.regs._PC.toNat % 4 = 0) (view : fetchWord? s s.regs._PC = some w)
+    (p : Pattern model) (hp : p ∈ patterns)
+    (hit : w &&& p.descriptor.mask = p.descriptor.value)
+    (ok : (__TopLevel (real := real) () : SailM Unit) s = .ok () final) :
+    final.regs.PSTATE.EL ≠ EL0 → 0 < (dataVATraceV3 (eventDelta s final)).length →
+    (p.key = st1bBrKey ∨ p.key = st1bBiKey) →
+    let rows := dataVATraceV3 (eventDelta s final)
+    let addr := fun r : Option Nat × Nat × Bool => BitVec.ofNat 64 (r.1.getD 0)
+    ∃ (va : BitVec 64) (u z : State) (d : AccessDescriptor) (byte : BitVec 8),
+      Mem_set va 1 d byte u = .error (.User (.Error_ExceptionTaken ())) z ∧
+      (rows.length = 15 → ∀ i (h : i < rows.length),
+        (va - addr rows[i]).toNat = 15 - i ∧
+        addr rows[i] = va - BitVec.ofNat 64 (15 - i)) := by
+  intro above pos store rows addr
+  obtain ⟨va,u,z,d,byte,call,bounds⟩ :=
+    gb10_sve_store_index H matched host wb aligned view p hp hit ok above pos store
+  refine ⟨va,u,z,d,byte,call,?_⟩
+  intro full i hi
+  have pair : rows.length - i ≤ (va - addr rows[i]).toNat ∧
+      (va - addr rows[i]).toNat + i ≤ 15 := bounds i hi
+  have eq : (va - addr rows[i]).toNat = 15 - i := by omega
+  refine ⟨eq,BitVec.eq_of_toNat_eq ?_⟩
+  have x := (addr rows[i]).isLt
+  have y := va.isLt
+  simp only [BitVec.toNat_sub,BitVec.toNat_ofNat] at eq ⊢
+  omega
+
+end IsaWitness.Chip.GB10
+end
