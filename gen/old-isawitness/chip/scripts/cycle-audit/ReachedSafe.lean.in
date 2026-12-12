@@ -1,0 +1,215 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+import all IsaWitness.Std.Leak.CycleSkeleton
+import IsaWitness.Std.Leak.CyclePureInteger
+import IsaWitness.Std.Leak.CyclePureVector
+import IsaWitness.Std.Leak.CyclePureSpecial
+import IsaWitness.Std.Leak.CyclePureConditional
+import IsaWitness.Std.Leak.CyclePureFloatMove
+import all IsaWitness.Std.Forms.ScalarFP.Unpack
+import all IsaWitness.Std.Kit.Outcome
+import all IsaWitness.Std.Kit.EodCases
+import all IsaWitness.Std.Leak.CycleScalarFPArithmetic
+import all IsaWitness.Std.Leak.CycleScalarFPCompare
+import all IsaWitness.Std.Leak.CycleBranchInputs
+import all IsaWitness.Chip.GB10.BranchNoMEWitness
+import all IsaWitness.Chip.GB10.VheWitness
+import all IsaWitness.Std.Leak.CycleScalarFPReleaseLookup
+import all IsaWitness.Std.Leak.CycleBranchRelease
+import all IsaWitness.Std.Kit.FieldReadyBtiStep
+import all IsaWitness.Std.Kit.GuardedBtiStep
+import all IsaWitness.Std.Kit.RealBtiStep
+import Sail.AbstractRealRat
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView
+open IsaWitness.Std.Leak IsaWitness.Chip IsaWitness.Chip.GB10
+open IsaWitness.Std.Forms.ScalarFP
+set_option maxHeartbeats 450000
+set_option maxRecDepth 12000
+set_option autoImplicit false
+
+private noncomputable def succeeds (p : Prog) (s : State) : Bool :=
+  match p.run s with
+  | .ok _ _ => true
+  | .error _ _ => false
+
+private theorem witness_of_succeeds {p : Prog} {s : State} (h : succeeds p s = true) :
+    ∃ t, p.run s = .ok () t := by
+  cases ran : p.run s with
+  | error reason t => simp only [succeeds, ran, Bool.false_eq_true] at h
+  | ok value t => cases value; exact ⟨t, rfl⟩
+
+private noncomputable def sample : State := vheWitness (-1)
+
+theorem sampleMatches : MatchesChipFull gb10 sample.regs :=
+  (vheWitnessMatches (-1)).full
+
+private def ScopedPair {form : Form} (W : FormWitness form) (x : W.spec.Fields)
+    (entry : W.spec.Fields → State → State → Prop) (start : State := sample) : Prop :=
+  ∃ c ∈ W.spec.cases, c.ctx.Holds start.regs ∧ UserReady form start ∧
+    entry x start start ∧
+    LowEq (fun _ => False) start start ∧
+    ∃ t, ProgSafeOn (fun s => s = start) (c.prog Rat x) ∧
+      (c.prog Rat x).run start = .ok () t ∧
+      (∀ pa ∈ nonDataReadBytes (eventDelta start t), ¬ False) ∧
+      dataVATrace (eventDelta start t) = dataVATrace (eventDelta start t) ∧
+      maintTrace (eventDelta start t) = maintTrace (eventDelta start t) ∧
+      t.regs._PC = t.regs._PC
+
+private theorem lowReflexive (start : State) : LowEq (fun _ => False) start start :=
+  ⟨UserContentRegsEq.refl _, fun _ _ => rfl, rfl⟩
+
+private theorem sampleLow : LowEq (fun _ => False) sample sample := lowReflexive sample
+
+private def acceptsDraw : {α : Type} → Undef α → Bool
+  | _, .range lo hi => decide (lo ≤ hi)
+  | _, .model .«FPType» => true
+  | _, .model _ => false
+  | _, _ => true
+
+private theorem acceptsDraw_sound {α : Type} (u : Undef α) (accepted : acceptsDraw u = true) :
+    u.Safe := by
+  cases u with
+  | range lo hi =>
+    change lo ≤ hi
+    exact of_decide_eq_true accepted
+  | model g =>
+    cases g <;> first
+    | exact IsaWitness.Std.Forms.ScalarFP.Unpack.fpTypePure
+    | cases accepted
+  | bits | bool | int | nat | real => exact True.intro
+
+/-- Check the draws and calls on the execution from a single concrete state. -/
+private noncomputable def acceptsRun : Prog → State → Bool
+  | .done, _ => true
+  | .setRegs g _ _ k, s => acceptsRun k {s with regs := g s s.regs}
+  | .bump site k, s =>
+    match (PreSail.occLabel site : SailM ChoiceLabel) s with
+    | .ok _ next => acceptsRun k next
+    | .error _ _ => false
+  | .skip sites k, s =>
+    match skipSites (sites s.regs) s with
+    | .ok _ next => acceptsRun k next
+    | .error _ _ => false
+  | .peek f k, s => acceptsRun (k (f s.regs)) s
+  | .choose site u k, s => acceptsDraw u &&
+    match (PreSail.occLabel site : SailM ChoiceLabel) s with
+    | .ok label next =>
+      match u.run label next with
+      | .ok value result => acceptsRun (k value) result
+      | .error _ _ => false
+    | .error _ _ => false
+  | .test check yes no, s => if check s then acceptsRun yes s else acceptsRun no s
+  | .call c k, s =>
+    match (c s).run s with
+    | .ok value next => acceptsRun (k value) next
+    | .error _ _ => false
+  | .raise _, _ => true
+termination_by structural p _ => p
+
+private theorem acceptsRun_sound (p : Prog) (s : State) (ok : acceptsRun p s = true) :
+    ProgSafeOn (fun s0 => s0 = s) p := by
+  induction p generalizing s with
+  | done | raise => exact True.intro
+  | setRegs g fp frame k ih =>
+    dsimp only [acceptsRun] at ok
+    exact ProgSafeOn.mono (p := k) (fun _ ⟨s0, hs0, heq⟩ => by subst hs0; exact heq) (ih _ ok)
+  | bump site k ih =>
+    dsimp only [acceptsRun] at ok
+    cases ho : (PreSail.occLabel site : SailM ChoiceLabel) s with
+    | error error next => rw [ho] at ok; cases ok
+    | ok label next =>
+      rw [ho] at ok
+      exact ProgSafeOn.mono (p := k) (fun _ ⟨s0, label0, hs0, ho0⟩ => by
+        subst hs0; rw [ho] at ho0; cases ho0; rfl) (ih _ ok)
+  | skip sites k ih =>
+    dsimp only [acceptsRun] at ok
+    cases ho : skipSites (sites s.regs) s with
+    | error error next => rw [ho] at ok; cases ok
+    | ok value next =>
+      rw [ho] at ok
+      exact ProgSafeOn.mono (p := k) (fun _ ⟨s0, hs0, ho0⟩ => by
+        subst hs0; rw [ho] at ho0; cases ho0; rfl) (ih _ ok)
+  | peek f k ih =>
+    intro value
+    by_cases same : f s.regs = value
+    · subst same
+      exact ProgSafeOn.mono (p := k (f s.regs)) (fun _ ⟨hs, _⟩ => hs) (ih _ _ ok)
+    · exact ProgSafeOn.mono (p := k value) (fun _ ⟨hs, output⟩ => by subst hs; exact same output)
+        ProgSafeOn.of_false
+  | choose site u k ih =>
+    rw [acceptsRun] at ok
+    simp only [Bool.and_eq_true] at ok
+    rcases ok with ⟨good, ran⟩
+    cases ho : (PreSail.occLabel site : SailM ChoiceLabel) s with
+    | error error next => rw [ho] at ran; cases ran
+    | ok label next =>
+      rw [ho] at ran
+      dsimp only at ran
+      cases hru : u.run label next with
+      | error error result => rw [hru] at ran; cases ran
+      | ok value result =>
+        rw [hru] at ran
+        refine ⟨fun _ => acceptsDraw_sound u good, fun other => ?_⟩
+        by_cases same : value = other
+        · subst same
+          exact ProgSafeOn.mono (p := k value) (fun _ ⟨s0, l0, u0, hs0, ho0, hr0⟩ => by
+            subst hs0; rw [ho] at ho0; cases ho0; rw [hru] at hr0; cases hr0; rfl) (ih _ _ ran)
+        · exact ProgSafeOn.mono (p := k other) (fun _ ⟨s0, l0, u0, hs0, ho0, hr0⟩ => by
+            subst hs0; rw [ho] at ho0; cases ho0; rw [hru] at hr0; cases hr0; exact same rfl)
+            ProgSafeOn.of_false
+  | test c yes no ihy ihn =>
+    dsimp only [acceptsRun] at ok
+    cases hc : c s
+    · simp only [hc, Bool.false_eq_true, ↓reduceIte] at ok
+      exact ⟨ProgSafeOn.mono (p := yes) (fun _ ⟨hs, h⟩ => by subst hs; rw [hc] at h; cases h)
+          ProgSafeOn.of_false, ProgSafeOn.mono (p := no) (fun _ ⟨hs, _⟩ => hs) (ihn _ ok)⟩
+    · simp only [hc, ↓reduceIte] at ok
+      exact ⟨ProgSafeOn.mono (p := yes) (fun _ ⟨hs, _⟩ => hs) (ihy _ ok),
+        ProgSafeOn.mono (p := no) (fun _ ⟨hs, h⟩ => by subst hs; rw [hc] at h; cases h)
+          ProgSafeOn.of_false⟩
+  | call c k ih =>
+    rw [acceptsRun] at ok
+    cases ho : (c s).run s with
+    | error error next => rw [ho] at ok; cases ok
+    | ok value next =>
+      rw [ho] at ok
+      refine ⟨fun _ hs => by subst hs; rw [ho]; rfl, fun other => ?_⟩
+      by_cases same : value = other
+      · subst same
+        exact ProgSafeOn.mono (p := k value) (fun _ ⟨s0, hs0, ho0⟩ => by
+          subst hs0; rw [ho] at ho0; cases ho0; rfl) (ih _ _ ok)
+      · exact ProgSafeOn.mono (p := k other) (fun _ ⟨s0, hs0, ho0⟩ => by
+          subst hs0; rw [ho] at ho0; cases ho0; exact same rfl) ProgSafeOn.of_false
+
+
+private theorem safeRun {p : Prog} {start : State} (h : succeeds p start = true) (checked : acceptsRun p start = true) :
+    ∃ t, ProgSafeOn (fun s => s = start) p ∧
+      p.run start = .ok () t ∧
+      (∀ pa ∈ nonDataReadBytes (eventDelta start t), ¬ False) ∧
+      dataVATrace (eventDelta start t) = dataVATrace (eventDelta start t) ∧
+      maintTrace (eventDelta start t) = maintTrace (eventDelta start t) ∧
+      t.regs._PC = t.regs._PC := by
+  obtain ⟨t, ran⟩ := witness_of_succeeds h
+  exact ⟨t, acceptsRun_sound p start checked, ran, fun _ _ h => h, rfl, rfl, rfl⟩
+
+local macro "sample_entry" : tactic =>
+  `(tactic| repeat' first
+    | exact rfl
+    | exact PublicFPControl.intro rfl
+    | exact PublicFPOperands.intro rfl
+    | exact PublicBranchInputs.intro rfl
+    | constructor
+    | (intro))
+
+private theorem sampleReady (form : Form) (below : (-1 : Int) < form.seeIndex)
+    (floor : form.seeFloor = none) : UserReady form (vheWitness (-1)) :=
+  branchFixtureReady form below floor
+
+local macro "sample_fields" : tactic =>
+  `(tactic| repeat' first
+    | exact 0
+    | exact false
+    | exact ()
+    | decide +kernel
+    | constructor)

@@ -1,0 +1,129 @@
+/-
+SPDX-License-Identifier: Apache-2.0
+-/
+module
+meta import Lean
+meta import IsaWitness.Chip.GB10.L1ExceptionEntry
+import all IsaWitness.Chip.GB10.L1ExceptionEntry
+import all IsaWitness.Chip.GB10.ReleaseDecodeReceipts
+import all IsaWitness.Chip.GB10.ReleaseProjection
+import all IsaWitness.Chip.GB10.ReleaseOutcomeCatalogue
+import all IsaWitness.Chip.GB10.ReleaseBttCatalogue
+import all IsaWitness.Chip.GB10.ReleaseOutcomeSelection
+import all IsaWitness.Std.UserView.L1Card
+import all IsaWitness.Std.L1.Status
+import all IsaWitness.Std.Memory.L1
+import all IsaWitness.Std.Exception.IntHook
+import all IsaWitness.Std.Memory.CallPlan
+import all IsaWitness.Std.Memory.PlanLocality
+import all IsaWitness.Std.Exception.EretObserved
+import all IsaWitness.Std.Exception.EntryIesb
+import all IsaWitness.Std.Exception.RoutedFootprint
+import all IsaWitness.Std.UserView.CycleNoME
+import all IsaWitness.Std.Debug.OffStmt
+
+open Lean Meta IsaWitness.Std.L1 IsaWitness.Chip.GB10
+
+private meta def showType (e : Expr) : MetaM String := do
+  return (← ppExpr e).pretty 150
+
+private meta def owner? (e : Expr) : MetaM (Option String) := do
+  let env ← getEnv
+  let some n := e.getAppFn.constName? | return none
+  let some idx := env.getModuleIdxFor? n | return none
+  return some (env.header.moduleNames[idx.toNat]!).toString
+
+/-- Only expose the logical spine of a named contract. Reducing the model execution inside
+a result predicate would inspect the instruction instead of the consumer's hypotheses. -/
+private meta partial def logicalSpine (e : Expr) : MetaM Expr := do
+  let e := e.headBeta
+  if e.isForall || e.isAppOfArity ``And 2 then return e
+  if let .letE _ _ value body _ := e then return ← logicalSpine (body.instantiate1 value)
+  let some n := e.getAppFn.constName? | return e
+  unless `IsaWitness |>.isPrefixOf n do return e
+  match ← unfoldDefinition? e with
+  | some expanded => logicalSpine expanded
+  | none => return e
+
+private meta partial def contract (claim : Expr) : MetaM Json := do
+  let initial ← logicalSpine claim
+  forallTelescope initial fun args result => do
+    let binders ← args.mapM fun arg => do
+      let decl ← arg.fvarId!.getDecl
+      let ty := decl.type
+      return Json.mkObj [("name", toJson decl.userName.eraseMacroScopes.toString),
+        ("proposition", toJson (← isProp ty)), ("type", toJson (← showType ty))]
+    -- Conjoined statements may each introduce their own parameters and premises.
+    let head ← logicalSpine result
+    let mut parts := #[]
+    if head.isAppOfArity ``And 2 then
+      parts ← head.getAppArgs.mapM contract
+    else if head.isForall then
+      parts := #[← contract head]
+    return Json.mkObj [("binders", .arr binders), ("conclusion", toJson (← showType result)),
+      ("conclusion_module", toJson (← owner? result)), ("parts", .arr parts)]
+
+private meta def claimRecord (claim proof : Expr) : MetaM Json :=
+  return Json.mkObj [("declaration", toJson (proof.getAppFn.constName?.map Name.toString)),
+    ("contract", ← contract claim)]
+
+/-- The executable card establishes that this row is attached. For a guarded
+attachment inspect the sole possible evidence constructor under its guard.
+This avoids reducing the entire finite coverage audit again during quotation. -/
+private meta def attachedRecord (source : Expr) : MetaM Json := do
+  let head ← withCanUnfoldPred (fun _ c => pure (!(c.type.isAppOfArity ``Option 1 &&
+    c.type.getAppArgs[0]!.isConstOf ``Evidence))) (whnf source)
+  let opt ← if head.isAppOfArity ``Option.some 2 then pure head else
+    let some body ← unfoldDefinition? head | throwError "unreadable evidence attachment: {head.getAppFn}"
+    pure body.headBeta
+  let readSome (value : Expr) : MetaM Json := do
+    let someValue ← whnf value
+    unless someValue.isAppOfArity ``Option.some 2 do throwError "expected attached evidence"
+    let e ← whnf someValue.getAppArgs[1]!
+    unless e.isAppOfArity ``Evidence.mk 2 do throwError "unreadable elaborated evidence"
+    claimRecord e.getAppArgs[0]! e.getAppArgs[1]!
+  if opt.isAppOfArity ``dite 5 then
+    let args := opt.getAppArgs
+    return ← withLocalDeclD `attached args[1]! fun yes =>
+      withLocalDeclD `absent (mkNot args[1]!) fun no => do
+        unless (← whnf (mkApp args[4]! no)).isAppOfArity ``Option.none 1 do
+          throwError "guard has more than one possible evidence attachment"
+        readSome (mkApp args[3]! yes)
+  readSome opt
+
+private meta def inspectSection (name : Name) (index : Nat) (rows : List Obligation) : MetaM Unit := do
+  let mut rest := Expr.proj ``Card index (mkConst ``releaseL1Card)
+  for row in rows do
+    let cell ← whnf rest
+    unless cell.isAppOfArity ``List.cons 3 do throwError "unreadable card list at {name}: {row.key}"
+    let entry := cell.getAppArgs[1]!
+    rest := cell.getAppArgs[2]!
+    let mut record := Json.null
+    if row.evidence.isSome then
+      record ← attachedRecord (.proj ``Obligation 1 entry)
+    IO.println (Json.mkObj [("section", toJson name.toString), ("key", toJson row.key),
+      ("evidence", record)]).compress
+  unless (← whnf rest).isAppOfArity ``List.nil 1 do throwError "unread rows at {name}"
+
+private meta def sectionInventory (i : Nat) : MetaM Unit := do
+  let card := releaseL1Card
+  let sections := #[card.forms, card.kit, card.cycle, card.memory, card.translation,
+    card.exception, card.choice, card.debug, card.userView, card.shadows]
+  let names := getStructureFields (← getEnv) ``Card
+  unless names.size == sections.size do throwError "card section count changed"
+  withTransparency .all <| inspectSection names[i]! i sections[i]!
+
+set_option smartUnfolding false
+set_option pp.fullNames true
+run_meta sectionInventory 0
+run_meta sectionInventory 1
+run_meta sectionInventory 2
+run_meta sectionInventory 3
+run_meta sectionInventory 4
+run_meta sectionInventory 5
+run_meta sectionInventory 6
+run_meta sectionInventory 7
+run_meta sectionInventory 8
+run_meta sectionInventory 9
+
+public def main : IO Unit := pure ()

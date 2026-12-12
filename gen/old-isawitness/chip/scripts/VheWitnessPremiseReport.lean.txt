@@ -1,0 +1,8 @@
+-- SPDX-License-Identifier: Apache-2.0
+module
+public meta import IsaWitness.Chip.GB10.VheWitness
+
+public section
+
+meta def main : IO Unit :=
+  IsaWitness.Chip.GB10.vheWitnessPremiseReport.forM IO.println

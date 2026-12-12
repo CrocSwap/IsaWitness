@@ -1,0 +1,67 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+
+theorem udf_never_successful (real : Type) [SailReal real] (c : Case Forms.System.Udf.witness.spec.Fields)
+    (hc : c ∈ Forms.System.Udf.witness.spec.cases) (x : Forms.System.Udf.witness.spec.Fields)
+    (s t : State) : (c.prog real x).run s ≠ .ok () t := by
+  have selected (bti : Bool) :
+      ((EodCases.caseB Forms.System.Udf.body Forms.System.Udf.form.seeIndex [] bti).prog real x).run s ≠ .ok () t := by
+    intro ran
+    let u : State := {s with regs := Register.SEE.set Forms.System.Udf.form.seeIndex s.regs}
+    have result : (EodCases.eodW bti (.raise (fun _ => .Error_Undefined ()))).run u = .ok () t := by
+      simpa only [EodCases.caseB, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps,
+        BtiStep.bumpsState, List.foldl_nil, Forms.System.Udf.body, u] using ran
+    have impossible := run_eodTail bti (.raise (fun _ => .Error_Undefined ())) u t result
+    rw [Prog.run_raise] at impossible
+    cases impossible
+  rcases List.mem_cons.mp hc with rfl | tail
+  · exact selected false
+  rcases List.mem_cons.mp tail with rfl | tail
+  · exact selected true
+  cases tail
+
+private noncomputable def udfStart : State := sample
+
+private noncomputable def udfDecode : Prog :=
+  (Forms.System.Udf.witness.spec.cases[1]'(by decide +kernel)).prog Rat ⟨0⟩
+
+private noncomputable def udfEnd : State :=
+  {udfStart with regs := Register.SEE.set Forms.System.Udf.form.seeIndex udfStart.regs}
+
+theorem udfTerminal :
+    udfDecode.run udfStart = .error (.User (.Error_Undefined ())) udfEnd := by
+  rfl
+
+theorem udfReachedSafe : ProgSafeOn (fun s => s = udfStart) udfDecode := by
+  change ProgSafeOn (fun s => s = udfStart)
+    (BtiStep.decodePrefix Forms.System.Udf.form.seeIndex []
+      (EodCases.eodW true (.raise (fun _ => .Error_Undefined ()))))
+  change ProgSafeOn (fun s => (∃ s0, s0 = udfStart ∧
+      s = {s0 with regs := Register.SEE.set Forms.System.Udf.form.seeIndex s0.regs}) ∧
+      btiFault s = true) (EodCases.bteCall (.raise (fun _ => .Error_Undefined ()))) ∧ True
+  refine ⟨ProgSafeOn.mono ?_ ProgSafeOn.of_false, True.intro⟩
+  intro s h
+  rcases h with ⟨⟨s0, rfl, rfl⟩, bad⟩
+  have clear : btiFault udfEnd = false := rfl
+  change btiFault udfEnd = true at bad
+  rw [clear] at bad
+  contradiction
+
+theorem udfFixture :
+    let W := Forms.System.Udf.witness
+    ∃ c ∈ W.spec.cases, c.ctx.Holds sample.regs ∧ UserReady Forms.System.Udf.form sample ∧
+      Register.SPESampleInFlight.get sample.regs = false ∧
+      LowEq (fun _ => False) sample sample ∧
+      ProgSafeOn (fun s => s = sample) (c.prog Rat ⟨0⟩) ∧
+      (c.prog Rat ⟨0⟩).run sample = .error (.User (.Error_Undefined ())) udfEnd := by
+  let c := Forms.System.Udf.witness.spec.cases[1]'(by decide +kernel)
+  refine ⟨c, List.getElem_mem (n := 1) _, ?_, ?_, rfl, sampleLow, udfReachedSafe, udfTerminal⟩
+  · intro atom present
+    have one : atom = .feature .FEAT_BTI true := by
+      change atom ∈ [Atom.feature .FEAT_BTI true] at present
+      exact List.mem_singleton.mp present
+    subst atom
+    rfl
+  · exact sampleReady _ (by decide +kernel) (by decide +kernel)
+
+#print axioms udfFixture
+#print axioms udf_never_successful

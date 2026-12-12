@@ -1,0 +1,78 @@
+emitter	drawn	field_path	reason
+CACHE_OP	CacheRecord	asid	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	CacheRecord	cpas	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	CacheRecord	is_asid_valid	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	CacheRecord	is_vmid_valid	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	CacheRecord	level	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	CacheRecord	paddress	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	CacheRecord	regval	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	CacheRecord	setnum	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	CacheRecord	translated	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	CacheRecord	vaddress	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	CacheRecord	vmid	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	CacheRecord	waynum	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	AccessDescriptor	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	AddressDescriptor	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	CacheRecord	security	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+CACHE_OP	DescriptorType	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	FaultRecord	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	MemAttrHints	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	MemoryAttributes	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	Permissions	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	TLBContext	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	TLBRecord	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	TTWState	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	bitvector_at	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	bool_at	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+CACHE_OP	int_at	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+end_translation	CacheRecord	asid	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+end_translation	CacheRecord	cpas	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+end_translation	CacheRecord	level	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+end_translation	CacheRecord	paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+end_translation	CacheRecord	regval	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+end_translation	CacheRecord	setnum	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+end_translation	CacheRecord	shareability	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+end_translation	CacheRecord	vmid	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+end_translation	CacheRecord	waynum	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+end_translation	CacheRecord	security	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+end_translation	CacheRecord	translated	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+report_tlbi	TLBIRecord	ipaspace	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+report_tlbi	TLBIRecord	tg	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+report_tlbi	TLBIRecord	ttl	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+report_tlbi	TLBIRecord	end_address_name	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+report_tlbi	TLBIRecord	d128	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+report_tlbi	TLBIRecord	d64	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+report_tlbi	TLBIRecord	asid	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+report_tlbi	TLBIRecord	address	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+report_tlbi	TLBIRecord	vmid	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+report_tlbi	TLBIRecord	from_aarch64	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+report_tlbi	TLBIRecord	regime	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+report_tlbi	TLBIRecord	security	TLBI record field the op does not set; projected TLBI view (op, asid, vmid, level, address[55:0], ttl, shareability); v2.5 obs projection
+start_translation	AccessDescriptor	accdesc	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+start_translation	CacheRecord	accdesc	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+start_translation	CacheRecord	accdesc.asid	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+start_translation	CacheRecord	accdesc.cpas	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+start_translation	CacheRecord	accdesc.level	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+start_translation	CacheRecord	accdesc.paddress	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+start_translation	CacheRecord	accdesc.regval	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+start_translation	CacheRecord	accdesc.setnum	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+start_translation	CacheRecord	accdesc.shareability	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+start_translation	CacheRecord	accdesc.vmid	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+start_translation	CacheRecord	accdesc.waynum	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+start_translation	CacheRecord	accdesc.security	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+start_translation	CacheRecord	accdesc.translated	TRIAGE: drawn type is not the payload's own record; likely over-approximation through a callee summary (translate / cache-op record reuse); confirm or refine the scan
+take_exception	AccessDescriptor	access	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	AccessDescriptor	write	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	domain	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	ipaddress	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	merrorstate	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	paddress	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	debugmoe	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	extflag	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	assuredonly	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	dirtybit	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	overlay	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	s1tagnotdata	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	tagaccess	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	toplevel	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)
+take_exception	FaultRecord	level	per-op do-not-care field left UNKNOWN; v2.5 obs projection drops it (DRAW-LEAK class, boss 2026-12-04)

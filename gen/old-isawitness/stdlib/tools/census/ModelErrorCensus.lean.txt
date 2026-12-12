@@ -1,0 +1,284 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import ArmFull
+open Lean Meta Elab Command
+
+/-! # Model-error census
+
+Every model-error site in the call closure of the inventory decoders plus the schema's call vocabulary: each
+`ArmFull.assert`, each `Sail.Error.Exit` / `Sail.Error.Unreachable`, each call of the model's `Unreachable()`
+function, and each fuel-bounded loop (`sailWhileFuelM` / `sailUntilFuelM`, which fail when the fuel runs out). A site's condition is printed together with the monadic actions that produced its variables (two levels)
+and the branch guards on the path to it (innermost first). Output: `census/model-error-sites.tsv`.
+
+Run from the package directory: `lean tools/census/ModelErrorCensus.lean` with the model on `LEAN_PATH`. -/
+
+structure Site where
+  fn : Name
+  kind : String
+  msg : String
+  cond : String
+  defs : String
+  cls : String := ""
+  heads : String := ""
+  guards : String := ""
+
+def clean (s : String) (n : Nat) : String :=
+  let s := s.map fun c => if c == '\t' || c == '\n' then ' ' else c
+  let s := (s.splitOn "  ").foldl (fun a b => if a.isEmpty then b else if b.isEmpty then a else a ++ " " ++ b) ""
+  if s.length > n then String.ofList (s.toList.take n) ++ "…" else s
+
+def ppT (e : Expr) (n : Nat) : MetaM String := do
+  try return clean (toString (← ppExpr e)) n catch _ => return "<pp?>"
+
+partial def fvs (e : Expr) (acc : Array FVarId) : Array FVarId :=
+  match e with
+  | .fvar id => acc.push id
+  | .app f a => fvs a (fvs f acc)
+  | .lam _ t b _ => fvs b (fvs t acc)
+  | .forallE _ t b _ => fvs b (fvs t acc)
+  | .letE _ t v b _ => fvs b (fvs v (fvs t acc))
+  | .mdata _ b => fvs b acc
+  | .proj _ _ b => fvs b acc
+  | _ => acc
+
+partial def visit (fn : Name) (e : Expr) (src : Std.HashMap FVarId (Expr × Bool)) (out : IO.Ref (Array Site))
+    (gs : List (String × Expr) := []) : MetaM Unit := do
+  let rec bindVar (n : Name) (bi : BinderInfo) (t b : Expr) (s? : Option (Expr × Bool)) : MetaM Unit :=
+    withLocalDecl n bi t fun x => do
+      let src' := match s? with | some s => src.insert x.fvarId! s | none => src
+      visit fn (b.instantiate1 x) src' out gs
+  let guardStr : MetaM String := do
+    let mut parts : Array String := #[]
+    for (tag, g) in gs.take 4 do
+      if tag == "+" then parts := parts.push (← ppT g 120)
+      else if tag == "-" then parts := parts.push ("¬(" ++ (← ppT g 120) ++ ")")
+      else parts := parts.push tag
+    return " ⟸ ".intercalate parts.toList
+  let record (kind msg : String) (cond : Option Expr) : MetaM Unit := do
+    match cond with
+    | none =>
+      let g ← guardStr
+      out.modify (·.push { fn, kind, msg, cond := "", defs := "", guards := g })
+    | some c =>
+      let cs ← ppT c 300
+      let mut defs : Array String := #[]
+      let mut seenV : FVarIdSet := {}
+      let mut todo := fvs c #[]
+      let mut depth : Nat := 0
+      let mut heads : Array String := #[]
+      let mut anyBind := false
+      let mut onlyDraw := true
+      let mut cnt : Nat := 0
+      while depth < 12 && cnt < 80 do
+        let mut next : Array FVarId := #[]
+        for v in todo do
+          if seenV.contains v then continue
+          seenV := seenV.insert v
+          cnt := cnt + 1
+          if let some (s, isBind) := src[v]? then
+            if depth < 2 then
+              let nm := (← v.getDecl).userName
+              defs := defs.push s!"{nm} ← {← ppT s 160}"
+            -- heads: every ArmFull.Functions / Register constant in a monadic source
+            if isBind then
+              anyBind := true
+              for k in s.getUsedConstants do
+                let ks := k.toString
+                if (ks.startsWith "ArmFull.Functions." || ks.startsWith "ArmFull.Register.") then
+                  let short := ks.replace "ArmFull.Functions." "" |>.replace "ArmFull.Register." "R."
+                  if !heads.contains short then heads := heads.push short
+                  let isDraw := (short.startsWith "ConstrainUnpredictable" || short.startsWith "C47Pick" ||
+                    short.startsWith "undefined" || short.startsWith "UNKNOWN")
+                  if !isDraw then onlyDraw := false
+              if (s.getUsedConstants.any fun k => k == `ArmFull.readReg || k == ``Sail.ConcurrencyInterfaceV1.PreSail.readReg) then
+                onlyDraw := false
+            next := next ++ fvs s #[]
+        todo := next
+        depth := depth + 1
+      let cls := if !anyBind then "param" else if onlyDraw then "draw" else "state"
+      let g ← guardStr
+      let site : Site := { fn, kind, msg, cond := cs, defs := " ; ".intercalate defs.toList, cls, heads := ",".intercalate heads.toList, guards := g }
+      out.modify (·.push site)
+  match e with
+  | .app .. =>
+    let f := e.getAppFn
+    let args := e.getAppArgs
+    if f.isConstOf ``Bind.bind && args.size == 6 then
+      visit fn args[4]! src out gs
+      match args[5]! with
+      | .lam n t b bi => bindVar n bi t b (some (args[4]!, true))
+      | k => visit fn k src out gs
+    else if f.isConstOf ``letFun && args.size == 4 then
+      visit fn args[2]! src out gs
+      match args[3]! with
+      | .lam n t b bi => bindVar n bi t b (some (args[2]!, false))
+      | k => visit fn k src out gs
+    else if f.isConstOf `ArmFull.assert && args.size == 2 then
+      let msg := match args[1]! with | .lit (.strVal s) => s | _ => "?"
+      let isF := args[0]!.isConstOf ``Bool.false
+      record (if isF then "assertFalse" else "assert") msg (if isF then none else some args[0]!)
+    else
+      if f.isConstOf `ArmFull.Functions.Unreachable then record "UnreachableCall" "" none
+      if f.isConstOf `ArmFull.sailWhileFuelM || f.isConstOf `ArmFull.sailUntilFuelM then
+        record "FuelLoop" "" none
+      if f.isConstOf ``Sail.Error.Exit then record "Exit" "" none
+      if f.isConstOf ``Sail.Error.Unreachable then record "Unreachable" "" none
+      if (f.isConstOf ``ite || f.isConstOf ``dite) && args.size == 5 then
+        visit fn args[1]! src out gs
+        visit fn args[3]! src out (("+", args[1]!) :: gs)
+        visit fn args[4]! src out (("-", args[1]!) :: gs)
+      else if f.isConst && (f.constName!.toString.splitOn ".match_").length > 1 then
+        let mut k : Nat := 0
+        for a in args do
+          if a.isLambda then
+            visit fn a src out ((s!"{f.constName!.toString.replace "ArmFull.Functions." ""}#alt{k}", a) :: gs)
+            k := k + 1
+          else visit fn a src out gs
+      else
+        if !f.isConst then visit fn f src out gs
+        for a in args do visit fn a src out gs
+  | .lam n t b bi => bindVar n bi t b none
+  | .letE n t v b _ =>
+    visit fn v src out gs
+    withLetDecl n t v fun x => visit fn (b.instantiate1 x) (src.insert x.fvarId! (v, false)) out gs
+  | .mdata _ b => visit fn b src out gs
+  | .proj _ _ b => visit fn b src out gs
+  | .const n _ =>
+    if n == ``Sail.Error.Exit then record "Exit" "" none
+    if n == ``Sail.Error.Unreachable then record "Unreachable" "" none
+  | _ => pure ()
+
+def hasSite (cs : Array Name) : Bool :=
+  cs.contains `ArmFull.assert || cs.contains ``Sail.Error.Exit || cs.contains ``Sail.Error.Unreachable ||
+    cs.contains `ArmFull.Functions.Unreachable || cs.contains `ArmFull.sailWhileFuelM ||
+    cs.contains `ArmFull.sailUntilFuelM
+
+set_option maxHeartbeats 4000000 in
+elab "#model_error_census" : command => do
+  let env ← getEnv
+  let forms := ((← IO.FS.readFile "forms.tsv").splitOn "\n").drop 1 |>.filterMap fun l =>
+    match l.splitOn "\t" with | f :: _ => if f.isEmpty then none else some f | [] => none
+  let grpX := ["AArch64_CallSupervisor", "AArch64_SoftwareBreakpoint", "AArch64_SPAlignmentFault",
+    "AArch64_BranchTargetException", "AArch64_UndefinedFault", "AArch64_SystemAccessTrap",
+    "AArch64_AdvSIMDFPAccessTrap", "AArch64_TakeException"]
+  let grpS := ["AArch64_SysInstr", "AArch64_SysInstrWithResult", "AArch64_SysRegRead", "AArch64_SysRegWrite",
+    "AArch64_SysRegRead128", "AArch64_SysRegWrite128"]
+  let grpM := ["AArch64_BranchAddr", "BranchTo", "AArch64_CheckAlignment", "AArch64_TranslateAddress", "Mem_read",
+    "Mem_set", "AArch64_MemSingle_read", "AArch64_MemSingle_set"]
+  let grpE := ["__ArmCertEndOfDecode"]
+  -- (v2.5c) the per-instruction cycle hook (PMU cycle counter, BRBE freeze): it runs after every instruction
+  let grpC := ["__CycleEnd"]
+  let extra := grpX ++ grpS ++ grpM ++ grpE ++ grpC
+  let fnNs := Name.mkStr2 "ArmFull" "Functions"
+  let roots := (forms ++ extra).toArray.map (fnNs.str ·) |>.filter env.contains
+  -- adjacency
+  let mut adj : Std.HashMap Name (Array Name) := {}
+  let mut order : Array Name := #[]
+  let mut parent : Std.HashMap Name Name := {}
+  let mut queue := roots
+  let mut seen : NameSet := roots.foldl (·.insert ·) {}
+  let mut qi : Nat := 0
+  while h : qi < queue.size do
+    let n := queue[qi]
+    qi := qi + 1
+    order := order.push n
+    let cs := ((env.find? n).bind (·.value?) |>.map (·.getUsedConstants)).getD #[]
+    let succ := cs.filter (fun c => fnNs.isPrefixOf c && env.contains c)
+    adj := adj.insert n succ
+    for c in succ do
+      if !seen.contains c then
+        seen := seen.insert c; parent := parent.insert c n; queue := queue.push c
+  -- forms reaching each function
+  let mut nForms : Std.HashMap Name Nat := {}
+  for r in roots do
+    let mut st := #[r]
+    let mut vis : NameSet := {}
+    while h : st.size > 0 do
+      let n := st.back; st := st.pop
+      if vis.contains n then continue
+      vis := vis.insert n
+      nForms := nForms.insert n (nForms.getD n 0 + 1)
+      for c in adj.getD n #[] do if !vis.contains c then st := st.push c
+  let mut nDec : Std.HashMap Name Nat := {}
+  let decRoots := forms.toArray.map (fnNs.str ·) |>.filter env.contains
+  for r in decRoots do
+    let mut st := #[r]
+    let mut vis : NameSet := {}
+    while h : st.size > 0 do
+      let n := st.back; st := st.pop
+      if vis.contains n then continue
+      vis := vis.insert n
+      nDec := nDec.insert n (nDec.getD n 0 + 1)
+      for c in adj.getD n #[] do if !vis.contains c then st := st.push c
+  let mut grp : Std.HashMap Name String := {}
+  for (tag, rs) in [("D", forms), ("X", grpX), ("M", grpM), ("E", grpE), ("S", grpS), ("C", grpC)] do
+    let mut st := rs.toArray.map (fnNs.str ·) |>.filter env.contains
+    let mut vis : NameSet := {}
+    while h : st.size > 0 do
+      let n := st.back; st := st.pop
+      if vis.contains n then continue
+      vis := vis.insert n
+      grp := grp.insert n (grp.getD n "" ++ tag)
+      for c in adj.getD n #[] do if !vis.contains c then st := st.push c
+  -- program-priority tier of the forms reaching each function (forms-priority.tsv; best tier wins)
+  let prio := ((← IO.FS.readFile "forms-priority.tsv").splitOn "\n").filter (fun l => !l.startsWith "#")
+    |>.drop 1 |>.filterMap fun l => match l.splitOn "\t" with | f :: t :: _ => some (f, t) | _ => none
+  let mut tier : Std.HashMap Name String := {}
+  for t in ["A", "B", "C", "D"] do
+    let mut st := (prio.filter (·.2 == t)).toArray.map (fnNs.str ·.1) |>.filter env.contains
+    let mut vis : NameSet := {}
+    while h : st.size > 0 do
+      let n := st.back; st := st.pop
+      if vis.contains n then continue
+      vis := vis.insert n
+      if !tier.contains n then tier := tier.insert n t
+      for c in adj.getD n #[] do if !vis.contains c then st := st.push c
+  -- the cycle hook runs after every instruction, so its closure has the best tier of any form (A)
+  for n in order do
+    if (grp.getD n "").contains (Char.ofNat 67) && !tier.contains n then tier := tier.insert n "A"
+  let out ← IO.mkRef (#[] : Array Site)
+  let mut nfn : Nat := 0
+  for n in order do
+    let some ci := env.find? n | continue
+    let some v := ci.value? | continue
+    if !hasSite v.getUsedConstants then continue
+    nfn := nfn + 1
+    liftTermElabM <| visit n v {} out
+  let sites ← out.get
+  let short (n : Name) : String := (n.toString.replace "ArmFull.Functions." "")
+  let chain (n : Name) : String := Id.run do
+    let mut c := [short n]
+    let mut cur := n
+    let mut k : Nat := 0
+    while k < 12 do
+      match parent[cur]? with
+      | some p => c := short p :: c; cur := p; k := k + 1
+      | none => k := 12
+    return " > ".intercalate c
+  let mut lines : Array String := #["id\tfn\tkind\tcls\tmsg\tgroups\ttier\tnDecodeForms\tchain\theads\tcond\tguards\tdefs"]
+  let mut i : Nat := 0
+  for s in sites do
+    lines := lines.push s!"{i}\t{short s.fn}\t{s.kind}\t{s.cls}\t{s.msg}\t{grp.getD s.fn ""}\t{tier.getD s.fn "-"}\t{nDec.getD s.fn 0}\t{chain s.fn}\t{s.heads}\t{s.cond}\t{s.guards}\t{s.defs}"
+    i := i + 1
+  IO.FS.writeFile "census/model-error-sites.tsv" ("\n".intercalate lines.toList ++ "\n")
+  -- Emit the reachable model bodies used in the profiling caller audit. The fingerprints make a changed
+  -- caller or target invalidate its reviewed evidence, even if the error expression itself has not changed.
+  let profilingTargets := ["PMUEvent__2", "SPEBranch", "SPEBranch__1", "CountPMUEvents",
+    "PMUOverflowCondition", "CurrentNSVL_read", "CurrentSVL_read", "CurrentVL_read",
+    "ImplementedSVEVectorLength", "ImplementedSMEVectorLength", "__ArmCertRequireVectorLength",
+    "MaybeZeroSVEUppers", "FloorPow2", "IsPow2", "CeilPow2",
+    "GetNumEventCounters", "AArch64_GetNumEventCountersAccessible"]
+  let mut callers : Array String := #["target\tcaller\tbodyHash"]
+  let fingerprint (n : Name) : UInt64 :=
+    ((env.find? n).bind (·.value?) |>.map hash).getD 0
+  for target in profilingTargets do
+    let tn := fnNs.str target
+    callers := callers.push s!"{target}\t-\t{fingerprint tn}"
+    let ns := order.filter fun n => (adj.getD n #[]).contains tn
+    for n in ns.qsort (fun a b => a.toString < b.toString) do
+      callers := callers.push s!"{target}\t{short n}\t{fingerprint n}"
+  IO.FS.writeFile "census/profiling-callers.tsv" ("\n".intercalate callers.toList ++ "\n")
+  logInfo m!"roots {roots.size} reach {order.size} fnsWithSites {nfn} sites {sites.size}"
+#model_error_census

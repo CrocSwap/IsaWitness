@@ -1,0 +1,343 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import ArmFull
+open Lean Meta Elab Command
+
+/-! # DRAW-LEAK: oracle draws reaching observable event payloads
+
+A model event (`Event.tlbi`, `takeException`, `translationStart/End`, `cacheOp`, memory events) is part of the
+observation. When its payload record is built from an UNKNOWN placeholder (`undefined_T`) and some field is never
+overwritten, the observation depends on the oracle: two oracle variants of the same step differ in `events`.
+
+This tool runs a field-sensitive taint analysis over the elaborated model functions. A taint element is
+`(source, vpath, apath)`: the value's sub-field at `vpath` carries data from `source`, which is a draw (`undefined_*`)
+or the function's parameter `i` at sub-field `apath`. A record update elaborates to a constructor whose untouched
+fields are projections of the old value, so only fields never overwritten keep the draw. Each function gets a return
+summary and a sink summary (parameters reaching an emitter); both are iterated to a fixpoint over the call graph.
+Control-flow joins take the union (an over-approximation); implicit flows (conditions) are ignored.
+
+Output: `census/draw-leak-scan.tsv` (one row per producing function, emitter and leaked field path). -/
+
+namespace DrawLeak
+
+inductive Src where
+  | draw (fn : Name)
+  | param (i : Nat)
+  deriving BEq, Hashable, Repr, Inhabited
+
+structure Elem where
+  src : Src
+  vpath : List Name
+  apath : List Name
+  deriving BEq, Hashable, Repr, Inhabited
+
+abbrev Taint := Array Elem
+
+def cap : Nat := 24
+
+def Taint.norm (t : Taint) : Taint := Id.run do
+  let mut seen : Std.HashSet Elem := {}
+  let mut out : Taint := #[]
+  for e in t do
+    unless seen.contains e do seen := seen.insert e; out := out.push e
+  if out.size > cap then
+    -- collapse: keep sources only (whole value, whole argument)
+    let mut seen2 : Std.HashSet Elem := {}
+    let mut c : Taint := #[]
+    for e in out do
+      let e' := { e with vpath := [], apath := [] }
+      unless seen2.contains e' do seen2 := seen2.insert e'; c := c.push e'
+    return c
+  return out
+
+def union (a b : Taint) : Taint := Taint.norm (a ++ b)
+
+/-- Taint of an opaque computation over the given operands: any carried datum reaches the root. -/
+def collapse (t : Taint) : Taint := Taint.norm (t.map fun e => { e with vpath := [] })
+
+def proj (t : Taint) (f : Name) : Taint := Id.run do
+  let mut out : Taint := #[]
+  for e in t do
+    match e.vpath with
+    | [] => out := out.push (match e.src with
+        | .draw _ => e
+        | .param _ => { e with apath := e.apath ++ [f] })
+    | g :: rest => if g == f then out := out.push { e with vpath := rest } else pure ()
+  return Taint.norm out
+
+def projPath (t : Taint) (p : List Name) : Taint := p.foldl proj t
+
+def prefixWith (f : Name) (t : Taint) : Taint := t.map fun e => { e with vpath := f :: e.vpath }
+
+def isModelFn (n : Name) : Bool := (`ArmFull.Functions).isPrefixOf n
+
+def isSource (n : Name) : Bool :=
+  match n with
+  | .str _ s => s.startsWith "undefined_"
+  | _ => false
+
+/-- Emitters and the argument index of their payload, counted from the last argument (0 = last). -/
+def emitters : List (Name × Nat) :=
+  [(`ArmFull.Functions.take_exception, 0), (`ArmFull.Functions.start_translation, 0),
+   (`ArmFull.Functions.end_translation, 0), (`ArmFull.Functions.report_tlbi, 1),
+   (`ArmFull.Functions.CACHE_OP, 0),
+   (`ArmFull.ConcurrencyInterfaceV1.sail_mem_read, 0), (`ArmFull.ConcurrencyInterfaceV1.sail_mem_write, 0)]
+
+structure Hit where
+  fn : Name
+  emitter : Name
+  via : Name
+  draw : Name
+  path : List Name
+  deriving BEq, Hashable, Inhabited
+
+structure Summ where
+  ret : Taint := #[]
+  /-- parameter index, its sub-path, the emitter reached, the payload sub-path it lands at -/
+  sinks : Array (Nat × List Name × Name × List Name) := #[]
+  deriving Inhabited
+
+structure Ctx where
+  env : Environment
+  summ : Std.HashMap Name Summ
+  self : Name
+
+abbrev Env := List Taint
+
+structure St where
+  hits : Std.HashSet Hit := {}
+  sinks : Std.HashSet (Nat × List Name × Name × List Name) := {}
+  cache : Std.HashMap (USize × USize) (Expr × Env × Taint) := {}
+  fv : Std.HashMap FVarId Taint := {}
+  next : Nat := 0
+  steps : Nat := 0
+  aborted : Bool := false
+
+abbrev M := StateT St IO
+
+def recordHit (cx : Ctx) (emitter via : Name) (payload : Taint) (vpre : List Name) : M Unit := do
+  for e in payload do
+    match e.src with
+    | .draw d =>
+      let h : Hit := { fn := cx.self, emitter, via, draw := d, path := vpre ++ e.vpath }
+      modify fun s => { s with hits := s.hits.insert h }
+    | .param i =>
+      -- keep sink paths short: a deep path is cut to its first two fields
+      let k := (i, e.apath.take 2, emitter, (vpre ++ e.vpath).take 2)
+      modify fun s => { s with sinks := s.sinks.insert k }
+
+/-- Instantiate a callee's return summary at a call site. -/
+def instRet (r : Taint) (args : Array Taint) : Taint := Id.run do
+  let mut out : Taint := #[]
+  for e in r do
+    match e.src with
+    | .draw _ => out := out.push e
+    | .param j =>
+      let a := (args[j]?).getD #[]
+      for x in projPath a e.apath do out := out.push { x with vpath := e.vpath ++ x.vpath }
+  return Taint.norm out
+
+def structFields (env : Environment) (ctor : Name) : Option (Array Name) := do
+  let some (.ctorInfo ci) := env.find? ctor | none
+  guard (isStructure env ci.induct)
+  some (getStructureFields env ci.induct)
+
+unsafe def ptrKeyImpl (e : Expr) (bv : Env) : USize × USize := (ptrAddrUnsafe e, ptrAddrUnsafe bv)
+@[implemented_by ptrKeyImpl] opaque ptrKey (e : Expr) (bv : Env) : USize × USize
+unsafe def samePtrImpl (a b : Expr) (u v : Env) : Bool := ptrEq a b && ptrEq u v
+@[implemented_by samePtrImpl] opaque samePtr (a b : Expr) (u v : Env) : Bool
+
+/-- Expression visits per function; a function past it is reported UNANALYZED. -/
+def stepBudget : Nat := 400000
+
+def debugOn : Bool := false
+
+mutual
+partial def analyze (cx : Ctx) (bv : Env) (e : Expr) : M Taint := do
+  let st ← get
+  if st.aborted then return #[]
+  if st.steps > stepBudget then set { st with aborted := true }; return #[]
+  set { st with steps := st.steps + 1 }
+  if (st.steps % 200 == 0 || st.steps > 700) && debugOn then
+    let h ← IO.FS.Handle.mk "/tmp/m1-dlone.log" .append
+    h.putStrLn s!"steps {st.steps} depth {e.approxDepth} cache {st.cache.size} {e.getAppFn.constName?} nargs {e.getAppNumArgs} {(toString e).take 160}"; h.flush
+  if !e.hasLooseBVars then
+    -- a closed term's taint does not depend on the environment
+    return ← cached cx [] e
+  cached cx bv e
+
+partial def cached (cx : Ctx) (bv : Env) (e : Expr) : M Taint := do
+  let k := ptrKey e bv
+  if let some (e', bv', t) := (← get).cache.get? k then
+    if samePtr e e' bv bv' then return t
+  let t ← analyzeCore cx bv e
+  modify fun st => { st with cache := st.cache.insert k (e, bv, t) }
+  return t
+
+partial def withBinder (cx : Ctx) (bv : Env) (t : Taint) (e : Expr) : M Taint := do
+  match e with
+  | .lam _ _ b _ => analyze cx (t :: bv) b
+  | x => return union t (← analyze cx bv x)
+
+partial def analyzeCore (cx : Ctx) (bv : Env) (e : Expr) : M Taint := do
+  match e with
+  | .bvar i => return (bv[i]?).getD #[]
+  | .lam _ _ b _ => analyze cx (#[] :: bv) b
+  | .letE _ _ v b _ =>
+    let tv ← analyze cx bv v
+    analyze cx (tv :: bv) b
+  | .mdata _ x => analyze cx bv x
+  | .proj s idx x =>
+    let tx ← analyze cx bv x
+    match (getStructureFields cx.env s)[idx]? with
+    | some f => return proj tx f
+    | none => return collapse tx
+  | .app .. => analyzeApp cx bv e
+  | _ => return #[]
+
+partial def analyzeApp (cx : Ctx) (bv : Env) (e : Expr) : M Taint := do
+  let fn := e.getAppFn
+  let args := e.getAppArgs
+  let some c := fn.constName? | do
+    let mut out ← analyze cx bv fn
+    for a in args do out := out ++ (← analyze cx bv a)
+    return collapse out
+  if isSource c then
+    return #[{ src := .draw c, vpath := [], apath := [] }]
+  if c == ``Bind.bind && args.size == 6 then
+    return ← withBinder cx bv (← analyze cx bv args[4]!) args[5]!
+  if c == ``Pure.pure && args.size == 4 then return ← analyze cx bv args[3]!
+  if c == ``letFun && args.size == 4 then
+    return ← withBinder cx bv (← analyze cx bv args[2]!) args[3]!
+  if (c == ``ite || c == ``dite) && args.size == 5 then
+    return union (← analyze cx bv args[3]!) (← analyze cx bv args[4]!)
+  if let some (_, i) := emitters.find? (·.1 == c) then
+    if let some a := args[args.size - 1 - i]? then
+      recordHit cx c c (← analyze cx bv a) []
+    return #[]
+  if let some fs := structFields cx.env c then
+    let nParams := args.size - fs.size
+    let mut out : Taint := #[]
+    for k in [0:fs.size] do
+      if let some a := args[nParams + k]? then
+        out := out ++ prefixWith fs[k]! (← analyze cx bv a)
+    if debugOn then
+      let h ← IO.FS.Handle.mk "/tmp/m1-dlone.log" .append
+      h.putStrLn s!"ctor {c} raw {out.size}"; h.flush
+    let r := Taint.norm out
+    if debugOn then
+      let h ← IO.FS.Handle.mk "/tmp/m1-dlone.log" .append
+      h.putStrLn s!"ctor {c} norm {r.size}"; h.flush
+    return r
+  if let some pi := cx.env.getProjectionFnInfo? c then
+    if let some x := args[pi.numParams]? then
+      let tx ← analyze cx bv x
+      let some fs := structFields cx.env pi.ctorName | return collapse tx
+      let some f := fs[pi.i]? | return collapse tx
+      let mut out := proj tx f
+      if args.size > pi.numParams + 1 then
+        out := collapse out
+        for a in args[pi.numParams + 1:] do out := out ++ (← analyze cx bv a)
+        out := collapse out
+      return out
+  if isModelFn c then
+    let ta ← args.mapM (analyze cx bv)
+    let s := (cx.summ.get? c).getD {}
+    for (j, ap, em, vp) in s.sinks do
+      recordHit cx em c (projPath ((ta[j]?).getD #[]) ap) vp
+    return instRet s.ret ta
+  -- other: operands' taint flows to the result and into the first binder of each lambda argument
+  let mut ops : Taint := #[]
+  for a in args do
+    unless a.isLambda do ops := ops ++ (← analyze cx bv a)
+  let opsC := collapse ops
+  let mut out := opsC
+  for a in args do
+    if a.isLambda then out := out ++ (← withBinder cx bv opsC a)
+  return Taint.norm out
+end
+
+def payloadTys : List Name := [`ArmFull.FaultRecord, `ArmFull.AddressDescriptor, `ArmFull.TranslationStartInfo,
+  `ArmFull.TLBIRecord, `ArmFull.CacheRecord, `ArmFull.AccessDescriptor, `ArmFull.FullAddress,
+  `ArmFull.MemoryAttributes, `ArmFull.TLBContext, `ArmFull.TTWState, `ArmFull.ExceptionRecord]
+
+def mentionsPayload (ty : Expr) : Bool := ty.getUsedConstants.any payloadTys.contains
+
+/-- Parameters are tracked only when their type mentions a payload record: only those can carry a leak. -/
+partial def bindParams (e : Expr) (i : Nat) (bv : Env) : Expr × Env :=
+  match e with
+  | .lam _ ty b _ =>
+    let t : Taint := if mentionsPayload ty then #[{ src := .param i, vpath := [], apath := [] }] else #[]
+    bindParams b (i + 1) (t :: bv)
+  | x => (x, bv)
+
+/-- Analyze one model function: its top-level lambdas are its parameters. -/
+def analyzeFn (cx : Ctx) (v : Expr) : IO (Summ × Array Hit × Bool) := do
+  let (body, bv) := bindParams v 0 []
+  let (r, st) ← (analyze cx bv body).run {}
+  return ({ ret := r, sinks := st.sinks.toArray }, st.hits.toArray, st.aborted)
+
+end DrawLeak
+
+open DrawLeak in
+elab "#draw_leak_scan" : command => do
+  let env ← getEnv
+  -- outputs: DRAW_LEAK_LOG (progress log) and DRAW_LEAK_OUT (raw TSV); defaults as before
+  let logPath := (← IO.getEnv "DRAW_LEAK_LOG").getD "census/draw-leak-scan.log"
+  let outPath := (← IO.getEnv "DRAW_LEAK_OUT").getD "census/draw-leak-scan.tsv"
+  IO.FS.writeFile logPath s!"start t={← IO.monoMsNow}\n"
+  let all := env.constants.toList.filterMap fun (n, ci) =>
+    if isModelFn n && !isSource n && !n.isInternal then ci.value?.map (n, ·, ci.type) else none
+  -- relevant: functions reaching an emitter (reverse call graph), and functions whose type mentions a payload type
+  let mut rev : Std.HashMap Name (Array Name) := {}
+  for (n, v, _) in all do
+    for c in v.getUsedConstants do
+      if isModelFn c then rev := rev.insert c ((rev.getD c #[]).push n)
+  let mut reach : NameSet := {}
+  let mut stack : Array Name := (emitters.map (·.1)).toArray
+  while h : stack.size > 0 do
+    let n := stack.back; stack := stack.pop
+    for p in rev.getD n #[] do
+      unless reach.contains p do reach := reach.insert p; stack := stack.push p
+  let fns := all.filterMap fun (n, v, ty) =>
+    if reach.contains n || mentionsPayload ty
+    then some (n, v) else none
+  let logH ← IO.FS.Handle.mk logPath .write
+  let say (m : String) : IO Unit := do logH.putStrLn m; logH.flush
+  say s!"model fns {all.length}, relevant {fns.length} t={← IO.monoMsNow}"
+  let mut summ : Std.HashMap Name Summ := {}
+  let mut hits : Array Hit := #[]
+  let mut aborted : NameSet := {}
+  for round in [0:20] do
+    let mut changed := false
+    let mut newHits : Array Hit := #[]
+    let mut next := summ
+    let mut k := 0
+    for (n, v) in fns do
+      k := k + 1
+      if k % 200 == 0 then say s!"  r{round} fn {k} {n} t={← IO.monoMsNow}"
+      let t0 ← IO.monoMsNow
+      let (s, h, ab) ← analyzeFn { env, summ, self := n } v
+      if ab then aborted := aborted.insert n
+      let t1 ← IO.monoMsNow
+      if t1 - t0 > 2000 then say s!"  slow {n} {t1 - t0} ms"
+      let old := (summ.get? n).getD {}
+      if s.ret.size != old.ret.size || s.sinks.size != old.sinks.size then changed := true
+      next := next.insert n s
+      newHits := newHits ++ h
+    summ := next
+    hits := newHits
+    say s!"round {round}: hits {hits.size} changed {changed} t={← IO.monoMsNow}"
+    unless changed do break
+  let mut rows : Array String := #["fn\temitter\tvia\tdraw\tfield_path"]
+  let mut seen : Std.HashSet String := {}
+  for h in hits do
+    let row := s!"{h.fn}\t{h.emitter}\t{h.via}\t{h.draw}\t{".".intercalate (h.path.map toString)}"
+    unless seen.contains row do seen := seen.insert row; rows := rows.push row
+  for n in aborted.toList do rows := rows.push s!"{n}\tUNANALYZED\t-\t-\tstep budget {stepBudget} exceeded"
+  IO.FS.writeFile outPath ("\n".intercalate rows.toList ++ "\n")
+  logInfo m!"rows {rows.size - 1}"
+
+#draw_leak_scan

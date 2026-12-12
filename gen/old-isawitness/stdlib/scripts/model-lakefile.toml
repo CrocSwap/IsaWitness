@@ -1,0 +1,19 @@
+name = "IsaWitnessModel"
+version = "0.1.0"
+enableArtifactCache = false
+restoreAllArtifacts = false
+defaultTargets = ["ArmFull", "Sail"]
+moreLeanArgs = ["-M12288", "-j1", "-EhasSorry"]
+
+[[lean_lib]]
+name = "Sail"
+globs = ["Sail", "Sail.+"]
+
+[[lean_lib]]
+name = "ArmFull"
+globs = ["ArmFull", "ArmFull.+"]
+
+[[lean_lib]]
+name = "ArmCert.BuildTools"
+roots = ["ArmCert.BuildTools.ExposedRepr", "ArmCert.BuildTools.ExposedHashable"]
+globs = ["ArmCert.BuildTools.ExposedRepr", "ArmCert.BuildTools.ExposedHashable"]

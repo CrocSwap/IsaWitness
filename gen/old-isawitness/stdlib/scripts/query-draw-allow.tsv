@@ -1,0 +1,2 @@
+# declaration root	model function	reason (the draw is off the statement's path)
+IsaWitness.Std.Translate.Proof.decodeType_ok	ArmFull.Functions.AArch64_BlockDescSupported	only draw is the ImpDefInt fallback (AArch64_PAMax), not reached on the descriptor-type path; hypothesis hb, Translate/Proof/Decode.lean:24

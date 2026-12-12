@@ -1,0 +1,95 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+import IsaWitness.Std.Forms.LoadStore.Exclusive.LDXP
+import IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXP
+import Sail.AbstractRealRat
+
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std.LdstKit IsaWitness.Std.LdstKit.ExclPairLoad
+
+namespace IsaWitness.Std.UserView
+open IsaWitness.Std.Forms.LoadStore.Exclusive
+set_option autoImplicit false
+set_option maxRecDepth 12000
+
+private noncomputable def overlapOracle : Oracle
+  | .occ 1197 _, .fin n => ⟨n, Nat.lt_succ_self n⟩
+  | label, primitive => (default : State).choiceState.1 label primitive
+
+private noncomputable def overlapState : State :=
+  { BtiStep.readyState false with choiceState := (overlapOracle, 0) }
+
+private theorem overlapState_ready (f : Form) (index : -1 < f.seeIndex) (floor : f.seeFloor = none) :
+    UserReady f overlapState := by
+  obtain ⟨el, nrw, aa64, upper, lower, above, parameters, security, census⟩ :=
+    BtiStep.readyState_ready f index floor false
+  exact ⟨el, nrw, aa64, upper, lower, above, parameters, security, census⟩
+
+set_option maxHeartbeats 2500000 in
+/-- The frozen Sail decoder reaches the named assertion for a 128-bit LDXP
+with equal destinations and an UNKNOWN overlap choice on a ready EL0 state. -/
+theorem ldxpOverlap128_reachable :
+    ∃ s afterChoice afterLoad : State,
+      UserReady LDXP.form s ∧
+      ConstrainUnpredictable .Unpredictable_LDPOVERLAP s = .ok .Constraint_UNKNOWN afterChoice ∧
+      __DecodeA64 (real := Rat) 0 (LDXP.encode ⟨1#1, 0#5, 1#5, 0#5⟩) s =
+        .error (.Assertion ModelDefect.ldxpOverlap128.msg) afterLoad :=
+  by
+    have choice : ∃ t, ConstrainUnpredictable .Unpredictable_LDPOVERLAP overlapState =
+        .ok .Constraint_UNKNOWN t := ⟨_, rfl⟩
+    have load : ∃ t, __DecodeA64 (real := Rat) 0 (LDXP.encode ⟨1#1, 0#5, 1#5, 0#5⟩) overlapState =
+        .error (.Assertion ModelDefect.ldxpOverlap128.msg) t := ⟨_, rfl⟩
+    obtain ⟨afterChoice, choice⟩ := choice
+    obtain ⟨afterLoad, load⟩ := load
+    exact ⟨overlapState, afterChoice, afterLoad, overlapState_ready _ (by decide) rfl, choice, load⟩
+
+set_option maxHeartbeats 2500000 in
+/-- The frozen Sail decoder reaches the named assertion for a 128-bit LDAXP
+with equal destinations and an UNKNOWN overlap choice on a ready EL0 state. -/
+theorem ldaxpOverlap128_reachable :
+    ∃ s afterChoice afterLoad : State,
+      UserReady LDAXP.form s ∧
+      ConstrainUnpredictable .Unpredictable_LDPOVERLAP s = .ok .Constraint_UNKNOWN afterChoice ∧
+      __DecodeA64 (real := Rat) 0 (LDAXP.encode ⟨1#1, 0#5, 1#5, 0#5⟩) s =
+        .error (.Assertion ModelDefect.ldxpOverlap128.msg) afterLoad :=
+  by
+    have choice : ∃ t, ConstrainUnpredictable .Unpredictable_LDPOVERLAP overlapState =
+        .ok .Constraint_UNKNOWN t := ⟨_, rfl⟩
+    have load : ∃ t, __DecodeA64 (real := Rat) 0 (LDAXP.encode ⟨1#1, 0#5, 1#5, 0#5⟩) overlapState =
+        .error (.Assertion ModelDefect.ldxpOverlap128.msg) t := ⟨_, rfl⟩
+    obtain ⟨afterChoice, choice⟩ := choice
+    obtain ⟨afterLoad, load⟩ := load
+    exact ⟨overlapState, afterChoice, afterLoad, overlapState_ready _ (by decide) rfl, choice, load⟩
+
+private noncomputable def fsqrtInput : State :=
+  let s := BtiStep.readyState false
+  let regs := Register.CPACR_EL1.set 0x300000#64 s.regs
+  { s with regs := { regs with _Z := regs._Z.set 1 (BitVec.ofNat 2048 0x40000000) (by decide) } }
+
+private def sqrtInexact (result : EStateM.Result (Sail.Error exception) State Unit) : Bool :=
+  match result with
+  | .error (.RealInexact reason) _ => reason == "sqrt_real"
+  | _ => false
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 3500000 in
+/-- The frozen Sail decoder and exact-rational real instance reach the internal
+sqrt_real error on FSQRT S0, S1 when S1 holds single-precision 2.0. -/
+theorem fsqrtRealInexact_reachable :
+    ∃ s t : State,
+      __DecodeA64 (real := Rat) 0 0x1e21c020#32 s = .error (.RealInexact "sqrt_real") t := by
+  have checked : sqrtInexact (__DecodeA64 (real := Rat) 0 0x1e21c020#32 fsqrtInput) = true := by
+    decide +kernel
+  cases outcome : __DecodeA64 (real := Rat) 0 0x1e21c020#32 fsqrtInput with
+  | ok value final => simp [outcome, sqrtInexact] at checked
+  | error err final =>
+    cases err <;> simp [outcome, sqrtInexact] at checked
+    subst_vars
+    exact ⟨fsqrtInput, final, outcome⟩
+
+#print axioms ldxpOverlap128_reachable
+#print axioms ldaxpOverlap128_reachable
+#print axioms fsqrtRealInexact_reachable
+end IsaWitness.Std.UserView

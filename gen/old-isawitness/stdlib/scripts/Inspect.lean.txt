@@ -1,0 +1,356 @@
+/-
+Copyright (c) 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import Lean
+
+open Lean
+
+private def moduleNames (path : System.FilePath) : IO (Array Name) := do
+  let text ← IO.FS.readFile path
+  let names := (text.splitOn "\n").filter (! ·.isEmpty)
+  return names.toArray.map String.toName
+
+private def moduleClosure (roots : Array Name) : IO Json := do
+  let mut pending := roots
+  let mut visited : Std.HashSet Name := {}
+  let mut rows := #[]
+  while let some name := pending.back? do
+    pending := pending.pop
+    if !visited.contains name then
+      visited := visited.insert name
+      let path ← findOLean name
+      let (data, _) ← readModuleData path
+      let imports := data.imports.map (·.module)
+      rows := rows.push <| Json.mkObj [
+        ("module", toJson name.toString),
+        ("path", toJson path.toString),
+        ("split", toJson data.isModule),
+        ("imports", toJson (data.imports.map fun entry => Json.mkObj [
+          ("module", toJson entry.module.toString), ("meta", toJson entry.isMeta)]))]
+      pending := pending ++ imports
+  return toJson rows
+
+private def directDependencies (info : ConstantInfo) : Array Name :=
+  let fromType := info.type.getUsedConstants
+  match info with
+  | .defnInfo val => fromType ++ val.value.getUsedConstants
+  | .thmInfo val => fromType ++ val.value.getUsedConstants
+  | .opaqueInfo val => fromType ++ val.value.getUsedConstants
+  | .inductInfo val => fromType ++ val.ctors.toArray
+  | .quotInfo _ => #[]
+  | _ => fromType
+
+-- The importer may merge same-name theorem entries with the same type.
+-- Keep every body so that a clean entry cannot hide a tainted one.
+private def mergedDeclarations (env : Environment) : Std.HashMap Name (List ConstantInfo) := Id.run do
+  let mut duplicates : Std.HashSet Name := {}
+  for h : index in [:env.header.moduleData.size] do
+    for name in env.header.moduleData[index].constNames do
+      if (env.getModuleIdxFor? name).map (·.toNat) != some index then
+        duplicates := duplicates.insert name
+  if duplicates.isEmpty then
+    return {}
+  let mut variants : Std.HashMap Name (List ConstantInfo) := {}
+  for data in env.header.moduleData do
+    for info in data.constants do
+      if duplicates.contains info.name then
+        variants := variants.insert info.name (info :: variants.getD info.name [])
+  return variants
+
+private def rawAxioms (env : Environment) (roots : Array Name) :
+    IO (Std.HashMap Name (Std.HashSet Name) × Nat) := do
+  let variants := mergedDeclarations env
+  let mut pending := roots
+  let mut visited : Std.HashSet Name := {}
+  let mut parents : Std.HashMap Name (List Name) := {}
+  let mut work : Array (Name × Name) := #[]
+  while let some name := pending.back? do
+    pending := pending.pop
+    if !visited.contains name then
+      visited := visited.insert name
+      let some info := env.toKernelEnv.find? name
+        | throw <| IO.userError s!"declaration missing from private kernel environment: {name}"
+      for body in variants.getD name [info] do
+        if let .axiomInfo _ := body then
+          work := work.push (name, name)
+        for dependency in directDependencies body do
+          parents := parents.insert dependency (name :: parents.getD dependency [])
+          if !visited.contains dependency then
+            pending := pending.push dependency
+  let mut axioms : Std.HashMap Name (Std.HashSet Name) := {}
+  while let some (name, axiomName) := work.back? do
+    work := work.pop
+    let current := axioms.getD name {}
+    if !current.contains axiomName then
+      axioms := axioms.insert name (current.insert axiomName)
+      for parent in parents.getD name [] do
+        work := work.push (parent, axiomName)
+  return (axioms, visited.size)
+
+private def namesSet (names : Array Name) : Std.HashSet Name :=
+  names.foldl (fun found name => found.insert name) {}
+
+private def axiomRows (roots forms : Array Name)
+    (selection : Option (Std.HashSet Name × Std.HashSet Name) := none)
+    (ledger : Std.HashSet Name := {}) : IO Json := do
+  let env ← importModules (roots.map fun name => { module := name }) {} (level := .private)
+  let mut modules : Array (Name × Array ConstantInfo) := #[]
+  let mut declarations := #[]
+  let mut totalDeclarations := 0
+  let mut ledgerOwners : Std.HashMap Name Name := {}
+  for name in roots do
+    let some index := env.getModuleIdx? name
+      | throw <| IO.userError s!"submitted module is absent from private kernel environment: {name}"
+    let some data := env.header.moduleData[index.toNat]?
+      | throw <| IO.userError s!"submitted module has no compiled data: {name}"
+    totalDeclarations := totalDeclarations + data.constants.size
+    for info in data.constants do
+      if ledger.contains info.name then
+        if let .thmInfo _ := info then
+          if let some old := ledgerOwners[info.name]? then
+            if old != name then
+              throw <| IO.userError s!"ledger theorem {info.name} owned by both {old} and {name}"
+          ledgerOwners := ledgerOwners.insert info.name name
+    let selected := match selection with
+      | none => true
+      | some (owned, changedLinks) =>
+        owned.contains name || data.constNames.any changedLinks.contains
+    if selected then
+      modules := modules.push (name, data.constants)
+      declarations := declarations ++ data.constNames
+  let (axioms, reachable) ← rawAxioms env declarations
+  let missingForms := forms.filter fun name => (env.toKernelEnv.find? name).isNone
+  let rows := modules.map fun (moduleName, constants) =>
+    let values := constants.map fun (info : ConstantInfo) => Id.run do
+      let mut used : Std.HashSet Name := {}
+      if let .axiomInfo _ := info then
+        used := used.insert info.name
+      for dependency in directDependencies info do
+        for axiomName in axioms.getD dependency {} do
+          used := used.insert axiomName
+      let ordered := used.toArray.map Name.toString |>.qsort (· < ·)
+      let isTheorem := match info with
+        | .thmInfo _ => true
+        | _ => false
+      return Json.mkObj [("name", toJson info.name.toString), ("theorem", toJson isTheorem),
+        ("axioms", toJson ordered)]
+    Json.mkObj [("module", toJson moduleName.toString), ("declarations", toJson values)]
+  let closure ← env.header.moduleNames.mapM fun name => do
+    let path ← findOLean name
+    return (name.toString, toJson path.toString)
+  return Json.mkObj [
+    ("modules", toJson rows),
+    ("reachable", toJson reachable),
+    ("total_declarations", toJson totalDeclarations),
+    ("ledger_owners", Json.mkObj (ledgerOwners.toList.map
+      (fun (name, owner) => (name.toString, toJson owner.toString)))) ,
+    ("missing_forms", toJson (missingForms.map Name.toString)),
+    ("closure", Json.mkObj closure.toList)]
+
+private def permittedAxiom (name : Name) : Bool :=
+  name == `propext || name == `Classical.choice || name == `Quot.sound
+
+private def auditReachable (env : Environment) (roots : Array Name)
+    (variants : Std.HashMap Name (List ConstantInfo)) : IO (Array Name × Nat) := do
+  let mut pending := roots
+  let mut visited : Std.HashSet Name := {}
+  let mut rejected := #[]
+  while let some name := pending.back? do
+    pending := pending.pop
+    if !visited.contains name then
+      visited := visited.insert name
+      let some info := env.toKernelEnv.find? name
+        | throw <| IO.userError s!"declaration missing from private kernel environment: {name}"
+      for body in variants.getD name [info] do
+        if let .axiomInfo _ := body then
+          if !permittedAxiom name then rejected := rejected.push name
+        for dependency in directDependencies body do
+          if !visited.contains dependency then
+            pending := pending.push dependency
+  return (rejected, visited.size)
+
+private def compactAudit (roots : Array Name) : IO Json := do
+  let start ← IO.monoMsNow
+  let env ← importModules (roots.map fun module => { module }) {} (level := .private)
+  let imported ← IO.monoMsNow
+  let mut names := #[]
+  let mut counts := #[]
+  for moduleName in roots do
+    let some index := env.getModuleIdx? moduleName
+      | throw <| IO.userError s!"submitted module missing: {moduleName}"
+    let some data := env.header.moduleData[index.toNat]?
+      | throw <| IO.userError s!"submitted module has no data: {moduleName}"
+    names := names ++ data.constNames
+    counts := counts.push (moduleName.toString, toJson data.constants.size)
+  let (rejected, reachable) ← auditReachable env names (mergedDeclarations env)
+  let done ← IO.monoMsNow
+  IO.eprintln s!"audit shard import {imported - start} ms, declarations {done - imported} ms ({counts.size} modules, {reachable} reachable)"
+  return Json.mkObj [("counts", Json.mkObj counts.toList),
+    ("rejected", toJson (rejected.map Name.toString))]
+
+private def auditInventory (roots forms : Array Name) (ledger : Std.HashSet Name) : IO Json := do
+  let start ← IO.monoMsNow
+  let env ← importModules (roots.map fun module => { module }) {} (level := .private)
+  let imported ← IO.monoMsNow
+  let rootSet := namesSet roots
+  let mut ledgerOwners : Std.HashMap Name Name := {}
+  let variants := mergedDeclarations env
+  for h : index in [:env.header.moduleData.size] do
+    let data := env.header.moduleData[index]
+    let moduleName := env.header.moduleNames[index]!
+    if rootSet.contains moduleName then
+      for info in data.constants do
+        if ledger.contains info.name then
+          if let .thmInfo _ := info then
+            if let some old := ledgerOwners[info.name]? then
+              if old != moduleName then
+                throw <| IO.userError s!"ledger theorem {info.name} owned by both {old} and {moduleName}"
+            ledgerOwners := ledgerOwners.insert info.name moduleName
+  let missingForms := forms.filter fun name => (env.toKernelEnv.find? name).isNone
+  -- A merged equation theorem may have different raw bodies in otherwise disjoint
+  -- import closures. Check every variant with the full environment before slicing.
+  let (rejected, _) ← auditReachable env (variants.toList.map Prod.fst).toArray variants
+  let indexed ← IO.monoMsNow
+  IO.eprintln s!"audit inventory import {imported - start} ms, inventory and merged bodies {indexed - imported} ms ({variants.size} names)"
+  return Json.mkObj [
+    ("ledger_owners", Json.mkObj (ledgerOwners.toList.map
+      (fun (name, owner) => (name.toString, toJson owner.toString)))),
+    ("missing_forms", toJson (missingForms.map Name.toString)),
+    ("rejected", toJson (rejected.map Name.toString))]
+
+private structure StatementEncoding where
+  expressions : ExprStructMap Nat := {}
+  indices : Std.HashMap String Nat := {}
+  nodes : Array Json := #[]
+
+-- Intern each encoded node after its children. This preserves the entire elaborated
+-- type without expanding repeated subexpressions, and ignores elaborator metadata.
+private partial def encodeStatement (expr : Expr) : StateM StatementEncoding Nat := do
+  let initial : StatementEncoding ← get
+  let exprKey : ExprStructEq := ⟨expr⟩
+  if let some index := initial.expressions.get? exprKey then
+    return index
+  if let .mdata _ body := expr then
+    let index ← encodeStatement body
+    modify fun state => { state with expressions := state.expressions.insert exprKey index }
+    return index
+  let node ← match expr with
+    | .bvar index => pure <| .arr #[toJson "bvar", toJson index]
+    | .fvar id => pure <| toJson (#["fvar", reprStr id.name])
+    | .mvar id => pure <| toJson (#["mvar", reprStr id.name])
+    | .sort level => pure <| toJson (#["sort", reprStr level])
+    | .const name levels => pure <| toJson (#["const", reprStr name, reprStr levels])
+    | .app fn arg => pure <| .arr #[toJson "app",
+        toJson (← encodeStatement fn), toJson (← encodeStatement arg)]
+    | .lam name type body info =>
+      pure <| .arr #[toJson "lam", toJson (reprStr name), toJson (reprStr info),
+        toJson (← encodeStatement type), toJson (← encodeStatement body)]
+    | .forallE name type body info =>
+      pure <| .arr #[toJson "forall", toJson (reprStr name), toJson (reprStr info),
+        toJson (← encodeStatement type), toJson (← encodeStatement body)]
+    | .letE name type value body nondep =>
+      pure <| .arr #[toJson "let", toJson (reprStr name), toJson nondep,
+        toJson (← encodeStatement type), toJson (← encodeStatement value),
+        toJson (← encodeStatement body)]
+    | .lit lit => pure <| toJson (#["lit", reprStr lit])
+    | .mdata _ _ => unreachable!
+    | .proj name index body => pure <| .arr #[toJson "proj", toJson (reprStr name), toJson index,
+        toJson (← encodeStatement body)]
+  let key := node.compress
+  let state : StatementEncoding ← get
+  if let some index := state.indices.get? key then
+    set { state with expressions := state.expressions.insert exprKey index }
+    return index
+  let index := state.nodes.size
+  set <| StatementEncoding.mk (state.expressions.insert exprKey index)
+    (state.indices.insert key index) (state.nodes.push node)
+  return index
+
+private def statementType (expr : Expr) : Json :=
+  let (root, state) := (encodeStatement expr).run {}
+  .arr #[toJson root, .arr state.nodes]
+
+-- Proof terms embedded in a statement, including Prop-valued typeclass arguments,
+-- may be abstracted into different auxiliary declarations by the module elaborator.
+-- Retain the proposition of each such term while comparing its surrounding type.
+private partial def normalizeStatement (expr : Expr) : MetaM Expr := do
+  if ← Meta.isProof expr then
+    return mkApp (mkConst `_releaseAuditProof) (← normalizeStatement (← Meta.inferType expr))
+  match expr with
+  | .app fn arg => return mkApp (← normalizeStatement fn) (← normalizeStatement arg)
+  | .lam name type body info => do
+    let type' ← normalizeStatement type
+    Meta.withLocalDecl name info type fun x => do
+      let body' ← normalizeStatement (body.instantiate1 x)
+      return .lam name type' (body'.abstract #[x]) info
+  | .forallE name type body info => do
+    let type' ← normalizeStatement type
+    Meta.withLocalDecl name info type fun x => do
+      let body' ← normalizeStatement (body.instantiate1 x)
+      return .forallE name type' (body'.abstract #[x]) info
+  | .letE name type value body nondep => do
+    let type' ← normalizeStatement type
+    let value' ← normalizeStatement value
+    Meta.withLetDecl name type value fun x => do
+      let body' ← normalizeStatement (body.instantiate1 x)
+      return .letE name type' value' (body'.abstract #[x]) nondep
+  | .mdata _ body => normalizeStatement body
+  | .proj name index body => return .proj name index (← normalizeStatement body)
+  | _ => return expr
+
+private def isNamedReleaseTheorem (env : Environment) (name : Name) : Bool :=
+  !name.isInternalDetail && !(match env.find? name.getPrefix with
+    | some (.ctorInfo _) => ["inj", "injEq", "sizeOf_spec"].contains name.getString!
+    | _ => false)
+
+private def releaseSnapshot (root : Name) (output : System.FilePath)
+    (normalize : Std.HashSet Name := {}) : IO Unit := do
+  let env ← importModules #[{ module := root }] {} (level := .private)
+  let mut owned : Array (Name × ConstantInfo) := #[]
+  for h : index in [:env.header.moduleData.size] do
+    let moduleName := env.header.moduleNames[index]!
+    if [`IsaWitness.Std, `IsaWitness.Chip, `CertiFFI].any (·.isPrefixOf moduleName) then
+      for info in env.header.moduleData[index].constants do
+        owned := owned.push (moduleName, info)
+  let (axioms, reachable) ← rawAxioms env (owned.map fun (_, info) => info.name)
+  let stream ← IO.FS.Handle.mk output .write
+  let mut theorems := 0
+  for (moduleName, info) in owned do
+    let used := (axioms.getD info.name {}).toArray.qsort Name.quickLt
+    unless used.all permittedAxiom do
+      throw <| IO.userError s!"{moduleName}: {info.name} depends on {used}"
+    if let .thmInfo thm := info then
+      if isNamedReleaseTheorem env thm.name then
+        theorems := theorems + 1
+        let type ← if normalize.contains thm.name then
+          (show PPContext from { env := env }).runMetaM (normalizeStatement thm.type)
+        else pure thm.type
+        let row := Json.arr #[toJson moduleName.toString, toJson thm.name.toString,
+          toJson (reprStr thm.levelParams), statementType type,
+          toJson (used.map Name.toString)]
+        stream.putStrLn row.compress
+  IO.eprintln s!"{root}: {theorems} named public theorem statements; {reachable} declarations traversed for axioms"
+
+def main : List String → IO Unit
+  | ["release-snapshot", root, output] => releaseSnapshot root.toName output
+  | ["release-snapshot", root, output, names] => do
+    releaseSnapshot root.toName output (namesSet (← moduleNames names))
+  | ["audit-inventory", names, forms, ledger, output] => do
+    let result ← auditInventory (← moduleNames names) (← moduleNames forms) (namesSet (← moduleNames ledger))
+    IO.FS.writeFile output (result.compress ++ "\n")
+  | ["audit-shard", names, output] => do
+    let result ← compactAudit (← moduleNames names)
+    IO.FS.writeFile output (result.compress ++ "\n")
+  | ["closure", names, output] => do
+    let result ← moduleClosure (← moduleNames names)
+    IO.FS.writeFile output (result.compress ++ "\n")
+  | ["axioms", names, forms, output] => do
+    let result ← axiomRows (← moduleNames names) (← moduleNames forms)
+    IO.FS.writeFile output (result.compress ++ "\n")
+  | ["axioms-scoped", names, forms, owned, ledger, changedLinks, output] => do
+    let selection := (namesSet (← moduleNames owned), namesSet (← moduleNames changedLinks))
+    let result ← axiomRows (← moduleNames names) (← moduleNames forms)
+      (some selection) (namesSet (← moduleNames ledger))
+    IO.FS.writeFile output (result.compress ++ "\n")
+  | _ => throw <| IO.userError "expected release-snapshot, closure or axiom audit arguments"

@@ -1,0 +1,60 @@
+def lengthSites (stream : Bool) (r : Regs) : List Nat :=
+  (if stream then 606 else 602) :: (hostSites r ++ hostSites r ++ if hostAt r then [] else el2Sites r)
+
+def lengthSetup (stream : Bool) (p : Prog) : Prog :=
+  .bump (if stream then 606 else 602) <|
+    askHost fun _ => askHost fun host => if host then p else askEL2 (fun _ => p)
+
+theorem lengthSetup_run (stream : Bool) (p : Prog) (s : State) :
+    (lengthSetup stream p).run s = p.run (BtiStep.bumpsState (lengthSites stream s.regs) s) := by
+  cases h : hostAt s.regs <;>
+    simp [lengthSetup, lengthSites, h, askHost_run, askEL2_run, BtiStep.bumpsState_regs, Regime.bump_regs] <;>
+    simp [BtiStep.bumpsState, List.foldl_append]
+
+def len1 (stream : Bool) (r : Regs) : BitVec 4 :=
+  if stream then _get_SMCR_EL1_Type_LEN (Register.SMCR_EL1.get r)
+  else _get_ZCR_EL1_Type_LEN (Register.ZCR_EL1.get r)
+
+def len2 (stream : Bool) (r : Regs) : BitVec 4 :=
+  if stream then _get_SMCR_EL2_Type_LEN (Register.SMCR_EL2.get r)
+  else _get_ZCR_EL2_Type_LEN (Register.ZCR_EL2.get r)
+
+def len3 (stream : Bool) (r : Regs) : BitVec 4 :=
+  if stream then _get_SMCR_EL3_Type_LEN (Register.SMCR_EL3.get r)
+  else _get_ZCR_EL3_Type_LEN (Register.ZCR_EL3.get r)
+
+def index (stream : Bool) (r : Regs) : Nat :=
+  let guest := if el2At r then min (len1 stream r).toNat (len2 stream r).toNat else (len1 stream r).toNat
+  let host := if hostAt r then (len2 stream r).toNat else guest
+  if hasEL3 r then min host (len3 stream r).toNat else host
+
+theorem index_lt (stream : Bool) (r : Regs) : index stream r < 16 := by
+  have h1 := (len1 stream r).isLt
+  have h2 := (len2 stream r).isLt
+  have h3 := (len3 stream r).isLt
+  change (len1 stream r).toNat < 16 at h1
+  change (len2 stream r).toNat < 16 at h2
+  change (len3 stream r).toNat < 16 at h3
+  cases a : el2At r <;> cases b : hostAt r <;> cases c : hasEL3 r <;>
+    simp [index, a, b, c, Nat.min_def] <;> (repeat' split) <;> omega
+
+def lengthAtMode (stream : Bool) (r : Regs) : Int :=
+  roundedLength ((index stream r + 1) * 128 : Int)
+    (if stream then Register.__max_implemented_smeveclen.get r else maximumNonStreamingVectorLength r)
+
+def lengthAt (r : Regs) : Int := lengthAtMode (streaming r) r
+
+theorem roundedLength_valid (n m : Int) : ValidImplementedVectorLength (roundedLength n m) := by
+  by_cases a : (min n m : Int) ≥ 2048 <;> by_cases b : (min n m : Int) ≥ 1024 <;>
+    by_cases c : (min n m : Int) ≥ 512 <;> by_cases d : (min n m : Int) ≥ 256 <;>
+    simp [roundedLength, a, b, c, d, ValidImplementedVectorLength]
+
+theorem require_run (vl : Int) (s : State) (h : ValidImplementedVectorLength vl) :
+    __ArmCertRequireVectorLength vl s = .ok vl s := by
+  simp only [ValidImplementedVectorLength, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl <;> rfl
+
+
+theorem intCastMin (a b : Nat) : ((min a b : Nat) : Int) = min (a : Int) (b : Int) := by
+  simp [Nat.min_def, Int.min_def]
+  by_cases h : a ≤ b <;> simp [h]

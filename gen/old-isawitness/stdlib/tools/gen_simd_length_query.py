@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+
+"""Generate the two EL0 vector-length query adapters with their distinct draw sites."""
+
+from argparse import ArgumentParser
+from pathlib import Path
+
+from gen_reg_data import HEADER, STD
+
+from module_header import module_source as lean_module_source
+
+
+def theorem(streaming):
+    tag = "SVL" if streaming else "NSVL"
+    mode = "true" if streaming else "false"
+    site = 606 if streaming else 602
+    control = "SMCR" if streaming else "ZCR"
+    impl = "Streaming" if streaming else "NonStreaming"
+    valid = "valid.2 sme" if streaming else "valid.1"
+    enable = "\n    (sme : featureAt s.regs .FEAT_SME = true)" if streaming else ""
+    return f"""
+theorem current{tag}_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
+    (aa32 : Regime.noAArch32Above s.regs) (aa64 : featureAt s.regs .FEAT_AA64EL0 = true)
+    (valid : ImplementationParametersWellFormed s.regs){enable} :
+    Current{tag}_read () s =
+      .ok (lengthAtMode {mode} s.regs) (BtiStep.bumpsState (lengthSites {mode} s.regs) s) := by
+  let s0 := bumpState {site} s
+  let s1 := BtiStep.bumpsState (hostSites s.regs) s0
+  let s2 := BtiStep.bumpsState (hostSites s.regs) s1
+  let s3 := BtiStep.bumpsState (el2Sites s.regs) s2
+  have hs0 : s0.regs = s.regs := rfl
+  have hs1 : s1.regs = s.regs := (BtiStep.bumpsState_regs _ _).trans hs0
+  have hs2 : s2.regs = s.regs := (BtiStep.bumpsState_regs _ _).trans hs1
+  have hs3 : s3.regs = s.regs := (BtiStep.bumpsState_regs _ _).trans hs2
+  have host1 : IsInHost () s0 = .ok (hostAt s.regs) s1 :=
+    isInHost_run s0 (by rwa [hs0]) (by rwa [hs0]) (by rwa [hs0])
+  have host2 : IsInHost () s1 = .ok (hostAt s.regs) s2 := by
+    rw [isInHost_run s1 (by rwa [hs1]) (by rwa [hs1]) (by rwa [hs1]), hs1]
+  have el2 : EL2Enabled () s2 = .ok (el2At s.regs) s3 := by
+    rw [el2Query_run s2 (by rwa [hs2]) (by rwa [hs2]), hs2]
+  have level3 (t : State) (ht : t.regs = s.regs) : HaveEL EL3 t = .ok (hasEL3 s.regs) t := by
+    rw [Regime.haveEL_run, ht, haveEL3_eq _ aa32]
+  have lvl2 := level3 s2 hs2
+  have lvl3 := level3 s3 hs3
+  simp only [EL3] at lvl2 lvl3
+  have hbranch1 (h : hostAt s.regs = true) :
+      s2 = BtiStep.bumpsState (lengthSites {mode} s.regs) s := by
+    simp [s2, s1, s0, lengthSites, h, BtiStep.bumpsState, List.foldl_append]
+  have hbranch2 (h : hostAt s.regs = false) :
+      s3 = BtiStep.bumpsState (lengthSites {mode} s.regs) s := by
+    simp [s3, s2, s1, s0, lengthSites, h, BtiStep.bumpsState, List.foldl_append]
+  have impl2 := implemented{impl}_run s2 (index {mode} s.regs) (index_lt _ _) (by rw [hs2]; exact {valid})
+  have impl3 := implemented{impl}_run s3 (index {mode} s.regs) (index_lt _ _) (by rw [hs3]; exact {valid})
+  have valid2 := roundedLength_valid ((index {mode} s.regs + 1) * 128) 
+    (if {mode} then Register.__max_implemented_smeveclen.get s.regs else maximumNonStreamingVectorLength s.regs)
+  have require2 := require_run _ s2 valid2
+  have require3 := require_run _ s3 valid2
+  cases hh : hostAt s.regs <;> cases he : el2At s.regs <;> cases h3 : hasEL3 s.regs <;>
+    simp [Current{tag}_read, lengthAtMode, index, len1, len2, len3, hh, he, h3, host1, host2, el2,
+      lvl2, lvl3, hs0, hs1, hs2, hs3, el0, EL0, EL1, EL2, EL3,
+      Regime.pure_apply, bind, EStateM.bind, PreSail.readReg_apply, occLabel_run, PreSail.undefined_int_at,
+      PreSail.chooseAt, get, getThe, MonadStateOf.get, EStateM.get, sail_ite_apply,
+      s0, ← intCastMin] at impl2 impl3 require2 require3 ⊢ <;>
+    simp [impl2, impl3, require2, require3, lvl2, lvl3, Regime.pure_apply, el0,
+      PreSail.readReg_apply, bind, EStateM.bind, sail_ite_apply, h3, hs2, hs3] <;>
+    first | rw [← hbranch1 hh] | rw [← hbranch2 hh]
+"""
+
+
+def combined():
+    return """
+theorem currentLength_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
+    (aa32 : Regime.noAArch32Above s.regs) (aa64 : featureAt s.regs .FEAT_AA64EL0 = true)
+    (valid : ImplementationParametersWellFormed s.regs) :
+    CurrentVL_read () s =
+      .ok (lengthAt s.regs) (BtiStep.bumpsState (lengthSites (streaming s.regs) s.regs) s) := by
+  have validMode (mode : Bool) : ValidImplementedVectorLength (lengthAtMode mode s.regs) :=
+    roundedLength_valid _ _
+  cases h : featureAt s.regs .FEAT_SME <;>
+    rcases Regime.bit1_cases s.regs.PSTATE.SM with hs | hs <;>
+    simp [CurrentVL_read, streaming, lengthAt, HaveSME, feature_run, h, hs, bind, EStateM.bind,
+      PreSail.readReg_apply, Regime.pure_apply, currentNSVL_run s el0 aa32 aa64 valid,
+      currentSVL_run, el0, aa32, aa64, valid, require_run, validMode]
+
+#print axioms currentLength_run
+"""
+
+
+def generate():
+    static = Path(__file__).with_name("simd_length_query.lean.in").read_text()
+    prefix = f"""{HEADER}
+import IsaWitness.Std.Kit.SimdAccess
+import IsaWitness.Std.Kit.SimdLength
+
+/-! EL0 vector-length queries. Generated by `tools/gen_simd_length_query.py`. -/
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std.SimdAccess
+set_option autoImplicit false
+
+namespace IsaWitness.Std.SimdLength
+"""
+    return prefix + static + theorem(False) + theorem(True) + combined() + "\nend IsaWitness.Std.SimdLength\n"
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    path = STD / "Kit/SimdLengthQuery.lean"
+    source = generate()
+    source = lean_module_source(source)
+    if args.check:
+        assert path.read_text() == source
+    else:
+        path.write_text(source)
+
+
+if __name__ == "__main__":
+    main()

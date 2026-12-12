@@ -1,0 +1,68 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import IsaWitness.Std.Census.SelectorBounds
+
+open Lean Elab Command Meta
+
+namespace SelectorScan
+
+private def namespaceName := `ArmFull.Functions
+private def selector := namespaceName.str "C27bSelect"
+private def simple := namespaceName.str "ConstrainUnpredictableBits"
+
+private def checkedLoops : List (String × Name × Name) :=
+  [("C27bMAIR", ``IsaWitness.Std.Census.mair_loop, ``IsaWitness.Std.Census.mairMask_selects),
+   ("C27bConstrainBP", ``IsaWitness.Std.Census.bp_loop, ``IsaWitness.Std.Census.bpMask_selects),
+   ("C27bConstrainControl", ``IsaWitness.Std.Census.control_loop, ``IsaWitness.Std.Census.controlMask_selects),
+   ("ConstrainUnpredictableBits", ``IsaWitness.Std.Census.simple_loop, ``IsaWitness.Std.Census.simpleMask_selects)]
+
+/-- Retain every syntactic use, including any partial application. -/
+private partial def calls (target : Name) (body : Expr) : Array (Array Expr) :=
+  match body with
+  | .const name _ => if name == target then #[#[]] else #[]
+  | .app .. =>
+    let head := body.getAppFn
+    let args := body.getAppArgs
+    let found := if head.isConstOf target then #[args] else calls target head
+    args.foldl (fun out arg => out ++ calls target arg) found
+  | .letE _ ty val body _ => calls target ty ++ calls target val ++ calls target body
+  | .lam _ ty body _ | .forallE _ ty body _ => calls target ty ++ calls target body
+  | .mdata _ body | .proj _ _ body => calls target body
+  | _ => #[]
+
+private unsafe def width? (args : Array Expr) : MetaM (Option Nat) := do
+  unless args.size == 2 do return none
+  let width := args[1]!
+  if width.hasLooseBVars || width.hasFVar || width.hasMVar then return none
+  try
+    let n ← evalExpr Nat (mkConst ``Nat) width
+    return some n
+  catch _ => return none
+
+run_cmd unsafe do
+  let env ← getEnv
+  let mut rows : Array String := #[]
+  for (name, info) in env.constants.map₁.toList do
+    unless namespaceName.isPrefixOf name do continue
+    let some body := info.value? | continue
+    let caller := name.toString
+    if body.getUsedConstants.contains selector then
+      let direct := calls selector body
+      let backed := checkedLoops.any fun (caller, bridge, bound) =>
+        name == namespaceName.str caller && env.contains bridge && env.contains bound
+      let mark := if backed && direct.size == 1 && direct[0]!.size == 1 then "PASS" else "UNVERIFIED"
+      rows := rows.push s!"selector\t{caller}\t{mark}\t-"
+    if body.getUsedConstants.contains simple then
+      let direct := calls simple body
+      if direct.isEmpty then rows := rows.push s!"width\t{caller}\tUNVERIFIED\t-"
+      for args in direct do
+        let n ← liftTermElabM (width? args)
+        let mark := if n.any (fun n => decide (2 ≤ n)) then "PASS" else "UNVERIFIED"
+        rows := rows.push s!"width\t{caller}\t{mark}\t{n.map toString |>.getD "-"}"
+  rows := rows.qsort (· < ·)
+  IO.FS.writeFile "census/selector-bounds.tsv"
+    ("check\tcaller\tverdict\twidth\n" ++ "\n".intercalate rows.toList ++ "\n")
+
+end SelectorScan

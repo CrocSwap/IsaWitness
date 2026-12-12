@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+
+"""Generate the general-register LDR*/STR* (immediate, unsigned offset) forms on the LOAD/STORE kit.
+
+Every form: `size 111 0 01 opc imm12 Rn Rt`, decoded through `LdstSegments.decodeCertified`, three decode
+draws (per form), then the `signed_post_idx` execute with no writeback; the execute is the kit's
+`loadUProg` / `storeUProg` (`loadU_run` / `storeU_run`). At most one encoding bit is a field besides the
+offset and registers: `size<0>` (LDR/STR: W or X) or `opc<0>` (LDRSB/LDRSH: X or W destination)."""
+from argparse import ArgumentParser
+
+from gen_reg_data import HEADER, STD
+
+from module_header import module_source as lean_module_source
+
+V = "(1#1 +++ x.v)"
+# name, decoder stem, SEE, arm, mask, value, size, opc, v position, load?, signed, dsz, regsize
+FORMS = [
+    ("Ldr", "ldr_imm_gen", 630, 28, "0xBFC00000", "0xB9400000", V, "0b01#2", 30, True, False,
+     "if x.v = 1#1 then 64 else 32", "if x.v = 1#1 then 64 else 32"),
+    ("Ldrb", "ldrb_imm", 633, 31, "0xFFC00000", "0x39400000", "0b00#2", "0b01#2", None, True, False, "8", "32"),
+    ("Ldrh", "ldrh_imm", 636, 34, "0xFFC00000", "0x79400000", "0b01#2", "0b01#2", None, True, False, "16", "32"),
+    ("Ldrsb", "ldrsb_imm", 639, 37, "0xFF800000", "0x39800000", "0b00#2", V, 22, True, True,
+     "8", "if x.v = 1#1 then 32 else 64"),
+    ("Ldrsh", "ldrsh_imm", 642, 40, "0xFF800000", "0x79800000", "0b01#2", V, 22, True, True,
+     "16", "if x.v = 1#1 then 32 else 64"),
+    ("Ldrsw", "ldrsw_imm", 645, 43, "0xFFC00000", "0xB9800000", "0b10#2", "0b10#2", None, True, True, "32", "64"),
+    ("Str", "str_imm_gen", 648, 0, "0xBFC00000", "0xB9000000", V, "0b00#2", 30, False, False,
+     "if x.v = 1#1 then 64 else 32", "if x.v = 1#1 then 64 else 32"),
+    ("Strb", "strb_imm", 651, 3, "0xFFC00000", "0x39000000", "0b00#2", "0b00#2", None, False, False, "8", "32"),
+    ("Strh", "strh_imm", 654, 6, "0xFFC00000", "0x79000000", "0b01#2", "0b00#2", None, False, False, "16", "32"),
+]
+SEGMENT = {True: (5, 46), False: (6, 40)}
+
+
+def field(name, lo, width, rhs):
+    return f"""private theorem field_{name} (x : Fields) : (encode x).extractLsb' {lo} {width} = {rhs} := by
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
+  simp only [encode, BitVec.getLsbD_extractLsb', BitVec.getLsbD_append]
+  iterate {width} (rcases i with _ | i; · simp (config := {{decide := true}}))
+  omega
+"""
+
+
+BASE = {"ldr_imm_gen": 4471, "ldrb_imm": 4480, "ldrh_imm": 4489, "ldrsb_imm": 4498, "ldrsh_imm": 4507,
+        "ldrsw_imm": 4516, "str_imm_gen": 4525, "strb_imm": 4534, "strh_imm": 4543}
+
+
+def module(name, stem, see, arm, mask, value, size, opc, vpos, load, signed, dsz, regsize):
+    b = BASE[stem]
+    k0, k1, k2 = b, b + 1, b + 2
+    decoder = f"decode_{stem}_aarch64_instrs_memory_single_general_immediate_unsigned"
+    form = f"{stem}_aarch64_instrs_memory_single_general_immediate_unsigned"
+    seg, count = SEGMENT[load]
+    hasv = vpos is not None
+    fields = ("  v : BitVec 1\n" if hasv else "") + "  imm12 : BitVec 12\n  Rn : BitVec 5\n  Rt : BitVec 5\n"
+    lemmas = [field("size", 30, 2, size), field("opc", 22, 2, opc), field("imm12", 10, 12, "x.imm12"),
+              field("Rn", 5, 5, "x.Rn"), field("Rt", 0, 5, "x.Rt")]
+    inj_fields = ["imm12", "Rn", "Rt"]
+    onto = ["word.extractLsb' 10 12", "word.extractLsb' 5 5", "word.extractLsb' 0 5"]
+    if hasv:
+        lemmas.append(field("v", vpos, 1, "x.v"))
+        inj_fields = ["v"] + inj_fields
+        onto = [f"word.extractLsb' {vpos} 1"] + onto
+    inj = "\n".join(f"  have h_{f} := field_{f} x; rw [h, field_{f}] at h_{f}" for f in inj_fields)
+    pattern = "⟨v, imm12, Rn, Rt⟩" if hasv else "⟨imm12, Rn, Rt⟩"
+    split = "rcases bit1_cases v with rfl | rfl <;>\n    " if hasv else ""
+    if size == V:
+        split += "dsimp only [execBody, dsz, regsz, offset] <;>\n    "
+    vsplit = "rcases bit1_cases x.v with h | h <;> simp only [dsz, regsz, h] <;>\n    " if hasv else "simp only [dsz, regsz]\n  "
+    memop = ".MemOp_LOAD" if load else ".MemOp_STORE"
+    sgn = "true" if signed else "false"
+    if load:
+        prog = f"loadUProg (dsz x) (regsz x) {sgn} x.Rn x.Rt (offset x)"
+        reads = "loadUProg_reads _ _ _ _ _ _"
+        run = f"exact loadU_run _ _ {sgn} (by decide) (by decide) (by decide) x.Rn x.Rt (offset x) s hm"
+    else:
+        prog = "storeUProg (dsz x) x.Rn x.Rt (offset x)"
+        reads = "storeUProg_reads _ _ _ _"
+        run = "exact storeU_run _ (by decide) _ x.Rn x.Rt (offset x) s hm"
+    kind = ("load" if load else "store")
+    fx = "loadUProg_fx _ _ _ _ _ _" if load else "storeUProg_fx _ _ _ _"
+    nr = "loadUProg_noRaise _ _ _ _ _ _" if load else "storeUProg_noRaise _ _ _ _"
+    return f"""{HEADER}
+import IsaWitness.Std.Decode.LdstSegments
+import IsaWitness.Std.Kit.LoadStore.Effects
+import IsaWitness.Std.Inventory
+
+/-! {name.upper()} (immediate, unsigned offset): a general-register {kind}. Generated by `tools/gen_ldst_unsigned.py`. -/
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std.Decode IsaWitness.Std.Decode.SimdRouting IsaWitness.Std.Decode.LdstSegments
+open IsaWitness.Std.LdstKit IsaWitness.Std.MemStep
+open IsaWitness.Std.Forms.AddSubImm (bit1_cases)
+set_option autoImplicit false
+set_option maxRecDepth 4096
+set_option linter.unusedSimpArgs false
+set_option linter.unusedVariables false
+
+namespace IsaWitness.Std.Forms.LoadStore.{name}ImmU
+
+abbrev form : Form := .«{form}»
+
+structure Fields where
+{fields}
+def encode (x : Fields) : BitVec 32 := {size} +++ 0b111001#6 +++ {opc} +++ x.imm12 +++ x.Rn +++ x.Rt
+
+{chr(10).join(lemmas)}
+theorem encode_mask (x : Fields) : encode x &&& form.mask = form.value := by
+  show encode x &&& {mask}#32 = {value}#32
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
+  simp only [encode, BitVec.getLsbD_and, BitVec.getLsbD_append]
+  iterate 32 (rcases i with _ | i; · simp (config := {{decide := true}}))
+  omega
+
+theorem encode_inj : Function.Injective encode := by
+  intro x y h
+{inj}
+  cases x; cases y; simp_all
+
+theorem encode_onto (word : BitVec 32) (h : word &&& form.mask = form.value) : ∃ x, encode x = word := by
+  refine ⟨⟨{", ".join(onto)}⟩, ?_⟩
+  replace h : word &&& {mask}#32 = {value}#32 := h
+  apply BitVec.eq_of_getLsbD_eq; intro i hi
+  have hb := congrArg (fun w : BitVec 32 => w.getLsbD i) h
+  simp only [encode, BitVec.getLsbD_append, BitVec.getLsbD_extractLsb', BitVec.getLsbD_and] at hb ⊢
+  iterate 32 (rcases i with _ | i; · simp_all (config := {{decide := true}}))
+  omega
+
+private theorem binding (x : Fields) : Binding (encode x) {see}
+    ({decoder} x.Rt x.Rn x.imm12 {opc} {size}) := by
+  constructor
+  intro real _ pc s ready
+  have pinned : encode x &&& {mask}#32 = {value}#32 := encode_mask x
+  let segments := blocks pc (encode x)
+  have segmentIndex : {seg} < segments.length := by
+    change {seg} < 9
+    decide
+  let arm := List.get segments[{seg}] ⟨{arm}, by change {arm} < {count}; decide⟩
+  have winner : segments[{seg}].find? (fun entry => entry.route.see == {see}) = some arm := by
+    rfl
+  have certificate : certifiedSegment catalog {seg} {mask}#32 {value}#32 none {see} = true := by
+    decide +kernel
+  have lower : FromFloor none (Register.SEE.get s.regs) := by
+    intro _ impossible
+    cases impossible
+  have exactCall := decodeCertified (real := real) pc s {seg} segmentIndex none {see} arm pinned
+    (LdstRouting.restrictTop pinned (by decide) (by decide)) lower (of_decide_eq_true ready) certificate winner
+  rw [exactCall]
+  change {decoder}
+    (Sail.BitVec.slice (encode x) 0 5) (Sail.BitVec.slice (encode x) 5 5) (Sail.BitVec.slice (encode x) 10 12)
+    (Sail.BitVec.slice (encode x) 22 2) (Sail.BitVec.slice (encode x) 30 2)
+    {{ s with regs := Register.SEE.set {see} s.regs }} = _
+  simp only [Sail.BitVec.slice, field_Rt, field_Rn, field_imm12, field_opc, field_size]
+
+/-- The transfer size in bits. -/
+def dsz (x : Fields) : Nat := {dsz}
+
+/-- The register size in bits. -/
+def regsz (x : Fields) : Nat := {regsize}
+
+def offset (x : Fields) : BitVec 64 :=
+  Sail.BitVec.zeroExtend x.imm12 64 <<< ((({size} : BitVec 2).toNat : Nat) : Int)
+
+noncomputable def execBody (x : Fields) : SailM Unit :=
+  execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx (dsz x) {memop} x.Rn.toNat false
+    (offset x) false (regsz x) false {sgn} x.Rt.toNat (x.Rn.toNat != 31) false false
+
+private theorem decodeBody (x : Fields) (s : State) :
+    {decoder} x.Rt x.Rn x.imm12 {opc} {size} s =
+      EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => execBody x)
+        (bumpState {k2} (bumpState {k1} (bumpState {k0} s))) := by
+  rcases x with {pattern}
+  {split}simp (config := {{decide := true}}) [
+      {decoder}, undefined_MemOp,
+      undefined_bool_at, PreSail.undefined_bool_at, undefined_Constraint, internal_pick_at,
+      PreSail.internal_pick_at, Sail.BitVec.access, Sail.BitVec.join1, execBody, dsz, regsz, offset, bumpState,
+      bind, EStateM.bind, pure, EStateM.pure, PreSail.occLabel, modifyGet, MonadStateOf.modifyGet,
+      EStateM.modifyGet, PreSail.chooseAt, get, getThe, MonadStateOf.get, EStateM.get, Sail.Int.toNatChecked,
+      Int.toNatChecked, shiftl8, natCast_bne31] <;> rfl
+
+theorem decode_eq : BtiStep.DecodeEq encode execBody form.seeIndex [{k0}, {k1}, {k2}] := by
+  intro real _ x pc s ready
+  rw [(binding x).dispatch real pc s ready, decodeBody]
+  rfl
+
+def execSpec : BtiStep.ExecSpec Fields where
+  prog x := {prog}
+  reads := ldstReads
+  prog_reads x := {reads}
+  bti_reads := ldstReads_bti
+
+theorem exec_eq : ExecEqM execBody execSpec := by
+  intro x s hm
+  change execBody x s = ({prog}).run s
+  unfold execBody
+  {vsplit}{run}
+
+noncomputable def spec : FormSpec form :=
+  BtiStep.spec execSpec [{k0}, {k1}, {k2}] encode encode_mask encode_inj
+    (fun w h _ => encode_onto w h) (by decide) rfl
+
+theorem step : StepTheorem spec := MemStep.spec_step decode_eq exec_eq
+
+noncomputable def effects : FormEffects spec :=
+  BtiStep.effects execSpec [{k0}, {k1}, {k2}] encode ldstWrites (fun x => ({fx}).w) ldstCalls (fun x => ({fx}).c)
+    ldstChoices (fun x => ({fx}).k) false (fun _ x => {nr})
+
+noncomputable def witness : FormWitness form where
+  spec := spec
+  step := step
+  effects := effects
+
+#isaw_lint spec
+#print axioms step
+
+end IsaWitness.Std.Forms.LoadStore.{name}ImmU
+"""
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("names", nargs="*")
+    args = parser.parse_args()
+    for row in FORMS:
+        if args.names and row[0] not in args.names:
+            continue
+        path = STD / f"Forms/LoadStore/Unsigned/{row[0]}.lean"
+        source = module(*row)
+        source = lean_module_source(source)
+        if args.check:
+            assert path.read_text() == source, path
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source)
+
+
+if __name__ == "__main__":
+    main()

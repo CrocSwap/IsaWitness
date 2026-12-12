@@ -1,0 +1,95 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import Lean
+open Lean Meta Elab Command
+
+/-! # State-exact queries on drawing functions
+
+`Exception.Query x s v` (`x s = .ok v s`), `Translate.Proof.Quiet`, `Translate.Proof.RegsVal` and any raw equation
+`f .. s = .ok v s` say a run returns the *same* state. A model function that draws an oracle value advances the
+occurrence counters (`choiceOcc`) on every path through the draw, so on such a path these statements are false: a
+hypothesis built from them is unsatisfiable and a conclusion can only be proved vacuously. The draw-tolerant forms
+are `Exception.QueryD`, `Exception.Keeps` and `DeadDraw`.
+
+For every library declaration this tool reports each state-exact statement whose action is headed by a model
+function, whether that function draws in its own body (`direct`) or only through callees (`closure`), and whether
+the statement sits in a hypothesis or in the conclusion. Output: `census/query-draw-scan.tsv`. -/
+
+def isModelFn (n : Name) : Bool := (`ArmFull.Functions).isPrefixOf n
+
+def isDrawConst (n : Name) : Bool :=
+  n.toString.endsWith "occLabel" || n == `Sail.ConcurrencyInterfaceV1.PreSail.chooseAt
+
+/-- The state-exact predicates: name and the argument index of the action. -/
+def exactPreds : List (Name × Nat) :=
+  [(`IsaWitness.Std.Exception.Query, 1), (`IsaWitness.Std.Translate.Proof.Quiet, 1),
+   (`IsaWitness.Std.Translate.Proof.RegsVal, 1)]
+
+/-- The state-exact statement at the head of `e`, if any: (predicate, action). -/
+def exactAt (e : Expr) : Option (String × Expr) :=
+  match e.getAppFn with
+  | .const n _ =>
+    match exactPreds.find? (·.1 == n) with
+    | some (_, i) => (e.getAppArgs[i]?).map (n.toString, ·)
+    | none =>
+      if n == ``Eq && e.getAppNumArgs == 3 then
+        let lhs := e.getAppArgs[1]!
+        let rhs := e.getAppArgs[2]!
+        if rhs.getAppFn.isConstOf ``EStateM.Result.ok && rhs.getAppNumArgs ≥ 2 && lhs.getAppNumArgs ≥ 1 &&
+            lhs.getAppArgs.back! == rhs.getAppArgs.back! then
+          some ("Eq-ok-same-state", lhs.getAppFn.beta (lhs.getAppArgs.pop))
+        else none
+      else none
+  | _ => none
+
+/-- Every state-exact statement in `e` (shared subterms visited once). -/
+def exactUses (e : Expr) : MetaM (Array (String × Expr)) := do
+  let acc ← IO.mkRef (#[] : Array (String × Expr))
+  e.forEach fun sub => do if let some u := exactAt sub then acc.modify (·.push u)
+  acc.get
+
+elab "#query_draw_scan" : command => do
+  let env ← getEnv
+  let inLib (n : Name) : Bool := match env.getModuleIdxFor? n with
+    | some i => (`IsaWitness.Std).isPrefixOf (env.header.moduleNames[i.toNat]!)
+    | none => false
+  -- draw closure over model functions: reverse-reachability from the functions that draw directly
+  let fns := env.constants.toList.filterMap fun (n, ci) => if isModelFn n then some (n, ci) else none
+  let mut direct : NameSet := {}
+  let mut rev : Std.HashMap Name (Array Name) := {}
+  for (n, ci) in fns do
+    let cs := (ci.value?.map (·.getUsedConstants)).getD #[]
+    if cs.any isDrawConst then direct := direct.insert n
+    for c in cs do
+      if isModelFn c then rev := rev.insert c ((rev.getD c #[]).push n)
+  let mut closure : NameSet := direct
+  let mut stack : Array Name := direct.toList.toArray
+  while h : stack.size > 0 do
+    let n := stack.back; stack := stack.pop
+    for p in rev.getD n #[] do
+      unless closure.contains p do closure := closure.insert p; stack := stack.push p
+  let watched : NameSet := (exactPreds.map (·.1)).foldl (·.insert ·) ({} : NameSet) |>.insert ``EStateM.Result.ok
+  let mut rows : Array String := #["decl\tmodule\twhere\tpredicate\tmodelFn\tdrawsDirect\tdrawsInClosure"]
+  for (n, ci) in env.constants.toList do
+    unless inLib n do continue
+    if n.isInternal then continue
+    let ty := ci.type
+    unless ty.getUsedConstants.any watched.contains do continue
+    let (hyps, concl) ← liftTermElabM <| forallTelescope ty fun xs b => do
+      let hs ← xs.mapM fun x => do return (← inferType x)
+      let mut hu := #[]
+      for h in hs do hu := hu ++ (← exactUses h)
+      return (hu, ← exactUses b)
+    for (place, uses) in [("hyp", hyps), ("concl", concl)] do
+      for (p, x) in uses do
+        let some f := x.getAppFn.constName? | continue
+        unless isModelFn f do continue
+        let d := direct.contains f
+        let c := closure.contains f
+        if c then
+          let mi := (env.getModuleIdxFor? n).map (fun i => env.header.moduleNames[i.toNat]!) |>.getD .anonymous
+          rows := rows.push s!"{n}\t{mi}\t{place}\t{p}\t{f}\t{d}\t{c}"
+  IO.FS.writeFile "census/query-draw-scan.tsv" ("\n".intercalate rows.toList ++ "\n")
+  logInfo m!"hits {rows.size - 1}"

@@ -1,0 +1,132 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import IsaWitness.Std.Census.ChoiceBounds
+import IsaWitness.Std.Census.PmuBounds
+
+open Lean Elab Command
+
+namespace ChoiceScan
+
+private inductive Origin where
+  | unknown | numeral (n : Nat) | breakpoints | breakpointLimit | pmu
+  | context (index : Nat) | lower (index : Nat) | upper (index : Nat)
+  deriving Inhabited, BEq, Repr
+
+private abbrev Locals := List Origin
+
+private def target := `ArmFull.Functions.ConstrainUnpredictableInteger
+
+private def natLiteral? (e : Expr) : Option Nat :=
+  match e with
+  | .lit (.natVal n) => some n
+  | _ =>
+    if e.isAppOfArity ``OfNat.ofNat 3 then
+      match e.getAppArgs[1]! with | .lit (.natVal n) => some n | _ => none
+    else none
+
+private def component (o : Origin) (i : Nat) : Origin :=
+  match o, i with
+  | .context n, 0 => .lower n
+  | .context n, 1 => .upper n
+  | _, _ => .unknown
+
+private partial def origin (locals : Locals) (e : Expr) : Origin := Id.run do
+  if let some n := natLiteral? e then return .numeral n
+  match e with
+  | .bvar i => return locals[i]?.getD .unknown
+  | .mdata _ b => return origin locals b
+  | .proj ``Prod i b => return component (origin locals b) i
+  | .letE _ _ v b _ => return origin (origin locals v :: locals) b
+  | .app .. =>
+    let fn := e.getAppFn
+    let args := e.getAppArgs
+    if fn.isLambda then return origin locals (fn.beta args)
+    if fn.isConstOf ``HSub.hSub && args.size == 6 then
+      if origin locals args[4]! == .breakpoints && origin locals args[5]! == .numeral 1 then
+        return .breakpointLimit
+    if fn.isConstOf ``Prod.fst && args.size == 3 then return component (origin locals args[2]!) 0
+    if fn.isConstOf ``Prod.snd && args.size == 3 then return component (origin locals args[2]!) 1
+    return .unknown
+  | _ => return .unknown
+
+private partial def actionOrigin (locals : Locals) (e : Expr) : Origin :=
+  match e with
+  | .mdata _ b => actionOrigin locals b
+  | .app .. => Id.run do
+    let head := e.getAppFn
+    let args := e.getAppArgs
+    let some fn := head.constName? | return .unknown
+    if [``MonadLiftT.monadLift, ``MonadLift.monadLift, ``liftM, ``ExceptT.lift].contains fn && !args.isEmpty then
+      return actionOrigin locals args.back!
+    if fn == `ArmFull.Functions.NumBreakpointsImplemented then return .breakpoints
+    if fn == `ArmFull.Functions.GetNumEventCounters then return .pmu
+    if fn == `ArmFull.Functions.ContextMatchingBreakpointRange then return .context locals.length
+    return .unknown
+  | _ => .unknown
+
+private def constraint (lo hi : Origin) : String :=
+  match lo, hi with
+  | .numeral a, .numeral b => if a ≤ b then "LITERAL" else "UNVERIFIED"
+  | .numeral 0, .breakpointLimit => "BREAKPOINTS"
+  | .numeral 0, .pmu => "PMU"
+  | .lower a, .upper b => if a == b then "CONTEXT" else "UNVERIFIED"
+  | _, _ => "UNVERIFIED"
+
+private partial def walk (locals : Locals) (e : Expr) : StateM (Array String) Unit := do
+  match e with
+  | .mdata _ b | .proj _ _ b => walk locals b
+  | .lam _ _ b _ => walk (.unknown :: locals) b
+  | .letE _ _ v b _ =>
+    walk locals v
+    walk (origin locals v :: locals) b
+  | .const c _ =>
+    if c == target then modify (·.push "UNVERIFIED")
+  | .app .. =>
+    let head := e.getAppFn
+    let args := e.getAppArgs
+    if head.isConstOf target then
+      let result := if args.size == 3 then constraint (origin locals args[0]!) (origin locals args[1]!)
+        else "UNVERIFIED"
+      modify (·.push result)
+    else if head.isConstOf ``Bind.bind && args.size == 6 then
+      if let .lam _ _ body _ := args[5]! then
+        walk locals args[4]!
+        return ← walk (actionOrigin locals args[4]! :: locals) body
+    else if head.isConstOf ``letFun && args.size == 4 then
+      if let .lam _ _ body _ := args[3]! then
+        walk locals args[2]!
+        return ← walk (origin locals args[2]! :: locals) body
+    else if head.constName?.any (fun name => name.components.getLast?.any (·.toString.startsWith "match_")) &&
+        args.size == 3 then
+      if let .lam _ _ (.lam _ _ body _) _ := args[2]! then
+        let o := origin locals args[1]!
+        walk locals args[1]!
+        return ← walk (component o 1 :: component o 0 :: locals) body
+    else unless head.isConst do walk locals head
+    for arg in args do walk locals arg
+  | _ => pure ()
+
+/-! Enumerate compiled callers of ConstrainUnpredictableInteger and track
+which of the certified bounds supplies each interval. Context endpoints must
+come from the same call. The PMU interval uses the existing well-formed count
+at the model query, and debug bounds follow from the successful Sail queries. -/
+
+run_cmd do
+  let env ← getEnv
+  for proof in [``IsaWitness.Std.Census.breakpointCount_lower, ``IsaWitness.Std.Census.contextCompareRange_ordered,
+      ``IsaWitness.Std.Census.event_counter_bounds] do
+    unless env.contains proof do throwError "missing range theorem {proof}"
+  let mut rows : Array String := #[]
+  for (caller, info) in env.constants.map₁.toList do
+    unless (`ArmFull.Functions).isPrefixOf caller do continue
+    let some value := info.value? | continue
+    unless value.getUsedConstants.contains target do continue
+    let (_, checked) := (walk [] value).run #[]
+    if checked.isEmpty then rows := rows.push s!"{caller}\tUNVERIFIED"
+    else for kind in checked do rows := rows.push s!"{caller}\t{kind}"
+  rows := rows.qsort (· < ·)
+  IO.FS.writeFile "census/integer-choice-bounds.tsv" ("caller\tbounds\n" ++ "\n".intercalate rows.toList ++ "\n")
+
+end ChoiceScan

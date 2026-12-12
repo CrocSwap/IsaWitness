@@ -1,0 +1,112 @@
+/-
+Copyright (c) 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import Lean
+
+open Lean
+
+private def moduleData (root : System.FilePath) (name : String) :
+    IO (Array (ModuleData × CompactedRegion)) := do
+  let file := (root / (name.replace "." "/")).withExtension "olean"
+  let (base, region) ← readModuleData file
+  if !base.isModule then
+    return #[(base, region)]
+  readModuleDataParts #[file, OLeanLevel.server.adjustFileName file,
+    OLeanLevel.private.adjustFileName file]
+
+private def usesSequentialMemory (name : Name) : Bool :=
+  if (`ArmFull).isPrefixOf name || (`Sail).isPrefixOf name then
+    let full := name.toString
+    let component := (full.splitOn ".").getLast!
+    component.startsWith "Mem_" || component.startsWith "PhysMem" ||
+      component.startsWith "__ReadMemory" || component.startsWith "__WriteMemory" ||
+      component.startsWith "AArch64_SetExclusiveMonitors" ||
+      component.startsWith "AArch64_ExclusiveMonitorsPass" ||
+      component.startsWith "ExclusiveMonitorsPass" ||
+      ((`ArmFull.Functions).isPrefixOf name && component.startsWith "MemAtomic")
+  else
+    false
+
+private def resultType : Expr → Expr
+  | .forallE _ _ result _ => resultType result
+  | .mdata _ result => resultType result
+  | result => result
+
+private def isConcreteForm (info : ConstantInfo) : Bool := Id.run do
+  let result := resultType info.type
+  let some head := result.getAppFn.constName? | return false
+  if head != `IsaWitness.Std.FormSpec && head != `IsaWitness.Std.StepTheorem then
+    return false
+  let some form := result.getAppArgs[0]? | return false
+  return !form.hasLooseBVars
+
+private def scanModule (root : System.FilePath) (moduleName : String)
+    (linked : Std.HashSet Name) (receipt : Bool) : IO (Bool × Array Json × Json) := do
+  let parts ← moduleData root moduleName
+  let owned := parts.flatMap (·.1.constants)
+  let mode :=
+    if moduleName.startsWith "IsaWitness.Std.Forms." || moduleName == "IsaWitness.Std.Forms" then
+      "always"
+    else if moduleName.startsWith "IsaWitness.Std.Memory." || moduleName == "IsaWitness.Std.Memory" then
+      "never"
+    else if owned.any isConcreteForm then
+      "always"
+    else "linked"
+  let check := mode == "always" || (mode == "linked" && owned.any (linked.contains ·.name))
+  let ownership := if !receipt then Json.null else
+    let names := if mode == "linked" then owned.filterMap fun info =>
+      -- Ledger names are unescaped dot-separated identifiers.
+      let text := info.name.toString (escape := false)
+      if text.toName == info.name then some text else none
+    else #[]
+    Json.mkObj [("module", toJson moduleName), ("mode", toJson mode),
+      ("owned", toJson names), ("checked", toJson check)]
+  if !check then
+    return (false, #[], ownership)
+  let mut seen : Std.HashSet (Name × Name) := {}
+  let mut rows := #[]
+  for info in owned do
+    let fromBody := match info with
+      | .defnInfo val => val.value.getUsedConstants
+      | .thmInfo val => val.value.getUsedConstants
+      | .opaqueInfo val => val.value.getUsedConstants
+      | _ => #[]
+    -- Lean inserts state projections when rebuilding records and transporting frame proofs.
+    -- The source check enforces the boundary for authored projections and record updates.
+    let allDependencies := info.type.getUsedConstants ++ fromBody
+    for dependency in allDependencies do
+      if usesSequentialMemory dependency && !seen.contains (info.name, dependency) then
+        seen := seen.insert (info.name, dependency)
+        rows := rows.push <| Json.mkObj [
+          ("module", toJson moduleName), ("declaration", toJson info.name),
+          ("dependency", toJson dependency)]
+
+  return (true, rows, ownership)
+
+private def lines (path : System.FilePath) : IO (List String) := do
+  return ((← IO.FS.readFile path).splitOn "\n").filter (! ·.isEmpty)
+
+private def scan (artifacts modules links output : System.FilePath)
+    (inventory : Option System.FilePath) : IO Unit := do
+  let linked : Std.HashSet Name :=
+    (← lines links).foldl (fun acc name => acc.insert name.toName) {}
+  let mut visited := #[]
+  let mut findings := #[]
+  let mut ownership := #[]
+  for name in ← lines modules do
+    let (check, rows, entry) ← scanModule artifacts name linked inventory.isSome
+    if check then
+      visited := visited.push name
+      findings := findings ++ rows
+    if inventory.isSome then
+      ownership := ownership.push entry
+  let report := Json.mkObj [("modules", toJson visited), ("findings", toJson findings)]
+  IO.FS.writeFile output (report.compress ++ "\n")
+  if let some path := inventory then
+    IO.FS.writeFile path ((toJson ownership).compress ++ "\n")
+
+def main : List String → IO Unit
+  | [artifacts, modules, links, output] => scan artifacts modules links output none
+  | [artifacts, modules, links, output, inventory] => scan artifacts modules links output (some inventory)
+  | _ => throw <| IO.userError "expected OLEAN_ROOT MODULES LEDGER_THEOREMS OUTPUT [OWNERSHIP]"

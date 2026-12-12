@@ -1,0 +1,191 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+import all IsaWitness.Chip.GB10.BranchNoMEWitness
+import all IsaWitness.Chip.GB10.VheWitness
+import all IsaWitness.Std.Leak.CycleFormPremises
+import all IsaWitness.Std.Leak.CyclePureReleaseLookup
+import all IsaWitness.Std.Forms.AddSubCarry.Adc
+import all IsaWitness.Std.Forms.System.Udf
+import all IsaWitness.Std.Kit.BtiStep
+import all IsaWitness.Std.Kit.EodCases
+import all IsaWitness.Std.Kit.Outcome
+import all IsaWitness.Std.Kit.GuardedBtiStep
+import all IsaWitness.Std.Kit.FieldReadyBtiStep
+import all IsaWitness.Std.Kit.RealBtiStep
+import all IsaWitness.Std.Forms.ScalarFP.SignValue
+
+
+open Sail ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Std.UserView
+open IsaWitness.Std.Leak IsaWitness.Chip IsaWitness.Chip.GB10
+set_option maxHeartbeats 180000
+set_option maxRecDepth 9000
+
+example : featureAt (vheWitness (-1)).regs .FEAT_BTI = true := by rfl
+
+
+private def inconsistent : State :=
+  let s : State := default
+  let el0 := Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL0)
+  let el1 := Sail.Int.toNatChecked (num_of_Feature .FEAT_AA64EL1)
+  {s with regs := {s.regs with
+    FeatureImpl := (s.regs.FeatureImpl.set el0 false (by decide +kernel)).set el1 false (by decide +kernel)
+    PSTATE := {s.regs.PSTATE with EL := 1#2, nRW := 0#1}}}
+
+private theorem branchCall_bad :
+    (Outcome.of ((Call.exc (.branchTargetException (pcBits inconsistent))).run inconsistent)).isSome = false := by
+  decide +kernel
+
+theorem bti_globalSafe_impossible (body : Prog) : ¬ (EodCases.eodW true body).Safe := by
+  intro safe
+  change (Prog.test btiFault (EodCases.bteCall body) body).Safe at safe
+  cases safe with
+  | test yes _ =>
+    change (Prog.call (fun s => Call.exc (.branchTargetException (pcBits s))) (fun _ => body)).Safe at yes
+    cases yes with
+    | call result _ =>
+      have good := result inconsistent
+      change (Outcome.of ((Call.exc (.branchTargetException (pcBits inconsistent))).run inconsistent)).isSome = true at good
+      rw [branchCall_bad] at good
+      contradiction
+
+
+/-- A weak reach obligation. Every complete paired fixture implies this
+obligation for each of its projections. -/
+private def RejectsGlobalPairFixture (body : Prog) : Prop :=
+  ∀ s t : State, body.Safe → body.run s ≠ .ok () t
+
+private theorem rejectsBti (tail : Prog) : RejectsGlobalPairFixture (EodCases.eodW true tail) :=
+  fun _ _ safe _ => bti_globalSafe_impossible tail safe
+
+private theorem rejectsRaise (reason : State → exception) :
+    RejectsGlobalPairFixture (.raise reason) := by
+  intro s t _ h
+  rw [Prog.run_raise] at h
+  cases h
+
+private theorem rejectsSetRegs {fp : Footprint} {set : State → Regs → Regs}
+    {frame : ∀ s, fp.Frames (set s)} {tail : Prog} (reject : RejectsGlobalPairFixture tail) :
+    RejectsGlobalPairFixture (.setRegs set fp frame tail) := by
+  intro s t safe ran
+  cases safe with
+  | setRegs good =>
+    rw [Prog.run_setRegs] at ran
+    exact reject _ t good ran
+
+private theorem rejectsBumps (sites : List Nat) {tail : Prog} (reject : RejectsGlobalPairFixture tail) :
+    RejectsGlobalPairFixture (BtiStep.bumps sites tail) := by
+  induction sites with
+  | nil => exact reject
+  | cons site sites ih =>
+    intro s t safe ran
+    change (Prog.bump site (BtiStep.bumps sites tail)).Safe at safe
+    cases safe with
+    | bump good =>
+      change (Prog.bump site (BtiStep.bumps sites tail)).run s = .ok () t at ran
+      rw [Prog.run_bump] at ran
+      exact ih _ t good ran
+
+private theorem rejectsPrefix (see : Int) (sites : List Nat) {tail : Prog}
+    (reject : RejectsGlobalPairFixture tail) :
+    RejectsGlobalPairFixture (BtiStep.decodePrefix see sites tail) :=
+  rejectsSetRegs (rejectsBumps sites reject)
+
+private theorem rejectsPrefixBti (see : Int) (sites : List Nat) (tail : Prog) :
+    RejectsGlobalPairFixture (BtiStep.decodePrefix see sites (EodCases.eodW true tail)) :=
+  rejectsPrefix see sites (rejectsBti tail)
+
+private theorem rejectsPrefixGuarded {real F : Type} [SailReal real] (E : BtiStep.ExecSpec F) (reject : F → Bool)
+    (see : Int) (sites : List Nat) (x : F) :
+    RejectsGlobalPairFixture ((GuardedBtiStep.formCase E reject see sites true).prog real x) := by
+  apply rejectsPrefix
+  change RejectsGlobalPairFixture (if reject x then GuardedBtiStep.undef else GuardedBtiStep.afterDecode E true x)
+  split
+  · exact rejectsRaise _
+  · exact rejectsBti (E.prog x)
+
+private theorem rejectsTest {test : State → Bool} {yes no : Prog}
+    (ifTrue : RejectsGlobalPairFixture yes) (ifFalse : RejectsGlobalPairFixture no) :
+    RejectsGlobalPairFixture (.test test yes no) := by
+  intro s t safe ran
+  cases safe with
+  | test h1 h2 =>
+    cases decision : test s
+    · exact ifFalse s t h2 (by simpa only [Prog.run_test, decision, Bool.false_eq_true, ↓reduceIte] using ran)
+    · exact ifTrue s t h1 (by simpa only [Prog.run_test, decision, ↓reduceIte] using ran)
+
+theorem gb10_stock_bti {s : State} (matched : MatchesChipFull gb10 s.regs) :
+    featureAt s.regs .FEAT_BTI = true :=
+  featureAt_of_commonFeature (matchesChip_of_full matched) (by decide +kernel)
+
+private def NoGlobalProbe {form : Form} (W : FormWitness form) : Prop :=
+  ∀ (real : Type) [SailReal real] [SailReal.Laws real] (c : Case W.spec.Fields), c ∈ W.spec.cases →
+    ∀ (x : W.spec.Fields) (s : State), featureAt s.regs .FEAT_BTI = true → c.ctx.Holds s.regs →
+      ∀ t, (c.prog real x).Safe → (c.prog real x).run s ≠ .ok () t
+
+private theorem wrongBti {s : State} {ctx : Ctx} (bti : featureAt s.regs .FEAT_BTI = true)
+    (holds : ctx.Holds s.regs) (inCases : Atom.feature .FEAT_BTI false ∈ ctx) : False := by
+  have off := holds _ inCases
+  simp only [Atom.holds, bti] at off
+  contradiction
+
+private theorem rejectBtiSpec {real F : Type} [SailReal real] (E : BtiStep.ExecSpec F) (see : Int) (sites : List Nat)
+    (c : Case F) (inCases : c ∈ BtiStep.cases E see sites) (x : F) (s : State)
+    (bti : featureAt s.regs .FEAT_BTI = true) (holds : c.ctx.Holds s.regs) :
+    ∀ t, (c.prog real x).Safe → (c.prog real x).run s ≠ .ok () t := by
+  rcases List.mem_cons.mp inCases with rfl | rest
+  · exact False.elim (wrongBti bti holds (List.Mem.head _))
+  rcases List.mem_cons.mp rest with rfl | rest
+  · exact rejectsPrefixBti see sites (E.prog x) s
+  cases rest
+
+private theorem rejectRealSpec {real F : Type} [SailReal real] (E : RealBtiStep.ExecSpec F) (see : Int) (sites : List Nat)
+    (c : Case F) (inCases : c ∈ RealBtiStep.cases E see sites) (x : F) (s : State)
+    (bti : featureAt s.regs .FEAT_BTI = true) (holds : c.ctx.Holds s.regs) :
+    ∀ t, (c.prog real x).Safe → (c.prog real x).run s ≠ .ok () t := by
+  rcases List.mem_cons.mp inCases with rfl | rest
+  · exact False.elim (wrongBti bti holds (List.Mem.head _))
+  rcases List.mem_cons.mp rest with rfl | rest
+  · exact rejectsPrefixBti see sites (E.prog real x) s
+  cases rest
+
+private theorem rejectGuardedSpec {real F : Type} [SailReal real] (E : BtiStep.ExecSpec F) (r : F → Bool) (see : Int) (sites : List Nat)
+    (c : Case F) (inCases : c ∈ GuardedBtiStep.cases E r see sites) (x : F) (s : State)
+    (bti : featureAt s.regs .FEAT_BTI = true) (holds : c.ctx.Holds s.regs) :
+    ∀ t, (c.prog real x).Safe → (c.prog real x).run s ≠ .ok () t := by
+  rcases List.mem_cons.mp inCases with rfl | rest
+  · exact False.elim (wrongBti bti holds (List.Mem.head _))
+  rcases List.mem_cons.mp rest with rfl | rest
+  · exact rejectsPrefixGuarded (real := real) E r see sites x s
+  cases rest
+
+private theorem rejectFieldSpec {real F : Type} [SailReal real] (E : BtiStep.ExecSpec F) (see : Int) (sites : F → List Nat)
+    (c : Case F) (inCases : c ∈ FieldReadyBtiStep.cases E see sites) (x : F) (s : State)
+    (bti : featureAt s.regs .FEAT_BTI = true) (holds : c.ctx.Holds s.regs) :
+    ∀ t, (c.prog real x).Safe → (c.prog real x).run s ≠ .ok () t := by
+  rcases List.mem_cons.mp inCases with rfl | rest
+  · exact False.elim (wrongBti bti holds (List.Mem.head _))
+  rcases List.mem_cons.mp rest with rfl | rest
+  · exact rejectsPrefixBti see (sites x) (E.prog x) s
+  cases rest
+
+private theorem rejectEodSpec {real F : Type} [SailReal real] (body : Bool → F → Prog) (see : Int) (sites : List Nat)
+    (reject : ∀ x, RejectsGlobalPairFixture (body true x))
+    (c : Case F) (inCases : c ∈ EodCases.cases body see sites) (x : F) (s : State)
+    (bti : featureAt s.regs .FEAT_BTI = true) (holds : c.ctx.Holds s.regs) :
+    ∀ t, (c.prog real x).Safe → (c.prog real x).run s ≠ .ok () t := by
+  rcases List.mem_cons.mp inCases with rfl | rest
+  · exact False.elim (wrongBti bti holds (List.Mem.head _))
+  rcases List.mem_cons.mp rest with rfl | rest
+  · exact rejectsPrefix see sites (reject x) s
+  cases rest
+
+private theorem rejectRealEodSpec {real F : Type} [SailReal real] (body : Forms.ScalarFP.Sign.RealEndOfDecode.Program F) (see : Int)
+    (reject : ∀ x, RejectsGlobalPairFixture (body real true x))
+    (c : Case F) (inCases : c ∈ Forms.ScalarFP.Sign.RealEndOfDecode.cases body see) (x : F) (s : State)
+    (bti : featureAt s.regs .FEAT_BTI = true) (holds : c.ctx.Holds s.regs) :
+    ∀ t, (c.prog real x).Safe → (c.prog real x).run s ≠ .ok () t := by
+  rcases List.mem_cons.mp inCases with rfl | rest
+  · exact False.elim (wrongBti bti holds (List.Mem.head _))
+  rcases List.mem_cons.mp rest with rfl | rest
+  · exact rejectsPrefix see [] (reject x) s
+  cases rest

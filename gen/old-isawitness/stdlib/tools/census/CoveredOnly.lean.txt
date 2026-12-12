@@ -1,0 +1,93 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import ArmFull
+open Lean Elab Command
+
+/-! # Functions reached only through proved entry points (v2.5)
+
+A covered root is a model function with a proved theorem that it never ends in an error for calls in a stated scope
+(`translateEquiv` for `AArch64_TranslateAddress`, the GPR load / store theorems of `IsaWitness.Std.Memory`). The census
+roots (`tools/census/ModelErrorCensus.lean`) reach a function either only through covered roots, or also on a path
+that avoids them all. A model-error site in a function of the first kind cannot fire for a call in the scope of every
+covered root that reaches it. The AT instructions (`AArch64_AT*`) also translate, but they are UNDEFINED or trap at
+EL0 (census class DEAD-EL0), so paths through them do not count.
+
+Output `census/covered-only.tsv`: function, and the covered roots that reach it (each with its theorem and scope in
+`tools/census/classify_model_errors.py`). Run from the package directory. -/
+
+/-- Covered roots: model function, census label. -/
+def coveredRoots : List (String × String) :=
+  [("AArch64_TranslateAddress", "translate"),
+   ("Mem_read", "loadGPR"),
+   ("Mem_set__2", "storeGPR"),
+   ("AArch64_MemSingle_set__1", "storeSingle"),
+   ("AArch64_MemSingle_read__1", "singleLoad"),
+   ("Mem_read__2", "memRead2"),
+   -- (v2.5) profiling under the quiet configuration (IsaWitness.Std.Debug.Off, burn-5)
+   ("PMUEvent", "pmuQuiet"),
+   ("SPEBranch", "speBranchQuiet"),
+   ("BRBEBranch", "brbeQuiet"),
+   ("StatisticalProfilingEnabled", "speOff"),
+   -- (v2.5) abort syndrome on translation faults (IsaWitness.Std.Exception.AbortSyndromeRuns, burn-5)
+   ("AArch64_AbortSyndrome", "abortSyndrome"),
+   -- (v2.5) abort hand-off (IsaWitness.Std.Exception.AbortHandoff, burn-5): covers AArch64_Abort up to its call of
+   -- AArch64_TakeException (a census root), see `handoffs`
+   ("AArch64_Abort", "abortHandoff"),
+   -- (v2.5) dead roots: functions never entered for a user-level AArch64 run on the GB10 profile. Each label's
+   -- evidence (a guard-scan verdict plus a GB10 feature fact, or the DEAD-A32 class) is checked in
+   -- tools/census/classify_model_errors.py (DEAD_ROOTS); a function they reach only through them is not reached.
+   ("GranuleProtectionCheck", "rmeOff"),
+   ("AArch64_AccessIsTagChecked", "mte2Off"), ("AArch64_TagCheckFault", "mte2Off"),
+   ("AArch32_FaultSyndrome", "a32"), ("AArch32_CommonFaultStatus", "a32"), ("AArch32_Abort", "a32"), ("AArch32_TakeDataAbortException", "a32"), ("AArch32_TakePrefetchAbortException", "a32"), ("AArch32_AbortSyndrome", "a32"), ("AArch32_TakeVirtualSErrorException", "a32"), ("AArch32_ReportDataAbort", "a32")]
+
+/-- (v2.5) A covered root whose theorem stops at a hand-off: its closure for labels excludes these functions (each a
+census root with its own rows). -/
+def handoffs : List (String × List String) :=
+  [("AArch64_Abort", ["AArch64_TakeException"])]
+
+elab "#covered_only" : command => do
+  let env ← getEnv
+  let fnNs := Name.mkStr2 "ArmFull" "Functions"
+  let forms := ((← IO.FS.readFile "forms.tsv").splitOn "\n").drop 1 |>.filterMap fun l =>
+    match l.splitOn "\t" with | f :: _ => if f.isEmpty then none else some f | [] => none
+  -- the census roots, as in ModelErrorCensus
+  let extra := ["AArch64_CallSupervisor", "AArch64_SoftwareBreakpoint", "AArch64_SPAlignmentFault",
+    "AArch64_BranchTargetException", "AArch64_UndefinedFault", "AArch64_SystemAccessTrap",
+    "AArch64_AdvSIMDFPAccessTrap", "AArch64_TakeException", "AArch64_SysInstr", "AArch64_SysInstrWithResult",
+    "AArch64_SysRegRead", "AArch64_SysRegWrite", "AArch64_SysRegRead128", "AArch64_SysRegWrite128",
+    "AArch64_BranchAddr", "BranchTo", "AArch64_CheckAlignment", "AArch64_TranslateAddress", "Mem_read", "Mem_set",
+    "AArch64_MemSingle_read", "AArch64_MemSingle_set", "__ArmCertEndOfDecode",
+    -- (v2.5) the per-instruction cycle hook (PMU cycle counter); not yet a ModelErrorCensus root
+    "__CycleEnd"]
+  let roots := (forms ++ extra).toArray.map (fnNs.str ·) |>.filter env.contains
+  let covered := coveredRoots.map fun (f, l) => (fnNs.str f, l)
+  let isCovered (n : Name) := covered.any (·.1 == n)
+  let succ (n : Name) : Array Name :=
+    (((env.find? n).bind (·.value?)).map (·.getUsedConstants)).getD #[] |>.filter fun c =>
+      fnNs.isPrefixOf c && env.contains c
+  let bfs (start : Array Name) (avoid : Name → Bool) : NameSet := Id.run do
+    let mut seen : NameSet := {}
+    let mut st := start.filter (!avoid ·)
+    while h : st.size > 0 do
+      let n := st.back; st := st.pop
+      if seen.contains n then continue
+      seen := seen.insert n
+      for c in succ n do if !seen.contains c && !avoid c then st := st.push c
+    return seen
+  let short (n : Name) := n.toString.replace "ArmFull.Functions." ""
+  let deadAt (n : Name) : Bool := (short n).startsWith "AArch64_AT"
+  let avoiding := bfs roots (fun n => isCovered n || deadAt n)
+  -- each function outside `avoiding`, with the covered roots whose closure reaches it
+  let mut labels : Std.HashMap Name (Array String) := {}
+  for (r, l) in covered do
+    if !env.contains r then continue
+    let stops := ((handoffs.find? (fnNs.str ·.1 == r)).map (·.2)).getD [] |>.map (fnNs.str ·)
+    for n in (bfs #[r] (fun n => stops.contains n)).toList do
+      if !avoiding.contains n then labels := labels.insert n ((labels.getD n #[]).push l)
+  let rows := labels.toArray.map (fun (n, ls) => s!"{short n}\t{",".intercalate ls.toList}") |>.qsort (· < ·)
+  IO.FS.writeFile "census/covered-only.tsv" ("fn\tcovers\n" ++ "\n".intercalate rows.toList ++ "\n")
+  logInfo m!"covered only: {rows.size} functions"
+
+#covered_only

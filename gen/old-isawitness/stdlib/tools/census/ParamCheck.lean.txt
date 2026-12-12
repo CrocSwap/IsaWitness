@@ -1,0 +1,1126 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import IsaWitness.Std.Memory.CallPlan
+import IsaWitness.Std.Census.MemoryWidths
+import IsaWitness.Std.Decode.BitMasks
+open Lean Meta Elab Command
+
+/-! # PARAM truth check (v2.5)
+
+The census class PARAM (`tools/census/classify_model_errors.py`) says only that a site's condition reads no monadic
+source. This tool checks that the condition HOLDS for every value that reaches the site from a decode function.
+
+For a PARAM site in `F` (an `assert c msg`), the predicate is `guards → c` over `F`'s parameters, where `guards` are
+the `if` conditions on the path to the site that are pure in `F`'s parameters. Guards that read a monadic result, and
+`match` alternatives, are dropped: the predicate then covers more inputs, so a pass is sound, and a failure may be a
+false alarm (reported with its witness for triage). For each call `F a₁ … aₙ` in a decode function `D`, the check is
+`D-guards → pred a₁ … aₙ` with `D`'s pure guards; the free variables left (decode fields and drawn values) are
+enumerated: `BitVec n` (n ≤ 12), `Bool` and enumerations, at most 2^22 points. Anything else is UNDECIDED.
+
+Output `census/param-check.tsv` (DRAW_LEAK-style env override `PARAM_CHECK_OUT`): msg, function, caller, verdict
+(PASS / FAIL / UNDECIDED), detail (a failing assignment, or the reason).
+For a named helper, `PARAM_CHECK_ALL_CALLERS=1` also considers callers outside the census root closure, keeping
+the existing feature-off rules. Run from the package directory. -/
+
+structure Ctx where
+  /-- Free variables whose value is not a pure function of the parameters (monadic results, lambda binders). -/
+  impure : FVarIdSet := {}
+  /-- Path guards, pure only, innermost first: (polarity, condition). -/
+  guards : List (Bool × Expr) := []
+  /-- Monadic results that can only be one of finitely many pure values (`x ← do if c then pure a else pure b`). -/
+  alts : Std.HashMap FVarId (Array (Expr × Expr)) := {}
+  /-- Obligations of the enclosing integer loops: each loop's trip count is below `loopBound`. -/
+  bounds : List Expr := []
+  widthGuards : Bool := false
+  widthOnly : Bool := false
+  ls64 : FVarIdSet := {}
+
+/-- Integer loops `for e in [start:stop:k]i` are checked for at most this many iterations: the index is
+`start + i` with `i < loopBound`, and each site in the body also requires `stop - start < loopBound` (or an empty
+range). The point `i = 0` is in range whenever the loop runs, so the requirement is never vacuous. -/
+def loopBound : Nat := 256
+
+def isPure (cx : Ctx) (e : Expr) : Bool := !e.hasAnyFVar (cx.impure.contains ·)
+
+/-- Keep the pure conjuncts of a Bool conjunction (`and a b`); an impure conjunct becomes `true`. -/
+partial def pureConjuncts (cx : Ctx) (e : Expr) : Expr :=
+  if e.isAppOfArity ``and 2 then
+    mkApp2 (mkConst ``and) (pureConjuncts cx e.appFn!.appArg!) (pureConjuncts cx e.appArg!)
+  else if isPure cx e then e else mkConst ``Bool.true
+
+/-- The closed pattern of each alternative of a one-discriminant match (`none` for a variable / wildcard arm), read
+from the matcher's own type, where each alternative is `(fields) → motive P_k`. -/
+def altPatterns (ma : MatcherApp) : MetaM (Array (Option Expr)) := do
+  let mty := (← getConstInfo ma.matcherName).type
+  let skip := ma.params.size + 1 + ma.discrs.size
+  forallTelescope mty fun hs _ => do
+    (hs.extract skip (skip + ma.alts.size)).mapM fun h => do
+      let bt ← inferType h
+      forallTelescope bt fun _ body =>
+        let c := body.appArg!
+        return if !c.hasFVar && !c.hasLooseBVars then some c else none
+
+/-- Opaque monadic results met inside `returns`: fresh locals that the caller adds to its context (impure). -/
+abbrev Fresh := IO.Ref (Array (FVarId × Name × Expr))
+
+/-- The values a monadic block can return, each with the path condition that selects it, if they are finitely many
+(at most 64). Lets are inlined; a bind threads each value of its first action into the continuation (an opaque action
+gives a fresh local); a `match` reduces on a constructor value, and otherwise is the union of its arms under
+`discr == pattern`; exits (`throw`) return nothing. -/
+partial def returns (fresh : Fresh) (e : Expr) : MetaM (Option (Array (Expr × Expr))) := do
+  let f := e.getAppFn
+  let args := e.getAppArgs
+  let cap (xs : Array (Expr × Expr)) : Option (Array (Expr × Expr)) := if xs.size ≤ 64 then some xs else none
+  let tt := mkConst ``Bool.true
+  let conj (c d : Expr) : Expr := if c == tt then d else if d == tt then c else mkApp2 (mkConst ``and) c d
+  if f.isConstOf ``Pure.pure && args.size == 4 then return some #[(tt, args[3]!)]
+  if f.isConstOf ``ite && args.size == 5 then
+    let some a ← returns fresh args[3]! | return none
+    let some b ← returns fresh args[4]! | return none
+    let c ← if (← inferType args[1]!).isConstOf ``Bool then pure args[1]! else
+      try mkAppOptM ``decide #[args[1]!, none] catch _ => pure tt
+    let nc := if c == tt then tt else mkApp (mkConst ``not) c
+    return cap (a.map (fun (g, v) => (conj c g, v)) ++ b.map (fun (g, v) => (conj nc g, v)))
+  if (f.isConst && f.constName!.toString.endsWith "sailThrow") || f.isConstOf ``throw ||
+      f.isConstOf ``MonadExcept.throw || f.isConstOf ``throwThe then return some #[]
+  if f.isConstOf ``letFun && args.size == 4 then
+    if let .lam _ _ b _ := args[3]! then return ← returns fresh (b.instantiate1 args[2]!)
+  if let .lam _ _ b _ := f then
+    if args.size ≥ 1 then return ← returns fresh (mkAppN (b.instantiate1 args[0]!) (args.extract 1 args.size))
+  if f.isConstOf ``Bind.bind && args.size == 6 then
+    let .lam n t k _ := args[5]! | return none
+    if !k.hasLooseBVars then return ← returns fresh k
+    let threadAll (rs : Array (Expr × Expr)) : MetaM (Option (Array (Expr × Expr))) := do
+      let mut acc := #[]
+      for (g, r) in rs do
+        let some xs ← returns fresh (k.instantiate1 r) | return none
+        acc := acc ++ xs.map fun (g', v) => (conj g g', v)
+        if acc.size > 64 then return none
+      return some acc
+    match ← returns fresh args[4]! with
+    | some rs => return ← threadAll rs
+    | none =>
+      -- an opaque result: a fresh local (impure), in context here and added by the caller
+      let fid ← mkFreshFVarId
+      fresh.modify (·.push (fid, n, t))
+      let lctx := (← getLCtx).mkLocalDecl fid n t
+      return ← withLCtx lctx (← getLocalInstances) (threadAll #[(mkConst ``Bool.true, mkFVar fid)])
+  if let some ma ← matchMatcherApp? e then
+    match ← reduceMatcher? e with
+    | ReduceMatcherResult.reduced e' => return ← returns fresh e'
+    | _ =>
+      -- the union of the arms, arm k under `discr == P_k`; a variable arm gets the discriminant itself
+      if ma.discrs.size != 1 || !ma.remaining.isEmpty then return none
+      let d := ma.discrs[0]!
+      let pats ← altPatterns ma
+      let mut acc := #[]
+      let mut prior := tt   -- every earlier closed pattern failed
+      for k in [0:ma.alts.size] do
+        let alt := ma.alts[k]!
+        let body? : Option Expr := match alt with
+          | .lam _ (.const ``Unit _) b _ => some (b.instantiate1 (mkConst ``Unit.unit))
+          | .lam _ _ b _ => if ma.altNumParams[k]! == 1 then some (b.instantiate1 d) else none
+          | _ => none
+        let some bd := body? | return none
+        let some xs ← returns fresh bd | return none
+        let eqk ← match pats[k]? with
+          | some (some p) => (try (some <$> mkAppM ``BEq.beq #[d, p]) catch _ => pure none)
+          | _ => pure none
+        let c := match eqk with | some q => conj q prior | none => prior
+        acc := acc ++ xs.map fun (g, v) => (conj c g, v)
+        if let some q := eqk then prior := conj (mkApp (mkConst ``not) q) prior
+        if acc.size > 64 then return none
+      return some acc
+  match e with
+  | .letE _ _ v b _ => returns fresh (b.instantiate1 v)
+  | .mdata _ b => returns fresh b
+  | _ => return none
+
+/-- The components of a nested pair value `(a, b, c)` as projections of `d`, for `k` components. -/
+def tupleProjs (d : Expr) : Nat → MetaM (List Expr)
+  | 0 => return []
+  | 1 => return [d]
+  | k + 1 => do return (← mkAppM ``Prod.fst #[d]) :: (← tupleProjs (← mkAppM ``Prod.snd #[d]) k)
+
+/-- A collected site or call: the guards, and either an assert condition or the call arguments. -/
+structure Found where
+  guards : List (Bool × Expr)
+  payload : Array Expr
+  lctx : LocalContext
+  alts : Std.HashMap FVarId (Array (Expr × Expr)) := {}
+  bounds : List Expr := []
+  ls64 : FVarIdSet := {}
+
+partial def walk (target : Expr → Option (Array Expr)) (cx : Ctx) (e : Expr) (out : IO.Ref (Array Found)) :
+    MetaM Unit := do
+  let rec under (n : Name) (bi : BinderInfo) (t b : Expr) (pure : Bool) (cx : Ctx) : MetaM Unit :=
+    withLocalDecl n bi t fun x => do
+      let cx := if pure then cx else { cx with impure := cx.impure.insert x.fvarId! }
+      walk target cx (b.instantiate1 x) out
+  if let some p := target e then
+    out.modify (·.push { guards := cx.guards, payload := p, lctx := ← getLCtx, alts := cx.alts, bounds := cx.bounds, ls64 := cx.ls64 })
+  match e with
+  | .app .. =>
+    let f := e.getAppFn
+    let args := e.getAppArgs
+    -- `have x := v; b` (letFun) and `(fun x => b) v`: a let with a value
+    let asLet : Option (Name × Expr × Expr × Expr) :=
+      if f.isConstOf ``letFun && args.size == 4 then
+        match args[3]! with | .lam n t b _ => some (n, t, args[2]!, b) | _ => none
+      else match f, args.size with
+        | .lam n t b _, 1 => some (n, t, args[0]!, b)
+        | _, _ => none
+    if let some (n, t, v, b) := asLet then
+      walk target cx v out
+      let pure := isPure cx v
+      withLetDecl n t v fun x => do
+        let cx := if pure then cx else { cx with impure := cx.impure.insert x.fvarId! }
+        walk target cx (b.instantiate1 x) out
+    else if f.isConstOf ``Bind.bind && args.size == 6 then
+      walk target cx args[4]! out
+      match args[5]! with
+      | .lam n t b bi =>
+        let a := args[4]!
+        let cx := if cx.widthGuards && a.isAppOfArity `ArmFull.assert 2 && isPure cx a.appFn!.appArg! then
+          { cx with guards := (true, a.appFn!.appArg!) :: cx.guards }
+          else cx
+        if cx.widthGuards && a.isAppOfArity `ArmFull.Functions.CreateAccDescLS64 2 then
+          withLocalDecl n bi t fun x =>
+            walk target {cx with ls64 := cx.ls64.insert x.fvarId!} (b.instantiate1 x) out
+        else
+          let fresh ← IO.mkRef #[]
+          match ← if cx.widthOnly then pure none else returns fresh args[4]! with
+          | some vs =>
+            if !vs.isEmpty then
+              -- the opaque results become impure locals of the context
+              let fs ← fresh.get
+              let lctx := fs.foldl (fun l (fid, nm, ty) => l.mkLocalDecl fid nm ty) (← getLCtx)
+              let cx := fs.foldl (fun cx (fid, _, _) => { cx with impure := cx.impure.insert fid }) cx
+              withLCtx lctx (← getLocalInstances) do
+                -- a path condition that reads an impure value is dropped (true): an over-approximation
+                let vs := vs.map fun (g, v) => (pureConjuncts cx g, v)
+                withLocalDecl n bi t fun x => do
+                  walk target { cx with alts := cx.alts.insert x.fvarId! vs } (b.instantiate1 x) out
+            else under n bi t b false cx
+          | none => under n bi t b false cx
+      | k => walk target cx k out
+    else if let some ma ← matchMatcherApp? e then
+      -- a destructuring `match d with | (a, b, c) => k`: bind the pattern variables as projections of `d`
+      let ok ← do
+        if ma.alts.size == 1 && ma.discrs.size == 1 && ma.remaining.isEmpty && ma.altNumParams[0]! ≥ 2 then
+          pure ((← whnfR (← inferType ma.discrs[0]!)).isAppOf ``Prod)
+        else pure false
+      if ok then
+        walk target cx ma.discrs[0]! out
+        let projs ← tupleProjs ma.discrs[0]! ma.altNumParams[0]!
+        let rec bindAll (alt : Expr) (ps : List Expr) (cx : Ctx) : MetaM Unit := do
+          match alt, ps with
+          | .lam n t b _, p :: ps =>
+            withLetDecl n t p fun x => do
+              let cx := if isPure cx p then cx else { cx with impure := cx.impure.insert x.fvarId! }
+              bindAll (b.instantiate1 x) ps cx
+          | body, _ => walk target cx body out
+        bindAll ma.alts[0]! projs cx
+      else
+        -- a match on a pure value: alternative k gets the guard `discr == C_k`, C_k read from its type `motive C_k`
+        let mut ctors : Array (Option Expr) := #[]
+        if ma.discrs.size == 1 && isPure cx ma.discrs[0]! then
+          ctors ← altPatterns ma
+        for a in ma.params do walk target cx a out
+        for d in ma.discrs do walk target cx d out
+        let mut prior : List (Bool × Expr) := []   -- earlier closed patterns failed
+        for k in [0:ma.alts.size] do
+          let alt := ma.alts[k]!
+          let eqk ← match ctors[k]? with
+            | some (some c) => (try (some <$> mkAppM ``BEq.beq #[ma.discrs[0]!, c]) catch _ => pure none)
+            | _ => pure none
+          let gs := match eqk with | some q => (true, q) :: prior | none => prior
+          walk target { cx with guards := gs ++ cx.guards } alt out
+          if let some q := eqk then prior := (false, q) :: prior
+        for a in ma.remaining do walk target cx a out
+    else if f.isConstOf ``ForIn.forIn && args.size ≥ 8 && args[1]!.isConstOf ``IntRange then
+      -- `for e in [start:stop:k]i`: the index is `start + i`, `i < loopBound`, under `start + i ≤ stop`
+      for a in args[5:7] do walk target cx a out
+      let rng ← whnfR args[5]!
+      let ok := rng.isAppOfArity ``IntRange.mk 4 && isPure cx (rng.getArg! 0) && isPure cx (rng.getArg! 1)
+      match ok, args[7]! with
+      | true, .lam n t inner _ =>
+        let start := rng.getArg! 0
+        let stop := rng.getArg! 1
+        withLocalDeclD `__loopIdx (mkConst ``Nat) fun i => do
+          let ev ← mkAppM ``HAdd.hAdd #[start, ← mkAppM ``Int.ofNat #[i]]
+          let g ← mkDecide (← mkAppM ``LE.le #[ev, stop])
+          let span ← mkAppM ``HSub.hSub #[stop, start]
+          let small ← mkDecide (← mkAppM ``LT.lt #[span, mkApp (mkConst ``Int.ofNat) (mkNatLit loopBound)])
+          let empty ← mkDecide (← mkAppM ``LT.lt #[stop, start])
+          let bound := mkApp2 (mkConst ``or) small empty
+          withLetDecl n t ev fun x => do
+            walk target { cx with guards := (true, g) :: cx.guards, bounds := bound :: cx.bounds }
+              (inner.instantiate1 x) out
+      | _, body => walk target cx body out
+      for a in args[8:] do walk target cx a out
+    else if (f.isConstOf ``ite || f.isConstOf ``dite) && args.size == 5 then
+      let c := args[1]!
+      walk target cx c out
+      let keep := isPure cx c
+      let g (pol : Bool) := if keep then { cx with guards := (pol, c) :: cx.guards } else cx
+      -- dite branches are lambdas over the proof: pure binders
+      match args[3]!, args[4]! with
+      | .lam n t b bi, .lam n' t' b' bi' =>
+        under n bi t b true (g true); under n' bi' t' b' true (g false)
+      | t, el => walk target (g true) t out; walk target (g false) el out
+    else
+      if !f.isConst then walk target cx f out
+      for a in args do walk target cx a out
+  | .lam n t b bi => under n bi t b false cx
+  | .letE n t v b _ =>
+    walk target cx v out
+    let pure := isPure cx v
+    withLetDecl n t v fun x => do
+      let cx := if pure then cx else { cx with impure := cx.impure.insert x.fvarId! }
+      walk target cx (b.instantiate1 x) out
+  | .mdata _ b => walk target cx b out
+  | .proj _ _ b => walk target cx b out
+  | _ => pure ()
+
+/-- Strip a definition's parameters into free variables, then walk its body. -/
+def collect (v : Expr) (target : Expr → Option (Array Expr)) (k : Array Expr → Array Found → MetaM α) (widthGuards : Bool := false)
+    (widthOnly : Bool := false) : MetaM α :=
+  lambdaTelescope v fun xs body => do
+    let out ← IO.mkRef #[]
+    walk target { widthGuards, widthOnly } body out
+    k xs (← out.get)
+
+/-- The Bool `g₁ ∧ … → c`. -/
+def implies (gs : List (Bool × Expr)) (c : Expr) : MetaM Expr := do
+  let mut hyp := mkConst ``Bool.true
+  for (pol, g) in gs do
+    let gb ← if (← inferType g).isConstOf ``Bool then pure g else
+      try mkAppOptM ``decide #[g, none] catch _ => pure (mkConst ``Bool.true)
+    let lit := if pol then gb else mkApp (mkConst ``not) gb
+    hyp := mkApp2 (mkConst ``and) lit hyp
+  return mkApp2 (mkConst ``or) (mkApp (mkConst ``not) hyp) c
+
+/-- An enumerable domain: size and an encoder from an index. -/
+partial def domain (t : Expr) : MetaM (Option (Nat × (Expr → Expr))) := do
+  let t ← whnfR t
+  if t.isConstOf ``Bool then
+    return some (2, fun i => mkApp2 (mkConst ``Nat.beq) i (mkNatLit 1))
+  match t.getAppFnArgs with
+  | (``Prod, #[a, b]) =>
+    let some (na, ea) ← domain a | return none
+    let some (nb, eb) ← domain b | return none
+    let mkMod (i : Expr) (k : Nat) : Expr :=
+      mkApp2 (mkConst ``Nat.mod) i (mkNatLit k)
+    let mkDiv (i : Expr) (k : Nat) : Expr := mkApp2 (mkConst ``Nat.div) i (mkNatLit k)
+    return some (na * nb, fun i => mkApp4 (mkConst ``Prod.mk [0, 0]) a b (ea (mkMod i na)) (eb (mkMod (mkDiv i na) nb)))
+  | (``BitVec, #[n]) =>
+    let some w ← (evalNat n).run | return none
+    if w > 16 then return none
+    return some (2 ^ w, fun i => mkApp2 (mkConst ``BitVec.ofNat) (mkNatLit w) i)
+  | (c, #[]) =>
+    let some (.inductInfo ii) := (← getEnv).find? c | return none
+    if ii.numIndices != 0 || ii.isRec then return none
+    let mut ctors := #[]
+    for k in ii.ctors do
+      let some (.ctorInfo ci) := (← getEnv).find? k | return none
+      if ci.numFields != 0 then return none
+      ctors := ctors.push (mkConst k)
+    if ctors.isEmpty then return none
+    let lst ← mkListLit t ctors.toList
+    return some (ctors.size, fun i => mkApp4 (mkConst ``List.getD [0]) t lst i ctors[0]!)
+  | _ => return none
+
+def limit : Nat := 2 ^ 23
+
+/-- Points sampled for a counterexample when a pair is over `limit`. -/
+def sampleLimit : Nat := 2 ^ 20
+
+unsafe def evalPred (e : Expr) : MetaM (Nat → Bool) := do
+  evalExpr (Nat → Bool) (← mkArrow (mkConst ``Nat) (mkConst ``Bool)) e
+
+/-! ### Register-number abstraction
+
+A 5-bit field used only in equalities (against another such field or a literal) can be enumerated over the literals
+it is compared with plus one fresh value per field: a bijection of `Fin 32` that fixes those literals maps every
+assignment to one in that set and preserves every equality, hence the predicate's value. -/
+
+/-- The register field under casts: `x`, `x.toNat`, `(x.toNat : Int)`. -/
+partial def regAtom (cands : Std.HashSet FVarId) (e : Expr) : Option FVarId :=
+  match e with
+  | .fvar v => if cands.contains v then some v else none
+  | .mdata _ b => regAtom cands b
+  | _ =>
+    let f := e.getAppFn
+    if f.isConstOf ``BitVec.toNat || f.isConstOf ``Int.ofNat || f.isConstOf ``Nat.cast ||
+        f.isConstOf ``NatCast.natCast || f.isConstOf ``IntCast.intCast || f.isConstOf ``Int.cast then
+      regAtom cands e.appArg!
+    else none
+
+/-- A closed numeric literal (Nat, Int or BitVec), as a Nat value. -/
+def litVal (e : Expr) : MetaM (Option Nat) := do
+  if e.hasFVar || e.hasMVar then return none
+  try
+    let ty ← whnfR (← inferType e)
+    if ty.isConstOf ``Nat then return ← (evalNat e).run
+    if ty.isConstOf ``Int then
+      let n ← whnfD e
+      match n with
+      | .app (.const ``Int.ofNat _) a => return ← (evalNat a).run
+      | _ => return none
+    if ty.isAppOf ``BitVec then
+      return ← (evalNat (← whnfD (mkApp2 (mkConst ``BitVec.toNat) ty.appArg! e))).run
+    return none
+  catch _ => return none
+
+/-- Check that every occurrence of a candidate field is an equality operand against another field or a literal;
+collect the literals. Returns the candidates that occur elsewhere (bad). -/
+partial def regUses (cands : Std.HashSet FVarId) (e : Expr) (lits : IO.Ref (Array Nat)) (bad : IO.Ref (Std.HashSet FVarId)) :
+    MetaM Unit := do
+  let f := e.getAppFn
+  let args := e.getAppArgs
+  let isEqOp := (f.isConstOf ``BEq.beq || f.isConstOf ``bne || f.isConstOf ``Eq || f.isConstOf ``Ne) && args.size ≥ 2
+  if isEqOp then
+    let a := args[args.size - 2]!
+    let b := args[args.size - 1]!
+    match regAtom cands a, regAtom cands b with
+    | some _, some _ => return
+    | some va, none =>
+      match ← litVal b with
+      | some n => lits.modify (·.push n); return
+      | none => bad.modify (·.insert va); regUses cands b lits bad; return
+    | none, some vb =>
+      match ← litVal a with
+      | some n => lits.modify (·.push n); return
+      | none => bad.modify (·.insert vb); regUses cands a lits bad; return
+    | none, none => pure ()
+  match e with
+  | .fvar v => if cands.contains v then bad.modify (·.insert v)
+  | .app g a => regUses cands g lits bad; regUses cands a lits bad
+  | .lam _ t b _ | .forallE _ t b _ => regUses cands t lits bad; regUses cands b lits bad
+  | .letE _ t v b _ => regUses cands t lits bad; regUses cands v lits bad; regUses cands b lits bad
+  | .mdata _ b | .proj _ _ b => regUses cands b lits bad
+  | _ => pure ()
+
+/-! ### Unused tuple components
+
+A monadic result destructured as a tuple is read only through projection chains (`tupleProjs`). A component of its
+alternatives that no chain reaches cannot affect the predicate, so it is replaced by `default`; an opaque value there
+(e.g. `undefined_int_at`) then no longer needs a domain. -/
+
+/-- The projection paths (`false` = `fst`, `true` = `snd`, outermost last) under which `x` occurs in `e`; `none` if
+`x` occurs bare. -/
+partial def projPaths (x : FVarId) (e : Expr) (acc : IO.Ref (Option (Array (List Bool)))) : MetaM Unit := do
+  let rec chain (e : Expr) (path : List Bool) : Option (List Bool) :=
+    match e with
+    | .fvar v => if v == x then some path else none
+    | .mdata _ b => chain b path
+    | _ =>
+      if e.isAppOfArity ``Prod.fst 3 then chain e.appArg! (false :: path)
+      else if e.isAppOfArity ``Prod.snd 3 then chain e.appArg! (true :: path)
+      else none
+  if !e.containsFVar x then return
+  if e.isAppOfArity ``Prod.fst 3 || e.isAppOfArity ``Prod.snd 3 then
+    if let some path := chain e [] then
+      acc.modify fun a => a.map (·.push path)
+      return
+  match e with
+  | .fvar v => if v == x then acc.set none
+  | .app f a => projPaths x f acc; projPaths x a acc
+  | .lam _ t b _ | .forallE _ t b _ => projPaths x t acc; projPaths x b acc
+  | .letE _ t v b _ => projPaths x t acc; projPaths x v acc; projPaths x b acc
+  | .mdata _ b | .proj _ _ b => projPaths x b acc
+  | _ => pure ()
+
+/-- Replace the components of an explicit tuple `v` that no path in `used` reaches by `default`. -/
+partial def pruneTuple (used : Array (List Bool)) (path : List Bool) (v : Expr) : MetaM Expr := do
+  let reaches := used.any fun u => path.isPrefixOf u || u.isPrefixOf path
+  if !reaches then
+    let ty ← inferType v
+    return (← try some <$> mkAppOptM ``Inhabited.default #[ty, none] catch _ => pure none).getD v
+  if v.isAppOfArity ``Prod.mk 4 && used.any (fun u => path.isPrefixOf u && u.length > path.length) then
+    let args := v.getAppArgs
+    return mkAppN v.getAppFn #[args[0]!, args[1]!, ← pruneTuple used (path ++ [false]) args[2]!,
+      ← pruneTuple used (path ++ [true]) args[3]!]
+  return v
+
+private theorem natCast_nonnegative (n : Nat) : decide (0 ≤ (n : Int)) = true :=
+  decide_eq_true (Int.natCast_nonneg n)
+
+private theorem registerIndex_le31 (n : BitVec 5) : decide ((n.toNat : Int) ≤ 31) = true := by
+  apply decide_eq_true
+  have bound := n.isLt
+  omega
+
+private theorem checkedNatCast (n : Nat) : Sail.Int.toNatChecked (n : Int) = n := by
+  simp [Sail.Int.toNatChecked]
+
+private def normalizeBounds (e : Expr) : MetaM Expr := do
+  let mut rewrites : SimpTheorems := {}
+  for rule in [``natCast_nonnegative, ``registerIndex_le31, ``checkedNatCast,
+      ``Bool.not_true, ``Bool.not_false, ``decide_true, ``decide_false, ``Bool.true_and, ``Bool.and_true,
+      ``Bool.true_or, ``Bool.or_true, ``Bool.false_or, ``Bool.or_false] do
+    rewrites ← rewrites.addConst rule
+  let context ← Simp.mkContext (config := {decide := true}) (simpTheorems := #[rewrites])
+  -- Sail.BitVec.length is definitionally its implicit width.
+  let e ← Meta.transform e (pre := fun node =>
+    if node.isAppOfArity ``Sail.BitVec.length 2 then return .visit node.appFn!.appArg!
+    else return .continue)
+  let (result, _) ← simp e context
+  return result.expr
+
+/-- Decide `∀ free vars, p` by enumeration; return a failing assignment if any. -/
+unsafe def decideClosed (alts : Std.HashMap FVarId (Array (Expr × Expr)))
+    (restrict : Std.HashMap FVarId (Nat × Array Nat) := {}) (p : Expr) :
+    MetaM (Except String (Option String)) := do
+  let p ← instantiateMVars (← zetaReduce p)
+  let p ← normalizeBounds p
+  if p.isConstOf ``Bool.true then return .ok none
+  -- alternatives in normal form; unused tuple components pruned
+  let mut alts ← alts.foldM (fun (m : Std.HashMap FVarId (Array (Expr × Expr))) v vs => do
+    return m.insert v (← vs.mapM fun (g, e) => return (← instantiateMVars (← zetaReduce g), ← instantiateMVars (← zetaReduce e)))) {}
+  for (v, vs) in alts.toList do
+    if vs.isEmpty || !vs.all (·.2.isAppOfArity ``Prod.mk 4) then continue
+    let acc ← IO.mkRef (some #[])
+    projPaths v p acc
+    for (w, ws) in alts.toList do
+      if w != v then
+        for (g, e) in ws do projPaths v g acc; projPaths v e acc
+    for (g, _) in vs do projPaths v g acc
+    let some used ← acc.get | continue
+    let vs' ← vs.mapM fun (g, e) => return (g, ← pruneTuple used [] e)
+    alts := alts.insert v vs'
+  -- alt variables (and the alt variables their values mention), then the base variables
+  let mut altVs : Array FVarId := #[]
+  let mut todo := (collectFVars {} p).fvarIds.filter alts.contains
+  while h : todo.size > 0 do
+    let v := todo.back; todo := todo.pop
+    if altVs.contains v then continue
+    altVs := altVs.push v
+    for (g, e) in alts.getD v #[] do
+      for w in (collectFVars (collectFVars {} (← zetaReduce e)) (← zetaReduce g)).fvarIds do
+        if alts.contains w && !altVs.contains w then todo := todo.push w
+  let mut baseSet : Std.HashSet FVarId := {}
+  for v in (collectFVars {} p).fvarIds do if !alts.contains v then baseSet := baseSet.insert v
+  for v in altVs do
+    for (g, e) in alts.getD v #[] do
+      for w in (collectFVars (collectFVars {} (← zetaReduce e)) (← zetaReduce g)).fvarIds do
+        if !alts.contains w then baseSet := baseSet.insert w
+  let fvs := baseSet.toArray
+  -- register-number abstraction for unrestricted 5-bit fields used only in equalities
+  let mut restrict := restrict
+  let mut cands : Std.HashSet FVarId := {}
+  for fv in fvs do
+    if !restrict.contains fv then
+      if ← isDefEq (← whnfR (← fv.getType)) (mkApp (mkConst ``BitVec) (mkNatLit 5)) then cands := cands.insert fv
+  if !cands.isEmpty then
+    let lits ← IO.mkRef #[]
+    let bad ← IO.mkRef {}
+    regUses cands p lits bad
+    for v in altVs do
+      for (g, e) in alts.getD v #[] do
+        regUses cands (← zetaReduce e) lits bad; regUses cands (← zetaReduce g) lits bad
+    let badS ← bad.get
+    let good := cands.toArray.filter (!badS.contains ·)
+    if !good.isEmpty then
+      let ls := ((← lits.get).filter (· < 32)).toList.eraseDups
+      let fresh := ((List.range 32).filter (!ls.contains ·)).take good.size
+      let vals := (ls ++ fresh).toArray
+      for v in good do restrict := restrict.insert v (5, vals)
+  let mut doms : Array (FVarId × Nat × (Expr → Expr)) := #[]
+  let mut total := 1
+  for fv in fvs do
+    let ty ← fv.getType
+    -- a decode field with fixed bits ranges over its allowed values only
+    let dom? ← match restrict[fv]? with
+      | some (w, vals) =>
+        let bvTy := mkApp (mkConst ``BitVec) (mkNatLit w)
+        let lits := vals.map fun v => mkApp2 (mkConst ``BitVec.ofNat) (mkNatLit w) (mkNatLit v)
+        let lst ← mkListLit bvTy lits.toList
+        pure (some (vals.size, fun i => mkApp4 (mkConst ``List.getD [0]) bvTy lst i lits[0]!))
+      | none =>
+        if (← fv.getDecl).userName == `__loopIdx then pure (some (loopBound, fun i => i)) else domain ty
+    let some (n, enc) := dom? | return .error s!"free {(← fv.getDecl).userName} : {← ppExpr ty}"
+    doms := doms.push (fv, n, enc)
+    total := total * n
+  -- fun i => p[x_j := enc_j ((i / stride_j) % n_j)]
+  let altSizes := altVs.map fun v => (alts.getD v #[]).size
+  for n in altSizes do
+    total := total * n
+  -- over the limit: search a spread sample for a counterexample (a FAIL found is real; otherwise UNDECIDED)
+  let sampled := total > limit
+  let names ← doms.mapM fun (fv, n, _) => return s!"{(← fv.getDecl).userName}:{n}"
+  let altNames ← altVs.mapM fun v => return s!"{(← v.getDecl).userName}:alt{(alts.getD v #[]).size}"
+  let step := if Nat.gcd 1000003 total == 1 then 1000003 else 1
+  withLocalDeclD `i (mkConst ``Nat) fun i => do
+    let mut stride := 1
+    let mut body := p
+    -- alt variables: repeated substitution (their values may mention other alt variables)
+    let mut altEnc : Array Expr := #[]
+    -- the chosen alternative's path condition is assumed: `cond_k → body`
+    for v in altVs do
+      let vs ← (alts.getD v #[]).mapM fun (g, e) => return (← zetaReduce g, ← zetaReduce e)
+      let n := vs.size
+      let idx ← mkAppM ``HMod.hMod #[← mkAppM ``HDiv.hDiv #[i, mkNatLit stride], mkNatLit n]
+      let ty ← v.getType
+      altEnc := altEnc.push (mkApp4 (mkConst ``List.getD [0]) ty (← mkListLit ty (vs.map (·.2)).toList) idx vs[0]!.2)
+      let boolTy := mkConst ``Bool
+      let cond := mkApp4 (mkConst ``List.getD [0]) boolTy (← mkListLit boolTy (vs.map (·.1)).toList) idx (mkConst ``Bool.true)
+      body := mkApp2 (mkConst ``or) (mkApp (mkConst ``not) cond) body
+      stride := stride * n
+    for _ in [0:altVs.size + 1] do
+      body := body.replaceFVars (altVs.map mkFVar) altEnc
+    let mut vals : Array Expr := #[]
+    for (_, n, enc) in doms do
+      let idx ← mkAppM ``HMod.hMod #[← mkAppM ``HDiv.hDiv #[i, mkNatLit stride], mkNatLit n]
+      vals := vals.push (enc idx)
+      stride := stride * n
+    body := body.replaceFVars (doms.map (mkFVar ·.1)) vals
+    let f ← mkLambdaFVars #[i] body
+    let fn ← evalPred f
+    let budget := if sampled then sampleLimit else total
+    for k0 in [0:budget] do
+      let k := if sampled then (k0 * step) % total else k0
+      if !fn k then
+        let mut parts := #[]
+        let mut s := 1
+        for (v, n) in altVs.zip altSizes do
+          parts := parts.push s!"{(← v.getDecl).userName}=alt{(k / s) % n}"
+          s := s * n
+        for (fv, n, _) in doms do
+          parts := parts.push s!"{(← fv.getDecl).userName}={(k / s) % n}"
+          s := s * n
+        if (← IO.getEnv "PARAM_CHECK_DEBUG").isSome then
+          parts := parts.push s!"PRED {(toString (← ppExpr p)).replace "\n" " "}"
+        return .ok (some (" ".intercalate parts.toList))
+    if sampled then
+      return .error s!"{total} points, no counterexample in a sample of {sampleLimit} ({" ".intercalate (names ++ altNames).toList})"
+    return .ok none
+
+def fnNs : Name := `ArmFull.Functions
+
+/-- Guards excluding a form's reserved cubes (words of its pattern that decode to an earlier form): for each cube,
+`¬ ∧ᵢ (xᵢ &&& mᵢ == vᵢ)` over the encoding fields `xs` (the trailing parameters). -/
+def reservedGuards (cubes : Array (Nat × Nat × Nat × Nat × Nat)) (nfields : Nat) (xs : Array Expr) :
+    MetaM (List (Bool × Expr)) := do
+  if nfields > xs.size then return []
+  let off := xs.size - nfields
+  let mut out := []
+  for k in (cubes.map (·.1)).toList.eraseDups do
+    let mut conj := mkConst ``Bool.true
+    let mut ok := true
+    for (k', i, w, fm, fv) in cubes do
+      if k' != k then continue
+      if off + i ≥ xs.size then ok := false; continue
+      let x := xs[off + i]!
+      if !(← isDefEq (← whnfR (← inferType x)) (mkApp (mkConst ``BitVec) (mkNatLit w))) then ok := false; continue
+      let lhs ← mkAppM ``HAnd.hAnd #[x, mkApp2 (mkConst ``BitVec.ofNat) (mkNatLit w) (mkNatLit fm)]
+      let eq ← mkAppM ``BEq.beq #[lhs, mkApp2 (mkConst ``BitVec.ofNat) (mkNatLit w) (mkNatLit fv)]
+      conj := mkApp2 (mkConst ``and) eq conj
+    if ok then out := (false, conj) :: out
+  return out
+
+/-- The verdict of each assert site of a decode function, decided in the walk's own context (with the finite
+alternatives of monadic results). The parameters are the encoding fields: `ms` fixes their bits, `cubes` excludes
+the reserved words. -/
+unsafe def decodeVerdicts (fv : Expr) (msgs : Array String) (ms : Array (Nat × Nat × Nat × Nat))
+    (cubes : Array (Nat × Nat × Nat × Nat × Nat)) : MetaM (Array (String × Except String (Option String))) :=
+  collect fv
+    (fun e => if e.isAppOfArity `ArmFull.assert 2 then
+        match e.appArg! with | .lit (.strVal s) => if msgs.contains s then some #[e.appFn!.appArg!, e.appArg!] else none | _ => none
+      else none)
+    fun ys sites => sites.mapM (decodeSite ys)
+where
+  decodeSite (ys : Array Expr) (st : Found) : MetaM (String × Except String (Option String)) :=
+    withLCtx st.lctx {} do
+      let msg := match st.payload[1]! with | .lit (.strVal s) => s | _ => "?"
+      try
+        let off := if ms.size ≤ ys.size then ys.size - ms.size else 0
+        let mut restrict : Std.HashMap FVarId (Nat × Array Nat) := {}
+        for (i, w, fm, fv) in ms do
+          if fm != 0 && ms.size ≤ ys.size && off + i < ys.size then
+            let x := ys[off + i]!
+            if ← isDefEq (← whnfR (← inferType x)) (mkApp (mkConst ``BitVec) (mkNatLit w)) then
+              restrict := restrict.insert x.fvarId! (w, ((List.range (2 ^ w)).filter fun u => u &&& fm == fv).toArray)
+        let rg ← reservedGuards cubes ms.size ys
+        let c := st.bounds.foldl (fun c b => mkApp2 (mkConst ``and) b c) st.payload[0]!
+        return (msg, ← decideClosed st.alts restrict (← implies (st.guards ++ rg) c))
+      catch ex => return (msg, .error s!"decode-site error: {(← ex.toMessageData.toString).take 150}")
+
+/-- Check a caller when every use is a full application whose predicate reduces
+without any free variables. A bare or partial use needs the normal analysis. -/
+private partial def directCallArgs (target : Name) (arity : Nat) (e : Expr) :
+    Option (Array (Array Expr)) := do
+  match e with
+  | .const name _ => if name == target then none else some #[]
+  | .app .. =>
+    let head := e.getAppFn
+    let args := e.getAppArgs
+    let found ← if head.isConstOf target then
+        if args.size == arity then some #[args] else none
+      else directCallArgs target arity head
+    args.foldlM (fun out arg => return out ++ (← directCallArgs target arity arg)) found
+  | .letE _ t v b _ =>
+    return (← directCallArgs target arity t) ++ (← directCallArgs target arity v) ++
+      (← directCallArgs target arity b)
+  | .lam _ t b _ | .forallE _ t b _ =>
+    return (← directCallArgs target arity t) ++ (← directCallArgs target arity b)
+  | .mdata _ b | .proj _ _ b => directCallArgs target arity b
+  | _ => some #[]
+
+private unsafe def closedTrue (p : Expr) : MetaM Bool := do
+  if p.hasLooseBVars || p.hasFVar || p.hasMVar then return false
+  try evalExpr Bool (mkConst ``Bool) p catch _ => pure false
+
+private unsafe def checkDirectCalls (target : Name) (arity : Nat) (pred body : Expr) :
+    MetaM (Option Nat) := do
+  let some calls := directCallArgs target arity body | return none
+  if calls.isEmpty then return none
+  for args in calls do
+    unless ← closedTrue (pred.beta args) do return none
+  return some calls.size
+
+private def sameWidth (arg parameter : Expr) : MetaM Bool := do
+  let value ← if (← inferType parameter).isConstOf ``Nat && (← inferType arg).isConstOf ``Int then
+    mkAppM ``Int.ofNat #[parameter]
+    else pure parameter
+  isDefEq arg value
+
+private partial def finiteWidthGuard (size : Expr) (g : Expr) : MetaM Bool := do
+  let g ← zetaReduce g
+  if g.isAppOfArity ``or 2 then
+    return (← finiteWidthGuard size g.appFn!.appArg!) && (← finiteWidthGuard size g.appArg!)
+  if !g.isAppOfArity ``BEq.beq 4 then return false
+  let args := g.getAppArgs
+  unless ← sameWidth size args[2]! do return false
+  match ← getNatValue? args[3]! with
+  | some n => return n ≤ 16
+  | none => return false
+
+private def guardLimitsWidth (arg : Expr) (guards : List (Bool × Expr)) : MetaM Bool := do
+  for (positive, g) in guards do
+    if positive && (← finiteWidthGuard arg g) then return true
+  return false
+
+private def topologyTargets : List (String × Nat) := [
+  ("AllInAlignedQuantity", 3), ("AArch64_UnalignedAccessFaults", 3),
+  ("Mem_read__2", 5), ("MemLoad64B", 2), ("MemStore64B", 3), ("MemStore64BWithRet", 3)]
+
+private def topologyRule (target caller : String) (xs : Array Expr) (cl : Found) :
+    MetaM Bool := withLCtx cl.lctx {} do
+  let args := cl.payload
+  match target with
+  | "AllInAlignedQuantity" =>
+    unless ← isDefEq args[2]! (← mkAppM ``Int.ofNat #[mkNatLit 16]) do return false
+    if ["AArch64_MemSingle_read__1", "AArch64_MemSingle_set__1"].contains caller then
+      guardLimitsWidth args[1]! cl.guards
+    else if ["Mem_read__2", "Mem_set__2"].contains caller then sameWidth args[1]! xs[1]!
+    else if caller == "AArch64_UnalignedAccessFaults" then sameWidth args[1]! xs[2]!
+    else pure false
+  | "AArch64_UnalignedAccessFaults" =>
+    if caller == "MemAtomic" then guardLimitsWidth args[2]! cl.guards
+    else if ["Mem_read__2", "Mem_set__2", "AArch64_ExclusiveMonitorsPass", "AArch64_SetExclusiveMonitors"].contains caller then
+      sameWidth args[2]! xs[1]!
+    else if caller == "MemLoad64B" then isDefEq args[0]! xs[1]!
+    else if ["MemStore64B", "MemStore64BWithRet"].contains caller then isDefEq args[0]! xs[2]!
+    else pure false
+  | "Mem_read__2" =>
+    if ["Mem_read", "Mem_read__1"].contains caller then guardLimitsWidth args[1]! cl.guards else pure false
+  | _ =>
+    let desc ← zetaReduce args.back!
+    return desc.isFVar && cl.ls64.contains desc.fvarId!
+
+private def alignmentWidthTargets : List (String × Nat) := [
+  ("Mem_set", 1), ("Mem_set__1", 1), ("Mem_set__2", 1),
+  ("AArch64_ExclusiveMonitorsPass", 1), ("AArch64_SetExclusiveMonitors", 1)]
+
+private def alignmentMessage := "sail-inputs/03-v8_base.sail:22745.28-22745.29"
+
+private def alignmentPredicate (body : Expr) (arg : Nat) : MetaM Expr :=
+  lambdaTelescope body fun xs _ => do
+    let x := xs[arg]!
+    let ty ← inferType x
+    let limit ← if ty.isConstOf ``Nat then pure (mkNatLit 16) else mkAppM ``Int.ofNat #[mkNatLit 16]
+    let b ← mkDecide (← mkAppM ``LE.le #[x, limit])
+    mkLambdaFVars xs b (usedLetOnly := false)
+
+private unsafe def schemaWidthCovered (pred : Expr) : MetaM Bool :=
+  lambdaTelescope pred fun xs body =>
+    ([1, 2, 4, 8, 16] : List Nat).allM fun n =>
+      closedTrue (body.replaceFVar xs[1]! (mkNatLit n))
+
+/-- Dropping an unrelated guard checks a superset of the possible widths. -/
+private def widthGuards (b : Expr) (guards : List (Bool × Expr)) : MetaM (List (Bool × Expr)) := do
+  let deps := (collectFVars {} b).fvarIds
+  guards.filterMapM fun (pol, g) => do
+    let g ← zetaReduce g
+    return if g.hasAnyFVar (fun x => !deps.contains x) then none else some (pol, g)
+
+/-- The topology and operand condition used by the compiled DecodeBitMasks
+correctness theorem. Its result has only the architectural undefined outcome
+or a mask pair, so no model assertion can fire for these arguments. -/
+private def decodeBitMasksWidth (n : BitVec 1) (width : Nat) : Bool :=
+  width == 64 || (width == 32 && n == 0#1)
+
+private theorem decodeBitMasksWidth_run (n : BitVec 1) (imms immr : BitVec 6)
+    (immediate : Bool) (width : Nat) (h : decodeBitMasksWidth n width = true)
+    (s : IsaWitness.Std.State) :
+    ArmFull.Functions.DecodeBitMasks n imms immr immediate width s =
+      match IsaWitness.Std.BitMasks.masks n imms immr immediate width with
+      | none => ArmFull.sailThrow (.Error_Undefined ()) s
+      | some val => .ok val s :=
+  IsaWitness.Std.BitMasks.decodeMasks_run n imms immr immediate width
+    (by simpa [decodeBitMasksWidth] using h) s
+
+/-- These helpers are checked on all compiled callers, including callers
+outside the inventory closure. Other explicitly requested helpers use the
+census roots by default. -/
+private def globalHelpers : List String :=
+  ["DecodeBitMasks", "ShiftReg", "Mem_read__1", "ConstrainUnpredictableBits"]
+
+private def defaultHelpers : List String := "asl_Int" :: globalHelpers
+
+private def signerRegisters : List String := ["X_read", "X_set", "V_set"]
+
+/-- The guard scan checks the same two transaction failure cut vertices for
+each of these three register functions, against the full census roots. -/
+private def transactionCutVerified : IO Bool := do
+  let path := "census/transaction-guard.tsv"
+  unless ← System.FilePath.pathExists path do return false
+  let rows := ((← IO.FS.readFile path).splitOn "\n").drop 1
+  return ["FFR_set", "P_set", "Z_set"].all fun f => rows.contains s!"{f}\tGUARDED\tHaveTME"
+
+
+set_option maxHeartbeats 0 in
+unsafe def runChecks : CommandElabM Unit := do
+  let tiers := (((← IO.getEnv "PARAM_CHECK_TIERS").getD "ABCD-").toList.map toString)
+  let scope ← IO.getEnv "PARAM_CHECK_SCOPE"
+  let signer := scope == some "signer"
+  let alignment := scope == some "alignment"
+  let onlyFn := (← IO.getEnv "PARAM_CHECK_FN").getD ""
+  let callerOverride ← IO.getEnv "PARAM_CHECK_ALL_CALLERS"
+  let decodeOnly := (← IO.getEnv "PARAM_CHECK_DECODE_ONLY").isSome
+  let rows ← if alignment then pure (alignmentWidthTargets.map fun (f, _) => (f, alignmentMessage))
+    else if signer then do
+    let sites ← IO.FS.readFile "census/model-error-sites.tsv"
+    pure <| (sites.splitOn "\n").drop 1 |>.filterMap fun l =>
+      match l.splitOn "\t" with
+      | _ :: fn :: _ :: "param" :: msg :: _ :: "A" :: _ =>
+        if signerRegisters.contains fn then some (fn, msg) else none
+      | _ => none
+  else do
+    let classes ← IO.FS.readFile "census/model-error-classes.tsv"
+    pure <| (classes.splitOn "\n").drop 1 |>.filterMap fun l =>
+      match l.splitOn "\t" with
+      | _ :: fn :: _ :: tier :: _ :: msg :: cls :: _ :: basis :: _ =>
+        -- PARAM rows, plus the model-defect FINDING rows as positive controls (they must FAIL)
+        if (cls == "PARAM" || (cls == "FINDING" && basis.startsWith "defect:")) &&
+            ((fn.startsWith "execute_" && !decodeOnly) || fn.startsWith "decode_" ||
+              (!decodeOnly && defaultHelpers.contains fn) || (!onlyFn.isEmpty && (onlyFn.splitOn ",").contains fn)) &&
+            tiers.contains tier && (onlyFn.isEmpty || (onlyFn.splitOn ",").contains fn) then some (fn, msg) else none
+      | _ => none
+  let defaultOut := if alignment then "census/alignment-param-check.tsv"
+    else if signer then "census/signer-param-check.tsv" else "census/param-check.tsv"
+  let outPath := (← IO.getEnv "PARAM_CHECK_OUT").getD defaultOut
+  -- fixed bits of decode parameters (tools/census/gen_field_masks.py)
+  let fieldMasks : Std.HashMap String (Array (Nat × Nat × Nat × Nat)) :=
+    ((← IO.FS.readFile "census/decode-field-masks.tsv").splitOn "\n").drop 1 |>.foldl (fun m l =>
+      match l.splitOn "\t" with
+      | [d, i, _, w, fm, fv] => m.insert d ((m.getD d #[]).push (i.toNat!, w.toNat!, fm.toNat!, fv.toNat!))
+      | _ => m) {}
+  let reservedCubes : Std.HashMap String (Array (Nat × Nat × Nat × Nat × Nat)) :=
+    ((← IO.FS.readFile "census/decode-reserved.tsv").splitOn "\n").drop 1 |>.foldl (fun m l =>
+      match l.splitOn "\t" with
+      | [d, k, i, w, fm, fv] => m.insert d ((m.getD d #[]).push (k.toNat!, i.toNat!, w.toNat!, fm.toNat!, fv.toNat!))
+      | _ => m) {}
+  let env ← getEnv
+  let isDecode (name : Name) := name.toString.startsWith "ArmFull.Functions.decode_"
+  let mut callersByCallee : Std.HashMap Name (Array (Name × ConstantInfo)) := {}
+  let mut calleesByCaller : Std.HashMap Name (Array Name) := {}
+  for (caller, info) in env.constants.map₁.toList do
+    unless fnNs.isPrefixOf caller do continue
+    let some value := info.value? | continue
+    let callees := value.getUsedConstants.filter (fnNs.isPrefixOf ·)
+    calleesByCaller := calleesByCaller.insert caller callees
+    for callee in callees do
+      callersByCallee := callersByCallee.insert callee ((callersByCallee.getD callee #[]).push (caller, info))
+  -- functions reachable from the census roots (as tools/census/CoveredOnly.lean)
+  let forms := ((← IO.FS.readFile "forms.tsv").splitOn "\n").drop 1 |>.filterMap fun l =>
+    match l.splitOn "\t" with | f :: _ => if f.isEmpty then none else some f | [] => none
+  let systemRoots := ["AArch64_SysInstr", "AArch64_SysInstrWithResult", "AArch64_SysRegRead", "AArch64_SysRegWrite",
+    "AArch64_SysRegRead128", "AArch64_SysRegWrite128"]
+  let schemaRoots := ["AArch64_CallSupervisor", "AArch64_SoftwareBreakpoint", "AArch64_SPAlignmentFault",
+    "AArch64_BranchTargetException", "AArch64_UndefinedFault", "AArch64_SystemAccessTrap",
+    "AArch64_AdvSIMDFPAccessTrap", "AArch64_TakeException",
+    "AArch64_BranchAddr", "BranchTo", "AArch64_CheckAlignment", "AArch64_TranslateAddress", "Mem_read", "Mem_set",
+    "AArch64_MemSingle_read", "AArch64_MemSingle_set", "__ArmCertEndOfDecode", "__CycleEnd"]
+  let signerForms ← if signer then do
+      let ranked := (← IO.FS.readFile "forms-priority.tsv").splitOn "\n"
+      let selected := ranked.filterMap fun l =>
+        match l.splitOn "\t" with | f :: "A" :: _ => some f | _ => none
+      if selected.isEmpty || !(selected.all forms.contains) then
+        throwError "Tier A forms must be present in the census inventory"
+      pure selected
+    else pure []
+  -- The signed decoders and non-system schema calls cover the register
+  -- certificate. System dispatch is followed when a selected root calls it.
+  let roots := (if signer then signerForms ++ schemaRoots else forms ++ schemaRoots ++ systemRoots)
+    |>.toArray.map (fnNs.str ·)
+  if signer && !((signerForms ++ ["__ArmCertEndOfDecode", "__CycleEnd"]).all fun f => env.contains (fnNs.str f)) then
+    throwError "a signer decoder or hook is missing from the compiled model"
+  let reachable (cut : List Name) : NameSet := Id.run do
+    let mut seen : NameSet := {}
+    let mut st := roots.filter env.contains
+    while h : st.size > 0 do
+      let c := st.back
+      st := st.pop
+      if seen.contains c || cut.contains c then continue
+      seen := seen.insert c
+      for d in calleesByCaller.getD c #[] do
+        if !seen.contains d && !cut.contains d then st := st.push d
+    return seen
+  let cut := if signer && (← transactionCutVerified) then
+      [fnNs.str "FailTransaction", fnNs.str "FailTransaction__1"]
+    else []
+  let reach := reachable cut
+  let maxDepth := if signer || alignment then 7 else 3
+  let byFn := rows.foldl (fun (m : Std.HashMap String (Array String)) (f, msg) => m.insert f ((m.getD f #[]).push msg)) {}
+  let mut lines := #["msg\tfn\tcaller\tverdict\tdetail"]
+  if alignment then
+    for proof in [``IsaWitness.Std.Census.allInAlignedQuantity_run, ``IsaWitness.Std.Census.unalignedAccessFaults_ls64,
+        ``IsaWitness.Std.Census.ls64Descriptor_flag, ``IsaWitness.Std.Mem.Store.writeCallPlan_holds] do
+      unless env.contains proof do throwError "missing alignment theorem {proof}"
+    for (target, arity) in topologyTargets do
+      let f := fnNs.str target
+      let cs := (callersByCallee.getD f #[]).filter fun (caller, _) => reach.contains caller
+      if cs.isEmpty then lines := lines.push s!"edge\t{target}\t-\tUNDECIDED\tno reachable callers"
+      for (caller, info) in cs do
+        let name := caller.toString.replace "ArmFull.Functions." ""
+        let some v := info.value? | continue
+        let checked ← liftTermElabM <| collect v
+          (fun e => if e.isAppOfArity f arity then some e.getAppArgs else none)
+          (fun xs calls => do
+            let some direct := directCallArgs f arity v | return false
+            if calls.isEmpty || calls.size != direct.size then return false
+            calls.allM (topologyRule target name xs)) (widthGuards := true)
+        let verdict := if checked then "PASS" else "UNDECIDED"
+        lines := lines.push s!"edge\t{target}\t{name}\t{verdict}\t{arity}"
+  let mut n := 0
+  for (fs, msgs) in byFn.toList do
+    let allCallers := !signer && (callerOverride.map (· == "1")).getD (globalHelpers.contains fs)
+    let F := fnNs.str fs
+    if signer && fs == "V_set" && !reach.contains F && !cut.isEmpty && (reachable []).contains F then
+      for msg in msgs do lines := lines.push s!"{msg}\t{fs}\t(signer closure)\tFEATURE-OFF\tHaveTME"
+      continue
+    let some fci := env.find? F | continue
+    let some fv := fci.value? | continue
+    -- (v2.5) a helper named explicitly is composed upward: the site predicate, applied to each call of the helper in a
+    -- caller `C` under `C`'s guards, becomes a site predicate of `C`. Decode callers check it; execute callers and other
+    -- helpers are composed again (at most `maxDepth` levels). Callers the census roots do not reach are skipped (no site
+    -- there can fire); the TME checkpoint restore is FEATURE-OFF (census class of RestoreTransactionCheckpoint).
+    let helper := !fs.startsWith "execute_" && !fs.startsWith "decode_"
+    -- a site inside a decode function: its parameters are the encoding fields (fixed bits from the form). Decided in
+    -- the walk's own context, so the finite alternatives of monadic results (`cx.alts`) are kept.
+    if fs.startsWith "decode_" then
+      let ms := fieldMasks.getD fs #[]
+      let cubes := reservedCubes.getD fs #[]
+      let mut vs : Array (String × Except String (Option String)) := #[]
+      try
+        vs ← liftTermElabM <| decodeVerdicts fv msgs ms cubes
+      catch ex =>
+        let r := (← ex.toMessageData.toString).take 150
+        vs := msgs.map fun m => (m, .error s!"site error: {r}")
+      for (msg, v) in vs do
+        n := n + 1
+        lines := lines.push <| match v with
+          | .ok none => s!"{msg}\t{fs}\t(self)\tPASS\t"
+          | .ok (some w) => s!"{msg}\t{fs}\t(self)\tFAIL\t{w}"
+          | .error r => s!"{msg}\t{fs}\t(self)\tUNDECIDED\t{r}"
+      continue
+    let mut res : Array (String × Expr) := #[]
+    try
+      if alignment then
+        let some (_, arg) := alignmentWidthTargets.find? (·.1 == fs) | throwError "missing width argument {fs}"
+        let pred ← liftTermElabM (alignmentPredicate fv arg)
+        res := #[(alignmentMessage, pred)]
+      else
+        res ← liftTermElabM <| collect fv
+          (fun e => if e.isAppOfArity `ArmFull.assert 2 then
+              match e.appArg! with | .lit (.strVal s) => if msgs.contains s then some #[e.appFn!.appArg!, e.appArg!] else none | _ => none
+            else none)
+          fun xs sites => do
+            if fs == "DecodeBitMasks" then
+              -- Discharge these assertions by the return cases of decodeBitMasksWidth_run,
+              -- then check its width condition on each actual call.
+              let check ← mkAppM ``decodeBitMasksWidth #[xs[0]!, xs[4]!]
+              let some admissible ← unfoldDefinition? check | throwError "cannot unfold DecodeBitMasks width check"
+              let pred ← instantiateMVars (← mkLambdaFVars xs admissible (usedLetOnly := false))
+              return sites.map fun st =>
+                let msg := match st.payload[1]! with | .lit (.strVal s) => s | _ => "?"
+                (msg, pred)
+            let mut acc : Array (String × Expr) := #[]
+            for st in sites do
+              let item ← withLCtx st.lctx {} do
+                let msg := match st.payload[1]! with | .lit (.strVal s) => s | _ => "?"
+                -- inline F's lets; F-internal values left (monadic results) become extra binders, enumerated later
+                let c := st.bounds.foldl (fun c b => mkApp2 (mkConst ``and) b c) st.payload[0]!
+                let raw ← instantiateMVars (← zetaReduce (← implies st.guards c))
+                let extraIds := (collectFVars {} raw).fvarIds.filter fun v => !xs.any (·.fvarId! == v)
+                let extra ← sortFVarIds extraIds
+                let pred ← mkLambdaFVars (xs ++ extra.map mkFVar) raw (usedLetOnly := false)
+                return (msg, ← instantiateMVars pred)
+              acc := acc.push item
+            return acc
+    catch ex =>
+      for m in msgs do lines := lines.push s!"{m}\t{fs}\t-\tUNDECIDED\tsite error: {(← ex.toMessageData.toString).take 150}"
+    let nx := (← liftTermElabM <| lambdaTelescope fv fun xs _ => pure xs.size)
+    -- composed sites: (msg, label prefix, function whose decode callers check it, its arity, predicate)
+    let mut work : Array (String × String × Name × Nat × Expr) := res.map fun (m, p) => (m, "", F, nx, p)
+    if helper then
+      let offCallers := ["ArmFull.Functions.RestoreTransactionCheckpointParameterised"]
+      let mut frontier := work
+      work := #[]
+      let mut depth := 0
+      let mut visited : Std.HashSet (String × Name × Expr) := {}
+      while !frontier.isEmpty do
+        let mut next : Array (String × String × Name × Nat × Expr) := #[]
+        for (msg, pre, G, nG, pred) in frontier do
+          if signer then
+            let key := (msg, G, pred)
+            if visited.contains key then continue
+            visited := visited.insert key
+            if roots.contains G && !isDecode G then
+              lines := lines.push s!"{msg}\t{fs}\t{pre}(entry)\tUNDECIDED\tentry arguments"
+          work := work.push (msg, pre, G, nG, pred)
+          if !alignment && G.toString.startsWith "ArmFull.Functions.execute_" then continue
+          let cs := (callersByCallee.getD G #[]).filter fun (c, _) =>
+            (allCallers || reach.contains c) && c != G && !isDecode c
+          for (C, cci) in cs do
+            let cn := C.toString.replace "ArmFull.Functions." ""
+            if !signer && offCallers.contains C.toString then
+              lines := lines.push s!"{msg}\t{fs}\t{pre}{cn}\tFEATURE-OFF\tFEAT_TME"
+              continue
+            if depth ≥ maxDepth then
+              lines := lines.push s!"{msg}\t{fs}\t{pre}{cn}\tUNDECIDED\tcomposition depth {maxDepth}"
+              continue
+            let some cv := cci.value? | continue
+            if (signer || alignment) && (directCallArgs G nG cv).isNone then
+              lines := lines.push s!"{msg}\t{fs}\t{pre}{cn}\tUNDECIDED\tpartial application"
+              continue
+            if let some checked ← liftTermElabM <| checkDirectCalls G nG pred cv then
+              n := n + checked
+              for _ in [:checked] do lines := lines.push s!"{msg}\t{fs}\t{pre}{cn}\tPASS\t"
+              continue
+            let nc := (← liftTermElabM <| lambdaTelescope cv fun xs _ => pure xs.size)
+            try
+              let ps ← liftTermElabM <| collect cv
+                (fun e => if e.isAppOf G && e.getAppNumArgs == nG then some e.getAppArgs else none)
+                (fun cxs calls => calls.mapM fun cl => withLCtx cl.lctx {} do
+                  lambdaTelescope (pred.beta cl.payload) fun _ b => do
+                    let b ← normalizeBounds (← instantiateMVars (← zetaReduce b))
+                    let finite ← if alignment then decideClosed cl.alts {} b else pure (.error "")
+                    let finiteValid := match finite with | .ok none => true | _ => false
+                    if b.isConstOf ``Bool.true || (← closedTrue b) || finiteValid then
+                      return ← mkLambdaFVars cxs (mkConst ``Bool.true) (usedLetOnly := false)
+                    let b := if alignment then b else cl.bounds.foldl (fun c x => mkApp2 (mkConst ``and) x c) b
+                    let gs ← if alignment then widthGuards b cl.guards else pure cl.guards
+                    let raw ← normalizeBounds (← instantiateMVars (← zetaReduce (← implies gs b)))
+                    let extraIds := (collectFVars {} raw).fvarIds.filter fun v => !cxs.any (·.fvarId! == v)
+                    let extra ← sortFVarIds extraIds
+                    instantiateMVars (← mkLambdaFVars (cxs ++ extra.map mkFVar) raw (usedLetOnly := false)))
+                (widthGuards := alignment)
+                (widthOnly := alignment && C == fnNs.str "execute_aarch64_instrs_memory_vector_single_no_wb")
+              let actual := (directCallArgs G nG cv).map (·.size)
+              if ps.isEmpty || (alignment && actual != some ps.size) then
+                lines := lines.push s!"{msg}\t{fs}\t{pre}{cn}\tUNDECIDED\tcall count mismatch"
+              for p in ps do
+                if ← liftTermElabM <| lambdaTelescope p (fun _ b => pure (b.isConstOf ``Bool.true)) then
+                  n := n + 1
+                  lines := lines.push s!"{msg}\t{fs}\t{pre}{cn}\tPASS\t"
+                else next := next.push (msg, pre ++ cn ++ "<-", C, nc, p)
+            catch ex =>
+              lines := lines.push s!"{msg}\t{fs}\t{pre}{cn}\tUNDECIDED\tcaller error: {(← ex.toMessageData.toString).take 150}"
+        frontier := next
+        depth := depth + 1
+    for (msg, pre, F, nx, pred) in work do
+      if alignment && roots.contains F && !isDecode F then
+        let exceptional := F == fnNs.str "Mem_set" && (← liftTermElabM (schemaWidthCovered pred))
+        let verdict := if exceptional then "PASS" else "UNDECIDED"
+        lines := lines.push s!"root\t{fs}\t{pre}{F}\t{verdict}\tWriteCallPlan"
+      let callers := (callersByCallee.getD F #[]).filter fun (c, _) => isDecode c && (!signer || reach.contains c)
+      -- a composed helper item with no decode caller is covered by its composed callers
+      if callers.isEmpty && (!helper || F.toString.startsWith "ArmFull.Functions.execute_") then
+        lines := lines.push s!"{msg}\t{fs}\t{pre}-\tUNDECIDED\tno decode caller"
+      for (D, dci) in callers do
+        let some dv := dci.value? | continue
+        if signer || alignment then
+          let ds := pre ++ D.toString.replace "ArmFull.Functions." ""
+          if (directCallArgs F nx dv).isNone then
+            lines := lines.push s!"{msg}\t{fs}\t{ds}\tUNDECIDED\tpartial application"
+            continue
+          if let some checked ← liftTermElabM <| checkDirectCalls F nx pred dv then
+            n := n + checked
+            for _ in [:checked] do lines := lines.push s!"{msg}\t{fs}\t{ds}\tPASS\t"
+            continue
+        let mut verdicts : Array (Except String (Option String)) := #[]
+        try
+          verdicts ← liftTermElabM <| collect dv
+            (fun e => if e.isAppOf F && e.getAppNumArgs == nx then some e.getAppArgs else none)
+            fun dxs calls => do
+              -- the form's fixed bits, as guards on the decode parameters
+              let mut fixed : List (Bool × Expr) := []
+              let mut restrict : Std.HashMap FVarId (Nat × Array Nat) := {}
+              -- the encoding fields are the trailing parameters (FP decodes take `real` and its instance first)
+              let ms := fieldMasks.getD (D.toString.replace "ArmFull.Functions." "") #[]
+              let off := dxs.size - ms.size
+              for (i, w, fm, fv) in ms do
+                if fm != 0 && ms.size ≤ dxs.size then
+                  let x := dxs[off + i]!
+                  let xt ← whnfR (← inferType x)
+                  let wOk ← isDefEq xt (mkApp (mkConst ``BitVec) (mkNatLit w))
+                  if wOk then
+                    restrict := restrict.insert x.fvarId!
+                      (w, ((List.range (2 ^ w)).filter fun v => v &&& fm == fv).toArray)
+                    let lhs ← mkAppM ``HAnd.hAnd #[x, mkApp2 (mkConst ``BitVec.ofNat) (mkNatLit w) (mkNatLit fm)]
+                    fixed := (true, ← mkAppM ``BEq.beq #[lhs, mkApp2 (mkConst ``BitVec.ofNat) (mkNatLit w) (mkNatLit fv)]) :: fixed
+              if (← IO.getEnv "PARAM_CHECK_DEBUG").isSome then
+                let key := D.toString.replace "ArmFull.Functions." ""
+                IO.eprintln s!"FIXED {key} masks={(fieldMasks.getD key #[]).size} dxs={dxs.size} fixed={fixed.length} types={← dxs.toList.mapM fun x => do return toString (← ppExpr (← inferType x))}"
+              let dkey := D.toString.replace "ArmFull.Functions." ""
+              fixed := fixed ++ (← reservedGuards (reservedCubes.getD dkey #[]) (fieldMasks.getD dkey #[]).size dxs)
+              let mut vs := #[]
+              for cl in calls do
+                let r ← withLCtx cl.lctx {} do
+                  try
+                    lambdaTelescope (pred.beta cl.payload) fun _ b => do
+                      let b ← if alignment then zetaReduce b else pure b
+                      let gs ← if alignment then widthGuards b (cl.guards ++ fixed) else pure (cl.guards ++ fixed)
+                      let body ← implies gs b
+                      decideClosed cl.alts restrict body
+                  catch ex => return .error s!"error: {(← ex.toMessageData.toString).take 150}"
+                vs := vs.push r
+              return vs
+        catch ex =>
+          verdicts := #[.error s!"caller error: {(← ex.toMessageData.toString).take 150}"]
+        let ds := pre ++ D.toString.replace "ArmFull.Functions." ""
+        let actual := (directCallArgs F nx dv).map (·.size)
+        if verdicts.isEmpty || (alignment && actual != some verdicts.size) then
+          lines := lines.push s!"{msg}\t{fs}\t{ds}\tUNDECIDED\tcall count mismatch"
+        for v in verdicts do
+          n := n + 1
+          lines := lines.push <| match v with
+            | .ok none => s!"{msg}\t{fs}\t{ds}\tPASS\t"
+            | .ok (some w) => s!"{msg}\t{fs}\t{ds}\tFAIL\t{w}"
+            | .error r => s!"{msg}\t{fs}\t{ds}\tUNDECIDED\t{r}"
+  let outputLines := if signer || alignment then #[lines[0]!] ++ (lines.extract 1 lines.size).qsort (· < ·) else lines
+  let outputLines := if alignment then outputLines.map fun line =>
+    if line.endsWith "\t" then line ++ "-" else line
+    else outputLines
+  IO.FS.writeFile outPath ("\n".intercalate outputLines.toList ++ "\n")
+  logInfo m!"param-check: {n} (site, call) pairs"
+
+elab "#param_check" : command => unsafe runChecks
+
+#param_check

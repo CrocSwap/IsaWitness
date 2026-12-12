@@ -1,0 +1,58 @@
+/-
+SPDX-License-Identifier: Apache-2.0
+-/
+import Lean
+
+open Lean
+
+private def joined (ns : Array Name) : String :=
+  ",".intercalate (ns.map Name.toString).toList
+
+private unsafe def recordedAxioms (data : ModuleData) : Array (Name × Array Name) :=
+  let axiomMap := data.entries.find? fun (name, _) =>
+    name.toString == "_private.Lean.Util.CollectAxioms.0.Lean.exportedAxiomsExt"
+  (axiomMap.map Prod.snd |>.getD #[]).map unsafeCast
+
+private partial def premiseReferences (type : Expr) : Array Name :=
+  match type with
+  | .forallE _ domain body _ => domain.getUsedConstants ++ premiseReferences body
+  | .letE _ _ value body _ => premiseReferences (body.instantiate1 value)
+  | .mdata _ body => premiseReferences body
+  | _ => #[]
+
+unsafe def main (args : List String) : IO Unit := do
+  let [manifest, destination] := args
+    | throw (IO.userError "expected manifest and destination")
+  let lines ← IO.FS.lines manifest
+  let out ← IO.FS.Handle.mk destination .write
+  out.putStrLn "module\tdeclaration\tkind\tchecked_axioms\ttype_references\tpremise_references\tconclusion_references"
+  let mut total := 0
+  for line in lines do
+    let moduleName :: files := line.splitOn "\t"
+      | throw (IO.userError "bad artifact manifest row")
+    let parts ← readModuleDataParts (files.map System.FilePath.mk).toArray
+    let mut axioms : Std.HashMap Name (Array Name) := {}
+    for (data, _) in parts do
+      for (name, found) in recordedAxioms data do
+        axioms := axioms.insert name found
+    let mut seen : Std.HashSet Name := {}
+    for (data, _) in parts.toList.reverse do
+      for ci in data.constants do
+        unless seen.contains ci.name do
+          seen := seen.insert ci.name
+          let kind := match ci with
+            | .thmInfo _ => "theorem"
+            | .defnInfo _ => "definition"
+            | .opaqueInfo _ => "opaque"
+            | .axiomInfo _ => "axiom"
+            | _ => ""
+          if !kind.isEmpty then
+            let ax := match axioms[ci.name]? with
+              | some declared => joined declared
+              | none => "unrecorded"
+            let refs := joined ci.type.getUsedConstants
+            let premises := joined (premiseReferences ci.type)
+            let conclusion := joined ci.type.getForallBody.getUsedConstants
+            out.putStrLn s!"{moduleName}\t{ci.name}\t{kind}\t{ax}\t{refs}\t{premises}\t{conclusion}"
+            total := total + 1
+  IO.println s!"Indexed {total} native declarations in {lines.size} production modules."

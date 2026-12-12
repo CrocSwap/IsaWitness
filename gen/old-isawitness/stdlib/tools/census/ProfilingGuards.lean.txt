@@ -1,0 +1,67 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import GuardScan
+
+open Lean Elab Command GuardScan
+
+/-! Guard evidence for profiling helpers. Walk backwards from each target and stop a
+path at a positive feature test or, for BRB injection, at a privileged system
+operation body reached by an EL0 instruction. An unguarded path to a model entry
+leaves the target open. -/
+
+private def incoming (callee : Name) (reverse : Std.HashMap Name NameSet)
+    (bodies : Std.HashMap Name (Array (Name × Expr))) : Array GuardScan.Site := Id.run do
+  let mut edges := #[]
+  for caller in (reverse.getD callee {}).toList do
+    for (n, body) in bodies.getD caller #[] do
+      let scan := if n == caller then walkTop caller body else walk caller [] [] body
+      edges := edges ++ (scan.run {}).2.sites.filter (·.callee == callee)
+  return edges
+
+set_option maxHeartbeats 4000000 in
+elab "#profiling_guards" : command => do
+  let targets := [("AltPARTIDspace", "HaveRME", false), ("UpdateBranchRecordBuffer", "HaveBRBExt", true)]
+  let ns := `ArmFull.Functions
+  let mut reverse : Std.HashMap Name NameSet := {}
+  let mut bodies : Std.HashMap Name (Array (Name × Expr)) := {}
+  for (n, ci) in (← getEnv).constants.toList do
+    unless isModelFn n do continue
+    let some body := ci.value? | continue
+    let caller := ownerOf n
+    bodies := bodies.insert caller ((bodies.getD caller #[]).push (n, body))
+    for dep in body.getUsedConstants do
+      if isModelFn dep then
+        let callee := ownerOf dep
+        reverse := reverse.insert callee ((reverse.getD callee {}).insert caller)
+  let mut rows : List String := []
+  for (name, guard, allowSysOpsEL) in targets do
+    let mut pending := #[ns.str name]
+    let mut visited : NameSet := {}
+    let mut guarded := true
+    let mut details : List String := []
+    while h : pending.size > 0 do
+      let callee := pending.back
+      pending := pending.pop
+      if visited.contains callee then continue
+      visited := visited.insert callee
+      let edges := incoming callee reverse bodies
+      if edges.isEmpty then
+        guarded := false
+        details := s!"{callee}\t-\t-" :: details
+      for edge in edges do
+        -- An EL0 path can use this fact only at the system-operation dispatch boundary.
+        let sysOp := (edge.caller.toString.splitOn "_SysOpsWrite_").length > 1 &&
+          (reverse.getD edge.caller {}).toList == [ns.str "AArch64_AutoGen_SysOpsWrite"] &&
+          (reverse.getD (ns.str "AArch64_AutoGen_SysOpsWrite") {}).toList == [ns.str "AArch64_SysInstr"]
+        let reason := if edge.est.contains guard then guard
+          else if allowSysOpsEL && sysOp && edge.est.contains "notEL0" then "notEL0"
+          else "-"
+        details := s!"{callee}\t{edge.caller}\t{reason}" :: details
+        if reason == "-" then pending := pending.push edge.caller
+    rows := rows ++ details.mergeSort.eraseDups.map (fun detail => s!"{name}\t{guard}\t{guarded}\t{detail}")
+  let header := "target\tguard\tguarded\tcallee\tcaller\tlocal_guard"
+  IO.FS.writeFile "census/profiling-guards.tsv" ("\n".intercalate (header :: rows) ++ "\n")
+
+#profiling_guards

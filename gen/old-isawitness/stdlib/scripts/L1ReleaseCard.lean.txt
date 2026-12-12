@@ -1,0 +1,25 @@
+/-
+SPDX-License-Identifier: Apache-2.0
+-/
+import Lean
+import IsaWitness.Chip.GB10.L1ExceptionEntry
+import IsaWitness.Chip.GB10.ReleaseDecodeReceipts
+
+open Lean IsaWitness.Std IsaWitness.Std.L1 IsaWitness.Chip.GB10
+
+def main : IO Unit := do
+  let card := releaseL1Card
+  let items := [
+    ("forms", card.forms), ("kit", card.kit), ("cycle", card.cycle),
+    ("memory", card.memory), ("translation", card.translation), ("exception", card.exception),
+    ("choice", card.choice), ("debug", card.debug), ("userView", card.userView),
+    ("shadows", card.shadows)
+  ]
+  IO.println <| (Json.mkObj [
+    ("items", Json.mkObj (items.map fun (key, rows) =>
+      (key, toJson (rows.map fun row => (row.key, row.evidence.isSome))))),
+    ("decoder_forms", toJson (releaseDecodeReceipts.map fun receipt => receipt.1.name)),
+    ("branch_decoder_forms", toJson (gb10BranchDecodeForms.map Form.name)),
+    ("projected_forms", toJson (gb10ReleaseForms.map Form.name)),
+    ("pending_outcome_forms", toJson (releaseOutcomePending.map Form.name))
+  ]).compress

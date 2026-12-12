@@ -1,0 +1,43 @@
+/-
+SPDX-License-Identifier: Apache-2.0
+-/
+import Lean
+import IsaWitness.Std.L1.Status
+import IsaWitness.Std.UserView.L1Card
+
+open Lean IsaWitness.Std IsaWitness.Std.L1
+
+private def describe (obligations : List Obligation) : Json :=
+  toJson (obligations.map fun entry => (entry.key, entry.evidence.isSome))
+
+private def callClasses : List (String × CallClass) :=
+  [("memory", .memory), ("exceptionEntry", .exceptionEntry), ("event", .event),
+    ("opaqueSys", .opaqueSys), ("profiling", .profiling), ("pointerAuth", .pointerAuth),
+    ("query", .query), ("modelDefect", .modelDefect), ("userSys", .userSys),
+    ("debug", .debug), ("transaction", .transaction)]
+
+private theorem callClasses_complete : ∀ cls : CallClass, cls ∈ callClasses.map Prod.snd := by
+  intro cls
+  cases cls <;> decide
+
+private def statusName : L1Status → String
+  | .proved _ _ => "proved"
+  | .pending => "pending"
+  | .noContent => "noContent"
+  | .finding => "finding"
+
+def main : IO Unit := do
+  let card := current
+  let items := [
+    ("forms", card.forms), ("kit", card.kit), ("cycle", card.cycle),
+    ("memory", card.memory), ("translation", card.translation), ("exception", card.exception),
+    ("choice", card.choice), ("debug", card.debug), ("userView", card.userView),
+    ("shadows", card.shadows)
+  ]
+  let statuses := callClasses.map fun (key, cls) => (key, toJson (statusName cls.l1))
+  IO.println <| (Json.mkObj [
+    ("items", Json.mkObj (items.map fun (key, obligations) => (key, describe obligations))),
+    ("release_required", toJson [("forms", releaseDecodeNoMEKey)]),
+    ("release_premise_keys", toJson releasePremiseKeys),
+    ("call_classes", Json.mkObj statuses)
+  ]).compress

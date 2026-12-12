@@ -1,0 +1,279 @@
+/-
+Copyright (c) 2026 IsaWitness contributors.
+SPDX-License-Identifier: Apache-2.0
+-/
+import IsaWitness.Std.UserView.LiftableCheck
+import IsaWitness.Std.UserView.ProjStep
+import IsaWitness.Std.UserView.SystemProjection
+import Lean
+
+open Lean Meta Elab Command IsaWitness.Std IsaWitness.Std.UserView
+
+-- The report folds the shared user locations out of the per-form list.
+private theorem readClass_parts (P : LiftProfile) {form : Form} (S : FormSpec form) :
+    readClass P S = userLocs ++ ctxLocs S ++ P.config := rfl
+
+private def locationExprs (value : Expr) : MetaM (List Expr) :=
+  return (← LiftableCheck.listElems (← LiftableCheck.red value)).toList
+
+private def nonUserLocations (users : List Expr) (value : Expr) : MetaM (List String) := do
+  let mut outside : List String := []
+  for loc in ← locationExprs value do
+    let head := loc.getAppFn.constName?
+    unless ← users.anyM (fun user =>
+        if user.getAppFn.constName? == head then isDefEq user loc else pure false) do
+      let name := toString (← ppExpr loc)
+      if !outside.contains name then outside := name :: outside
+  return outside.reverse
+
+private def describe (value : Expr) : MetaM (List String) := do
+  (← locationExprs value).mapM (fun expr => return toString (← ppExpr expr))
+
+private def linkedSpec (name : Name) : MetaM (Option (Expr × Expr)) := do
+  let .thmInfo info ← getConstInfo name
+    | throwError "{name} is not a theorem"
+  let types := #[``StepTheorem, ``StepTheoremLawful, ``FormSpec.Step]
+  unless types.any (fun type => info.type.isAppOfArity type 2) do
+    return none
+  let args := info.type.getAppArgs
+  return some (args[0]!, args[1]!)
+
+private def formCtor (form : Expr) : MetaM (Option Name) := do
+  let normal ← withTransparency .all <| whnf form
+  let some name := normal.getAppFn.constName? | return none
+  let .ctorInfo ctor ← getConstInfo name | return none
+  return if ctor.induct == ``Form then some name else none
+
+private structure WitnessInfo where
+  declaration : ConstantInfo
+  owner : Name
+
+private structure WitnessIndex where
+  byCtor : Std.HashMap Name (Array WitnessInfo) := {}
+  other : Array WitnessInfo := #[]
+  all : Array WitnessInfo := #[]
+
+private def indexWitnesses (witnesses : Array WitnessInfo) : MetaM WitnessIndex := do
+  let mut index : WitnessIndex := { all := witnesses }
+  for entry in witnesses do
+    if let some ctor ← formCtor entry.declaration.type.getAppArgs[0]! then
+      let entries := index.byCtor.getD ctor #[]
+      index := { index with byCtor := index.byCtor.insert ctor (entries.push entry) }
+    else
+      index := { index with other := index.other.push entry }
+  return index
+
+-- A stuck form index may still be definitionally equal to a known form.
+private def candidatesFor (index : WitnessIndex) (form : Expr) : MetaM (Array WitnessInfo) := do
+  match ← formCtor form with
+  | some ctor => return index.byCtor.getD ctor #[] ++ index.other
+  | none => return index.all
+
+private def linkedWitness (form spec : Expr) (witnesses : Array WitnessInfo) : MetaM (Option Expr) := do
+  let mut found := none
+  for entry in witnesses do
+    if !(← isDefEq form entry.declaration.type.getAppArgs[0]!) then continue
+    let witness := mkConst entry.declaration.name
+    let witnessSpec ← mkAppM ``FormWitness.spec #[witness]
+    if !(← isDefEq witnessSpec spec) then continue
+    if found.isSome then
+      throwError "multiple FormWitness definitions match the exact linked FormSpec"
+    found := some witness
+  return found
+
+private def ownerOf (env : Environment) (name : Name) : Option Name := do
+  let moduleIdx ← env.getModuleIdxFor? name
+  env.header.moduleNames[moduleIdx.toNat]?
+
+private def projectionProfileName (form : Expr) : MetaM Name := do
+  let some ctor ← formCtor form | return ``v1Profile
+  let systemForms := #[
+    ``Form.«mrs_aarch64_instrs_system_register_system»,
+    ``Form.«msr_reg_aarch64_instrs_system_register_system»,
+    ``Form.«msr_imm_aarch64_instrs_system_register_cpsr»,
+    ``Form.«sys_aarch64_instrs_system_sysops»,
+    ``Form.«sysl_aarch64_instrs_system_sysops»]
+  let systemEffectForms := #[
+    ``Form.«dcps1_aarch64_instrs_system_exceptions_debug_exception»,
+    ``Form.«dcps2_aarch64_instrs_system_exceptions_debug_exception»,
+    ``Form.«dcps3_aarch64_instrs_system_exceptions_debug_exception»,
+    ``Form.«hlt_aarch64_instrs_system_exceptions_debug_halt»,
+    ``Form.«dsb_aarch64_instrs_system_barriers_dsb»,
+    ``Form.«dsb_aarch64_instrs_system_barriers_dsb_nxs»,
+    ``Form.«isb_aarch64_instrs_system_barriers_isb»,
+    ``Form.«wfet_aarch64_instrs_system_sysinstwithreg_wfet»,
+    ``Form.«wfit_aarch64_instrs_system_sysinstwithreg_wfit»,
+    ``Form.«sysp_aarch64_instrs_system_sysops_128»]
+  return if systemEffectForms.contains ctor then ``systemEffectsProfile
+    else if systemForms.contains ctor then ``systemProfile else ``v1Profile
+
+/-- Check the exact per-form statement, keeping the generic interpretation and agreement binders. -/
+private def checkProjection (step profileName : Name) (form : Expr) (witness : Expr) : MetaM Bool := do
+  let name := step.getPrefix.str "projStep"
+  let some declaration := (← getEnv).find? name | return false
+  let .thmInfo theoremInfo := declaration
+    | throwError "expected a projected-effect theorem {name}"
+  let spec ← mkAppM ``FormWitness.spec #[witness]
+  let effects ← mkAppM ``FormWitness.effects #[witness]
+  let core := mkApp4 (mkConst ``liftable_projStep) (mkConst profileName) form spec effects
+  let .forallE _ _ expected _ ← inferType core
+    | throwError "projection theorem has no liftability hypothesis"
+  if expected.hasLooseBVars then
+    throwError "projection statement depends on the proof of the liftability decision"
+  unless ← isDefEq theoremInfo.type expected do
+    throwError "projected-effect theorem {name} has a different statement"
+  return true
+
+private def formRow (formId : String) (theoremName profileName : Name)
+    (users : List Expr) (config : List String) (linked : Option (Expr × Expr))
+    (witness : Option Expr) : MetaM Json := do
+  let some (_, spec) := linked
+    | return Json.mkObj [("form", toJson formId), ("theorem", toJson theoremName.toString),
+        ("liftable given agreement on V", toJson "finding"),
+        ("evidence", toJson "linked theorem does not name a directly indexed FormSpec"),
+        ("witness_module", Json.null),
+        ("V_non_user_witness_finding", toJson "no exact FormSpec to identify V"),
+        ("external_reads", Json.null), ("V_non_user", Json.null),
+        ("out_of_profile", Json.null)]
+  let profile := mkConst profileName
+  let reads ← mkAppM ``FormSpec.reads #[spec]
+  let externalReads ← nonUserLocations users reads
+  let context ← nonUserLocations users (← mkAppM ``ctxLocs #[spec])
+  let nonUserAgreement := context ++ config.filter (fun name => !context.contains name)
+  let (status, evidence, diagnostics) ← match witness with
+    | none => pure ("finding", "missing exact FormWitness", Json.null)
+    | some witness => do
+        let effects ← mkAppM ``FormWitness.effects #[witness]
+        let test ← mkAppM ``liftable #[profile, spec, effects]
+        let result ← withTransparency .all <| whnf test
+        let status ←
+          if result.isConstOf ``Bool.true then pure "yes"
+          else if result.isConstOf ``Bool.false then pure "no"
+          else throwError "liftable did not reduce to a boolean constructor"
+        let diagnostics ← if status == "no" then do
+          let findings ← mkAppM ``liftFindings #[profile, spec, effects]
+          let writeCall := Expr.proj ``Prod 1 findings
+          pure <| Json.mkObj [
+            ("reads", toJson (← describe (Expr.proj ``Prod 0 findings))),
+            ("writes", toJson (← describe (Expr.proj ``Prod 0 writeCall))),
+            ("calls", toJson (← describe (Expr.proj ``Prod 1 writeCall)))]
+        else pure Json.null
+        pure (status, witness.getAppFn.constName?.getD .anonymous |>.toString, diagnostics)
+  let moduleName := witness.bind (fun term => term.getAppFn.constName?) |>.bind (ownerOf (← getEnv))
+  return Json.mkObj [("form", toJson formId), ("theorem", toJson theoremName.toString),
+    ("liftable given agreement on V", toJson status), ("evidence", toJson evidence),
+    ("witness_module", toJson (moduleName.map Name.toString)),
+    ("projection_profile", toJson profileName.toString),
+    ("external_reads", toJson externalReads), ("V_non_user", toJson nonUserAgreement),
+    ("out_of_profile", diagnostics),
+    ("V_non_user_witness_finding", toJson (if nonUserAgreement.isEmpty then ""
+      else "consumer agreement on the listed non-user locations is unregistered"))]
+
+
+private structure CachedRow where
+  key : Array String
+  row : Json
+  deriving FromJson, ToJson
+
+private structure ReceiptInput where
+  policy : String
+  modules : Array (String × String)
+  previous : Array CachedRow
+  checkProjections : Bool
+  deriving FromJson
+
+private def readReceiptInput (path : String) : IO ReceiptInput := do
+  let text ← IO.FS.readFile path
+  match Json.parse text >>= fromJson? with
+  | .ok input => return input
+  | .error error => throw <| IO.userError s!"invalid liftability receipt input: {error}"
+
+-- The linked theorem, profile and every possible witness contribute their compiled provider keys.
+private def rowKey (env : Environment) (fingerprints : Std.HashMap Name String)
+    (policy formId : String) (theoremName profileName : Name) (candidates : Array WitnessInfo)
+    (witness : Option Expr) : Option (Array String) := do
+  let owner ← ownerOf env theoremName
+  let theoremKey ← fingerprints[owner]?
+  let profileKey ← fingerprints[`IsaWitness.Std.UserView.LiftableCheck]?
+  let mut key := #[formId, theoremName.toString, policy, profileKey, owner.toString, theoremKey,
+    (witness.bind (·.getAppFn.constName?)).map Name.toString |>.getD ""]
+  if profileName == ``systemProfile || profileName == ``systemEffectsProfile then
+    let targetProfileKey ← fingerprints[`IsaWitness.Std.UserView.SystemProjection]?
+    key := key.push targetProfileKey
+  let sorted := candidates.qsort fun a b =>
+    if a.owner == b.owner then a.declaration.name.toString < b.declaration.name.toString
+    else a.owner.toString < b.owner.toString
+  for candidate in sorted do
+    let moduleKey ← fingerprints[candidate.owner]?
+    key := key.push candidate.owner.toString |>.push candidate.declaration.name.toString |>.push moduleKey
+  return key
+
+elab "#audit_liftability_cached" linkedList:str input:str report:str receipts:str : command => liftTermElabM do
+  let env ← getEnv
+  let mut entries := #[]
+  for h : i in [:env.header.moduleData.size] do
+    for info in env.header.moduleData[i].constants do
+      if info.type.isAppOfArity ``FormWitness 1 && !info.name.isInternal then
+        let some owner := env.header.moduleNames[i]?
+          | throwError "missing owning module for {info.name}"
+        entries := entries.push ({ declaration := info, owner } : WitnessInfo)
+  let witnesses ← indexWitnesses entries
+  let cached ← readReceiptInput input.getString
+  let fingerprints : Std.HashMap Name String := cached.modules.foldl
+    (fun found (name, hash) => found.insert name.toName hash) {}
+  let previous : Std.HashMap String CachedRow := cached.previous.foldl
+    (fun found entry => match entry.key[0]? with
+      | some key => found.insert key entry
+      | none => found) {}
+  let users ← locationExprs (mkConst ``userLocs)
+  let configFor (name : Name) := do
+    nonUserLocations users (← mkAppM ``LiftProfile.config #[mkConst name])
+  let config ← configFor ``v1Profile
+  let systemEffectsConfig ← configFor ``systemEffectsProfile
+  let mut rows := #[]
+  let mut checked : Array CachedRow := #[]
+  let mut hits := 0
+  let mut projected : Nat := 0
+  let mut missingProjections : Array String := #[]
+  for line in ← IO.FS.lines linkedList.getString do
+    let [formId, theoremId] := line.splitOn "\t"
+      | throwError "expected form and theorem: {line}"
+    try
+      let theoremName := theoremId.toName
+      let linked ← linkedSpec theoremName
+      let candidates ← match linked with
+        | some (form, _) => candidatesFor witnesses form
+        | none => pure #[]
+      -- Resolve the exact FormSpec and reject duplicate witnesses even when a receipt is warm.
+      let witness ← match linked with
+        | some (form, spec) => linkedWitness form spec candidates
+        | none => pure none
+      let profileName ← match linked with
+        | some (form, _) => projectionProfileName form
+        | none => pure ``v1Profile
+      let key := rowKey env fingerprints cached.policy formId theoremName profileName candidates witness
+      let old := key.bind fun key => (previous[formId]?).filter (·.key == key)
+      let row ← match old with
+        | some entry => pure entry.row
+        | none =>
+          let selectedConfig := if profileName == ``systemEffectsProfile then systemEffectsConfig else config
+          formRow formId theoremName profileName users selectedConfig linked witness
+      if cached.checkProjections && (row.getObjValAs? String "liftable given agreement on V").toOption == some "yes" then
+        let (some (form, _), some w) := (linked, witness)
+          | throwError "liftable form has no exact witness"
+        if ← checkProjection theoremName profileName form w then
+          projected := projected + 1
+        else
+          missingProjections := missingProjections.push formId
+      if old.isSome then hits := hits + 1
+      rows := rows.push row
+      if let (none, some key) := (old, key) then checked := checked.push {key, row}
+    catch error =>
+      throwError "{formId}: {error.toMessageData}"
+  if cached.checkProjections then
+    logInfo m!"checked {projected} named projection statements"
+    if !missingProjections.isEmpty then
+      logWarning m!"liftable forms awaiting named projection generation: {String.intercalate ", " missingProjections.toList}"
+  IO.FS.writeFile report.getString (toJson rows |>.compress)
+  IO.FS.writeFile receipts.getString (toJson checked |>.compress)
+  logInfo m!"liftability evaluated {rows.size - hits} linked forms and reused {hits} exact receipts"

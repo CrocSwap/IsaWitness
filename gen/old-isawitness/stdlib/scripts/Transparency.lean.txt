@@ -1,0 +1,63 @@
+/-
+Copyright (c) 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import IsaWitness.Std.Schema
+import Lean
+
+open Lean Meta
+
+/-- Definitions that supply FormSpec data directly or inside a larger value. -/
+private def suppliesFormSpec (info : ConstantInfo) : MetaM Bool := do
+  match info with
+  | .defnInfo _ | .opaqueInfo _ | .axiomInfo _ =>
+    -- Skip only compiler-generated structural helpers.
+    if #[`IsaWitness.Std.FormSpec.mk._flat_ctor, `IsaWitness.Std.FormSpec.mk.noConfusion,
+          `IsaWitness.Std.FormSpec.recOn, `IsaWitness.Std.FormSpec.casesOn,
+          `IsaWitness.Std.FormSpec._sizeOf_inst].contains info.name then
+      return false
+    let returnsSpec ← forallTelescopeReducing info.type fun _ result => do
+      if result.getAppFn.isConstOf `IsaWitness.Std.FormSpec then return true
+      let reduced ← withTransparency .default (whnf result)
+      if ← isProp reduced then return false
+      return reduced.getUsedConstants.contains `IsaWitness.Std.FormSpec
+    if returnsSpec then return true
+    let some value := info.value? (allowOpaque := true) | return false
+    let constants := value.getUsedConstants
+    return constants.contains `IsaWitness.Std.FormSpec.mk ||
+      constants.contains `IsaWitness.Std.FormSpec.mk._flat_ctor
+  | _ => return false
+
+private def checkModules (modules : Array Name) : MetaM Json := do
+  let env ← getEnv
+  let mut declarations := 0
+  let mut seen : NameSet := {}
+  let mut results : Array Json := #[]
+  for moduleName in modules do
+    let some index := env.getModuleIdx? moduleName | throwError "missing module {moduleName}"
+    let some body := env.header.moduleData[index.toNat]?
+      | throwError "missing compiled module body for {moduleName}"
+    for info in body.constants do
+      declarations := declarations + 1
+      if !(← suppliesFormSpec info) then continue
+      if seen.contains info.name then throwError "duplicate FormSpec declaration {info.name}"
+      seen := seen.insert info.name
+      let (rejected, failure) ← try
+        pure ((← IsaWitness.Std.checkFormSpecTransparency info.name).map Name.toString, Json.null)
+      catch error =>
+        pure (#[], toJson (← error.toMessageData.toString))
+      results := results.push <| Json.mkObj [
+        ("module", toJson moduleName.toString),
+        ("name", toJson info.name.toString),
+        ("offending_constants", toJson rejected),
+        ("error", failure)]
+  return Json.mkObj [("declarations", toJson declarations), ("checked", toJson results)]
+
+def main : List String → IO Unit
+  | [moduleList, report] => do
+    let names ← IO.FS.readFile moduleList
+    let modules := ((names.splitOn "\n").filter (! ·.isEmpty)).toArray.map String.toName
+    let env ← importModules (modules.map fun module => { module }) {} (level := .private)
+    let result ← (show PPContext from { env := env }).runMetaM (checkModules modules)
+    IO.FS.writeFile report (result.compress ++ "\n")
+  | _ => throw <| IO.userError "expected MODULES OUTPUT"

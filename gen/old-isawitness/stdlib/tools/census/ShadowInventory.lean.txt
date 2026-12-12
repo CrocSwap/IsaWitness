@@ -1,0 +1,403 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import Lean
+open Lean Meta Elab Command
+
+/-! The shadow census extracts theorem endpoints from the elaborated declarations.
+A name match finds a candidate. A proof link requires a theorem conclusion with
+opposite model and library endpoints in the same equality or equivalence. -/
+
+private def modelCoordinate (n : Name) : Bool :=
+  (`ArmFull.Functions).isPrefixOf n || (`ArmFull.Register).isPrefixOf n
+
+private def libModule (n : Name) : Bool :=
+  (`IsaWitness.Std).isPrefixOf n || (`IsaWitness.Chip).isPrefixOf n
+
+private def sourceName (n : Name) : Name :=
+  (privateToUserName? n).getD n
+
+private def generated (n : Name) : Bool :=
+  (sourceName n).isInternal ||
+  [".match_", "._proof", ".eq_", "._unsafe", "._mutual", "._closed"].any
+    (fun marker => ((sourceName n).toString.splitOn marker).length > 1)
+
+private def declarationModule (env : Environment) (n : Name) : Name :=
+  (env.getModuleIdxFor? n).map (fun i => env.header.moduleNames[i.toNat]!) |>.getD .anonymous
+
+private def mentionsState (e : Expr) : Bool :=
+  e.getUsedConstants.any fun n =>
+    n == `ArmFull.Regs || n == `Sail.ConcurrencyInterfaceV1.SequentialState ||
+      n == `IsaWitness.Std.State || n == `IsaWitness.Std.SailM ||
+      n == `ArmFull.SailM
+
+private def terminalName (n : Name) : String :=
+  match sourceName n with
+  | .str _ s => s
+  | _ => ""
+
+private def nameKey (n : Name) : String :=
+  String.ofList ((terminalName n).toList.filter Char.isAlphanum |>.map Char.toLower)
+
+/-- Return only observable heads of a theorem endpoint. The observation
+constructors are transparent here because the equality compares the whole result. -/
+private partial def observed (e : Expr) (fuel : Nat := 16) : Array Name :=
+  if fuel == 0 then #[]
+  else
+    let descend (child : Expr) := observed child (fuel - 1)
+    let args := e.getAppArgs
+    match e.getAppFn with
+    | .const n _ =>
+      if n == ``Prod.mk || n == ``EStateM.Result.ok || n == ``EStateM.Result.error then
+        n :: (args.toList.reverse.take 2).flatMap (fun x => (descend x).toList) |>.toArray
+      else if n == ``Bind.bind || n == ``EStateM.bind then
+        #[n] ++ (((args.filter Expr.isLambda).back?).map descend).getD #[]
+      else if n == ``Pure.pure || n == ``EStateM.pure || n == `IsaWitness.Std.EodCases.eodW then
+        #[n] ++ ((args.back?).map descend).getD #[]
+      else if n == `Sail.ConcurrencyInterfaceV1.SequentialState.mk then
+        #[n] ++ args.flatMap descend
+      else if n == `IsaWitness.Std.Forms.ScalarFP.Effects.sail then
+        if args.size < 2 then #[n] else #[n] ++ descend args[1]!
+      else if n == `IsaWitness.Std.Prog.run then
+        if args.isEmpty then #[n] else #[n] ++ descend args[args.size - 2]!
+      else if n == ``Prod.fst || n == ``Prod.snd || n == ``Option.some ||
+          n == ``Except.ok || n == ``Except.error || n == ``Bool.not ||
+          n == ``Int.toNat || n == ``BitVec.toNat then
+        #[n] ++ ((args.back?).map descend).getD #[]
+      else if (terminalName n == "get" || terminalName n == "readReg") &&
+          !(e.getUsedConstants.filter fun c => (`ArmFull.Register).isPrefixOf c).isEmpty then
+        #[n] ++ (e.getUsedConstants.filter fun c => (`ArmFull.Register).isPrefixOf c)
+      else #[n]
+    | .lam _ _ body _ => descend body
+    | .letE _ _ _ body _ => descend body
+    | .mdata _ body => descend body
+    | .proj _ _ body => descend body
+    | _ => #[]
+
+/-- A premise in the domain of a forall (including implication) is deliberately
+excluded. A theorem containing a comparison in its domain proves no such comparison. -/
+private partial def relations (env : Environment) (fuel : Nat) (e : Expr) :
+    Array (Expr × Expr) :=
+  match e with
+  | .forallE _ _ body _ => relations env fuel body
+  | .mdata _ body => relations env fuel body
+  | .letE _ _ _ body _ => relations env fuel body
+  | _ =>
+    let args := e.getAppArgs
+    if e.isAppOfArity ``Eq 3 then #[(args[1]!, args[2]!)]
+    else if e.isAppOfArity ``Iff 2 then #[(args[0]!, args[1]!)]
+    else if e.isAppOfArity ``And 2 then relations env fuel args[0]! ++ relations env fuel args[1]!
+    else if e.isAppOfArity ``Exists 2 then
+      match args[1]! with
+      | .lam _ _ body _ => relations env fuel body
+      | _ => #[]
+    else if fuel > 0 then
+      match e.getAppFn with
+      | .const n _ =>
+        if libModule (declarationModule env n) then
+          match env.find? n with
+          | some (.defnInfo defn) =>
+            if defn.type.getForallBody.isSort then
+              relations env (fuel - 1) (defn.value.beta args)
+            else #[]
+          | _ => #[]
+        else #[]
+      | _ => #[]
+    else #[]
+
+private partial def premiseRelations (env : Environment) (possibleProvider : Name → Bool)
+    (e : Expr) : Array (Expr × Expr) :=
+  match e with
+  | .forallE _ domain body _ =>
+    (if domain.getUsedConstants.any possibleProvider then relations env 3 domain else #[]) ++
+      premiseRelations env possibleProvider body
+  | .mdata _ body => premiseRelations env possibleProvider body
+  | _ => #[]
+
+/-- Heads actually asserted in a theorem, allowing conjunction and witnesses. -/
+private partial def predicateHeads (e : Expr) : Array Name :=
+  match e with
+  | .forallE _ _ body _ | .mdata _ body => predicateHeads body
+  | .letE _ _ _ body _ => predicateHeads body
+  | _ =>
+    let args := e.getAppArgs
+    if e.isAppOfArity ``And 2 then predicateHeads args[0]! ++ predicateHeads args[1]!
+    else if e.isAppOfArity ``Exists 2 then
+      match args[1]! with
+      | .lam _ _ body _ => predicateHeads body
+      | _ => #[]
+    else
+      match e.getAppFn with
+      | .const n _ => #[n]
+      | _ => #[]
+
+private partial def premiseHeads (e : Expr) : Array Name :=
+  match e with
+  | .forallE _ domain body _ => predicateHeads domain ++ premiseHeads body
+  | .mdata _ body => premiseHeads body
+  | _ => #[]
+
+private def joined (xs : Array Name) : String :=
+  ",".intercalate <| (xs.toList.eraseDups.map Name.toString).mergeSort
+
+private def modelCalls (e : Expr) : Array Name :=
+  e.getUsedConstants.filter fun n =>
+    modelCoordinate n && !["EL0", "EL1", "EL2", "EL3"].contains (terminalName n)
+
+private def computation (e : Expr) : Array Name :=
+  let direct := (observed e).filter modelCoordinate
+  if !direct.isEmpty then direct
+  else
+    match e.getAppFn with
+    | .const n _ =>
+      if n == ``Bind.bind || n == ``EStateM.bind || n == ``ite || n == ``dite || n == `Sail.SailME.run then
+        modelCalls e
+      else if n == ``Bool.or || n == ``Bool.and || n == ``BEq.beq then
+        e.getUsedConstants.filter modelCoordinate
+      else #[]
+    | _ => #[]
+
+private def linking (names : Std.HashSet Name) (lhs rhs : Expr) : Array (Name × Name) :=
+  let models := computation rhs
+  if models.isEmpty then #[]
+  else
+    let rhsConstants := rhs.getUsedConstants
+    let shadows := (observed lhs).filter fun n => names.contains n && !rhsConstants.contains n
+    shadows.flatMap fun shadow => models.map fun model => (shadow, model)
+
+private partial def directModel (e : Expr) : Array Name :=
+  match e with
+  | .lam _ _ body _ => directModel body
+  | .mdata _ body => directModel body
+  | .letE _ _ value body _ => directModel (body.instantiate1 value)
+  | _ =>
+    match e.getAppFn with
+    | .const n _ =>
+      if modelCoordinate n then #[n]
+      else if terminalName n == "get" || terminalName n == "readReg" then
+        (observed e).filter modelCoordinate
+      else #[]
+    | _ => #[]
+
+/-- Try the exact closed declaration pair. A type mismatch is evidence for
+triage; adapters can still have a proven relation to that provider. -/
+private def signatureCheck (env : Environment) (shadow provider : Name) : Term.TermElabM String := do
+  let some lhsInfo := env.find? shadow | return "missing"
+  let some rhsInfo := env.find? provider | return "missing"
+  -- A syntactically different signature can still be related by a typed
+  -- adapter. Reserve conversion for the common-signature candidates.
+  if !(lhsInfo.type == rhsInfo.type) then return "differentType"
+  if let (.defnInfo lhs, .defnInfo rhs) := (lhsInfo, rhsInfo) then
+    if lhs.value == rhs.value then return "rfl"
+  let ty := lhsInfo.type
+  let head := ty.getAppFn
+  if !(head.isConstOf ``Nat || head.isConstOf ``Bool || head.isConstOf ``BitVec) then return "sameType"
+  withCurrHeartbeats <| withTheReader Core.Context (fun ctx => { ctx with maxHeartbeats := 50_000 }) <|
+    withNewMCtxDepth do
+      try
+        let lhs ← mkConstWithFreshMVarLevels shadow
+        let rhs ← mkConstWithFreshMVarLevels provider
+        if ← isDefEq lhs rhs then return "rfl"
+        let test ← mkDecide (← mkEq lhs rhs)
+        if ← isDefEq test (mkConst ``Bool.true) then return "decide"
+        return "sameType"
+      catch _ =>
+        return "deferred"
+
+private def resultKind (type : Expr) : String :=
+  match type.getForallBody with
+  | .sort .zero => "Prop"
+  | .sort _ => "Type"
+  | _ => "data"
+
+private def checkRelationExtractor (env : Environment) : Bool :=
+  let shadow := `IsaWitness.Std.Regime.haveEL
+  let model := `ArmFull.Functions.HaveEL
+  let shadows : Std.HashSet Name := ({} : Std.HashSet Name).insert shadow
+  let compare (sides : Expr × Expr) := linking shadows sides.1 sides.2
+  let eq := mkApp3 (mkConst ``Eq) (mkConst ``Bool) (mkConst shadow) (mkConst model)
+  let onlyPremise := Expr.forallE `h eq (mkConst ``True) .default
+  let unrelated := mkApp3 (mkConst ``Eq) (mkConst ``Bool)
+    (mkApp2 (mkConst ``Bool.and) (mkConst shadow) (mkConst model)) (mkConst ``Bool.true)
+  ((relations env 0 eq).flatMap compare).contains (shadow, model) &&
+    ((relations env 0 onlyPremise).flatMap compare).isEmpty &&
+    ((premiseRelations env modelCoordinate onlyPremise).flatMap compare).contains (shadow, model) &&
+    ((relations env 0 unrelated).flatMap compare).isEmpty
+
+private def usesDefinition (env : Environment) (subject : Name) (e : Expr) : Bool :=
+  Id.run do
+    let mut frontier := e.getUsedConstants
+    let mut seen : Std.HashSet Name := {}
+    for _ in [:5] do
+      let mut next := #[]
+      for n in frontier do
+        if n == subject then return true
+        if seen.contains n then continue
+        seen := seen.insert n
+        unless libModule (declarationModule env n) do continue
+        if let some (.defnInfo d) := env.find? n then
+          next := next ++ d.value.getUsedConstants
+      if next.isEmpty then return false
+      frontier := next
+    return false
+
+private partial def usesPremise (env : Environment) (subject : Name) (e : Expr) : Bool :=
+  match e with
+  | .forallE _ domain body _ =>
+    usesDefinition env subject domain || usesPremise env subject body
+  | .mdata _ body => usesPremise env subject body
+  | _ => false
+
+private structure ScopedLink where
+  status : String
+  witness : Name
+  reason : String
+
+private def scopedLinks (env : Environment) (names : Std.HashSet Name) :
+    CommandElabM (Std.HashMap Name ScopedLink) := do
+  let mut result := {}
+  let some path ← IO.getEnv "ISAW_SHADOW_SCOPES" | return result
+  let manifest ← IO.FS.readFile path
+  let resolve (name : String) : Option Name :=
+    if name.startsWith "_private." then
+      (env.constants.toList.find? (fun (n, _) => n.toString == name)).map Prod.fst
+    else some name.toName
+  for row in (manifest.splitOn "\n").drop 1 do
+    if row.isEmpty then continue
+    let [name, status, theoremName, reason] := row.splitOn "\t" |
+      throwError "invalid scoped shadow row: {row}"
+    let some subject := resolve name | throwError "unknown scoped definition: {name}"
+    unless names.contains subject && !result.contains subject && !reason.isEmpty do
+      throwError "invalid scoped definition: {name}"
+    let some witness := resolve theoremName | throwError "unknown scoped witness: {theoremName}"
+    let some (.thmInfo proof) := env.find? witness | throwError "expected a theorem: {theoremName}"
+    let axioms ← collectAxioms witness
+    unless axioms.all (fun a => a == ``propext || a == ``Classical.choice || a == ``Quot.sound) do
+      throwError "nonstandard axioms in {theoremName}"
+    let valid :=
+      if status == "PROVED_SCOPE" then usesDefinition env subject proof.type
+      else if status == "MARKED_PREMISE" then usesPremise env subject proof.type
+      else false
+    unless valid do
+      throwError "scoped witness {theoremName} has no {status} reference to {name}"
+    result := result.insert subject ⟨status, witness, reason⟩
+  return result
+
+private def boolString (b : Bool) : String := if b then "true" else "false"
+
+elab "#shadow_inventory" : command => do
+  let env ← getEnv
+  unless (env.find? `IsaWitness.Chip.ChipProfile).isSome do
+    throwError "chip and stdlib must both be loaded"
+  unless checkRelationExtractor env do
+    throwError "shadow relation controls failed"
+  let constants := env.constants.toList
+  let mut owned : Array (Name × DefinitionVal × Name) := #[]
+  let mut names : Std.HashSet Name := {}
+  let mut byKey : Std.HashMap String (Array Name) := {}
+  let mut modelNames := #[]
+  for (n, ci) in constants do
+    if modelCoordinate n && !generated n then
+      modelNames := modelNames.push n
+      let key := nameKey n
+      byKey := byKey.insert key ((byKey.getD key #[]).push n)
+    let mod := declarationModule env n
+    unless libModule mod && !generated n do continue
+    let .defnInfo d := ci | continue
+    if isAuxRecursor env n || isNoConfusion env n then continue
+    -- An instance can itself implement executable shadow code.
+    owned := owned.push (n, d, mod)
+    names := names.insert n
+  -- A theorem without a model reference, even through a proposition alias,
+  -- has no positive equality endpoint to extract. Cache the bounded alias
+  -- closure before scanning declaration types.
+  let aliases := owned.filter (fun (_, d, _) => d.type.getForallBody.isSort) |>.map
+    (fun (n, d, _) => (n, d.value.getUsedConstants))
+  let mut modelAliases : Std.HashSet Name := {}
+  for _ in [:3] do
+    let previous := modelAliases
+    for (n, deps) in aliases do
+      if deps.any (fun dep => modelCoordinate dep || previous.contains dep) then
+        modelAliases := modelAliases.insert n
+  let possibleProvider (n : Name) := modelCoordinate n || modelAliases.contains n
+  let reviewPath ← IO.getEnv "ISAW_SHADOW_REVIEW_NAMES"
+  let reviewNames ← match reviewPath with
+    | some path => pure ((← IO.FS.readFile path).splitOn "\n")
+    | none => pure []
+  let reviewStrings : Std.HashSet String := reviewNames.foldl (fun seen n => seen.insert n) {}
+  let review : Std.HashSet Name := owned.foldl (fun seen (n, _, _) =>
+    if reviewStrings.contains n.toString then seen.insert n else seen) {}
+  let mut proofLinks : Std.HashMap Name (Array (Name × Name)) := {}
+  let mut premiseLinks : Std.HashMap Name (Array (Name × Name)) := {}
+  let mut related : Std.HashMap Name (Array Name) := {}
+  let mut predicateLinks : Std.HashMap Name (Array Name) := {}
+  let mut premiseUses : Std.HashMap Name (Array Name) := {}
+  for (n, ci) in constants do
+    unless libModule (declarationModule env n) && !generated n do continue
+    let .thmInfo t := ci | continue
+    let cs := t.type.getUsedConstants
+    unless cs.any possibleProvider do continue
+    let mentionedModels := cs.filter modelCoordinate
+    if !mentionedModels.isEmpty then
+      for shadow in cs.filter names.contains do
+        related := related.insert shadow ((related.getD shadow #[]).push n)
+    let relevant := cs.any review.contains
+    let assumptions := if relevant then (premiseHeads t.type).filter review.contains else #[]
+    let predicates := (if relevant then predicateHeads t.type else #[]).filter fun h =>
+      review.contains h && !assumptions.contains h &&
+        (modelAliases.contains h || !mentionedModels.isEmpty)
+    for h in assumptions do
+      premiseUses := premiseUses.insert h ((premiseUses.getD h #[]).push n)
+    let compare (sides : Expr × Expr) := linking names sides.1 sides.2 ++ linking names sides.2 sides.1
+    let links := (relations env 3 t.type).flatMap compare
+    let assumed := (premiseRelations env possibleProvider t.type).flatMap compare
+    if links.isEmpty && assumed.isEmpty && predicates.isEmpty then continue
+    let axioms ← collectAxioms n
+    unless axioms.all (fun a => a == ``propext || a == ``Classical.choice || a == ``Quot.sound) do continue
+    for predicate in predicates do
+      predicateLinks := predicateLinks.insert predicate ((predicateLinks.getD predicate #[]).push n)
+    for (shadow, model) in assumed do
+      premiseLinks := premiseLinks.insert shadow ((premiseLinks.getD shadow #[]).push (model, n))
+    for (shadow, model) in links do
+      if !assumed.contains (shadow, model) then
+        proofLinks := proofLinks.insert shadow ((proofLinks.getD shadow #[]).push (model, n))
+  IO.println s!"shadow inventory: indexed {owned.size} definitions and their theorem references"
+  let scopes ← scopedLinks env names
+  IO.println s!"shadow inventory: verified {scopes.size} named scope links"
+  let path ← IO.getEnv "ISAW_SHADOW_INVENTORY_OUT"
+  let some path := path | throwError "missing ISAW_SHADOW_INVENTORY_OUT"
+  let mut rows := #[]
+  for (n, d, mod) in owned do
+    let declared ← findDeclarationRanges? n
+    let line := declared.map (fun r => r.selectionRange.pos.line)
+    let exact := proofLinks.getD n #[]
+    let sameName := byKey.getD (nameKey n) #[]
+    let direct := directModel d.value
+    let assumptions := premiseLinks.getD n #[]
+    let relatedNames := ((related.getD n #[]).toList.map Name.toString).eraseDups.mergeSort
+    let covered := predicateLinks.getD n #[]
+    let usedAsPremise := premiseUses.getD n #[]
+    let status :=
+      if !exact.isEmpty then "PROVED"
+      else if !direct.isEmpty then "DEFINITIONAL_MODEL_CALL"
+      else if !assumptions.isEmpty then "EQUIVALENCE_PREMISED"
+      else if !sameName.isEmpty then "NEEDS_EQUIVALENCE_REVIEW"
+      else if !relatedNames.isEmpty then "RELATED_ONLY"
+      else if mentionsState d.type then "STATE_PROVIDER_UNIDENTIFIED"
+      else "NO_MODEL_ENDPOINT_FOUND"
+    let unchecked := if exact.isEmpty && direct.isEmpty && review.contains n then sameName else #[]
+    let checks ← unchecked.mapM fun model => do
+      let result ← liftTermElabM <| signatureCheck env n model
+      pure s!"{model}={result}"
+    let links := (exact.toList.map fun (m, t) => s!"{m}={t}").eraseDups.mergeSort
+    let premises := (assumptions.toList.map fun (m, t) => s!"{m}={t}").eraseDups.mergeSort
+    let scope := scopes[n]?
+    let scopeStatus := (scope.map ScopedLink.status).getD ""
+    let scopeWitness := (scope.map (fun x => x.witness.toString)).getD ""
+    let scopeReason := (scope.map ScopedLink.reason).getD ""
+    rows := rows.push s!"{n}\t{mod}\t{(line.map toString).getD ""}\t{status}\t{resultKind d.type}\t{boolString (env.isProjectionFn n)}\t{boolString (mentionsState d.type)}\t{joined (exact.map Prod.fst ++ direct ++ assumptions.map Prod.fst ++ sameName)}\t{",".intercalate links}\t{",".intercalate premises}\t{relatedNames.length}\t{",".intercalate (relatedNames.take 12)}\t{",".intercalate checks.toList}\t{joined covered}\t{joined usedAsPremise}\t{scopeStatus}\t{scopeWitness}\t{scopeReason}"
+  let header := "definition\tmodule\tline\tstatus\tresultKind\tprojection\tstateType\tSailEndpoints\tequivalenceTheorems\tpremiseTheorems\trelatedTheoremCount\trelatedTheorems\texactNameChecks\tpredicateProofs\tpremiseUses\tscopeStatus\tscopeWitness\tscopeReason"
+  IO.FS.writeFile path ("\n".intercalate (header :: rows.toList.mergeSort) ++ "\n")
+  IO.FS.writeFile (path ++ ".models") ("\n".intercalate (modelNames.toList.map Name.toString).mergeSort ++ "\n")
+  logInfo m!"shadow inventory: {rows.size} declarations"

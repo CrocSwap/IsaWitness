@@ -1,0 +1,1529 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import ArmFull
+open Lean Meta Elab Command
+
+/-! # Guarded calls: every call of a model function sits under its feature / EL guard
+
+Census rows of class CALLER / FEATURE-OFF claim that a function `F` with a reachable model error is only called
+under a guard (`HaveRME ()`, `HaveBTIExt ()`, `HaveEL EL3`, `EL2Enabled ()`, ...). This tool checks the claim on the
+elaborated model.
+
+A call site is *locally guarded* when it lies in the then-branch of an `if` whose condition is a value implying the
+guard (bound from the guard call, possibly through `&&` or an `if .. then .. else pure false`), or in the
+else-branch of a negated one (which covers early returns). A call site is *transitively guarded* when its enclosing
+function is *Safe*: the greatest set of functions all of whose call sites are guarded locally or inside a Safe
+caller. A function with no callers (an entry point) is not Safe. The check is syntactic over the elaborated terms:
+a guard established some other way (an invariant, a caller's earlier test stored in a register) is not seen, and
+the row stays for review.
+
+Output: `census/guard-scan.tsv`, one row per target and call site.
+
+(v2.5) FaultScan: `census/fault-scan.tsv`, for the helpers asserting `statuscode != Fault_None` on an argument, every
+call that passes the argument on, with its kind (`nn`, `param:k`, `?`); see "Fault values" below.
+PavScan: `census/pav-scan.tsv`, the exception records reaching `AArch64_ReportException` (pavalid false, or built only
+under HavePFAR / HaveRME: `+dead:G`) and the facts at each `PFAR_set` call. Returned values are followed through a
+returner map (three rounds), tuples by component, matchers by alternative.
+
+ElScan: `census/el-scan.tsv`, the target levels reaching `AArch64_TakeException` (EL1..EL3 literals, PSTATE.EL under an
+`ELnz` test with no PSTATE write between, a parameter under `param != EL0` or `param > PSTATE.EL`) and the facts at each
+`ELR_set__1` call (`ELis:t` after `writeReg PSTATE {.. EL := t}`).
+
+(v2.5d) SecurityStateAtEL (census row 591, assertion `EL != EL2 || EL2Enabled()`): a call is ok when it passes a
+literal level other than EL2, sits under EL2Enabled, or passes the current level (`PSTATE.EL` read with no PSTATE write
+before it) from a *clean-entry* function: one every call of which precedes any PSTATE write in its caller (`PSw`), in
+a caller that is itself clean (greatest fixpoint; a function with no model caller is a step entry). At EL0 the current
+level is not EL2. A function that passes its own level parameter on (GenMPAMatEL, StatisticalProfilingEnabled__1,
+ExternalDebugInterruptsDisabled) is a target itself and its call is ok once it is GUARDED. AArch32 execute bodies are
+entries only in an AArch32 PE state (UserReady.aarch64). Calls after an exception entry (the level written is the
+target level) are not ok here: they need `PSTATE.EL = EL2 -> EL2Enabled` kept by exception entry (row 591 obligation).
+
+(v2.6) El2Scan (`census/el2-scan.tsv`): the step invariant J, `PSTATE.EL = EL2 -> EL2Enabled`, holds at step start (EL0)
+and is kept when (a) every target level reaching `AArch64_TakeException` (followed through level parameters) is routed:
+`ok` (a literal other than EL2, or EL2 under EL2Enabled), `cur` (the current level, or EL2 under
+`EL2Enabled || PSTATE.EL == EL2`), `dead0` (under `PSTATE.EL != EL0` in a clean entry with no level write since) or
+in a dead site; and (b) every direct EL-changing PSTATE writer is `AArch64_TakeException` (which never returns,
+`IsaWitness.Std.ae_take`) or dead. Under J (verdict ROUTED), a 591 target passed the current level is ok anywhere.
+Level values carry routing tokens through `if` / `let` / join points / returns / tuples (`@e2ok`, `@e2cur`, `@e2dead`,
+`@isEL2`). Facts: `a || b` gives the common facts and `x|y`; `PSTATE.EL == ELk` (k != EL0) gives `notEL0`, `ELnz` (and
+`atEL2`); after `if c then <never returns>` the continuation has `not c`, and the continuation of a never-returning
+action is not walked. Never-returning functions (`census/no-return.tsv`) are a least fixpoint: every path ends in a
+throw or a call of one. `PSw` counts only EL-changing writes (a write whose EL is read from PSTATE keeps the level), in
+the function or a callee that may change the level and returns. Dead functions: AArch32 decode / execute, functions not
+reachable from `__TopLevel`, and functions every call of which is dead (in a dead caller; under ⊥, UsingAArch32,
+ELUsingAArch32, Halted or a guard of a feature GB10 does not implement, chip/IsaWitness/Chip/GB10/Data.lean; or under
+`PSTATE.EL != EL0` read in a clean entry with no level write since). Clean entry ignores calls from dead functions; the
+two are computed jointly (each justification is about the caller's earlier entry).
+
+(v2.7) The joint dead / clean computation runs until the dead set is stable (v2.6 stopped after three rounds, before
+the AArch32 exception-return callers were dead). A disjunction or Bool `if` of two EL2-guarded sides carries the
+weaker rank (`e2g:k`). Small Bool-valued model functions that do not write PSTATE return their EL2 facts to the call
+(`IsInHost`, `EL2Enabled` wrappers). A call site that a Lean lemma on main shows is not reached from an EL0 user state
+(`Debug.UserCtx`) at the caller's entry is dead when the caller is a clean entry with no level write before it
+(`lemma` rows: `TakeReset` from `AArch64_SysRegWrite`, `sysRegWrite_resetSelectors_el0`).
+
+(v2.8) Bool facts are returned for every `SailM Bool` result, also when a parameter is a level (`ELIsInHost`), and
+the returner map runs six rounds (`ELIsInHost` -> `IsInHost` -> `AArch64_SyncExternalAbortTarget`). A one-alternative
+destructuring `let (a, b, ..) := x; body` has the body's facts. A value `if c then a else b` with one side routed `ok`
+and the other parameter k is routed as parameter k (`@e2p:k`, e.g. `SMEAccessTrap`'s `EL0 -> EL1` adjustment).
+
+(v2.9) A pair `(level, flag)` carries the level's rank when the flag is true (`@e2w:k`): rank 0 when the flag is the
+literal `false`, the level's own rank otherwise, an EL2 literal pending (`@isEL2w`) until an enclosing pair `if`
+condition guards it. A destructuring `let (l, f) := x` gives `l` the token `@e2v:id:k` and `f` the fact `@flag:id`;
+a call passing `l` under `f` takes rank k (`Hint_WFE`'s `(target_el, trap)` updates).
+
+(v2.10) `lemma` rows for `GCSDataCheckException` from `GCSPOPM`, `GCSSS1`, `GCSSS2`: those forms end the instruction
+(`EndOfInstruction`) unless `GCSEnabled`, which answers false below EL3 in AArch64 state under the approved GB10
+premise `Gb10ScrGcsEnRes0` (SCR_EL3.GCSEn = 0, `gcsEnabled_gb10_off`).
+
+(v2.11) Re-tested PMU guards. `AArch64_SysRegRead` / `AArch64_SysRegWrite` test `A || (EL2Enabled && B)` and, when it
+holds, re-test `A'` to choose UNDEFINED over `AArch64_SystemAccessTrap EL2`. In a function reading a lemma-backed value
+(`GetNumEventCounters`: `IsaWitness.Std.Debug.Off.getEventCounters_run`, the state-unchanged read of `NUM_PMU_COUNTERS`;
+or the plain `PMSELR_EL0` read), a comparison over such reads gets a canonical form (parameters, constants, reads tagged
+with the number of possible register writes before them, `let` values and beta-redexes unfolded); equal forms are equal
+values, so `A` false is concluded from `A'` false and the disjunction leaves `EL2Enabled`. `GetNumEventCounters` is not
+a register writer (its lemma); a join point counts a write only when one may lie between its definition and the jump.
+SailME bodies are read through `liftM` / `monadLift`. Other functions are walked as before.
+-/
+
+namespace GuardScan
+
+def isModelFn (n : Name) : Bool := (`ArmFull.Functions).isPrefixOf n
+
+/-- The model function a constant belongs to: `ArmFull.Functions.f` for `f`, `f._unsafe_rec`, `f.match_1`, ... -/
+def ownerOf (n : Name) : Name := n.components.take 3 |>.foldl (fun acc c => acc ++ c) Name.anonymous
+
+/-- Guard name established by a call to a guard function, or none. `HaveEL x` is keyed by its EL argument. -/
+def guardOf (e : Expr) : List String :=
+  match e.getAppFn.constName? with
+  | some c =>
+    let s := c.toString
+    if s == "ArmFull.Functions.HaveEL" then
+      match e.getAppArgs.back?.bind (·.constName?) with
+      | some x => ["HaveEL:" ++ (x.components.getLast?.map toString |>.getD "")]
+      | none => []
+    else if s == "ArmFull.Functions.EL2Enabled" then ["EL2Enabled", "HaveEL:EL2"]
+    -- (v2.5) AArch32 state queries: false under UserReady.aarch64 + noAArch32Above (census READY rule)
+    else if s == "ArmFull.Functions.UsingAArch32" then ["UsingAArch32"]
+    else if s == "ArmFull.Functions.ELUsingAArch32" then ["ELUsingAArch32"]
+    -- (v2.5) Debug state: DCPS and debug-state entry
+    else if s == "ArmFull.Functions.Halted" then ["Halted"]
+    else if s.startsWith "ArmFull.Functions.Have" then [(c.components.getLast?.map toString |>.getD "")]
+    else []
+  | none => []
+
+abbrev Facts := List String
+/-- Guards implied by a Bool value being true, and being false. -/
+abbrev PN := Facts × Facts
+/-- A de Bruijn environment entry: the facts of a Bool value, or a do-notation join point (`have jp := fun x => ..`)
+with its defining environment. -/
+inductive Ent where
+  | facts (pn : PN)
+  | jp (id : Nat) (lam : Expr) (env : List Ent)
+  /-- (v2.5) The bottom entry: the value tokens each model function returns (`@nnparam:k`: its parameter `k`'s). -/
+  | ret (m : Std.HashMap Name (List String))
+  deriving Inhabited
+abbrev Env := List Ent
+
+structure Site where
+  caller : Name
+  callee : Name
+  est : Facts
+  /-- (v2.5) The constant (enum literal) passed at each argument position, if any. -/
+  lits : Array (Option Name) := #[]
+  /-- (v2.5) Fault-argument kind at each position (`FaultScan`): `nn`, `param:k` or `?`. -/
+  nnk : Array String := #[]
+  /-- (v2.5d) The argument is the current level (a `readReg PSTATE` value's `.EL`, no PSTATE write before it here). -/
+  curEL : Array Bool := #[]
+  /-- (v2.6) The argument is a `readReg PSTATE` value's `.EL` (any PSTATE writes before it are in `est`). -/
+  elRead : Array Bool := #[]
+  /-- (v2.6) EL2 routing of a level argument: `ok` (not EL2, or EL2 under EL2Enabled), `cur` (ok when the site is
+  reached from a clean entry with no PSTATE write before it: then PSTATE.EL = EL0), `param:k` or `?`. -/
+  e2k : Array String := #[]
+  deriving Inhabited
+
+structure AssertSite where
+  caller : Name
+  msg : String
+  established : Facts
+
+structure St where
+  /-- (v2.5) ElScan: model functions that (transitively) write PSTATE. -/
+  writers : NameSet := {}
+  /-- (v2.6) model functions that (transitively) may change PSTATE.EL; and those with a direct EL-changing write. -/
+  elWriters : NameSet := {}
+  elDirect : NameSet := {}
+  /-- (v2.6) model functions that never return normally (`nrE`). -/
+  noRet : NameSet := {}
+  sites : Array Site := #[]
+  asserts : Array AssertSite := #[]
+  next : Nat := 0
+  walked : Std.HashSet (Nat × List String × List String) := {}
+  walkedIds : Std.HashSet Nat := {}
+
+abbrev M := StateT St Id
+
+def isTrueLit (e : Expr) : Bool := e.isConstOf ``Bool.true
+def isFalseLit (e : Expr) : Bool := e.isConstOf ``Bool.false
+
+def isPureLit (e : Expr) (lit : Expr → Bool) : Bool :=
+  match e.getAppFn.constName?, e.getAppArgs.back? with
+  | some p, some v => p == ``Pure.pure && lit v
+  | _, _ => lit e
+
+def liftNames : List Name := [``MonadLiftT.monadLift, ``MonadLift.monadLift, ``liftM, ``ExceptT.lift, ``StateT.lift]
+
+/-! ### (v2.5) Fault values (`FaultScan`)
+
+A value is *nn* when the `Fault` it carries is not `Fault_None`. The `Fault` of a value is reached through the
+projections `AddressDescriptor.fault`, `FaultRecord.statuscode`, `PhysMemRetStatus.statuscode` (transparent), and a
+`FaultRecord.mk` / `AddressDescriptor.mk` value carries the `Fault` of its first field. Value tokens: `@nnret` (nn by
+construction: a literal other than `Fault_None`, or a result of a function in `nnReturners`), `@nnparam:k` (the
+`Fault` of parameter `k`), `@lv:L` (the `Fault` of the local bound at de Bruijn level `L`). Facts: `nn:L` (the local at
+level `L` is nn: an `IsFault` / `IsFault__2` / `≠ Fault_None` test). -/
+
+def nnProj (c : Name) : Bool :=
+  [`ArmFull.AddressDescriptor.fault, `ArmFull.FaultRecord.statuscode, `ArmFull.PhysMemRetStatus.statuscode].contains c
+
+/-- Functions whose `FaultRecord` result is nn, each with its theorem. -/
+def nnReturners : List (Name × Name) :=
+  [(`ArmFull.Functions.GetPendingPhysicalSError, `IsaWitness.Std.Census.getPendingPhysicalSError_nn)]
+
+/-- A type that is (or returns) a fault value or a record carrying one: the value rules below apply only there. -/
+def isBV2 (e : Expr) : Bool :=
+  e.isAppOfArity ``BitVec 1 && (match e.appArg! with
+    | .lit (.natVal 2) => true
+    | a => a.isAppOfArity ``OfNat.ofNat 3 && a.getAppArgs[1]! == .lit (.natVal 2))
+
+def valTy (t : Expr) : Bool :=
+  (t.find? fun e => isBV2 e || e.isConstOf `ArmFull.FaultRecord || e.isConstOf `ArmFull.ExceptionRecord ||
+    e.isConstOf `ArmFull.AddressDescriptor || e.isConstOf `ArmFull.PhysMemRetStatus || e.isConstOf `ArmFull.Fault).isSome
+
+def isMatcherName (c : Name) : Bool := (c.components.getLast?.map (·.toString.startsWith "match_")).getD false
+
+/-- The facts of tuple component `i` among component tokens `@c{i}|t`. -/
+def compFacts (toks : Facts) (i : Nat) : Facts :=
+  toks.filterMap fun t => let p := s!"@c{i}|"; if t.startsWith p then some (t.drop p.length).toString else none
+
+/-- (v2.8) Component `i` of a destructured pair: its facts; the level component's conditional rank `@e2w:k` becomes
+`@e2v:id:k` and the flag component gets `@flag:id` (`id` names the destructuring). -/
+def pairFacts (toks : Facts) (i : Nat) (id : String) : Facts :=
+  let f := (compFacts toks i).filter (fun t => !t.startsWith "@isEL2w:")
+  let w := (compFacts toks 0).filterMap fun t => if t.startsWith "@e2w:" then some (t.drop 5).toString else none
+  if i == 0 then (f.filter (!·.startsWith "@e2w:")) ++ w.map (s!"@e2v:{id}:" ++ ·)
+  else if i == 1 && !w.isEmpty then f ++ [s!"@flag:{id}"] else f
+
+/-- (v2.5) An action that never returns normally. -/
+def neverReturns (a : Expr) : Bool :=
+  a.getAppFn.isConstOf `ArmFull.Functions.Unreachable ||
+  a.getAppFn.isConstOf ``MonadExcept.throw || a.getAppFn.isConstOf ``MonadExceptOf.throw ||
+  a.getAppFn.isConstOf ``throwThe ||
+  (a.isAppOf `ArmFull.assert && a.getAppNumArgs ≥ 2 && isFalseLit a.getAppArgs[a.getAppNumArgs - 2]!)
+
+def retMap (bv : Env) : Std.HashMap Name (List String) :=
+  match bv.getLast? with | some (.ret m) => m | _ => {}
+
+def isFaultLit (e : Expr) : Option Bool :=
+  match e.constName? with
+  | some n => if (`ArmFull.Fault).isPrefixOf n then some (n != `ArmFull.Fault.Fault_None)
+      -- (v2.5) ElScan: an exception target level EL1..EL3 is nn, EL0 is not
+      else if [`ArmFull.Functions.EL1, `ArmFull.Functions.EL2, `ArmFull.Functions.EL3].contains n then some true
+      else if n == `ArmFull.Functions.EL0 then some false else none
+  | none => none
+
+/-- Strip transparent projections; the level token of a local underneath. -/
+partial def lvTok (bv : Env) (e : Expr) : List String :=
+  match e with
+  | .mdata _ x => lvTok bv x
+  | .bvar i => if i < bv.length then [s!"@lv:{bv.length - 1 - i}"] else []
+  | .app .. => match e.getAppFn.constName?, e.getAppArgs with
+    | some c, as => if nnProj c && as.size == 1 then lvTok bv as[0]! else []
+    | _, _ => []
+  | _ => []
+
+/-- (v2.6) The level literal tokens: EL0, EL1, EL3 are `@e2ok` (never EL2), EL2 is `@isEL2`. -/
+def elLitTok (e : Expr) : Facts :=
+  match e.constName? with
+  | some n => if [`ArmFull.Functions.EL0, `ArmFull.Functions.EL1, `ArmFull.Functions.EL3].contains n then ["@e2ok"]
+      else if n == `ArmFull.Functions.EL2 then ["@isEL2"] else []
+  | none => []
+
+/-- (v2.6) A level EL2 chosen under facts `fs`: 0 under EL2Enabled; 1 under EL2Enabled or `PSTATE.EL == EL2`
+(`atEL2`; then EL2 is the current level, fine under the step invariant J: PSTATE.EL = EL2 -> EL2Enabled); 2 under a
+test that the level is not EL0 (`ELnz`, `notEL0`; such a branch is not taken from a clean entry); none otherwise. -/
+def e2Guard (fs : Facts) : Option Nat :=
+  let rank (g : String) : Option Nat :=
+    if g.startsWith "e2g:" then (g.drop 4).toString.toNat?
+    else if g == "EL2Enabled" then some 0 else if g == "atEL2" then some 1
+    else if g == "ELnz" || g == "notEL0" then some 2 else none
+  if fs.contains "⊥" then some 0 else
+  let rs := fs.filterMap fun g => match g.splitOn "|" with
+    | [a] => rank a
+    | [a, b] => match rank a, rank b with | some x, some y => some (max x y) | _, _ => none
+    | _ => none
+  rs.foldl (fun acc r => match acc with | some a => some (min a r) | none => some r) none
+
+/-- (v2.6) The rank fact of a disjunction of two sides with facts `fa`, `fb`. -/
+def e2Disj (fa fb : Facts) : Facts :=
+  match e2Guard fa, e2Guard fb with
+  | some a, some b => ["e2g:" ++ toString (max a b)]
+  | _, _ => []
+
+def e2Tok : Nat → String
+  | 0 => "@e2ok" | 1 => "@e2cur" | _ => "@e2dead"
+
+/-- (v2.6) Combine two branches' EL2 routing. -/
+def e2Both : Option Nat → Option Nat → Facts
+  | some a, some b => [e2Tok (max a b)]
+  | _, _ => []
+
+def nnToks (f : Facts) : Facts :=
+  f.filterMap fun t =>
+    if t.startsWith "@param:" then some ("@nnparam:" ++ (t.drop 7).toString)
+    else if t == "@nnret" || t.startsWith "@nnparam:" || t.startsWith "@lv:" || t.startsWith "@dead:" ||
+      t.startsWith "@c" then some t
+    else none
+
+/-- (v2.11) Re-tested comparisons are tracked only in a walked function that reads a lemma-backed value (`@retest`
+as the returner-map key `!retest`): `GetNumEventCounters` (`IsaWitness.Std.Debug.Off.getEventCounters_run`: the
+state-unchanged read of `NUM_PMU_COUNTERS`) or `PMSELR_EL0`. -/
+def retestOn (bv : Env) : Bool := (retMap bv).contains `«!retest»
+
+/-- (v2.11) The number of bindings older than variable `i` whose action may write a register (`@wr`). -/
+def wrCount (bv : Env) (i : Nat) : Nat :=
+  ((bv.drop (i + 1)).filter fun x => match x with | .facts f => f.1.contains "@wr" | _ => false).length
+
+/-- (v2.11) A canonical form of a value: parameters (`p{k}`), register reads and `GetNumEventCounters` calls with the
+number of possible register writes before them (`v#n`), constants and literals. Equal forms are equal values. -/
+partial def canonOf (bv : Env) (e : Expr) : Option String :=
+  if e.approxDepth > 40 then none else
+  match e with
+  | .bvar i =>
+    let f := match bv[i]? with | some (.facts f) => f.1 | _ => []
+    match f.find? (·.startsWith "@val:") with
+    | some v => some s!"{(v.drop 5).toString}#{wrCount bv i}"
+    | none => match f.find? (·.startsWith "@cv:") with
+      | some c => some (c.drop 4).toString
+      | none => match f.find? (·.startsWith "@param:") with
+        | some p => some s!"p{(p.drop 7).toString}"
+        | none => if i < bv.length then some s!"v{bv.length - i}" else none
+  | .mdata _ x => canonOf bv x
+  | .lit (.natVal n) => some (toString n)
+  | .lit (.strVal s) => some s!"'{s}'"
+  | .const n _ => some n.toString
+  | .app .. =>
+    match e.getAppFn.constName? with
+    | some n => do
+      let cs ← e.getAppArgs.toList.mapM (canonOf bv)
+      let r := s!"{n}({",".intercalate cs})"
+      if r.length > 4000 then none else return r
+    | none => if e.getAppFn.isLambda then canonOf bv e.headBeta else none
+  | _ => none
+
+/-- (v2.11) Where re-tests are tracked, a pure `let` value carries its canonical form (`@cv:`), so a value computed
+twice from the same reads compares equal. -/
+def cvF (bv : Env) (v : Expr) (f : PN) : PN :=
+  if !retestOn bv then f else
+  match canonOf bv v with
+  | some c => (f.1 ++ ["@cv:" ++ c.replace "|" "/"], f.2)
+  | none => f
+
+/-- (v2.11) A comparison `decide p` over a read value with a canonical form: `re:p` when true, `nre:p` when false. -/
+def reAug (bv : Env) (e : Expr) (args : Array Expr) (r : PN) : PN :=
+  if e.isAppOfArity ``Decidable.decide 2 && retestOn bv then
+    match canonOf bv args[0]! with
+    | some c => if (c.splitOn "#").length > 1 then
+        let c := c.replace "|" "/"; (r.1 ++ ["re:" ++ c], r.2 ++ ["nre:" ++ c]) else r
+    | none => r
+  else r
+
+/-- (v2.11) `re:p|g` with `nre:p` (or `g|re:p`) gives `g`. -/
+def resolveRe (fs : Facts) : Facts := fs.filterMap fun g =>
+  match g.splitOn "|" with
+  | [x, y] => if x.startsWith "re:" && fs.contains ("n" ++ x) then some y
+      else if y.startsWith "re:" && fs.contains ("n" ++ y) then some x else none
+  | _ => none
+
+/-- (v2.11) An action that may write a register (returner-map mark `f!writes`: `writeReg`, transitively). -/
+def mayWrite (bv : Env) (act : Expr) : Bool :=
+  (act.find? fun x => x.isConstOf `ArmFull.writeReg || x.isConstOf `ArmFull.writeRegRef ||
+    (x.constName?.map (fun n => (retMap bv).contains (Name.mkStr n "!writes"))).getD false).isSome
+
+/-- (v2.11) Where re-tests are tracked, a join point counts as entered after a register write. -/
+def jpWr (bv : Env) (f : PN) : PN := if retestOn bv then (f.1 ++ ["@wr"], f.2) else f
+
+/-- (v2.11) Entering a join point defined at `cenv` from `bv`: `@wr` when a possible register write lies between. -/
+def jpWrC (bv cenv : Env) (f : PN) : PN :=
+  let n (e : Env) : Nat := (e.filter fun x => match x with | .facts f => f.1.contains "@wr" | _ => false).length
+  if retestOn bv && n bv > n cenv then (f.1 ++ ["@wr"], f.2) else f
+
+mutual
+/-- (v2.11) The facts bound to the variable of `act >>= fun x => ..`; where re-tests are tracked, `@wr` when `act` may
+write a register, and `@val:v` for a register read or a `GetNumEventCounters` call. -/
+partial def bindF (bv : Env) (act : Expr) : PN :=
+  if !retestOn bv then pn bv act else
+  let w := if mayWrite bv act then ["@wr"] else []
+  -- a `SailME` body lifts `SailM` actions (`liftM` / `monadLift`): the lifted action, for its facts too
+  let act := Id.run do
+    let mut a := act
+    for _ in [0:4] do
+      let a' := a.consumeMData
+      if a'.isAppOf ``liftM || a'.isAppOf ``MonadLiftT.monadLift || a'.isAppOf ``MonadLift.monadLift then
+        a := a'.getAppArgs.back!
+      else a := a'
+    return a
+  let f := pn bv act
+  let last := act.getAppFn.constName?.map (·.components.getLast?.map toString)
+  let v : List String :=
+    if last == some (some "readReg") then
+      (act.getAppArgs.back?.bind (·.constName?)).toList.map fun r => s!"@val:reg:{r}"
+    else if act.isAppOf `ArmFull.Functions.GetNumEventCounters then ["@val:NUM_PMU_COUNTERS"]
+    else []
+  (f.1 ++ w ++ v, f.2)
+
+/-- (v2.8) The conditional level rank of a pair-valued `if` (component tokens `ca`, `cb` of the branches, taken under
+`cp`, `cn`): each side resolved under its condition, the weaker of the two; `@isEL2w:k` while an EL2 is unguarded. -/
+partial def pairIte (ca cb : List (Nat × String)) (cp cn : Facts) : List String :=
+  let wOf (cs : List (Nat × String)) (fs : Facts) : Option Nat :=
+    match (cs.filter (·.1 == 0)).findSome? (fun (_, t) =>
+        if t.startsWith "@e2w:" then (t.drop 5).toString.toNat?.map (fun k => (k, true))
+        else if t.startsWith "@isEL2w:" then (t.drop 8).toString.toNat?.map (fun k => (k, false)) else none) with
+    | some (k, true) => some k
+    | some (k, false) => (e2Guard fs).map (max k)
+    | none => none
+  let pend (cs : List (Nat × String)) : Option Nat := (cs.filter (·.1 == 0)).findSome? fun (_, t) =>
+    if t.startsWith "@isEL2w:" then (t.drop 8).toString.toNat? else none
+  match wOf ca cp, wOf cb cn with
+  | some a, some b => [s!"@c0|@e2w:{max a b}"]
+  | none, some b => (pend ca).toList.map fun a => s!"@c0|@isEL2w:{max a b}"
+  | some a, none => (pend cb).toList.map fun b => s!"@c0|@isEL2w:{max a b}"
+  | none, none => match pend ca, pend cb with
+    | some a, some b => [s!"@c0|@isEL2w:{max a b}"]
+    | _, _ => []
+
+/-- (v2.6) `pn0`, with the EL2 routing tokens of a value `if` appended. -/
+partial def pn (bv : Env) (e : Expr) : PN :=
+  if retestOn bv && (e.isAppOf ``liftM || e.isAppOf ``MonadLiftT.monadLift || e.isAppOf ``MonadLift.monadLift) &&
+      e.getAppNumArgs > 0 then pn bv e.getAppArgs.back! else
+  let args := e.getAppArgs
+  let r := reAug bv e args (pn0 bv e)
+  if e.isApp && e.getAppFn.isConstOf ``ite && args.size == 5 && valTy args[0]! then
+    let ka := e2Of bv args[3]! (condPos bv args[1]!); let kb := e2Of bv args[4]! (condNeg bv args[1]!)
+    let e2v := e2Both ka kb
+    let pk (x : Expr) : List String := ((nnToks (pn bv x).1).find? (·.startsWith "@nnparam:")).toList.map
+      fun t => "@e2p:" ++ (t.drop 9).toString
+    let e2p := match ka, kb with
+      | some 0, none => pk args[4]!
+      | none, some 0 => pk args[3]!
+      | _, _ => (r.1.filter (·.startsWith "@e2p:")).take 0
+    -- (v2.8) a pair-valued `if` typed as a level value: the pair's conditional level rank too
+    let tw : List String := if (args[0]!.find? (·.isAppOf ``Prod)).isNone then [] else
+      let comps (f : Facts) : List (Nat × String) := f.filterMap fun t =>
+        if t.startsWith "@c" then match ((t.drop 2).toString.splitOn "|") with
+          | i :: rest => i.toNat?.map fun n => (n, "|".intercalate rest)
+          | [] => none
+        else none
+      pairIte (comps (pn bv args[3]!).1) (comps (pn bv args[4]!).1) (condPos bv args[1]!) (condNeg bv args[1]!)
+    (r.1.filter (fun t => !(t.startsWith "@c0|@e2w:" || t.startsWith "@c0|@isEL2w:")) ++ e2v ++ e2p ++ tw, r.2)
+  -- (v2.6) a tuple-valued `if` (also monadic): component i true => (c and a_i) or (not c and b_i)
+  else if e.isApp && e.getAppFn.isConstOf ``ite && args.size == 5 &&
+      (args[0]!.find? (·.isAppOf ``Prod)).isSome && !valTy args[0]! then
+    let comps (f : Facts) : List (Nat × String) := f.filterMap fun t =>
+      if t.startsWith "@c" then match ((t.drop 2).toString.splitOn "|") with
+        | i :: rest => i.toNat?.map fun n => (n, "|".intercalate rest)
+        | [] => none
+      else none
+    let ca := comps (pn bv args[3]!).1; let cb := comps (pn bv args[4]!).1
+    let cp := condPos bv args[1]!; let cn := condNeg bv args[1]!
+    let plain (g : String) : Bool := !(g.startsWith "@" || g.startsWith "pv" || g.startsWith "arg:" ||
+      g.startsWith "nn:" || (g.splitOn "|").length > 1)
+    let comb (fa fb : Facts) : Facts :=
+      if fa.contains "⊥" then fb else if fb.contains "⊥" then fa else
+      fa.filter fb.contains ++ ((fa.filter plain).flatMap fun x => (fb.filter plain).filterMap fun y =>
+        if x == y then none else some (x ++ "|" ++ y))
+    -- (v2.8) a pair's conditional level rank (`pairIte`)
+    let tw : List String := pairIte ca cb cp cn
+    let idx := ((ca ++ cb).map (·.1)).eraseDups
+    let toks := tw ++ idx.flatMap fun i =>
+      let fa := cp ++ (ca.filter (·.1 == i)).map (·.2)
+      let fb := cn ++ (cb.filter (·.1 == i)).map (·.2)
+      ((comb fa fb ++ e2Disj fa fb).filter (fun g => !g.startsWith "@")).eraseDups.map (s!"@c{i}|" ++ ·)
+    (r.1 ++ toks, r.2)
+  else r
+
+partial def pn0 (bv : Env) (e : Expr) : PN :=
+  match e with
+  | .bvar i => match bv[i]? with | some (.facts f) => f | _ => ([], [])
+  | .mdata _ x => pn bv x
+  | .letE _ _ v b _ => if v.isLambda then pn (.jp 0 v bv :: bv) b else pn (.facts (cvF bv v (pn bv v)) :: bv) b
+  | .const .. =>
+    -- a literal: the branch where `false` is true (or `true` is false) is dead, so every guard holds there
+    if isFalseLit e then (["⊥"], []) else if isTrueLit e then ([], ["⊥"])
+    -- (v2.5) a fault / target-level literal other than Fault_None / EL0 is nn by construction
+    else if isFaultLit e == some true then ("@nnret" :: elLitTok e, []) else (elLitTok e, [])
+  | .app .. =>
+    let args := e.getAppArgs
+    let g := guardOf e
+    if !g.isEmpty then (g, []) else
+    match specialPN bv e args with
+    | some r => r
+    | none =>
+    if let .bvar i := e.getAppFn then
+      match bv[i]?, args[0]? with
+      | some (.jp _ (.lam _ _ jb _) cenv), some a => pn (.facts (jpWrC bv cenv (pn bv a)) :: cenv) jb
+      | _, _ => ([], [])
+    else
+    match e.getAppFn.constName? with
+    | some c =>
+      if liftNames.contains c && args.size > 0 then pn bv args.back!
+      -- (v2.5) `have x := v; b` (`letFun v (fun x => b)`): like a `let`
+      else if c == ``letFun && args.size == 4 && args[3]!.isLambda then
+        pn (.facts (pn bv args[2]!) :: bv) args[3]!.bindingBody!
+      else if c == ``Pure.pure && args.size == 4 then pn bv args[3]!
+      else if c == ``not && args.size == 1 then let (p, n) := pn bv args[0]!; (n, p)
+      else if c == ``and && args.size == 2 then
+        let (p1, _) := pn bv args[0]!; let (p2, _) := pn bv args[1]!; (p1 ++ p2, [])
+      else if c == ``or && args.size == 2 then
+        -- (v2.6) `a || b` true: the facts common to both, plus `x|y` for plain facts x of a and y of b
+        let (p1, n1) := pn bv args[0]!; let (p2, n2) := pn bv args[1]!
+        let plain (g : String) : Bool := !(g.startsWith "@" || g.startsWith "pv" || g.startsWith "arg:" ||
+          g.startsWith "nn:" || (g.splitOn "|").length > 1)
+        let pos := if p1.contains "⊥" then p2 else if p2.contains "⊥" then p1 else
+          p1.filter p2.contains ++ ((p1.filter plain).flatMap fun x => (p2.filter plain).filterMap fun y =>
+            if x == y then none else some (x ++ "|" ++ y))
+        (pos ++ e2Disj p1 p2, n1 ++ n2)
+      else if c == ``Bind.bind && args.size == 6 && neverReturns args[4]! then
+        -- (v2.5) `Unreachable ()`, `assert false`, `throw e` never return: the continuation's value is never produced
+        (["@nnret", "⊥"], ["⊥"])
+      else if neverReturns e then (["@nnret", "⊥"], ["⊥"])
+      else if c == ``Bind.bind && args.size == 6 then
+        match args[5]! with
+        | .lam _ _ b _ => pn (.facts (bindF bv args[4]!) :: bv) b
+        | .bvar i => match bv[i]? with
+          | some (.jp _ (.lam _ _ jb _) cenv) => pn (.facts (jpWrC bv cenv (bindF bv args[4]!)) :: cenv) jb
+          | _ => ([], [])
+        | _ => ([], [])
+      else if (c == ``ite || c == ``dite) && args.size == 5 then
+        let t := args[3]!; let el := args[4]!
+        let plain (g : String) : Bool := !(g.startsWith "@" || g.startsWith "pv" || g.startsWith "arg:" ||
+          g.startsWith "nn:" || (g.splitOn "|").length > 1)
+        let ty := args[0]!
+        let boolTy := ty.isConstOf ``Bool || (ty.isApp && ty.appArg!.isConstOf ``Bool)
+        if boolTy then
+          -- (v2.5) a Bool value `if c then a else b` (also through join points): true ⇒ (c ∧ a) ∨ (¬c ∧ b), false
+          -- likewise. A branch whose own facts contain ⊥ cannot give that value; otherwise the common facts, plus
+          -- `x|y` for plain guards x, y of the two branches.
+          let pa := pn bv t; let pb := pn bv el
+          let cp := condPos bv args[1]!; let cn := condNeg bv args[1]!
+          let comb (fa fb : Facts) : Facts :=
+            if fa.contains "⊥" then fb else if fb.contains "⊥" then fa else
+            fa.filter fb.contains ++ ((fa.filter plain).flatMap fun x => (fb.filter plain).filterMap fun y =>
+              if x == y then none else some (x ++ "|" ++ y))
+          (comb (cp ++ pa.1) (cn ++ pb.1) ++ e2Disj (cp ++ pa.1) (cn ++ pb.1),
+           comb (cp ++ pa.2) (cn ++ pb.2) ++ e2Disj (cp ++ pa.2) (cn ++ pb.2))
+        else
+        -- if c then t else false: true ⇒ c ∧ t ;  if c then true else el: false ⇒ ¬c ∧ ¬el
+        let pos := if isPureLit el isFalseLit then condPos bv args[1]! ++ (pn bv t).1 else []
+        let neg := if isPureLit t isTrueLit then condNeg bv args[1]! ++ (pn bv el).2 else []
+        (pos, neg)
+      else ([], [])
+    | none => ([], [])
+  | _ => ([], [])
+
+/-- (v2.5) Value markers and comparisons: a `readReg PSTATE` result is `@PSTATE`, its `EL` field `@EL`, a parameter
+of the walked function `@param:k`. `PSTATE.EL == EL0` gives `atEL0` / `notEL0`; `param == Literal` gives
+`arg:k=Literal` / `arg:k≠Literal` (`bne` swaps them). -/
+partial def specialPN (bv : Env) (e : Expr) (args : Array Expr) : Option PN := do
+  let c ← e.getAppFn.constName?
+  -- (v2.5) fault values
+  if nnProj c && args.size == 1 then return (nnToks (pn bv args[0]!).1 ++ lvTok bv args[0]!, [])
+  if (c == `ArmFull.FaultRecord.mk || c == `ArmFull.AddressDescriptor.mk) && args.size > 0 then
+    if let some b := isFaultLit args[0]! then return (if b then ["@nnret"] else [], [])
+    return (nnToks (pn bv args[0]!).1 ++ lvTok bv args[0]!, [])
+  if nnReturners.any (·.1 == c) then return (["@nnret"], [])
+  -- (v2.5) a model function with returned value tokens: its `@nnparam:k` become the tokens of argument `k`
+  if let some rt := (retMap bv).get? c then
+    return (rt.flatMap (fun t =>
+      if t.startsWith "@nnparam:" then
+        match (t.drop 9).toString.toNat? with
+        | some k => match args[k]? with
+          | some a => nnToks (pn bv a).1 ++ lvTok bv a
+          | none => []
+        | none => []
+      else if t.startsWith "@bpos:" then [(t.drop 6).toString]
+      else [t]), [])
+  -- (v2.5) `ExceptionRecord.pavalid`: the record's tokens, marked `pv` (a Bool, not a fault value); a record built
+  -- with `pavalid := false` is `@nnret`, otherwise it carries the tokens of the record its `pavalid` is read from
+  if c == `ArmFull.ExceptionRecord.pavalid && args.size == 1 then
+    return ((nnToks (pn bv args[0]!).1 ++ lvTok bv args[0]!).map ("pv" ++ ·), [])
+  if c == `ArmFull.ExceptionRecord.mk && args.size == 10 then
+    if isFalseLit args[6]! then return (["@nnret"], [])
+    return ((pn bv args[6]!).1.filterMap (fun t => if t.startsWith "pv@" then some (t.drop 2).toString else none), [])
+  -- (v2.5) a tuple `(a, b)`: component tokens `@c0|t` (a's), `@c{i+1}|t` (b's components, or `@c1|t`)
+  if c == ``Prod.mk && args.size == 4 then
+    -- (v2.6) a Bool component's facts too (`⊥` for `false`)
+    let bf (f : Facts) : Facts := f.filter fun g => !(g.startsWith "@" || g.startsWith "pv")
+    let ta := (nnToks (pn bv args[2]!).1 ++ lvTok bv args[2]! ++ bf (pn bv args[2]!).1).map ("@c0|" ++ ·)
+    let pb := (pn bv args[3]!).1
+    let tb := if args[3]!.isAppOfArity ``Prod.mk 4 then
+        pb.filterMap fun t => if t.startsWith "@c" then
+          match ((t.drop 2).toString.splitOn "|") with
+          | i :: rest => i.toNat?.map fun n => s!"@c{n+1}|" ++ "|".intercalate rest
+          | [] => none
+        else none
+      else (nnToks pb ++ lvTok bv args[3]! ++ bf pb).map ("@c1|" ++ ·)
+    -- (v2.8) a pair (level, flag): the level's EL2 rank when the flag is true (`@e2w:k`), `@isEL2w:k` while an EL2
+    -- literal awaits its guard (resolved by enclosing tuple `if` conditions); a `false` flag gives rank 0
+    let tw : List String := if args[3]!.isAppOfArity ``Prod.mk 4 then [] else
+      let pa := (pn bv args[2]!).1
+      if pb.contains "⊥" then ["@c0|@e2w:0"]
+      else if pa.contains "@e2ok" then ["@c0|@e2w:0"]
+      else if pa.contains "@e2cur" || pa.contains "@EL" then ["@c0|@e2w:1"]
+      else if pa.contains "@isEL2" then ["@c0|@isEL2w:0"]
+      else (pa.filterMap fun t => if t.startsWith "@e2v:" then
+          match ((t.drop 5).toString.splitOn ":") with
+          | [id, k] => if pb.contains s!"@flag:{id}" then some s!"@c0|@e2w:{k}" else none
+          | _ => none
+        else none).take 1
+    if !(ta ++ tb ++ tw).isEmpty then return (ta ++ tb ++ tw, [])
+    none
+  -- (v2.5) ElScan: `decide (toNat x.EL > toNat ELk)` / `≥ ELk+1` with x a `readReg PSTATE`: PSTATE.EL ≠ EL0 (`ELnz`)
+  if c == ``Decidable.decide && args.size == 2 then
+    let p := args[0]!
+    let isEL (x : Expr) : Bool := x.isAppOfArity ``BitVec.toNat 2 && (pn bv x.appArg!).1.contains "@EL"
+    let litEL (x : Expr) : Option Name :=
+      if x.isAppOfArity ``BitVec.toNat 2 then x.appArg!.constName? else none
+    -- `toNat x > toNat y` with x parameter k: x ≠ EL0 (`arg:k≠EL0`, as `param == EL0` failing gives)
+    if p.isAppOfArity ``GT.gt 4 && p.getAppArgs[2]!.isAppOfArity ``BitVec.toNat 2 then
+      if let some t := (pn bv p.getAppArgs[2]!.appArg!).1.find? (·.startsWith "@param:") then
+        return ([s!"arg:{(t.drop 7).toString}≠ArmFull.Functions.EL0"], [])
+    if (p.isAppOfArity ``GT.gt 4 || p.isAppOfArity ``GE.ge 4) && isEL p.getAppArgs[2]! then
+      match litEL p.getAppArgs[3]! with
+      | some l =>
+        let strict := p.isAppOfArity ``GT.gt 4
+        if (strict && [`ArmFull.Functions.EL0, `ArmFull.Functions.EL1, `ArmFull.Functions.EL2].contains l) ||
+           (!strict && [`ArmFull.Functions.EL1, `ArmFull.Functions.EL2, `ArmFull.Functions.EL3].contains l)
+        then return (["ELnz"], [])
+        none
+      | none => none
+    none
+  -- (v2.5) a matcher (`let (a, b) := x`, `match`): the value tokens every alternative's body has (alternatives are
+  -- the lambda arguments after the motive), combined as for `ite`
+  if (c.components.getLast?.map (·.toString.startsWith "match_")).getD false && args.size > 0 &&
+      valTy args[0]! then
+    let alts := (args.toList.drop 1).filter (·.isLambda)
+    if alts.isEmpty then none
+    -- a destructuring `match x with | (a, b, ..) => ..` binds the components' tokens
+    let dt := if args.size == 3 then (pn bv args[1]!).1 else []
+    if args.size == 3 && alts.length == 1 then
+      let mut b := args[2]!
+      let mut env := bv
+      let mut i := 0
+      while b.isLambda do
+        env := .facts (pairFacts dt i (toString e.hash), []) :: env
+        b := b.bindingBody!
+        i := i + 1
+      let (p, n) := pn env b
+      return (p ++ lvTok env b, n)
+    let body (a : Expr) : Facts := Id.run do
+      let mut b := a
+      let mut env := bv
+      let mut i := 0
+      while b.isLambda do
+        env := .facts (compFacts dt i, []) :: env
+        b := b.bindingBody!
+        i := i + 1
+      return nnToks (pn env b).1 ++ lvTok env b
+    let ts := alts.map body
+    let safe (t : Facts) : Bool := t.any (fun x => x == "@nnret" || x.startsWith "@dead:")
+    -- the alternatives that are not nn by construction must agree; a nn one adds its dead tokens
+    let open_ := ts.filter (fun t => !safe t)
+    let deads := (ts.filter safe).flatMap (·.filter (·.startsWith "@dead:"))
+    let r : Facts := match open_ with
+      | [] => (ts.flatMap (·.filter (fun x => x == "@nnret" || x.startsWith "@dead:"))).eraseDups
+      | t :: rest => if t.isEmpty then [] else (rest.foldl (fun acc u => acc.filter u.contains) t) ++ deads
+    if !r.isEmpty then return (r, [])
+    none
+  -- a value `if b then x else y`: nn when both are (one nn by construction: the other's tokens)
+  if c == ``ite && args.size == 5 && valTy args[0]! then
+    let tk0 (x : Expr) : Facts := nnToks (pn bv x).1 ++ lvTok bv x
+    -- ElScan: a branch that reads PSTATE.EL under its own `ELnz` condition, with no model call in between (so no
+    -- PSTATE write), is nn
+    let elOk (x : Expr) (fs : Facts) : Bool :=
+      fs.contains "ELnz" && (pn bv x).1.contains "@EL" &&
+        !(x.getUsedConstants.any fun c => isModelFn c || c == `ArmFull.writeReg)
+    -- a branch under a guard GB10 does not implement (FEAT_PFAR, FEAT_RME) is dead: `@dead:G`
+    let dead (fs : Facts) : Facts := fs.filter (fun g => g == "HavePFAR" || g == "HaveRME") |>.map ("@dead:" ++ ·)
+    -- a dead branch is nn given G off: `@nnret` with the conjunctive requirement `@dead:G`
+    let tk' (x : Expr) (fs : Facts) : Facts :=
+      let t0 := tk0 x
+      -- ElScan: parameter k in a branch under `param k != EL0`
+      let pOk := t0.any fun t => t.startsWith "@nnparam:" && fs.contains s!"arg:{(t.drop 9).toString}≠ArmFull.Functions.EL0"
+      let t := if elOk x fs || pOk then ["@nnret"] else t0
+      if t.isEmpty && !(dead fs).isEmpty then "@nnret" :: dead fs else t
+    let ta := tk' args[3]! (condPos bv args[1]!); let tb := tk' args[4]! (condNeg bv args[1]!)
+    let safe (t : Facts) : Bool := t.any (fun x => x == "@nnret" || x.startsWith "@dead:")
+    let r := if safe ta && !tb.isEmpty then tb ++ ta.filter (·.startsWith "@dead:")
+      else if safe tb && !ta.isEmpty then ta ++ tb.filter (·.startsWith "@dead:") else ta.filter tb.contains
+    if !r.isEmpty then return (r, [])
+  if (c == `ArmFull.Functions.IsFault || c == `ArmFull.Functions.IsFault__2) && args.size == 1 then
+    return ((lvTok bv args[0]!).map (fun t => "nn:" ++ (t.drop 4).toString), [])
+  let last := c.components.getLast?.map toString
+  if last == some "readReg" then
+    let r ← args.back?.bind (·.constName?)
+    if r.toString.endsWith "PSTATE" then return (["@PSTATE"], [])
+    none
+  if c.toString.endsWith "ProcState.EL" && args.size == 1 then
+    if (pn bv args[0]!).1.contains "@PSTATE" then return (["@EL"], [])
+    none
+  if c.toString.endsWith "ProcState.nRW" && args.size == 1 then
+    if (pn bv args[0]!).1.contains "@PSTATE" then return (["@nRW"], [])
+    none
+  if (c == ``BEq.beq || c == ``bne) && args.size == 4 then
+    let (pa, _) := pn bv args[2]!
+    -- `PSTATE.nRW == 0#1`: AArch64 state (`nRW0`) or AArch32 state (`UsingAArch32`)
+    if pa.contains "@nRW" then
+      let natOf (e : Expr) : Option Nat := match e with
+        | .lit (.natVal v) => some v
+        | _ => if e.isAppOfArity ``OfNat.ofNat 3 then
+            (match e.getAppArgs[1]! with | .lit (.natVal v) => some v | _ => none) else none
+      -- `0#1` is `BitVec.ofNat 1 0`: the value is the last argument
+      let lit : Option Nat :=
+        if args[3]!.isAppOfArity ``BitVec.ofNat 2 then natOf args[3]!.getAppArgs[1]!
+        else if args[3]!.isAppOfArity ``OfNat.ofNat 3 then natOf args[3]! else none
+      let r : PN ← match lit with
+        | some 0 => some (["nRW0"], ["UsingAArch32"])
+        | some 1 => some (["UsingAArch32"], ["nRW0"])
+        | _ => none
+      return if c == ``bne then (r.2, r.1) else r
+    let l ← args[3]!.getAppFn.constName?
+    -- (v2.5) `x != Fault_None`
+    if l == `ArmFull.Fault.Fault_None then
+      let f := (lvTok bv args[2]!).map (fun t => "nn:" ++ (t.drop 4).toString)
+      return if c == ``bne then (f, []) else ([], f)
+    let r : PN ←
+      if pa.contains "@EL" && l == `ArmFull.Functions.EL0 then some (["atEL0"], ["notEL0", "ELnz"])
+      -- (v2.6) `PSTATE.EL == ELk` with k ≠ EL0: the level is not EL0
+      else if pa.contains "@EL" && l == `ArmFull.Functions.EL2 then some (["notEL0", "ELnz", "atEL2"], [])
+      else if pa.contains "@EL" && [`ArmFull.Functions.EL1, `ArmFull.Functions.EL3].contains l
+      then some (["notEL0", "ELnz"], [])
+      else if pa.contains s!"@except:{l}" then none
+      else (pa.find? (·.startsWith "@param:")).map fun p =>
+        ([s!"arg:{p.drop 7}={l}"], [s!"arg:{p.drop 7}≠{l}"])
+    return if c == ``bne then (r.2, r.1) else r
+  -- (v2.5) `if b then Literal else x` with `x` a parameter value (a Sail `var` set to another literal on a path):
+  -- the value is the parameter or one of the literals, recorded as `@except:Literal`
+  if c == ``ite && args.size == 5 then
+    let side (x : Expr) : Option (Option String × List String) :=
+      if x.isConst && !(isTrueLit x || isFalseLit x) then some (none, [s!"@except:{x.constName!}"])
+      else
+        let f := (pn bv x).1
+        (f.find? (·.startsWith "@param:")).map fun p => (some p, f.filter (·.startsWith "@except:"))
+    let (p1, e1) ← side args[3]!
+    let (p2, e2) ← side args[4]!
+    let p ← match p1, p2 with
+      | some p, none | none, some p => some p
+      | some p, some q => if p == q then some p else none
+      | none, none => none
+    return (p :: e1 ++ e2, [])
+  none
+
+/-- (v2.6) EL2 routing of a level value `x` reached under facts `fs` (see `e2Guard`): a level literal other than EL2
+is 0, the current level 1. -/
+partial def e2Of (bv : Env) (x : Expr) (fs : Facts) : Option Nat :=
+  let fs := fs ++ resolveRe fs
+  let t := (pn bv x).1
+  let own : Option Nat := if t.contains "@e2ok" then some 0 else if t.contains "@e2cur" || t.contains "@EL" then some 1
+    else if t.contains "@e2dead" then some 2 else if t.contains "@isEL2" then e2Guard fs else none
+  -- (v2.8) a destructured pair's level, used where its flag holds
+  let own := own.orElse fun _ => t.findSome? fun g => if g.startsWith "@e2v:" then
+      match ((g.drop 5).toString.splitOn ":") with
+      | [id, k] => if fs.contains s!"@flag:{id}" then k.toNat? else none
+      | _ => none
+    else none
+  let dead : Option Nat := if fs.contains "ELnz" || fs.contains "notEL0" then some 2 else none
+  if fs.contains "⊥" || t.contains "⊥" then some 0 else
+  match own, dead with
+  | some a, _ => some a
+  | none, d => d
+
+/-- Guards established when condition `c` (usually `b = true`) holds. -/
+partial def condPos (bv : Env) (c : Expr) : Facts :=
+  if c.isAppOfArity ``Eq 3 then
+    let l := c.getAppArgs[1]!; let r := c.getAppArgs[2]!
+    if isTrueLit r then (pn bv l).1 else if isFalseLit r then (pn bv l).2 else []
+  else if c.isAppOfArity ``Not 1 then condNeg bv c.getAppArgs[0]!
+  else (pn bv c).1
+
+/-- Guards established when condition `c` fails. -/
+partial def condNeg (bv : Env) (c : Expr) : Facts :=
+  if c.isAppOfArity ``Eq 3 then
+    let l := c.getAppArgs[1]!; let r := c.getAppArgs[2]!
+    if isTrueLit r then (pn bv l).2 else if isFalseLit r then (pn bv l).1 else []
+  else if c.isAppOfArity ``Not 1 then condPos bv c.getAppArgs[0]!
+  else (pn bv c).2
+end
+
+mutual
+partial def walkJp (self : Name) (est : Facts) (id : Nat) (lam : Expr) (cenv : Env) (arg : PN) (more : List PN := [])
+    : M Unit := do
+  let key := (id, est.eraseDups, arg.1.eraseDups ++ ["|"] ++ arg.2.eraseDups)
+  if (← get).walked.contains key then return
+  modify fun s => { s with walked := s.walked.insert key, walkedIds := s.walkedIds.insert id }
+  match lam with
+  | .lam _ _ b _ =>
+    -- (v2.5) a join point taking several values (do-notation threads mutable variables through it): bind each
+    let mut env := .facts arg :: cenv
+    let mut body := b
+    for a in more do
+      match body with
+      | .lam _ _ b' _ => env := .facts a :: env; body := b'
+      | _ => pure ()
+    walk self env est body
+  | _ => walk self cenv est lam
+
+partial def walk (self : Name) (bv : Env) (est : Facts) (e : Expr) : M Unit := do
+  match e with
+  | .lam _ _ b _ => walk self (.facts ([], []) :: bv) est b
+  | .letE _ _ v b _ =>
+    if v.isLambda then
+      let id := v.hash.toNat
+      walk self (.jp id v bv :: bv) est b
+      -- a join point never reached through a recognised call is still walked once, with no facts
+      unless (← get).walkedIds.contains id do walkJp self est id v bv (jpWr bv ([], []))
+    else
+      walk self bv est v; walk self (.facts (cvF bv v (pn bv v)) :: bv) est b
+  | .mdata _ x => walk self bv est x
+  | .proj _ _ x => walk self bv est x
+  | .app .. =>
+    let fn := e.getAppFn
+    let args := e.getAppArgs
+    if let .bvar i := fn then
+      if let some (.jp id lam cenv) := bv[i]? then
+        for a in args do walk self bv est a
+        return ← walkJp self est id lam cenv (jpWrC bv cenv (match args[0]? with | some a => pn bv a | none => ([], [])))
+          ((args.toList.drop 1).map (pn bv))
+    if let some c := fn.constName? then
+      if c == `ArmFull.assert then
+        if let some (.lit (.strVal msg)) := args.back? then
+          modify fun s => { s with asserts := s.asserts.push ⟨self, msg, est⟩ }
+      -- (v2.5) `have x := v; b` elaborates to `letFun v (fun x => b)`: bind the facts of `v` like a `let`
+      if c == ``letFun && args.size == 4 then
+        if let .lam _ _ b _ := args[3]! then
+          walk self bv est args[2]!
+          return ← walk self (.facts (pn bv args[2]!) :: bv) est b
+      -- (v2.5) `let (a, b, ..) := x`: walk the alternative with the components' tokens bound
+      if isMatcherName c && args.size == 3 && args[2]!.isLambda then
+        walk self bv est args[1]!
+        let dt := (pn bv args[1]!).1
+        let mut b := args[2]!
+        let mut env := bv
+        let mut i := 0
+        while b.isLambda do
+          env := .facts (pairFacts dt i (toString e.hash), []) :: env
+          b := b.bindingBody!
+          i := i + 1
+        return ← walk self env est b
+      if isModelFn c then
+        let c := ownerOf c
+        let lits := args.map fun a => if a.isConst then a.constName? else none
+        let nnk := args.map fun a =>
+          if isFaultLit a == some true then "nn" else
+          let toks := nnToks (pn bv a).1 ++ lvTok bv a
+          -- `@dead:G` tokens: the value is nn only with G off (GB10); recorded as a `+dead:G` suffix
+          let dsfx := match (toks.filter (·.startsWith "@dead:")).eraseDups with
+            | [] => ""
+            | ds => "+dead:" ++ ",".intercalate (ds.map (fun t => (t.drop 6).toString))
+          let toks := toks.filter (fun t => !t.startsWith "@dead:")
+          let base :=
+          if (pn bv a).1.contains "@EL" && est.contains "ELnz" then "nn" else
+          if toks.any (fun t => t.startsWith "@nnparam:" && est.contains s!"arg:{(t.drop 9).toString}≠ArmFull.Functions.EL0")
+          then "nn" else
+          if toks.contains "@nnret" || toks.any (fun t => t.startsWith "@lv:" && est.contains ("nn:" ++ (t.drop 4).toString))
+          then "nn"
+          else match toks.find? (·.startsWith "@nnparam:") with
+            | some t => "param:" ++ (t.drop 9).toString
+            | none => "?"
+          -- a call made under a guard GB10 does not implement is dead there (used only when the value is unknown)
+          let siteDead := (est.filter (fun g => g == "HavePFAR" || g == "HaveRME")).eraseDups
+          if base == "?" then (if siteDead.isEmpty then base else "nn+dead:" ++ ",".intercalate siteDead)
+          else base ++ dsfx
+        unless c == self do
+          let curEL := args.map fun a => (pn bv a).1.contains "@EL" && !(est.any (·.startsWith "ELis:")) &&
+            !est.contains "PSw"
+          let elRead := args.map fun a => (pn bv a).1.contains "@EL"
+          let e2k := args.map fun a =>
+            match e2Of bv a est with
+            | some 0 => "ok"
+            | some 1 => "cur"
+            | some _ => "dead0"
+            | none => match (pn bv a).1.find? (·.startsWith "@e2p:") with
+              | some t => "param:" ++ (t.drop 5).toString
+              | none => match (nnToks (pn bv a).1).find? (·.startsWith "@nnparam:") with
+                | some t => "param:" ++ (t.drop 9).toString
+                | none => "?"
+          let site : Site := { caller := self, callee := c, est, lits, nnk, curEL, elRead, e2k }
+          modify fun s => { s with sites := s.sites.push site }
+      if c == ``Bind.bind && args.size == 6 then
+        walk self bv est args[4]!
+        -- (v2.5) ElScan: a PSTATE write sets `ELis:t` (t the tokens of the new EL) and drops `ELnz`, unless the new EL
+        -- is read from PSTATE; an action that calls a PSTATE writer drops both
+        let act := args[4]!
+        let est ← if act.isAppOfArity `ArmFull.writeReg 3 && act.getAppArgs[1]!.isConstOf `ArmFull.Register.PSTATE then
+            let v := act.getAppArgs[2]!
+            let elv := if v.isAppOf `ArmFull.ProcState.mk && v.getAppNumArgs > 21 then some v.getAppArgs[21]! else none
+            match elv with
+            | some x =>
+              if (pn bv x).1.contains "@EL" then pure est
+              else
+                let t := if isFaultLit x == some true then ["@nnret"] else nnToks (pn bv x).1
+                pure (est.filter (fun g => g != "ELnz" && !g.startsWith "ELis:") ++ t.map ("ELis:" ++ ·))
+            | none => pure (est.filter (fun g => g != "ELnz" && !g.startsWith "ELis:"))
+          else if est.any (fun g => g == "ELnz" || g.startsWith "ELis:") then
+            let w := (← get).writers
+            if (act.find? fun e => match e.constName? with
+                | some n => w.contains (ownerOf n) && n != self
+                | none => false).isSome
+            then pure (est.filter (fun g => g != "ELnz" && !g.startsWith "ELis:")) else pure est
+          else pure est
+        -- (v2.5d) `PSw`: PSTATE may have been written in this function before here (direct write or a writer call)
+        -- (v2.6) a write keeping the level (`.EL` from a PSTATE read, or a PSTATE value written back) is not counted
+        let wroteDirect := act.isAppOfArity `ArmFull.writeReg 3 && act.getAppArgs[1]!.isConstOf `ArmFull.Register.PSTATE &&
+          (let v := act.getAppArgs[2]!
+           let keeps := if v.isAppOf `ArmFull.ProcState.mk && v.getAppNumArgs > 21 then
+               (pn bv v.getAppArgs[21]!).1.contains "@EL"
+             else (pn bv v).1.contains "@PSTATE"
+           !keeps)
+        if wroteDirect then modify fun s => { s with elDirect := s.elDirect.insert self }
+        let wAll := (← get).elWriters
+        let wroteCall := (act.find? fun e => match e.constName? with
+            | some n => isModelFn n && wAll.contains (ownerOf n) && ownerOf n != self
+            | none => false).isSome
+        let est := if (wroteDirect || wroteCall) && !est.contains "PSw" then est ++ ["PSw"] else est
+        -- (v2.6) after `if c then <never returns> else ..` returns, `c` fails (and the converse)
+        let noRet := (← get).noRet
+        let thr (x : Expr) : Bool := neverReturns x || (match x.getAppFn.constName? with
+          | some n => n.toString.endsWith "sailThrow" || noRet.contains n
+          | none => false)
+        let est := if act.isAppOfArity ``ite 5 then
+            let ia := act.getAppArgs
+            if thr ia[3]! then (est ++ condNeg bv ia[1]!).eraseDups
+            else if thr ia[4]! then (est ++ condPos bv ia[1]!).eraseDups else est
+          else est
+        -- (v2.5) after `ArmFull.assert c msg` returns, `c` holds
+        let est := if args[4]!.isAppOf `ArmFull.assert && args[4]!.getAppNumArgs ≥ 2 then
+          (est ++ (pn bv (args[4]!.getAppArgs[args[4]!.getAppNumArgs - 2]!)).1).eraseDups else est
+        -- (v2.6) the continuation of an action that never returns is not reached
+        if thr args[4]! then return
+        match args[5]! with
+        | .lam _ _ b _ => return ← walk self (.facts (bindF bv args[4]!) :: bv) est b
+        | .bvar i =>
+          if let some (.jp id lam cenv) := bv[i]? then return ← walkJp self est id lam cenv (jpWrC bv cenv (bindF bv args[4]!))
+          return
+        | k => return ← walk self bv est k
+      if (c == ``ite || c == ``dite) && args.size == 5 then
+        walk self bv est args[1]!
+        walk self bv (est ++ condPos bv args[1]!).eraseDups args[3]!
+        walk self bv (est ++ condNeg bv args[1]!).eraseDups args[4]!
+        return
+    else walk self bv est fn
+    for a in args do walk self bv est a
+  | _ => pure ()
+end
+
+/-- (v2.5) Walk a model function's value with its leading parameters marked `@param:k`. -/
+def walkTop (self : Name) (v : Expr) (R : Env := []) : M Unit := do
+  let us := v.getUsedConstants
+  let mut bv : Env := if us.contains `ArmFull.Functions.GetNumEventCounters || us.contains `ArmFull.Register.PMSELR_EL0
+    then R.map (fun x => match x with | .ret m => .ret (m.insert `«!retest» []) | x => x) else R
+  let mut e := v
+  let mut k := 0
+  while e.isLambda do
+    bv := .facts ([s!"@param:{k}"], []) :: bv
+    e := e.bindingBody!
+    k := k + 1
+  walk self bv [] e
+
+
+/-- (v2.6) The action never returns normally: every path ends in a throw (`neverReturns`) or a call of a function in
+`nr`. Join points (`have jp := fun x => ..`) are looked up in `env`. -/
+partial def nrE (nr : NameSet) (env : List Bool) (e : Expr) : Bool :=
+  let lamBody (env : List Bool) (x : Expr) : List Bool × Expr := Id.run do
+    let mut b := x
+    let mut en := env
+    while b.isLambda do
+      en := false :: en
+      b := b.bindingBody!
+    return (en, b)
+  let nrLam (env : List Bool) (x : Expr) : Bool := let (en, b) := lamBody env x; nrE nr en b
+  match e with
+  | .mdata _ x => nrE nr env x
+  | .letE _ _ v b _ => nrE nr ((if v.isLambda then nrLam env v else false) :: env) b
+  | .app .. =>
+    let fn := e.getAppFn
+    let args := e.getAppArgs
+    match fn with
+    | .bvar i => env.getD i false
+    | _ =>
+    match fn.constName? with
+    | some c =>
+      if nr.contains c || neverReturns e || c.toString.endsWith "sailThrow" then true
+      else if c == ``Bind.bind && args.size == 6 then
+        nrE nr env args[4]! || (match args[5]! with
+          | .lam _ _ b _ => nrE nr (false :: env) b
+          | .bvar i => env.getD i false
+          | _ => false)
+      else if (c == ``ite || c == ``dite) && args.size == 5 then nrLam env args[3]! && nrLam env args[4]!
+      else if c == ``letFun && args.size == 4 && args[3]!.isLambda then
+        nrE nr ((if args[2]!.isLambda then nrLam env args[2]! else false) :: env) args[3]!.bindingBody!
+      else if isMatcherName c then
+        let alts := (args.toList.drop 1).filter (·.isLambda)
+        !alts.isEmpty && alts.all (nrLam env)
+      else false
+    | none => false
+  | _ => false
+
+/-- The inventory and schema roots used by ModelErrorCensus.lean. -/
+def censusRoots (env : Environment) : IO (Array Name) := do
+  let forms := ((← IO.FS.readFile "forms.tsv").splitOn "\n").drop 1 |>.filterMap fun l =>
+    match l.splitOn "\t" with | f :: _ => if f.isEmpty then none else some f | [] => none
+  let extra := ["AArch64_CallSupervisor", "AArch64_SoftwareBreakpoint", "AArch64_SPAlignmentFault",
+    "AArch64_BranchTargetException", "AArch64_UndefinedFault", "AArch64_SystemAccessTrap",
+    "AArch64_AdvSIMDFPAccessTrap", "AArch64_TakeException", "AArch64_SysInstr", "AArch64_SysInstrWithResult",
+    "AArch64_SysRegRead", "AArch64_SysRegWrite", "AArch64_SysRegRead128", "AArch64_SysRegWrite128",
+    "AArch64_BranchAddr", "BranchTo", "AArch64_CheckAlignment", "AArch64_TranslateAddress", "Mem_read", "Mem_set",
+    "AArch64_MemSingle_read", "AArch64_MemSingle_set", "__ArmCertEndOfDecode", "__CycleEnd"]
+  return (forms ++ extra).toArray.map (`ArmFull.Functions).str |>.filter env.contains
+
+private def modelCallees (env : Environment) (n : Name) : Array Name :=
+  ((env.find? n).bind (·.value?) |>.map (·.getUsedConstants)).getD #[] |>.filter isModelFn
+
+private def censusReachable (env : Environment) (roots : Array Name) (stop : List Name) : NameSet := Id.run do
+  let mut seen : NameSet := {}
+  let mut todo := roots
+  while h : todo.size > 0 do
+    let n := todo.back
+    todo := todo.pop
+    if seen.contains n || stop.contains n then continue
+    seen := seen.insert n
+    for c in modelCallees env n do
+      unless seen.contains c || stop.contains c do todo := todo.push c
+  return seen
+
+def transactionGuardRows (env : Environment) (roots : Array Name) (sites : Array Site) : List String := Id.run do
+  let fn := (`ArmFull.Functions).str
+  let cut : List Name := [fn "FailTransaction", fn "FailTransaction__1"]
+  let before := censusReachable env roots []
+  let after := censusReachable env roots cut
+  let boundary := after.toList.flatMap fun n => (modelCallees env n).toList.filterMap fun c =>
+    if cut.contains c then some (ownerOf n, c) else none
+  let checked := boundary.eraseDups.all fun (caller, callee) =>
+    let calls := sites.filter fun s => s.caller == caller && s.callee == callee
+    !calls.isEmpty && calls.all (·.est.contains "HaveTME")
+  return ["FFR_set", "P_set", "Z_set"].map fun t =>
+    let dead := !boundary.isEmpty && !roots.any cut.contains && checked &&
+      before.contains (fn t) && !after.contains (fn t)
+    s!"{t}\t{if dead then "GUARDED" else "UNVERIFIED"}\tHaveTME"
+
+private def a32StatusWriters : List String :=
+  ["AArch32_EnterMode", "AArch32_EnterHypMode", "AArch32_EnterMonitorMode"]
+
+private def debugStatusWriters : List String :=
+  ["DCPSInstruction", "AArch64_TakeExceptionInDebugState"]
+
+private def natLiteral? (e : Expr) : Option Nat :=
+  match e with
+  | .lit (.natVal n) => some n
+  | _ =>
+    if e.isAppOfArity ``OfNat.ofNat 3 && e.getAppArgs[0]!.isConstOf ``Nat then
+      match e.getAppArgs[1]! with | .lit (.natVal n) => some n | _ => none
+    else none
+
+/-- Verify every occurrence of a width-specialized call in the live census.
+Reject partial or higher-order uses, and check arguments for nested calls. -/
+private partial def checkStatusCalls (callee : Name) (ok : Array Expr → Bool) (e : Expr) : Bool :=
+  match e with
+  | .const c _ => c != callee
+  | .app .. =>
+    let fn := e.getAppFn
+    let args := e.getAppArgs
+    (if fn.isConstOf callee then ok args else checkStatusCalls callee ok fn) &&
+      args.all (checkStatusCalls callee ok)
+  | .letE _ t v b _ => checkStatusCalls callee ok t && checkStatusCalls callee ok v && checkStatusCalls callee ok b
+  | .lam _ t b _ | .forallE _ t b _ => checkStatusCalls callee ok t && checkStatusCalls callee ok b
+  | .mdata _ b | .proj _ _ b => checkStatusCalls callee ok b
+  | _ => true
+
+private def binding? (e : Expr) : Option (Expr × Expr) := do
+  if !e.isAppOfArity ``Bind.bind 6 then none
+  else
+    let args := e.getAppArgs
+    let .lam _ _ body _ := args[5]! | none
+    some (args[4]!, body)
+
+private def pstateModeWrite? (e : Expr) : Option Expr := do
+  if !e.isAppOfArity `ArmFull.writeReg 3 then none
+  else
+    let args := e.getAppArgs
+    if !args[1]!.isConstOf `ArmFull.Register.PSTATE then none
+    else
+      let value := args[2]!
+      if value.isAppOf `ArmFull.ProcState.mk then value.getAppArgs[22]? else none
+
+private def pstateRead (e : Expr) : Bool :=
+  e.isAppOfArity `ArmFull.readReg 2 && e.appArg!.isConstOf `ArmFull.Register.PSTATE
+
+private def bitZero (e : Expr) : Bool :=
+  if e.isAppOfArity ``BitVec.ofNat 2 then e.appArg! == mkNatLit 0
+  else e.isAppOfArity ``OfNat.ofNat 3 && e.getAppArgs[1]! == mkNatLit 0
+
+private def readMode (e : Expr) : Bool :=
+  e == .proj `ArmFull.ProcState 22 (.bvar 0) ||
+    (e.isAppOfArity `ArmFull.ProcState.nRW 1 && e.appArg! == .bvar 0)
+
+private def spsr := `ArmFull.Functions.SPSR_set
+
+/-- A write fixing nRW to 0, a read from that state, a write preserving
+that mode, then the SPSR write. -/
+private def a64Prefix (e : Expr) : Bool :=
+  (do
+    let (setMode, rest) ← binding? e
+    let mode ← pstateModeWrite? setMode
+    if !bitZero mode then none else
+      let (getState, rest) ← binding? rest
+      if !pstateRead getState then none else
+        let (preserveMode, rest) ← binding? rest
+        let mode ← pstateModeWrite? preserveMode
+        if !readMode mode then none else
+          let (call, _) ← binding? rest
+          some (call.isAppOfArity spsr 2)).getD false
+
+private partial def occurrences (predicate : Expr → Bool) (e : Expr) : Nat :=
+  (if predicate e then 1 else 0) +
+  match e with
+  | .app f a => occurrences predicate f + occurrences predicate a
+  | .lam _ t b _ | .forallE _ t b _ => occurrences predicate t + occurrences predicate b
+  | .letE _ t v b _ => occurrences predicate t + occurrences predicate v + occurrences predicate b
+  | .proj _ _ b | .mdata _ b => occurrences predicate b
+  | _ => 0
+
+
+def statusRegisterRows (env : Environment) (roots : Array Name) (guarded : NameSet) : List String :=
+  let fn := (`ArmFull.Functions).str
+  let cut := (a32StatusWriters ++ debugStatusWriters).map fn
+  let allGuards := cut.all guarded.contains && !roots.any cut.contains
+  let live := censusReachable env roots cut
+  let proved (target : String) (check : Expr → Bool) : Bool :=
+    let callee := fn target
+    let callers := live.toList.filter fun n => (modelCallees env n).contains callee
+    allGuards && !callers.isEmpty && !roots.contains callee &&
+      callers.all fun n => ((env.find? n).bind (·.value?)).any check
+  let gp := proved "GetPSRFromPSTATE" <| checkStatusCalls (fn "GetPSRFromPSTATE") fun args =>
+    args.size == 2 && natLiteral? args[1]! == some 64 &&
+      [`ArmFull.ExceptionalOccurrenceTargetState.AArch64_NonDebugState,
+       `ArmFull.ExceptionalOccurrenceTargetState.DebugState].any args[0]!.isConstOf
+  let sp := proved "SPSR_set" <| checkStatusCalls spsr fun args =>
+    args.size == 2 && natLiteral? args[0]! == some 64
+  let mode := sp && proved "SPSR_set" fun expr =>
+    let calls := occurrences (·.isConstOf spsr) expr
+    calls > 0 && occurrences a64Prefix expr == calls
+  [s!"GetPSRFromPSTATE\t{if gp then "A64_WIDTH" else "UNVERIFIED"}",
+   s!"SPSR_set\t{if sp then "A64_WIDTH" else "UNVERIFIED"}",
+   s!"SPSR_set\t{if mode then "A64_MODE" else "UNVERIFIED"}"]
+
+end GuardScan
+
+open GuardScan in
+elab "#guard_scan" : command => do
+  let env ← getEnv
+  -- target function, accepted guards, census row label
+  let targets : List (String × List String) :=
+    [("GranuleProtectionCheck", ["HaveRME"]), ("ReportAsGPCException", ["HaveRME"]),
+     ("TakeGPCException", ["HaveRME"]), ("BranchTargetCheck", ["HaveBTIExt"]),
+     ("EncodeLDFSC", ["HaveMTE2Ext"]), ("StoreOnlyTagCheckingEnabled", ["HaveMTEStoreOnlyExt"]),
+     ("GetCurrentEXLOCKEN", ["HaveGCS"]), ("SCR_GEN_read", ["HaveEL:EL3"]),
+     ("AArch64_GetS2TLBContext", ["EL2Enabled"]), ("AArch64_HaveS2TG", ["HaveEL:EL2", "EL2Enabled"]),
+     -- (v2.5) memory tagging: dead without FEAT_MTE2 (census dead roots, tools/census/CoveredOnly.lean)
+     ("AArch64_AccessIsTagChecked", ["HaveMTE2Ext"]), ("AArch64_TagCheckFault", ["HaveMTE2Ext"]),
+     -- (v2.5) AArch32 fault reporting: dead for AArch64 user-level runs (census dead roots `a32`)
+     ("AArch32_FaultSyndrome", ["UsingAArch32", "ELUsingAArch32"]),
+     ("AArch32_CommonFaultStatus", ["UsingAArch32", "ELUsingAArch32"]),
+     ("AArch32_Abort", ["UsingAArch32", "ELUsingAArch32"]),
+     ("AArch32_TakeDataAbortException", ["UsingAArch32", "ELUsingAArch32"]),
+     ("AArch32_TakePrefetchAbortException", ["UsingAArch32", "ELUsingAArch32"]),
+     ("AArch32_AbortSyndrome", ["UsingAArch32", "ELUsingAArch32"]),
+     ("AArch32_TakeVirtualSErrorException", ["UsingAArch32", "ELUsingAArch32"]),
+     ("AArch32_ReportDataAbort", ["UsingAArch32", "ELUsingAArch32"]),
+     -- (v2.5) GCS exceptions: dead without FEAT_GCS (census pav-scan)
+     ("GCSDataCheckException", ["HaveGCS"]),
+     -- (v2.5) ElScan: exception sources off on GB10 (FEAT_GCS, FEAT_LS64_V, FEAT_LS64_ACCDATA) or in Debug state
+     ("EXLOCKException", ["HaveGCS"]), ("CheckST64BVEnabled", ["HaveFeatLS64_V"]),
+     ("CheckST64BV0Enabled", ["HaveFeatLS64_ACCDATA"]), ("DCPSInstruction", ["Halted"]),
+     ("AArch64_TakeExceptionInDebugState", ["Halted"]),
+     -- (v2.5d) row 591: SecurityStateAtEL and the functions passing their level parameter on to it
+     ("GenMPAMatEL", ["EL2Enabled"]), ("StatisticalProfilingEnabled__1", ["EL2Enabled"]),
+     ("ExternalDebugInterruptsDisabled", ["EL2Enabled"]), ("SecurityStateAtEL", ["EL2Enabled"])]
+  -- (v2.5d) (target, level argument position): a literal level other than EL2 is ok; so is the current level from a
+  -- clean-entry function
+  let levelArg : List (String × Nat) := [("SecurityStateAtEL", 0), ("GenMPAMatEL", 1),
+    ("StatisticalProfilingEnabled__1", 0), ("ExternalDebugInterruptsDisabled", 0)]
+  let notEL2 : List String := ["ArmFull.Functions.EL0", "ArmFull.Functions.EL1", "ArmFull.Functions.EL3"]
+  let forwarders : List String := ["GenMPAMatEL", "StatisticalProfilingEnabled__1", "ExternalDebugInterruptsDisabled"]
+  -- (v2.5) returned value tokens of the functions returning a fault or exception record (three rounds: a returner
+  -- may return another's result)
+  -- (v2.5) ElScan: PSTATE writers (direct `writeReg PSTATE`, then every model function using one)
+  unless (getStructureFields env `ArmFull.ProcState)[21]? == some `EL do throwError "ProcState.EL is not field 21"
+  let mut uses : Std.HashMap Name NameSet := {}
+  let mut writers : NameSet := {}
+  for (n, ci) in env.constants.toList do
+    unless isModelFn n do continue
+    let some v := ci.value? | continue
+    let o := ownerOf n
+    uses := uses.insert o ((v.getUsedConstants.foldl (fun acc c => if isModelFn c then acc.insert (ownerOf c) else acc))
+      (uses.getD o {}))
+    if (v.find? fun e => e.isAppOfArity `ArmFull.writeReg 3 &&
+        e.getAppArgs[1]!.isConstOf `ArmFull.Register.PSTATE).isSome then writers := writers.insert o
+  let mut grew := true
+  while grew do
+    grew := false
+    for (o, us) in uses.toList do
+      if !writers.contains o && us.toList.any writers.contains then writers := writers.insert o; grew := true
+  let recTy (t : Expr) : Bool := (t.find? fun e => isBV2 e || e.isConstOf `ArmFull.FaultRecord ||
+    e.isConstOf `ArmFull.ExceptionRecord || e.isConstOf `ArmFull.AddressDescriptor).isSome
+  -- (v2.11) register writers (`writeReg` / `writeRegRef`, transitively): marks `f!writes` in the returner map. A
+  -- lemma-backed reader is not a writer: `GetNumEventCounters () s = .ok (s.regs.bank_Int .NUM_PMU_COUNTERS) s`
+  -- (`IsaWitness.Std.Debug.Off.getEventCounters_run`, by `rfl`)
+  let lemmaReader (o : Name) : Bool := o == `ArmFull.Functions.GetNumEventCounters
+  let mut regW : NameSet := {}
+  for (n, ci) in env.constants.toList do
+    unless isModelFn n do continue
+    let some v := ci.value? | continue
+    let us := v.getUsedConstants
+    if (us.contains `ArmFull.writeReg || us.contains `ArmFull.writeRegRef) && !lemmaReader (ownerOf n) then
+      regW := regW.insert (ownerOf n)
+  let mut grewW := true
+  while grewW do
+    grewW := false
+    for (o, us) in uses.toList do
+      if !regW.contains o && !lemmaReader o && us.toList.any regW.contains then regW := regW.insert o; grewW := true
+  let marks (m : Std.HashMap Name (List String)) : Std.HashMap Name (List String) :=
+    regW.toList.foldl (fun m o => m.insert (Name.mkStr o "!writes") []) m
+  let mut rm : Std.HashMap Name (List String) := {}
+  for _ in [0:6] do
+    let R : Env := [.ret (marks rm)]
+    let mut rm' : Std.HashMap Name (List String) := {}
+    for (n, ci) in env.constants.toList do
+      -- (v2.6) a Bool-returning function (not a PSTATE writer): its EL2 facts, as `@bpos:g`
+      let boolRet := (ci.type.find? fun e => e.isApp && e.appArg!.isConstOf ``Bool &&
+        (e.getAppFn.constName?.map (·.toString.endsWith "SailM")).getD false).isSome
+      -- small bodies only (the fact pass is quadratic in nested ifs)
+      let small := (ci.value?.map (·.getUsedConstants.size)).getD 1000 < 60
+      unless isModelFn n && n == ownerOf n && (recTy ci.type || (boolRet && small && !writers.contains n)) do continue
+      let some v := ci.value? | continue
+      let mut bv : Env := R
+      let mut e := v
+      let mut k := 0
+      while e.isLambda do
+        bv := .facts ([s!"@param:{k}"], []) :: bv
+        e := e.bindingBody!
+        k := k + 1
+      let t := (nnToks (pn bv e).1).eraseDups.filter (fun t => !t.startsWith "@lv:")
+      let t := t ++ ((pn bv e).1.filter (fun t => t == "@e2ok" || t == "@e2cur" || t == "@e2dead")).eraseDups
+      let resBool := (ci.type.getForallBody.find? fun e => e.isApp && e.appArg!.isConstOf ``Bool &&
+        (e.getAppFn.constName?.map (·.toString.endsWith "SailM")).getD false).isSome
+      let bpos := ((pn bv e).1.filter (fun g => g == "EL2Enabled" || g == "atEL2" ||
+        g == "notEL0" || g == "ELnz" || g.startsWith "e2g:")).eraseDups.map ("@bpos:" ++ ·)
+      let t := if !recTy ci.type then bpos else if resBool && !writers.contains n then t ++ bpos else t
+      unless t.isEmpty do rm' := rm'.insert n t
+    rm := rm'
+  let R : Env := [.ret (marks rm)]
+  -- (v2.6) EL writers: a first walk of the functions writing PSTATE directly records those whose write may change
+  -- the level; then every model function using one
+  -- a model function that never returns normally (`IsaWitness.Std.ae_take`, `ae_debug`, Kit/AlwaysErr.lean): its
+  -- level write is never followed by code of its caller
+  let mut nrSet : NameSet := {}
+  let mut nrGrew := true
+  while nrGrew do
+    nrGrew := false
+    for (n, ci) in env.constants.toList do
+      unless isModelFn n && n == ownerOf n && !nrSet.contains n do continue
+      let some v := ci.value? | continue
+      let mut b := v
+      let mut en : List Bool := []
+      while b.isLambda do
+        en := false :: en
+        b := b.bindingBody!
+      if nrE nrSet en b then nrSet := nrSet.insert n; nrGrew := true
+  unless nrSet.contains `ArmFull.Functions.AArch64_TakeException do throwError "nrE: AArch64_TakeException not found"
+  let noReturn : NameSet := nrSet
+  IO.FS.writeFile "census/no-return.tsv" ("\n".intercalate (nrSet.toList.map toString |>.mergeSort (· ≤ ·)) ++ "\n")
+  let mut elWriters : NameSet := {}
+  let mut elDirectAll : NameSet := {}
+  for (n, ci) in env.constants.toList do
+    unless isModelFn n do continue
+    let some v := ci.value? | continue
+    unless (v.find? fun e => e.isAppOfArity `ArmFull.writeReg 3 &&
+        e.getAppArgs[1]!.isConstOf `ArmFull.Register.PSTATE).isSome do continue
+    let owner := ownerOf n
+    let ((), st) := (if n == owner then walkTop owner v R else walk owner R [] v).run { writers }
+    elWriters := elWriters.union st.elDirect
+    elDirectAll := elDirectAll.union st.elDirect
+  grew := true
+  while grew do
+    grew := false
+    for (o, us) in uses.toList do
+      if !elWriters.contains o && us.toList.any (fun u => elWriters.contains u && !noReturn.contains u) then
+        elWriters := elWriters.insert o; grew := true
+  let mut sites : Array Site := #[]
+  let mut asserts : Array AssertSite := #[]
+  for (n, ci) in env.constants.toList do
+    unless isModelFn n do continue
+    let some v := ci.value? | continue
+    -- the model function a constant belongs to: `ArmFull.Functions.f` for `f`, `f._unsafe_rec`, `f.match_1`, ...
+    let owner := ownerOf n
+    let ((), st) := (if n == owner then walkTop owner v R else walk owner R [] v).run { writers, elWriters, noRet := noReturn }
+    sites := sites ++ st.sites
+    asserts := asserts ++ st.asserts
+  let assertionTargets := [
+    ("GetPSRFromPSTATE", "sail-inputs/03-v8_base.sail:7716.38-7716.39", "HaveGCS"),
+    ("SPSR_set", "sail-inputs/03-v8_base.sail:9816.22-9816.23", "UsingAArch32")]
+  let assertionRows := assertionTargets.map fun (caller, msg, guard) =>
+    let sites := asserts.filter fun s => s.caller == (`ArmFull.Functions).str caller && s.msg == msg
+    let guarded := !sites.isEmpty && sites.all (·.established.contains guard)
+    s!"{caller}\t{msg}\t{guard}\t{if guarded then "GUARDED" else "UNVERIFIED"}"
+  IO.FS.writeFile "census/assert-guard.tsv"
+    ("fn\tmsg\tguard\tverdict\n" ++ "\n".intercalate assertionRows ++ "\n")
+  let roots ← censusRoots env
+  let transactionRows := transactionGuardRows env roots sites
+  IO.FS.writeFile "census/transaction-guard.tsv" ("fn\tverdict\tguard\n" ++ "\n".intercalate transactionRows ++ "\n")
+  let byCallee : Std.HashMap Name (Array Site) := sites.foldl
+    (fun m s => m.insert s.callee ((m.getD s.callee #[]).push s)) {}
+  let mut rows : Array String := #["target\tguards\tverdict\tcaller\tlocally_guarded\tcaller_safe"]
+  -- (v2.5d) clean entry: every call of the function precedes any PSTATE write in a caller that is itself clean; a
+  -- function with no model caller is a step entry (PSTATE as at the start of the step). Greatest fixpoint.
+  let allFns : NameSet := sites.foldl (fun acc s => (acc.insert s.caller).insert s.callee) {}
+  -- (v2.6) dead functions: AArch32 decode / execute (entered only in an AArch32 PE state, UserReady.aarch64), and
+  -- functions every call of which is dead (in a dead caller, under ⊥, or under `PSTATE.EL != EL0` read from a clean
+  -- entry with no level write since). Clean entry ignores calls from dead functions. Each justification is about the
+  -- caller's (earlier) entry, so the joint fixpoint is an invariant of the step; three rounds.
+  let a32Fn (n : Name) : Bool := ["ArmFull.Functions.decode_aarch32_", "ArmFull.Functions.execute_aarch32_",
+    "ArmFull.Functions.__DecodeT32", "ArmFull.Functions.__DecodeA32"].any (n.toString.startsWith ·)
+  -- facts false in an EL0 AArch64 user step with no AArch32 level and not in Debug state (UserReady)
+  -- and guards of features GB10 does not implement (chip/IsaWitness/Chip/GB10/Data.lean: FEAT_GCS, FEAT_LS64,
+  -- FEAT_LS64_V, FEAT_LS64_ACCDATA, FEAT_MOPS, FEAT_PFAR, FEAT_RME, FEAT_SME, FEAT_SME2 => some false)
+  let deadFact (g : String) : Bool := g == "⊥" || g == "UsingAArch32" || g == "ELUsingAArch32" || g == "Halted" ||
+    ["HaveGCS", "HaveFeatLS64", "HaveFeatLS64_V", "HaveFeatLS64_ACCDATA", "HaveFeatMOPS", "HavePFAR", "HaveRME",
+      "HaveSME", "HaveSME2"].contains g
+  -- (v2.7) call sites a lemma on main shows are not reached from an EL0 user state (`Debug.UserCtx`) at the caller's
+  -- entry: counted dead in a clean caller with no level write before the site
+  let lemmaDead : List (Name × Name × String) :=
+    [(`ArmFull.Functions.TakeReset, `ArmFull.Functions.AArch64_SysRegWrite,
+      "IsaWitness.Std.UserView.Decode.sysRegWrite_resetSelectors_el0")] ++
+    -- (v2.10) the GCS SYS forms end the instruction when `GCSEnabled` answers false, which it does below EL3 in
+    -- AArch64 state under the approved GB10 premise SCR_EL3.GCSEn = 0
+    ([`ArmFull.Functions.GCSPOPM, `ArmFull.Functions.GCSSS1, `ArmFull.Functions.GCSSS2].map fun k =>
+      (`ArmFull.Functions.GCSDataCheckException, k,
+        "IsaWitness.Chip.GB10.gcsEnabled_gb10_off+IsaWitness.Chip.GB10.Gb10ScrGcsEnRes0"))
+  -- functions not reachable from the step (`__TopLevel`) do not run in it
+  let stepReach : NameSet := (censusReachable env #[`ArmFull.Functions.__TopLevel] []).toList.foldl
+    (fun ns n => ns.insert (ownerOf n)) {}
+  let mut deadFns : NameSet := allFns.toList.foldl
+    (fun acc n => if a32Fn n || !stepReach.contains n then acc.insert n else acc) {}
+  let mut clean : NameSet := allFns
+  let mut chg := true
+  let mut grewDead := true
+  let mut rounds := 0
+  while grewDead && rounds < 100 do
+    grewDead := false
+    rounds := rounds + 1
+    clean := allFns
+    chg := true
+    while chg do
+      chg := false
+      for n in clean.toList do
+        if (byCallee.getD n #[]).any (fun s => !deadFns.contains s.caller &&
+            (s.est.contains "PSw" || !clean.contains s.caller)) then
+          clean := clean.erase n; chg := true
+    chg := true
+    while chg do
+      chg := false
+      for n in allFns.toList do
+        if deadFns.contains n then continue
+        let ss := byCallee.getD n #[]
+        if !ss.isEmpty && ss.all (fun s => deadFns.contains s.caller || s.est.any deadFact ||
+            ((s.est.contains "ELnz" || s.est.contains "notEL0" ||
+              lemmaDead.any (fun (c, k, _) => c == s.callee && k == s.caller)) && clean.contains s.caller &&
+              !s.est.contains "PSw" && !(s.est.any (·.startsWith "ELis:")))) then
+          deadFns := deadFns.insert n; chg := true; grewDead := true
+  -- (v2.6) El2Scan: the EL2 routing of the target level reaching AArch64_TakeException, following level parameters
+  -- (as ElScan). Kinds: `ok` (not EL2, or EL2 under EL2Enabled), `cur` (the current level, or EL2 under
+  -- `EL2Enabled || PSTATE.EL == EL2`: fine under J), `dead0` (under `PSTATE.EL != EL0`: fine when read from a clean
+  -- entry with no level write since, the site is not reached), `param:k`, `?`.
+  let curValid (s : Site) : Bool :=
+    clean.contains s.caller && !s.est.contains "PSw" && !(s.est.any (·.startsWith "ELis:"))
+  let deadSite (s : Site) : Bool := deadFns.contains s.caller || s.est.any deadFact ||
+    ((s.est.contains "ELnz" || s.est.contains "notEL0" ||
+      lemmaDead.any (fun (c, k, _) => c == s.callee && k == s.caller)) && curValid s)
+  let short0 (n : Name) : String := (n.replacePrefix `ArmFull.Functions .anonymous).toString
+  let mut e2todo : Array (Name × Nat) := #[(`ArmFull.Functions.AArch64_TakeException, 0)]
+  let mut e2seen : Std.HashSet (Name × Nat) := {}
+  let mut e2rows : Array String := #["callee\tpos\tcaller\tkind\tstatus"]
+  let mut e2open : Nat := 0
+  while h : e2todo.size > 0 do
+    let (f, k) := e2todo.back; e2todo := e2todo.pop
+    if e2seen.contains (f, k) then continue
+    e2seen := e2seen.insert (f, k)
+    let ss := byCallee.getD f #[]
+    if ss.isEmpty then
+      e2open := e2open + 1
+      e2rows := e2rows.push s!"{short0 f}\t{k}\t-\t-\tOPEN"
+    for s in ss do
+      let kind := s.e2k[k]?.getD "?"
+      let st := if deadSite s then "dead" else if kind == "ok" || kind == "cur" then "ok"
+        else if kind == "dead0" && curValid s then "ok"
+        else if kind.startsWith "param:" then "fwd" else "OPEN"
+      if st == "OPEN" then e2open := e2open + 1
+      e2rows := e2rows.push s!"{short0 f}\t{k}\t{short0 s.caller}\t{kind}\t{st}"
+      if st == "fwd" then
+        if let some j := (kind.drop 6).toString.toNat? then e2todo := e2todo.push (s.caller, j)
+  -- J is kept by every level write: the direct EL-changing PSTATE writers are AArch64_TakeException (routed above;
+  -- it never returns, ae_take) or dead
+  let take := `ArmFull.Functions.AArch64_TakeException
+  for w in elDirectAll.toList do
+    let st := if w == take then "entry" else if deadFns.contains w then "dead" else "OPEN"
+    if st == "OPEN" then e2open := e2open + 1
+    e2rows := e2rows.push s!"writer\t-\t{short0 w}\t-\t{st}"
+  for (c, k, l) in lemmaDead do
+    e2rows := e2rows.push s!"lemma\t-\t{short0 k}->{short0 c}\t-\t{l}"
+  let stepJ := e2open == 0
+  e2rows := e2rows.push s!"verdict\t-\t-\t-\t{if stepJ then "ROUTED" else "OPEN"}"
+  IO.FS.writeFile "census/el2-scan.tsv" ("\n".intercalate (e2rows.toList.eraseDups) ++ "\n")
+  let mut guarded : NameSet := {}
+  let censusOwners : NameSet :=
+    (censusReachable env roots []).toList.foldl (fun ns n => ns.insert (ownerOf n)) {}
+  let targets := targets ++ a32StatusWriters.map fun t => (t, ["UsingAArch32", "ELUsingAArch32"])
+  for (t, gs) in targets do
+    let tn := `ArmFull.Functions ++ t.toName
+    let censusScoped := a32StatusWriters.contains t
+    let incoming (n : Name) := (byCallee.getD n #[]).filter fun s => !censusScoped || censusOwners.contains s.caller
+    -- (v2.5) `notEL0`: the site follows a failed `PSTATE.EL == EL0` test of a `readReg PSTATE` value, in a
+    -- system-instruction body (`*_SysRegWrite_*`, ...). Those bodies are entered from decode, before anything in the
+    -- instruction changes PSTATE.EL, so at EL0 the test succeeds and the site is not reached. Elsewhere (code after an
+    -- exception entry in the same step) the fact is not used.
+    let sysBody (n : Name) : Bool := ["_SysRegRead_", "_SysRegWrite_", "_SysOpsRead_", "_SysOpsWrite_",
+      "_SysRegRead128_", "_SysRegWrite128_", "_SysOpsWrite128_"].any (fun k => (n.toString.splitOn k).length > 1)
+    let levelOk (s : Site) : Bool := levelArg.any fun (f, k) => f == t &&
+      ((match s.lits[k]? with | some (some l) => notEL2.contains l.toString | _ => false) ||
+       (clean.contains s.caller && s.curEL[k]?.getD false) || (stepJ && s.elRead[k]?.getD false) || deadSite s)
+    let forwardOk (s : Site) : Bool := t == "SecurityStateAtEL" &&
+      forwarders.any (fun fw => s.caller == `ArmFull.Functions ++ fw.toName && guarded.contains s.caller)
+    let okBase (s : Site) : Bool := levelOk s || forwardOk s ||
+      s.est.any (fun g => gs.contains g || g == "⊥" || (g == "notEL0" && sysBody s.caller))
+    -- (v2.5) `arg:k=L`: the site lies under `param k == L` of its caller, and every call of that caller passes a
+    -- different literal at position k or is itself guarded.
+    let argOk (caller : Name) (g : String) : Bool :=
+      match ((g.drop 4).toString).splitOn "=" with
+      | [k, l] => match k.toNat? with
+        | some k => (incoming caller).all fun d =>
+            okBase d || (match d.lits[k]? with | some (some l') => l'.toString != l | _ => false)
+        | none => false
+      | _ => false
+    let ok (s : Site) : Bool := okBase s || s.est.any (fun g => g.startsWith "arg:" && argOk s.caller g)
+    -- greatest fixpoint: Safe = functions whose every call site is ok or in a Safe caller
+    -- start from all functions that (transitively) call the target
+    let mut rel : NameSet := {}
+    let mut stack : Array Name := #[tn]
+    while h : stack.size > 0 do
+      let n := stack.back; stack := stack.pop
+      for s in incoming n do
+        unless rel.contains s.caller do rel := rel.insert s.caller; stack := stack.push s.caller
+    let mut safe : NameSet := rel
+    let mut changed := true
+    while changed do
+      changed := false
+      for n in safe.toList do
+        let callers := incoming n
+        -- (v2.5) AArch32 decode / execute bodies are entry points only for an AArch32 PE state: for the AArch32 guard
+        -- they are safe (UserReady.aarch64: the A64 decoder runs)
+        let a32Entry := (gs.contains "UsingAArch32" || levelArg.any (·.1 == t)) &&
+          ["ArmFull.Functions.decode_aarch32_", "ArmFull.Functions.execute_aarch32_"].any (n.toString.startsWith ·)
+        if a32Entry then continue
+        if (censusScoped && roots.contains n) || callers.isEmpty || callers.any (fun s => !(ok s || safe.contains s.caller)) then
+          safe := safe.erase n; changed := true
+    let direct := incoming tn
+    let bad := direct.filter fun s => !(ok s || safe.contains s.caller)
+    let verdict := if direct.isEmpty then "NO-SITES" else if bad.isEmpty then "GUARDED" else "UNGUARDED"
+    if verdict == "GUARDED" then guarded := guarded.insert tn
+    if censusScoped then continue
+    if direct.isEmpty then rows := rows.push s!"{t}\t{",".intercalate gs}\t{verdict}\t-\t-\t-"
+    for s in direct do
+      rows := rows.push s!"{t}\t{",".intercalate gs}\t{verdict}\t{s.caller}\t{ok s}\t{safe.contains s.caller}"
+  IO.FS.writeFile "census/guard-scan.tsv" ("\n".intercalate rows.toList ++ "\n")
+  IO.FS.writeFile "census/status-register-guard.tsv"
+    ("fn\tverdict\n" ++ "\n".intercalate (statusRegisterRows env roots guarded) ++ "\n")
+  -- (v2.5) FaultScan: functions asserting `p != Fault_None` on parameter `k`; every call of each (function,
+  -- position) pair that passes a parameter on, with the kind of the argument. The fixpoint (with covered callers) is
+  -- done by tools/census/classify_model_errors.py.
+  let nnTargets : List (String × Nat) :=
+    [("IsExternalAbort", 0), ("IsSecondStage", 0), ("IsExternalSyncAbort", 0), ("IsDebugException", 0)]
+  let short (n : Name) : String := (n.replacePrefix `ArmFull.Functions .anonymous).toString
+  let mut todo : Array (Name × Nat) := nnTargets.toArray.map fun (t, k) => (`ArmFull.Functions ++ t.toName, k)
+  let mut seen : Std.HashSet (Name × Nat) := {}
+  let mut frows : Array String := #["callee\tpos\tcaller\tkind"]
+  while h : todo.size > 0 do
+    let (f, k) := todo.back; todo := todo.pop
+    if seen.contains (f, k) then continue
+    seen := seen.insert (f, k)
+    let ss := byCallee.getD f #[]
+    if ss.isEmpty then frows := frows.push s!"{short f}\t{k}\t-\t-"
+    for s in ss do
+      let kind := s.nnk[k]?.getD "?"
+      frows := frows.push s!"{short f}\t{k}\t{short s.caller}\t{kind}"
+      if kind.startsWith "param:" then
+        if let some j := (kind.drop 6).toString.toNat? then todo := todo.push (s.caller, j)
+  IO.FS.writeFile "census/fault-scan.tsv" ("\n".intercalate frows.toList ++ "\n")
+  -- (v2.5) PavScan: the exception records reaching AArch64_ReportException (its PFAR_set call is under
+  -- `except.pavalid`), and the facts at each PFAR_set call (`pv@nnparam:k`: under parameter k's pavalid).
+  todo := #[(`ArmFull.Functions.AArch64_ReportException, 0)]
+  seen := {}
+  let mut prows : Array String := #["callee\tpos\tcaller\tkind"]
+  while h : todo.size > 0 do
+    let (f, k) := todo.back; todo := todo.pop
+    if seen.contains (f, k) then continue
+    seen := seen.insert (f, k)
+    let ss := byCallee.getD f #[]
+    if ss.isEmpty then prows := prows.push s!"{short f}\t{k}\t-\t-"
+    for s in ss do
+      let kind := s.nnk[k]?.getD "?"
+      prows := prows.push s!"{short f}\t{k}\t{short s.caller}\t{kind}"
+      if kind.startsWith "param:" then
+        if let some j := (kind.drop 6).toString.toNat? then todo := todo.push (s.caller, j)
+  for s in byCallee.getD `ArmFull.Functions.PFAR_set #[] do
+    let fs := s.est.filter fun g => g.startsWith "pv@" || ["HavePFAR", "HaveRME", "HavePFAR|HaveRME", "⊥"].contains g
+    prows := prows.push s!"PFAR_set\t-\t{short s.caller}\tfacts:{",".intercalate fs.eraseDups}"
+  -- (v2.5) ElScan: the target levels reaching AArch64_TakeException (ELR_set__1 asserts PSTATE.EL != EL0 after
+  -- PSTATE.EL := target_el), and the facts at each ELR_set__1 call
+  todo := #[(`ArmFull.Functions.AArch64_TakeException, 0)]
+  seen := {}
+  let mut erows : Array String := #["callee\tpos\tcaller\tkind"]
+  while h : todo.size > 0 do
+    let (f, k) := todo.back; todo := todo.pop
+    if seen.contains (f, k) then continue
+    seen := seen.insert (f, k)
+    let ss := byCallee.getD f #[]
+    if ss.isEmpty then erows := erows.push s!"{short f}\t{k}\t-\t-"
+    for s in ss do
+      let kind := s.nnk[k]?.getD "?"
+      erows := erows.push s!"{short f}\t{k}\t{short s.caller}\t{kind}"
+      if kind.startsWith "param:" then
+        if let some j := (kind.drop 6).toString.toNat? then todo := todo.push (s.caller, j)
+  for s in byCallee.getD `ArmFull.Functions.ELR_set__1 #[] do
+    let fs := s.est.filter fun g => g.startsWith "ELis:" || g == "ELnz" || g == "notEL0" || g == "⊥"
+    erows := erows.push s!"ELR_set__1\t-\t{short s.caller}\tfacts:{",".intercalate fs.eraseDups}"
+  IO.FS.writeFile "census/el-scan.tsv" ("\n".intercalate (erows.toList.eraseDups) ++ "\n")
+  IO.FS.writeFile "census/pav-scan.tsv" ("\n".intercalate (prows.toList.eraseDups) ++ "\n")
+  logInfo m!"sites {sites.size}"
+
+#guard_scan

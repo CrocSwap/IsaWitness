@@ -1,0 +1,19 @@
+/-
+SPDX-License-Identifier: Apache-2.0
+-/
+import IsaWitness.Std.Kit.Closure.CSKeep
+open Lean Elab Command IsaWitness.Std.Kit.Closure
+
+run_cmd do
+  let (levels, plan) ← rootPlan `ArmFull.Functions.__TopLevel 150 60
+  let shards := shardOf levels plan
+  let mut output := "model\tstage\tpart\n"
+  for (name, _) in levels do
+    let some (stage, part) := shards[name]?
+      | throwError "missing shard for {name}"
+    output := output ++ s!"{name}\t{stage}\t{part}\n"
+  let some path ← IO.getEnv "ISAW_KIT_STAGE_INVENTORY"
+    | throwError "missing ISAW_KIT_STAGE_INVENTORY"
+  IO.FS.writeFile path output
+
+#prop_gen_deps ArmFull.Functions.__TopLevel 150 60

@@ -1,0 +1,156 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+import Lean
+import all IsaWitness.Std.Leak.FormClass
+import all IsaWitness.Std.Leak.FormClassTable
+import all IsaWitness.Std.UserView.ReleaseProjection.Part00
+import all IsaWitness.Std.UserView.ReleaseProjection.Part01
+import all IsaWitness.Std.UserView.ReleaseProjection.Part02
+import all IsaWitness.Std.UserView.ReleaseProjection.Part03
+import all IsaWitness.Std.UserView.ReleaseProjection.Part04
+import all IsaWitness.Std.UserView.ReleaseProjection.Part05
+import all IsaWitness.Std.UserView.ReleaseProjection.Part06
+import all IsaWitness.Std.UserView.ReleaseProjection.Part07
+import all IsaWitness.Std.UserView.ReleaseProjection.Part08
+import all IsaWitness.Std.UserView.ReleaseProjection.Part09
+import all IsaWitness.Std.UserView.ReleaseProjection.Part10
+import all IsaWitness.Std.UserView.ReleaseProjection.Part11
+import all IsaWitness.Std.UserView.ReleaseProjection.Part12
+import all IsaWitness.Std.UserView.ReleaseProjection.Part13
+import all IsaWitness.Std.UserView.ReleaseProjection.Part14
+
+open Lean Meta Elab Command
+
+private meta def readBool (e : Expr) : MetaM Bool := do
+  let v ← withTransparency .all <| whnf e
+  match v.constName? with
+  | some `Bool.true => return true
+  | some `Bool.false => return false
+  | _ => throwError "expected Bool, got {← ppExpr v}"
+
+private meta partial def readNat (e : Expr) : MetaM Nat := do
+  let v ← withTransparency .all <| whnf e
+  match v.rawNatLit? with
+  | some n => return n
+  | none =>
+    match v.constName? with
+    | some `Nat.zero => return 0
+    | _ =>
+      if v.isAppOfArity `Nat.succ 1 then
+        return (← readNat v.appArg!) + 1
+      throwError "expected Nat, got {← ppExpr v}"
+
+private meta partial def readList (e : Expr) : MetaM (List Expr) := do
+  let v ← withTransparency .all <| whnf e
+  if v.isAppOfArity `List.nil 1 then
+    return []
+  else if v.isAppOfArity `List.cons 3 then
+    let args := v.getAppArgs
+    return args[1]! :: (← readList args[2]!)
+  else
+    throwError "expected List, got {← ppExpr v}"
+
+private meta def renderCtor (e : Expr) : MetaM String := do
+  let v ← withTransparency .all <| whnf e
+  match v.constName? with
+  | some n => return n.getString!
+  | none => return toString (← ppExpr v)
+
+private meta def renderLoc (e : Expr) : MetaM String := do
+  let v ← withTransparency .all <| whnf e
+  return (toString (← ppExpr v)).replace "\n" " "
+
+private meta def emitFormClassTsv (outPath : System.FilePath) : MetaM Unit := do
+  let partNames : List Name := [
+    `IsaWitness.Std.UserView.projectionInputs00, `IsaWitness.Std.UserView.projectionInputs01,
+    `IsaWitness.Std.UserView.projectionInputs02, `IsaWitness.Std.UserView.projectionInputs03,
+    `IsaWitness.Std.UserView.projectionInputs04, `IsaWitness.Std.UserView.projectionInputs05,
+    `IsaWitness.Std.UserView.projectionInputs06, `IsaWitness.Std.UserView.projectionInputs07,
+    `IsaWitness.Std.UserView.projectionInputs08, `IsaWitness.Std.UserView.projectionInputs09,
+    `IsaWitness.Std.UserView.projectionInputs10, `IsaWitness.Std.UserView.projectionInputs11,
+    `IsaWitness.Std.UserView.projectionInputs12, `IsaWitness.Std.UserView.projectionInputs13,
+    `IsaWitness.Std.UserView.projectionInputs14
+  ]
+  let mut rows : List Expr := []
+  for pn in partNames do
+    let entries ← readList (mkConst pn)
+    for entry in entries do
+      let ve ← withTransparency .all <| whnf entry
+      let eargs := ve.getAppArgs
+      let formExpr := eargs[2]!
+      let subExpr ← withTransparency .all <| whnf eargs[3]!
+      let witExpr := subExpr.getAppArgs[2]!
+      let rowExpr ← mkAppM `IsaWitness.Std.Leak.classifyForm #[witExpr]
+      let _ := formExpr
+      rows := rows ++ [rowExpr]
+  let mut lines : Array String := #[
+    "form\teventShape\treadsUserContent\thasNonContentWrite\thasSysRegWrite\thasDataDepNonContentControl\tisCacheMaintOperandForm\traises\taddrDepCount\tctrlDepCount\tchoiceCount\tinvisibleChoiceCount\tintrinsicNonContentWrites\tspeProfileWrites\tbranchControlWrites\tcalls"
+  ]
+  let mut shapeCounts : Std.HashMap String Nat := {}
+  let mut nDataDepCtrl : Nat := 0
+  let mut nSysRegW : Nat := 0
+  let mut nNonContentW : Nat := 0
+  let mut nSpeW : Nat := 0
+  let mut nBranchW : Nat := 0
+  let mut cacheMaintForms : Array String := #[]
+  let mut sysRegForms : Array String := #[]
+
+  for rowExpr in rows do
+    let v ← withTransparency .all <| whnf rowExpr
+    unless v.isAppOfArity `IsaWitness.Std.Leak.FormClassRow.mk 17 do
+      throwError "expected FormClassRow.mk (17 args), got {← ppExpr v}"
+    let a := v.getAppArgs
+    let formName ← renderCtor a[0]!
+    let readsUC ← readBool a[1]!
+    let addrDeps ← readList a[2]!
+    let ctrlDeps ← readList a[3]!
+    let _nonContentW ← readList a[4]!
+    let intrinsicNCW ← readList a[5]!
+    let speW ← readList a[6]!
+    let branchW ← readList a[7]!
+    let hasNonContentW ← readBool a[8]!
+    let hasSysRegW ← readBool a[9]!
+    let hasDataDepCtrl ← readBool a[10]!
+    let eventShape ← renderCtor a[11]!
+    let isCacheMaint ← readBool a[12]!
+    let calls ← readList a[13]!
+    let raises ← readBool a[14]!
+    let choiceCount ← readNat a[15]!
+    let invisCount ← readNat a[16]!
+
+    let intrinsicStrs ← intrinsicNCW.mapM renderLoc
+    let speStrs ← speW.mapM renderLoc
+    let branchStrs ← branchW.mapM renderLoc
+    let callStrs ← calls.mapM renderCtor
+    let line := String.intercalate "\t" [
+      formName, eventShape, toString readsUC, toString hasNonContentW,
+      toString hasSysRegW, toString hasDataDepCtrl, toString isCacheMaint,
+      toString raises, toString addrDeps.length, toString ctrlDeps.length,
+      toString choiceCount, toString invisCount,
+      ",".intercalate intrinsicStrs, ",".intercalate speStrs,
+      ",".intercalate branchStrs, ",".intercalate callStrs
+    ]
+    lines := lines.push line
+    shapeCounts := shapeCounts.insert eventShape ((shapeCounts.getD eventShape 0) + 1)
+    if hasDataDepCtrl then nDataDepCtrl := nDataDepCtrl + 1
+    if hasSysRegW then
+      nSysRegW := nSysRegW + 1
+      sysRegForms := sysRegForms.push formName
+    if hasNonContentW then nNonContentW := nNonContentW + 1
+    if !speW.isEmpty then nSpeW := nSpeW + 1
+    if !branchW.isEmpty then nBranchW := nBranchW + 1
+    if isCacheMaint then cacheMaintForms := cacheMaintForms.push formName
+
+  IO.FS.writeFile outPath ("\n".intercalate lines.toList ++ "\n")
+  IO.println s!"Generated {rows.length} rows -> {outPath}"
+  IO.println s!"Flagged hasDataDepNonContentControl: {nDataDepCtrl}"
+  IO.println s!"Flagged hasNonContentWrite (intrinsic): {nNonContentW} (spe={nSpeW}, branchCtrl={nBranchW})"
+  IO.println s!"Flagged hasSysRegWrite: {nSysRegW} ({", ".intercalate sysRegForms.toList})"
+  IO.println s!"Flagged isCacheMaintOperandForm (gap.c6-maint): {cacheMaintForms.size} ({", ".intercalate cacheMaintForms.toList})"
+  IO.println "EventShape distribution:"
+  for (k, v) in shapeCounts.toList do
+    IO.println s!"  {k}: {v}"
+
+run_cmd liftTermElabM (emitFormClassTsv "scripts/form-class.tsv")

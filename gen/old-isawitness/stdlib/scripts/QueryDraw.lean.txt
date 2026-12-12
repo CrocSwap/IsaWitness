@@ -1,0 +1,218 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import Lean
+open Lean Meta
+
+/-! # Gate: state-exact queries on drawing model functions
+
+`Exception.Query x s v` (`x s = .ok v s`), `Translate.Proof.Quiet`, `Translate.Proof.RegsVal` and a raw
+`f .. s = .ok v s` say a run returns the *same* state. A model function that draws an oracle value advances the
+occurrence counters on every path through the draw, so on such a path the statement is false: a hypothesis or
+context field built from it can be unsatisfiable (the `EntryCtx.noIesb` defect). Use `Exception.QueryD`,
+`Exception.Keeps` or `DeadDraw` instead.
+
+The check fails on every state-exact statement over a model function whose call closure draws, except a
+conclusion of a proved theorem (a proof is evidence that its path does not draw) and the rows of the allowlist
+(`scripts/query-draw-allow.tsv`: declaration root, model function, reason; the draws are off the statement's
+path).
+
+Usage: `lake env lean --run scripts/QueryDraw.lean <modules> <allowlist> <report.tsv>`. -/
+
+def isModelFn (n : Name) : Bool := (`ArmFull.Functions).isPrefixOf n
+
+def isDrawConst (n : Name) : Bool :=
+  n.toString.endsWith "occLabel" || n == `Sail.ConcurrencyInterfaceV1.PreSail.chooseAt
+
+/-- The state-exact predicates: name and the argument index of the action. -/
+def exactPreds : List (Name × Nat) :=
+  [(`IsaWitness.Std.Exception.Query, 1), (`IsaWitness.Std.Translate.Proof.Quiet, 1),
+   (`IsaWitness.Std.Translate.Proof.RegsVal, 1)]
+
+/-- The state-exact statement at the head of `e`, if any: (predicate, action). -/
+def exactAt (e : Expr) : Option (String × Expr) :=
+  match e.getAppFn with
+  | .const n _ =>
+    match exactPreds.find? (·.1 == n) with
+    | some (_, i) => (e.getAppArgs[i]?).map (n.toString, ·)
+    | none =>
+      if n == ``Eq && e.getAppNumArgs == 3 then
+        let lhs := e.getAppArgs[1]!
+        let rhs := e.getAppArgs[2]!
+        if rhs.getAppFn.isConstOf ``EStateM.Result.ok && rhs.getAppNumArgs ≥ 2 && lhs.getAppNumArgs ≥ 1 &&
+            lhs.getAppArgs.back! == rhs.getAppArgs.back! then
+          some ("Eq-ok-same-state", lhs.getAppFn.beta (lhs.getAppArgs.pop))
+        else none
+      else none
+  | _ => none
+
+/-- Every state-exact statement in `e` (shared subterms visited once). -/
+def exactUses (e : Expr) : IO (Array (String × Expr)) := do
+  let acc ← IO.mkRef (#[] : Array (String × Expr))
+  e.forEach fun sub => do if let some u := exactAt sub then acc.modify (·.push u)
+  acc.get
+
+
+/-- `EntryCtx.mk` → `EntryCtx`: generated structure declarations report under their structure. -/
+def declRoot (n : Name) : Name :=
+  match n with
+  | .str p s => if s ∈ ["mk", "rec", "recOn", "casesOn"] then p else n
+  | _ => n
+
+
+private def modelDrawGraph (env : Environment) : Std.HashMap Name Bool := Id.run do
+  let fns := env.constants.toList.filterMap fun (n, ci) => if isModelFn n then some (n, ci) else none
+  let mut direct : NameSet := {}
+  let mut rev : Std.HashMap Name (Array Name) := {}
+  for (n, ci) in fns do
+    let cs := (ci.value?.map (·.getUsedConstants)).getD #[]
+    if cs.any isDrawConst then direct := direct.insert n
+    for c in cs do
+      if isModelFn c then rev := rev.insert c ((rev.getD c #[]).push n)
+  let mut closure : NameSet := direct
+  let mut stack : Array Name := direct.toList.toArray
+  while h : stack.size > 0 do
+    let n := stack.back; stack := stack.pop
+    for p in rev.getD n #[] do
+      unless closure.contains p do closure := closure.insert p; stack := stack.push p
+  return closure.toList.foldl (fun found n => found.insert n (direct.contains n)) {}
+
+private def readAllowlist (allowFile : String) : IO (Std.HashSet (Name × Name)) := do
+  return ((← IO.FS.lines allowFile).filter
+      (fun l => l ≠ "" && !l.startsWith "#")).foldl (fun acc l =>
+      match l.splitOn "\t" with
+      | d :: f :: _ => acc.insert (d.toName, f.toName)
+      | _ => acc) {}
+
+private def watchedConstants : NameSet :=
+  (exactPreds.map (·.1)).foldl (·.insert ·) ({} : NameSet) |>.insert ``EStateM.Result.ok
+
+private def reportHeader : Array String :=
+  #["decl\tmodule\twhere\tpredicate\tmodelFn\tdrawsDirect\tverdict"]
+
+private def statementRows (ci : ConstantInfo) (owner : Name) (allow : Std.HashSet (Name × Name))
+    (graph : Std.HashMap Name Bool) (hyps concl : Array (String × Expr)) : Array String := Id.run do
+  let n := ci.name
+  let isThm := ci matches .thmInfo _
+  let mut rows := #[]
+  for (place, uses) in [("hyp", hyps), ("concl", concl)] do
+    for (p, x) in uses do
+      let some f := x.getAppFn.constName? | continue
+      let some direct := graph[f]? | continue
+      let verdict :=
+        if place == "concl" && isThm then "ok-proved"
+        else if allow.contains (declRoot n, f) then "ok-allowlisted"
+        else "FAIL"
+      rows := rows.push s!"{n}\t{owner}\t{place}\t{p}\t{f}\t{direct}\t{verdict}"
+  return rows
+
+private def finishReport (reportFile : String) (rows : Array String) : IO UInt32 := do
+  IO.FS.writeFile reportFile ("\n".intercalate rows.toList ++ "\n")
+  let failures := rows.filter (·.endsWith "\tFAIL")
+  if !failures.isEmpty then
+    IO.eprintln s!"QUERY-DRAW gate: {failures.size} state-exact statement(s) over drawing model functions (see {reportFile})"
+    for failure in failures do IO.eprintln failure
+    return 1
+  IO.println s!"QUERY-DRAW gate passed ({rows.size - 1} statement(s) over drawing functions, all proved or allowlisted)."
+  return 0
+
+private def environmentQueryDraw (args : List String) : IO UInt32 := do
+  let [modulesFile, allowFile, reportFile] := args
+    | throw <| IO.userError "usage: QueryDraw <modules> <allowlist> <report.tsv>"
+  let roots := ((← IO.FS.lines modulesFile).filter (· ≠ "")).map String.toName
+  let allow ← readAllowlist allowFile
+  let env ← importModules (roots.map fun name => { module := name }) {} (level := .private)
+  let inLib (n : Name) : Bool := match env.getModuleIdxFor? n with
+    | some i => (`IsaWitness.Std).isPrefixOf (env.header.moduleNames[i.toNat]!)
+    | none => false
+  let graph := modelDrawGraph env
+  let watched := watchedConstants
+  let mut rows := reportHeader
+  for (n, ci) in env.constants.toList do
+    unless inLib n do continue
+    if n.isInternal then continue
+    unless ci.type.getUsedConstants.any watched.contains do continue
+    let act : MetaM (Array (String × Expr) × Array (String × Expr)) :=
+      forallTelescope ci.type fun xs b => do
+        let mut hu := #[]
+        for x in xs do hu := hu ++ (← exactUses (← inferType x))
+        return (hu, ← exactUses b)
+    let ((hyps, concl), _) ← (act.run' {} {}).toIO
+      { fileName := "<query-draw>", fileMap := default, maxHeartbeats := 0 } { env := env }
+    let some moduleIdx := env.getModuleIdxFor? n
+      | throw <| IO.userError s!"QUERY-DRAW owns no compiled module for {n}"
+    let owner := env.header.moduleNames[moduleIdx.toNat]!
+    rows := rows ++ statementRows ci owner allow graph hyps concl
+  finishReport reportFile rows
+
+private def readCompiledConstants (name : Name) : IO (Array ConstantInfo) := do
+  let path ← findOLean name
+  let (base, _) ← readModuleData path
+  if !base.isModule then return base.constants
+  let parts ← readModuleDataParts #[path, OLeanLevel.server.adjustFileName path,
+    OLeanLevel.private.adjustFileName path]
+  let mut declarations : Std.HashMap Name ConstantInfo := {}
+  for (data, _) in parts do
+    for info in data.constants do
+      if let some prior := declarations[info.name]? then
+        unless prior.type == info.type do
+          throw <| IO.userError s!"inconsistent compiled declaration type {info.name}"
+      declarations := declarations.insert info.name info
+  return declarations.toArray.map (·.2)
+
+-- Open the same literal forall spine as Meta.forallTelescope. Compiled types are closed,
+-- so distinct synthetic free variables suffice for the syntactic statement comparison.
+private def statementParts (type : Expr) : (Array Expr × Expr) := Id.run do
+  let mut pending := type
+  let mut variables := #[]
+  let mut hyps := #[]
+  while let .forallE _ hyp body _ := pending do
+    hyps := hyps.push (hyp.instantiateRev variables)
+    variables := variables.push (mkFVar ⟨.num `queryDrawVar variables.size⟩)
+    pending := body
+  return (hyps, pending.instantiateRev variables)
+
+private def prepareGraph (path : String) : IO UInt32 := do
+  let env ← importModules #[{module := `ArmFull}] {} (level := .private)
+  let graph := modelDrawGraph env
+  let names := graph.toArray.qsort fun a b => a.1.toString < b.1.toString
+  let rows := names.toList.map fun (name, direct) => s!"{name}\t{direct}"
+  IO.FS.writeFile path ("\n".intercalate rows ++ "\n")
+  return 0
+
+private def readGraph (path : String) : IO (Std.HashMap Name Bool) := do
+  let mut graph : Std.HashMap Name Bool := {}
+  for line in ← IO.FS.lines path do
+    let [name, direct] := line.splitOn "\t"
+      | throw <| IO.userError "invalid DRAW graph row"
+    if direct != "true" && direct != "false" then
+      throw <| IO.userError "invalid DRAW graph flag"
+    graph := graph.insert name.toName (direct == "true")
+  return graph
+
+private def compiledQueryDraw (args : List String) : IO UInt32 := do
+  let [modulesFile, allowFile, reportFile, graphFile] := args
+      | throw <| IO.userError "usage: QueryDraw --compiled-roots <modules> <allowlist> <report.tsv> <graph>"
+  let roots := ((← IO.FS.lines modulesFile).filter (· ≠ "")).map String.toName
+  let allow ← readAllowlist allowFile
+  let graph ← readGraph graphFile
+  let watched := watchedConstants
+  let mut rows := reportHeader
+  for moduleName in roots do
+    for ci in ← readCompiledConstants moduleName do
+      let n := ci.name
+      if n.isInternal then continue
+      unless ci.type.getUsedConstants.any watched.contains do continue
+      let (hypTypes, result) := statementParts ci.type
+      let mut hyps := #[]
+      for ty in hypTypes do hyps := hyps ++ (← exactUses ty)
+      let concl ← exactUses result
+      rows := rows ++ statementRows ci moduleName allow graph hyps concl
+  finishReport reportFile rows
+
+-- The three-argument command remains an independent full-environment audit.
+def main : List String → IO UInt32
+  | ["--write-model-graph", path] => prepareGraph path
+  | "--compiled-roots" :: args => compiledQueryDraw args
+  | args => environmentQueryDraw args

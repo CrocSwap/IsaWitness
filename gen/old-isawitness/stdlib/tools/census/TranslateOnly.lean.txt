@@ -1,0 +1,57 @@
+/-
+SPDX-FileCopyrightText: 2026 Crocodile Labs Inc.
+SPDX-License-Identifier: Apache-2.0
+-/
+import ArmFull
+open Lean Elab Command
+
+/-! # Functions reached only through the translator (v2.5)
+
+The census roots (`tools/census/ModelErrorCensus.lean`: the inventory decoders and the schema's call vocabulary) reach
+a function either through `AArch64_TranslateAddress` only, or also on some path that avoids it. `translateEquiv`
+(`IsaWitness.Std.Translate.Proof`) shows that `AArch64_TranslateAddress` never ends in an error for an access in
+`InScope`. So a model-error site in a function of the first kind cannot fire on an in-scope access.
+
+Output `census/translate-only.tsv`: each function in the closure of `AArch64_TranslateAddress` that the roots reach
+only through it. The AT instructions (`AArch64_AT*`) also translate, but they are UNDEFINED or trap at EL0 (census class
+DEAD-EL0), so paths through them do not count. Run from the package directory. -/
+
+elab "#translate_only" : command => do
+  let env ← getEnv
+  let fnNs := Name.mkStr2 "ArmFull" "Functions"
+  let forms := ((← IO.FS.readFile "forms.tsv").splitOn "\n").drop 1 |>.filterMap fun l =>
+    match l.splitOn "\t" with | f :: _ => if f.isEmpty then none else some f | [] => none
+  -- the census roots, as in ModelErrorCensus
+  let extra := ["AArch64_CallSupervisor", "AArch64_SoftwareBreakpoint", "AArch64_SPAlignmentFault",
+    "AArch64_BranchTargetException", "AArch64_UndefinedFault", "AArch64_SystemAccessTrap",
+    "AArch64_AdvSIMDFPAccessTrap", "AArch64_TakeException", "AArch64_SysInstr", "AArch64_SysInstrWithResult",
+    "AArch64_SysRegRead", "AArch64_SysRegWrite", "AArch64_SysRegRead128", "AArch64_SysRegWrite128",
+    "AArch64_BranchAddr", "BranchTo", "AArch64_CheckAlignment", "AArch64_TranslateAddress", "Mem_read", "Mem_set",
+    "AArch64_MemSingle_read", "AArch64_MemSingle_set", "__ArmCertEndOfDecode",
+    -- (v2.5) the per-instruction cycle hook; not yet a ModelErrorCensus root
+    "__CycleEnd"]
+  let roots := (forms ++ extra).toArray.map (fnNs.str ·) |>.filter env.contains
+  let tr := fnNs.str "AArch64_TranslateAddress"
+  let succ (n : Name) : Array Name :=
+    (((env.find? n).bind (·.value?)).map (·.getUsedConstants)).getD #[] |>.filter fun c =>
+      fnNs.isPrefixOf c && env.contains c
+  let bfs (start : Array Name) (avoid : Name → Bool) : NameSet := Id.run do
+    let mut seen : NameSet := {}
+    let mut st := start.filter (!avoid ·)
+    while h : st.size > 0 do
+      let n := st.back; st := st.pop
+      if seen.contains n then continue
+      seen := seen.insert n
+      for c in succ n do if !seen.contains c && !avoid c then st := st.push c
+    return seen
+  -- the AT instructions (AArch64_AT*) translate too, but are UNDEFINED or trap at EL0 (census class DEAD-EL0)
+  let deadAt (n : Name) : Bool := (n.toString.replace "ArmFull.Functions." "").startsWith "AArch64_AT"
+  let avoiding := bfs roots (fun n => n == tr || deadAt n)
+  let viaTr := bfs #[tr] (fun _ => false)
+  let only := viaTr.toList.filter (!avoiding.contains ·)
+  let short (n : Name) := n.toString.replace "ArmFull.Functions." ""
+  let lines := "fn" :: (only.map short |>.toArray.qsort (· < ·)).toList
+  IO.FS.writeFile "census/translate-only.tsv" ("\n".intercalate lines ++ "\n")
+  logInfo m!"translate closure {viaTr.size}; reached only through it {only.length}"
+
+#translate_only

@@ -1,0 +1,76 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Chip.GB10.Discharge
+public import Lean
+
+public section
+
+open Lean Meta
+open ArmFull.Functions
+open IsaWitness.Chip IsaWitness.Chip.GB10 IsaWitness.Std
+
+private def checkKeyed (name : Name) (type : Expr) : MetaM Unit :=
+  forallTelescopeReducing type fun args result => do
+    let types ← args.mapM inferType
+    let keyed := types.any (·.isConstOf ``UserSysReg)
+    let ready := types.any (·.isAppOfArity ``UserReady 2)
+    let exact := result.isAppOfArity ``Eq 3 &&
+      result.getAppArgs[1]!.getAppFn.isConstOf ``__DecodeA64 &&
+      result.getAppArgs[2]!.getAppFn.isConstOf ``Prog.run
+    unless keyed && ready && exact do
+      throwError "{name} does not have a supported L1 step theorem schema"
+    for premise in types do
+      if (← isProp premise) && !(premise.isAppOfArity ``UserReady 2) then
+        unless premise.isAppOfArity ``Eq 3 do
+          throwError "{name} has an unexpected keyed step premise {premise}"
+        let lhs := premise.getAppArgs[1]!
+        let rhs := premise.getAppArgs[2]!
+        let keyConstraint := rhs.getAppFn.isConstOf ``UserSysReg.key
+        let writeConstraint := lhs.getAppFn.isConstOf ``UserSysReg.writable && rhs.isConstOf ``Bool.true
+        unless keyConstraint || writeConstraint do
+          throwError "{name} has an unexpected keyed step premise {premise}"
+
+private def checkTheorem (name : Name) (residual : Bool) : MetaM Bool := do
+  let type := (← getConstInfo name).type
+  let isSpec := type.isAppOfArity ``StepTheorem 2 ||
+    type.isAppOfArity ``StepTheoremLawful 2 || type.isAppOfArity ``FormSpec.Step 2
+  unless isSpec do
+    unless residual do throwError "{name} does not have a form step theorem schema"
+    checkKeyed name type
+    return false
+  let spec := type.getAppArgs.back!
+  let check ← mkAppM ``ChipProfile.formFeatureAtomsDecided #[mkConst ``gb10, spec]
+  let goal ← mkEq check (mkConst ``Bool.true)
+  try
+    let proof ← mkEqRefl (mkConst ``Bool.true)
+    let auditName ← mkFreshUserName `ledgerFeatureCoverage
+    addDecl (.thmDecl { name := auditName, levelParams := [], type := goal, value := proof })
+  catch error =>
+    throwError "{name}: feature coverage failed{indentD error.toMessageData}"
+  return true
+
+def main : List String → IO Unit
+  | [ledger, modulesPath] => do
+    let rows := ((← IO.FS.readFile ledger).splitOn "\n").drop 1
+    let mut theorems : Array (Name × Bool) := #[]
+    let mut pending := 0
+    for row in rows do
+      if row.isEmpty then continue
+      let _ :: theoremName :: status :: _ := row.splitOn "\t"
+        | throw <| IO.userError s!"malformed form row: {row}"
+      match status with
+      | "pending" => pending := pending + 1
+      | "proved" | "residual" =>
+        if theoremName.isEmpty then throw <| IO.userError s!"missing theorem: {row}"
+        theorems := theorems.push (theoremName.toName, status == "residual")
+      | _ => throw <| IO.userError s!"unrecognized ledger status: {row}"
+    let modules := ((← IO.FS.readFile modulesPath).splitOn "\n").filterMap fun row =>
+      if row.isEmpty then none else some { module := row.toName : Import }
+    let env ← importModules ({ module := `IsaWitness.Chip.GB10.Discharge } :: modules).toArray {} (level := .private)
+    let checked ← (show PPContext from { env := env }).runMetaM <|
+      theorems.mapM fun (name, residual) => checkTheorem name residual
+    let specs := checked.count true
+    IO.println s!"GB10 feature atoms covered for {specs} form specs, {checked.size - specs} keyed residuals checked ({pending} pending)"
+  | _ => throw <| IO.userError "usage: CheckLedger FORMS.tsv MODULES"
