@@ -1,0 +1,517 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Std.Cycle.Defs
+public import IsaWitness.Std.UserView.FetchStmt
+public import IsaWitness.Std.Memory.StoreStmt
+public import IsaWitness.Std.Memory.AccDescEL0
+public import IsaWitness.Std.Memory.MpamIFetch
+public import IsaWitness.Std.Debug.Config
+public import IsaWitness.Std.Translate.Proof.L2.TopFrame
+public import IsaWitness.Chip.GB10.Readiness
+public import IsaWitness.Chip.GB10.OffWitness
+
+public import IsaWitness.Std.UserView.CycleStmt
+public import IsaWitness.Std.UserView.CycleAssembly
+public import IsaWitness.Std.UserView.CycleEntryNoME
+public import IsaWitness.Std.UserView.CycleInterruptNoME
+public import IsaWitness.Std.Cycle.DataMemory
+public import IsaWitness.Std.Translate.Proof.PropsUpd
+@[expose] public section
+
+/-!
+# L2 GB10 cycle statements (frozen copy, unbuilt)
+
+Signed statements of the GB10 L2 layer (Agent D). Proofs: `chip/IsaWitness/Chip/GB10/CycleL2Sat.lean` (full
+satisfiability), `chip/IsaWitness/Chip/GB10/CycleL2Cfg.lean` (`gb10_cfg`, `gb10_userReadyCycle`),
+`Std/Debug/BrbeOff.lean`, `Std/Debug/SpeBufferOff.lean`, `Std/Cycle/Proof/FetchDescDraw.lean`. Amendments: S3/S4 hacc amended
+by Doug 2026-12-09 (`ifetchAcc s = some acc`); Phase-0 decisions F1-F3 below (Doug 2026-12-09).
+Doug's Phase-0 decisions (boss bf80, 2026-12-09):
+* F1: `MairEncodingsWellFormed` joins `KernelMaintainedCfg` as field `mair` (Std/Cycle/Defs, landed 5f5179bb).
+* F2: no SBRBE condition. `branchRecordAllowed_el0_brbcr` derives `Debug.Off.brbeOff` from the BRBCR atoms.
+* F3: `ModelEmulatorOff`, a named model assumption beside `ModelTlbDisabled`. Both are defined in
+  `IsaWitness.Std.Cycle` (Std/Cycle/Defs, landed 5f5179bb, G6-registered).
+* `MatchesChipCensus` accepted.
+Frozen S3/S4's original `hacc` (`CreateAccDescIFetch () s = .ok acc s`) is unsatisfiable
+(`createAccDescIFetch_ne_self`). Doug amended it to `ifetchAcc s = some acc` (2026-12-09), the form used here.
+Proved and landed (standard axioms only): `branchRecordAllowed_el0_brbcr` (`IsaWitness.Std.Debug`),
+`createAccDescIFetch_ne_self` (`IsaWitness.Std.Cycle.Proof`), `gb10_cycle_satisfiable` (as
+`IsaWitness.Chip.GB10.CycleL2Sat.gb10_cycle_hyps_sat`, with the hypotheses spelled out), `gb10_cfg` and
+`gb10_userReadyCycle`, `gb10_chipPart` and `gb10_chipPart_full` (`IsaWitness.Chip.GB10.CycleL2Cfg`; `GB10ChipPart`
+G6-registered, ead07f81). S3 classified variant (Doug 2026-12-09): `gb10_cycle` is stated from
+`s3_topLevel_cycle_classified`, so `S3RunHyps` carries `hwordClassified` and the unclassified-word branch never
+arises. Satisfiability: `gb10_cycle_satisfiable` (as `CycleL2Sat.gb10_cycle_hyps_sat_scope`, a fetch fault) and
+`gb10_cycle_satisfiable_mapped` (as `CycleL2Sat.gb10_cycle_hyps_sat_mapped`, a classified word actually fetched).
+Open: `gb10_cycle`, which waits on S3, and `gb10_negativeControl`, scoped by boss to the atoms S3's proof uses.
+-/
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Chip IsaWitness.Std.Regime IsaWitness.Std.Debug
+open IsaWitness.Std.Translate IsaWitness.Std.UserView
+
+namespace IsaWitness.Chip.GB10.CycleL2
+set_option autoImplicit false
+set_option maxRecDepth 20000
+
+/-! ## Model assumptions: `Cycle.ModelTlbDisabled` and `Cycle.ModelEmulatorOff` come from `Std/Cycle/Defs`. -/
+
+/-! ## F2: branch recording is off from the BRBCR atoms alone -/
+
+theorem branchRecordAllowed_el0_brbcr (s : State) (h0 : s.regs.PSTATE.EL = EL0)
+    (h32 : featureAt s.regs .FEAT_AA32EL0 = false) (ha : noAArch32Above s.regs)
+    (hv : SecurityEncodingValid s.regs)
+    (he1 : _get_BRBCR_EL1_Type_E0BRE (Register.BRBCR_EL1.get s.regs) = 0#1)
+    (he2 : _get_BRBCR_EL2_Type_E0HBRE (Register.BRBCR_EL2.get s.regs) = 0#1) :
+    Answers (BranchRecordAllowed s.regs.PSTATE.EL) s false := by
+  sorry
+
+/-! ## Frozen S3/S4 `hacc` is unsatisfiable -/
+section Hacc
+open IsaWitness.Std.Mem
+
+theorem createAccDescIFetch_ne_self (s : State) (acc : AccessDescriptor)
+    (hel : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
+    (hn : s.regs.PSTATE.nRW = 0#1) (valid : SecurityEncodingValid s.regs) :
+    CreateAccDescIFetch () s ≠ .ok acc s := by
+  sorry
+
+end Hacc
+
+/-! ## 1. Chip-determined part of `UserReadyCycle` -/
+
+/-- Every `UserReadyCycle` condition that GB10's chip facts close (rows 3–7g, 7i, 7j and 9 of the table). -/
+structure GB10ChipPart (s : State) : Prop where
+  aa64el0 : featureAt s.regs .FEAT_AA64EL0 = true
+  noAArch32Above :
+    featureAt s.regs .FEAT_AA32EL1 = false ∧ featureAt s.regs .FEAT_AA32EL2 = false ∧
+    featureAt s.regs .FEAT_AA32EL3 = false
+  implementationParameters : ImplementationParametersWellFormed s.regs
+  securityEncoding : SecurityEncodingValid s.regs
+  debugResources : DebugResourcesWellFormed s.regs
+  pmuCounters : PmuCountersWellFormed s.regs
+  paMax : PAMaxWellFormed s.regs
+  zeroBlock : ZeroBlockWellFormed s.regs
+  brbeRecords : BrbeRecordsWellFormed s.regs
+  rmeDependencies : RmeDependencies s.regs
+  res0Walk : Res0WalkWellFormed s.regs
+  gptConfig : GptConfigWellFormed s.regs
+  realmEL2 : RealmEL2 s.regs
+  noTme : featureAt s.regs .FEAT_TME = false
+
+/-- (2, Full part) `MatchesChipFull gb10` alone closes every chip row except the four census parameters (7a–7d). -/
+theorem gb10_chipPart_full (s : State) (m : MatchesChipFull gb10 s.regs) :
+    featureAt s.regs .FEAT_AA64EL0 = true ∧
+    (featureAt s.regs .FEAT_AA32EL1 = false ∧ featureAt s.regs .FEAT_AA32EL2 = false ∧
+      featureAt s.regs .FEAT_AA32EL3 = false) ∧
+    ImplementationParametersWellFormed s.regs ∧ SecurityEncodingValid s.regs ∧
+    BrbeRecordsWellFormed s.regs ∧ RmeDependencies s.regs ∧ Res0WalkWellFormed s.regs ∧
+    GptConfigWellFormed s.regs ∧ RealmEL2 s.regs ∧ featureAt s.regs .FEAT_TME = false := by
+  sorry
+
+/-- (2) `MatchesChipCensus gb10` closes the whole chip-determined part. -/
+theorem gb10_chipPart (s : State) (m : MatchesChipCensus gb10 s.regs) : GB10ChipPart s := by
+  sorry
+
+/-! ## 2. Software part derives the rest of `Cfg` -/
+
+/-- `KernelMaintainedCfg`, `ModelEmulatorOff` and the run state give every `Cfg` field (table rows 12–20). -/
+theorem gb10_cfg (s : State) (m : MatchesChipCensus gb10 s.regs)
+    (software : KernelMaintainedCfg s.regs) (emu : ModelEmulatorOff s)
+    (el0 : s.regs.PSTATE.EL = 0#2) (aarch64 : s.regs.PSTATE.nRW = 0#1) :
+    Cfg s := by
+  sorry
+
+/-- The full reduction: chip facts, the kernel-maintained configuration (with MAIR), `ModelEmulatorOff` and the run state
+give `UserReadyCycle`. -/
+theorem gb10_userReadyCycle (s : State) (m : MatchesChipCensus gb10 s.regs)
+    (software : KernelMaintainedCfg s.regs) (emu : ModelEmulatorOff s)
+    (el0 : s.regs.PSTATE.EL = 0#2) (aarch64 : s.regs.PSTATE.nRW = 0#1)
+    (seeClean : Register.SEE.get s.regs < 0) :
+    UserReadyCycle s := by
+  sorry
+
+/-! ## 3. `gb10_cycle`: S3 under GB10 chip facts
+
+`ExceptionOutcome`, `CycleOutcome` and `S3Conclusion` repeat the frozen S3 text (docs/armcert/
+cycle-phase0-statements.lean.txt, sha256 331fee2d, lines 158–168, 388–400, 431–440) verbatim, because the built
+`Cycle.Defs` does not export them. -/
+
+def ExceptionOutcome (cls : ExceptionClass) (s t : State) : Prop :=
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
+    (el = 1#2 ∨ el = 2#2) ∧
+    cls = ExceptionClass.ofException rec.exceptype ∧
+    t.regs.PSTATE.EL = el ∧
+    Exception.Iesb.Receipt Exception.Iesb.entrySub el rec ret off s t ∧
+    (cls.writesFar = true → t.regs.bank_BitVec_64 (farOf el) = rec.vaddress)
+
+/-! ### Combined S3 amendment definitions (2026-12-09; ct-1 draft b57f8476, verbatim, as in the cycle copy) -/
+
+/-- An S6 entry outcome measured from the entry segment's start `s` to the entry state `t`, allowing
+the segment's declared pre-entry writes `extra` (added to the receipt's footprint). With `extra = []`
+it is `ExceptionOutcome`, except that the FAR conjunct is guarded by `reportsFar rec.exceptype` (signed by Doug,
+2026-12-10: an SP-alignment entry writes an UNKNOWN FAR) and the target level is widened to EL3
+(AMENDMENT (signed by Doug 2026-12-10): EL3 synchronous target). -/
+def ExceptionOutcomeFrom (extra : Footprint) (cls : ExceptionClass) (s t : State) : Prop :=
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
+    (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) ∧
+    cls = ExceptionClass.ofException rec.exceptype ∧
+    t.regs.PSTATE.EL = el ∧
+    Exception.Iesb.Receipt { Exception.Iesb.entrySub with spe := Exception.Iesb.entrySub.spe ++ extra }
+      el rec ret off s t ∧
+    (IsaWitness.Std.Exception.reportsFar rec.exceptype = true → t.regs.bank_BitVec_64 (farOf el) = rec.vaddress)
+
+/-- The interrupt arm's pre-entry writes: a virtual SError clears `HCR_EL2.VSE` before the entry (signed by Doug,
+2026-12-10). -/
+def interruptEntryFp : Footprint := [.bBitVec_64 .HCR_EL2]
+
+/-- An interrupt entry measured from the cycle start `s`: `ExceptionOutcomeFrom interruptEntryFp`, with the target
+level widened to EL3 (a physical IRQ or FIQ routed to EL3 by `SCR_EL3.IRQ`/`SCR_EL3.FIQ`; option (A), signed by Doug,
+2026-12-10). -/
+def InterruptOutcome (cls : ExceptionClass) (s t : State) : Prop :=
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
+    (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) ∧
+    cls = ExceptionClass.ofException rec.exceptype ∧
+    t.regs.PSTATE.EL = el ∧
+    Exception.Iesb.Receipt { Exception.Iesb.entrySub with spe := Exception.Iesb.entrySub.spe ++ interruptEntryFp }
+      el rec ret off s t ∧
+    (IsaWitness.Std.Exception.reportsFar rec.exceptype = true → t.regs.bank_BitVec_64 (farOf el) = rec.vaddress)
+
+/-- OPTION 1 (signed by Doug, 2026-12-10): the memory a program may leave changed when it takes an exception after earlier writes
+(a page-crossing STP/STR Q whose second half faults). A byte changes only inside a page that some successful write
+translation from `s` reaches, or inside a descriptor some walk from `s` reads, and then only in its AF/AP[2] flag
+bits (`Translate.FlagsOnly`; hardware access-flag and dirty-state updates). Allocation tags are unchanged. -/
+def TakenMem (s t : State) : Prop :=
+  t.tags = s.tags ∧
+  ∀ a : Nat, t.mem.get? a ≠ s.mem.get? a →
+    (∃ (va : BitVec 64) (c : Translate.Cfg) (acc : Translate.Access), Translate.cfgAt s va = some c ∧
+      acc.write = true ∧ ∃ alt ∈ (Translate.translate c (Translate.memOf s) acc va).alts,
+        ∃ pa attrs nG gp, alt.outcome = .ok pa attrs nG gp ∧ a / 4096 = pa / 4096) ∨
+    (∃ (va : BitVec 64) (c : Translate.Cfg) (acc : Translate.Access), Translate.cfgAt s va = some c ∧
+      ∃ d ∈ (Translate.translate c (Translate.memOf s) acc va).reads, d ≤ a ∧ a < d + 8 ∧
+        Translate.FlagsOnly (Translate.readDesc (Translate.memOf s) c.ee d) (Translate.readDesc (Translate.memOf t) c.ee d))
+
+/-- `Iesb.Receipt` with its memory clause (`t.mem = s.mem ∧ t.tags = s.tags`) replaced by `M s t`; every register
+clause verbatim. -/
+def ReceiptMem (M : State → State → Prop) (sub : IsaWitness.Std.Exception.SubFootprints) (el : BitVec 2) (rec : ExceptionRecord)
+    (ret : BitVec 64) (off : Int) (s t : State) : Prop :=
+  ∃ (q : IsaWitness.Std.Exception.EntryQ) (d : IsaWitness.Std.Exception.EntryDraws),
+    q.Reads el rec off s ∧
+    t.regs.bank_BitVec_64 (IsaWitness.Std.Exception.elrOf el) = ret ∧
+    t.regs.bank_BitVec_64 (IsaWitness.Std.Exception.spsrOf el) = IsaWitness.Std.Exception.entrySpsr q rec d ∧
+    t.regs.PSTATE = { IsaWitness.Std.Exception.entryPState q el s.regs.PSTATE with
+      N := s.regs.PSTATE.N, Z := s.regs.PSTATE.Z, C := s.regs.PSTATE.C, V := s.regs.PSTATE.V } ∧
+    t.regs._PC = q.pc ∧
+    (IsaWitness.Std.Exception.reports rec = true → t.regs.bank_BitVec_64 (IsaWitness.Std.Exception.esrOf el) = IsaWitness.Std.Exception.esrValue q rec) ∧
+    (IsaWitness.Std.Exception.entryFootprint el (sub.sve ++ sub.brbe ++ sub.spe)).restore s.regs t.regs = s.regs ∧
+    M s t
+
+/-- `ExceptionOutcomeFrom` with the receipt's memory clause relaxed to `TakenMem` (option 1, signed by Doug 2026-12-10;
+AMENDMENT (signed by Doug 2026-12-10): EL3 synchronous target allowed). -/
+def ExceptionOutcomeTaken (extra : Footprint) (cls : ExceptionClass) (s t : State) : Prop :=
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
+    (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) ∧
+    cls = ExceptionClass.ofException rec.exceptype ∧
+    t.regs.PSTATE.EL = el ∧
+    ReceiptMem TakenMem { Exception.Iesb.entrySub with spe := Exception.Iesb.entrySub.spe ++ extra }
+      el rec ret off s t ∧
+    (IsaWitness.Std.Exception.reportsFar rec.exceptype = true → t.regs.bank_BitVec_64 (farOf el) = rec.vaddress)
+
+/-- The fetch's pre-entry writes (those of `fetchRegs`). -/
+def fetchEntryFp : Footprint :=
+  [.bBool .InGuardedPage, .bBool .«__InstructionStep», .field .BTypeCompatible]
+
+/-- After a synchronous entry, the cycle end `userEnd` runs: its post-state, FAR registers kept. -/
+def SyncEnd (tE t : State) : Prop :=
+  userEnd tE = .ok () t ∧ EndOfInstructionPost tE t ∧
+  t.regs.bank_BitVec_64 .FAR_EL1 = tE.regs.bank_BitVec_64 .FAR_EL1 ∧
+  t.regs.bank_BitVec_64 .FAR_EL2 = tE.regs.bank_BitVec_64 .FAR_EL2
+
+/-- The literal RESET check of `__TopLevel` (from `CycleSplit`). -/
+noncomputable def resetCheck : SailM Unit := do
+  let w ← (( do readReg Register.Branchtypetaken ) : SailM BranchType )
+  if ((BEq.beq w BranchType.BranchType_RESET) : Bool)
+  then
+    (do
+      (CheckResetCatch ())
+      writeReg Register.Branchtypetaken BranchType.BranchType_UNKNOWN)
+  else (pure (()))
+
+/-- The real run from the cycle start `s` up to the fetch: not-taken interrupt decision, RESET check, `userPrefix`
+(drawn encoding/word `drawn`), `userFetchAddr` (returning the cycle-start PC), ending at `s4`. -/
+def ReachFetch (s s4 : State) (drawn : __InstrEnc × BitVec 32) : Prop :=
+  ∃ req s0 s1 s2 s3,
+    cycleDraws s = .ok req s0 ∧ TakePendingInterrupts req s0 = .ok false s1 ∧
+    resetCheck s1 = .ok () s2 ∧ userPrefix s2 = .ok drawn s3 ∧ userFetchAddr s3 = .ok s.regs._PC s4
+
+/-- The real run from `s` up to `__DecodeExecute`: `ReachFetch`, a successful A64 fetch of `w` at `sF`, `userMid`
+ending at `sX` (the real pre-decode state). -/
+def ReachExec (s sF sX : State) (drawn : __InstrEnc × BitVec 32) (w : BitVec 32) : Prop :=
+  ∃ s4, ReachFetch s s4 drawn ∧
+    (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s4 = .ok (.__A64, w) sF ∧
+    userMid .__A64 w sF = .ok () sX
+
+/-- AMENDMENT (signed by Doug 2026-12-10): internal non-architectural / monitor registers written by a
+program's calls on a path before a later call can take an exception (`.setExclusive` writes
+`__ExclusiveMonitorSet` before `LDXR`/`LDXP` loads; `.pac` writes QARMA scratch `RC` before
+`LDRAA`/`LDRAB` loads). Complete across all 35 `CallKind`s: every other call kind either writes no
+registers on normal return or is terminal. -/
+def callKindWrites : CallKind → Footprint
+  | .setExclusive => [.bBool .«__ExclusiveMonitorSet»]
+  | .pac => [.field .RC]
+  | _ => []
+
+/-- The union of `callKindWrites` over a form's declared calls (deduplicated). -/
+def callWrites (cs : List CallKind) : Footprint :=
+  (cs.flatMap callKindWrites).eraseDups
+
+/-- AMENDMENT (signed by Doug 2026-12-10): first form in `allForms` matching `w` with `see < f.seeIndex`
+(the re-decode target selected by `__DecodeExecute` after `Error_See` raises `SEE` to `see`). -/
+def classifyFormAbove (see : Int) (w : BitVec 32) : Option Form :=
+  allForms.find? (fun f => decide (see < f.seeIndex) && matchesForm f w)
+
+/-- AMENDMENT (signed by Doug 2026-12-10): decoded form for `w` above `SEE = see`, pinning the SEE-retry
+target uniquely to the model's re-decode (ruling out the shadowing form `d0`, which raised `SEE` to
+`d0.form.seeIndex`). -/
+noncomputable def classifyAbove (inv : InventoryWitnesses) (see : Int) (w : BitVec 32) :
+    Option (DecodedForm inv) :=
+  match classifyFormAbove see w with
+  | none => none
+  | some f =>
+      match hinv : inv f with
+      | none => none
+      | some W =>
+          if hm : w &&& f.mask = f.value ∧ ∀ c ∈ f.reserved, w &&& c.1 ≠ c.2 then
+            some ⟨f, W, hinv, Classical.choose (W.spec.encode_onto w hm.1 hm.2)⟩
+          else none
+
+/-- AMENDMENT (signed by Doug 2026-12-10): the executing form `d`,
+covering case `c`, and execution start state `sExec` reached by `__DecodeExecute` on `w` from `sX`.
+Either `classify inv w = some d` runs directly at `sExec = sX`, or `classify inv w = some d0` raises
+`Error_See` to `sExec` and `__DecodeExecute` re-decodes above `sExec`'s `SEE` to the unique target
+`classifyAbove inv (Register.SEE.get sExec.regs) w = some d` with `d`'s `seeFloor` met. -/
+def ExecForm (real : Type) [SailReal real] (inv : InventoryWitnesses) (w : BitVec 32)
+    (sX sExec : State) (d : DecodedForm inv) (c : Case d.witness.spec.Fields) : Prop :=
+  c ∈ d.witness.spec.cases ∧ c.ctx.Holds sExec.regs ∧
+  ((classify inv w = some d ∧ sExec = sX) ∨
+   (∃ (d0 : DecodedForm inv) (c0 : Case d0.witness.spec.Fields) (e : exception),
+     classify inv w = some d0 ∧ c0 ∈ d0.witness.spec.cases ∧ c0.ctx.Holds sX.regs ∧
+     (c0.prog real d0.fields).run sX = .error (.User e) sExec ∧ IsSEE e = true ∧
+     classifyAbove inv (Register.SEE.get sExec.regs) w = some d ∧
+     (∀ fl, d.form.seeFloor = some fl → fl ≤ Register.SEE.get sExec.regs)))
+
+/-- A synchronous entry of THIS run: segment start, entry state and pre-entry writes are pinned by
+the run's own chain from `s`. -/
+inductive SyncEntry (real : Type) [SailReal real] (inv : InventoryWitnesses) (s t : State) : ExceptionClass → Prop where
+  /-- Fetch abort / PC alignment / illegal state: entry inside `__FetchInstr`, from the real pre-fetch state. -/
+  | fetch (cls : ExceptionClass) (s4 tE : State) (drawn : __InstrEnc × BitVec 32)
+      (hreach : ReachFetch s s4 drawn)
+      (hseg : (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s4 =
+        .error (.User (.Error_ExceptionTaken ())) tE)
+      (hout : ExceptionOutcomeFrom fetchEntryFp cls s4 tE)
+      (hend : SyncEnd tE t) : SyncEntry real inv s t cls
+  /-- The program takes an exception (through its calls), from the real pre-decode state (or after a SEE retry).
+  AMENDMENT (signed by Doug 2026-12-10): pre-entry writes include `callWrites d.witness.effects.calls`. -/
+  | taken (cls : ExceptionClass) (sF sX sExec tE : State) (drawn : __InstrEnc × BitVec 32) (w : BitVec 32)
+      (d : DecodedForm inv) (c : Case d.witness.spec.Fields)
+      (hexec : ReachExec s sF sX drawn w)
+      (hform : ExecForm real inv w sX sExec d c)
+      (hrun : (c.prog real d.fields).run sExec = .error (.User (.Error_ExceptionTaken ())) tE)
+      (hout : ExceptionOutcomeTaken (d.witness.effects.writes ++ callWrites d.witness.effects.calls ++ [.bInt .SEE]) cls sX tE)
+      (hend : SyncEnd tE t) : SyncEntry real inv s t cls
+  /-- UNDEFINED / UNPREDICTABLE: `execHandler`'s `AArch64_UndefinedFault`, from the program's error
+  state; the cycle ends at the entry state. -/
+  | undefined (sF sX sExec tU : State) (drawn : __InstrEnc × BitVec 32) (w : BitVec 32)
+      (d : DecodedForm inv) (c : Case d.witness.spec.Fields) (e : exception)
+      (hexec : ReachExec s sF sX drawn w)
+      (hform : ExecForm real inv w sX sExec d c)
+      (hrun : (c.prog real d.fields).run sExec = .error (.User e) tU)
+      (hkind : (IsUNDEFINED e || IsUNPREDICTABLE e) = true)
+      (hseg : execHandler drawn.1 drawn.2 e tU = .error (.User (.Error_ExceptionTaken ())) t)
+      (hout : ExceptionOutcomeFrom [] .undefined tU t) : SyncEntry real inv s t .undefined
+
+/-- An exception outcome of the cycle: an interrupt measured from `s` (the draws keep the registers and
+`topHandler` skips `userEnd`), or a synchronous entry of this run. -/
+def CycleExc (real : Type) [SailReal real] (inv : InventoryWitnesses) (s t : State) (cls : ExceptionClass) : Prop :=
+  ((cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls s t) ∨ SyncEntry real inv s t cls
+
+
+/-- Every outcome of `__TopLevel ()` from a `UserReadyCycle` state (combined S3 amendment, 2026-12-09;
+AMENDMENT (signed by Doug 2026-12-10): early-end disjunct on `.instr` for EL0 `EndOfInstruction ()` forms;
+AMENDMENT (signed by Doug 2026-12-10): executing form `d` reached directly or via SEE retry (`ExecForm`)). -/
+inductive CycleOutcome (real : Type) [SailReal real] (inv : InventoryWitnesses) (s t : State) : Prop where
+  | instr
+      (w : BitVec 32) (sFetch sX sExec sMid : State)
+      (d : DecodedForm inv)
+      (c : Case d.witness.spec.Fields)
+      (hform : ExecForm real inv w sX sExec d c)
+      (hfetch : __FetchInstr s.regs._PC s = .ok (.__A64, w) sFetch)
+      (hexec : ∃ sF drawn, ReachExec s sF sX drawn w)
+      (hmid : (c.prog real d.fields).run sExec = .ok () sMid ∨
+        ((c.prog real d.fields).run sExec = .error (.User (.Error_ExceptionTaken ())) sMid ∧
+          sMid.regs.PSTATE.EL = 0#2))
+      (hend : EndOfInstructionPost sMid t)
+      (hfinalEL : t.regs.PSTATE.EL = 0#2)
+  | exc (cls : ExceptionClass) (h : CycleExc real inv s t cls)
+
+/-- The conclusion of frozen S3 (`s3_topLevel_cycle`), verbatim. -/
+def S3Conclusion (real : Type) [SailReal real] (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg)
+    (acc : AccessDescriptor) : Prop :=
+  (∀ err t, (__TopLevel (real := real) () : SailM Unit) s ≠ .error err t) ∧
+  ∃ t : State,
+    (__TopLevel (real := real) () : SailM Unit) s = .ok () t ∧
+    CycleOutcome real inv s t ∧
+    ((∃ k lvl, ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        alt.outcome = .fault k lvl) →
+      ∃ cls, CycleExc real inv s t cls ∧
+        (cls = .instrAbort ∨ cls = .alignment ∨ cls = .irq ∨ cls = .fiq ∨ cls = .serror)) ∧
+    (Register._EDSCR.get t.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6))
+
+/-- A 128-bit LDXP/LDAXP word with `Rt = Rt2`: the trigger of `ModelDefect.ldxpOverlap128` (the model resolves
+`Unpredictable_LDPOVERLAP` to `Constraint_UNKNOWN` and then fails `assert (datasize == 32 || datasize == 64)` with
+`datasize = 128`). The mask `0xFFFF0000` fixes LDXP/LDAXP (`o0`, bit 15, free) with `sz = 1` (bit 30); `Rt` is bits
+4..0 and `Rt2` bits 14..10. Signed by Doug 2026-12-10 as a named model-defect premise (trust list). -/
+def LdxpOverlap128Word (w : BitVec 32) : Bool :=
+  (w &&& 0xFFFF0000#32 == 0xC87F0000#32) && (w.extractLsb' 0 5 == w.extractLsb' 10 5)
+
+/-- The LS64 forms (64-byte single-copy-atomic accesses, outside L1's translation scope). -/
+def ls64Forms : List Form :=
+  [.«ld64b_aarch64_instrs_memory_atomicops_ld_acc», .«st64b_aarch64_instrs_memory_atomicops_st_acc_st64b»,
+   .«st64bv_aarch64_instrs_memory_atomicops_st_acc_st64bv», .«st64bv0_aarch64_instrs_memory_atomicops_st_acc_st64bv0»]
+
+/-- The non-configuration hypotheses of `s3_topLevel_cycle_classified` (Doug 2026-12-09): the fetch access
+descriptor, the stage-1 fetch translation outcome, the witnessed-inventory condition on the fetched word, and
+`hwordClassified` (every mapped fetch alternative's word is classified by the inventory); and the three hypotheses
+of the 2026-12-10 combined amendment (Doug): `hnoReset`, `noResidual`, `noLdxpDefect`, `hnoIllegal`, `syncCfg`,
+`intCfg`, `ls64Out`, `nonSecure`, `memCfg` and `gcsEnRes0` (signed 2026-12-10) (data-memory backing is added by `S3RunHyps`). -/
+structure S3RunHypsBase (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses) : Prop where
+  /-- S3/S4 hacc amended by Doug 2026-12-09 (the original form is unsatisfiable: `createAccDescIFetch_ne_self`). -/
+  hacc : UserView.ifetchAcc s = some acc
+  htr : FetchTranslationOutcome s s.regs._PC c acc
+  hwordWitnessed :
+    ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+      ∀ pa a g p, alt.outcome = .ok pa a g p →
+        ∀ f, classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = some f →
+          (inv f).isSome
+  /-- S3 classified variant (Doug 2026-12-09). -/
+  hwordClassified :
+    ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+      ∀ pa a g p, alt.outcome = .ok pa a g p →
+        classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none
+  /-- Combined amendment 2026-12-10 (Doug): no reset pending at the cycle start. -/
+  hnoReset : UserView.BttNotReset s.regs
+  /-- Combined amendment 2026-12-10 (Doug): the PC translation has no residual (unmodelled) branch. -/
+  noResidual : (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).residuals = []
+  /-- Combined amendment 2026-12-10 (Doug): named model-defect premise `ModelDefect.ldxpOverlap128` (trust list). -/
+  noLdxpDefect :
+    ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+      ∀ pa a g p, alt.outcome = .ok pa a g p →
+        LdxpOverlap128Word (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = false
+  /-- Combined amendment 2026-12-10 (Doug): not in an illegal-execution state. -/
+  hnoIllegal : s.regs.PSTATE.IL = 0#1
+  /-- Combined amendment 2026-12-10 (Doug): the synchronous-entry configuration (entry liveness, no TME, no NV2). -/
+  syncCfg : UserView.CycleSynchronousEntryConfig s.regs
+  /-- Combined amendment 2026-12-10 (Doug): the interrupt-entry configuration (entry liveness, no NMI, no TME, RAS). -/
+  intCfg : UserView.CycleInterruptEntryConfig s.regs
+  /-- Combined amendment 2026-12-10 (Doug, LS64 option (a)): with FEAT_LS64 the inventory omits the LS64 forms. -/
+  ls64Out : featureAt s.regs .FEAT_LS64 = true → ∀ f ∈ ls64Forms, inv f = none
+  /-- Combined amendment 2026-12-10 (Doug, same scope as S5): non-secure cycle (no RME, EL3, `SCR_EL3.NS = 1`). -/
+  nonSecure : UserView.NonSecureCycle s.regs
+  /-- AMENDMENT (signed by Doug 2026-12-10; scope limit): data-memory configuration at the cycle start
+  (`FEAT_LSE2 = true`, `FEAT_MTE2 = false`, `AlignmentEnforced () = some false`, i.e. `Mem.Store.MemPremises s`). -/
+  memCfg : Mem.Store.MemPremises s
+  /-- AMENDMENT (signed by Doug 2026-12-10): RES0 of `SCR_EL3.GCSEn` without FEAT_GCS. -/
+  gcsEnRes0 : featureAt s.regs .FEAT_GCS = false →
+    _get_SCR_EL3_Type_GCSEn (Register.SCR_EL3.get s.regs) = 0#1
+
+/-- `S3RunHyps`: `S3RunHypsBase` and data-memory backing, mirroring the L1 split `S3Hyp = S3HypBase + hdataBacked`. -/
+structure S3RunHyps (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses) : Prop
+    extends S3RunHypsBase s c acc inv where
+  /-- Combined amendment 2026-12-10 (Doug, option 1): kernel-maintained data-memory backing. -/
+  hdataBacked : Cycle.DataMemoryBacked s
+
+/-- (3) **`gb10_cycle`**: the S3 classified variant (`s3_topLevel_cycle_classified`) with `Cfg` and the chip-determined `UserReadyCycle` fields replaced by GB10's chip
+facts, `KernelMaintainedCfg` (which includes MAIR), `ModelTlbDisabled` and `ModelEmulatorOff`. The run
+state and S3's own run hypotheses are unchanged. -/
+theorem gb10_cycle (real : Type) [SailReal real] [SailReal.Laws real]
+    (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (acc : AccessDescriptor)
+    (chip : MatchesChipCensus gb10 s.regs)
+    (software : KernelMaintainedCfg s.regs)
+    (tlb : ModelTlbDisabled s)
+    (emu : ModelEmulatorOff s)
+    (el0 : s.regs.PSTATE.EL = 0#2) (aarch64 : s.regs.PSTATE.nRW = 0#1)
+    (seeClean : Register.SEE.get s.regs < 0)
+    (noStep : s.regs.PSTATE.SS = 0#1)  -- combined S3 amendment (3), 2026-12-09
+    (hrun : S3RunHyps s c acc inv) :
+    S3Conclusion real inv s c acc := by
+  sorry
+
+/-! ## 4. Satisfiability witnesses -/
+
+section Witness
+
+/-- (4) **Satisfiability of `gb10_cycle`, fault path**: a GB10 state (the evidence-backed VHE host witness at EL0,
+with a zero level-0 descriptor) meets every hypothesis except data-memory backing (`S3RunHypsBase`, like the pilot
+sats on `S3HypBase`), including S3's run hypotheses with the amended `hacc`. The fetch is a level-0 translation
+fault on every alternative, so the word conditions are vacuous. The joint satisfiability of the full set, data
+backing included, is `gb10_cycle_satisfiable_mapped` (boss 2026-12-10). -/
+theorem gb10_cycle_satisfiable :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor),
+      MatchesChipCensus gb10 s.regs ∧ KernelMaintainedCfg s.regs ∧
+      ModelTlbDisabled s ∧ ModelEmulatorOff s ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧ s.regs.PSTATE.SS = 0#1 ∧
+      ∀ inv : InventoryWitnesses, S3RunHypsBase s c acc inv := by
+  sorry
+
+/-- (4) **Full satisfiability of `gb10_cycle`, mapped fetch** (boss 2026-12-09): a GB10 state whose fetch translates
+to a code page holding `ADD X0, X0, #0` meets every hypothesis for an inventory witnessing ADD (immediate); a mapped
+alternative exists and its word classifies, so the word conditions are exercised. This is the joint satisfiability
+of every hypothesis of `gb10_cycle`, including the full `S3RunHyps` (2026-12-10 amendment and data-memory
+backing). -/
+theorem gb10_cycle_satisfiable_mapped :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses),
+      MatchesChipCensus gb10 s.regs ∧ KernelMaintainedCfg s.regs ∧
+      ModelTlbDisabled s ∧ ModelEmulatorOff s ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧ s.regs.PSTATE.SS = 0#1 ∧
+      S3RunHyps s c acc inv ∧
+      ∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∃ pa a g p, alt.outcome = .ok pa a g p ∧
+          classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none := by
+  sorry
+
+end Witness
+
+/-- One kept software condition or model assumption, as data for the controls. -/
+inductive KeptCondition where
+  | atom (a : Atom)        -- one of the 17 `kernelMaintainedCfgAtoms`
+  | edscrNonDebug
+  | mair                   -- F1 (KMC field `mair`)
+  | emulatorOff            -- F3 model assumption
+  | tlbDisabled            -- model assumption
+
+/-- The kept conditions: every KMC atom, EDSCR.STATUS ∈ {1,2}, MAIR, and the two model assumptions. -/
+def keptConditions : List KeptCondition :=
+  kernelMaintainedCfgAtoms.map .atom ++ [.edscrNonDebug, .mair, .emulatorOff, .tlbDisabled]
+
+/-- `s` meets condition `k`. -/
+def KeptCondition.Holds (s : State) : KeptCondition → Prop
+  | .atom a => a.holds s.regs = true
+  | .edscrNonDebug =>
+      (Atom.sys32 ._EDSCR 0 6 1#6).holds s.regs = true ∨ (Atom.sys32 ._EDSCR 0 6 2#6).holds s.regs = true
+  | .mair => MairEncodingsWellFormed s.regs
+  | .emulatorOff => ModelEmulatorOff s
+  | .tlbDisabled => ModelTlbDisabled s
+
+/-- (4) **Negative controls**: for each kept condition `k` there is a GB10 state that meets every other
+`gb10_cycle` configuration hypothesis and the run state, violates exactly `k`, and on which the S3 conclusion
+fails, so the condition is needed. Proofs come after Doug's sign-off (boss bc0f): 21 controls; a control that turns out false drops its KMC atom (pre-approved, reported to boss). -/
+theorem gb10_negativeControl (real : Type) [SailReal real] [SailReal.Laws real] (k : KeptCondition)
+    (hk : k ∈ keptConditions) :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses),
+      MatchesChipCensus gb10 s.regs ∧
+      (∀ k' ∈ keptConditions, k' ≠ k → k'.Holds s) ∧ ¬ k.Holds s ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧ s.regs.PSTATE.SS = 0#1 ∧
+      S3RunHyps s c acc inv ∧ ¬ S3Conclusion real inv s c acc := by
+  sorry
+
+end IsaWitness.Chip.GB10.CycleL2

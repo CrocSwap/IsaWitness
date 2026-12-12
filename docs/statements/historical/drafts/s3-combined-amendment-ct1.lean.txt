@@ -1,0 +1,115 @@
+-- S3 COMBINED AMENDMENT (draft, ct-1, 2026-12-09). Source of truth: stdlib/IsaWitness/Std/Cycle/Proof/S3Parts.lean
+-- on ct-1/s3-slice-addsub a0323a3e (elaborates; s3Classified_of_parts proved against it, std axioms).
+-- (1) .instr: signed by Doug.  (2) .exc at the entry boundary: proposed (l6-2 finding).  (3) PSTATE.SS hypothesis: proposed, option (A).
+-- Depends on UserView.CycleStmt (cycleDraws, userPrefix, userFetchAddr, userMid, execHandler, userEnd) and Cycle.Defs.
+-- Suggested home: a new module Cycle/Outcome.lean (imports Cycle.Defs + UserView.CycleStmt), since Cycle.Defs cannot see UserView.
+
+-- (3) new S3 hypothesis (both s3_topLevel_cycle and _classified):
+--   (hnoStep : s.regs.PSTATE.SS = 0#1)
+
+/-- An S6 entry outcome measured from the entry segment's start `s` to the entry state `t`, allowing the segment's
+declared pre-entry writes `extra` (added to the receipt's footprint). With `extra = []` it is `ExceptionOutcome`. -/
+def ExceptionOutcomeFrom (extra : Footprint) (cls : ExceptionClass) (s t : State) : Prop :=
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
+    (el = 1#2 ∨ el = 2#2) ∧
+    cls = ExceptionClass.ofException rec.exceptype ∧
+    t.regs.PSTATE.EL = el ∧
+    Exception.Iesb.Receipt { Exception.Iesb.entrySub with spe := Exception.Iesb.entrySub.spe ++ extra }
+      el rec ret off s t ∧
+    (cls.writesFar = true → t.regs.bank_BitVec_64 (farOf el) = rec.vaddress)
+
+/-- The fetch's pre-entry writes (those of `fetchRegs`). -/
+def fetchEntryFp : Footprint :=
+  [.bBool .InGuardedPage, .bBool .«__InstructionStep», .field .BTypeCompatible]
+
+/-- After a synchronous entry, the cycle end `userEnd` runs: its post-state, FAR registers kept. -/
+def SyncEnd (tE t : State) : Prop :=
+  userEnd tE = .ok () t ∧ EndOfInstructionPost tE t ∧
+  t.regs.bank_BitVec_64 .FAR_EL1 = tE.regs.bank_BitVec_64 .FAR_EL1 ∧
+  t.regs.bank_BitVec_64 .FAR_EL2 = tE.regs.bank_BitVec_64 .FAR_EL2
+
+
+/-- The literal RESET check of `__TopLevel` (from `CycleSplit`). -/
+noncomputable def resetCheck : SailM Unit := do
+  let w ← (( do readReg Register.Branchtypetaken ) : SailM BranchType )
+  if ((BEq.beq w BranchType.BranchType_RESET) : Bool)
+  then
+    (do
+      (CheckResetCatch ())
+      writeReg Register.Branchtypetaken BranchType.BranchType_UNKNOWN)
+  else (pure (()))
+
+/-- The real run from the cycle start `s` up to the fetch: not-taken interrupt decision, RESET check, `userPrefix`
+(drawn encoding/word `drawn`), `userFetchAddr` (returning the cycle-start PC), ending at `s4`. -/
+def ReachFetch (s s4 : State) (drawn : __InstrEnc × BitVec 32) : Prop :=
+  ∃ req s0 s1 s2 s3,
+    cycleDraws s = .ok req s0 ∧ TakePendingInterrupts req s0 = .ok false s1 ∧
+    resetCheck s1 = .ok () s2 ∧ userPrefix s2 = .ok drawn s3 ∧ userFetchAddr s3 = .ok s.regs._PC s4
+
+/-- The real run from `s` up to `__DecodeExecute`: `ReachFetch`, a successful A64 fetch of `w` at `sF`, `userMid`
+ending at `sX` (the real pre-decode state). -/
+def ReachExec (s sF sX : State) (drawn : __InstrEnc × BitVec 32) (w : BitVec 32) : Prop :=
+  ∃ s4, ReachFetch s s4 drawn ∧
+    (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s4 = .ok (.__A64, w) sF ∧
+    userMid .__A64 w sF = .ok () sX
+
+/-- The word fetched through a mapped alternative. -/
+noncomputable def altWord (s : State) (c : Translate.Cfg) (alt : Translate.Alt) (pa : Nat) : BitVec 32 :=
+  readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa
+
+
+/-- A synchronous entry of THIS run: segment start, entry state and pre-entry writes are pinned by the run's own
+chain from `s`. -/
+inductive SyncEntry (real : Type) [SailReal real] (inv : InventoryWitnesses) (s t : State) : ExceptionClass → Prop where
+  /-- Fetch abort / PC alignment / illegal state: entry inside `__FetchInstr`, from the real pre-fetch state. -/
+  | fetch (cls : ExceptionClass) (s4 tE : State) (drawn : __InstrEnc × BitVec 32)
+      (hreach : ReachFetch s s4 drawn)
+      (hseg : (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s4 =
+        .error (.User (.Error_ExceptionTaken ())) tE)
+      (hout : ExceptionOutcomeFrom fetchEntryFp cls s4 tE)
+      (hend : SyncEnd tE t) : SyncEntry real inv s t cls
+  /-- The program takes an exception (through its calls), from the real pre-decode state. -/
+  | taken (cls : ExceptionClass) (sF sX tE : State) (drawn : __InstrEnc × BitVec 32) (w : BitVec 32)
+      (d : DecodedForm inv) (c : Case d.witness.spec.Fields)
+      (hexec : ReachExec s sF sX drawn w) (hclass : classify inv w = some d) (hc : c ∈ d.witness.spec.cases)
+      (hctx : c.ctx.Holds sX.regs)
+      (hrun : (c.prog real d.fields).run sX = .error (.User (.Error_ExceptionTaken ())) tE)
+      (hout : ExceptionOutcomeFrom (d.witness.effects.writes ++ [.bInt .SEE]) cls sX tE)
+      (hend : SyncEnd tE t) : SyncEntry real inv s t cls
+  /-- UNDEFINED / UNPREDICTABLE: `execHandler`'s `AArch64_UndefinedFault`, from the program's error state; the cycle
+  ends at the entry state. -/
+  | undefined (sF sX tU : State) (drawn : __InstrEnc × BitVec 32) (w : BitVec 32)
+      (d : DecodedForm inv) (c : Case d.witness.spec.Fields) (e : exception)
+      (hexec : ReachExec s sF sX drawn w) (hclass : classify inv w = some d) (hc : c ∈ d.witness.spec.cases)
+      (hctx : c.ctx.Holds sX.regs)
+      (hrun : (c.prog real d.fields).run sX = .error (.User e) tU)
+      (hkind : (IsUNDEFINED e || IsUNPREDICTABLE e) = true)
+      (hseg : execHandler drawn.1 drawn.2 e tU = .error (.User (.Error_ExceptionTaken ())) t)
+      (hout : ExceptionOutcomeFrom [] .undefined tU t) : SyncEntry real inv s t .undefined
+
+/-- An exception outcome of the cycle: an interrupt measured from `s` (the draws keep the registers and
+`topHandler` skips `userEnd`), or a synchronous entry of this run. -/
+def CycleExc (real : Type) [SailReal real] (inv : InventoryWitnesses) (s t : State) (cls : ExceptionClass) : Prop :=
+  ((cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ ExceptionOutcome cls s t) ∨ SyncEntry real inv s t cls
+
+/-- `CycleOutcome` with the COMBINED AMENDMENT (2026-12-09; `.instr` signed by Doug, `.exc` proposed): the program
+runs from the real pre-execute state `sX`; an exception is measured at its own entry boundary. -/
+inductive CycleOutcomeA (real : Type) [SailReal real] (inv : InventoryWitnesses) (s t : State) : Prop where
+  | instr
+      (w : BitVec 32) (sFetch sX sMid : State)
+      (d : DecodedForm inv)
+      (hclass : classify inv w = some d)
+      (c : Case d.witness.spec.Fields) (hc : c ∈ d.witness.spec.cases) (hctx : c.ctx.Holds sX.regs)
+      (hfetch : __FetchInstr s.regs._PC s = .ok (.__A64, w) sFetch)
+      (hexec : ∃ sF drawn, ReachExec s sF sX drawn w)
+      (hmid : (c.prog real d.fields).run sX = .ok () sMid)
+      (hend : EndOfInstructionPost sMid t)
+      (hfinalEL : t.regs.PSTATE.EL = 0#2)
+  | exc (cls : ExceptionClass) (h : CycleExc real inv s t cls)
+
+
+-- S3 conclusion changes (both theorems): `CycleOutcome real inv s t` becomes `CycleOutcomeA real inv s t`, and the
+-- all-fault conjunct becomes
+--   (allFault → ∃ cls, CycleExc real inv s t cls ∧
+--      (cls = .instrAbort ∨ cls = .alignment ∨ cls = .irq ∨ cls = .fiq ∨ cls = .serror))
+-- (ExceptionOutcome cls s t from cycle start is false for every sync exception; for interrupts it is kept, in CycleExc.)

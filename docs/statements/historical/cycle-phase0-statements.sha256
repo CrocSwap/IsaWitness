@@ -1,0 +1,24 @@
+# L1 Agent B (S3-S7) Phase-0 statement file, moved from stdlib/IsaWitness/Std/Cycle/Statements.lean (69bd2511).
+# Not built: it holds sorry placeholders. Proved statements land in IsaWitness.Std.Cycle.* modules.
+# Original signed Phase-0 sha256 (69bd2511): 331fee2dff3031e56ba02d34719f9d5211bc1c2c000ba3dd08ba826a1700f3fb
+# S5 amended by Doug 2026-12-09 (3b91616e): 5608ea7c23a47f5340ddecbc14db271d52b5d72fc2d03db7477044c8ca3c200d
+# Previous freeze (S5; S3/S4 hacc): 2be692c5a7010937f6767f4b7d53ef1194d8d9490f54563b8a5350892f5c8d2f
+# Scope amendment signed by Doug 2026-12-09: NonInventory import; S7c hscope; S3 hwordInScope; s3_topLevel_cycle_classified added.
+# Elaboration-only fix (boss 2026-12-09): imports UserView.FetchStmt, Kit.Regime; opens Regime (haveEL noAArch32Above), UserView (ifetchAcc). The file now elaborates.
+# Scope-amendment freeze (main 3dd9d868): dc1c2a6550d63d70a78cedde4306b706b8af25890763d06d48dcf6ebb725af7f
+# S7b amendment B' signed by Doug 2026-12-09: htot (inventory witnesses every form outside excludedForms) and hres (encoding avoids reserved cubes). Doc text is the signed text verbatim; Std.Cycle.excludedForms does not resolve in its imports (elaboration fix pending boss).
+# S7b B' freeze (698a84e5): 2c141e544fdeee7cfbc25367a6876f6fd7a6730c1a59615dd22dc3548a061351
+# Elaboration-only fix (boss 2026-12-09): excludedForms placeholder mirroring Std.Cycle.Defs, so S7b htot resolves.
+# Previous freeze (S7c/S3 scope + classified + S7b B', elaboration fix 24f5e7eb): 2963952ab01fdca5a8ee31ca6272c9f94a4e4cdd308434b1a7498018c171062b
+# Combined S3 amendment 2026-12-10 (Doug; boss 357f/3175/5bb9/9e1e/ff27/a39f/d72a): final S3 text, verbatim from
+# Cycle/Outcome.lean and Cycle/Proof/S3Parts.lean at main (ct-1 55a0b797); GB10 sats in CycleL2Sat/CycleScopeSat.
+# Previous freeze (combined S3 amendment 2026-12-10): ddcba6c6cd4c9030bb82c1ec0aa7ff35ae96163e296261ebcefdc1993951b42c
+# Five signed S3 amendments 2026-12-10 (Doug; boss f95f/9105/84ec): (1) early end, (2) memCfg, (4) EL3 synchronous
+# target, SEE retry (ExecForm), callWrites footprint; text verbatim from Cycle/Defs.lean, Cycle/Outcome.lean and
+# Cycle/Proof/S3Parts.lean at main 32d88d13 (l6-2).
+# Previous freeze (five signed S3 amendments 2026-12-10, 6ce9b2c6): 12b14e8ecbd7dc9817a430ddf354d16322a376112ae41be7066464504b4ab9dc
+# Two signed S3 amendments 2026-12-10 (Doug; boss 9b81/22a8/a84d/e444): ExecForm SEE-retry target pinned to the
+# re-decode above SEE (classifyFormAbove/classifyAbove, c24ea94e) and gcsEnRes0 (RES0 of SCR_EL3.GCSEn without FEAT_GCS,
+# fee7dfbb); text verbatim from Cycle/Outcome.lean and Cycle/Proof/S3Parts.lean at main 5ecc62d2 (after read-side tags).
+# Elaboration-only fix: matchesForm placeholder mirroring Std.Cycle.AllForms.matchesForm, so classifyFormAbove resolves.
+eb4a6c5174d70dcc8425d0d0124dab4f6d45b21dc3eddbb48f0bff95f8f14801  cycle-phase0-statements.lean.txt   (gcsEnRes0 binder in both S3 theorems; ExecForm SEE retry pinned by classifyFormAbove/classifyAbove; matchesForm elaboration placeholder; elaborates)

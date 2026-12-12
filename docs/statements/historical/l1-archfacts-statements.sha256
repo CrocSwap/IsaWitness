@@ -1,0 +1,6 @@
+# L1 Agent C (C1-C3) statement file, byte-identical to stdlib/IsaWitness/Std/Translate/ArchFacts.lean as landed.
+# Phase-0 statements signed off (a6ec). C1 amended by Doug 2026-12-09. C2 register list amended by Doug 2026-12-09.
+# *_satFull statements added 2026-12-09 under Doug's satisfiability-witness rule (e688).
+# C2 list: PSTATE.EL/nRW and HTTBR added by Doug 2026-12-09.
+# ModelTlbDisabled: the local definition is replaced by Doug's IsaWitness.Std.Cycle.ModelTlbDisabled (Cycle.Defs, 5f5179bb), per boss 2026-12-09; no statement changes meaning.
+b26a8bf54b0de54a56de0743253387b80b9e23b12aa3ad3ad246440a8bb76533  l1-archfacts-statements.lean.txt

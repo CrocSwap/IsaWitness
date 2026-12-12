@@ -1,0 +1,4 @@
+# L1 Agent A (S1, S2) Phase-0 statement file. Not built: the text Doug signed, kept as a record.
+# Each statement lands in IsaWitness.Std.Summary.* with identical text once it is proved.
+a5521a756f12cbe5406555bcfd11f5a8bd8dc0eed59714b091bcce00422a14b1  l1-summary-phase0-statements.signed.lean.txt   (signed by Doug 2026-12-09)
+9615fa3d720a7d68823da2619a8406284a594f180a9b061f3560ab4ab33a055d  l1-summary-phase0-statements.lean.txt   (S1.3 respects_memRead amended by Doug 2026-12-09: adds (h : τ.mayFail = true))

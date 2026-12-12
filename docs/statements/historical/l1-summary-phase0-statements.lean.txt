@@ -1,0 +1,250 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+module
+public import IsaWitness.Std.Schema
+public import IsaWitness.Std.Kit.Closure.CS
+
+public section
+
+/-!
+# PHASE 0: statements for S1 (effect summaries) and the S2 per-function template
+
+NOT FOR LANDING, and NOT PROVED. Every `sorry` in this file is a Phase-0 placeholder: a statement for
+Doug's sign-off, not a proof. No proof is to be written until the statements are signed.
+
+Scope: L1 (`stdlib/IsaWitness/Std`), stated for every state and every argument of the frozen Sail model.
+It reuses `Loc`/`Agree`/`resultState`/`RaiseKind`/`CallKind`/`Prog.Writes/Calls/Raises` (`Std/Schema`) and
+the closure record `ClosedCS` (`Std/Kit/Closure/CS`). It changes nothing in `vendor/lean-sail` or `model/`.
+
+Contents:
+* S1.1: the `Summary` record and its order and join.
+* S1.2: `Respects m σ` on raw model programs, with `RespectsOn pre m σ` as its precondition-relative form.
+* S1.3: closure: `Respects · τ` for a fixed `τ` holds for `pure`/`bind`/`ite`/`dite`/`tryCatch`/library
+  primitives, and for `throw`/`writeReg`/`writeByte` under a decidable side condition on `τ`.
+* S1.4: the bridge from `Prog.Writes/Calls/Raises` (spec programs) to `Respects` of `Prog.run`.
+* S2: the shape of a generated per-function lemma (`prop_stmt% @f (RespectsP σ_f)`), and three pilot
+  instances. Their summaries are `sorry` until the generator produces them.
+-/
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+
+namespace IsaWitness.Std.SummaryPhase0
+set_option autoImplicit false
+
+open IsaWitness.Std
+open IsaWitness.Std.Kit.Closure (St M)
+open IsaWitness.Std.Kit.Closure.CS (ClosedCS)
+
+/-! ## S1.1 The summary record -/
+
+/-- An over-approximate effect summary of a model program.
+* `writes`: the register-write footprint, in canonical locations. Every location that overlaps none of
+  them keeps its value on every result, whether normal or error.
+* `elChange`: if `false`, `PSTATE.EL` is unchanged on every result. It is implied by `writes`
+  (`elChange_of_writes`) and kept as a cached flag for the cycle statement S3.
+* `raises`: the kinds of architectural exception (`Sail.Error.User`) the program may end in.
+* `calls`: the memory-effect kinds. If no memory-write kind is listed, `mem` and `tags` are unchanged.
+* `mayFail`: if `false`, no result is a model-internal error (`Sail.Error` other than `User`). This covers
+  halt, assert, unreachable and fuel exhaustion. -/
+structure Summary where
+  writes : List Loc
+  elChange : Bool
+  raises : List RaiseKind
+  calls : List CallKind
+  mayFail : Bool
+
+/-- The call kinds that may change `mem` or `tags` (the memory-write constructors of `CallKind`). -/
+def memWriteKinds : List CallKind :=
+  [.write, .writeP, .writePO, .atomic, .atomicRCW, .tagWrite, .store64B, .store64BRet, .gcsPush]
+
+/-- The empty summary: no writes, no EL change, no raises, no memory writes, no model error. -/
+def Summary.bot : Summary := ⟨[], false, [], [], false⟩
+
+/-- Summary order: every effect allowed by `σ` is allowed by `τ`. Decidable (bounded quantifiers over
+lists with decidable equality), so the generator closes it with `decide`. -/
+def Summary.Le (σ τ : Summary) : Prop :=
+  (∀ l ∈ σ.writes, l ∈ τ.writes) ∧ (σ.elChange = true → τ.elChange = true) ∧
+  (∀ k ∈ σ.raises, k ∈ τ.raises) ∧ (∀ c ∈ σ.calls, c ∈ τ.calls) ∧ (σ.mayFail = true → τ.mayFail = true)
+
+/-- The join for branches and sequencing (list union by append; duplicates are harmless). -/
+def Summary.join (σ τ : Summary) : Summary :=
+  ⟨σ.writes ++ τ.writes, σ.elChange || τ.elChange, σ.raises ++ τ.raises, σ.calls ++ τ.calls,
+    σ.mayFail || τ.mayFail⟩
+
+theorem Summary.le_refl (σ : Summary) : σ.Le σ := sorry -- Phase-0 placeholder
+theorem Summary.le_trans {σ τ υ : Summary} : σ.Le τ → τ.Le υ → σ.Le υ := sorry -- Phase-0 placeholder
+theorem Summary.le_join_left (σ τ : Summary) : σ.Le (σ.join τ) := sorry -- Phase-0 placeholder
+theorem Summary.le_join_right (σ τ : Summary) : τ.Le (σ.join τ) := sorry -- Phase-0 placeholder
+theorem Summary.join_le {σ τ υ : Summary} : σ.Le υ → τ.Le υ → (σ.join τ).Le υ := sorry -- Phase-0 placeholder
+theorem Summary.bot_le (σ : Summary) : Summary.bot.Le σ := sorry -- Phase-0 placeholder
+
+/-! ## S1.2 `Respects` -/
+
+/-- `l` overlaps none of `ws`. -/
+def Outside (ws : List Loc) (l : Loc) : Prop := ∀ w ∈ ws, w.overlaps l = false
+
+/-- One result `r` of a run from `s` stays within `σ`. -/
+def RespectsResult {α : Type} (σ : Summary) (s : St)
+    (r : EStateM.Result (Sail.Error ArmFull.exception) St α) : Prop :=
+  (∀ l, Outside σ.writes l → Agree [l] s.regs (resultState r).regs) ∧
+  (σ.elChange = false → (resultState r).regs.PSTATE.EL = s.regs.PSTATE.EL) ∧
+  (∀ (e : ArmFull.exception) (s' : St), r = .error (.User e) s' → RaiseKind.of e ∈ σ.raises) ∧
+  (σ.mayFail = false → ∀ (e : Sail.Error ArmFull.exception) (s' : St), r = .error e s' → ∃ u, e = .User u) ∧
+  ((∀ k ∈ memWriteKinds, k ∉ σ.calls) → (resultState r).mem = s.mem ∧ (resultState r).tags = s.tags)
+
+/-- The raw model program `m` stays within `σ` from every state. This is the `Prog.Writes/Calls/Raises`
+vocabulary lifted from spec programs to model functions. -/
+def Respects {α : Type} (m : M α) (σ : Summary) : Prop := ∀ s : St, RespectsResult σ s (m s)
+
+/-- `Respects` from the states meeting `pre` only. This is the form S3(c) uses ("no model error under
+`UserReadyCycle`"), where `mayFail = false` holds only under a precondition. It is NOT closed under `bind`
+without a mid-condition. Its composition goes through the existing `Kit/Closure/UserOnly` contracts
+(`Runs start normal exceptional`), not through the generator. -/
+def RespectsOn {α : Type} (pre : St → Prop) (m : M α) (σ : Summary) : Prop :=
+  ∀ s : St, pre s → RespectsResult σ s (m s)
+
+/-- `Respects` as a program property, in the shape `ClosedCS` and `prop_stmt%` take. -/
+def RespectsP (σ : Summary) {α : Type} (m : M α) : Prop := Respects m σ
+
+theorem respects_iff_on {α : Type} (m : M α) (σ : Summary) : Respects m σ ↔ RespectsOn (fun _ => True) m σ :=
+  sorry -- Phase-0 placeholder
+
+theorem respects_mono {α : Type} {m : M α} {σ τ : Summary} : Respects m σ → σ.Le τ → Respects m τ :=
+  sorry -- Phase-0 placeholder
+
+/-- The EL flag is implied by the footprint (a consistency check on the cached flag). -/
+theorem elChange_of_writes {α : Type} {m : M α} {σ : Summary} (h : Outside σ.writes (.pstate .EL)) :
+    Respects m σ → Respects m { σ with elChange := false } :=
+  sorry -- Phase-0 placeholder
+
+/-! ## S1.3 Closure
+
+For a fixed target `τ`, `RespectsP τ` holds for every construct the ArmFull translation emits, given a side
+condition `τ` must satisfy at each effect site. With `τ = σ_f` the generator proves `f`'s lemma by the
+`ClosedCS` head rules plus four site rules (`throw`, `writeReg`, `writeByte`, callee). Each site rule's side
+condition is a `Summary.Le` or a membership, closed by `decide`. A callee `g` is closed by its own lemma
+`Respects (g xs) σ_g` and `σ_g.Le σ_f` (`respects_call`). -/
+
+section Closure
+variable {τ : Summary}
+
+theorem respects_pure {α : Type} (a : α) : Respects (pure a : M α) τ := sorry -- Phase-0 placeholder
+
+/-- Sequencing within a fixed target (the `ClosedCS.bind` shape). -/
+theorem respects_bind {α β : Type} (p : M α) (f : α → M β) :
+    Respects p τ → (∀ a, Respects (f a) τ) → Respects (p >>= f) τ := sorry -- Phase-0 placeholder
+
+/-- Sequencing with the join (the shape the generator uses to compute `σ_f`). -/
+theorem respects_bind_join {α β : Type} {σ υ : Summary} (p : M α) (f : α → M β) :
+    Respects p σ → (∀ a, Respects (f a) υ) → Respects (p >>= f) (σ.join υ) := sorry -- Phase-0 placeholder
+
+/-- The join for branches. -/
+theorem respects_ite {α : Type} {σ υ : Summary} (c : Prop) [Decidable c] (p q : M α) :
+    Respects p σ → Respects q υ → Respects (if c then p else q) (σ.join υ) := sorry -- Phase-0 placeholder
+
+theorem respects_dite {α : Type} {σ υ : Summary} (c : Prop) [Decidable c] (p : c → M α) (q : ¬ c → M α) :
+    (∀ h, Respects (p h) σ) → (∀ h, Respects (q h) υ) → Respects (dite c p q) (σ.join υ) :=
+  sorry -- Phase-0 placeholder
+
+theorem respects_tryCatch {α : Type} (p : M α) (h : Sail.Error ArmFull.exception → M α) :
+    Respects p τ → (∀ e, Respects (h e) τ) → Respects (EStateM.tryCatch p h : M α) τ :=
+  sorry -- Phase-0 placeholder
+
+/-- Library primitives with no register, EL, exception or memory effect (`choiceState`/`choiceOcc`/
+`events` are not summarised). -/
+theorem respects_readReg {α : Type} (r : RegisterRef ArmFull.Regs α) : Respects (readReg r : M α) τ :=
+  sorry -- Phase-0 placeholder
+theorem respects_logEvent (e : Sail.ConcurrencyInterfaceV1.Event) :
+    Respects (Sail.ConcurrencyInterfaceV1.PreSail.logEvent e : M Unit) τ := sorry -- Phase-0 placeholder
+theorem respects_occLabel (n : Nat) : Respects (occLabel n : M ChoiceLabel) τ := sorry -- Phase-0 placeholder
+theorem respects_chooseAt (q : Sail.Primitive) (l : ChoiceLabel) :
+    Respects (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect) τ := sorry -- Phase-0 placeholder
+theorem respects_choose (q : Sail.Primitive) :
+    Respects (Sail.ConcurrencyInterfaceV1.PreSail.choose q : M q.reflect) τ := sorry -- Phase-0 placeholder
+/-- S1.3 amended by Doug 2026-12-09: a memory read may end in a model error (`readByte` throws
+`OutOfMemoryRange` on an absent address), so it is a site rule needing `mayFail`. -/
+theorem respects_memRead {n vasize pa_size : Nat} {ts : Type}
+    (req : Mem_read_request n vasize (BitVec pa_size) ts Arch.arch_ak) (h : τ.mayFail = true) :
+    Respects (Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_read req : M _) τ := sorry -- Phase-0 placeholder
+
+/-- Site rule: an architectural exception of a listed kind. -/
+theorem respects_throwUser {α : Type} (e : ArmFull.exception) (h : RaiseKind.of e ∈ τ.raises) :
+    Respects (EStateM.throw (.User e) : M α) τ := sorry -- Phase-0 placeholder
+
+/-- Site rule: any other `Sail.Error` (assert, unreachable, fuel) needs `mayFail`. -/
+theorem respects_throwFail {α : Type} (e : Sail.Error ArmFull.exception) (hu : ∀ u, e ≠ .User u)
+    (h : τ.mayFail = true) : Respects (EStateM.throw e : M α) τ := sorry -- Phase-0 placeholder
+
+/-- Site rule: a register write is inside the footprint (the side condition is per register, closed by
+unfolding `RegisterRef.set` and `Loc.copy`, as `reg_read_eq` does for `WKeep`). -/
+theorem respects_writeReg {α : Type} (r : RegisterRef ArmFull.Regs α) (x : α)
+    (hw : ∀ (rs : ArmFull.Regs) (l : Loc), Outside τ.writes l → Agree [l] rs (r.set x rs))
+    (hel : τ.elChange = false → ∀ rs : ArmFull.Regs, (r.set x rs).PSTATE.EL = rs.PSTATE.EL) :
+    Respects (writeReg r x : M PUnit) τ := sorry -- Phase-0 placeholder
+
+/-- Site rule: a byte write needs a memory-write kind. -/
+theorem respects_writeByte (a : Nat) (v : BitVec 8) (h : CallKind.write ∈ τ.calls) :
+    Respects (Sail.ConcurrencyInterfaceV1.PreSail.writeByte a v : M PUnit) τ := sorry -- Phase-0 placeholder
+
+/-- Site rule: a callee closed by its own generated lemma. -/
+theorem respects_call {α : Type} {σ : Summary} (m : M α) (hm : Respects m σ) (hle : σ.Le τ) :
+    Respects m τ := respects_mono hm hle
+
+/-- A target that already allows every exception kind, every model error and memory writes needs no site
+condition except register writes, so `RespectsP τ` is `ClosedCS` outright. (`ClosedCS` has no register-write
+field: like `WKeep`, the property adds its own `writeReg` rule.) -/
+theorem respects_closedCS (hr : ∀ k : RaiseKind, k ∈ τ.raises) (hf : τ.mayFail = true)
+    (hm : CallKind.write ∈ τ.calls) : ClosedCS (RespectsP τ) := sorry -- Phase-0 placeholder
+
+end Closure
+
+/-! ## S1.4 Bridge from the spec-program vocabulary -/
+
+/-- A spec program with `Prog.Writes ws`, `Prog.Calls cs` and `Prog.Raises ks`, whose call kinds frame within
+`ws` (`CallFrames`), raise only kinds in `ks`, and keep memory unless they are memory-write kinds, respects
+`⟨ws, true, ks, cs, true⟩`. (`elChange` and `mayFail` are left at `true`: `Prog` does not record them.) -/
+theorem prog_respects (p : Prog) (ws : List Loc) (cs : List CallKind) (ks : List RaiseKind)
+    (hw : p.Writes ws) (hc : p.Calls cs) (hr : p.Raises ks)
+    (hcf : ∀ k ∈ cs, CallFrames k ws)
+    (hcr : ∀ k ∈ cs, ∀ {α : Type} (c : Call α), c.kind = k →
+      ∀ (s : St) (e : ArmFull.exception) (s' : St), (c.run : SailM α) s = .error (.User e) s' →
+        RaiseKind.of e ∈ ks)
+    (hcm : ∀ k ∈ cs, k ∉ memWriteKinds → ∀ {α : Type} (c : Call α), c.kind = k → ∀ s : St,
+      (resultState ((c.run : SailM α) s)).mem = s.mem ∧ (resultState ((c.run : SailM α) s)).tags = s.tags) :
+    Respects p.run ⟨ws, true, ks, cs, true⟩ :=
+  sorry -- Phase-0 placeholder
+
+/-! ## S2 Generated per-function lemmas: template and pilots
+
+For each monadic `ArmFull.Functions` definition `f` reachable from the root, callees first (the order of
+`#prop_gen`'s `callOrder`), the generator emits:
+
+    def σ.f : Summary := ⟨…⟩                              -- computed from f's body and callee summaries
+    theorem summary.f : prop_stmt% @f (RespectsP σ.f) := by  -- ∀ x₁ … xₙ, Respects (f x₁ … xₙ) σ.f
+      intros; unfold f; <ClosedCS head rules + site rules, callees by `respects_call summary.g (by decide)`>
+
+`σ.f` is uniform in the arguments (it over-approximates over all of them). The proof cites only `summary.g`
+for the callees `g` of `f`, never their bodies. The three pilot statements below have that shape. Their
+summaries are `sorry` until the generator computes them. -/
+
+/-- Pilot 1 (trivial): `HaveEL` only reads registers and branches. Expected `σ = Summary.bot`, which is
+stated here outright. -/
+theorem pilot_HaveEL : prop_stmt% @ArmFull.Functions.HaveEL (@RespectsP Summary.bot) :=
+  sorry -- Phase-0 placeholder
+
+/-- Pilot 2: generated summary of `Mem_read` (through address translation, the physical read, abort and
+exception entry). Computed by the generator; placeholder. -/
+def σ_Mem_read : Summary := sorry -- Phase-0 placeholder (generator output)
+theorem pilot_Mem_read : prop_stmt% @ArmFull.Functions.Mem_read (@RespectsP σ_Mem_read) :=
+  sorry -- Phase-0 placeholder
+
+/-- Pilot 3: generated summary of the system-register read dispatcher. The model already splits it into
+`AArch64_AutoGen_SysRegRead__seg*` functions, so each segment gets its own lemma. -/
+def σ_SysRegRead : Summary := sorry -- Phase-0 placeholder (generator output)
+theorem pilot_SysRegRead :
+    prop_stmt% @ArmFull.Functions.AArch64_AutoGen_SysRegRead (@RespectsP σ_SysRegRead) :=
+  sorry -- Phase-0 placeholder
+
+end IsaWitness.Std.SummaryPhase0

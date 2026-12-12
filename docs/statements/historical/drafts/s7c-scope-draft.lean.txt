@@ -1,0 +1,277 @@
+import IsaWitness.Chip.GB10.CycleL2Sat
+import IsaWitness.Chip.GB10.CycleL2Cfg
+import IsaWitness.Std.Cycle.NonInventory
+import Sail.AbstractRealRat
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Chip IsaWitness.Chip.GB10 IsaWitness.Std.Translate IsaWitness.Std.UserView
+namespace IsaWitness.Std.Cycle.S7cDraft
+set_option autoImplicit false
+
+def ExceptionOutcome (cls : ExceptionClass) (s t : State) : Prop :=
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
+    (el = 1#2 ∨ el = 2#2) ∧
+    cls = ExceptionClass.ofException rec.exceptype ∧
+    t.regs.PSTATE.EL = el ∧
+    Exception.Iesb.Receipt Exception.Iesb.entrySub el rec ret off s t ∧
+    (cls.writesFar = true → t.regs.bank_BitVec_64 (farOf el) = rec.vaddress)
+
+inductive CycleOutcome (real : Type) [SailReal real] (inv : InventoryWitnesses) (s t : State) : Prop where
+  | instr
+      (w : BitVec 32) (sFetch sMid : State)
+      (d : DecodedForm inv)
+      (hclass : classify inv w = some d)
+      (c : Case d.witness.spec.Fields) (hc : c ∈ d.witness.spec.cases) (hctx : c.ctx.Holds sFetch.regs)
+      (hfetch : __FetchInstr s.regs._PC s = .ok (.__A64, w) sFetch)
+      (hmid : (c.prog real d.fields).run sFetch = .ok () sMid)
+      (hend : EndOfInstructionPost sMid t)
+      (hfinalEL : t.regs.PSTATE.EL = 0#2)
+  | exc (cls : ExceptionClass)
+      (hout : ExceptionOutcome cls s t)
+
+/-- The conclusion of frozen S3 (`s3_topLevel_cycle`), verbatim. -/
+def S3Conclusion (real : Type) [SailReal real] (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg)
+    (acc : AccessDescriptor) : Prop :=
+  (∀ err t, (__TopLevel (real := real) () : SailM Unit) s ≠ .error err t) ∧
+  ∃ t : State,
+    (__TopLevel (real := real) () : SailM Unit) s = .ok () t ∧
+    CycleOutcome real inv s t ∧
+    ((∃ k lvl, ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        alt.outcome = .fault k lvl) →
+      ∃ cls, ExceptionOutcome cls s t ∧
+        (cls = .instrAbort ∨ cls = .alignment ∨ cls = .irq ∨ cls = .fiq ∨ cls = .serror)) ∧
+    (Register._EDSCR.get t.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6))
+
+
+/-- **S7c, amended (Doug option A)**: the signed text plus `hscope`. -/
+def S7cAmended : Prop :=
+  ∀ (w : BitVec 32) (_hnone : classifyForm w = none) (real : Type) [SailReal real] (pc : Int) (s : State)
+    (_hscope : OutsideInventoryEnabled s.regs w = false) (_hready : UserReadyCycle s),
+    ∃ (e : ArmFull.exception) (t : State),
+      (__DecodeA64 (real := real) pc w : SailM Unit) s = .error (.User e) t ∧
+      (IsUNDEFINED e || IsUNPREDICTABLE e || IsSEE e) = true
+
+/-- **S3, amended (Doug option A)**: the signed text plus `hwordInScope`, shaped like `hwordWitnessed`. -/
+def S3Amended : Prop :=
+  ∀ (real : Type) [SailReal real] [SailReal.Laws real] (inv : InventoryWitnesses) (s : State)
+    (c : Translate.Cfg) (acc : AccessDescriptor) (_hready : UserReadyCycle s)
+    (_hacc : ifetchAcc s = some acc) (_htr : FetchTranslationOutcome s s.regs._PC c acc)
+    (_hwordWitnessed :
+      ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∀ pa a g p, alt.outcome = .ok pa a g p →
+          ∀ f, classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = some f →
+            (inv f).isSome)
+    (_hwordInScope :
+      ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∀ pa a g p, alt.outcome = .ok pa a g p →
+          classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = none →
+            OutsideInventoryEnabled s.regs (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = false),
+    S3Conclusion real inv s c acc
+
+/-- An unallocated word: no inventory form and no non-inventory root. -/
+theorem w0_none : classifyForm 0x02000000#32 = none := by decide +kernel
+theorem w0_noRoot : nonInventoryRoots.all (fun x => !x.matches 0x02000000#32) = true := by decide +kernel
+theorem w0_outside (r : Regs) : OutsideInventoryEnabled r 0x02000000#32 = false := by
+  have h := List.all_eq_true.mp w0_noRoot
+  unfold OutsideInventoryEnabled
+  rw [List.any_eq_false]
+  intro x hx
+  have hx' := h x hx
+  simp only [Bool.not_eq_eq_eq_not, Bool.not_true] at hx'
+  simp [hx']
+
+/-- **S7c amended, satisfiability of the full hypothesis set** (`real := Rat`, `instSailRealRat`). -/
+theorem s7c_hyps_sat :
+    ∃ (w : BitVec 32) (s : State), classifyForm w = none ∧ OutsideInventoryEnabled s.regs w = false ∧
+      UserReadyCycle s ∧ Nonempty (SailReal Rat) := by
+  obtain ⟨s, c, acc, m, k, tlb, emu, el0, a64, see, _⟩ := GB10.CycleL2Sat.gb10_cycle_hyps_sat
+  exact ⟨_, s, w0_none, w0_outside _, GB10.CycleL2Cfg.gb10_userReadyCycle s m k emu el0 a64 see, ⟨inferInstance⟩⟩
+
+/-- **S3 amended, satisfiability of the full hypothesis set** (every inventory; the fetch faults). -/
+theorem s3_hyps_sat :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor),
+      UserReadyCycle s ∧ ifetchAcc s = some acc ∧ FetchTranslationOutcome s s.regs._PC c acc ∧
+      (∀ inv : InventoryWitnesses,
+        ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+          ∀ pa a g p, alt.outcome = .ok pa a g p →
+            ∀ f, classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = some f →
+              (inv f).isSome) ∧
+      (∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∀ pa a g p, alt.outcome = .ok pa a g p →
+          classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = none →
+            OutsideInventoryEnabled s.regs (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = false) := by
+  obtain ⟨s, c, acc, m, k, tlb, emu, el0, a64, see, hacc, htr, hw, hscope, _⟩ :=
+    GB10.CycleL2Sat.gb10_cycle_hyps_sat_scope
+  exact ⟨s, c, acc, GB10.CycleL2Cfg.gb10_userReadyCycle s m k emu el0 a64 see, hacc, htr, hw, hscope⟩
+
+/-- BFCVTN `v0.4h, v0.4s`. -/
+def wBfcvtn : BitVec 32 := 0x0EA16800#32
+theorem bfcvtn_none : classifyForm wBfcvtn = none := by decide +kernel
+
+/-- **Negative control, data half**: on every GB10 state BFCVTN is unclassified but in scope of an enabled
+non-inventory root (its decode guard `FEAT_BF16` is implemented), so `hscope` excludes it. -/
+theorem bfcvtn_outside (s : State) (m : MatchesChipCensus gb10 s.regs) :
+    classifyForm wBfcvtn = none ∧ OutsideInventoryEnabled s.regs wBfcvtn = true := by
+  have bf16 : featureAt s.regs .FEAT_BF16 = true :=
+    featureAt_of_commonFeature (matchesChip_of_full m.full) (by decide)
+  refine ⟨bfcvtn_none, ?_⟩
+  have hdec : nonInventoryRoots.any (fun x => x.matches wBfcvtn &&
+      (x.guard.getD []).any (fun f => num_of_Feature f == num_of_Feature .FEAT_BF16)) = true := by
+    decide +kernel
+  obtain ⟨x, hx, hp⟩ := List.any_eq_true.mp hdec
+  rw [Bool.and_eq_true] at hp
+  obtain ⟨hm, hg⟩ := hp
+  unfold OutsideInventoryEnabled
+  refine List.any_eq_true.mpr ⟨x, hx, ?_⟩
+  rw [hm, Bool.true_and]
+  unfold NonInvRoot.enabled
+  cases hgx : x.guard with
+  | none => rfl
+  | some fs =>
+    rw [hgx] at hg
+    obtain ⟨f, hf, hnum⟩ := List.any_eq_true.mp hg
+    have hn : num_of_Feature f = num_of_Feature .FEAT_BF16 := beq_iff_eq.mp hnum
+    refine List.any_eq_true.mpr ⟨f, hf, ?_⟩
+    have : featureAt s.regs f = featureAt s.regs .FEAT_BF16 := by simp [featureAt, hn]
+    rw [this, bf16]
+
+/-- **Negative control (statement; the decoder half is proved in the S7c proof phase)**: on a GB10 state with
+BF16 and FP/SIMD enabled at EL0, `__DecodeA64` on BFCVTN does not raise UNDEFINED/UNPREDICTABLE/SEE, so S7c without
+`hscope` is false. -/
+def S7cNegativeControl : Prop :=
+  ∃ (s : State) (pc : Int), UserReadyCycle s ∧ MatchesChipCensus gb10 s.regs ∧
+    classifyForm wBfcvtn = none ∧ OutsideInventoryEnabled s.regs wBfcvtn = true ∧
+    ¬ ∃ (e : ArmFull.exception) (t : State),
+      (__DecodeA64 (real := Rat) pc wBfcvtn : SailM Unit) s = .error (.User e) t ∧
+      (IsUNDEFINED e || IsUNPREDICTABLE e || IsSEE e) = true
+
+
+/-! ## S3 classified variant (Doug 2026-12-09): strictly weaker than S3, needs no S7c -/
+
+/-- **`s3_topLevel_cycle_classified`**: S3 with `hwordClassified` (every mapped fetch alternative's word is
+classified by the inventory) in place of the scope condition; the unclassified-word branch never arises. -/
+def S3Classified : Prop :=
+  ∀ (real : Type) [SailReal real] [SailReal.Laws real] (inv : InventoryWitnesses) (s : State)
+    (c : Translate.Cfg) (acc : AccessDescriptor) (_hready : UserReadyCycle s)
+    (_hacc : ifetchAcc s = some acc) (_htr : FetchTranslationOutcome s s.regs._PC c acc)
+    (_hwordWitnessed :
+      ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∀ pa a g p, alt.outcome = .ok pa a g p →
+          ∀ f, classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = some f →
+            (inv f).isSome)
+    (_hwordClassified :
+      ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∀ pa a g p, alt.outcome = .ok pa a g p →
+          classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none),
+    S3Conclusion real inv s c acc
+
+/-- The variant is strictly weaker: amended S3 implies it (`hwordClassified` makes `hwordInScope` vacuous). -/
+theorem s3Classified_of_s3Amended (h : S3Amended) : S3Classified := by
+  intro real _ _ inv s c acc hready hacc htr hw hcls
+  exact h real inv s c acc hready hacc htr hw (fun alt halt pa a g p hok hnone => absurd hnone (hcls alt halt pa a g p hok))
+
+/-- **S3 classified variant, satisfiability of the full hypothesis set** (every inventory; the fetch faults). -/
+theorem s3Classified_hyps_sat :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor),
+      UserReadyCycle s ∧ ifetchAcc s = some acc ∧ FetchTranslationOutcome s s.regs._PC c acc ∧
+      (∀ inv : InventoryWitnesses,
+        ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+          ∀ pa a g p, alt.outcome = .ok pa a g p →
+            ∀ f, classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = some f →
+              (inv f).isSome) ∧
+      (∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∀ pa a g p, alt.outcome = .ok pa a g p →
+          classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none) := by
+  obtain ⟨s, c, acc, m, k, tlb, emu, el0, a64, see, hacc, htr, hw, _, hcls⟩ :=
+    GB10.CycleL2Sat.gb10_cycle_hyps_sat_scope
+  exact ⟨s, c, acc, GB10.CycleL2Cfg.gb10_userReadyCycle s m k emu el0 a64 see, hacc, htr, hw, hcls⟩
+
+/-- The run hypotheses of the classified variant (L2 `gb10_cycle` is stated from these). -/
+structure S3ClassifiedRunHyps (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses) :
+    Prop where
+  hacc : ifetchAcc s = some acc
+  htr : FetchTranslationOutcome s s.regs._PC c acc
+  hwordWitnessed :
+    ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+      ∀ pa a g p, alt.outcome = .ok pa a g p →
+        ∀ f, classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = some f →
+          (inv f).isSome
+  hwordClassified :
+    ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+      ∀ pa a g p, alt.outcome = .ok pa a g p →
+        classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none
+
+/-- **L2 `gb10_cycle`, restated from the classified variant**: under it, GB10's chip facts, the kernel-maintained
+configuration, the two model assumptions and the run state give the S3 conclusion. -/
+theorem gb10_cycle_of_s3Classified (s3 : S3Classified) (real : Type) [SailReal real] [SailReal.Laws real]
+    (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (acc : AccessDescriptor)
+    (chip : MatchesChipCensus gb10 s.regs) (software : KernelMaintainedCfg s.regs)
+    (_tlb : ModelTlbDisabled s) (emu : ModelEmulatorOff s)
+    (el0 : s.regs.PSTATE.EL = 0#2) (aarch64 : s.regs.PSTATE.nRW = 0#1) (seeClean : Register.SEE.get s.regs < 0)
+    (run : S3ClassifiedRunHyps s c acc inv) :
+    S3Conclusion real inv s c acc :=
+  s3 real inv s c acc (GB10.CycleL2Cfg.gb10_userReadyCycle s chip software emu el0 aarch64 seeClean)
+    run.hacc run.htr run.hwordWitnessed run.hwordClassified
+
+/-- **L2 `gb10_cycle` (classified), satisfiability of the full hypothesis set.** -/
+theorem gb10_cycle_classified_hyps_sat :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor),
+      MatchesChipCensus gb10 s.regs ∧ KernelMaintainedCfg s.regs ∧ ModelTlbDisabled s ∧ ModelEmulatorOff s ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧
+      ∀ inv : InventoryWitnesses, S3ClassifiedRunHyps s c acc inv := by
+  obtain ⟨s, c, acc, m, k, tlb, emu, el0, a64, see, hacc, htr, hw, _, hcls⟩ :=
+    GB10.CycleL2Sat.gb10_cycle_hyps_sat_scope
+  exact ⟨s, c, acc, m, k, tlb, emu, el0, a64, see, fun inv => ⟨hacc, htr, hw inv, hcls⟩⟩
+
+
+/-! ## Mapped witnesses (boss 2026-12-09): a successful fetch of a classified word, so the word conditions are
+exercised. The GB10 state maps VA 0 to a code page holding `ADD X0, X0, #0`; `inv` witnesses ADD (immediate). -/
+
+/-- **S3 amended, satisfiability with a mapped fetch.** -/
+theorem s3_hyps_sat_mapped :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses),
+      UserReadyCycle s ∧ ifetchAcc s = some acc ∧ FetchTranslationOutcome s s.regs._PC c acc ∧
+      (∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts, ∃ pa a g p, alt.outcome = .ok pa a g p ∧ classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none) ∧
+      (∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∀ pa a g p, alt.outcome = .ok pa a g p → ∀ f, classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = some f → (inv f).isSome) ∧
+      (∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∀ pa a g p, alt.outcome = .ok pa a g p → classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = none →
+          OutsideInventoryEnabled s.regs (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = false) := by
+  obtain ⟨s, c, acc, inv, m, k, tlb, emu, el0, a64, see, hacc, htr, hnv, hw, hscope, _⟩ :=
+    GB10.CycleL2Sat.gb10_cycle_hyps_sat_mapped
+  exact ⟨s, c, acc, inv, GB10.CycleL2Cfg.gb10_userReadyCycle s m k emu el0 a64 see, hacc, htr, hnv, hw, hscope⟩
+
+/-- **S3 classified variant, satisfiability with a mapped fetch.** -/
+theorem s3Classified_hyps_sat_mapped :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses),
+      UserReadyCycle s ∧ ifetchAcc s = some acc ∧ FetchTranslationOutcome s s.regs._PC c acc ∧
+      (∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts, ∃ pa a g p, alt.outcome = .ok pa a g p ∧ classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none) ∧
+      (∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∀ pa a g p, alt.outcome = .ok pa a g p → ∀ f, classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = some f → (inv f).isSome) ∧
+      (∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∀ pa a g p, alt.outcome = .ok pa a g p → classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none) := by
+  obtain ⟨s, c, acc, inv, m, k, tlb, emu, el0, a64, see, hacc, htr, hnv, hw, _, hcls⟩ :=
+    GB10.CycleL2Sat.gb10_cycle_hyps_sat_mapped
+  exact ⟨s, c, acc, inv, GB10.CycleL2Cfg.gb10_userReadyCycle s m k emu el0 a64 see, hacc, htr, hnv, hw, hcls⟩
+
+/-- **L2 `gb10_cycle` (classified), satisfiability with a mapped fetch.** -/
+theorem gb10_cycle_classified_hyps_sat_mapped :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses),
+      MatchesChipCensus gb10 s.regs ∧ KernelMaintainedCfg s.regs ∧ ModelTlbDisabled s ∧ ModelEmulatorOff s ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧
+      S3ClassifiedRunHyps s c acc inv ∧
+      (∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts, ∃ pa a g p, alt.outcome = .ok pa a g p ∧ classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none) := by
+  obtain ⟨s, c, acc, inv, m, k, tlb, emu, el0, a64, see, hacc, htr, hnv, hw, _, hcls⟩ :=
+    GB10.CycleL2Sat.gb10_cycle_hyps_sat_mapped
+  exact ⟨s, c, acc, inv, m, k, tlb, emu, el0, a64, see, ⟨hacc, htr, hw, hcls⟩, hnv⟩
+
+end IsaWitness.Std.Cycle.S7cDraft
+#print axioms IsaWitness.Std.Cycle.S7cDraft.s7c_hyps_sat
+#print axioms IsaWitness.Std.Cycle.S7cDraft.s3_hyps_sat
+#print axioms IsaWitness.Std.Cycle.S7cDraft.bfcvtn_outside
+#print axioms IsaWitness.Std.Cycle.S7cDraft.s3Classified_of_s3Amended
+#print axioms IsaWitness.Std.Cycle.S7cDraft.s3Classified_hyps_sat
+#print axioms IsaWitness.Std.Cycle.S7cDraft.gb10_cycle_of_s3Classified
+#print axioms IsaWitness.Std.Cycle.S7cDraft.gb10_cycle_classified_hyps_sat
+#print axioms IsaWitness.Std.Cycle.S7cDraft.s3_hyps_sat_mapped
+#print axioms IsaWitness.Std.Cycle.S7cDraft.s3Classified_hyps_sat_mapped
+#print axioms IsaWitness.Std.Cycle.S7cDraft.gb10_cycle_classified_hyps_sat_mapped
