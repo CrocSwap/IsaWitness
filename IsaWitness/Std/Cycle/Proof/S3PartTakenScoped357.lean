@@ -134,12 +134,11 @@ theorem sysRegCallsT357_of_closedPt (closed : SysRegDispatchClosedPt357) : SysRe
       (sysRegTScope_of_partTakenQ op hQ.1) hsc hQ.2.2
 
 theorem s3_partTaken_final_scoped357 :
-    type_of% (fun census drawsSafe (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
-        (dcRes : DcLeavesRes) (sysRegT : SysRegCallsT357) =>
+    type_of% (fun census drawsSafe (dcRes : DcLeavesRes) (sysRegT : SysRegCallsT357) =>
       s3_partTaken_of_gaps2_scoped (Q := @CensusEncQ) (S := @LandScopeQ357) (P := fun u c => PartTakenQ u c ∧ LandScopeQImp u c ∧ PmxevReadQ c)
         (census := census) (drawsSafe := drawsSafe) (hP := fun u c h1 h2 => ⟨h1.1 (noDefect_of_callScope u c h2.1.1), landScopeQImp_of u c h2.1 h1.2, h2.2⟩)
         (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
-          S3SeeRetryFinal.seeRetryInv_of_link hMNS hHeavy H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
+          S3SeeRetryFinal.seeRetryInv_of_link H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
         (excArgs := fun e hI h => excArgs_gap e hI h.1)
         (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
         (memReadArgs := fun hC hB hI => by
@@ -182,11 +181,11 @@ theorem s3_partTaken_final_scoped357 :
         (otherCalls := fun hC hW hWd ha64 hI hT =>
           let r := otherCalls_gap hC hW hWd ha64 hI hT
           ⟨fun op h => r.1 op h.1, fun op h => r.2.1 op h.1, fun q h => r.2.2.1 q h.1, fun d h => r.2.2.2 d h.1⟩)) :=
-  fun census drawsSafe hMNS hHeavy dcRes sysRegT =>
+  fun census drawsSafe dcRes sysRegT =>
     s3_partTaken_of_gaps2_scoped (Q := @CensusEncQ) (S := @LandScopeQ357) (P := fun u c => PartTakenQ u c ∧ LandScopeQImp u c ∧ PmxevReadQ c)
         (census := census) (drawsSafe := drawsSafe) (hP := fun u c h1 h2 => ⟨h1.1 (noDefect_of_callScope u c h2.1.1), landScopeQImp_of u c h2.1 h1.2, h2.2⟩)
         (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
-          S3SeeRetryFinal.seeRetryInv_of_link hMNS hHeavy H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
+          S3SeeRetryFinal.seeRetryInv_of_link H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
         (excArgs := fun e hI h => excArgs_gap e hI h.1)
         (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
         (memReadArgs := fun hC hB hI => by
@@ -232,13 +231,12 @@ theorem s3_partTaken_final_scoped357 :
 
 
 theorem s3_partTaken_bound_of_closed357 :
-    type_of% (fun (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
-        (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (closed : SysRegDispatchClosedPt357) =>
-      s3_partTaken_final_scoped357 (census_enc (S3PartTakenCensus.census_s3 hHeavy hSlow) encCensus_proved)
-        (S3PartTakenCensus.drawsSafe_s3 hSlow) hMNS hHeavy dcRes (sysRegCallsT357_of_closedPt closed)) :=
-  fun hMNS hHeavy hSlow dcRes closed =>
-    s3_partTaken_final_scoped357 (census_enc (S3PartTakenCensus.census_s3 hHeavy hSlow) encCensus_proved)
-      (S3PartTakenCensus.drawsSafe_s3 hSlow) hMNS hHeavy dcRes (sysRegCallsT357_of_closedPt closed)
+    type_of% (fun (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (closed : SysRegDispatchClosedPt357) =>
+      s3_partTaken_final_scoped357 (census_enc (S3PartTakenCensus.census_s3 hSlow) encCensus_proved)
+        (S3PartTakenCensus.drawsSafe_s3 hSlow) dcRes (sysRegCallsT357_of_closedPt closed)) :=
+  fun hSlow dcRes closed =>
+    s3_partTaken_final_scoped357 (census_enc (S3PartTakenCensus.census_s3 hSlow) encCensus_proved)
+      (S3PartTakenCensus.drawsSafe_s3 hSlow) dcRes (sysRegCallsT357_of_closedPt closed)
 
 end
 

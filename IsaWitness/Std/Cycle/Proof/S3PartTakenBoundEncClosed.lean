@@ -22,13 +22,12 @@ public section
 /-- The decoded field ranges, from the census (ct-1 `census_encQ`, lane-a3 `S3CensusEncSystem`). -/
 theorem encCensus_proved : EncCensus := fun _ _ _ _ H => census_encQ H
 
-/-- **The land theorem candidate** (W11): binders `hMNS hHeavy hSlow dcRes closed`; `closed` is the per-state closed
+/-- **The land theorem candidate** (W11): binders `hSlow dcRes closed`; `closed` is the per-state closed
 dispatch fact (`sysRegDispatchClosedPt_of_parts`), the remaining dispRes residual. -/
 theorem s3_partTaken_bound_of_closedPt :
-    type_of% (fun (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
-        (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (closed : SysRegDispatchClosedPt) =>
-      s3_partTaken_bound_enc_of_closedPt hMNS hHeavy hSlow dcRes encCensus_proved closed) :=
-  fun hMNS hHeavy hSlow dcRes closed => s3_partTaken_bound_enc_of_closedPt hMNS hHeavy hSlow dcRes encCensus_proved closed
+    type_of% (fun (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (closed : SysRegDispatchClosedPt) =>
+      s3_partTaken_bound_enc_of_closedPt hSlow dcRes encCensus_proved closed) :=
+  fun hSlow dcRes closed => s3_partTaken_bound_enc_of_closedPt hSlow dcRes encCensus_proved closed
 
 end
 

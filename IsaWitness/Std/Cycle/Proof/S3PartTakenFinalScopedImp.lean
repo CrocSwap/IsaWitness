@@ -172,12 +172,11 @@ theorem sysRegCallsTImp_of_dispRes (dispRes : SysRegDispatchRes) : SysRegCallsTI
 /-- **S3 part-taken, scoped, IMPDEF `MRS` / `MSR` out of scope** (DISPRES W11, decision 320): `s3_partTaken_final_scoped`
 with `S := LandScopeQImp` and the Gap 11R fact `sysRegCallsT` as a binder (`SysRegCallsTImp`). -/
 theorem s3_partTaken_final_scoped_imp :
-    type_of% (fun census drawsSafe (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
-        (dcRes : DcLeavesRes) (sysRegT : SysRegCallsTImp) =>
+    type_of% (fun census drawsSafe (dcRes : DcLeavesRes) (sysRegT : SysRegCallsTImp) =>
       s3_partTaken_of_gaps2_scoped (Q := @CensusQ) (S := @LandScopeQImp) (P := fun u c => PartTakenQ u c ∧ LandScopeQImp u c)
         (census := census) (drawsSafe := drawsSafe) (hP := fun u c h1 h2 => ⟨h1 (noDefect_of_callScope u c h2.1), h2⟩)
         (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
-          S3SeeRetryFinal.seeRetryInv_of_link hMNS hHeavy H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
+          S3SeeRetryFinal.seeRetryInv_of_link H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
         (excArgs := fun e hI h => excArgs_gap e hI h.1)
         (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
         (memReadArgs := fun hC hB hI => by
@@ -220,11 +219,11 @@ theorem s3_partTaken_final_scoped_imp :
         (otherCalls := fun hC hW hWd ha64 hI hT =>
           let r := otherCalls_gap hC hW hWd ha64 hI hT
           ⟨fun op h => r.1 op h.1, fun op h => r.2.1 op h.1, fun q h => r.2.2.1 q h.1, fun d h => r.2.2.2 d h.1⟩)) :=
-  fun census drawsSafe hMNS hHeavy dcRes sysRegT =>
+  fun census drawsSafe dcRes sysRegT =>
     s3_partTaken_of_gaps2_scoped (Q := @CensusQ) (S := @LandScopeQImp) (P := fun u c => PartTakenQ u c ∧ LandScopeQImp u c)
         (census := census) (drawsSafe := drawsSafe) (hP := fun u c h1 h2 => ⟨h1 (noDefect_of_callScope u c h2.1), h2⟩)
         (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
-          S3SeeRetryFinal.seeRetryInv_of_link hMNS hHeavy H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
+          S3SeeRetryFinal.seeRetryInv_of_link H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
         (excArgs := fun e hI h => excArgs_gap e hI h.1)
         (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
         (memReadArgs := fun hC hB hI => by
