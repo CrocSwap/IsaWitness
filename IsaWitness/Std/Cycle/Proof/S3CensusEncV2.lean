@@ -4,7 +4,9 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.Std.Cycle.Proof.S3CensusEnc
 public import IsaWitness.Std.Cycle.Proof.S3SysRegDispatchV2
+public import IsaWitness.Std.Cycle.Proof.S3W11EncQ
 import all IsaWitness.Std.Cycle.Proof.S3SysRegDispatchV2
+import all IsaWitness.Std.Cycle.Proof.S3W11EncQ
 
 /-! # D338: the encoding census at surge-program-a's `EncQ` (`EncCensus := fun inv s c acc H => census_encQ H`) -/
 

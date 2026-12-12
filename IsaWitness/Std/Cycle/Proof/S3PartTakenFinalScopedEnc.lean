@@ -3,11 +3,13 @@ public import IsaWitness.Std.Cycle.Proof.S3PartTakenFinalScoped
 public import IsaWitness.Std.Cycle.Proof.S3PartTakenFinalScopedImp
 import all IsaWitness.Std.Cycle.Proof.S3PartTakenFinalScopedImp
 import all IsaWitness.Std.Cycle.Proof.S3SysRegDispatchV2
+import all IsaWitness.Std.Cycle.Proof.S3W11EncQ
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
 import all IsaWitness.Std.Cycle.Proof.S3PartTakenCensus
 public import IsaWitness.Std.Cycle.Proof.S3W11CfgAtoms
 public import IsaWitness.Std.Cycle.Proof.S3PorCfgDefs
 public import IsaWitness.Std.Cycle.Proof.S3SysRegDispatchV2
+public import IsaWitness.Std.Cycle.Proof.S3W11EncQ
 import all IsaWitness.Std.Cycle.Proof.S3W11CfgAtoms
 import all IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysSpmOffDefs
 import all IsaWitness.Std.Cycle.Proof.S3SysRegPremises
