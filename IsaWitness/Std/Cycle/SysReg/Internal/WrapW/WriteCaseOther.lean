@@ -39,8 +39,9 @@ set_option maxRecDepth 20000
 
 public theorem wrapWrite_other {W : Footprint} {sX : State} (hFp : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
     (hWd : W.Pairwise Exception.Disj) (hT : EL3SysTrapsAt W sX) (hP : PerfOffAt W sX) (hS : SpmOffAt W sX)
-    (hAG : ∀ (el : BitVec 2) (a : BitVec 2) (b : BitVec 3) (c : BitVec 4) (d : BitVec 3) (e : BitVec 4) (i : Int), 0 ≤ i ∧ i ≤ 31 → GT W sX (AArch64_AutoGen_SysRegWrite el a b c d e i))
-    (op0 op1 crn crm op2 t : Int) (ht : 0 ≤ t ∧ t ≤ 31) (h2 : op0 ≠ 2) (h3 : op0 ≠ 3) :
+    (op0 op1 crn crm op2 t : Int) (ht : 0 ≤ t ∧ t ≤ 31)
+    (hAG : ∀ el : BitVec 2, GT W sX (AArch64_AutoGen_SysRegWrite el (integer_subrange op0 1 0)
+      (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t)) (h2 : op0 ≠ 2) (h3 : op0 ≠ 3) :
     GT W sX (AArch64_SysRegWrite op0 op1 crn crm op2 t) := by
   have e2 : (op0 == 2) = false := by simpa using h2
   have e3 : (op0 == 3) = false := by simpa using h3
@@ -66,7 +67,7 @@ public theorem wrapWrite_other {W : Footprint} {sX : State} (hFp : WriteFpOK W) 
       exact ge_pure _ (fun _ h => h)
     · exact ge_pure _ (fun _ h => h)
   refine ge_bind_same (ge_monadLift (g_of_ps (ps_readReg _))) (fun ps => ?_) (fun _ h => le_execW h)
-  refine ge_bind_post (ge_monadLift (hAG _ _ _ _ _ _ _ ht)) (fun _ => ?_)
+  refine ge_bind_post (ge_monadLift (hAG _)) (fun _ => ?_)
   split
   · have hv : ∀ v : BitVec 64, Pw W sX (X_set t 64 v) := by
       have hn : t.toNat < 2^5 := by omega
