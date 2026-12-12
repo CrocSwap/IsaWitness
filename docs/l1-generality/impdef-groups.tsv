@@ -1,0 +1,146 @@
+group	type	name	fixed answer	model call sites	calling functions	callers (first 4)	proof references
+fp-trap	bool	IMPLEMENTED_trapping of Divide by Zero floating-point exceptions	pure (true)	5	5	__get_FPCR __get_FPEXC32_EL2 __get_FPSCR __set_FPCR ...	1
+fp-trap	bool	IMPLEMENTED_trapping of Inexact floating-point exceptions	pure (true)	5	5	__get_FPCR __get_FPEXC32_EL2 __get_FPSCR __set_FPCR ...	1
+fp-trap	bool	IMPLEMENTED_trapping of Input Denormal floating-point exceptions	pure (true)	5	5	__get_FPCR __get_FPEXC32_EL2 __get_FPSCR __set_FPCR ...	1
+fp-trap	bool	IMPLEMENTED_trapping of Invalid Operation floating-point exceptions	pure (true)	5	5	__get_FPCR __get_FPEXC32_EL2 __get_FPSCR __set_FPCR ...	1
+fp-trap	bool	IMPLEMENTED_trapping of Overflow floating-point exceptions	pure (true)	5	5	__get_FPCR __get_FPEXC32_EL2 __get_FPSCR __set_FPCR ...	1
+fp-trap	bool	IMPLEMENTED_trapping of Underflow floating-point exceptions	pure (true)	5	5	__get_FPCR __get_FPEXC32_EL2 __get_FPSCR __set_FPCR ...	1
+fp-trap	bool	IMPLEMENTED_trapping of floating-point exceptions	pure (true)	1	1	__get_FPEXC32_EL2	0
+fp-trap	bool	Support trapping of floating-point exceptions	pure (true)	1	1	FPProcessException	2
+fp-other	bits	FPEXC.EN value when TGE==1 and RW==0	(pure ((Sail.BitVec.castWidth (integer_subrange 1 (N -i 1) 0))))	1	1	AArch32_CheckAdvSIMDOrFPEnabled	0
+fp-other	bool	IMPLEMENTED_FPSCR.LEN,STRIDE as RAZ	pure (false)	4	3	__get_FPCR __get_FPSCR __set_FPCR	3
+id-trap	bool	ID_AA64MMFR4_EL1 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_AA64MMFR4_EL1_SysRegRead_3578f169e732088b	2
+id-trap	bool	ID_AA64SMFR0_EL1 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_AA64SMFR0_EL1_SysRegRead_8f4054d57f9da064	2
+id-trap	bool	ID_AA64ZFR0_EL1 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_AA64ZFR0_EL1_SysRegRead_dd573310e3efc3be	2
+id-trap	bool	ID_DFR1 trapped by HCR.TID3	pure (true)	1	1	ID_DFR1_SysRegRead32_a7aac5df14f5281e	0
+id-trap	bool	ID_DFR1 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_DFR1_SysRegRead32_a7aac5df14f5281e	0
+id-trap	bool	ID_DFR1_EL1 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_DFR1_EL1_SysRegRead_de4a2c9fc10617db	2
+id-trap	bool	ID_ISAR6 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_ISAR6_SysRegRead32_b87615d75481dd47	0
+id-trap	bool	ID_ISAR6_EL1 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_ISAR6_EL1_SysRegRead_c5d967e39ea7cb96	2
+id-trap	bool	ID_MMFR4 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_MMFR4_SysRegRead32_8caa2bb66e738b87	0
+id-trap	bool	ID_MMFR4_EL1 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_MMFR4_EL1_SysRegRead_f8caea53c1015428	2
+id-trap	bool	ID_MMFR5 trapped by HCR.TID3	pure (true)	1	1	ID_MMFR5_SysRegRead32_e1f37b0c1fecac4d	0
+id-trap	bool	ID_MMFR5 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_MMFR5_SysRegRead32_e1f37b0c1fecac4d	0
+id-trap	bool	ID_MMFR5_EL1 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_MMFR5_EL1_SysRegRead_aa9b432015ad78b6	2
+id-trap	bool	ID_PFR2_EL1 trapped by HCR_EL2.TID3	pure (true)	1	1	ID_PFR2_EL1_SysRegRead_d9584bfc0ea04005	2
+id-trap	bool	JIDR UNDEFINED at EL0	pure (true)	1	1	JIDR_SysRegRead32_f362dc25ffe4f377	0
+id-trap	bool	JMCR UNDEFINED at EL0	pure (true)	2	2	JMCR_SysRegRead32_f5fe518171c35ee0 JMCR_SysRegWrite32_5cdfe87c581e3185	0
+id-trap	bool	JOSCR UNDEFINED at EL0	pure (true)	2	2	JOSCR_SysRegRead32_64dbf044d539336d JOSCR_SysRegWrite32_88e20b8662c98b9c	0
+id-trap	bool	Reserved Control Space EL0 Trapped	pure (true)	1	1	AArch64_UnallocatedSysRegAccess	6
+id-trap	bool	Unallocated encodings trapped by HCR_EL2.TID3	pure (true)	2	2	AArch32_UnallocatedSysRegAccess AArch64_UnallocatedSysRegAccess	4
+pmu-spe-events	int	SPE Data Source packet payload size	pure (2)	1	1	SPEGetDataSourcePayloadSize	0
+pmu-spe-events	bits	SPE EVENTS 15_12	pure ((Sail.BitVec.castWidth (Zeros (n := N))))	1	1	SPEResetSampleStorage	0
+pmu-spe-events	bits	SPE EVENTS 31_24	pure ((Sail.BitVec.castWidth (Zeros (n := N))))	1	1	SPEResetSampleStorage	0
+pmu-spe-events	bits	SPE EVENTS 63_48	pure ((Sail.BitVec.castWidth (Zeros (n := N))))	1	1	SPEResetSampleStorage	0
+pmu-spe-events	int	SPE Events packet payload size	pure (4)	1	1	SPEGetEventsPayloadSize	0
+pmu-spe-events	bool	SPE PAT for tag unchecked access zero	pure (true)	1	1	SPESetDataPhysicalAddress	0
+pmu-spe-events	bool	SPE SyncExternal as SError	pure (false)	1	1	DebugWriteExternalAbort	0
+pmu-spe-events	bool	SPE TTW fault External abort	pure (true)	1	1	SPEWriteToBuffer	0
+pmu-spe-events	bool	SPE async External abort	pure (false)	1	1	DebugWriteExternalAbort	0
+pmu-spe-events	bool	SPE get prev br if not br	pure (false)	1	1	SPEConstructRecord	0
+pmu-spe-events	bits	SPE mask 10:8,4,2	(pure ((Sail.BitVec.castWidth (Sail.BitVec.extractLsb 0b11111#5 (Sail.Int.toNatChecked ((N -i 1))) 0))))	1	1	SPECollectRecord	0
+pmu-spe-events	bits	SPE mask 15:12	pure ((Sail.BitVec.castWidth (Zeros (n := N))))	1	1	SPECollectRecord	0
+pmu-spe-events	bits	SPE mask 31:24	pure ((Sail.BitVec.castWidth (Zeros (n := N))))	1	1	SPECollectRecord	0
+pmu-spe-events	bits	SPE mask 63:48	pure ((Sail.BitVec.castWidth (Zeros (n := N))))	1	1	SPECollectRecord	0
+pmu-spe-events	bool	SPE non-tbi tag is zero	pure (true)	1	1	SPESetDataVirtualAddress	2
+pmu-spe-events	bool	SPE prev br on eret	pure (false)	1	1	SPEBranch__1	2
+pmu-spe-events	bool	SPE prev br on exception	pure (false)	1	1	SPEBranch__1	2
+pmu-spe-events	bool	SPE prev br on isb	pure (false)	1	1	SPEBranch__1	2
+pmu-spe-events	bool	event 10 is implemented	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	event 12 is not implemented, or filtering on event 12 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 13 is not implemented, or filtering on event 13 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 14 is not implemented, or filtering on event 14 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 15 is not implemented, or filtering on event 15 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 19 is implemented	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	event 20 is implemented	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	event 21 is implemented	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	event 22 is implemented	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	event 23 is implemented	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	event 24 is not implemented, or filtering on event 24 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 25 is not implemented, or filtering on event 25 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 26 is not implemented, or filtering on event 26 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 27 is not implemented, or filtering on event 27 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 28 is not implemented, or filtering on event 28 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 29 is not implemented, or filtering on event 29 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 30 is not implemented, or filtering on event 30 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 31 is not implemented, or filtering on event 31 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 48 is not implemented, or filtering on event 48 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 49 is not implemented, or filtering on event 49 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 50 is not implemented, or filtering on event 50 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 51 is not implemented, or filtering on event 51 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 52 is not implemented, or filtering on event 52 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 53 is not implemented, or filtering on event 53 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 54 is not implemented, or filtering on event 54 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 55 is not implemented, or filtering on event 55 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 56 is not implemented, or filtering on event 56 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 57 is not implemented, or filtering on event 57 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 58 is not implemented, or filtering on event 58 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 59 is not implemented, or filtering on event 59 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 60 is not implemented, or filtering on event 60 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 61 is not implemented, or filtering on event 61 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 62 is not implemented, or filtering on event 62 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 63 is not implemented, or filtering on event 63 is not supported	pure (false)	2	2	__get_PMSNEVFR_EL1 __set_PMSNEVFR_EL1	2
+pmu-spe-events	bool	event 8 is implemented	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	event 9 is implemented	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	filtering on event 10 is optionally supported	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	filtering on event 2 is optionally supported	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	filtering on event 4 is optionally supported	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	filtering on event 8 is optionally supported	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	filtering on event 9 is optionally supported	pure (true)	2	2	__get_PMSEVFR_EL1 __get_PMSNEVFR_EL1	0
+pmu-spe-events	bool	the implementation includes a PMU event export bus	pure (false)	2	2	__get_PMCR __get_PMCR_EL0	2
+debug	bool	DCIMVAC generates watchpoint	pure (false)	1	1	AArch32_CheckWatchpoint	0
+debug	bool	Trapped by HDCR.TDOSA	pure (true)	2	2	DBGOSDLR_SysRegRead32_c1e6447a93f7efb4 DBGOSDLR_SysRegWrite32_d7c248a695fd43a4	0
+debug	bool	Trapped by MDCR_EL2.TDOSA	pure (true)	4	4	DBGOSDLR_SysRegRead32_c1e6447a93f7efb4 DBGOSDLR_SysRegWrite32_d7c248a695fd43a4 OSDLR_EL1_SysRegRead_b4a733586ba54671 OSDLR_EL1_SysRegWrite_3d852917a7f252a5	2
+debug	bool	Trapped by MDCR_EL3.TDOSA	pure (true)	16	4	DBGOSDLR_SysRegRead32_c1e6447a93f7efb4 DBGOSDLR_SysRegWrite32_d7c248a695fd43a4 OSDLR_EL1_SysRegRead_b4a733586ba54671 OSDLR_EL1_SysRegWrite_3d852917a7f252a5	2
+activity-monitors	bool	AMEVCNTR1[m] is fixed	pure (false)	16	16	AMEVTYPER1_SysRegWrite32_10f3aef13e8663a1 AMEVTYPER1_SysRegWrite32_1c15a0e3b00864c2 AMEVTYPER1_SysRegWrite32_3549526a1f7ad5a9 AMEVTYPER1_SysRegWrite32_381d8337f3d30ba8 ...	0
+activity-monitors	bool	AMEVCNTR1_EL0[m] is fixed	pure (false)	16	16	AMEVTYPER1_EL0_SysRegWrite_017c244c296ed80f AMEVTYPER1_EL0_SysRegWrite_15f530ac1097257c AMEVTYPER1_EL0_SysRegWrite_3a4a4f972b395f75 AMEVTYPER1_EL0_SysRegWrite_622d8153064a03a6 ...	2
+translation-memory	bool	Apply granule protection check on DC to PoE	pure (false)	1	1	AArch64_DC	0
+translation-memory	bool	BBM level 1 or 2 support nT bit causes Translation Fault	pure (true)	1	1	AArch64_BlocknTFaults	3
+translation-memory	bool	DC_ZVA tag fault reported with lowest faulting address	pure (true)	1	1	AArch64_DataMemZero	0
+translation-memory	bool	FEAT_LSE2: access is atomic	pure (false)	2	2	AArch64_MemSingle_read__1 AArch64_MemSingle_set__1	20
+translation-memory	bool	Fault on TxSZ value above maximum	pure (false)	2	2	AArch64_S1TxSZFaults AArch64_S2TxSZFaults	0
+translation-memory	bool	Fault on TxSZ value below minimum	pure (false)	2	2	AArch64_S1TxSZFaults AArch64_S2TxSZFaults	0
+translation-memory	bits	Faulting PAR	pure ((Sail.BitVec.castWidth (Zeros (n := N))))	3	3	AArch32_EncodePARLD AArch32_EncodePARSD AArch64_EncodePAR	0
+translation-memory	bool	GPC Fault on DC operations	pure (true)	1	1	AArch64_TranslateAddress	1
+translation-memory	bool	Generate access flag fault on IC/DC operations	pure (true)	2	2	AArch64_S1Walk AArch64_S2Walk	2
+translation-memory	bool	Has 16K Translation Granule	pure (true)	1	1	AArch64_HaveS1TG	0
+translation-memory	bool	Has 4K Translation Granule	pure (true)	1	1	AArch64_HaveS1TG	0
+translation-memory	bool	Has 64K Translation Granule	pure (true)	1	1	AArch64_HaveS1TG	0
+translation-memory	bool	Has Stage 2 16K Translation Granule	pure (true)	1	1	AArch64_HaveS2TG	0
+translation-memory	bool	Has Stage 2 4K Translation Granule	pure (true)	1	1	AArch64_HaveS2TG	0
+translation-memory	bool	Has Stage 2 64K Translation Granule	pure (true)	1	1	AArch64_HaveS2TG	0
+translation-memory	bool	Instruction Cache needs translation	pure (true)	1	1	ICInstNeedsTranslation	2
+translation-memory	bool	Memory system does not supports PoDP	pure (false)	1	1	AArch64_DC	4
+translation-memory	bool	Memory system does not supports PoP	pure (false)	1	1	AArch64_DC	4
+translation-memory	bool	No fault generated for DC operations if PoC is before any level of cache	pure (false)	1	1	DCInstNeedsTranslation	2
+translation-memory	bool	No fault generated for DC operations if PoU is before any level of cache	pure (false)	1	1	DCInstNeedsTranslation	2
+translation-memory	bool	Permission fault on EL0 IC_IVAU execution	pure (false)	4	2	AArch64_S1CheckPermissions AArch64_S2CheckPermissions	3
+translation-memory	bool	Report I-cache maintenance fault in IFSR	pure (true)	1	1	AArch32_ReportDataAbort	0
+translation-memory	bool	Report abort using Long-descriptor format	pure (true)	1	1	AArch32_ReportDataAbort	0
+translation-memory	bits	Reserved short descriptor AP encoding	(pure ((Sail.BitVec.castWidth (integer_subrange (BitVec.toNat 0b101#3) (N -i 1) 0))))	1	1	AArch32_S1SDHasPermissionsFault	0
+translation-memory	bool	Translation fault on misprogrammed contiguous bit	pure (false)	1	1	AArch64_ContiguousBitFaults	9
+mops	int	Maximum bytes used in a single block of a copy	pure (1)	1	1	MaxBlockSizeCopiedBytes	0
+security-el3-gic	bool	EL3 trap priority when SDD == '1'	pure (false)	4228	1491	ACCDATA_EL1_SysRegRead_6deec7bc548bcc31 ACCDATA_EL1_SysRegWrite_8e0ffec0877851f7 AMAIR2_EL1_SysRegRead_961066b22ab5b10e AMAIR2_EL1_SysRegWrite_15a11ef20a82181c ...	29
+security-el3-gic	bool	GICD_CTLR.DS==0, Secure access	pure (false)	11	1	AArch32_AutoGen_ArchitectureReset__seg3	0
+security-el3-gic	bool	Realm EL2&0 regime affects EPAN	pure (false)	1	1	AArch64_S1DirectBasePermissions	1
+security-el3-gic	bool	SCR_EL3.SIF affects EPAN	pure (false)	1	1	AArch64_S1DirectBasePermissions	1
+security-el3-gic	bool	Secure-only implementation	pure (true)	3	3	AArch32_EL2Enabled IsSecureBelowEL3 SecureOnlyImplementation	20
+security-el3-gic	bool	Shared SMCU	pure (true)	3	1	GenMPAMatEL	3
+security-el3-gic	bool	access is Secure, in a system that supports two Security states	pure (false)	1	1	AArch32_AutoGen_ArchitectureReset__seg2	0
+aarch32	bool	Condition valid for trapped T32	pure (false)	1	1	ConditionSyndrome	1
+aarch32	bool	IMPLEMENTED_CP15BEN	pure (true)	9	9	__get_HSCTLR __get_SCTLR __get_SCTLR_EL1 __get_SCTLR_NS ...	0
+aarch32	bool	IMPLEMENTED_ITD	pure (true)	10	10	__get_HSCTLR __get_SCTLR __get_SCTLR_EL1 __get_SCTLR_NS ...	0
+aarch32	bool	UNDEF unallocated CP15 access at EL0	pure (true)	2	2	AArch32_CheckCP15InstrCoarseTraps AArch64_CheckCP15InstrCoarseTraps	0
+ras-serror	bool	Edge-triggered SError	pure (false)	1	1	IsSErrorEdgeTriggered	1
+ras-serror	bool	Has Implicit Error Synchronization Barrier before Exception	pure (false)	1	1	InsertIESBBeforeException	2
+ras-serror	bits	IMPDEF ErrorState	pure ((Sail.BitVec.castWidth (Zeros (n := N))))	1	1	AArch64_PhysicalSErrorSyndrome	0
+ras-serror	bits	Virtual SError syndrome	pure ((Sail.BitVec.castWidth (Zeros (n := N))))	1	1	AArch64_TakeVirtualSErrorException	2
+mpam	bool	MPAMSM_EL1 label precedence	pure (true)	3	1	GenMPAMatEL	2
+other	bool	Memory Region does not support Transactional access	pure (false)	1	1	MemHasTransactionalAccess	0
+other	bool	No tag checking of SIMD&FP loads and stores in Streaming SVE mode	pure (false)	5	5	CreateAccDescASIMD CreateAccDescASIMDAcqRel CreateAccDescSVE CreateAccDescSVEFF ...	1
+other	bool	No tag checking of SME LDR & STR instructions	pure (false)	1	1	CreateAccDescSME	0
+other	bool	Non-secure only implementation	pure (false)	1	1	NonSecureOnlyImplementation	0
+other	bool	PFAR_ELx is valid	pure (true)	1	1	AArch64_AbortSyndrome	1
+other	bool	read	pure (true)	8	2	DBGDTR_EL0_read__1 DBGDTR_EL0_write	2
+other	bool	the PE supports sampling of speculative instructions	pure (true)	1	1	__get_PMSNEVFR_EL1	0
+other	bool	vector instructions set TFV to 1	pure (true)	1	1	AArch64_FPTrappedException	1

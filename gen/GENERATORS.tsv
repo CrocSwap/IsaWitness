@@ -2648,3 +2648,4 @@ parked/SummaryAuto-S24C1.lean.txt	SummaryAuto planner	not found (old IsaWitness 
 tools/registry_v2/groups.py	tools/registry_v2/groups.py	this repository (main)	see tools/registry_v2/README.md	found	
 docs/l1-generality/l1-assumptions.tsv	tools/l1_generality/gen_table.py	this repository (main)	python3 tools/l1_generality/gen_table.py [--sources-ref <ref with model/sources>]	found	
 docs/l1-generality/COUNTS.txt	tools/l1_generality/gen_table.py	this repository (main)	python3 tools/l1_generality/gen_table.py [--sources-ref <ref with model/sources>]	found	
+docs/l1-generality/impdef-groups.tsv	tools/l1_generality/impdef_groups.py	this repository (main)	python3 tools/l1_generality/impdef_groups.py	found	
