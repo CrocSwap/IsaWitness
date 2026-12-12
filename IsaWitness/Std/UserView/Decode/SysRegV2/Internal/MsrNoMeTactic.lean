@@ -96,9 +96,10 @@ macro "ksr_leaf_v2" : tactic => `(tactic| first
   | (ev_head ArmFull.Functions.AArch64_ImpDefSysRegWrite; exact ksr_of_kr (kr_impdef_sysRegWrite _ _ _ _ _ _))
   | (ev_head ArmFull.Functions.AArch64_GetNumEventCountersAccessible; exact ksr_getNumEventCountersAccessible)
   | (ev_head ArmFull.Functions.__IMPDEF_boolean;
-      first | exact ksr_of_kr kr_impdef_bool_am_fixed | exact ksr_of_kr kr_impdef_bool_el3_sdd
-            | exact ksr_of_kr kr_impdef_bool_tdosa2 | exact ksr_of_kr kr_impdef_bool_tdosa3
-            | exact ksr_of_kr kr_impdef_bool_fpscr | exact ksr_of_kr kr_impdef_bool_read))
+      first | (with_reducible exact ksr_of_kr kr_impdef_bool_am_fixed) | (with_reducible exact ksr_of_kr kr_impdef_bool_el3_sdd)
+            | (with_reducible exact ksr_of_kr kr_impdef_bool_tdosa2) | (with_reducible exact ksr_of_kr kr_impdef_bool_tdosa3)
+            | (with_reducible exact ksr_of_kr kr_impdef_bool_fpscr) | (with_reducible exact ksr_of_kr kr_impdef_bool_read)
+            | exact ksr_of_kr (fun _ _ _ => rfl)))
 
 elab "ev_ku_read_pstate_bind_v2" : tactic => do
   let g ← getMainGoal

@@ -128,7 +128,7 @@ theorem ksd_of_krt {α : Type} {m : SailM α} (hm : KeepsEl0ReadT m) : KeepsSysE
   intro s h0 hn hd
   have h := hm s h0 hn
   cases o : m s with
-  | ok a t => rw [o] at h; exact ⟨congrArg Regs.PSTATE h.regs, h.regs ▸ hd⟩
+  | ok a t => rw [o] at h; exact ⟨h.toL, h.regs ▸ hd⟩
   | error e t => rw [o] at h; exact h.elim
 
 theorem ksd_bind {α β : Type} {m : SailM α} {k : α → SailM β}
@@ -139,13 +139,14 @@ theorem ksd_bind {α β : Type} {m : SailM α} {k : α → SailM β}
   | ok a t =>
     rw [o] at h1
     simp only [bind, EStateM.bind, o]
-    have h2 := hk a t (h1.1 ▸ h0) (h1.1 ▸ hn) h1.2
+    have h2 := hk a t (by rw [h1.1.1.pstate]; exact h0) (by rw [h1.1.1.pstate]; exact hn) h1.2
     cases o2 : k a t with
-    | ok b u => rw [o2] at h2; exact ⟨h2.1.trans h1.1, h2.2⟩
-    | error e u => rw [o2] at h2; exact h2.elim
+    | ok b u => rw [o2] at h2; exact ⟨h1.1.trans h2.1, h2.2⟩
+    | error e u => rw [o2] at h2; cases e <;> first | exact ErrV2.of_sameL h1.1 h2 | exact h2
   | error e t =>
     rw [o] at h1
-    exact h1.elim
+    simp only [bind, EStateM.bind, o]
+    cases e <;> exact h1
 
 theorem ksd_ite {α : Type} {c : Prop} [Decidable c] {a b : SailM α}
     (ha : c → KeepsSysEl0Dbg a) (hb : ¬ c → KeepsSysEl0Dbg b) : KeepsSysEl0Dbg (if c then a else b) := by
@@ -158,11 +159,11 @@ private theorem draw_range_toNatChecked (n : Nat) (lo hi : Int) (hlo0 : 0 ≤ lo
       (do
         let l ← occLabel n
         (fun x => Sail.Int.toNatChecked x) <$> ((undefined_range_at l lo hi) : SailM Int)) s = .ok v t ∧
-      t.regs = s.regs ∧ lo ≤ (v : Int) ∧ (v : Int) ≤ hi := by
+      t.regs = s.regs ∧ t.mem = s.mem ∧ t.tags = s.tags ∧ lo ≤ (v : Int) ∧ (v : Int) ≤ hi := by
   let s1 := bumpState n s
   let l := ChoiceLabel.occ n (s.choiceOcc.getD n 0)
   let i := oracleChoiceSource.chooseAt (.fin (hi - lo).toNat) l s1.choiceState
-  refine ⟨(lo + i.val).toNat, s1, ?_, rfl, ?_, ?_⟩
+  refine ⟨(lo + i.val).toNat, s1, ?_, rfl, rfl, rfl, ?_, ?_⟩
   · have hi0 : 0 ≤ lo + (oracleChoiceSource.chooseAt (.fin (hi - lo).toNat) (ChoiceLabel.occ n (s.choiceOcc.getD n 0)) s.choiceState).val := by omega
     simp only [Functor.map, EStateM.map, bind, EStateM.bind, occLabel, PreSail.occLabel,
       modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, undefined_range_at, PreSail.undefined_range_at,
@@ -186,12 +187,12 @@ private theorem step_debug_draw (reg : RegisterRef Regs Int)
        else k ()) s = k () t ∧
       (t.regs = s.regs ∨ ∃ v : Int, lo ≤ v ∧ v ≤ hi ∧ t.regs = reg.set v s.regs) ∧
       (reg.get s.regs ≠ -1 → t.regs = s.regs) ∧
-      lo ≤ reg.get t.regs ∧ reg.get t.regs ≤ hi := by
+      lo ≤ reg.get t.regs ∧ reg.get t.regs ≤ hi ∧ t.mem = s.mem ∧ t.tags = s.tags := by
   by_cases hneg : reg.get s.regs = -1
-  · obtain ⟨v, u, hv, hur, hvlo, hvhi⟩ := draw_range_toNatChecked occ lo hi hlo0 hle s
+  · obtain ⟨v, u, hv, hur, hum, hut, hvlo, hvhi⟩ := draw_range_toNatChecked occ lo hi hlo0 hle s
     let t : State := { u with regs := reg.set (v : Int) u.regs }
     have htr : t.regs = reg.set (v : Int) s.regs := by simp [t, hur]
-    refine ⟨t, ?_, Or.inr ⟨v, hvlo, hvhi, htr⟩, fun hne => absurd hneg hne, ?_, ?_⟩
+    refine ⟨t, ?_, Or.inr ⟨v, hvlo, hvhi, htr⟩, fun hne => absurd hneg hne, ?_, ?_, hum, hut⟩
     · simp only [hneg, beq_self_eq_true, ite_true]
       have hbind : (occLabel occ >>= fun l => ((fun n => Sail.Int.toNatChecked n) <$> undefined_range_at l lo hi) >>=
           fun w => writeReg reg (w : Int) >>= k) =
@@ -205,7 +206,7 @@ private theorem step_debug_draw (reg : RegisterRef Regs Int)
     · rw [htr, hgetset]; exact hvhi
   · have hne : (reg.get s.regs == -1) = false := beq_false_of_ne hneg
     have hbd : lo ≤ reg.get s.regs ∧ reg.get s.regs ≤ hi := hok.resolve_left hneg
-    refine ⟨s, ?_, Or.inl rfl, fun _ => rfl, hbd.1, hbd.2⟩
+    refine ⟨s, ?_, Or.inl rfl, fun _ => rfl, hbd.1, hbd.2, rfl, rfl⟩
     simp only [hne, Bool.false_eq_true, ite_false]
 
 theorem ksd_c27cEnsureDebugConfig : KeepsSysEl0Dbg (C27cEnsureDebugConfig ()) := by
@@ -284,7 +285,7 @@ theorem ksd_c27cEnsureDebugConfig : KeepsSysEl0Dbg (C27cEnsureDebugConfig ()) :=
   -- Step 1: readReg NUM_BREAKPOINTS + draw stage 1
   simp only [bind_assoc]
   rw [Regime.bind_okS (show (readReg Register.NUM_BREAKPOINTS : SailM Int) s = .ok (Register.NUM_BREAKPOINTS.get s.regs) s from rfl)]
-  obtain ⟨s1, hs1, hregs1, hnb1_keep, hnb1_lo, hnb1_hi⟩ := step_debug_draw Register.NUM_BREAKPOINTS (fun _ _ => rfl) 17 2 lim (by decide) (by omega) s hnb_ok _
+  obtain ⟨s1, hs1, hregs1, hnb1_keep, hnb1_lo, hnb1_hi, hm1, ht1⟩ := step_debug_draw Register.NUM_BREAKPOINTS (fun _ _ => rfl) 17 2 lim (by decide) (by omega) s hnb_ok _
   rw [hs1]
   have hp1 : s1.regs.PSTATE = s.regs.PSTATE := by rcases hregs1 with h | ⟨_, _, _, h⟩ <;> simp [h]
   have hlim1 : debugCountLimit s1.regs = debugCountLimit s.regs := by rcases hregs1 with h | ⟨_, _, _, h⟩ <;> simp [h]; rfl
@@ -301,7 +302,7 @@ theorem ksd_c27cEnsureDebugConfig : KeepsSysEl0Dbg (C27cEnsureDebugConfig ()) :=
   have hnw_ok : Register.NUM_WATCHPOINTS.get s1.regs = -1 ∨
       (2 ≤ Register.NUM_WATCHPOINTS.get s1.regs ∧ Register.NUM_WATCHPOINTS.get s1.regs ≤ (lim : Int)) := by
     rw [hnw1]; rcases hd.2.1 with h | ⟨h1, h2⟩; exact Or.inl h; exact Or.inr ⟨h1, by omega⟩
-  obtain ⟨s2, hs2, hregs2, _, hnw2_lo, hnw2_hi⟩ := step_debug_draw Register.NUM_WATCHPOINTS (fun _ _ => rfl) 18 2 lim (by decide) (by omega) s1 hnw_ok _
+  obtain ⟨s2, hs2, hregs2, _, hnw2_lo, hnw2_hi, hm2, ht2⟩ := step_debug_draw Register.NUM_WATCHPOINTS (fun _ _ => rfl) 18 2 lim (by decide) (by omega) s1 hnw_ok _
   simp only [bind, EStateM.bind] at hs2
   rw [hs2]
   have hp2 : s2.regs.PSTATE = s1.regs.PSTATE := by rcases hregs2 with h | ⟨_, _, _, h⟩ <;> simp [h]
@@ -331,7 +332,7 @@ theorem ksd_c27cEnsureDebugConfig : KeepsSysEl0Dbg (C27cEnsureDebugConfig ()) :=
         have heq : Register.NUM_BREAKPOINTS.get s1.regs = Register.NUM_BREAKPOINTS.get s.regs := by
           rw [hnb1_keep hnb0]
         omega
-  obtain ⟨s3, hs3, hregs3, _, hnc3_lo, hnc3_hi⟩ := step_debug_draw Register.__num_ctx_breakpoints (fun _ _ => rfl) 19 1 (Register.NUM_BREAKPOINTS.get s2.regs) (by decide) (by omega) s2 hnc_ok _
+  obtain ⟨s3, hs3, hregs3, _, hnc3_lo, hnc3_hi, hm3, ht3⟩ := step_debug_draw Register.__num_ctx_breakpoints (fun _ _ => rfl) 19 1 (Register.NUM_BREAKPOINTS.get s2.regs) (by decide) (by omega) s2 hnc_ok _
   simp only [bind, EStateM.bind] at hs3
   rw [hs3]
   have hp3 : s3.regs.PSTATE = s2.regs.PSTATE := by rcases hregs3 with h | ⟨_, _, _, h⟩ <;> simp [h]
@@ -344,7 +345,17 @@ theorem ksd_c27cEnsureDebugConfig : KeepsSysEl0Dbg (C27cEnsureDebugConfig ()) :=
   have hok_nc2 : (Register.__num_ctx_breakpoints.get s3.regs ≤b Register.NUM_BREAKPOINTS.get s2.regs) = true := by simp only [decide_eq_true_eq]; exact hnc3_hi
   simp only [bind, EStateM.bind, readReg, PreSail.readReg_apply, pure, EStateM.pure,
     hok_nc1, hok_nc2, ite_true, ArmFull.assert, PreSail.assert]
-  refine ⟨hp3.trans (hp2.trans hp1), ?_⟩
+  have hL : ∀ {k : Bank_Int} {u v : State} {lo hi : Int}, Loc.bInt k ∈ LazyCfgRegs →
+      (v.regs = u.regs ∨ ∃ w : Int, lo ≤ w ∧ w ≤ hi ∧ v.regs = (Regs.ref_Int k).set w u.regs) →
+      LazyCfgEq u.regs v.regs := by
+    intro k u v lo hi hk h
+    rcases h with h | ⟨w, _, _, h⟩
+    · exact lazyCfgEq_of_eq h
+    · rw [h]; exact lazyCfgEq_setInt k hk w u.regs
+  have hL1 : LazyCfgEq s.regs s1.regs := hL (k := .NUM_BREAKPOINTS) (by decide) hregs1
+  have hL2 : LazyCfgEq s1.regs s2.regs := hL (k := .NUM_WATCHPOINTS) (by decide) hregs2
+  have hL3 : LazyCfgEq s2.regs s3.regs := hL (k := .__num_ctx_breakpoints) (by decide) hregs3
+  refine ⟨⟨hL1.trans (hL2.trans hL3), hm3.trans (hm2.trans hm1), ht3.trans (ht2.trans ht1)⟩, ?_⟩
   unfold DebugResourcesWellFormed DebugCountOk
   refine ⟨Or.inr ⟨by omega, by omega⟩, Or.inr ⟨by omega, by omega⟩, Or.inr ⟨by omega, ?_⟩⟩
   have hnb3_ne : Register.NUM_BREAKPOINTS.get s3.regs ≠ -1 := by omega

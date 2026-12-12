@@ -91,7 +91,7 @@ theorem ksmer_pure {α : Type} (a : α) : KeepsSysEl0MERead (pure a : SailME Uni
 theorem ksme_pure {α : Type} (a : α) : KeepsSysEl0ME (pure a : SailME Unit α) := fun _ ctx => ⟨ctx.el0, ctx.a64⟩
 theorem ksme_throw {α : Type} : KeepsSysEl0ME (SailME.throw () : SailME Unit α) := fun _ ctx => ⟨ctx.el0, ctx.a64⟩
 theorem ksme_throwUndef {α : Type} : KeepsSysEl0ME (sailThrow (.Error_Undefined ()) : SailME Unit α) :=
-  fun _ _ => Or.inl ⟨rfl, rfl⟩
+  fun s _ => Or.inl ⟨rfl, sameRMTL_refl s⟩
 
 theorem ksme_res_of_same {α : Type} {s t : State} (h : SameRMT s t)
     (r : EStateM.Result (Error exception) State (Except (Error exception ⊕ Unit) α))
@@ -172,7 +172,7 @@ theorem ksme_bind_throwUndef {α β : Type} {m : SailME Unit α} (hm : KeepsSysE
     | error e => dsimp only; cases e with
       | inr _ => exact ⟨h.regs ▸ ctx.el0, h.regs ▸ ctx.a64⟩
       | inl err => cases err <;> exact h
-    | ok _ => dsimp only; exact Or.inl ⟨rfl, h.regs⟩
+    | ok _ => dsimp only; exact Or.inl ⟨rfl, h.toL⟩
   | error e t => rw [o] at h; cases e <;> exact h
 
 theorem ku_write_gpr (n : Nat) (v : BitVec 64) (hn : n ≤ 30) :

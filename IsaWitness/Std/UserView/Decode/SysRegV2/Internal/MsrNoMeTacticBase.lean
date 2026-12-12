@@ -53,7 +53,7 @@ theorem kse_of_ksr {α : Type} {m : SailM α} (hm : KeepsSysEl0Read m) : KeepsSy
 theorem kse_of_el0_undef {α : Type} {m : SailM α}
     (h : ∀ s, s.regs.PSTATE.EL = 0#2 → m s = .error (.User (.Error_Undefined ())) s) :
     KeepsSysEl0 m := by
-  intro s ctx; rw [h s ctx.el0]; exact Or.inl ⟨rfl, rfl⟩
+  intro s ctx; rw [h s ctx.el0]; exact Or.inl ⟨rfl, sameRMTL_refl s⟩
 
 theorem kse_pure {α : Type} (a : α) : KeepsSysEl0 (pure a : SailM α) :=
   kse_of_ku (ku_pure a)
@@ -99,17 +99,18 @@ theorem kse_bind_read {α β : Type} {m : SailM α} {k : α → SailM β}
     cases e <;> exact h1
 
 theorem kse_bind_dbg {α β : Type} {m : SailM α} {k : α → SailM β}
-    (hm : KeepsSysEl0Dbg m) (hk : ∀ a, KeepsEl0User (k a)) : KeepsSysEl0 (m >>= k) := by
+    (hm : KeepsSysEl0Dbg m) (hk : ∀ a, KeepsSysEl0 (k a)) : KeepsSysEl0 (m >>= k) := by
   intro s ctx
   have h1 := hm s ctx.el0 ctx.a64 ctx.dbg
   cases o : m s with
   | ok a t =>
     rw [o] at h1
     simp only [bind, EStateM.bind, o]
-    exact el0UserOK_of_ku (hk a) s t (h1.1 ▸ ctx.el0) (h1.1 ▸ ctx.a64)
+    exact El0UserOK.of_sameL h1.1 (hk a t (ctx.of_sameL h1.1 h1.2))
   | error e t =>
     rw [o] at h1
-    exact h1.elim
+    simp only [bind, EStateM.bind, o]
+    cases e <;> exact h1
 
 theorem kse_bind_user {α β : Type} {m : SailM α} {k : α → SailM β}
     (hm : KeepsEl0User m) (hk : ∀ a, KeepsEl0User (k a)) : KeepsSysEl0 (m >>= k) :=
@@ -148,9 +149,9 @@ theorem kse_trap (target : BitVec 2) (ec : Int)
     (hec : ec = 0 ∨ ec = 7 ∨ ec = 24 ∨ ec = 25 ∨ ec = 29) :
     KeepsSysEl0 (AArch64_SystemAccessTrap target ec) :=
   fun s ctx => by
-    obtain ⟨t, hrun⟩ := ctx.trapOK target ec s rfl ⟨ht, hec⟩ (fun _ => ctx.el2)
+    obtain ⟨t, hrun⟩ := ctx.trapOK target ec s (sameRMTL_refl s) ⟨ht, hec⟩ (fun _ => ctx.el2)
     simp only [El0UserOK, hrun]
-    exact Or.inr ⟨rfl, target, ec, s, sameRMT_refl s, ⟨ht, hec⟩, hrun⟩
+    exact Or.inr ⟨rfl, target, ec, s, sameRMTL_refl s, ⟨ht, hec⟩, hrun⟩
 
 /-! ### `KeepsEl0Read` step tactic and PMU helpers -/
 
