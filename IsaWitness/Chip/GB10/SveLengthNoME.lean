@@ -1,0 +1,66 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Chip.GB10.SveProgTerminal
+public import IsaWitness.Std.Forms.Sve.Length.Defs
+public import IsaWitness.Std.Forms.Sve.Length.Gate
+import all IsaWitness.Std.UserView.Decode.Memory.Internal.ScalarRegisterOffsetBtt
+import all IsaWitness.Chip.GB10.BtiLiveness
+import all IsaWitness.Chip.GB10.FpEntryLiveness
+import all IsaWitness.Std.UserView.Decode.Forms.Internal.SimdShiftRetry
+import all IsaWitness.Std.UserView.Decode.Forms.Internal.EodProgramNoME
+import all IsaWitness.Std.UserView.Decode.Outcome.Internal.Outcome
+import all IsaWitness.Std.UserView.Decode.Outcome.Internal.A64EL0
+import all IsaWitness.Std.UserView.Decode.Forms.Internal.SeeRetry
+import all IsaWitness.Std.Model.Regime
+import all IsaWitness.Std.Model.SimdAccess
+import all IsaWitness.Std.Kit.SimdLengthQuery
+import all IsaWitness.Std.Kit.GprResult
+
+public section
+namespace IsaWitness.Chip.GB10
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Chip
+open IsaWitness.Std.SveAccess IsaWitness.Std.SveCount IsaWitness.Std.SimdAccess IsaWitness.Std.SimdLength IsaWitness.Std.Regime
+open IsaWitness.Std.Kit.Core.ObservationFrame
+set_option autoImplicit false
+set_option maxRecDepth 14000
+set_option maxHeartbeats 1700000
+
+open Forms.Sve
+
+theorem sve_length_noME (k : Nat → Prog) (s : State)
+    (cfg : ReadyBtiStep.ExecutionConfig s.regs) (user : Debug.UserCtx s)
+    (halted : haltedAt s.regs = false) (quiet : CatchQuiet s) (encoding : ThisInstrA64 s.regs)
+    (matched : MatchesChipFull gb10 s.regs)
+    (normal : ∀ vl t, CntdTerminal (k vl).run t) :
+    let bti := featureAt s.regs .FEAT_BTI
+    let action := (withVL fun vl => gate bti (EodCases.eodW bti (checkSVE (k vl)))).run
+    NoME action s ∧ NoSee (action s) := by
+  intro bti action
+  let t := BtiStep.bumpsState (lengthSites (streaming s.regs) s.regs) s
+  have same : t.regs = s.regs := BtiStep.bumpsState_regs _ _
+  have m : MatchesChipFull gb10 t.regs := same.symm ▸ matched
+  have sve : featureAt t.regs .FEAT_SVE = true :=
+    featureAt_of_commonFeature (matchesChip_of_full m) (by decide)
+  have on : enabled t.regs = true := by simp [enabled, sve]
+  have u := userCtx_congr user same
+  have h : haltedAt t.regs = false := same.symm ▸ halted
+  have q : CatchQuiet t := by unfold CatchQuiet at *; rwa [same]
+  have enc : ThisInstrA64 t.regs := same.symm ▸ encoding
+  have taken : TakenBtiEdge t := by
+    apply (takenBtiEdge_iff t).2
+    intro _ _
+    obtain ⟨after, ran⟩ := gb10_branchTargetException_taken (pcBits t) t u h q enc m
+    exact ⟨_, _, ran, rfl⟩
+  have hb : featureAt t.regs .FEAT_BTI = bti := by rw [same]
+  let vl := (lengthAt s.regs).toNat
+  have term := sve_prog_terminal (k vl) t (same.symm ▸ cfg) u h q enc m (normal vl)
+  have eod := eodProgram_noME bti (checkSVE (k vl)) t hb taken (fun _ => term.1)
+  apply outcomes_of_eq _ eod
+  have en : enabled s.regs = true := same ▸ on
+  cases hs : streaming s.regs <;>
+    simp only [action,vl,t,withVL,testRegs,gate,Prog.run_test,hs,Bool.false_eq_true,
+      ite_false,ite_true,lengthSetup_run,Prog.run_peek,BtiStep.bumpsState_regs,en]
+
+end IsaWitness.Chip.GB10
+end
