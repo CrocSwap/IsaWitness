@@ -20,12 +20,11 @@ set_option autoImplicit false
 
 public section
 
-/-- **The land theorem** (D351): binders `hMNS hHeavy hSlow dcRes hOpen1`. -/
+/-- **The land theorem** (D351): binders `hSlow dcRes hOpen1`. -/
 theorem s3_partTaken_bound_open1 :
-    type_of% (fun (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
-        (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (hOpen1 : ReadOpen1Pt) =>
-      s3_partTaken_bound_closed hMNS hHeavy hSlow dcRes (readOpenPt_of_open1 hOpen1)) :=
-  fun hMNS hHeavy hSlow dcRes hOpen1 => s3_partTaken_bound_closed hMNS hHeavy hSlow dcRes (readOpenPt_of_open1 hOpen1)
+    type_of% (fun (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (hOpen1 : ReadOpen1Pt) =>
+      s3_partTaken_bound_closed hSlow dcRes (readOpenPt_of_open1 hOpen1)) :=
+  fun hSlow dcRes hOpen1 => s3_partTaken_bound_closed hSlow dcRes (readOpenPt_of_open1 hOpen1)
 
 end
 

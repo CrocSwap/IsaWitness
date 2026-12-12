@@ -149,7 +149,7 @@ public import IsaWitness.Std.Cycle.Proof.S3SeeRaises114
 
 Every case program of every `fullInventory` form is `SeeClean`. For SEE-free forms this comes from the shared per-form
 pass (`S3SeeRaises*`: raise kinds in `seeFreeKinds`) and `.query ∉ effects.calls`. The forms that raise `Error_See` get it
-by hand (`S3SeeCleanForms`); the heavy forms take their raise kinds from the decision 144 residual `hH`.
+by hand (`S3SeeCleanForms`); the heavy forms take their raise kinds from the `S3SeeRaises` / `S3HeavyVecFix` summaries (decision 214).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull IsaWitness.Std IsaWitness.Std.Cycle.Proof
@@ -169,7 +169,7 @@ theorem seeClean_of_form {f : Form} (W : FormWitness f) (hq : CallKind.query ∉
 
 set_option maxHeartbeats 0 in
 /-- **Per-program `SeeClean` over the full inventory.** -/
-theorem seeClean_fullInventory (hH : S3HeavySeeFree.HeavyFormsSeeFree) : ∀ (f : Form) (w : FormWitness f), fullInventory f = some w →
+theorem seeClean_fullInventory : ∀ (f : Form) (w : FormWitness f), fullInventory f = some w →
     ∀ (real : Type) [SailReal real] [SailReal.Laws real] (cs : Case w.spec.Fields), cs ∈ w.spec.cases →
       ∀ fields, Prog.SeeClean (cs.prog real fields) := by
   intro f w h

@@ -20,12 +20,11 @@ set_option autoImplicit false
 
 public section
 
-/-- **The land theorem candidate** (W11): binders `hMNS hHeavy hSlow dcRes hRC`. -/
+/-- **The land theorem candidate** (W11): binders `hSlow dcRes hRC`. -/
 theorem s3_partTaken_bound_of_reads :
-    type_of% (fun (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
-        (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (hRC : ReadCasesPt) =>
-      s3_partTaken_bound_of_rootsReads hMNS hHeavy hSlow dcRes openRootsPt_closed hRC) :=
-  fun hMNS hHeavy hSlow dcRes hRC => s3_partTaken_bound_of_rootsReads hMNS hHeavy hSlow dcRes openRootsPt_closed hRC
+    type_of% (fun (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (hRC : ReadCasesPt) =>
+      s3_partTaken_bound_of_rootsReads hSlow dcRes openRootsPt_closed hRC) :=
+  fun hSlow dcRes hRC => s3_partTaken_bound_of_rootsReads hSlow dcRes openRootsPt_closed hRC
 
 end
 
