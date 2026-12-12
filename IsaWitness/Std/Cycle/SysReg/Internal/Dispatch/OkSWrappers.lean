@@ -67,6 +67,17 @@ theorem rootOK_AMEVTYPER1_EL0_SysRegRead_130fc21a65e30919 {W : Footprint} {sX : 
   rootOK_of_okS fun el op0 op1 CRn op2 CRm t ht =>
     okS.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_130fc21a65e30919 W sX ctx.fp ctx.a64 ctx.wd hG ctx.t3 el op0 op1 CRn op2 CRm t ht
 
+/-- `GprsW` from a footprint that contains every general-purpose register (e.g. the user system-instruction
+footprint, `UserSysFootprintEL0.gpr_mem`). -/
+theorem gprsW_of_all {W : Footprint} (h : ∀ i : Fin 31, Loc.gpr i ∈ W) : GprsW W := by
+  intro l hl
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+  iterate 30 (rcases hl with rfl | hl; · exact h _)
+  subst hl; exact h _
+
+/-- Negative control: the empty footprint does not contain `X0`, so `GprsW []` fails. -/
+theorem not_gprsW_nil : ¬ GprsW [] := fun h => by simpa using h _ (List.mem_cons_self ..)
+
 /-- Non-vacuity: the wrapped handler list is the 7 roots, all distinct members of the dispatcher. -/
 theorem rootOK_wrappers_count : (["CNTHV_CVAL_EL2_SysRegRead_aa1abdb084701418", "DCZID_EL0_SysRegRead_9bb2971f34b1558f", "POR_EL0_SysRegRead_b50bc065c1491be2", "AMEVCNTR1_EL0_SysRegRead_270554ed1cad7329", "AMEVCNTR1_EL0_SysRegRead_c7849b6a9ce28268", "AMEVCNTR1_EL0_SysRegRead_9f7317df01644a85", "AMEVTYPER1_EL0_SysRegRead_130fc21a65e30919"] : List String).length = 7 := rfl
 
