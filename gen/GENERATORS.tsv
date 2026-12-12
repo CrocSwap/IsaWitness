@@ -2646,3 +2646,5 @@ packages/Chip/gen/gb10/inputs/FamilyStaticInputs.lean	(not copied) generate-stat
 packages/Chip/gen/gb10/receipt-20261204/RECEIPT.md	packages/Chip/gen/gb10/GenGB10Data.lean	this repository (main)	see packages/Chip/gen/gb10/README.md	found	
 parked/SummaryAuto-S24C1.lean.txt	SummaryAuto planner	not found (old IsaWitness HEAD/history, fleet sprint scratch, seeds, Mac formalVerif searched)		missing	
 tools/registry_v2/groups.py	tools/registry_v2/groups.py	this repository (main)	see tools/registry_v2/README.md	found	
+docs/l1-generality/l1-assumptions.tsv	tools/l1_generality/gen_table.py	this repository (main)	python3 tools/l1_generality/gen_table.py [--sources-ref <ref with model/sources>]	found	
+docs/l1-generality/COUNTS.txt	tools/l1_generality/gen_table.py	this repository (main)	python3 tools/l1_generality/gen_table.py [--sources-ref <ref with model/sources>]	found	

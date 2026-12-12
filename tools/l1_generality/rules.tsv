@@ -1,0 +1,79 @@
+# Judgement columns for gen_table.py. First matching rule wins. A leaf row with no rule, or a rule with no row, fails the run.
+# Columns: category_re, name_re, statement_re (Python regex, searched), breadth, excludes, cost, v10 override (blank = computed), note.
+# The judgements are pipeline's (2026-12-12); Doug decides premises.
+category_re	name_re	statement_re	breadth	excludes	cost	v10	note
+^exclusion$	^SysImpOut$		broad	none (program restriction, no hardware configuration: no MRS/MSR/SYS/SYSL/SYSP in the IMPLEMENTATION DEFINED encoding space op0 in {1,3}, CRn in {11,15})	L		IMPDEF registers differ per implementation; widening needs a per-chip register model (signed amendment 2026-12-10)
+^exclusion$	^SysTagZeroOut$		GB10-motivated	none in hardware; programs using DC GVA / DC GZVA (meaningful only with FEAT_MTE2)	M		model does not gate these SYS encodings on FEAT_MTE2 (D195); goes with MemPremises.noMTE2
+^exclusion$	^CallScopeQ \| _, _, \.defect _$		broad	none (program restriction, no hardware configuration: no 128-bit LDXP/LDAXP with Rt = Rt2, a CONSTRAINED UNPREDICTABLE word)	M		model defect ldxpOverlap128 (assert fails); needs a model patch, then the row can go
+^exclusion$	^NotPmuTempxtEnc #1$		broad	none (program restriction, no hardware configuration: no MSR to op0=3 op1=3 CRn=9 CRm=12 op2=0..3, CRm=14 op2=3, CRm=13 op2=1..2, or CRn=14 CRm=8..15: the EL0 PMU control, select and event registers)	S		D322: model wrote X[t] before the EL0 trap; v10 patch 012 restores X[t], so the cut should become removable
+^exclusion$	^NotPmuTempxtEnc #2$		broad	none (program restriction, no hardware configuration: no MSR to PMINTENSET_EL1 / PMINTENCLR_EL1)	S		D335: same X[t] defect; removable after v10
+^exclusion$	^NotDbgTempxtEnc$		broad	none (program restriction, no hardware configuration: no MSR to op0=2 op1=0 CRn=0 op2=5 (DBGBCR<n>_EL1) or CRn=7 CRm=8..9 op2=6 (DBGCLAIMSET/CLR_EL1))	S		D332: same X[t] defect; removable after v10
+^exclusion$	^NotGicTempxtEnc$		broad	none (program restriction, no hardware configuration: no MSR to ICC_BPR0_EL1, ICC_BPR1_EL1, ICC_CTLR_EL1, ICC_CTLR_EL3)	S		D335: same X[t] defect; removable after v10
+^exclusion$	^NotPmxevCntrEnc$		broad	none (program restriction, no hardware configuration: no MRS PMXEVCNTR_EL0)	M		D357: the model can fail its SEL < 31 assertion without FEAT_FGT; v10 touches the PMEVCNTR read path (D417)
+^exclusion$	^WordOK357S #1$		broad	none (word form of SysImpOut)	L		same cut as SysImpOut, on the fetched word
+^exclusion$	^WordOK357S #2$		broad	none (word form of the LDXP Rt = Rt2 defect cut)	M		same cut as CallScopeQ .defect, on the fetched word
+^exclusion$	^WordOK357S #3$		GB10-motivated	none in hardware; programs using DC GVA / DC GZVA	M		same cut as SysTagZeroOut, on the fetched word
+^exclusion$	^regFields357S$		broad	none (decodes op0/op1/CRn/CRm/op2 from the word; not an assumption)	n/a		helper that applies read357S / write357S to the word's fields
+^premise:Chip$	^(ChipPremises\.aa64el0|EntryLivenessConfig #1)$		broad	implementations whose EL0 is AArch32-only (none run AArch64 Linux user code)	L		the claim is about AArch64 EL0
+^premise:	^(ChipPremises\.noAArch32Above|noAArch32Above #[123]|InScope\.noA32)$		GB10-motivated	cores that implement AArch32 at EL1, EL2 or EL3 (many Armv8.0-8.2 cores, e.g. Cortex-A53/A57/A72)	L		model regime queries and MPAM labelling assert on AArch32 upper levels; widening needs those paths
+^premise:Chip$	^EntryLivenessConfig #2$		GB10-motivated	cores that implement AArch32 at EL0 (most Armv8 cores before Armv9.2), even when the process is AArch64	M		exception-entry proof takes the no-AArch32 branches
+^premise:Chip$	^EntryLivenessConfig #4$		GB10-motivated	cores with FEAT_SME	L		streaming mode and ZA state at exception entry
+^premise:Chip$	^(EntryLivenessConfig #5|NonSecureCycle #1)$		GB10-motivated	cores with FEAT_RME (Realm Management Extension)	L		granule protection checks and four security states
+^premise:Chip$	^EntryLivenessConfig #6$		GB10-motivated	cores with FEAT_PFAR	M		extra PFAR_ELx write at exception entry
+^premise:Chip$	^EntryLivenessConfig #7$		GB10-motivated	cores with FEAT_BRBE	M		branch-record updates at exception entry
+^premise:Chip$	^EntryLivenessConfig #8$		GB10-motivated	cores with FEAT_GCS (guarded control stack)	L		GCS exception-entry and call/return semantics
+^premise:Chip$	^CycleInterruptEntryConfig #2$		GB10-motivated	cores with FEAT_NMI	M		superpriority interrupt masking in the pending-interrupt poll
+^premise:	^(CycleInterruptEntryConfig #3|CycleSynchronousEntryConfig #2)$		GB10-motivated	cores with FEAT_TME (pipeline knows of no shipping core)	L		transactional state at exception entry
+^premise:Chip$	^CycleInterruptEntryConfig #4$		GB10-motivated	cores without FEAT_RAS (Armv8.0/8.1, e.g. Cortex-A53/A57/A72/A73)	M		SError syndrome and IESB paths assume RAS
+^premise:Chip$	^NonSecureCycle #2$		GB10-motivated	implementations without EL3	M		security-state queries take the EL3-present branch
+^premise:Chip$	^NonSecureCycle #3$		broad	Secure-world EL0 (trusted applications); every Linux process runs Non-secure	L		firmware sets SCR_EL3.NS = 1 for the normal world
+^premise:Chip$	^ChipPremises\.noMteStoreOnly$		GB10-motivated	cores with FEAT_MTE_STORE_ONLY	M		tag-check control on loads
+^premise:Chip$	^(ChipPremises\.(gcsEnRes0|ls64Dep|mte4PAuth2|el3SysTrapRes0)|RmeDependencies|Res0WalkWellFormed #[12]|RealmEL2)$		broad	none (architectural: every conforming implementation satisfies it)	n/a		RES0 field or feature dependency of the architecture
+^premise:Chip$	^(ValidImplementedVectorLength|DebugResourcesWellFormed|DebugCountOk|PmuCountersWellFormed #[12]|PAMaxWellFormed|ZeroBlockWellFormed|BrbeRecordsWellFormed|GptConfigWellFormed|SecurityEncodingValid)$		broad	none (architected value ranges; outside them the model asserts)	n/a		well-formedness of an implementation parameter or of a reserved encoding
+^premise:Chip$	^(MairEncodingsWellFormed|MairByteOk #[12])$		broad	none in hardware; system software that programs a MAIR attribute of an unimplemented feature	n/a		also kernel-maintained (amendment F1)
+^premise:OsMaintained$	^kernelMaintainedCfgAtoms\[(0|1|2|3|4|5|6|7|8)\]$		broad	none in hardware; runs under external (halting) debug or exception catch	M		EDSCR.HDE/TDA, EDESR, EDECCR, OSECCR, EDECR all zero: no external debugger attached
+^premise:OsMaintained$	^(kernelMaintainedCfgAtoms\[(9|10)\]|Off\.mdscr)$		broad	none in hardware; runs under ptrace single-step or hardware breakpoints/watchpoints (MDSCR_EL1.SS / MDE set)	L		self-hosted debug exceptions
+^premise:OsMaintained$	^(kernelMaintainedCfgAtoms\[(11|12|13|14)\]|Off\.speOff|Off\.speIdle)$		broad	none in hardware; runs under SPE statistical profiling of EL0 (perf arm_spe)	M		SPE sampling side effects
+^premise:OsMaintained$	^(kernelMaintainedCfgAtoms\[(15|16)\]|Off\.brbeOff)$		broad	none in hardware; runs under BRBE branch recording of EL0	M		branch-record side effects
+^premise:OsMaintained$	^(KernelMaintainedCfg\.edscrNonDebug|NoHaltConfig\.(edscr|edeccr|edecr)|CatchQuiet|EdesrZero)$		broad	none in hardware; runs under external (halting) debug or exception catch	M		PE not in Debug state, no halting configured
+^premise:OsMaintained$	^EL0E0pd1Of$		GB10-motivated	cores without FEAT_E0PD (before Armv8.5) and kernels that leave TCR_ELx.E0PD1 = 0	L		D178: retires the VA-range straddle row; without it the proof needs facts about the kernel's TTBR1 tables
+^premise:OsMaintained$	^EmulatorTerminationOff$		broad	none (a hook of the Sail model, not of hardware)	n/a		model artefact (amendment F3)
+^premise:OsMaintained$	^CycleSynchronousEntryConfig #3$		GB10-motivated	cores with FEAT_NV2	M		NV2 register redirection at exception entry
+^premise:OsMaintained$	^MemPremises\.lse2$		GB10-motivated	cores without FEAT_LSE2 (before Armv8.4)	M		unaligned access inside a 16-byte quantity is one access only with LSE2
+^premise:OsMaintained$	^MemPremises\.noMTE2$		GB10-motivated	cores with FEAT_MTE2 (memory tagging)	L		tag checks on every data access
+^premise:OsMaintained$	^MemPremises\.noAlignCheck$		broad	none in hardware; system software that enables alignment checking for EL0 data accesses	M		alignment-fault path
+^premise:OsMaintained$	^PerfUserAccessOff$		broad	none in hardware; Linux with perf_user_access = 1 and a user-readable PMU event	M		PMUSERENR_EL0 EN/CR/ER/UEN/IR clear (stock Linux default)
+^premise:OsMaintained$	^OsMaintainedPremises\.noStep$		broad	none in hardware; runs under single-step (PSTATE.SS)	M		software-step exception at cycle start
+^premise:OsMaintained$	^(DataMemoryBacked\.(cfg|tablesProtected)|BackedRam #[12])$		broad	none in hardware; processes with device memory (MMIO) mapped into EL0, or with page tables writable from EL0	L		every EL0-reachable page and walk descriptor is RAM outside the model's device pages
+^premise:OsMaintained$	^DataMemoryBacked\.littleEndian$		broad	big-endian EL0 data accesses (big-endian Linux userspace)	M		byte order of data accesses
+^premise:Word$	^WordPremises\.(witnessed|classified)$		broad	none (program restriction, no hardware configuration: the word is one of the inventory's forms)	L		each new instruction family is new proof work
+^premise:Word$	^WordPremises\.noLdxpDefect$		broad	none (program restriction, no hardware configuration: no 128-bit LDXP/LDAXP with Rt = Rt2)	M		model defect ldxpOverlap128
+^premise:Word$	^WordPremises\.noImpDefSys$		broad	none (program restriction, no hardware configuration: no system instruction in the IMPLEMENTATION DEFINED space)	L		see SysImpOut
+^premise:Word$	^WordPremises\.esbCfg$		broad	none in hardware; at an ESB: SError masked at EL0, a pending virtual SError (guest under a hypervisor with HCR_EL2.VSE), or EDSCR.INTdis set	M		signed amendment 2026-12-10
+^premise:Word$	^WordPremises\.ls64Out$		broad	none (program restriction, no hardware configuration on FEAT_LS64 cores: no LD64B/ST64B* forms)	M		LS64 forms are not in the inventory
+^premise:Word$	^WordPremises\.invCanon$		broad	none (the inventory passed in agrees with fullInventory)	n/a		structural
+^premise:Run$	^(RunPremises\.(el0|aarch64)|InScope\.(execEL0|aarch64|el0))$		broad	AArch32 (compat) EL0 processes and code above EL0	L		the claim is about AArch64 EL0
+^premise:Run$	^InScope\.aa64el0$		broad	implementations whose EL0 is AArch32-only	L		as ChipPremises.aa64el0
+^premise:Run$	^RunPremises\.(seeClean|noTx|hacc|noResidual|hnoIllegal)$|^BttNotReset$		broad	none (state invariant at a cycle start, established by the previous instruction or the exception return)	n/a		cycle-start invariant
+^premise:Run$	^InScope\.cfg$		GB10-motivated	translation setups outside cfgAt: stage 2 for EL1&0 (guests under a hypervisor), RME, 128-bit descriptors, LPA2 (DS), permission indirection/overlays, AIE, MTX, HAFT, PnCH, TxSZ out of range, unimplemented granule	L		the v1 translation scope: EL2&0 (VHE host, as on GB10) and EL1&0 without EL2; guests need stage 2
+^premise:Run$	^InScope\.(nonsecure|curSS)$		broad	Secure-world EL0	L		as NonSecureCycle
+^premise:Run$	^InScope\.(kind|plain)$		broad	none (shape of the access descriptor the fetch and plain data accesses build)	n/a		other access kinds have their own statements
+^premise:Run$	^InScope\.s1on$		broad	stage 1 translation disabled (no Linux process runs so)	M		MMU-off flat mapping
+^premise:Run$	^InScope\.(noSPE|debugQuiet)$		broad	none in hardware; runs under SPE profiling, hardware breakpoints/watchpoints or halting debug	M		as Debug.Off
+^premise:Run$	^InScope\.descMem$		broad	none in hardware; page tables placed in the model's device pages or outside modelled memory	M		walk descriptors are backed RAM
+^premise:Run$	^FetchTranslationOutcome\.(mapped\.allOk|fault\.allFault)$		broad	none in hardware; a PC whose walk alternatives disagree (some succeed, some fault, or fault differently), or code fetched from device memory	M		the fetch either maps in every alternative or faults the same way in every alternative
+^premise:CfgScope$	^CfgScope #1$		broad	none in hardware; kernels that enable EL0 access to the System PMU (MDSCR_EL1.EnSPM = 1)	M		D315
+^premise:CfgScope$	^CfgScope #2$		broad	none in hardware; kernels that set PMUSERENR_EL0.SW (EL0 software increment)	M		D316; stock Linux leaves it 0
+^premise:CfgScope$	^CfgScope #[34]$		GB10-motivated	cores with FEAT_S1PIE / FEAT_S1POE (permission indirection and overlays)	L		D321
+^premise:CfgScope$	^CfgScope #5$		broad	none in hardware; system software that lets EL0 use the debug communications channel (MDSCR_EL1.TDCC = 0)	M		D331: Linux initialises MDSCR_EL1 to TDCC only
+^impdef:	shadowed duplicate		broad	none (dead entry: an earlier branch answers this name)	n/a		duplicate table entry in the model
+^impdef:(bool|int|bits)$		no literal call site in the model	broad	none (no model function asks this question)	n/a		unused table entry
+^impdef:(bool|int|bits)$		\[register;	broad	none (the answer is a per-machine parameter held in a model configuration register)	n/a		already a parameter; L2 fixes its GB10 value
+^impdef:(bool|int|bits)$		\[computed;	broad	none (the answer is computed from the feature profile or machine state)	n/a		derived answer
+^impdef:(bool|int|bits)$		\[constant;	model-fixed	implementations that answer this IMPLEMENTATION DEFINED question differently	M		G3 candidate (IMPDEF answer as implementation-model parameter); S if no call site is reachable from an EL0 cycle (not determined here)
+^impdef:stub$		profile-driven	broad	none (derived from the feature profile since patch 003; was a constant stub before v9)	n/a		modsys patch 003
+^impdef:stub$		undefined_|sail_barrier|readReg|no Lean def	broad	none (a draw, a barrier event or a configuration read)	n/a		not a fixed answer
+^impdef:stub$	^stub ProcessorID$		model-fixed	none for a single-PE claim (every PE is processor 0 in the model)	M		matters only for multi-PE exclusive-monitor reasoning
+^impdef:stub$	^stub (AArch64_IsExclusiveVA|AArch64_MarkExclusiveVA)$		model-fixed	implementations whose exclusive monitor also tracks the virtual address	M		IMPDEF VA tracking of the local monitor is fixed to 'always matches'
+^impdef:stub$	^stub (AArch64_SetLSInstructionSyndrome|LSInstructionSyndrome)$		model-fixed	none visible at EL0 (instruction-syndrome bits of a data abort are zero in the model)	M		affects the ESR_ELx syndrome the kernel sees, not EL0 state
+^impdef:stub$	^stub SupportedPowerTwoSVL$		model-fixed	SME implementations that do not support every power-of-two streaming vector length	M		moot while FEAT_SME = false is a premise
