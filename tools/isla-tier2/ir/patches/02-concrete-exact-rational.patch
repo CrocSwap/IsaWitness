@@ -1,0 +1,293 @@
+--- a/isla-lib/src/ir.rs
++++ b/isla-lib/src/ir.rs
+@@ -236,6 +236,7 @@
+     Symbolic(Sym),
+     I64(i64),
+     I128(i128),
++    Real(crate::primop::real::Rational),
+     Bool(bool),
+     Bits(B),
+     MixedBits(Vec<BitsSegment<B>>),
+@@ -277,7 +278,7 @@
+                     }
+                 }
+             }
+-            I64(_) | I128(_) | Bool(_) | Bits(_) | Enum(_) | String(_) | Unit | Ref(_) | Poison => (),
++            I64(_) | I128(_) | Real(_) | Bool(_) | Bits(_) | Enum(_) | String(_) | Unit | Ref(_) | Poison => (),
+             Vector(vals) | List(vals) => vals.iter().for_each(|val| val.collect_symbolic_variables(vars)),
+             Struct(vals) => vals.iter().for_each(|(_, val)| val.collect_symbolic_variables(vars)),
+             Ctor(_, val) => val.collect_symbolic_variables(vars),
+@@ -323,6 +324,7 @@
+             Symbolic(v) => write!(buf, "v{}", v),
+             I64(n) => write!(buf, "(_ bv{} 64)", n),
+             I128(n) => write!(buf, "(_ bv{} 128)", n),
++            Real(r) => write!(buf, "{}", r),
+             Bool(b) => write!(buf, "{}", b),
+             Bits(bv) => write!(buf, "{}", bv),
+             MixedBits(bs) => {
+@@ -427,6 +429,7 @@
+             (Val::Symbolic(_), _) => Ok(()),
+             (Val::I64(_), Ty::I64) => Ok(()),
+             (Val::I128(_), Ty::I128) => Ok(()),
++            (Val::Real(_), Ty::Real) => Ok(()),
+             (Val::Bool(_), Ty::Bool) => Ok(()),
+             (Val::Bits(_), Ty::AnyBits) => Ok(()),
+             (Val::Bits(bv), Ty::Bits(n)) => {
+--- a/isla-lib/src/primop.rs
++++ b/isla-lib/src/primop.rs
+@@ -60,6 +60,7 @@
+ 
+ pub mod float;
+ pub mod memory;
++pub mod real;
+ 
+ pub type Unary<B> = fn(Val<B>, solver: &mut Solver<B>, info: SourceLoc) -> Result<Val<B>, ExecError>;
+ pub type Binary<B> = fn(Val<B>, Val<B>, solver: &mut Solver<B>, info: SourceLoc) -> Result<Val<B>, ExecError>;
+@@ -2715,6 +2716,7 @@
+     primops.insert("undefined_real".to_string(), unimplemented as Variadic<B>);
+     primops.extend(float::variadic_primops());
+     primops.extend(memory::variadic_primops());
++    primops.extend(real::primops());
+     primops
+ }
+ 
+--- a/isla-lib/src/primop_util.rs
++++ b/isla-lib/src/primop_util.rs
+@@ -406,6 +406,7 @@
+ 
+         Ty::Float(f) => f.to_smt(),
+         Ty::RoundingMode => smtlib::Ty::RoundingMode,
++        Ty::Real => return Err(ExecError::NoSymbolicType),
+ 
+         // Some things we just can't represent symbolically, but we can continue in the hope that
+         // they never actually get used.
+--- a/isla-lib/src/simplify.rs
++++ b/isla-lib/src/simplify.rs
+@@ -117,7 +117,7 @@
+             BitsSegment::Symbolic(v) => *v = Sym { id: f(v.id) },
+             BitsSegment::Concrete(_) => (),
+         }),
+-        I64(_) | I128(_) | Bool(_) | Bits(_) | Enum(_) | String(_) | Unit | Ref(_) | Poison => (),
++        I64(_) | I128(_) | Real(_) | Bool(_) | Bits(_) | Enum(_) | String(_) | Unit | Ref(_) | Poison => (),
+         List(vals) | Vector(vals) => vals.iter_mut().for_each(|val| renumber_val(val, f)),
+         Struct(fields) => fields.iter_mut().for_each(|(_, val)| renumber_val(val, f)),
+         Ctor(_, val) => renumber_val(val, f),
+@@ -248,7 +248,7 @@
+             }
+             BitsSegment::Concrete(_) => (),
+         }),
+-        I64(_) | I128(_) | Bool(_) | Bits(_) | Enum(_) | String(_) | Unit | Ref(_) | Poison => (),
++        I64(_) | I128(_) | Real(_) | Bool(_) | Bits(_) | Enum(_) | String(_) | Unit | Ref(_) | Poison => (),
+         List(vals) | Vector(vals) => vals.iter().for_each(|val| uses_in_value(uses, val)),
+         Struct(fields) => fields.iter().for_each(|(_, val)| uses_in_value(uses, val)),
+         Ctor(_, val) => uses_in_value(uses, val),
+--- /dev/null
++++ b/isla-lib/src/primop/real.rs
+@@ -0,0 +1,207 @@
++// SPDX-License-Identifier: BSD-2-Clause
++// Local divergence from Isla e9b5d945: concrete Sail reals, never floating point.
++use std::cmp::Ordering;
++use std::fmt;
++use std::collections::HashMap;
++use num_bigint::BigInt;
++use num_traits::{One, Signed, ToPrimitive, Zero};
++use crate::bitvector::BV;
++use crate::error::ExecError;
++use crate::executor::LocalFrame;
++use crate::ir::Val;
++use crate::smt::Solver;
++use crate::source_loc::SourceLoc;
++use super::Variadic;
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct Rational {
++    numerator: BigInt,
++    denominator: BigInt,
++}
++
++impl Rational {
++    fn new(mut numerator: BigInt, mut denominator: BigInt) -> Result<Self, &'static str> {
++        if denominator.is_zero() { return Err("division by zero"); }
++        if denominator.is_negative() { numerator = -numerator; denominator = -denominator; }
++        let (mut a, mut b) = (numerator.abs(), denominator.clone());
++        while !b.is_zero() { let remainder = &a % &b; a = b; b = remainder; }
++        Ok(Self { numerator: numerator / &a, denominator: denominator / a })
++    }
++    fn integer(n: i128) -> Self {
++        Self { numerator: BigInt::from(n), denominator: BigInt::one() }
++    }
++    fn parse(s: &str) -> Result<Self, &'static str> {
++        // Sail's string-to-real literals are decimal, with optional exponent.
++        let parts: Vec<_> = s.split(|c| c == 'e' || c == 'E').collect();
++        if parts.len() > 2 { return Err("invalid real literal"); }
++        let exponent: i64 = if parts.len() == 2 { parts[1].parse().map_err(|_| "invalid real exponent")? } else { 0 };
++        let mantissa = parts[0];
++        let negative = mantissa.starts_with('-');
++        let unsigned = mantissa.strip_prefix('-').or_else(|| mantissa.strip_prefix('+')).unwrap_or(mantissa);
++        let digits: Vec<_> = unsigned.split('.').collect();
++        if digits.len() > 2 || digits.iter().any(|x| !x.bytes().all(|b| b.is_ascii_digit())) {
++            return Err("invalid real literal");
++        }
++        let joined = digits.concat();
++        if joined.is_empty() { return Err("empty real literal"); }
++        let mut numerator = BigInt::parse_bytes(joined.as_bytes(), 10).ok_or("invalid real literal")?;
++        if negative { numerator = -numerator; }
++        let fraction_digits = if digits.len() == 2 { i64::try_from(digits[1].len()).map_err(|_| "real literal too long")? } else { 0 };
++        let scale = fraction_digits.checked_sub(exponent).ok_or("real exponent out of range")?;
++        // Explicit resource bound: fail rather than allocate an unbounded literal.
++        if scale.unsigned_abs() > 1_000_000 { return Err("real literal exponent exceeds resource bound"); }
++        let power = BigInt::from(10).pow(scale.unsigned_abs() as u32);
++        if scale >= 0 { Self::new(numerator, power) } else { Self::new(numerator * power, BigInt::one()) }
++    }
++    fn compare(&self, other: &Self) -> Ordering {
++        (&self.numerator * &other.denominator).cmp(&(&other.numerator * &self.denominator))
++    }
++    fn rounded(&self, upward: bool) -> Result<i128, ExecError> {
++        // BigInt division truncates toward zero. Correct the nonintegral cases.
++        let mut q = &self.numerator / &self.denominator;
++        let r = &self.numerator % &self.denominator;
++        if !r.is_zero() {
++            if upward && self.numerator.is_positive() { q += 1; }
++            if !upward && self.numerator.is_negative() { q -= 1; }
++        }
++        q.to_i128().ok_or(ExecError::Overflow)
++    }
++}
++
++impl fmt::Display for Rational {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        write!(f, "(/ {} {})", self.numerator, self.denominator)
++    }
++}
++
++fn error(name: &str, message: &str, info: SourceLoc) -> ExecError {
++    ExecError::Type(format!("concrete real primop {}: {}", name, message), info)
++}
++fn rational<'a, B>(name: &str, value: &'a Val<B>, info: SourceLoc) -> Result<&'a Rational, ExecError> {
++    match value {
++        Val::Real(r) => Ok(r),
++        Val::Symbolic(_) | Val::Poison => Err(error(name, "symbolic/undefined reals are unsupported", info)),
++        _ => Err(error(name, "expected concrete real", info)),
++    }
++}
++
++fn evaluate<B: BV>(name: &str, args: Vec<Val<B>>, info: SourceLoc) -> Result<Val<B>, ExecError> {
++    let unary = matches!(name, "%string->%real" | "to_real" | "neg_real" | "abs_real" | "round_down" | "round_up");
++    if args.len() != if unary { 1 } else { 2 } { return Err(error(name, "wrong arity", info)); }
++    if name == "to_real" {
++        return match args[0] {
++            Val::I64(n) => Ok(Val::Real(Rational::integer(n as i128))),
++            Val::I128(n) => Ok(Val::Real(Rational::integer(n))),
++            Val::Symbolic(_) | Val::Poison => Err(error(name, "symbolic integers cannot become concrete reals", info)),
++            _ => Err(error(name, "expected concrete integer", info)),
++        };
++    }
++    if name == "%string->%real" {
++        return match &args[0] {
++            Val::String(s) => Rational::parse(s).map(Val::Real).map_err(|e| error(name, e, info)),
++            _ => Err(error(name, "expected concrete decimal string", info)),
++        };
++    }
++    let x = rational(name, &args[0], info)?;
++    match name {
++        "round_down" => return x.rounded(false).map(Val::I128),
++        "round_up" => return x.rounded(true).map(Val::I128),
++        "neg_real" => return Rational::new(-&x.numerator, x.denominator.clone()).map(Val::Real).map_err(|e| error(name, e, info)),
++        "abs_real" => return Rational::new(x.numerator.abs(), x.denominator.clone()).map(Val::Real).map_err(|e| error(name, e, info)),
++        _ => (),
++    }
++    let y = rational(name, &args[1], info)?;
++    let order = x.compare(y);
++    let comparison = match name {
++        "eq_real" => Some(order == Ordering::Equal),
++        "lt_real" => Some(order == Ordering::Less),
++        "gt_real" => Some(order == Ordering::Greater),
++        "lteq_real" => Some(order != Ordering::Greater),
++        "gteq_real" => Some(order != Ordering::Less),
++        _ => None,
++    };
++    if let Some(result) = comparison { return Ok(Val::Bool(result)); }
++    let (n, d) = match name {
++        "add_real" => (&x.numerator * &y.denominator + &y.numerator * &x.denominator, &x.denominator * &y.denominator),
++        "sub_real" => (&x.numerator * &y.denominator - &y.numerator * &x.denominator, &x.denominator * &y.denominator),
++        "mult_real" => (&x.numerator * &y.numerator, &x.denominator * &y.denominator),
++        "div_real" => (&x.numerator * &y.denominator, &x.denominator * &y.numerator),
++        _ => return Err(error(name, "unsupported operation", info)),
++    };
++    Rational::new(n, d).map(Val::Real).map_err(|e| error(name, e, info))
++}
++
++macro_rules! operation {
++    ($function:ident, $name:literal) => {
++        fn $function<B: BV>(args: Vec<Val<B>>, _: &mut Solver<B>, _: &mut LocalFrame<B>, info: SourceLoc) -> Result<Val<B>, ExecError> {
++            evaluate($name, args, info)
++        }
++    };
++}
++operation!(string_to_real, "%string->%real");
++operation!(to_real, "to_real");
++operation!(neg_real, "neg_real");
++operation!(abs_real, "abs_real");
++operation!(add_real, "add_real");
++operation!(sub_real, "sub_real");
++operation!(mult_real, "mult_real");
++operation!(div_real, "div_real");
++operation!(eq_real, "eq_real");
++operation!(lt_real, "lt_real");
++operation!(gt_real, "gt_real");
++operation!(lteq_real, "lteq_real");
++operation!(gteq_real, "gteq_real");
++operation!(round_down, "round_down");
++operation!(round_up, "round_up");
++
++pub fn primops<B: BV>() -> HashMap<String, Variadic<B>> {
++    let mut result = HashMap::new();
++    macro_rules! insert { ($($f:ident => $name:literal),*) => { $(result.insert($name.to_owned(), $f as Variadic<B>);)* }; }
++    insert!(string_to_real => "%string->%real", to_real => "to_real", neg_real => "neg_real", abs_real => "abs_real",
++            add_real => "add_real", sub_real => "sub_real", mult_real => "mult_real", div_real => "div_real",
++            eq_real => "eq_real", lt_real => "lt_real", gt_real => "gt_real", lteq_real => "lteq_real", gteq_real => "gteq_real",
++            round_down => "round_down", round_up => "round_up");
++    result
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::bitvector::b64::B64;
++    fn call(name: &str, args: Vec<Val<B64>>) -> Val<B64> { evaluate(name, args, SourceLoc::unknown()).unwrap() }
++    fn real(n: i128, d: i128) -> Val<B64> { Val::Real(Rational::new(n.into(), d.into()).unwrap()) }
++    #[test]
++    fn signed_rounding_and_towards_zero_path() {
++        for (n, d, floor, ceil) in [(7,3,2,3),(-7,3,-3,-2),(7,-3,-3,-2),(-7,-3,2,3),(-6,3,-2,-2),(0,3,0,0)] {
++            assert_eq!(call("round_down",vec![real(n,d)]),Val::I128(floor));
++            assert_eq!(call("round_up",vec![real(n,d)]),Val::I128(ceil));
++            let negative = call("lt_real",vec![real(n,d),real(0,1)]) == Val::Bool(true);
++            let truncated = call(if negative {"round_up"} else {"round_down"},vec![real(n,d)]);
++            assert_eq!(truncated,Val::I128(n/d));
++        }
++    }
++    #[test]
++    fn exact_decimal_and_arithmetic_beyond_machine_precision() {
++        assert_eq!(call("%string->%real",vec![Val::String("-1.25e-2".into())]),real(-1,80));
++        assert_eq!(call("add_real",vec![real(1,3),real(1,6)]),real(1,2));
++        assert_eq!(call("sub_real",vec![real(1,3),real(1,6)]),real(1,6));
++        let huge=real(i128::MAX,1);
++        let squared=call("mult_real",vec![huge.clone(),huge.clone()]);
++        assert_eq!(call("div_real",vec![squared,huge.clone()]),huge);
++        assert_eq!(call("neg_real",vec![real(i128::MIN,1)]),call("add_real",vec![real(i128::MAX,1),real(1,1)]));
++        assert_eq!(call("gt_real",vec![real((1i128<<64)-1,1),real((1i128<<64)-2,1)]),Val::Bool(true));
++        assert_eq!(call("eq_real",vec![real(2,6),real(1,3)]),Val::Bool(true));
++        assert_eq!(call("lteq_real",vec![real(-2,6),real(-1,3)]),Val::Bool(true));
++        assert_eq!(call("gteq_real",vec![real(2,6),real(1,3)]),Val::Bool(true));
++        assert_eq!(call("abs_real",vec![real(-2,6)]),real(1,3));
++        assert_eq!(call("to_real",vec![Val::I128(i128::MIN)]),real(i128::MIN,1));
++    }
++    #[test]
++    fn invalid_symbolic_zero_division_and_integer_overflow_fail() {
++        for (name,args) in [("to_real",vec![Val::Symbolic(crate::smt::Sym::from_u32(0))]),("add_real",vec![real(1,1),Val::Symbolic(crate::smt::Sym::from_u32(0))]),("round_down",vec![Val::Poison]),("div_real",vec![real(1,1),real(0,1)]),("%string->%real",vec![Val::String("NaN".into())])] {
++            assert!(evaluate::<B64>(name,args,SourceLoc::unknown()).is_err());
++        }
++        let too_large=call("mult_real",vec![real(i128::MAX,1),real(2,1)]);
++        assert!(matches!(evaluate::<B64>("round_down",vec![too_large],SourceLoc::unknown()),Err(ExecError::Overflow)));
++    }
++}

@@ -1,0 +1,284 @@
+diff --git a/isla-lib/src/error.rs b/isla-lib/src/error.rs
+index 137abab..61da5fc 100644
+--- a/isla-lib/src/error.rs
++++ b/isla-lib/src/error.rs
+@@ -86,6 +86,12 @@ pub enum ExecError {
+     PCLimitReached(u64),
+     InconsistentRegisterReset,
+     BadInterrupt(&'static str),
++    /// Local divergence (C23 patch 03): a concrete real result exists but is not an exact
++    /// rational (e.g. sqrt_real of a non-square). Never approximated.
++    RealInexact(String, SourceLoc),
++    /// Local divergence (C23 patch 03): a value produced by undefined_real (nondeterministic,
++    /// no concrete value chosen) was used by a real operation.
++    UndefinedReal(String, SourceLoc),
+ }
+ 
+ impl IslaError for ExecError {
+@@ -97,7 +103,9 @@ impl IslaError for ExecError {
+             | NoFunction(_, info)
+             | SymbolicLength(_, info)
+             | VariableNotFound(_, info)
+-            | MatchFailure(info) => *info,
++            | MatchFailure(info)
++            | RealInexact(_, info)
++            | UndefinedReal(_, info) => *info,
+             _ => SourceLoc::unknown(),
+         }
+     }
+@@ -131,6 +139,8 @@ impl fmt::Display for ExecError {
+             PCLimitReached(pc_value) => write!(f, "Executed instruction at {} more than specified limit", pc_value),
+             InconsistentRegisterReset => write!(f, "Inconsistent register reset constraints"),
+             BadInterrupt(msg) => write!(f, "Bad task interrupt: {}", msg),
++            RealInexact(msg, _) => write!(f, "Real result not exactly representable (no approximation): {}", msg),
++            UndefinedReal(msg, _) => write!(f, "Undefined real used (undefined_real is nondeterministic; no value chosen): {}", msg),
+         }
+     }
+ }
+diff --git a/isla-lib/src/primop.rs b/isla-lib/src/primop.rs
+index bd40d4f..6ea77b2 100644
+--- a/isla-lib/src/primop.rs
++++ b/isla-lib/src/primop.rs
+@@ -1903,6 +1903,12 @@ pub fn eq_anything<B: BV>(
+         (Val::Bool(lhs), Val::Bool(rhs)) => Ok(Val::Bool(lhs == rhs)),
+         (Val::I128(lhs), Val::I128(rhs)) => Ok(Val::Bool(lhs == rhs)),
+         (Val::I64(lhs), Val::I64(rhs)) => Ok(Val::Bool(lhs == rhs)),
++        // C23 patch 03: concrete exact rationals are kept normalized, so structural equality is
++        // numeric equality. A Poison operand next to a real came from undefined_real.
++        (Val::Real(lhs), Val::Real(rhs)) => Ok(Val::Bool(lhs == rhs)),
++        (Val::Real(_), Val::Poison) | (Val::Poison, Val::Real(_)) => {
++            Err(ExecError::UndefinedReal("eq_anything".to_string(), info))
++        }
+         (Val::Struct(lhs), Val::Struct(rhs)) => {
+             let mut vars = vec![];
+             for (k, lhs_v) in lhs {
+diff --git a/isla-lib/src/primop/real.rs b/isla-lib/src/primop/real.rs
+index 6e36f02..f60ca35 100644
+--- a/isla-lib/src/primop/real.rs
++++ b/isla-lib/src/primop/real.rs
+@@ -9,7 +9,8 @@ use crate::bitvector::BV;
+ use crate::error::ExecError;
+ use crate::executor::LocalFrame;
+ use crate::ir::Val;
+-use crate::smt::Solver;
++use crate::smt::smtlib::Exp;
++use crate::smt::{Model, ModelVal, SmtResult, Solver, Sym};
+ use crate::source_loc::SourceLoc;
+ use super::Variadic;
+ 
+@@ -31,6 +32,16 @@ impl Rational {
+         Self { numerator: BigInt::from(n), denominator: BigInt::one() }
+     }
+     fn parse(s: &str) -> Result<Self, &'static str> {
++        // C23 patch 03: Sail emits real literals as exact rationals "n/d" (e.g. "1/2" in
++        // FPRoundBase); the B3 parser only accepted decimals.
++        if let Some((n, d)) = s.split_once('/') {
++            if d.contains('/') { return Err("invalid real literal"); }
++            let (n, d) = (Self::parse_decimal(n)?, Self::parse_decimal(d)?);
++            return Self::new(&n.numerator * &d.denominator, &n.denominator * &d.numerator);
++        }
++        Self::parse_decimal(s)
++    }
++    fn parse_decimal(s: &str) -> Result<Self, &'static str> {
+         // Sail's string-to-real literals are decimal, with optional exponent.
+         let parts: Vec<_> = s.split(|c| c == 'e' || c == 'E').collect();
+         if parts.len() > 2 { return Err("invalid real literal"); }
+@@ -53,6 +64,17 @@ impl Rational {
+         let power = BigInt::from(10).pow(scale.unsigned_abs() as u32);
+         if scale >= 0 { Self::new(numerator, power) } else { Self::new(numerator * power, BigInt::one()) }
+     }
++    fn power(&self, n: i128) -> Result<Self, &'static str> {
++        // Exact integer power. Explicit resource bound: fail rather than build a huge rational.
++        const MAX_EXPONENT: u128 = 1_000_000;
++        const MAX_BITS: u64 = 64_000_000;
++        let m = n.unsigned_abs();
++        if m > MAX_EXPONENT { return Err("real_power exponent exceeds resource bound"); }
++        let bits = self.numerator.bits().max(self.denominator.bits());
++        if bits.saturating_mul(m as u64) > MAX_BITS { return Err("real_power result exceeds resource bound"); }
++        let (num, den) = (self.numerator.pow(m as u32), self.denominator.pow(m as u32));
++        if n >= 0 { Self::new(num, den) } else { Self::new(den, num) }
++    }
+     fn compare(&self, other: &Self) -> Ordering {
+         (&self.numerator * &other.denominator).cmp(&(&other.numerator * &self.denominator))
+     }
+@@ -80,13 +102,15 @@ fn error(name: &str, message: &str, info: SourceLoc) -> ExecError {
+ fn rational<'a, B>(name: &str, value: &'a Val<B>, info: SourceLoc) -> Result<&'a Rational, ExecError> {
+     match value {
+         Val::Real(r) => Ok(r),
+-        Val::Symbolic(_) | Val::Poison => Err(error(name, "symbolic/undefined reals are unsupported", info)),
++        Val::Symbolic(_) => Err(error(name, "symbolic reals are unsupported", info)),
++        // undefined_real yields Poison: nondeterministic, so any use fails explicitly.
++        Val::Poison => Err(ExecError::UndefinedReal(name.to_string(), info)),
+         _ => Err(error(name, "expected concrete real", info)),
+     }
+ }
+ 
+ fn evaluate<B: BV>(name: &str, args: Vec<Val<B>>, info: SourceLoc) -> Result<Val<B>, ExecError> {
+-    let unary = matches!(name, "%string->%real" | "to_real" | "neg_real" | "abs_real" | "round_down" | "round_up");
++    let unary = matches!(name, "%string->%real" | "to_real" | "neg_real" | "abs_real" | "round_down" | "round_up" | "sqrt_real" | "undefined_real");
+     if args.len() != if unary { 1 } else { 2 } { return Err(error(name, "wrong arity", info)); }
+     if name == "to_real" {
+         return match args[0] {
+@@ -96,6 +120,25 @@ fn evaluate<B: BV>(name: &str, args: Vec<Val<B>>, info: SourceLoc) -> Result<Val
+             _ => Err(error(name, "expected concrete integer", info)),
+         };
+     }
++    if name == "undefined_real" {
++        // Never a fixed value: return Poison, which every real operation (and eq_anything)
++        // rejects with ExecError::UndefinedReal. Unused undefined reals (Sail `var x : real;`
++        // later overwritten on every path) are harmless.
++        return match args[0] {
++            Val::Unit => Ok(Val::Poison),
++            _ => Err(error(name, "expected unit", info)),
++        };
++    }
++    if name == "real_power" {
++        let x = rational(name, &args[0], info)?;
++        let n: i128 = match args[1] {
++            Val::I64(n) => n as i128,
++            Val::I128(n) => n,
++            Val::Symbolic(_) | Val::Poison => return Err(error(name, "symbolic exponent is unsupported", info)),
++            _ => return Err(error(name, "expected concrete integer exponent", info)),
++        };
++        return x.power(n).map(Val::Real).map_err(|e| error(name, e, info));
++    }
+     if name == "%string->%real" {
+         return match &args[0] {
+             Val::String(s) => Rational::parse(s).map(Val::Real).map_err(|e| error(name, e, info)),
+@@ -108,6 +151,15 @@ fn evaluate<B: BV>(name: &str, args: Vec<Val<B>>, info: SourceLoc) -> Result<Val
+         "round_up" => return x.rounded(true).map(Val::I128),
+         "neg_real" => return Rational::new(-&x.numerator, x.denominator.clone()).map(Val::Real).map_err(|e| error(name, e, info)),
+         "abs_real" => return Rational::new(x.numerator.abs(), x.denominator.clone()).map(Val::Real).map_err(|e| error(name, e, info)),
++        "sqrt_real" => {
++            if x.numerator.is_negative() { return Err(ExecError::RealInexact(format!("sqrt_real of negative {}", x), info)); }
++            // Normalized p/q has an exact rational root iff p and q are both perfect squares.
++            let (p, q) = (x.numerator.sqrt(), x.denominator.sqrt());
++            if &p * &p == x.numerator && &q * &q == x.denominator {
++                return Rational::new(p, q).map(Val::Real).map_err(|e| error(name, e, info));
++            }
++            return Err(ExecError::RealInexact(format!("sqrt_real of {} is irrational", x), info));
++        }
+         _ => (),
+     }
+     let y = rational(name, &args[1], info)?;
+@@ -131,9 +183,54 @@ fn evaluate<B: BV>(name: &str, args: Vec<Val<B>>, info: SourceLoc) -> Result<Val
+     Rational::new(n, d).map(Val::Real).map_err(|e| error(name, e, info))
+ }
+ 
++/// C23 patch 03: an integer entering the real domain (to_real argument, real_power exponent)
++/// may be a symbolic SMT term whose value is nevertheless forced by the path constraints (e.g.
++/// FP operand fields sliced out of the >129-bit vector register file, which Isla keeps
++/// symbolic). Concretize it only when the solver proves it unique; otherwise fail explicitly.
++fn forced_int<B: BV>(v: Sym, name: &str, solver: &mut Solver<B>, info: SourceLoc) -> Result<i128, ExecError> {
++    match solver.check_sat(info) {
++        SmtResult::Sat => (),
++        SmtResult::Unsat => return Err(ExecError::Unreachable(format!("concrete real primop {}: dead path", name))),
++        SmtResult::Unknown => return Err(ExecError::Z3Unknown),
++    }
++    let (exp, value) = {
++        let mut model = Model::new(solver);
++        match model.get_var(v)? {
++            ModelVal::Exp(Exp::Bits64(bv)) => {
++                let len = bv.len();
++                if len == 0 || len > 64 { return Err(error(name, "unexpected symbolic integer width", info)); }
++                let raw = bv.lower_u64();
++                let value = ((raw << (64 - len)) as i64 >> (64 - len)) as i128;
++                (Exp::Bits64(bv), value)
++            }
++            ModelVal::Exp(Exp::Bits(bits)) if bits.len() == 128 => {
++                let mut value: u128 = 0;
++                for (i, b) in bits.iter().enumerate() { if *b { value |= 1u128 << i; } }
++                (Exp::Bits(bits), value as i128)
++            }
++            _ => return Err(error(name, "symbolic integer is not uniquely determined (symbolic reals unsupported)", info)),
++        }
++    };
++    match solver.check_sat_with(&Exp::Neq(Box::new(Exp::Var(v)), Box::new(exp)), info) {
++        SmtResult::Unsat => Ok(value),
++        SmtResult::Sat => Err(error(name, "symbolic integer is not uniquely determined (symbolic reals unsupported)", info)),
++        SmtResult::Unknown => Err(ExecError::Z3Unknown),
++    }
++}
++
++fn concretize_forced<B: BV>(name: &str, args: &mut [Val<B>], solver: &mut Solver<B>, info: SourceLoc) -> Result<(), ExecError> {
++    let index = match name { "to_real" => 0, "real_power" => 1, _ => return Ok(()) };
++    if let Some(Val::Symbolic(v)) = args.get(index) {
++        let v = *v;
++        args[index] = Val::I128(forced_int(v, name, solver, info)?);
++    }
++    Ok(())
++}
++
+ macro_rules! operation {
+     ($function:ident, $name:literal) => {
+-        fn $function<B: BV>(args: Vec<Val<B>>, _: &mut Solver<B>, _: &mut LocalFrame<B>, info: SourceLoc) -> Result<Val<B>, ExecError> {
++        fn $function<B: BV>(mut args: Vec<Val<B>>, solver: &mut Solver<B>, _: &mut LocalFrame<B>, info: SourceLoc) -> Result<Val<B>, ExecError> {
++            concretize_forced($name, &mut args, solver, info)?;
+             evaluate($name, args, info)
+         }
+     };
+@@ -153,6 +250,9 @@ operation!(lteq_real, "lteq_real");
+ operation!(gteq_real, "gteq_real");
+ operation!(round_down, "round_down");
+ operation!(round_up, "round_up");
++operation!(real_power, "real_power");
++operation!(sqrt_real, "sqrt_real");
++operation!(undefined_real, "undefined_real");
+ 
+ pub fn primops<B: BV>() -> HashMap<String, Variadic<B>> {
+     let mut result = HashMap::new();
+@@ -160,7 +260,8 @@ pub fn primops<B: BV>() -> HashMap<String, Variadic<B>> {
+     insert!(string_to_real => "%string->%real", to_real => "to_real", neg_real => "neg_real", abs_real => "abs_real",
+             add_real => "add_real", sub_real => "sub_real", mult_real => "mult_real", div_real => "div_real",
+             eq_real => "eq_real", lt_real => "lt_real", gt_real => "gt_real", lteq_real => "lteq_real", gteq_real => "gteq_real",
+-            round_down => "round_down", round_up => "round_up");
++            round_down => "round_down", round_up => "round_up",
++            real_power => "real_power", sqrt_real => "sqrt_real", undefined_real => "undefined_real");
+     result
+ }
+ 
+@@ -183,6 +284,10 @@ mod tests {
+     #[test]
+     fn exact_decimal_and_arithmetic_beyond_machine_precision() {
+         assert_eq!(call("%string->%real",vec![Val::String("-1.25e-2".into())]),real(-1,80));
++        assert_eq!(call("%string->%real",vec![Val::String("1/2".into())]),real(1,2));
++        assert_eq!(call("%string->%real",vec![Val::String("-6/4".into())]),real(-3,2));
++        assert!(evaluate::<B64>("%string->%real",vec![Val::String("1/0".into())],SourceLoc::unknown()).is_err());
++        assert!(evaluate::<B64>("%string->%real",vec![Val::String("1/2/3".into())],SourceLoc::unknown()).is_err());
+         assert_eq!(call("add_real",vec![real(1,3),real(1,6)]),real(1,2));
+         assert_eq!(call("sub_real",vec![real(1,3),real(1,6)]),real(1,6));
+         let huge=real(i128::MAX,1);
+@@ -197,6 +302,33 @@ mod tests {
+         assert_eq!(call("to_real",vec![Val::I128(i128::MIN)]),real(i128::MIN,1));
+     }
+     #[test]
++    fn c23_power_sqrt_undefined() {
++        let two=real(2,1);
++        assert_eq!(call("real_power",vec![two.clone(),Val::I128(10)]),real(1024,1));
++        assert_eq!(call("real_power",vec![two.clone(),Val::I64(-3)]),real(1,8));
++        assert_eq!(call("real_power",vec![real(-2,3),Val::I128(3)]),real(-8,27));
++        assert_eq!(call("real_power",vec![real(-2,3),Val::I128(-2)]),real(9,4));
++        assert_eq!(call("real_power",vec![real(0,1),Val::I128(0)]),real(1,1));
++        // 2^-1074 (smallest subnormal double) and 2^1023 exactly
++        let tiny=call("real_power",vec![two.clone(),Val::I128(-1074)]);
++        assert_eq!(call("mult_real",vec![tiny,call("real_power",vec![two.clone(),Val::I128(1074)])]),real(1,1));
++        assert!(evaluate::<B64>("real_power",vec![real(0,1),Val::I128(-1)],SourceLoc::unknown()).is_err());
++        assert!(evaluate::<B64>("real_power",vec![two.clone(),Val::I128(1_000_001)],SourceLoc::unknown()).is_err());
++        assert!(evaluate::<B64>("real_power",vec![two.clone(),Val::Symbolic(crate::smt::Sym::from_u32(0))],SourceLoc::unknown()).is_err());
++        assert_eq!(call("sqrt_real",vec![real(9,4)]),real(3,2));
++        assert_eq!(call("sqrt_real",vec![real(0,1)]),real(0,1));
++        assert_eq!(call("sqrt_real",vec![real(1i128<<100,1)]),real(1i128<<50,1));
++        assert!(matches!(evaluate::<B64>("sqrt_real",vec![real(2,1)],SourceLoc::unknown()),Err(ExecError::RealInexact(_,_))));
++        assert!(matches!(evaluate::<B64>("sqrt_real",vec![real(1,2)],SourceLoc::unknown()),Err(ExecError::RealInexact(_,_))));
++        assert!(matches!(evaluate::<B64>("sqrt_real",vec![real(-4,1)],SourceLoc::unknown()),Err(ExecError::RealInexact(_,_))));
++        let u=call("undefined_real",vec![Val::Unit]);
++        assert_eq!(u,Val::Poison);
++        for name in ["add_real","lt_real","eq_real","mult_real"] {
++            assert!(matches!(evaluate::<B64>(name,vec![u.clone(),real(1,1)],SourceLoc::unknown()),Err(ExecError::UndefinedReal(_,_))));
++        }
++        assert!(matches!(evaluate::<B64>("round_down",vec![u.clone()],SourceLoc::unknown()),Err(ExecError::UndefinedReal(_,_))));
++    }
++    #[test]
+     fn invalid_symbolic_zero_division_and_integer_overflow_fail() {
+         for (name,args) in [("to_real",vec![Val::Symbolic(crate::smt::Sym::from_u32(0))]),("add_real",vec![real(1,1),Val::Symbolic(crate::smt::Sym::from_u32(0))]),("round_down",vec![Val::Poison]),("div_real",vec![real(1,1),real(0,1)]),("%string->%real",vec![Val::String("NaN".into())])] {
+             assert!(evaluate::<B64>(name,args,SourceLoc::unknown()).is_err());

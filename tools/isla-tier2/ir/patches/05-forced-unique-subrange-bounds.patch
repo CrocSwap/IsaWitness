@@ -1,0 +1,42 @@
+diff -ru isla-src/isla-lib/src/primop/real.rs isla-src-05/isla-lib/src/primop/real.rs
+--- isla-src/isla-lib/src/primop/real.rs	2026-11-05 12:22:30.193857262 +0900
++++ isla-src-05/isla-lib/src/primop/real.rs	2026-11-05 13:26:46.902817264 +0900
+@@ -194,7 +194,7 @@
+ /// may be a symbolic SMT term whose value is nevertheless forced by the path constraints (e.g.
+ /// FP operand fields sliced out of the >129-bit vector register file, which Isla keeps
+ /// symbolic). Concretize it only when the solver proves it unique; otherwise fail explicitly.
+-fn forced_int<B: BV>(v: Sym, name: &str, solver: &mut Solver<B>, info: SourceLoc) -> Result<i128, ExecError> {
++pub(crate) fn forced_int<B: BV>(v: Sym, name: &str, solver: &mut Solver<B>, info: SourceLoc) -> Result<i128, ExecError> {
+     match solver.check_sat(info) {
+         SmtResult::Sat => (),
+         SmtResult::Unsat => return Err(ExecError::Unreachable(format!("concrete real primop {}: dead path", name))),
+diff -ru isla-src/isla-lib/src/primop.rs isla-src-05/isla-lib/src/primop.rs
+--- isla-src/isla-lib/src/primop.rs	2026-11-05 12:22:30.193630796 +0900
++++ isla-src-05/isla-lib/src/primop.rs	2026-11-05 13:26:46.903087538 +0900
+@@ -1259,8 +1259,24 @@
+             let bits_length = segments_length(segments, solver, info)?;
+             mixed_bits_slice(segments, bits_length, low as u32, (high - low + 1) as u32, solver, info)
+         }
+-        (_, _, Val::Symbolic(_)) => Err(ExecError::SymbolicLength("subrange_internal", info)),
+-        (_, Val::Symbolic(_), _) => Err(ExecError::SymbolicLength("subrange_internal", info)),
++        // C24 patch 05: a symbolic bound whose value is forced by the path constraints (e.g. a TBL/TBX index
++        // byte sliced out of the >129-bit vector register file, which Isla keeps symbolic even when seeded
++        // concretely) is concretized only if the solver proves it unique; otherwise the original error stands.
++        (bits, high, low) if matches!(high, Val::Symbolic(_)) || matches!(low, Val::Symbolic(_)) => {
++            let mut forced = |v: Val<B>| -> Result<Val<B>, ExecError> {
++                match v {
++                    Val::Symbolic(s) => match real::forced_int(s, "subrange_internal", solver, info) {
++                        Ok(n) => Ok(Val::I128(n)),
++                        Err(e @ ExecError::Unreachable(_)) | Err(e @ ExecError::Z3Unknown) => Err(e),
++                        Err(_) => Err(ExecError::SymbolicLength("subrange_internal", info)),
++                    },
++                    v => Ok(v),
++                }
++            };
++            let high = forced(high)?;
++            let low = forced(low)?;
++            subrange_internal(bits, high, low, solver, info)
++        }
+         (bits, high, low) => {
+             Err(ExecError::Type(format!("subrange_internal {:?} {:?} {:?}", &bits, &high, &low), info))
+         }

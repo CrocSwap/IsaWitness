@@ -1,0 +1,43 @@
+--- a/src/footprint.rs
++++ b/src/footprint.rs
+@@ -327,6 +327,7 @@
+         "<function name[, function_name]>",
+     );
+     opts.optflag("", "pessimistic", "fail on any assertion that is not necessarily true");
++    opts.optflag("", "require-success", "reject exits and non-true footprint returns");
+     opts.optopt("", "timeout", "Add a timeout (in seconds)", "<n>");
+     opts.optflag("", "executable", "make trace executable");
+ 
+@@ -609,7 +610,22 @@
+     let queue = Arc::new(SegQueue::new());
+ 
+     let now = Instant::now();
+-    executor::start_multi(num_threads, timeout, vec![task], shared_state, queue.clone(), &executor::trace_collector);
++    let require_success = matches.opt_present("require-success");
++    let collect: &executor::Collector<'_, B129, executor::TraceQueue<B129>> = &move |tid, task_id, result, shared, solver, collected| {
++        if require_success {
++            match &result {
++                Ok((executor::Run::Finished(Val::Bool(true)) | executor::Run::Dead, _)) | Err(_) => (),
++                _ => {
++                    collected.push(Err(executor::TraceError::UnexpectedValue(
++                        "non-success footprint result (required concrete true)".to_string(),
++                    )));
++                    return;
++                }
++            }
++        }
++        executor::trace_collector(tid, task_id, result, shared, solver, collected);
++    };
++    executor::start_multi(num_threads, timeout, vec![task], shared_state, queue.clone(), collect);
+     log!(log::VERBOSE, &format!("Execution took: {}ms", now.elapsed().as_millis()));
+ 
+     let mut paths = Vec::new();
+@@ -678,7 +694,7 @@
+                     "{}",
+                     err.source_loc().message(source_path.as_ref(), shared_state.symtab.files(), &msg, true, true)
+                 );
+-                if !matches.opt_present("continue-on-error") {
++                if require_success || !matches.opt_present("continue-on-error") {
+                     return 1;
+                 }
+             }

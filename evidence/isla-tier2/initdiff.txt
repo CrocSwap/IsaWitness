@@ -1,0 +1,42 @@
+__CNTControlBase lean=0x00000016200000#56 isla=(0 : BitVec 56)
+__supported_pa_size lean=56 isla=(52 : Int)
+__supported_va_size lean=56 isla=(52 : Int)
+HCR_EL2 lean=0x0000000000000000#64 isla=(2147483648 : BitVec 64)
+SCR_EL3 lean=0x0000000000000000#64 isla=(1025 : BitVec 64)
+CFG_RVBAR lean=0x0000000000000000#64 isla=(271581184 : BitVec 64)
+v8Ap2_IMPLEMENTED lean=true isla=false
+v8Ap3_IMPLEMENTED lean=true isla=false
+v8Ap4_IMPLEMENTED lean=true isla=false
+v8Ap5_IMPLEMENTED lean=true isla=false
+v8Ap6_IMPLEMENTED lean=true isla=false
+v8Ap7_IMPLEMENTED lean=true isla=false
+v8Ap8_IMPLEMENTED lean=true isla=false
+v8Ap9_IMPLEMENTED lean=true isla=false
+v9Ap0_IMPLEMENTED lean=true isla=false
+v9Ap1_IMPLEMENTED lean=true isla=false
+v9Ap2_IMPLEMENTED lean=true isla=false
+v9Ap3_IMPLEMENTED lean=true isla=false
+v9Ap4_IMPLEMENTED lean=true isla=false
+__mte_implemented lean=0x2#4 isla=(0 : BitVec 4)
+FEAT_BRBEv1p1_IMPLEMENTED lean=true isla=false
+FEAT_RME_IMPLEMENTED lean=true isla=false
+FEAT_BRBE_IMPLEMENTED lean=true isla=false
+FEAT_SME_IMPLEMENTED lean=true isla=false
+FEAT_MPAM_IMPLEMENTED lean=true isla=false
+FEAT_SM4_IMPLEMENTED lean=true isla=false
+FEAT_SM3_IMPLEMENTED lean=true isla=false
+FEAT_SHA512_IMPLEMENTED lean=true isla=false
+FEAT_SHA3_IMPLEMENTED lean=true isla=false
+FEAT_DoPD_IMPLEMENTED lean=true isla=false
+FEAT_TME_IMPLEMENTED lean=true isla=false
+FEAT_SPE_IMPLEMENTED lean=true isla=false
+FEAT_SPEv1p1_IMPLEMENTED lean=true isla=false
+FEAT_SPEv1p2_IMPLEMENTED lean=true isla=false
+FEAT_SPEv1p3_IMPLEMENTED lean=true isla=false
+FEAT_SPEv1p4_IMPLEMENTED lean=true isla=false
+FEAT_PMUv3_IMPLEMENTED lean=true isla=false
+FEAT_LSE2_IMPLEMENTED lean=true isla=false
+FEAT_BTI_IMPLEMENTED lean=true isla=false
+FEAT_MTE_IMPLEMENTED lean=true isla=false
+FEAT_MTE2_IMPLEMENTED lean=true isla=false
+SCTLR_EL1 lean=0x0000000000000000#64 isla=(67109376 : BitVec 64)

@@ -1,0 +1,143 @@
+{
+ "date_utc": "2026-12-12T21:30:41Z",
+ "files": {
+  "evidence/isla-tier2/R3E-INPUTS.sha256": "d48bc8f8860328912f9941b29a24efb356bb6da35b670db365453597833c0d8c",
+  "evidence/isla-tier2/RECEIPT.json": "34e8b41224e1a19bad0d823c8a7bba28c97f6fcd638e0b6d1693bcbe44215497",
+  "evidence/isla-tier2/cand.txt": "a250b3ba83f182db33d53831a8c66671b25b950c76cde8f0d39eb59c35a24ef5",
+  "evidence/isla-tier2/cases771.txt": "b520056a21c78bdb0e3e0610368ca513a76ff223bc53b4cad4c0649cf5091373",
+  "evidence/isla-tier2/choice.json": "f3bd12068d130d736e23cd691d9d62b589842e2ed8f1bd7313da2c0ad06ecf18",
+  "evidence/isla-tier2/initdiff.txt": "304a7ea0031630c2f94c63fb5058c3974f8fb39f7cc7c143bd6493cb193e8c40",
+  "evidence/isla-tier2/instruction-inventory.json": "f366d8e24dc5e2f0af9143684328804224085d7049540f99f122bc521c2045f4",
+  "evidence/isla-tier2/profileA/mpA.ids": "a5ace4ab7cf91b13392b174c0949d6f423c9ea951f53abb7b6cfc5f94d3ca0a4",
+  "evidence/isla-tier2/profileA/mpforce/force-000.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileA/mpforce/force-001.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileA/mpforce/force-010.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileA/mpforce/force-011.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileA/mpforce/force-100.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileA/mpforce/force-101.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileA/mpforce/force-110.jsonl": "c7e163985e04cc775560cd9a1e39aee09402d913a26237635862a36b2d4fbd91",
+  "evidence/isla-tier2/profileA/mpforce/force-111.jsonl": "0392363cb9c5e7563895856f11f3182bc3a9755843e87844ff258809a5868a50",
+  "evidence/isla-tier2/profileA/r3eA.c29.jsonl": "fbf3e0ebfffe834f680e550fd61737076d9cc1a39c1e8a8f0bf8c2d68fba9fad",
+  "evidence/isla-tier2/profileA/r3eA.c29mp.jsonl": "5ec6435eec8d62a0aeafab836b14ab65f32638242131a6ccbb534484b6aedb45",
+  "evidence/isla-tier2/profileA/r3eA.c29unk.jsonl": "bd974119bba6cf80b07894aa1dc6cc8c3c3e4e894b802ca566d573ade0aafe03",
+  "evidence/isla-tier2/profileA/r3eA.cmp.json": "ebae7ecfb4b28e4a816dcc2f47278ee32c53c177793616490c3b6b09b0aeae85",
+  "evidence/isla-tier2/profileA/r3eA.cmp.txt": "d63d47eac550d92089ca27c56dd88dccbdece9c11c16f3899f6a31a98c679c0f",
+  "evidence/isla-tier2/profileA/r3eA.isla.jsonl": "1bf0b64314de3448099d2171df64ff673d992d55f5836b81b4dcb51a91c4c801",
+  "evidence/isla-tier2/profileA/r3eA.lean.jsonl": "68f93973bc9fea7b755e07a0144e84c2326853d159a27f6076766d50d0e465f5",
+  "evidence/isla-tier2/profileA/unkA.ids": "47bda8fd9a56b614587c41dbf68e1fe0daed45a8219715bb4e02d88cf4bd45f8",
+  "evidence/isla-tier2/profileA/unkforce/unk-0.jsonl": "74771d1c9cbd222f4eabc577e14c284cb9da8c720c6eb62b988c3321f74e6548",
+  "evidence/isla-tier2/profileA/unkforce/unk-1311768467463790320.jsonl": "9654e8b194e5895bd24ca4c0fdaba3a31a44007a0ac3a66130c1dc26100aceec",
+  "evidence/isla-tier2/profileA/unkforce/unk-18446744073709551615.jsonl": "0958a0e601a6dfd2e8ab7f38e01854e0e476fb8692a1aac4a3b71d3e9759148c",
+  "evidence/isla-tier2/profileB/mpB.ids": "a5ace4ab7cf91b13392b174c0949d6f423c9ea951f53abb7b6cfc5f94d3ca0a4",
+  "evidence/isla-tier2/profileB/mpforce/force-000.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileB/mpforce/force-001.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileB/mpforce/force-010.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileB/mpforce/force-011.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileB/mpforce/force-100.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileB/mpforce/force-101.jsonl": "6d3e92bcfb089e448bc486af35390fd41346dab312335f046550e512dd33a28c",
+  "evidence/isla-tier2/profileB/mpforce/force-110.jsonl": "c7e163985e04cc775560cd9a1e39aee09402d913a26237635862a36b2d4fbd91",
+  "evidence/isla-tier2/profileB/mpforce/force-111.jsonl": "0392363cb9c5e7563895856f11f3182bc3a9755843e87844ff258809a5868a50",
+  "evidence/isla-tier2/profileB/r3eB.c29.jsonl": "fbf3e0ebfffe834f680e550fd61737076d9cc1a39c1e8a8f0bf8c2d68fba9fad",
+  "evidence/isla-tier2/profileB/r3eB.c29mp.jsonl": "5ec6435eec8d62a0aeafab836b14ab65f32638242131a6ccbb534484b6aedb45",
+  "evidence/isla-tier2/profileB/r3eB.c29unk.jsonl": "bd974119bba6cf80b07894aa1dc6cc8c3c3e4e894b802ca566d573ade0aafe03",
+  "evidence/isla-tier2/profileB/r3eB.cmp.json": "3032e82a00e418a8d53f2ba74af126ed80a17ae81368ef640f4a4cc8159a77fd",
+  "evidence/isla-tier2/profileB/r3eB.cmp.txt": "b5bda0f61251ee5b1d400c0fb890439bdef098934f5abb4fbe0441a6081d117e",
+  "evidence/isla-tier2/profileB/r3eB.isla.jsonl": "b5ff26bca333f1a2bcfa8211a78b8a0e42c8f447ed5245154d101e68d2bc7864",
+  "evidence/isla-tier2/profileB/r3eB.lean.jsonl": "a06a6b260904a380c4fec587f2ccb7dbc4f260a073de02b7b30c58ef73f1165c",
+  "evidence/isla-tier2/profileB/unkB.ids": "47bda8fd9a56b614587c41dbf68e1fe0daed45a8219715bb4e02d88cf4bd45f8",
+  "evidence/isla-tier2/profileB/unkforce/unk-0.jsonl": "74771d1c9cbd222f4eabc577e14c284cb9da8c720c6eb62b988c3321f74e6548",
+  "evidence/isla-tier2/profileB/unkforce/unk-1311768467463790320.jsonl": "9654e8b194e5895bd24ca4c0fdaba3a31a44007a0ac3a66130c1dc26100aceec",
+  "evidence/isla-tier2/profileB/unkforce/unk-18446744073709551615.jsonl": "0958a0e601a6dfd2e8ab7f38e01854e0e476fb8692a1aac4a3b71d3e9759148c",
+  "tools/isla-tier2/README.md": "c255b5a59ec97355ca0f1fc247d8ddafb88340b5db714c84d2b4ea839726cee9",
+  "tools/isla-tier2/__pycache__/compare.cpython-312.pyc": "0b99d749d6fa910fa00fb78cfd9e5ff6c015a648a2900164d3498fe0117bdac2",
+  "tools/isla-tier2/c29.py": "2ef0f7445b9b6d9ab5e1ccc1c02b917954f484a7bd3974ef85a22a93d66fc2d5",
+  "tools/isla-tier2/c29mp.py": "5f389fcdd897f419c40839fe09d9614121cb8e7874a4899cf2666d509d586a1d",
+  "tools/isla-tier2/c29unk.py": "d062810c508788b0bf0708fa232eb90c33c186a938cdc24648d593c2b31bbf0e",
+  "tools/isla-tier2/compare.py": "144688bb5935915051675275180a7726a18d9d873dbdc356f08c0aa71ed7aaa8",
+  "tools/isla-tier2/config/armv9p4-7d05816.toml": "a0de1b16d669bf718db263cb902a2cb105504414f6e229d01da2cd8ab9b80f16",
+  "tools/isla-tier2/config/armv9p4-lean-init.toml": "0947433d80920667663dcba090003f3ea53570b8888f665a4972b2a6bc43f4d4",
+  "tools/isla-tier2/gen_cases.py": "9344e6a1977fd6ed15f4abdfeab91f637a06092522058cf1d78b4bc3f4a97db8",
+  "tools/isla-tier2/gen_runner.py": "b28f1916f672d6368e392e3ee642eb230b4a82f4ffe1aecc1191617318c26009",
+  "tools/isla-tier2/ir/Cargo.lock": "45ffde2e5044be0fb230bec1680efd9698896959e707ad6ca4b41c2dbfe2dffa",
+  "tools/isla-tier2/ir/gen-ir.sh": "019469496bbc4a24d89e9d23ced351d2984318fc3869e67185005a345a7dfcfc",
+  "tools/isla-tier2/ir/patches/01-require-success.patch": "7a02059f3080299f346be43aa3afacf6ec4db591a582da235b73555a9c4537c6",
+  "tools/isla-tier2/ir/patches/02-concrete-exact-rational.patch": "f3a62ceb6dfe63ff71258108dc38a3b96ff69fda3af8ab1b73aef2ab6e7f8fe8",
+  "tools/isla-tier2/ir/patches/03-exact-real-primops.patch": "26fa62c66a04ffcb64be6e5eddaaae3a7234ebc83778681cc40ab1c1fea3e471",
+  "tools/isla-tier2/ir/patches/04-int128-overflow-checked.patch": "cd9587acac7c23538a0b04275e68f3e98ad9fd63df78dbc95b2b2f59e7b2b3ee",
+  "tools/isla-tier2/ir/patches/05-forced-unique-subrange-bounds.patch": "c6083c4b9c0208a254b3fa97026dd535602fbfefe88d4b50682ae8fed21ea59d",
+  "tools/isla-tier2/ir/prep-overlay.sh": "0401502b016dc851e462eee54a31b17dcc2d3535f96310196c5abeddaf7e87e0",
+  "tools/isla-tier2/ir/splices/sharedisa_isla_regs.sail": "55a55d72f8e3a64660ce9e27e0b73d3ac35f1ac3849a47b005931e934cba8f41",
+  "tools/isla-tier2/ir/splices/sharedisa_isla_splice.sail": "9cdc868c211576a1ef665815e11dc89456b5d1ab034a9fbb659460553e32b4b1",
+  "tools/isla-tier2/isla/__pycache__/bveval.cpython-312.pyc": "b76ba5d3854fb16ab43e590f871b2cf855307a9f01c47c98a40e077728b26e57",
+  "tools/isla-tier2/isla/__pycache__/isla_batch.cpython-312.pyc": "c9ef5a2da5d9881a02e577ab87a6e61708a6d7d024e9a0749ce29812a7ecba55",
+  "tools/isla-tier2/isla/__pycache__/isla_run.cpython-312.pyc": "f73002205f473eba8c072e8acfc972a8b36015ce8d8c56e9ee489d8cfcbf80c8",
+  "tools/isla-tier2/isla/__pycache__/seeds.cpython-312.pyc": "4366b62b0b9344bddcd0366e451c0bab69aeca5a935778dbe357a8a16f7bfcd0",
+  "tools/isla-tier2/isla/bveval.py": "f95b7bca2dc28e5c4bf6b87f83e5d3f6f519c33d190b7add2e921168918392f8",
+  "tools/isla-tier2/isla/isla_batch.py": "eb15fb8b5c3842c2954568a9ae13f179cf83c38d0b4b6ce1e4cd49b461eb0ce5",
+  "tools/isla-tier2/isla/isla_run.py": "7a980141c0188afff8b635f6cb7f4fe41dcc66a755151d2f289011b3e9ebddfd",
+  "tools/isla-tier2/isla/run_isla_all.py": "97642f0dffaee4486ae0f961adca8c25d4191ca34e5242d7abd0a6ec3ccca03d",
+  "tools/isla-tier2/isla/seeds.py": "a341a289d8bf977abc3c30519fe7afff28e512af3d64964e815b11ee365e5e6f",
+  "tools/isla-tier2/mk_profile_b.py": "9986451691c5668dc8bf5262edbc1a5a4388f6389a061bfd8fa08857f257236f",
+  "tools/isla-tier2/run-evidence.sh": "91d8a02d463d968c9e3ab65dd9026974037d605e1f86b306b56abdc0b1731ce2",
+  "tools/isla-tier2/run_lean_all.sh": "30fc3e866203cfe8ee236fafcfa56c91efb531136b2d8a09311b33a3cf4292eb"
+ },
+ "ir": {
+  "bytes": 179466556,
+  "gen": "cold 9m47s, peak RSS 13.4 GB (GNU time)",
+  "inputs": "R3E-INPUTS.sha256 (model/sources 00-31; Lean-only 07, 22, 25 not used)",
+  "sha256": "f28f91ca18d9de88fa6209212c15b853a406a5cc6c33b1050d29357e6458c505"
+ },
+ "isla": {
+  "isla_arm": "84d960b (snapshot isla-arm-c56-20261106T064952Z)",
+  "isla_footprint_sha256": "faaf81007bc092d9600ae5f801495b950c1928fb848490fc7029d5ee823172ee",
+  "isla_sail_plugin_sha256": "d20dda063cf83e906551948bf1451847b91bbc861ebe2e485ae628e6c6a18c32",
+  "sail": "0.20.3 (SDK sail-3df5403-ocaml-5.4.1)",
+  "sail_arm": "7d0581642d0e3aaca367bbc5650aca7c53057543",
+  "upstream": "e9b5d945"
+ },
+ "lean": {
+  "model_defs_sha256": "63a71b8231a6dd79f978536bc4e43dbe6bdf9f399b1f2e8ee4a636fec7c4c1d6",
+  "runner_generated_sha256": {
+   "RunnerA.lean": "93de292e120ded7f2ba40f86c0c02645530a8128b1df539ab9fbf0d6a68887a9",
+   "RunnerB.lean": "9bf42b7d4adfe4630962a7c516c8daac5e6366bc9e505f674c3c4028b6ffd030"
+  },
+  "toolchain": "leanprover/lean4 v4.35.0"
+ },
+ "results": {
+  "A": {
+   "c29": {
+    "c29-match": 20,
+    "c29-open": 20
+   },
+   "c29mp": {
+    "c29-match": 10
+   },
+   "c29unk": {
+    "c29-match": 20
+   },
+   "exception-match": 1542,
+   "match": 2262,
+   "partial:isla-failed": 1,
+   "partial:multipath": 10,
+   "partial:symbolic": 40
+  },
+  "B": {
+   "c29": {
+    "c29-match": 20,
+    "c29-open": 20
+   },
+   "c29mp": {
+    "c29-match": 10
+   },
+   "c29unk": {
+    "c29-match": 20
+   },
+   "exception-match": 1541,
+   "match": 2263,
+   "partial:isla-failed": 1,
+   "partial:multipath": 10,
+   "partial:symbolic": 40
+  }
+ },
+ "run": "R3b evidence: R3e Isla IR vs v9 Lean model (main 692c0c97a0 model/sources), profiles A and B"
+}

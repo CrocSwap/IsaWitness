@@ -1,0 +1,40 @@
+{"id": "87.hash:1", "c29": "c29-open", "regs": {"FAR_EL1": "sat"}}
+{"id": "87.hash:2", "c29": "c29-open", "regs": {"FAR_EL1": "sat"}}
+{"id": "87.one", "c29": "c29-open", "regs": {"FAR_EL1": "sat"}}
+{"id": "87.ones", "c29": "c29-open", "regs": {"FAR_EL1": "sat"}}
+{"id": "87.zero", "c29": "c29-open", "regs": {"FAR_EL1": "sat"}}
+{"id": "101.hash:1", "c29": "c29-open", "regs": {"ESR_EL1": "unsat", "FAR_EL1": "sat"}}
+{"id": "101.hash:2", "c29": "c29-open", "regs": {"ESR_EL1": "unsat", "FAR_EL1": "sat"}}
+{"id": "101.one", "c29": "c29-open", "regs": {"ESR_EL1": "unsat", "FAR_EL1": "sat"}}
+{"id": "101.ones", "c29": "c29-open", "regs": {"ESR_EL1": "unsat", "FAR_EL1": "sat"}}
+{"id": "101.zero", "c29": "c29-open", "regs": {"ESR_EL1": "unsat", "FAR_EL1": "sat"}}
+{"id": "102.hash:1", "c29": "c29-open", "regs": {"ESR_EL1": "unsat", "FAR_EL1": "sat"}}
+{"id": "102.hash:2", "c29": "c29-open", "regs": {"ESR_EL1": "unsat", "FAR_EL1": "sat"}}
+{"id": "102.one", "c29": "c29-open", "regs": {"ESR_EL1": "unsat", "FAR_EL1": "sat"}}
+{"id": "102.ones", "c29": "c29-open", "regs": {"ESR_EL1": "unsat", "FAR_EL1": "sat"}}
+{"id": "102.zero", "c29": "c29-open", "regs": {"ESR_EL1": "unsat", "FAR_EL1": "sat"}}
+{"id": "504.hash:1", "c29": "c29-match", "regs": {"R20": "unsat"}}
+{"id": "504.hash:2", "c29": "c29-match", "regs": {"R20": "unsat"}}
+{"id": "504.one", "c29": "c29-match", "regs": {"R20": "unsat"}}
+{"id": "504.ones", "c29": "c29-match", "regs": {"R20": "unsat"}}
+{"id": "504.zero", "c29": "c29-match", "regs": {"R20": "unsat"}}
+{"id": "505.hash:1", "c29": "c29-match", "regs": {"R22": "unsat"}}
+{"id": "505.hash:2", "c29": "c29-match", "regs": {"R22": "unsat"}}
+{"id": "505.one", "c29": "c29-match", "regs": {"R22": "unsat"}}
+{"id": "505.ones", "c29": "c29-match", "regs": {"R22": "unsat"}}
+{"id": "505.zero", "c29": "c29-match", "regs": {"R22": "unsat"}}
+{"id": "506.hash:1", "c29": "c29-match", "regs": {"R10": "unsat"}}
+{"id": "506.hash:2", "c29": "c29-match", "regs": {"R10": "unsat"}}
+{"id": "506.one", "c29": "c29-match", "regs": {"R10": "unsat"}}
+{"id": "506.ones", "c29": "c29-match", "regs": {"R10": "unsat"}}
+{"id": "506.zero", "c29": "c29-match", "regs": {"R10": "unsat"}}
+{"id": "507.hash:1", "c29": "c29-match", "regs": {"R12": "unsat"}}
+{"id": "507.hash:2", "c29": "c29-match", "regs": {"R12": "unsat"}}
+{"id": "507.one", "c29": "c29-match", "regs": {"R12": "unsat"}}
+{"id": "507.ones", "c29": "c29-match", "regs": {"R12": "unsat"}}
+{"id": "507.zero", "c29": "c29-match", "regs": {"R12": "unsat"}}
+{"id": "736.hash:1", "c29": "c29-open", "regs": {"FAR_EL1": "sat"}}
+{"id": "736.hash:2", "c29": "c29-open", "regs": {"FAR_EL1": "sat"}}
+{"id": "736.one", "c29": "c29-open", "regs": {"FAR_EL1": "sat"}}
+{"id": "736.ones", "c29": "c29-open", "regs": {"FAR_EL1": "sat"}}
+{"id": "736.zero", "c29": "c29-open", "regs": {"FAR_EL1": "sat"}}
