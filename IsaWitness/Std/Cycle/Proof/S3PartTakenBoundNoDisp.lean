@@ -28,6 +28,16 @@ public section
 /-- The shape of the closed dispatch fact (`sysRegDispatchRes_of_spmCfg`, burn-5 W1-W9). -/
 abbrev SpmDispatchHook : Prop := SpmCfgAtStart → SysRegDispatchRes
 
+/-- The dispatch fact over `GapCtxV2` (the statement of `sysRegDispatchResV2_closed`, burn-5 W1-W9). -/
+abbrev SysRegDispatchResV2 : Prop :=
+  ∀ {W : Footprint} {sX : IsaWitness.Std.State}, GapCtxV2 W sX → WriteFpOK W → W.Pairwise Exception.Disj →
+    sX.regs.PSTATE.nRW = 0#1 → SysRegDispatchOK W sX
+
+/-- A `GapCtxV2` dispatch fact gives the hook: from `SpmCfgAtStart`, every `GapCtx` is a `GapCtxV2`
+(`gapCtxV2_of_gapCtx`). -/
+theorem spmDispatchHook_of_v2 (hDisp : SysRegDispatchResV2) : SpmDispatchHook :=
+  fun hspm _ _ hC hW hD ha64 => hDisp (gapCtxV2_of_gapCtx hspm hC) hW hD ha64
+
 /-- **The land theorem, dispatch fact as a hook** (W11, decision 315): `s3_partTaken_bound` with `dispRes` supplied
 from the land premise `SpmCfgAtStart` by the closed dispatch fact. -/
 theorem s3_partTaken_bound_of_spmHook :
