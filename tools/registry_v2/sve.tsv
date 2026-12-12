@@ -1,0 +1,9 @@
+root	name
+decode_CNTB_R_S__	cntb
+decode_DUP_Z_R__	dup
+decode_PTRUE_P_S__	ptrue
+decode_WHILELO_P_P_RR__	whilelo
+decode_LD1B_Z_P_BI_U8	ld1bBi
+decode_LD1B_Z_P_BR_U8	ld1bBr
+decode_ST1B_Z_P_BI__	st1bBi
+decode_ST1B_Z_P_BR__	st1bBr
