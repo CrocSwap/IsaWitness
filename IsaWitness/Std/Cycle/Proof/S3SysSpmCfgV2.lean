@@ -132,4 +132,29 @@ theorem spmOffAt_of_gapCtxV2 {W : Footprint} {sX : State} (hC : GapCtxV2 W sX) :
   obtain ⟨ws, cs, rfl, hws⟩ := hC.foot
   exact spmOffAt_of_reach H.toS3HypBase hReach hcfg hws
 
+/-! ## The land premise (decision 315) -/
+
+/-- **(decision 315) The land premise**: every cycle start meeting the S3 hypothesis has `MDSCR_EL1.EnSPM = 0`
+(the D313 kernel-maintained configuration atom, read from the real state; Linux value 0, RES0 on GB10). It replaces
+the dispRes premise `SpmOffAt` and is discharged at L4 like `MDSCR_EL1` bits 0 and 15. -/
+def SpmCfgAtStart : Prop :=
+  ∀ (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (acc : AccessDescriptor),
+    S3Hyp inv s c acc → enSpmAtom.holds s.regs = true
+
+/-- The v2 configuration at an S3 cycle start, from the land premise and the v1 configuration in `S3Hyp`. -/
+theorem kernelMaintainedCfgV2_of_spmCfg (hspm : SpmCfgAtStart) {inv : InventoryWitnesses} {s : State}
+    {c : Translate.Cfg} {acc : AccessDescriptor} (H : S3Hyp inv s c acc) : KernelMaintainedCfgV2 s.regs :=
+  { H.ready.cfg.software with enSpm := hspm inv s c acc H }
+
+/-- **(decision 315)** Under the land premise every `GapCtx` is a `GapCtxV2`. -/
+theorem gapCtxV2_of_gapCtx (hspm : SpmCfgAtStart) {W : Footprint} {sX : State} (hC : GapCtx W sX) :
+    GapCtxV2 W sX := by
+  obtain ⟨inv, s, c, acc0, sF, drawn, w, H, hR⟩ := hC.reach
+  exact ⟨⟨inv, s, c, acc0, sF, drawn, w, H, hR, kernelMaintainedCfgV2_of_spmCfg hspm H⟩, hC.foot⟩
+
+/-- **(decision 315)** `SpmOffAt` from a `GapCtx` under the land premise (the V1-hook form W11 needs). -/
+theorem spmOffAt_of_spmCfg (hspm : SpmCfgAtStart) {W : Footprint} {sX : State} (hC : GapCtx W sX) :
+    SysGen.SpmOffAt W sX :=
+  spmOffAt_of_gapCtxV2 (gapCtxV2_of_gapCtx hspm hC)
+
 end IsaWitness.Std.Cycle.Proof
