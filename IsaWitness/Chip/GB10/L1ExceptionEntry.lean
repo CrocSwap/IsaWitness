@@ -97,8 +97,15 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
         "descriptor and translating the VA keeps the invariant, is a non-IFETCH translation fault that keeps the " ++
         "registers and tags, or is an allowed exception. Named until Translate.InScope covers the DC/IC access " ++
         "types (plan 2.6a)", none⟩,
-      ⟨"EL0 DC ZVA (DcLeavesRes, decision 195): the zeroing leaf keeps the invariant; proof pending (AArch64_MemZero " ++
-        "summary)", none⟩,
+      ⟨"EL0 DC ZVA (DcVa.zva_sysLeafOK, proved; s3_partTaken_final_scoped_v2, residual DcLeavesResV2, decisions " ++
+        "195/264/270): under the DCZero translation contract (DcVa.DcZeroTranslateContract): every outcome of " ++
+        "translating the aligned DCZID block with the EL0 DC ZVA access descriptor keeps the invariant, is a " ++
+        "non-IFETCH translation fault that keeps the registers and tags, or is an allowed exception. Named until " ++
+        "Translate.InScope covers the DCZero access type (plan 2.6a); non-vacuity: DcVa.dcZeroDesc_sat", none⟩,
+      ⟨"EL0 DC ZVA store frame (DcVa.ZvaStoreFrame, decisions 264/270): an ok, non-faulting translation of the " ++
+        "aligned DCZID block puts every zeroed byte off the UART page and in the page of an ok non-fetch write " ++
+        "translation from the instruction start, so the zeroing keeps the taken-path memory frame. Named until " ++
+        "plan 2.6a; non-vacuity: DcVa.dcZeroDesc_sat", none⟩,
       ⟨"system-register/instruction and memory-access callees never raise SEE (model text: Error_See only in decode_*); proof pending",
         none⟩,
       ⟨"System PMU EL0 access off: FEAT_SPMU = false ∨ MDSCR_EL1.EnSPM = 0 (EL1 kernel configuration; " ++

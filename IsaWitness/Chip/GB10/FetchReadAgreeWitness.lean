@@ -74,4 +74,10 @@ private theorem readByte0 : el0ReadByte? st 0#64 = some (instruction.extractLsb'
 example : instruction.extractLsb' 0 8 = instruction.extractLsb' 0 8 :=
   el0FetchByte_eq_read (fetchByte0 instruction) (readByte0 instruction)
 
+/-- **Satisfiability of the hypotheses of `el0FetchByte_eq_read`** (census A44, decision 278): on the fixture, the EL0
+fetch and the EL0 data read of VA 0 both return a byte (`ADD X0, X0, #0` at VA 0). -/
+theorem el0FetchByte_eq_read_sat :
+    ∃ (s : State) (va : BitVec 64) (b b' : BitVec 8), el0FetchByte? s va = some b ∧ el0ReadByte? s va = some b' :=
+  ⟨state 0x91000000#32, 0#64, _, _, fetchByte0 0x91000000#32, readByte0 0x91000000#32⟩
+
 end IsaWitness.Chip.GB10.ReleaseFixture.MappedInstruction

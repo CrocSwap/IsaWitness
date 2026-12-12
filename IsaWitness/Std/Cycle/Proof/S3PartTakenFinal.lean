@@ -15,6 +15,8 @@ public import IsaWitness.Std.Cycle.Proof.S3OtherCalls
 public import IsaWitness.Std.Cycle.Proof.S3SysRegClose
 public import IsaWitness.Std.Cycle.Proof.S3SeeRetryFinal
 import all IsaWitness.Std.Cycle.Proof.S3TakenQ
+import IsaWitness.Std.Kit.SysTableCore
+import all IsaWitness.Std.Cycle.Proof.S3SysCalls
 
 import all IsaWitness.Std.Cycle.Proof.S3EsbWiring
 /-! # `PartTaken` at `PartTakenQ`: the assembled S3 part-taken theorem
@@ -26,8 +28,9 @@ instantiated at `Q := PartTakenQ`, with the gaps closed so far discharged (their
   Gap 13 `debugCalls` (`debugCalls_gap`),
 * Gap 6 `memAtomicArgs` (burn-5 `memAtomicArgs_of_gapCtx`, from `GapCtx.reach`),
 * Gap 14 `failDsbTransaction` (modsys `failDsbTransaction_gap`),
-* Gap 12 `userSysOtherCalls` (`userSysOtherCalls_gap`): its only case is `dcZva`, and `PartTakenQ` excludes it
-  (decision 124: no inventory form emits `Call.userSys (.dcZva _)`).
+* Gap 12 `userSysOtherCalls` (`userSysOtherCalls_gap`): its only case is `dcZva` (admitted by `PartTakenQ` since
+  decision 245). It is the system-access check (the identity with FEAT_TME absent), the PSTATE read, then the
+  `DC_ZVA_SysOpsWrite` leaf, which is Gap 11's DC ZVA residual (`DcLeavesRes`, shared with `Call.sys`).
 
 The remaining gaps stay explicit named hypotheses of `s3_partTaken_final` (the same statement, nothing weakened);
 each is bound here as its owner's lemma lands. -/
@@ -40,13 +43,33 @@ set_option autoImplicit false
 
 public section
 
-/-- Gap 12 at `PartTakenQ`: a non-`timedWait`, non-terminal `userSys` call is `dcZva`, which `PartTakenQ` rules
-out (decision 124). -/
+set_option maxRecDepth 20000 in
+/-- `Call.userSys (.dcZva t)` in the gap's `RunOK2` shape from the DC ZVA leaf (decision 245): the system-access check
+is the identity (FEAT_TME absent), then `DC_ZVA_SysOpsWrite` at the current EL. -/
+theorem userSysDcZva_runOK2 {W : Footprint} {sX u : IsaWitness.Std.State} (t : BitVec 5) (hI : ExecInvW W sX u)
+    (hZva : SysLeafOK W sX DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc) :
+    RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.userSys (.dcZva t)).run u) := by
+  have hNoTme : featureAt u.regs .FEAT_TME = false := hI.1.1.2.1.1.2.1
+  have hc := SysTable.checkSystemAccess_off 1#2 3#3 7#4 4#4 1#3 t 0#1 u hNoTme
+  have e : (Call.userSys (.dcZva t)).run u =
+      DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc u.regs.PSTATE.EL 1#2 3#3 7#4 1#3 4#4 (t.toNat : Int) u := by
+    change (AArch64_CheckSystemAccess 1#2 3#3 7#4 4#4 1#3 t 0#1 >>= fun _ =>
+      (ArmFull.readReg Register.PSTATE >>= fun ps =>
+        DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc ps.EL 1#2 3#3 7#4 1#3 4#4 t.toNat : SailM Unit)) u = _
+    simp only [Bind.bind, EStateM.bind, hc]
+    rfl
+  rw [e]
+  unfold SysLeafOK at hZva
+  exact hZva _ _ _ _ _ _ _ ⟨Int.natCast_nonneg _, by have := t.isLt; omega⟩ u hI
+
+/-- Gap 12 at `PartTakenQ`: a non-`timedWait`, non-terminal `userSys` call is `dcZva` (decision 245), discharged from
+the DC ZVA leaf. -/
 theorem userSysOtherCalls_gap {W : Footprint} {sX u : IsaWitness.Std.State} (op : UserSysOp)
-    (hne : ∀ tw, op ≠ .timedWait tw) (hnt : ¬ PartTakenTerm (Call.userSys op)) (hQ : PartTakenQ u (Call.userSys op)) :
+    (hne : ∀ tw, op ≠ .timedWait tw) (hnt : ¬ PartTakenTerm (Call.userSys op)) (hI : ExecInvW W sX u)
+    (hZva : SysLeafOK W sX DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc) :
     RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.userSys op).run u) := by
   cases op with
-  | dcZva t => exact absurd hQ (by simp [PartTakenQ])
+  | dcZva t => exact userSysDcZva_runOK2 t hI hZva
   | timedWait tw => exact absurd rfl (hne tw)
   | _ => exact absurd trivial hnt
 

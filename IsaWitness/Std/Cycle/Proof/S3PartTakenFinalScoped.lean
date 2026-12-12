@@ -96,8 +96,8 @@ theorem s3_partTaken_final_scoped :
             (DcVa.dcByVa_sysLeafOK hW ha64 (dcRes hC).1) (dcRes hC).2)
         (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
         (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes)
-        (userSysOtherCalls := fun op _ hne hnt _ _ _ _ _ _ h =>
-          userSysOtherCalls_gap op hne hnt h.1)
+        (userSysOtherCalls := fun op hC hne hnt _ _ _ _ _ hI _ =>
+          userSysOtherCalls_gap op hne hnt hI (dcRes hC).2)
         (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hEsb hQ => by
           by_cases hE : op = .hint .SystemHintOp_ESB
           · subst hE; obtain ⟨hA, hV, hInt⟩ := hEsb rfl; exact hintEsbCall_runOK2 hI hCfg hA hV hInt
@@ -143,8 +143,8 @@ theorem s3_partTaken_final_scoped :
             (DcVa.dcByVa_sysLeafOK hW ha64 (dcRes hC).1) (dcRes hC).2)
         (sysCallsT := fun f o hC hI h => sysCallsT_of_writePState writePStateRes_proved f o hC hI h.1)
         (sysRegCallsT := sysRegCallsT_of_dispatchQS (S := @LandScopeQ) dispRes)
-        (userSysOtherCalls := fun op _ hne hnt _ _ _ _ _ _ h =>
-          userSysOtherCalls_gap op hne hnt h.1)
+        (userSysOtherCalls := fun op hC hne hnt _ _ _ _ _ hI _ =>
+          userSysOtherCalls_gap op hne hnt hI (dcRes hC).2)
         (userSysCallsT := fun op hC hTerm hW hWd ha64 hB hCfg hT hI hEsb hQ => by
           by_cases hE : op = .hint .SystemHintOp_ESB
           · subst hE; obtain ⟨hA, hV, hInt⟩ := hEsb rfl; exact hintEsbCall_runOK2 hI hCfg hA hV hInt

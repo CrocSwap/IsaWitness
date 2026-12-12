@@ -237,7 +237,8 @@ by the census (decisions 106, 109, 112, 115); none is a hypothesis of `s3_partTa
   | _, u, .userSys (.msrImm _ _ _ f _) =>
     f ∈ [PSTATEField.PSTATEField_SSBS, .PSTATEField_DIT, .PSTATEField_TCO, .PSTATEField_DAIFSet,
       .PSTATEField_DAIFClr] ∨ featureAt u.regs .FEAT_SME = true
-  | _, _, .userSys (.dcZva _) => False
+  -- Decision 245 (supersedes decision 124 for DC ZVA): admitted; its leaf is Gap 11's DC ZVA residual.
+  | _, _, .userSys (.dcZva _) => True
   | _, u, .debug (.changeState _) => haltedAt u.regs = true
   | _, u, .debug .haltInstruction => Forms.System.HaltControl.hde u.regs = true
   | _, u, .failDsbTransaction => Forms.System.DsbBody.inTransaction u.regs = true
