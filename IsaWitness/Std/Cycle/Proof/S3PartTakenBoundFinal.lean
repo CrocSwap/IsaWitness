@@ -32,18 +32,22 @@ theorem sysRegDispatchClosedPt357_proved : SysRegDispatchClosedPt357 := by
 
 /-- Versioned bound for programs satisfying LandScopeQ357 (D357/D358). -/
 theorem s3_partTaken_bound_closedS :
-    type_of% (fun (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
-        (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) =>
-      s3_partTaken_bound_of_closed357 hMNS hHeavy hSlow dcRes sysRegDispatchClosedPt357_proved) :=
-  fun hMNS hHeavy hSlow dcRes =>
-    s3_partTaken_bound_of_closed357 hMNS hHeavy hSlow dcRes sysRegDispatchClosedPt357_proved
+    type_of% (fun (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) =>
+      s3_partTaken_bound_of_closed357 hSlow dcRes sysRegDispatchClosedPt357_proved) :=
+  fun hSlow dcRes =>
+    s3_partTaken_bound_of_closed357 hSlow dcRes sysRegDispatchClosedPt357_proved
 
 /-- W11 land bound under the per-program D357 scope. -/
 theorem s3_partTaken_bound_final :
-    type_of% (fun (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
-        (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) =>
-      s3_partTaken_bound_closedS hMNS hHeavy hSlow dcRes) :=
-  fun hMNS hHeavy hSlow dcRes => s3_partTaken_bound_closedS hMNS hHeavy hSlow dcRes
+    type_of% (fun (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) =>
+      s3_partTaken_bound_closedS hSlow dcRes) :=
+  fun hSlow dcRes => s3_partTaken_bound_closedS hSlow dcRes
+
+/-- LAND-CLOSE A: the land bound after the census rebase. Its only inputs are the census residual `CensusSlow` (11
+`CallArgs` fields) and `DcLeavesRes`; `ModelCallsNoSee` and `HeavyFormsSeeFree` are proved (decisions 214, 235). -/
+theorem s3_partTaken_bound_final' (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) :
+    PartTakenScopedBy LandScopeQ357 :=
+  s3_partTaken_bound_final hSlow dcRes
 
 end
 

@@ -60,7 +60,6 @@ structure RetryCtx (real : Type) [SailReal real] (inv : InventoryWitnesses) (sX 
   exec : CycleExecReady sX
   mem : Mem.Store.MemPremises sX
   prim : PrimNoSee
-  heavy : S3HeavySeeFree.HeavyFormsSeeFree
   slow : S3CensusSlow.CensusSlow
   canon : ∀ (f : Form) (W : FormWitness f), inv f = some W → fullInventory f = some W
   retry : ∀ f, classifyFormAbove k w = some f → (inv f).isSome
@@ -73,7 +72,7 @@ theorem noSee_of_notRaiser (real : Type) [SailReal real] [SailReal.Laws real] {i
       (cs.prog real x).run s1 = .error (.User e) t → IsSEE e = false := by
   intro W hW cs hcs x e t h
   have hF := C.canon g W hW
-  exact (S3SeeRaiserCensus.noSee_fullInventory C.heavy g W hF hg real cs hcs x).run C.prim
+  exact (S3SeeRaiserCensus.noSee_fullInventory g W hF hg real cs hcs x).run C.prim
     (S3PartTakenCensus.drawsSafe_fullInventory C.slow g W hF real cs hcs x) h
 
 /-- A form whose SEE index no raiser has is outside the raiser census. -/
