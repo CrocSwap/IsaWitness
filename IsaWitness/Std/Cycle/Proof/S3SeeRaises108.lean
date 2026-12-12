@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Forms.System.KeyedWitness
 public import IsaWitness.Std.Cycle.Proof.S3SeeRaisesMore
 public import IsaWitness.Std.Cycle.Proof.S3SeeClean
 import all IsaWitness.Std.Cycle.Proof.S3SeeRaisesMore
@@ -382,9 +383,19 @@ theorem s_System_Mrs_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.fullWitne
     (c.prog real x).Raises seeFreeKinds := by
   first | exact fun c hc real _ x => S3SeeRaisesSimd.raises_of_noRaise ((IsaWitness.Std.Forms.System.Mrs.fullWitness).effects.raises_ok rfl c hc real x) | (srk_cases; done) | (ssimd_rk_cases; done)
 
+-- D238 (1): the same row for the keyed witness the table now uses.
+theorem s_System_Mrs_keyed : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.keyedWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
+    (c.prog real x).Raises seeFreeKinds := by
+  first | exact fun c hc real _ x => S3SeeRaisesSimd.raises_of_noRaise ((IsaWitness.Std.Forms.System.Mrs.keyedWitness).effects.raises_ok rfl c hc real x) | (srk_cases; done) | (ssimd_rk_cases; done)
+
 theorem s_System_Msr_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Msr.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
     (c.prog real x).Raises seeFreeKinds := by
   first | exact fun c hc real _ x => S3SeeRaisesSimd.raises_of_noRaise ((IsaWitness.Std.Forms.System.Msr.fullWitness).effects.raises_ok rfl c hc real x) | (srk_cases; done) | (ssimd_rk_cases; done)
+
+-- D238 (1): the same row for the keyed witness the table now uses.
+theorem s_System_Msr_keyed : ∀ c ∈ (IsaWitness.Std.Forms.System.Msr.keyedWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
+    (c.prog real x).Raises seeFreeKinds := by
+  first | exact fun c hc real _ x => S3SeeRaisesSimd.raises_of_noRaise ((IsaWitness.Std.Forms.System.Msr.keyedWitness).effects.raises_ok rfl c hc real x) | (srk_cases; done) | (ssimd_rk_cases; done)
 
 theorem s_System_Sysl_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Sysl.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
     (c.prog real x).Raises seeFreeKinds := by

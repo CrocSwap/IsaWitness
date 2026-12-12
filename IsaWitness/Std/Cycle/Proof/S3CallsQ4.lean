@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Forms.System.KeyedWitness
 public import IsaWitness.Std.Cycle.Proof.S3SeeRaisesFp
 public import IsaWitness.Std.Cycle.Proof.S3TakenQ
 import all IsaWitness.Std.Cycle.Proof.S3TakenQ
@@ -7,6 +8,7 @@ import all IsaWitness.Std.Cycle.Proof.S3CallArgsAuto
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
 import all IsaWitness.Std.Forms.System.Immediate
 import all IsaWitness.Std.Forms.System.Registers
+import all IsaWitness.Std.Forms.System.KeyedWitness
 import all IsaWitness.Std.Forms.System.TimedWaitForms
 import all IsaWitness.Std.Forms.System.ImmediateComplete
 import all IsaWitness.Std.Forms.System.Sysl
@@ -391,7 +393,17 @@ theorem qx_System_Mrs_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.fullWitn
     (c.prog real x).CallArgs PartTakenQ (fun _ => True) := by
   q_cases4
 
+-- D238 (1): the same row for the keyed witness the table now uses.
+theorem qx_System_Mrs_keyed : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.keyedWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
+    (c.prog real x).CallArgs PartTakenQ (fun _ => True) := by
+  q_cases4
+
 theorem qx_System_Msr_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Msr.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
+    (c.prog real x).CallArgs PartTakenQ (fun _ => True) := by
+  q_cases4
+
+-- D238 (1): the same row for the keyed witness the table now uses.
+theorem qx_System_Msr_keyed : ∀ c ∈ (IsaWitness.Std.Forms.System.Msr.keyedWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
     (c.prog real x).CallArgs PartTakenQ (fun _ => True) := by
   q_cases4
 

@@ -12,6 +12,9 @@ import all IsaWitness.Std.Cycle.Proof.S3CallArgsAuto
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
 import all IsaWitness.Std.Cycle.Proof.S3EsbInventoryBase
 import all IsaWitness.Std.Forms.System.Hint.Defs
+public import IsaWitness.Std.Forms.System.KeyedWitness
+import all IsaWitness.Std.Forms.System.KeyedWitness
+import all IsaWitness.Std.Forms.System.Registers
 
 /-! # S3: the six `userSys`-calling forms other than `ESB` make no hint-`ESB` call (cleanup 3.5) -/
 
@@ -64,6 +67,18 @@ theorem ne_Wfe : NoEsbProgs Forms.System.Wfe.witness := by
 theorem ne_Wfi : NoEsbProgs Forms.System.Wfi.witness := by
   unfold NoEsbProgs; ca_cases
   all_goals simp [NotEsbCall]
+
+
+/-- D238 (1): the keyed Mrs witness makes `.userSys` read/write/dcZva calls, never an ESB hint. -/
+theorem ne_Mrs_keyed : NoEsbProgs Forms.System.Mrs.keyedWitness := by
+  unfold NoEsbProgs; ca_cases
+  all_goals simp [NotEsbCall]
+
+/-- D238 (1): the keyed Msr witness makes `.userSys` read/write/dcZva calls, never an ESB hint. -/
+theorem ne_Msr_keyed : NoEsbProgs Forms.System.Msr.keyedWitness := by
+  unfold NoEsbProgs; ca_cases
+  all_goals simp [NotEsbCall]
+
 
 end
 

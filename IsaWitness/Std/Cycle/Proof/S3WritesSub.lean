@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Forms.System.KeyedWitness
 public import IsaWitness.Std.Cycle.Proof.S3Exact
 public import IsaWitness.Std.Forms.AddSubImm.Bundle
 public import IsaWitness.Std.Forms.AddSubCarry.Bundle
@@ -545,7 +546,13 @@ theorem ws_LoadStore_Sturb : ∀ l ∈ (IsaWitness.Std.Forms.LoadStore.Sturb.wit
 theorem ws_LoadStore_Sturh : ∀ l ∈ (IsaWitness.Std.Forms.LoadStore.Sturh.witness).effects.writes, l ∈ s3DataLocs := by decide +kernel
 theorem ws_MoveWide_Movz : ∀ l ∈ (IsaWitness.Std.Forms.MoveWide.Movz.witness).effects.writes, l ∈ s3DataLocs := by decide +kernel
 theorem ws_System_Mrs_fullWitness : ∀ l ∈ (IsaWitness.Std.Forms.System.Mrs.fullWitness).effects.writes, l ∈ s3DataLocs := by decide +kernel
+-- D238 (1): the same row for the keyed witness the table now uses.
+theorem ws_System_Mrs_keyedWitness : ∀ l ∈ (IsaWitness.Std.Forms.System.Mrs.keyedWitness).effects.writes, l ∈ s3DataLocs := by decide +kernel
+
 theorem ws_System_Msr_fullWitness : ∀ l ∈ (IsaWitness.Std.Forms.System.Msr.fullWitness).effects.writes, l ∈ s3DataLocs := by decide +kernel
+-- D238 (1): the same row for the keyed witness the table now uses.
+theorem ws_System_Msr_keyedWitness : ∀ l ∈ (IsaWitness.Std.Forms.System.Msr.keyedWitness).effects.writes, l ∈ s3DataLocs := by decide +kernel
+
 theorem ws_System_MsrImmediate_fullWitness : ∀ l ∈ (IsaWitness.Std.Forms.System.MsrImmediate.fullWitness).effects.writes, l ∈ s3DataLocs := by decide +kernel
 theorem ws_IntegerPac_Pacda : ∀ l ∈ (IsaWitness.Std.Forms.IntegerPac.Pacda.witness).effects.writes, l ∈ s3DataLocs := by decide +kernel
 theorem ws_IntegerPac_Pacdb : ∀ l ∈ (IsaWitness.Std.Forms.IntegerPac.Pacdb.witness).effects.writes, l ∈ s3DataLocs := by decide +kernel

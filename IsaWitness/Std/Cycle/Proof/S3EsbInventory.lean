@@ -510,8 +510,8 @@ theorem noEsb_inventory : ∀ (f : Form) (w : FormWitness f), fullInventory f = 
   case «movk_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact fun _ => noEsb_of_calls (by decide +kernel)
   case «movn_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact fun _ => noEsb_of_calls (by decide +kernel)
   case «movz_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact fun _ => noEsb_of_calls (by decide +kernel)
-  case «mrs_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact fun _ => noEsb_of_calls (by decide +kernel)
-  case «msr_reg_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact fun _ => noEsb_of_calls (by decide +kernel)
+  case «mrs_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact fun _ => S3EsbForms.ne_Mrs_keyed
+  case «msr_reg_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact fun _ => S3EsbForms.ne_Msr_keyed
   case «msr_imm_aarch64_instrs_system_register_cpsr» => obtain rfl := Option.some.inj h; exact fun _ => noEsb_of_calls (by decide +kernel)
   case «mul_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_product» => obtain rfl := Option.some.inj h; exact fun _ => noEsb_of_calls (by decide +kernel)
   case «pmul_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_product» => obtain rfl := Option.some.inj h; exact fun _ => noEsb_of_calls (by decide +kernel)

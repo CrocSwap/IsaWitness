@@ -1,9 +1,11 @@
 module
+public import IsaWitness.Std.Forms.System.KeyedWitness
 public import IsaWitness.Std.Cycle.Proof.S3DrawsAuto
 import all IsaWitness.Std.Cycle.Proof.S3DrawsAuto
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
 import all IsaWitness.Std.Forms.System.Immediate
 import all IsaWitness.Std.Forms.System.Registers
+import all IsaWitness.Std.Forms.System.KeyedWitness
 import all IsaWitness.Std.Forms.System.TimedWaitForms
 import all IsaWitness.Std.Forms.System.ImmediateComplete
 import all IsaWitness.Std.Forms.System.Sysl
@@ -335,6 +337,11 @@ theorem d_Multiply_Msub : ∀ c ∈ (IsaWitness.Std.Forms.Multiply.Msub.witness)
 theorem d_System_Mrs_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
     (c.prog real x).DrawsSafe := by
   first | (ds_cases; done)
+-- D238 (1): the same row for the keyed witness the table now uses.
+theorem d_System_Mrs_keyed : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.keyedWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
+    (c.prog real x).DrawsSafe := by
+  first | (ds_cases; done)
+
 theorem d_IntegerPac_Pacdb : ∀ c ∈ (IsaWitness.Std.Forms.IntegerPac.Pacdb.witness).spec.cases, ∀ (real : Type) [SailReal real] x,
     (c.prog real x).DrawsSafe := by
   first | (ds_cases; done)

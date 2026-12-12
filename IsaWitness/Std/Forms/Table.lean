@@ -226,6 +226,7 @@ public import IsaWitness.Std.Forms.System.PacHint
 public import IsaWitness.Std.Forms.System.PaciaHint
 public import IsaWitness.Std.Forms.System.PacibHint
 public import IsaWitness.Std.Forms.System.Registers
+public import IsaWitness.Std.Forms.System.KeyedWitness
 public import IsaWitness.Std.Forms.System.Sb
 public import IsaWitness.Std.Forms.System.Sysl
 public import IsaWitness.Std.Forms.System.Sysp
@@ -794,8 +795,8 @@ noncomputable def table : (f : Form) → Option (FormWitness f) := fun f =>
     (some IsaWitness.Std.Forms.MoveWide.Movk.witness)
     (some IsaWitness.Std.Forms.MoveWide.Movn.witness)
     (some IsaWitness.Std.Forms.MoveWide.Movz.witness)
-    (some IsaWitness.Std.Forms.System.Mrs.fullWitness)
-    (some IsaWitness.Std.Forms.System.Msr.fullWitness)
+    (some IsaWitness.Std.Forms.System.Mrs.keyedWitness)
+    (some IsaWitness.Std.Forms.System.Msr.keyedWitness)
     (some IsaWitness.Std.Forms.System.MsrImmediate.fullWitness)
     (some IsaWitness.Std.Forms.VectorArithmetic.MulVector.witness)
     (some IsaWitness.Std.Forms.VectorArithmetic.PmulVector.witness)

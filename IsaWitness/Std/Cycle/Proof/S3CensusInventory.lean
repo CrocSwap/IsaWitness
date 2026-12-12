@@ -526,8 +526,8 @@ theorem inventory_census2 (hH : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3Cen
   case «movk_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact censusOK2_ofPartTakenQ (S3Census.pc_MoveWide_Movk hH hSlow)
   case «movn_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact censusOK2_ofPartTakenQ (S3Census.pc_MoveWide_Movn hH hSlow)
   case «movz_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact censusOK2_ofPartTakenQ (S3Census.pc_MoveWide_Movz hH hSlow)
-  case «mrs_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact censusOK2_ofPartTakenQ (S3Census.pc_System_Mrs_full hH hSlow)
-  case «msr_reg_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact censusOK2_ofPartTakenQ (S3Census.pc_System_Msr_full hH hSlow)
+  case «mrs_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact censusOK2_ofPartTakenQ (S3Census.pc_System_Mrs_keyed hH hSlow)
+  case «msr_reg_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact censusOK2_ofPartTakenQ (S3Census.pc_System_Msr_keyed hH hSlow)
   case «msr_imm_aarch64_instrs_system_register_cpsr» => obtain rfl := Option.some.inj h; exact censusOK2_ofPartTakenQ (S3Census.pc_System_MsrImmediate_full hH hSlow)
   case «mul_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_product» => obtain rfl := Option.some.inj h; exact censusOK2_ofPartTakenQ (S3Census.pc_VectorArithmetic_MulVector hH hSlow)
   case «pmul_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_product» => obtain rfl := Option.some.inj h; exact censusOK2_ofPartTakenQ (S3Census.pc_VectorArithmetic_PmulVector hH hSlow)
@@ -1319,8 +1319,8 @@ theorem drawsSafe_fullInventory (hSlow : S3CensusSlow.CensusSlow) : ∀ (f : For
   case «movk_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_MoveWide_Movk cs hc real fields
   case «movn_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_MoveWide_Movn cs hc real fields
   case «movz_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_MoveWide_Movz cs hc real fields
-  case «mrs_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_System_Mrs_full cs hc real fields
-  case «msr_reg_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_System_Msr_full cs hc real fields
+  case «mrs_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_System_Mrs_keyed cs hc real fields
+  case «msr_reg_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_System_Msr_keyed cs hc real fields
   case «msr_imm_aarch64_instrs_system_register_cpsr» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_System_MsrImmediate_full cs hc real fields
   case «mul_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_product» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_MulVector cs hc real fields
   case «pmul_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_product» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3Draws.d_VectorArithmetic_PmulVector cs hc real fields

@@ -660,8 +660,8 @@ theorem seeClean_fullInventory (hH : S3HeavySeeFree.HeavyFormsSeeFree) : ∀ (f 
   case «movk_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_MoveWide_Movk c hc real x)
   case «movn_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_MoveWide_Movn c hc real x)
   case «movz_aarch64_instrs_integer_ins_ext_insert_movewide» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_MoveWide_Movz c hc real x)
-  case «mrs_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_System_Mrs_full c hc real x)
-  case «msr_reg_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_System_Msr_full c hc real x)
+  case «mrs_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_System_Mrs_keyed c hc real x)
+  case «msr_reg_aarch64_instrs_system_register_system» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_System_Msr_keyed c hc real x)
   case «msr_imm_aarch64_instrs_system_register_cpsr» => obtain rfl := Option.some.inj h; exact fun real _ _ cs hc fields => S3SeeCleanForms.sc_System_MsrImmediate_full cs hc real fields
   case «mul_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_product» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_VectorArithmetic_MulVector c hc real x)
   case «pmul_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_product» => obtain rfl := Option.some.inj h; exact seeClean_of_form _ (by decide) (fun c hc real _ _ x => S3SeeRaises.s_VectorArithmetic_PmulVector c hc real x)

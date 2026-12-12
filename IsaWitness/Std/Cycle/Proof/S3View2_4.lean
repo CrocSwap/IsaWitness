@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Forms.System.KeyedWitness
 public import IsaWitness.Std.Cycle.Proof.S3ViewAuto
 public import IsaWitness.Std.Forms.AddSubImm.Bundle
 public import IsaWitness.Std.Forms.AddSubCarry.Bundle
@@ -362,6 +363,11 @@ theorem v_VectorArithmetic_MlsElement : ∀ c ∈ (IsaWitness.Std.Forms.VectorAr
 theorem v_System_Mrs_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
     (c.prog real x).ViewQuiet Exception.Iesb.entryReadLocs := by
   first | exact fun c hc real _ x => viewQuiet_of_writes (by rw [Exception.Iesb.entryReadLocs_eq]; decide +kernel) ((IsaWitness.Std.Forms.System.Mrs.fullWitness).effects.writes_ok c hc real x) | (view_cases; done) | (simd_view_cases; done)
+-- D238 (1): the same row for the keyed witness the table now uses.
+theorem v_System_Mrs_keyed : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.keyedWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
+    (c.prog real x).ViewQuiet Exception.Iesb.entryReadLocs := by
+  first | exact fun c hc real _ x => viewQuiet_of_writes (by rw [Exception.Iesb.entryReadLocs_eq]; decide +kernel) ((IsaWitness.Std.Forms.System.Mrs.keyedWitness).effects.writes_ok c hc real x) | (view_cases; done) | (simd_view_cases; done)
+
 theorem v_VectorArithmetic_PmulVector : ∀ c ∈ (IsaWitness.Std.Forms.VectorArithmetic.PmulVector.witness).spec.cases, ∀ (real : Type) [SailReal real] x,
     (c.prog real x).ViewQuiet Exception.Iesb.entryReadLocs := by
   first | exact fun c hc real _ x => viewQuiet_of_writes (by rw [Exception.Iesb.entryReadLocs_eq]; decide +kernel) ((IsaWitness.Std.Forms.VectorArithmetic.PmulVector.witness).effects.writes_ok c hc real x) | (simd_view_cases; done)

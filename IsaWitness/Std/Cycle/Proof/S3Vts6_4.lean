@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Forms.System.KeyedWitness
 public import IsaWitness.Std.Cycle.Proof.S3ViewTSAuto
 public import IsaWitness.Std.Cycle.Proof.S3View0
 public import IsaWitness.Std.Cycle.Proof.S3View1
@@ -8,6 +9,7 @@ public import IsaWitness.Std.Cycle.Proof.S3ViewSve
 import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
 import all IsaWitness.Std.Forms.System.Immediate
 import all IsaWitness.Std.Forms.System.Registers
+import all IsaWitness.Std.Forms.System.KeyedWitness
 import all IsaWitness.Std.Forms.System.TimedWaitForms
 import all IsaWitness.Std.Forms.System.ImmediateComplete
 import all IsaWitness.Std.Forms.System.Sysl
@@ -370,6 +372,13 @@ theorem t_System_Mrs_full : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.fullWitne
   | (intro c hc real _ x; exact vts_of_calls (by decide) (by decide) ((IsaWitness.Std.Forms.System.Mrs.fullWitness).effects.calls_ok c hc real x) (S3View.v_System_Mrs_full c hc real x))
   | (have hT : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.fullWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS [] PartTakenTerm := (by vts_cases); intro c hc real _ x; exact vts_combine (S3View.v_System_Mrs_full c hc real x) (hT c hc real x))
  
+
+-- D238 (1): the same row for the keyed witness the table now uses.
+theorem t_System_Mrs_keyed : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.keyedWitness).spec.cases, ∀ (real : Type) [SailReal real] x,
+    (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm := by
+  first
+  | (intro c hc real _ x; exact vts_of_calls (by decide) (by decide) ((IsaWitness.Std.Forms.System.Mrs.keyedWitness).effects.calls_ok c hc real x) (S3View.v_System_Mrs_keyed c hc real x))
+  | (have hT : ∀ c ∈ (IsaWitness.Std.Forms.System.Mrs.keyedWitness).spec.cases, ∀ (real : Type) [SailReal real] x, (c.prog real x).ViewQuietTS [] PartTakenTerm := (by vts_cases); intro c hc real _ x; exact vts_combine (S3View.v_System_Mrs_keyed c hc real x) (hT c hc real x))
 
 theorem t_IntegerPac_Pacdb : ∀ c ∈ (IsaWitness.Std.Forms.IntegerPac.Pacdb.witness).spec.cases, ∀ (real : Type) [SailReal real] x,
     (c.prog real x).ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm := by

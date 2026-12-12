@@ -13,3 +13,5 @@ IsaWitness.Std.Cycle.Proof.S3CallsQLS220	108	single EodCases case, census ca_cas
 IsaWitness.Std.Cycle.Proof.S3CallsQLS303	67	single EodCases case, census ca_cases search
 IsaWitness.Std.Cycle.Proof.S3CallsQLS308	75	checkSVE wrapper walked once for an arbitrary guard (cntd_check)
 IsaWitness.Std.Cycle.Proof.S3CallsQLS302	88	single EodCases case, census ca_cases search
+IsaWitness.Std.Cycle.Proof.S3WritesSub	65	D238 keyed MRS/MSR rows (ws_), module-local tactics
+IsaWitness.Std.Cycle.Proof.S3CallsQ4	103	D238 keyed MRS/MSR rows (qx_), q_cases4 search; 52 s on core 8

@@ -1,4 +1,5 @@
 module
+public import IsaWitness.Std.Forms.System.KeyedWitness
 public import IsaWitness.Std.Cycle.Proof.S3CensusFp
 public import IsaWitness.Std.Cycle.Proof.S3Writes
 public import IsaWitness.Std.Cycle.Proof.S3WritesSub
@@ -327,6 +328,13 @@ theorem fp_System_Mrs_full : CensusFpOK (IsaWitness.Std.Forms.System.Mrs.fullWit
   have h4 : (censusWritesFp (IsaWitness.Std.Forms.System.Mrs.fullWitness)).Pairwise Exception.Disj := pairwise_disj_of (by decide +kernel)
   have h5 : (censusWritesFp (IsaWitness.Std.Forms.System.Mrs.fullWitness)).Nodup := by decide +kernel
   exact ⟨fun real _ _ cs hc x => censusSets_sub ((IsaWitness.Std.Forms.System.Mrs.fullWitness).effects.writes_ok cs hc real x) S3WritesSub.ws_System_Mrs_fullWitness, h2, censusDedup h2 h4 h5, h4, h5⟩
+
+-- D238 (1): the same row for the keyed witness the table now uses.
+theorem fp_System_Mrs_keyed : CensusFpOK (IsaWitness.Std.Forms.System.Mrs.keyedWitness) := by
+  have h2 : ∀ l ∈ callWrites (IsaWitness.Std.Forms.System.Mrs.keyedWitness).effects.calls, l ∈ censusCallLocs := by decide +kernel
+  have h4 : (censusWritesFp (IsaWitness.Std.Forms.System.Mrs.keyedWitness)).Pairwise Exception.Disj := pairwise_disj_of (by decide +kernel)
+  have h5 : (censusWritesFp (IsaWitness.Std.Forms.System.Mrs.keyedWitness)).Nodup := by decide +kernel
+  exact ⟨fun real _ _ cs hc x => censusSets_sub ((IsaWitness.Std.Forms.System.Mrs.keyedWitness).effects.writes_ok cs hc real x) S3WritesSub.ws_System_Mrs_keyedWitness, h2, censusDedup h2 h4 h5, h4, h5⟩
 
 theorem fp_VectorArithmetic_UabdVector : CensusFpOK (IsaWitness.Std.Forms.VectorArithmetic.UabdVector.witness) := by
   have h2 : ∀ l ∈ callWrites (IsaWitness.Std.Forms.VectorArithmetic.UabdVector.witness).effects.calls, l ∈ censusCallLocs := by decide +kernel
