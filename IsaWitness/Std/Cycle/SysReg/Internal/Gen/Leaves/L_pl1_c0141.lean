@@ -21,7 +21,6 @@ namespace IsaWitness.Std.Cycle.Proof.SysGen
 set_option autoImplicit false
 
 public section
-#sys_gen_roots ArmFull.Functions.SVCR_SysRegRead_bfac8039b65bb2b5
 end
 
 end IsaWitness.Std.Cycle.Proof.SysGen

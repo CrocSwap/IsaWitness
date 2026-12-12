@@ -22,7 +22,6 @@ set_option autoImplicit false
 
 public section
 #sys_gen_roots ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_34297951a57ea0ef
-#sys_gen_roots ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_bf47e913d26baa8e
 end
 
 end IsaWitness.Std.Cycle.Proof.SysGen
