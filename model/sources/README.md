@@ -58,3 +58,33 @@ the v3-v9 model patches. Doug accepted the result (D464):
 | 002 | `002-vl-maybezerosveuppers-lazy.patch` | lazy VL read | modsys |
 | 003 | `003-impdefs-profile-stubs.patch` | features and EL from the chip profile | modsys |
 | 004-011 | `004-bti-*` ... `011-bti-*` | BTI: BranchTargetCheck, BTypeNext, EndOfDecode | runtime-arch |
+
+## Patches 001-003 (VL/SVL + feature profile)
+
+Owner: modsys-44b2 (R2-b). All three apply with `patch -p0` from the directory that contains `sail-inputs/`, in order, before 004-011.
+
+- **001 `vl-armcert-require-vector-length`** (03-v8_base). Adds the armcert helper `__ArmCertRequireVectorLength`, which asserts VL in {128..2048, powers of two} and returns it. CurrentNSVL_read and CurrentSVL_read return through it. CurrentVL_read evaluates only the selected branch, as ASL does. The 7 inserted lines produce v9's +7 location shift.
+- **002 `vl-maybezerosveuppers-lazy`** (03-v8_base). MaybeZeroSVEUppers reads VL and SVL where they are used, not at entry, matching ASL (-2 lines).
+- **003 `impdefs-profile-stubs`** (09-impdefs). HaveEL, HaveAArch32, HaveAArch32EL, HasArchVersion, HaveFP16Ext and MaxImplementedVL are derived from the feature profile instead of constant stubs (+42 lines). As a result, HaveEL/HighestEL/IsHighestEL become effectful. That accounts for about 2170 call-shape diffs, including the 82 AMU handlers, which keep their EL check (D449).
+
+Evidence: every v9 assert location in 03/09 is exact (loccheck 0 bad). In R3e, all defs from these files are byte-identical to native-1's raw v9.
+Deviations from Arm: none in behaviour. 001's helper is an armcert addition that makes the `vector_length` type invariant explicit.
+Known residual (D464, accepted): the source layout of 003 is inferred from line counts. Sail's existential counter (k_ex in doc comments) differs from v9 by +130/+131 in 13 defs; the Lean bodies are identical.
+Records: D434, D449, D464; l4-fidelity R2 conventions (20261212T174624); defdiffs r1a/r3e-vs-v9legacy.tsv.
+
+## Patches 004-011: R2-a (runtime-arch-790c): BTI / fetch / EndOfDecode
+
+Eight patches reconstruct the v9 Sail edits for Branch Target Identification on top of the C47 frozen sail-inputs and
+modsys's R2-b 001-003. Apply in order 001-008 (R4 numbers 004-011) with `patch -p0` from the run directory.
+- 001-004 change the BTI machinery: BranchTargetCheck no longer clears BTypeNext, the new helper __ArmCertEndOfDecode
+  runs the check once per instruction, CheckSystemAccess no longer calls it, exception entry clears BTypeNext, and the
+  fetch epilogue clears BTypeNext after committing PSTATE.BTYPE.
+- 005-008 place __ArmCertEndOfDecode() at every A64 end-of-decode point: 14,226 decode sites, 6 SME vector-length reads,
+  10 top-level fallbacks, and 4 PAC-hint overrides in 26-armcert_c27.sail.
+- Basis: the Arm A64 ASL 2025-12 EndOfDecode / BranchTargetCheck / BTypeNext; site placement read off the compiled v9.
+- Result: R3e-t reproduces every BTI and EndOfDecode definition of v9 byte-identically (0 residual from these patches).
+- Cross-check: in all 2,812 A64 decodes, every UNDEF / NOP / execute outcome is preceded by the BTI check (0 gaps).
+- Deviations from Arm: MD-BTI-B5 (003: extra BTypeNext clear on exception entry) and MD-BTI-EOD-IMPLICIT (005/008:
+  implicit Decode_OK written as an explicit call). Open: BTI vs UNDEFINED priority for unallocated encodings (007),
+  unverified against DDI 0487.
+- Generators: derive.py, series.py, p006.py, p007.py, p008.py in ~/fleet/sprint/runtime-arch-r2a (GB10).

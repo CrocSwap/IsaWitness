@@ -1,10 +1,14 @@
-# Lane R2-a (runtime-arch-790c), D434 reconstruction of the v9 BTI/fetch/EndOfDecode patch.
-# Baseline: C47 frozen sail-inputs (l4-fidelity run1). Apply in order: patch -p0 from the run dir.
-# 
-# B4. What: __InstructionExecute epilogue: after PSTATE.BTYPE := BTypeNext (non-ERET), clear BTypeNext unconditionally.
-# Arm ASL: A64 ISA XML 2025-12 aarch64/functions/system/BTypeNext: "Assigned to PSTATE.BTYPE at the end of each cycle and then
-#   cleared to zero." The ERET exception is upstream sail-arm; dfc1 confirmed v9 commit-and-clear with ERET kept (overnight-decisions-2 06:11Z).
-# v9: Fn/M1554:330-339. Line pinning: the only 19-fetch cite (line 190) precedes the edit.
+Patch 004-bti-epilogue-commit-clear (sail-inputs/19-fetch.sail). Owner: runtime-arch-790c (R2-a). R4 number 007. Apply after 003.
+PURPOSE: __InstructionExecute epilogue: after the (non-ERET) commit PSTATE.BTYPE := BTypeNext, clear BTypeNext (B4).
+  Evidence: v9 Lean Fn/M1554:330-339. The only 19-fetch pin (line 190) precedes the edit.
+ARM ASL BASIS: A64 ISA XML 2025-12 aarch64/functions/system/BTypeNext: "Assigned to PSTATE.BTYPE at the end of each cycle
+  and then cleared to zero." The ERET guard on the commit is upstream sail-arm and kept as in v9; it was not re-checked
+  against the 2025-12 ASL.
+RECORDS CITED: D426, D434 (D-MODEL-PROVENANCE reconstruction; R2-a assignment), D437, D439, D453, D464 (R3 accepted);
+  l4-fidelity R2 conventions 20261212T174624; R3a-R3e defdiffs (R3e-t: 0 R2-a residual,
+  ~/fleet/sprint/runtime-arch-r2a/r3e-vs-v9.tsv);
+  overnight-decisions-2 06:11Z (dfc1: v9 commit-and-clear, ERET kept).
+DEVIATIONS FROM ARM: none known (ERET guard: upstream sail-arm, unchanged).
 --- sail-inputs/19-fetch.sail
 +++ sail-inputs/19-fetch.sail
 @@ -328,6 +328,7 @@

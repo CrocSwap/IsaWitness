@@ -1,11 +1,16 @@
-# Lane R2-a (runtime-arch-790c), D434 reconstruction of the v9 BTI/fetch/EndOfDecode patch.
-# Baseline: C47 frozen sail-inputs (l4-fidelity run1). Apply in order: patch -p0 from the run dir.
-# 
-# B5. What: AArch64_TakeException and AArch64_TakeExceptionInDebugState also clear BTypeNext when HaveBTIExt.
-# Arm ASL: NO direct basis. 2023-03 and 2025-12 set only PSTATE.BTYPE = '00' here. Model-structure reason: the fetch.sail epilogue
-#   (patch 004) commits PSTATE.BTYPE := BTypeNext after a taken exception, so without this clear the '00' would be overwritten.
-#   Flagged to boss and l4-fidelity: needs a deviation-register entry or an unobservability argument. Halt() is unchanged (as in v9).
-# v9: Fn/M0243:932, Fn/M0246:645. Line pinning: +1 each (v9 cites: TakeExceptionInDebugState +5, TakeException +6, BranchTargetCheck +7).
+Patch 003-bti-exception-entry-clear (sail-inputs/03-v8_base.sail). Owner: runtime-arch-790c (R2-a). R4 number 006. Apply after 002.
+PURPOSE: AArch64_TakeException and AArch64_TakeExceptionInDebugState also clear BTypeNext (with PSTATE.BTYPE = 0b00)
+  when HaveBTIExt (B5). Evidence: v9 Lean Fn/M0246:645, Fn/M0243:932. +1 line at each site. Halt() is unchanged, as in v9.
+ARM ASL BASIS: NONE for the BTypeNext write. 2023-03 and 2025-12 AArch64_TakeException / TakeExceptionInDebugState set only
+  PSTATE.BTYPE = '00'. Reason in the model: the fetch.sail epilogue (patch 004) commits PSTATE.BTYPE := BTypeNext after a
+  taken exception, which would overwrite the '00' unless BTypeNext is cleared too.
+RECORDS CITED: D426, D434 (D-MODEL-PROVENANCE reconstruction; R2-a assignment), D437, D439, D453, D464 (R3 accepted);
+  l4-fidelity R2 conventions 20261212T174624; R3a-R3e defdiffs (R3e-t: 0 R2-a residual,
+  ~/fleet/sprint/runtime-arch-r2a/r3e-vs-v9.tsv);
+  D437 (record B5 as a model-structure deviation).
+DEVIATIONS FROM ARM: MD-BTI-B5 (fidelity register item 9): an extra architectural-state write (BTypeNext) on exception
+  entry that ASL does not perform. It is model-structure compensation for the epilogue commit; it keeps the ASL-visible
+  PSTATE.BTYPE = '00' after exception entry.
 --- sail-inputs/03-v8_base.sail
 +++ sail-inputs/03-v8_base.sail
 @@ -9932,7 +9932,8 @@

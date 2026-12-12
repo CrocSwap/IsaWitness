@@ -1,9 +1,14 @@
-# Lane R2-a (runtime-arch-790c), D434 reconstruction of the v9 BTI/fetch/EndOfDecode patch.
-# Baseline: C47 frozen sail-inputs (l4-fidelity run1). Apply in order: patch -p0 from the run dir.
-# 
-# B2. What: AArch64_CheckSystemAccess no longer calls BranchTargetCheck (it now runs once per instruction, from EndOfDecode).
-# Arm ASL: A64 ISA XML 2025-12: EndOfDecode is the only caller of BranchTargetCheck (sail-arm#35).
-# v9: no BranchTargetCheck call in Fn/M0244 AArch64_CheckSystemAccess. Line pinning: -3 after C47 22575 (v9 cites there = C47 + 10).
+Patch 002-bti-checksystemaccess (sail-inputs/03-v8_base.sail). Owner: runtime-arch-790c (R2-a). R4 number 005. Apply after 001.
+PURPOSE: AArch64_CheckSystemAccess no longer calls BranchTargetCheck (B2); the check runs once per instruction, from
+  __ArmCertEndOfDecode at the end of decode. Evidence: v9 Lean AArch64_CheckSystemAccess (Fn/M0244) has no
+  BranchTargetCheck call. -3 lines after C47 22575 (the v9 locations there are C47 + 10).
+ARM ASL BASIS: A64 ISA XML 2025-12: EndOfDecode is the only caller of BranchTargetCheck. For MRS/MSR/SYS the v9
+  end-of-decode call comes right before CheckSystemAccess, so the BTI check still precedes the access check.
+RECORDS CITED: D426, D434 (D-MODEL-PROVENANCE reconstruction; R2-a assignment), D437, D439, D453, D464 (R3 accepted);
+  l4-fidelity R2 conventions 20261212T174624; R3a-R3e defdiffs (R3e-t: 0 R2-a residual,
+  ~/fleet/sprint/runtime-arch-r2a/r3e-vs-v9.tsv);
+  sail-arm#35.
+DEVIATIONS FROM ARM: none against 2025-12.
 --- sail-inputs/03-v8_base.sail
 +++ sail-inputs/03-v8_base.sail
 @@ -22579,9 +22579,6 @@

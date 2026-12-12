@@ -1,18 +1,26 @@
-# Lane R2-a (runtime-arch-790c), D434 reconstruction of the v9 BTI/fetch/EndOfDecode patch.
-# Baseline: C47 frozen sail-inputs (l4-fidelity run1). Apply in order: patch -p0 from the run dir.
-# 
-# B1(sites). What: call __ArmCertEndOfDecode() in every A64 decode_* function at the ASL EndOfDecode points: before each
-#   decode-phase UNDEFINED, before a decode NOP (EndOfInstruction), and before the first execute-phase statement (execute_*,
-#   CheckMOPSEnabled, AArch64_CheckSystemAccess or the SVL read). Calls go on the existing line (no line shifts).
-#   Where v9's Lean nests the rest of the decode under the UNDEF branch ('else (do ...' / 'else (let ...'; 3765 sites),
-#   'if c then { throw }; rest' becomes 'if c then { eod(); throw } else { rest }': '} else {' replaces the '};' line and the
-#   matching '}' goes on the enclosing block's closing line (no line shifts). Required: Sail flow typing loses the
-#   !c refinement after '{ eod(); throw }' without the else (l4-fidelity R3a/R3b, 15-instrs64:10487). Flat v9 sites (37) keep the form.
-# Arm ASL: A64 ISA XML 2025-12 EndOfDecode(Decode_UNDEF | Decode_NOP | Decode_OK) sites (2019 of 2299 XML files). Placement is
-#   DERIVED from the compiled v9 Lean (derive.py: per-function token alignment), not re-derived from the XML; that check is separate.
-#   AArch32 decodes are untouched (EndOfDecode is A64-only; v9 has 0 AArch32 sites).
-# v9: 14233 call sites in 261 Fn files. OPEN: 6 SME functions where v9 also moved the SVL read after the UNDEF check (R2-b lazy SVL):
-#   decode_{LDR_ZA_RI,STR_ZA_RI,ZERO_ZA_I,RDSVL_R_I,ADDSPL_R_RI,ADDSVL_R_RI}__ need joint handling with modsys.
+Patch 005-bti-endofdecode-sites (sail-inputs/15-instrs64.sail, 16-instrs64_sve.sail, 17-instrs64_sme.sail). Owner: runtime-arch-790c (R2-a). R4 number 008. Apply after 004.
+PURPOSE: call __ArmCertEndOfDecode() in every A64 decode_* at the EndOfDecode points (B1, sites): before each decode-time
+  UNDEFINED throw, before a decode NOP (EndOfInstruction), and before the first execute-phase statement (execute_*,
+  CheckMOPSEnabled, AArch64_CheckSystemAccess). 14,226 sites (15: 3,099; 16: 7,775; 17: 3,352). The placement is derived
+  from the compiled v9 Lean by per-function token alignment (derive.py), not from the XML. Where v9 nests the rest of the
+  decode under the UNDEF branch (3,204 converted sites), 'if c then { throw }; rest' becomes
+  'if c then { eod(); throw } else { rest }': '} else {' replaces the '};' line and the matching '}' goes on the enclosing
+  block's existing closing line. Sail flow typing needs this (an eod() before the throw loses the !c refinement), and it
+  matches v9's nested Lean. No line shifts. AArch32 decodes are untouched.
+ARM ASL BASIS: A64 ISA XML 2025-12 EndOfDecode(Decode_UNDEF) (4,295 sites) and EndOfDecode(Decode_NOP) (93) in the
+  encodings' decode pseudocode; Decode_OK is implicit at the end of decode. Cross-check (report 18:35Z, aslx.tsv): in all
+  2,812 A64 decodes every UNDEF / NOP / execute outcome comes after an EOD call on every path (0 gaps; control on R1a:
+  2,812/2,812 flagged). 2,736 decodes match the ASL shape; 70 differ in where the call sits, but not in when
+  BranchTargetCheck runs.
+RECORDS CITED: D426, D434 (D-MODEL-PROVENANCE reconstruction; R2-a assignment), D437, D439, D453, D464 (R3 accepted);
+  l4-fidelity R2 conventions 20261212T174624; R3a-R3e defdiffs (R3e-t: 0 R2-a residual,
+  ~/fleet/sprint/runtime-arch-r2a/r3e-vs-v9.tsv);
+  D439 item 3 (102 encodings) and item 4 (ASL cross-check); l4-fidelity R3a/R3b flow-typing flag.
+DEVIATIONS FROM ARM: MD-BTI-EOD-IMPLICIT: the implicit Decode_OK is written as an explicit call before the execute phase;
+  for 102 encodings ASL has no explicit EndOfDecode at all. In 40 MOPS decodes, msr_imm and 13 sysreg/SME decodes, one
+  early call covers later UNDEF throws that ASL guards individually (BranchTargetCheck is a pure check after 001, so the
+  outcome is the same). In 16 decodes (PAC hints, 128-bit atomics, rprfm, ldra) the 2025-12 ASL decides NOP in decode
+  where the 2023-03 input decides it in execute; the BTI check still comes first.
 --- sail-inputs/15-instrs64.sail
 +++ sail-inputs/15-instrs64.sail
 @@ -52,13 +52,13 @@

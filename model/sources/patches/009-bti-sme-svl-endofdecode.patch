@@ -1,9 +1,15 @@
-# Lane R2-a (runtime-arch-790c), D434. Applies on top of modsys r2b 001-003 and R2-a 001-005 (patch -p0 from the run dir).
-# B1(sites), SME part. What: in decode_{LDR_ZA_RI,STR_ZA_RI,ZERO_ZA_I,RDSVL_R_I,ADDSPL_R_RI,ADDSVL_R_RI}__ move the SVL read
-#   (let 'SVL = CurrentSVL_read()) from before the HaveSME UNDEF check to just after it, prefixed with __ArmCertEndOfDecode().
-# Arm ASL: A64 ISA XML 2025-12 EndOfDecode(Decode_UNDEF) for the !FEAT_SME check; the SVL read belongs to the execute phase
-#   (after EndOfDecode). Lazy-SVL placement is the R2-b concern (modsys); this joint line is owned by R2-a per l4-fidelity.
-# v9: Fn decode_<fn> shows EndOfDecode; throw UNDEF | EndOfDecode; let SVL <- CurrentSVL_read; ... Line count unchanged per function.
+Patch 006-bti-sme-svl-endofdecode (sail-inputs/17-instrs64_sme.sail). Owner: runtime-arch-790c (R2-a). R4 number 009. Apply after 005 (and modsys R2-b 001-003).
+PURPOSE: in decode_{LDR_ZA_RI,STR_ZA_RI,ZERO_ZA_I,RDSVL_R_I,ADDSPL_R_RI,ADDSVL_R_RI}__ move the SVL read
+  (let 'SVL = CurrentSVL_read()) from before the HaveSME UNDEF check to the first line of its else block, prefixed with
+  __ArmCertEndOfDecode(). Evidence: v9 Lean 'EOD; throw UNDEF | else (do EOD; let SVL <- CurrentSVL_read ...'. The line
+  count per function is unchanged. A joint R2-a/R2-b line (D439 item 1), owned by R2-a.
+ARM ASL BASIS: A64 ISA XML 2025-12: EndOfDecode(Decode_UNDEF) for !FEAT_SME; the SVL read belongs to the execute phase,
+  after EndOfDecode.
+RECORDS CITED: D426, D434 (D-MODEL-PROVENANCE reconstruction; R2-a assignment), D437, D439, D453, D464 (R3 accepted);
+  l4-fidelity R2 conventions 20261212T174624; R3a-R3e defdiffs (R3e-t: 0 R2-a residual,
+  ~/fleet/sprint/runtime-arch-r2a/r3e-vs-v9.tsv);
+  D439 item 1 (SME joint edit with modsys).
+DEVIATIONS FROM ARM: none.
 --- sail-inputs/17-instrs64_sme.sail
 +++ sail-inputs/17-instrs64_sme.sail
 @@ -2845,10 +2845,10 @@

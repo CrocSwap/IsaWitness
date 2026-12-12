@@ -1,14 +1,20 @@
-# Lane R2-a (runtime-arch-790c), D434 reconstruction of the v9 BTI/fetch/EndOfDecode patch.
-# Baseline: C47 frozen sail-inputs (l4-fidelity run1). Apply in order: patch -p0 from the run dir.
-# 
-# B3 + B1(definition). What: BranchTargetCheck no longer clears BTypeNext; add __ArmCertEndOfDecode (the BTI part of ASL EndOfDecode).
-# Arm ASL: A64 ISA XML 2025-12 shared/functions/system/BranchTargetCheck (no BTypeNext write; faults iff !Halted and BTYPE != 0
-#   and InGuardedPage and !BTypeCompatible) and shared/functions/decode/EndOfDecode. The 2023-03 BranchTargetCheck text says it runs
-#   "on every cycle once the current instruction has been decoded" (sail-arm#35).
-# Decision log: overnight-decisions-2 14:22Z and 14:45Z (sail-arm#35); train-C.md deviation plan step 2; Doug 17:20Z.
-#   v9 compiled: Fn/M0253 BranchTargetCheck, Fn/M0603:156 __ArmCertEndOfDecode.
-# Line pinning: -5 +11 = +6 before C47 10674 (CheckForWFxTrap assert is cited at v9 10688 = C47 10675 + 13; the earlier +7 is R2-b VL).
-#   The exact text and position of the new definition are a reconstruction: line count fixed by pinning, content by the compiled v9.
+Patch 001-bti-endofdecode-def (sail-inputs/03-v8_base.sail). Owner: runtime-arch-790c (R2-a). R4 number 004. Apply after modsys R2-b 001-003.
+PURPOSE: reconstruct the v9 BTI definitions. BranchTargetCheck no longer writes BTypeNext (B3), and the armcert
+  helper __ArmCertEndOfDecode() is added: if HaveBTIExt() & not_bool(UsingAArch32()) then BranchTargetCheck() (B1,
+  definition). Evidence: v9 Lean BranchTargetCheck (Fn/M0253) has no BTypeNext write; __ArmCertEndOfDecode (Fn/M0603:156).
+  Net +6 lines before C47 10674, which gives v9's location offsets (CheckForWFxTrap assert at v9 10688 = C47 10675 + 13;
+  +7 of that is R2-b). The text and position of the new definition are reconstructed: the line count is fixed by the
+  pins, the content by the compiled v9.
+ARM ASL BASIS: A64 ISA XML 2025-12 shared/functions/decode/EndOfDecode ("performs Branch target Checks before taking any
+  UNDEFINED exceptions, NOPs, or continuing to execute": BranchTargetCheck() if FEAT_BTI && !UsingAArch32()) and
+  BranchTargetCheck (no BTypeNext write in 2025-12; the 2023-03 text clears it, see sail-arm#35). The helper is the BTI
+  half of EndOfDecode; the NOP/UNDEF half stays at each call site (patch 005).
+RECORDS CITED: D426, D434 (D-MODEL-PROVENANCE reconstruction; R2-a assignment), D437, D439, D453, D464 (R3 accepted);
+  l4-fidelity R2 conventions 20261212T174624; R3a-R3e defdiffs (R3e-t: 0 R2-a residual,
+  ~/fleet/sprint/runtime-arch-r2a/r3e-vs-v9.tsv);
+  sail-arm#35; overnight-decisions-2 14:22Z, 14:45Z; Doug 17:20Z.
+DEVIATIONS FROM ARM: none in behaviour against 2025-12. The helper is an armcert addition (named __ArmCert*).
+  Against the 2023-03 input ASL, BranchTargetCheck differs (no BTypeNext clear), deliberately, per sail-arm#35.
 --- sail-inputs/03-v8_base.sail
 +++ sail-inputs/03-v8_base.sail
 @@ -10590,14 +10590,20 @@
