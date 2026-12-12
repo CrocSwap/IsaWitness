@@ -1,0 +1,44 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.Chip.GB10.SveFetchBacking
+public import IsaWitness.Std.Cycle.Proof.S3ReadyExec
+import all IsaWitness.Std.Cycle.Proof.S3ReadyExec
+import all IsaWitness.Std.Cycle.Proof.S3Parts
+import all IsaWitness.Std.Cycle.Proof.S3ReachExecInv
+import all IsaWitness.Std.Cycle.Proof.PilotAddImm
+import all IsaWitness.Std.Cycle.Proof.S3Slice
+import all IsaWitness.Std.Cycle.Proof.S3MemStateFacts
+import all IsaWitness.Std.Cycle.Proof.S3Prefix
+import all IsaWitness.Std.UserView.Cycle.Internal.CyclePrefix
+import all IsaWitness.Std.Cycle.DataMemory
+import all IsaWitness.Std.UserView.Fetch.Internal.ArchFactsProof.C2a
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.UserView.CycleExecuteFrames
+open IsaWitness.Std.Kit.Closure.WKeep (W)
+open IsaWitness.Std.Cycle.Proof
+namespace IsaWitness.Chip.GB10
+set_option autoImplicit false
+set_option maxHeartbeats 2200000
+public section
+
+theorem sve_reach_host {s : State} {c : Translate.Cfg} {acc : AccessDescriptor}
+    (H : SveFetchHyp s c acc) {sF sX : State} {drawn : __InstrEnc × BitVec 32} {w : BitVec 32}
+    (hReach : ReachExec s sF sX drawn w)
+    (host : Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20) :
+    Translate.runVal (TranslationRegime EL0) sX = some .Regime_EL20 := by
+  obtain ⟨s4, hRF, hFetch, hMid⟩ := hReach
+  obtain ⟨-, -, -, -, -, -, hCfg4, -⟩ := sve_s4_chain s c acc H H.hnoReset s4 drawn hRF
+  obtain ⟨_, _, hRegsF, hStepF, -⟩ := sve_fetchInstr_ok_facts s c acc H H.hnoReset H.noResidual
+    H.hnoIllegal H.syncCfg H.nonSecure s4 drawn hRF _ sF hFetch
+  have hCfgX : ∀ va, Translate.cfgAt sX va = Translate.cfgAt s va := fun va =>
+    (ArchFacts.cfgAtControlLocal sF sX va (agree_transCtl_userMid sF sX w hStepF hMid)).trans
+      ((ArchFacts.cfgAtControlLocal s4 sF va (by rw [hRegsF]; exact agree_transCtl_fetchRegs s4)).trans (hCfg4 va))
+  obtain ⟨c0, hc0⟩ := Option.isSome_iff_exists.mp (H.hdataBacked.cfg 0#64)
+  obtain ⟨_, hFs⟩ := Translate.Proof.cfgAt_facts hc0
+  obtain ⟨_, hFX⟩ := Translate.Proof.cfgAt_facts ((hCfgX 0#64).trans hc0)
+  exact hFX.regime.trans (hFs.regime.symm.trans host)
+
+end
+end IsaWitness.Chip.GB10
