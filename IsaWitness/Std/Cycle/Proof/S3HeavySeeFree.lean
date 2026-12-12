@@ -310,9 +310,6 @@ pending shared per-library summary lemmas (decision 144). The census takes the `
 
 public section
 
-/-- **Residual (decision 144):** heavy FP-kernel / pair-load forms raise only `seeFreeKinds`. -/
-structure HeavyFormsSeeFree : Prop where
-
 /-- The census's view: the same forms raise only `allowedKinds`. -/
 theorem allowed_of_seeFree {p : Prog} (h : p.Raises seeFreeKinds) : p.Raises allowedKinds :=
   S3SeeRaisesSimd.raises_mono (by intro k hk; rw [seeFreeKinds_eq] at hk; rw [allowedKinds_eq]; simp only [List.mem_cons, List.not_mem_nil, or_false] at hk ⊢; rcases hk with rfl | rfl | rfl <;> simp) h

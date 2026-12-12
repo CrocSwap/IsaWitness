@@ -57,7 +57,7 @@ private theorem retryCtx (real : Type) [SailReal real] [SailReal.Laws real] (hM 
     {drawn : __InstrEnc × BitVec 32} {w : BitVec 32} {d0 : DecodedForm inv} (hReach : ReachExec s sF sX drawn w)
     (hcl : classify inv w = some d0) : RetryCtx real inv sX d0.form.seeIndex w d0.form := by
   obtain ⟨hU, -, hE, hMem⟩ := s3_partReadyExec inv s c acc H sF sX drawn w d0 hReach hcl
-  refine ⟨hU, hE, hMem, primNoSee_of hM, ⟨⟩, hSlow, H.invCanon, ?_⟩
+  refine ⟨hU, hE, hMem, primNoSee_of hM, hSlow, H.invCanon, ?_⟩
   intro f hf
   obtain ⟨s4, hR, hfetch, -⟩ := hReach
   obtain ⟨w', hr, -, -, alt, halt, pa, a, g, p, hout, hword⟩ :=

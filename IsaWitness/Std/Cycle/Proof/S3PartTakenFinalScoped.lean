@@ -60,12 +60,12 @@ theorem writePStateRes_proved : WritePStateRes :=
 per-call memory residual of decisions 111/121; its conclusion is `PartTakenScopedBy LandScopeQ`, a call scope only
 (bit-55-straddling data accesses and ordered pair loads outside the AdvSIMD halves are in scope, plan items 3.6 and 3.7). -/
 theorem s3_partTaken_final_scoped :
-    type_of% (fun census drawsSafe (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
+    type_of% (fun census drawsSafe 
         (dcRes : DcLeavesRes) (dispRes : SysRegDispatchRes) =>
       s3_partTaken_of_gaps2_scoped (Q := @CensusQ) (S := @LandScopeQ) (P := fun u c => PartTakenQ u c ∧ LandScopeQ u c)
         (census := census) (drawsSafe := drawsSafe) (hP := fun u c h1 h2 => ⟨h1 (noDefect_of_callScope u c h2), h2⟩)
         (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
-          S3SeeRetryFinal.seeRetryInv_of_link hMNS hHeavy H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
+          S3SeeRetryFinal.seeRetryInv_of_link H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
         (excArgs := fun e hI h => excArgs_gap e hI h.1)
         (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
         (memReadArgs := fun hC hB hI => by
@@ -108,11 +108,11 @@ theorem s3_partTaken_final_scoped :
         (otherCalls := fun hC hW hWd ha64 hI hT =>
           let r := otherCalls_gap hC hW hWd ha64 hI hT
           ⟨fun op h => r.1 op h.1, fun op h => r.2.1 op h.1, fun q h => r.2.2.1 q h.1, fun d h => r.2.2.2 d h.1⟩)) :=
-  fun census drawsSafe hMNS hHeavy dcRes dispRes =>
+  fun census drawsSafe dcRes dispRes =>
     s3_partTaken_of_gaps2_scoped (Q := @CensusQ) (S := @LandScopeQ) (P := fun u c => PartTakenQ u c ∧ LandScopeQ u c)
         (census := census) (drawsSafe := drawsSafe) (hP := fun u c h1 h2 => ⟨h1 (noDefect_of_callScope u c h2), h2⟩)
         (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
-          S3SeeRetryFinal.seeRetryInv_of_link hMNS hHeavy H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
+          S3SeeRetryFinal.seeRetryInv_of_link H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun hsee hEI)
         (excArgs := fun e hI h => excArgs_gap e hI h.1)
         (el3Traps := fun e hC hW hWd ha64 hI h => el3Traps_of_gapFp e hC.foot hW hWd ha64 hI h)
         (memReadArgs := fun hC hB hI => by

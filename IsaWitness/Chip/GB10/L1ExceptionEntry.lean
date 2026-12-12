@@ -106,12 +106,8 @@ def releaseL1Card : IsaWitness.Std.L1.Card :=
         "aligned DCZID block puts every zeroed byte off the UART page and in the page of an ok non-fetch write " ++
         "translation from the instruction start, so the zeroing keeps the taken-path memory frame. Named until " ++
         "plan 2.6a; non-vacuity: DcVa.dcZeroDesc_sat", none⟩,
-      ⟨"system-register/instruction and memory-access callees never raise SEE (model text: Error_See only in decode_*); proof pending",
-        none⟩,
       ⟨"System PMU EL0 access off: FEAT_SPMU = false ∨ MDSCR_EL1.EnSPM = 0 (EL1 kernel configuration; " ++
         "unmeasured on GB10 unless ID_AA64DFR1_EL1 decides SPMU)", none⟩,
-      ⟨"FP-kernel/LDP heavy forms (~77, listed in HeavyFormsSeeFree) raise only Undefined/ExceptionTaken/" ++
-        "Unpredictable; proof pending FP-library summary lemmas", none⟩,
       ⟨"EL0 system-register access (SysRegDispatchRes): per-register handlers proved for 1563 of 1610 roots " ++
         "(ledger committed); the top-level SysRegRead/Write wrapper composition and 47 handlers are pending", none⟩,
       ⟨"census-slow forms (listed in CensusSlow): the census obligation of each such form holds; proof pending " ++
