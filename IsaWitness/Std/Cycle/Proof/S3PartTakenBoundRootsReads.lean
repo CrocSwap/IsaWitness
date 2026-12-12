@@ -29,13 +29,12 @@ theorem wrapOK_of_readCases (hRC : ReadCasesPt) : WrapOK := fun P ctx hAGr hAGw 
       readCaseOK_of_cases hRC P ctx op0 op1 crn crm op2 t ht hr hni (fun el => hAGr el _ _ _ _ _ t ht hni),
    sysRegWriteOKV2 P.gap P.tdcc ctx hAGw (SysGen.pmswincNoOk ctx.fp ctx.a64 ctx.perf P.pmuSw)⟩
 
-/-- The land theorem, write side closed: binders hMNS hHeavy hSlow dcRes hRoots hRC. -/
+/-- The land theorem, write side closed: binders hSlow dcRes hRoots hRC. -/
 theorem s3_partTaken_bound_of_rootsReads :
-    type_of% (fun (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
-        (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (hRoots : OpenRootsPt) (hRC : ReadCasesPt) =>
-      s3_partTaken_bound_of_closedPt hMNS hHeavy hSlow dcRes (sysRegDispatchClosedPt_of_parts hRoots (wrapOK_of_readCases hRC))) :=
-  fun hMNS hHeavy hSlow dcRes hRoots hRC =>
-    s3_partTaken_bound_of_closedPt hMNS hHeavy hSlow dcRes (sysRegDispatchClosedPt_of_parts hRoots (wrapOK_of_readCases hRC))
+    type_of% (fun (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (hRoots : OpenRootsPt) (hRC : ReadCasesPt) =>
+      s3_partTaken_bound_of_closedPt hSlow dcRes (sysRegDispatchClosedPt_of_parts hRoots (wrapOK_of_readCases hRC))) :=
+  fun hSlow dcRes hRoots hRC =>
+    s3_partTaken_bound_of_closedPt hSlow dcRes (sysRegDispatchClosedPt_of_parts hRoots (wrapOK_of_readCases hRC))
 
 end
 

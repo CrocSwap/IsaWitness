@@ -26,18 +26,17 @@ public section
 
 /-- **S3 part-taken, census bound, widened scope**: `s3_partTaken_final_scoped_imp` with the census supplied. -/
 theorem s3_partTaken_bound_imp :
-    type_of% (fun (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree) (hSlow : S3CensusSlow.CensusSlow) =>
-      s3_partTaken_final_scoped_imp (S3PartTakenCensus.census_s3 hHeavy hSlow) (S3PartTakenCensus.drawsSafe_s3 hSlow) hMNS hHeavy) :=
-  fun hMNS hHeavy hSlow => s3_partTaken_final_scoped_imp (S3PartTakenCensus.census_s3 hHeavy hSlow) (S3PartTakenCensus.drawsSafe_s3 hSlow) hMNS hHeavy
+    type_of% (fun (hSlow : S3CensusSlow.CensusSlow) =>
+      s3_partTaken_final_scoped_imp (S3PartTakenCensus.census_s3 hSlow) (S3PartTakenCensus.drawsSafe_s3 hSlow)) :=
+  fun hSlow => s3_partTaken_final_scoped_imp (S3PartTakenCensus.census_s3 hSlow) (S3PartTakenCensus.drawsSafe_s3 hSlow)
 
 /-- **The land theorem candidate** (W11; decisions 320, 322 and the pointwise configuration scope): binders
-`hMNS hHeavy hSlow dcRes closed`, where `closed` is the per-state closed dispatch fact (a hook until
+`hSlow dcRes closed`, where `closed` is the per-state closed dispatch fact (a hook until
 `Dispatch/Closed.lean` lands). The configuration atoms are run scope (`CfgScope`), not premises. -/
 theorem s3_partTaken_bound_imp_of_closedPt :
-    type_of% (fun (hMNS : CallNoSee.ModelCallsNoSee) (hHeavy : S3HeavySeeFree.HeavyFormsSeeFree)
-        (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (closed : SysRegDispatchClosedPt) =>
-      s3_partTaken_bound_imp hMNS hHeavy hSlow dcRes (sysRegCallsTImp_of_closedPt closed)) :=
-  fun hMNS hHeavy hSlow dcRes closed => s3_partTaken_bound_imp hMNS hHeavy hSlow dcRes (sysRegCallsTImp_of_closedPt closed)
+    type_of% (fun (hSlow : S3CensusSlow.CensusSlow) (dcRes : DcLeavesRes) (closed : SysRegDispatchClosedPt) =>
+      s3_partTaken_bound_imp hSlow dcRes (sysRegCallsTImp_of_closedPt closed)) :=
+  fun hSlow dcRes closed => s3_partTaken_bound_imp hSlow dcRes (sysRegCallsTImp_of_closedPt closed)
 
 end
 

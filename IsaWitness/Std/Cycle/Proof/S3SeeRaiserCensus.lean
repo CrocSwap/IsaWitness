@@ -149,8 +149,8 @@ public import IsaWitness.Std.Cycle.Proof.S3HeavyDone9
 
 Every case program of every `fullInventory` form outside `seeRaiserForms` is `Prog.NoSee`: it never raises
 `Error_See` (given `PrimNoSee`). Same per-form pass as `S3SeeCleanTable.seeClean_fullInventory` (`S3SeeRaises*`, raise
-kinds in `seeFreeKinds`, and `.query ∉ effects.calls`); the heavy forms take their raise kinds from the decision 144
-residual `hH`. The 14 forms of `seeRaiserForms` are those that `S3SeeCleanTable` handles by hand.
+kinds in `seeFreeKinds`, and `.query ∉ effects.calls`); the heavy forms take their raise kinds from the
+`S3SeeRaises` / `S3HeavyVecFix` summaries (decision 214). The 14 forms of `seeRaiserForms` are those that `S3SeeCleanTable` handles by hand.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull IsaWitness.Std IsaWitness.Std.Cycle.Proof
@@ -187,7 +187,7 @@ theorem noSee_of_form {f : Form} (W : FormWitness f) (hq : CallKind.query ∉ W.
 
 set_option maxHeartbeats 4000000 in
 /-- **SEE raiser census.** Outside `seeRaiserForms`, every case program of a `fullInventory` form is `NoSee`. -/
-theorem noSee_fullInventory (hH : S3HeavySeeFree.HeavyFormsSeeFree) : ∀ (f : Form) (w : FormWitness f),
+theorem noSee_fullInventory : ∀ (f : Form) (w : FormWitness f),
     fullInventory f = some w → f ∉ seeRaiserForms →
     ∀ (real : Type) [SailReal real] [SailReal.Laws real] (cs : Case w.spec.Fields), cs ∈ w.spec.cases →
       ∀ fields, Prog.NoSee (cs.prog real fields) := by
