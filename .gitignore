@@ -1,5 +1,4 @@
 .lake/
-packages/*/.lake/
 __pycache__/
 # model/.lake: build outputs (locally a link to the shared model build)
 /model/.lake
