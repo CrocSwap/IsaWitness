@@ -59,7 +59,7 @@ DCZero translation contract and the DC ZVA store frame. The rest is unchanged: `
 per-call memory residual of decisions 111/121; its conclusion is `PartTakenScopedBy LandScopeQ`, a call scope only
 (bit-55-straddling data accesses and ordered pair loads outside the AdvSIMD halves are in scope, plan items 3.6 and 3.7). -/
 theorem s3_partTaken_final_scoped_v2 :
-    type_of% (fun census drawsSafe 
+    type_of% (fun census drawsSafe
         (dcRes : DcLeavesResV2) (dispRes : SysRegDispatchRes) =>
       s3_partTaken_of_gaps2_scoped (Q := @CensusQ) (S := @LandScopeQ) (P := fun u c => PartTakenQ u c ∧ LandScopeQ u c)
         (census := census) (drawsSafe := drawsSafe) (hP := fun u c h1 h2 => ⟨h1 (noDefect_of_callScope u c h2), h2⟩)
