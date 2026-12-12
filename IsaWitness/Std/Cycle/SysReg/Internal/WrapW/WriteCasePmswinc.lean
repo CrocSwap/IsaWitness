@@ -1,0 +1,72 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+import all IsaWitness.Std.Cycle.Proof.S3UserSysRegBase
+public import IsaWitness.Std.Cycle.SysReg.Internal.WrapW.WriteXPin
+public import IsaWitness.Std.Cycle.SysReg.Internal.Dispatch.Defs
+import all IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysGenRun
+import all IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysGenProbe
+import all IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysSeedsExc
+import all IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysQB
+import all IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysGenHelpers
+import all IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysGenMdselr
+import all IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysGenSecState
+import all IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysCacheConfig
+import all IsaWitness.Std.Cycle.Kit.Step.Internal.Weaken
+import all IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2
+import all IsaWitness.Std.UserView.Cycle.Internal.CycleAssembly
+public import IsaWitness.Std.Model.Regime
+public import IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysGenPre2
+import all IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysGenPre
+import all IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysPmuMask
+import Lean
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.UserView
+
+/-! DISPRES D328 (ct-1): PMSWINC_EL0 (op0 = op1 = 3, CRn 9, CRm 12, op2 4): the post-dispatch software increment is unreachable once the AutoGen handler for this encoding has no normal return (it traps at EL0 unless PMUSERENR_EL0.SW/EN allow it; D329 scope).
+Original template:
+# DISPRES W3: `AArch64_SysRegWrite`, `op0 = 3`, `crn ∉ {4, 9, 12, 13, 14}`
+
+No wrapper phase applies; skeleton as `wrapWrite_other`.
+-/
+
+namespace IsaWitness.Std.Cycle.Proof.SysGen
+set_option autoImplicit false
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 20000
+
+public theorem wrapWrite_pmswinc {W : Footprint} {sX : State} (hFp : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
+    (hWd : W.Pairwise Exception.Disj) (hT : EL3SysTrapsAt W sX) (hP : PerfOffAt W sX) (hS : SpmOffAt W sX)
+    (t : Int) (ht : 0 ≤ t ∧ t ≤ 31)
+    (hAG : ∀ el : BitVec 2, G (ExecInvW W sX) (fun _ => False) (ExecW sX) (ExcTakenDone W sX)
+      (AArch64_AutoGen_SysRegWrite el (integer_subrange 3 1 0) (integer_subrange 3 2 0) (integer_subrange 9 3 0)
+        (integer_subrange 4 2 0) (integer_subrange 12 3 0) t)) :
+    GT W sX (AArch64_SysRegWrite 3 3 9 12 4 t) := by
+  unfold AArch64_SysRegWrite
+  refine g_runSME ?_
+  simp only [Int.reduceBEq, beq_self_eq_true, Bool.true_and, Bool.and_true, Bool.false_and,
+    Bool.and_false, Bool.or_false, Bool.false_or, Bool.false_eq_true, ↓reduceIte, pure_bind]
+  refine ge_bind_same ?_ (fun _ => ?_) (fun _ h => le_execW h)
+  · sys_steps
+  refine ge_xread_pin t ht (fun x hxv => ?_)
+  refine ge_bind_same (ge_monadLift (g_of_ps pmuCounterMask_ps)) (fun _ => ?_) (fun _ h => le_execW h)
+  refine ge_bind_same ?_ (fun _ => ?_) (fun _ h => le_execW h)
+  · sys_steps
+  refine ge_bind_same ?_ (fun _ => ?_) (fun _ h => le_execW h)
+  · sys_steps
+  refine ge_xread_pin t ht (fun y hyv => ?_)
+  refine ge_bind_same ?_ (fun q => ?_) (fun _ h => le_execW h)
+  · split
+    · have hn : ¬ GprFixed W t := by
+        intro hf
+        simp [hxv hf, hyv hf] at *
+      refine ge_xread_pin t ht (fun v _ => ?_)
+      refine ge_bind_same (ge_monadLift (g_of_ps (ps_xset_mem hWd t ht _ hn))) (fun _ => ?_) (fun _ h => h)
+      exact ge_pure _ (fun _ h => h)
+    · exact ge_pure _ (fun _ h => h)
+  refine ge_bind_same (ge_monadLift (g_of_ps (ps_readReg _))) (fun ps => ?_) (fun _ h => le_execW h)
+  exact ge_bind (ge_monadLift (hAG _)) (fun _ _ h => h.elim) (fun _ h => h.elim)
+
+end IsaWitness.Std.Cycle.Proof.SysGen

@@ -28,7 +28,9 @@ set_option maxHeartbeats 1500000
 def VaRange (w : Bool) (va : BitVec 64) (n : Nat) (b : VByte) : Prop :=
   b.1 = w ∧ ∃ i, i < n ∧ b.2 = some (va + BitVec.ofNat 64 i).toNat
 
-/-- The data-memory scope with Normal write-back memory at the state and at every single-copy successor. -/
+/-- The data-memory scope with Normal write-back memory at the state and at every single-copy successor.
+
+**UNSATISFIABLE (decision 278): lane-a2 proved that no state satisfies `DataMemRelease`, so every statement assuming it, `RelWB` included, is vacuous. Use the repaired copy in namespace `IsaWitness.Std.Leak.Rel2` (module `Leak/Internal/Leak/CycleMemCallDischargeRel2`).** -/
 def RelWB (s : State) : Prop := DataMemRelease s ∧ ∀ u, MemSingleReach s u → UserDataWB u
 
 end
@@ -610,7 +612,9 @@ private theorem sizeOK_of_assert (size : Nat)
 public section
 
 /-- **One memory call, ok path (CallEventsV1).** A covered memory call (`MemV1`) run successfully from a state in the
-Normal-WB data scope (`RelWB`) appends events whose explicit bytes are exactly the bytes of its accesses. -/
+Normal-WB data scope (`RelWB`) appends events whose explicit bytes are exactly the bytes of its accesses.
+
+**Vacuous: `RelWB` is unsatisfiable (decision 278); see `Rel2.memCallV1_bytes`.** -/
 theorem memCallV1_bytes {α : Type} (c : Mem.Call α) (hc : MemV1 c) (s : State) (hrel : RelWB s) (v : α) (t : State)
     (h : c.run s = .ok v t) :
     EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ b ∈ accBytes (memAccs c) := by

@@ -9,6 +9,10 @@ public import IsaWitness.Std.UserView.Leak.Internal.Leak.CallEventsV1NonMem
 /-!
 # CallEventsV1: the public interface (lane A census A22)
 
+**The memory-call results here are VACUOUS (decision 278).** `DataMemRelease` and so `RelWB` are unsatisfiable
+(lane-a2). The repaired statements, with the same names, are in namespace `IsaWitness.Std.Leak.Rel2`, imported
+through `IsaWitness.Std.UserView.Leak.CallEventsRel2`.
+
 The single import for the CallEventsV1 call-level byte facts (decisions 222, 233). The proofs live in
 `Leak/Internal/Leak/CallEventsV1*`; this module re-exports their statements and the definitions they mention,
 all in namespace `IsaWitness.Std.Leak`.
