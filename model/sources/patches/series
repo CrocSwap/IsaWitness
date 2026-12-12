@@ -1,0 +1,12 @@
+# applied in this order by regen.sh (patch -p0 from the dir containing sail-inputs)
+001-vl-armcert-require-vector-length.patch
+002-vl-maybezerosveuppers-lazy.patch
+003-impdefs-profile-stubs.patch
+004-bti-endofdecode-def.patch
+005-bti-checksystemaccess.patch
+006-bti-exception-entry-clear.patch
+007-bti-epilogue-commit-clear.patch
+008-bti-endofdecode-sites.patch
+009-bti-sme-svl-endofdecode.patch
+010-bti-endofdecode-dispatch-fallback.patch
+011-bti-endofdecode-pac-hint-overrides.patch

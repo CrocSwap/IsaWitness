@@ -1,0 +1,80 @@
+# Lane R2-a (runtime-arch-790c), D434. Applies on top of modsys r2b 001-003 and R2-a 001-005 (patch -p0 from the run dir).
+# B1(sites), SME part. What: in decode_{LDR_ZA_RI,STR_ZA_RI,ZERO_ZA_I,RDSVL_R_I,ADDSPL_R_RI,ADDSVL_R_RI}__ move the SVL read
+#   (let 'SVL = CurrentSVL_read()) from before the HaveSME UNDEF check to just after it, prefixed with __ArmCertEndOfDecode().
+# Arm ASL: A64 ISA XML 2025-12 EndOfDecode(Decode_UNDEF) for the !FEAT_SME check; the SVL read belongs to the execute phase
+#   (after EndOfDecode). Lazy-SVL placement is the R2-b concern (modsys); this joint line is owned by R2-a per l4-fidelity.
+# v9: Fn decode_<fn> shows EndOfDecode; throw UNDEF | EndOfDecode; let SVL <- CurrentSVL_read; ... Line count unchanged per function.
+--- sail-inputs/17-instrs64_sme.sail
++++ sail-inputs/17-instrs64_sme.sail
+@@ -2845,10 +2845,10 @@
+ val decode_LDR_ZA_RI__ : (bits(2), bits(5), bits(4)) -> unit
+ 
+ function decode_LDR_ZA_RI__ (Rv, Rn, off4) = {
+-    let 'SVL = CurrentSVL_read();
+     if not_bool(HaveSME()) then {
+         __ArmCertEndOfDecode(); throw(Error_Undefined())
+     } else {
++    __ArmCertEndOfDecode(); let 'SVL = CurrentSVL_read();
+     let 'n = UInt(Rn);
+     let 'v = UInt(0b011 @ Rv);
+     let 'offset = UInt(off4);
+@@ -2922,10 +2922,10 @@
+ val decode_STR_ZA_RI__ : (bits(2), bits(5), bits(4)) -> unit
+ 
+ function decode_STR_ZA_RI__ (Rv, Rn, off4) = {
+-    let 'SVL = CurrentSVL_read();
+     if not_bool(HaveSME()) then {
+         __ArmCertEndOfDecode(); throw(Error_Undefined())
+     } else {
++    __ArmCertEndOfDecode(); let 'SVL = CurrentSVL_read();
+     let 'n = UInt(Rn);
+     let 'v = UInt(0b011 @ Rv);
+     let 'offset = UInt(off4);
+@@ -4125,10 +4125,10 @@
+ val decode_ZERO_ZA_I__ : bits(8) -> unit
+ 
+ function decode_ZERO_ZA_I__ imm8 = {
+-    let 'SVL = CurrentSVL_read();
+     if not_bool(HaveSME()) then {
+         __ArmCertEndOfDecode(); throw(Error_Undefined())
+     } else {
++    __ArmCertEndOfDecode(); let 'SVL = CurrentSVL_read();
+     let mask : bits(8) = imm8;
+     let 'esize = 64;
+     match SVL {
+@@ -36560,10 +36560,10 @@
+ val decode_RDSVL_R_I__ : (bits(6), bits(5)) -> unit
+ 
+ function decode_RDSVL_R_I__ (imm6, Rd) = {
+-    let 'SVL = CurrentSVL_read();
+     if not_bool(HaveSME()) then {
+         __ArmCertEndOfDecode(); throw(Error_Undefined())
+     } else {
++    __ArmCertEndOfDecode(); let 'SVL = CurrentSVL_read();
+     let 'd = UInt(Rd);
+     let 'imm = SInt(imm6);
+     match SVL {
+@@ -36613,10 +36613,10 @@
+ val decode_ADDSPL_R_RI__ : (bits(5), bits(6), bits(5)) -> unit
+ 
+ function decode_ADDSPL_R_RI__ (Rn, imm6, Rd) = {
+-    let 'SVL = CurrentSVL_read();
+     if not_bool(HaveSME()) then {
+         __ArmCertEndOfDecode(); throw(Error_Undefined())
+     } else {
++    __ArmCertEndOfDecode(); let 'SVL = CurrentSVL_read();
+     let 'n = UInt(Rn);
+     let 'd = UInt(Rd);
+     let 'imm = SInt(imm6);
+@@ -36668,10 +36668,10 @@
+ val decode_ADDSVL_R_RI__ : (bits(5), bits(6), bits(5)) -> unit
+ 
+ function decode_ADDSVL_R_RI__ (Rn, imm6, Rd) = {
+-    let 'SVL = CurrentSVL_read();
+     if not_bool(HaveSME()) then {
+         __ArmCertEndOfDecode(); throw(Error_Undefined())
+     } else {
++    __ArmCertEndOfDecode(); let 'SVL = CurrentSVL_read();
+     let 'n = UInt(Rn);
+     let 'd = UInt(Rd);
+     let 'imm = SInt(imm6);

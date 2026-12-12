@@ -6,5 +6,10 @@
     "ArmFull": 1560,
     "Sail": 11
   },
-  "source_manifest_sha256": "c61f8e71be34a623cd4911f04943390444793e91cdfb0691e77393065aab96b7"
+  "source_manifest_sha256": "c61f8e71be34a623cd4911f04943390444793e91cdfb0691e77393065aab96b7",
+  "sources": {
+    "path": "model/sources",
+    "source_manifest_sha256": "57051907663c4f7d447952dc830c59fb68ab8c9b85e77cb11572b14efabfa11a",
+    "acceptance": "model/sources/ACCEPTANCE.json (D464)"
+  }
 }

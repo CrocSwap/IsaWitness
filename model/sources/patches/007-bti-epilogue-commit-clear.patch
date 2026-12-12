@@ -1,0 +1,17 @@
+# Lane R2-a (runtime-arch-790c), D434 reconstruction of the v9 BTI/fetch/EndOfDecode patch.
+# Baseline: C47 frozen sail-inputs (l4-fidelity run1). Apply in order: patch -p0 from the run dir.
+# 
+# B4. What: __InstructionExecute epilogue: after PSTATE.BTYPE := BTypeNext (non-ERET), clear BTypeNext unconditionally.
+# Arm ASL: A64 ISA XML 2025-12 aarch64/functions/system/BTypeNext: "Assigned to PSTATE.BTYPE at the end of each cycle and then
+#   cleared to zero." The ERET exception is upstream sail-arm; dfc1 confirmed v9 commit-and-clear with ERET kept (overnight-decisions-2 06:11Z).
+# v9: Fn/M1554:330-339. Line pinning: the only 19-fetch cite (line 190) precedes the edit.
+--- sail-inputs/19-fetch.sail
++++ sail-inputs/19-fetch.sail
+@@ -328,6 +328,7 @@
+     if not_bool(AArch64_ExecutingERETInstr()) then {
+         PSTATE.BTYPE = BTypeNext
+     };
++    BTypeNext = 0b00;
+     if not_bool(__BranchTaken) then {
+         _PC = (_PC + DIV(ThisInstrLength(), 8))[63 .. 0]
+     };

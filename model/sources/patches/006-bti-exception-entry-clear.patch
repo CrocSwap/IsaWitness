@@ -1,0 +1,30 @@
+# Lane R2-a (runtime-arch-790c), D434 reconstruction of the v9 BTI/fetch/EndOfDecode patch.
+# Baseline: C47 frozen sail-inputs (l4-fidelity run1). Apply in order: patch -p0 from the run dir.
+# 
+# B5. What: AArch64_TakeException and AArch64_TakeExceptionInDebugState also clear BTypeNext when HaveBTIExt.
+# Arm ASL: NO direct basis. 2023-03 and 2025-12 set only PSTATE.BTYPE = '00' here. Model-structure reason: the fetch.sail epilogue
+#   (patch 004) commits PSTATE.BTYPE := BTypeNext after a taken exception, so without this clear the '00' would be overwritten.
+#   Flagged to boss and l4-fidelity: needs a deviation-register entry or an unobservability argument. Halt() is unchanged (as in v9).
+# v9: Fn/M0243:932, Fn/M0246:645. Line pinning: +1 each (v9 cites: TakeExceptionInDebugState +5, TakeException +6, BranchTargetCheck +7).
+--- sail-inputs/03-v8_base.sail
++++ sail-inputs/03-v8_base.sail
+@@ -9932,7 +9932,8 @@
+         PSTATE.UAO = 0b0
+     };
+     if HaveBTIExt() then {
+-        PSTATE.BTYPE = 0b00
++        PSTATE.BTYPE = 0b00;
++        BTypeNext = 0b00
+     };
+     if HaveSSBSExt() then {
+         PSTATE.SSBS = __UNKNOWN_bit()
+@@ -10493,7 +10494,8 @@
+         PSTATE.UAO = 0b0
+     };
+     if HaveBTIExt() then {
+-        PSTATE.BTYPE = 0b00
++        PSTATE.BTYPE = 0b00;
++        BTypeNext = 0b00
+     };
+     if HaveSSBSExt() then {
+         PSTATE.SSBS = SCTLR_read__1()[DSSBS]

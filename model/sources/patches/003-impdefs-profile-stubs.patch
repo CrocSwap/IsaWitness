@@ -1,0 +1,90 @@
+Patch 003-impdefs-profile-stubs (sail-inputs/09-impdefs.sail). Owner: modsys-44b2 (R2-b). Apply after 002.
+PURPOSE: replace six frozen constant stubs (frozen lines 847-853) with feature-profile-driven definitions,
+  as in v9:
+  HasArchVersion(v) = v<N>Ap<M>_IMPLEMENTED;
+  HaveAArch32 = FEAT_AA32EL0;
+  HaveAArch32EL(el) = FEAT_AA32EL<el>;
+  HaveEL(el) = true for EL0/EL1, FEAT_AA64ELn | FEAT_AA32ELn for EL2/EL3;
+  HaveFP16Ext = FEAT_FP16;
+  MaxImplementedVL = max(sveveclen, smeveclen if FEAT_SME_FA64).
+  These are exactly the six 09-block defs the R1a defdiff flags. The exclusive-monitor stubs are unchanged
+  (R1a byte-identical; 25-sharedisa_lean_splice overrides them).
+  Consequence: HaveEL, HighestEL and IsHighestEL become effectful. That alone explains the ~2170 feature-query
+  call-shape diffs, including the 82 AMU *SysRegWrite handlers (all keep their IsHighestEL check; D449).
+  Line pinning: +42 lines, so the IsG1ActivityMonitor{,Offset}Implemented asserts land on v9 912.26 / 919.26
+  (loccheck: 09-impdefs ok 22, bad 0).
+ARM ASL BASIS: shared/functions HaveEL, HaveAArch32, HaveAArch32EL, HasArchVersion, HaveFP16Ext, MaxImplementedVL
+  (input ASL version): IsFeatureImplemented(FEAT_*) and per-version IMPLEMENTED flags. Matches ASL. The frozen
+  constants (HaveEL = true, HaveAArch32EL = (el == EL0), ...) were stubs.
+RECORDS CITED: D434; D449 (AMU cluster analysis); decisions log 2026-11-16 19:11-19:31Z (HaveAArch32/HaveFP16Ext
+  facades accepted by dfc1); R1a defdiff (areas 'feature'/'vl'); D464 (R3 accepted).
+DEVIATIONS FROM ARM: none in behaviour.
+KNOWN RESIDUAL (accepted, D464): the source layout is inferred from line counts. Sail's existential counter
+  (k_ex### in doc comments) differs from v9 by +130/+131 in 13 defs. That is doc-comment only; the Lean bodies
+  are byte-identical. A tiny-file probe shows ASL early-return forms of HaveEL/HaveAArch32EL would move the
+  counter (+51/+15) with identical Lean; the bisection was stopped by Doug (D464).
+--- sail-inputs/09-impdefs.sail
++++ sail-inputs/09-impdefs.sail
+@@ -844,13 +844,55 @@
+     return(ImpDefBits(x, N))
+ }
+ 
+-function HasArchVersion(version) = true
+-function HaveAArch32() = true
+-function HaveAArch32EL(el) = (el == EL0)
+-function HaveEL(el) = true
+-function HaveFP16Ext() = true
+-
+-function MaxImplementedVL() = MAX_VL
++function HasArchVersion(version) = {
++    match version {
++        v8Ap0 => v8Ap0_IMPLEMENTED,
++        v8Ap1 => v8Ap1_IMPLEMENTED,
++        v8Ap2 => v8Ap2_IMPLEMENTED,
++        v8Ap3 => v8Ap3_IMPLEMENTED,
++        v8Ap4 => v8Ap4_IMPLEMENTED,
++        v8Ap5 => v8Ap5_IMPLEMENTED,
++        v8Ap6 => v8Ap6_IMPLEMENTED,
++        v8Ap7 => v8Ap7_IMPLEMENTED,
++        v8Ap8 => v8Ap8_IMPLEMENTED,
++        v8Ap9 => v8Ap9_IMPLEMENTED,
++        v9Ap0 => v9Ap0_IMPLEMENTED,
++        v9Ap1 => v9Ap1_IMPLEMENTED,
++        v9Ap2 => v9Ap2_IMPLEMENTED,
++        v9Ap3 => v9Ap3_IMPLEMENTED,
++        v9Ap4 => v9Ap4_IMPLEMENTED
++    }
++}
++function HaveAArch32() = IsFeatureImplemented(FEAT_AA32EL0)
++function HaveAArch32EL(el) = {
++    if el == EL0 then {
++        return(IsFeatureImplemented(FEAT_AA32EL0))
++    } else if el == EL1 then {
++        return(IsFeatureImplemented(FEAT_AA32EL1))
++    } else if el == EL2 then {
++        return(IsFeatureImplemented(FEAT_AA32EL2))
++    } else {
++        return(IsFeatureImplemented(FEAT_AA32EL3))
++    }
++}
++function HaveEL(el) = {
++    if el == EL0 | el == EL1 then {
++        return(true)
++    } else if el == EL2 then {
++        return(IsFeatureImplemented(FEAT_AA64EL2) | IsFeatureImplemented(FEAT_AA32EL2))
++    } else {
++        return(IsFeatureImplemented(FEAT_AA64EL3) | IsFeatureImplemented(FEAT_AA32EL3))
++    }
++}
++function HaveFP16Ext() = IsFeatureImplemented(FEAT_FP16)
++function MaxImplementedVL() = {
++    let max_vl = __max_implemented_sveveclen;
++    if IsFeatureImplemented(FEAT_SME_FA64) then {
++        return(Max(max_vl, __max_implemented_smeveclen))
++    } else {
++        return(max_vl)
++    }
++}
+ function MaxImplementedSVL() = __max_implemented_smeveclen
+ 
+ function ProcessorID() = 0

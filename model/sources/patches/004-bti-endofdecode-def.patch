@@ -1,0 +1,39 @@
+# Lane R2-a (runtime-arch-790c), D434 reconstruction of the v9 BTI/fetch/EndOfDecode patch.
+# Baseline: C47 frozen sail-inputs (l4-fidelity run1). Apply in order: patch -p0 from the run dir.
+# 
+# B3 + B1(definition). What: BranchTargetCheck no longer clears BTypeNext; add __ArmCertEndOfDecode (the BTI part of ASL EndOfDecode).
+# Arm ASL: A64 ISA XML 2025-12 shared/functions/system/BranchTargetCheck (no BTypeNext write; faults iff !Halted and BTYPE != 0
+#   and InGuardedPage and !BTypeCompatible) and shared/functions/decode/EndOfDecode. The 2023-03 BranchTargetCheck text says it runs
+#   "on every cycle once the current instruction has been decoded" (sail-arm#35).
+# Decision log: overnight-decisions-2 14:22Z and 14:45Z (sail-arm#35); train-C.md deviation plan step 2; Doug 17:20Z.
+#   v9 compiled: Fn/M0253 BranchTargetCheck, Fn/M0603:156 __ArmCertEndOfDecode.
+# Line pinning: -5 +11 = +6 before C47 10674 (CheckForWFxTrap assert is cited at v9 10688 = C47 10675 + 13; the earlier +7 is R2-b VL).
+#   The exact text and position of the new definition are a reconstruction: line count fixed by pinning, content by the compiled v9.
+--- sail-inputs/03-v8_base.sail
++++ sail-inputs/03-v8_base.sail
+@@ -10590,14 +10590,20 @@
+         let pc : bits(64) = ThisInstrAddr(64);
+         AArch64_BranchTargetException(pc[51 .. 0])
+     };
+-    let branch_instr : bool = AArch64_ExecutingBROrBLROrRetInstr();
+-    let bti_instr : bool = AArch64_ExecutingBTIInstr();
+-    if not_bool(branch_instr | bti_instr) then {
+-        BTypeNext = 0b00
+-    };
+     ()
+ }
+ 
++// ArmCert (D434 R2-a): Arm ASL EndOfDecode(reason) (A64 ISA XML 2025-12, shared/functions/decode/EndOfDecode):
++// "if IsFeatureImplemented(FEAT_BTI) && !UsingAArch32() then BranchTargetCheck()", run at the end of every
++// A64 decode, before UNDEFINED, NOP or execute. Called from the decode_* functions (patch 005).
++val __ArmCertEndOfDecode : unit -> unit
++
++function __ArmCertEndOfDecode () = {
++    if HaveBTIExt() & not_bool(UsingAArch32()) then {
++        BranchTargetCheck()
++    }
++}
++
+ val Hint_Yield : unit -> unit
+ 
+ val Hint_DGH : unit -> unit

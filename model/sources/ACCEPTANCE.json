@@ -1,0 +1,28 @@
+{
+  "schema": "isawitness-model-sources-acceptance-v1",
+  "model_revision": "v9",
+  "decision": "D464 (Doug, 2026-12-12): R3 accepted. 36,721 of 36,734 generated declarations are byte-identical to native-1's raw v9 output; the other 13 differ only in Sail's existential counter in doc comments.",
+  "reference": {
+    "raw_v9": "commit c0615b9e0b13bd248ecfd4fd6693a46651ae4587, foundation/ArmFull + foundation/ArmFull.lean (native-1 producer output, pre-post-pass)",
+    "committed_v9": "model/ArmFull, model/ArmFull.lean, vendor/lean-sail/Sail* as listed in model/CANONICAL-SOURCES.sha256 (1571 files)",
+    "postpass_replay": "regen.sh step 4 applied to c0615b9e reproduces all 1571 canonical hashes; stage manifests f26ecafa83d6fc4f85cfcb8aadb576b7b3ac094f0be80968626a3cf79c1df286 (module) and 7d0244f1ea6524eadf84b3af9cc1de6fd05d7f719c7ccf55937a2146f7f63a63 (syntax), as recorded in the old archive's residual-certification.json"
+  },
+  "residual": {
+    "kind": "sail-existential-counter-in-doc-comment",
+    "description": "In 13 declarations the generated '/-- Type quantifiers: ... -/' doc comment names Sail's fresh existential variables k_ex<N>_ with a different N: v9's N is larger by 130 (neq_bool, implies, iff, ThrowSError, BoolStr, append_bool) or 131 (C27bMAIR, C27bReservedBP32, C27bReservedBP64, C27bConstrainBP, C27bReservedControl, C27bConstrainControl, Reduce__1). The counter is global to the Sail type checker, so native-1's patch text opened 130 (+1) more existentials before these definitions than the reconstructed patches do, through a choice of form that has no effect on the generated Lean. Nothing else in these files differs: same line count, same declarations, same choice-site numbers.",
+    "semantic_effect": "none: the doc comment is not part of any declaration's type or value",
+    "not_pursued": "Bisection by form variants was stopped by D464; candidates are in RECON-LOG (modsys 003 ASL early-return forms of HaveEL/HaveAArch32EL, runtime-arch 005/006 else forms)."
+  },
+  "expected_differences": [
+    {"path": "model/ArmFull/Fn/M0000.lean", "decls": ["neq_bool", "implies", "ThrowSError", "BoolStr", "append_bool"]},
+    {"path": "model/ArmFull/Fn/M0087.lean", "decls": ["iff"]},
+    {"path": "model/ArmFull/Fn/M0154.lean", "decls": ["C27bReservedBP64"]},
+    {"path": "model/ArmFull/Fn/M0168.lean", "decls": ["C27bMAIR"]},
+    {"path": "model/ArmFull/Fn/M0180.lean", "decls": ["C27bReservedControl"]},
+    {"path": "model/ArmFull/Fn/M0182.lean", "decls": ["C27bConstrainControl"]},
+    {"path": "model/ArmFull/Fn/M0216.lean", "decls": ["C27bReservedBP32"]},
+    {"path": "model/ArmFull/Fn/M0226.lean", "decls": ["C27bConstrainBP"]},
+    {"path": "model/ArmFull/Fn/M1138.lean", "decls": ["Reduce__1"]}
+  ],
+  "runs": {}
+}

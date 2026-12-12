@@ -1,0 +1,41 @@
+R2-a 008: __ArmCertEndOfDecode() before execute in the 4 PAC-hint decode overrides in 26-armcert_c27.sail
+(autia/autib/pacia/pacib; the live defs, shadowing the 15-instrs64 copies). Same lines, no shifts. Apply after 007.
+
+--- sail-inputs/26-armcert_c27.sail	2026-11-06 14:59:29.000000000 +0900
++++ sail-inputs/26-armcert_c27.sail	2026-12-13 03:45:09.752834372 +0900
+@@ -139,7 +139,7 @@
+     let 'n = n;
+     let 'd = d;
+     assert(constraint((0 <= 'n & 'n <= 31)));
+-    execute_aarch64_instrs_integer_pac_autia_dp_1src(d, n, source_is_sp)
++    __ArmCertEndOfDecode(); execute_aarch64_instrs_integer_pac_autia_dp_1src(d, n, source_is_sp)
+ }
+ 
+ // C27-N: Arm ARM AUT*/PAC* hint pseudocode: unused n must satisfy the existing register index range; architectural operands unchanged.
+@@ -190,7 +190,7 @@
+     let 'n = n;
+     let 'd = d;
+     assert(constraint((0 <= 'n & 'n <= 31)));
+-    execute_aarch64_instrs_integer_pac_autib_dp_1src(d, n, source_is_sp)
++    __ArmCertEndOfDecode(); execute_aarch64_instrs_integer_pac_autib_dp_1src(d, n, source_is_sp)
+ }
+ 
+ // C27-N: Arm ARM AUT*/PAC* hint pseudocode: unused n must satisfy the existing register index range; architectural operands unchanged.
+@@ -245,7 +245,7 @@
+     let 'n = n;
+     let 'd = d;
+     assert(constraint((0 <= 'n & 'n <= 31)));
+-    execute_aarch64_instrs_integer_pac_pacia_dp_1src(d, n, source_is_sp)
++    __ArmCertEndOfDecode(); execute_aarch64_instrs_integer_pac_pacia_dp_1src(d, n, source_is_sp)
+ }
+ 
+ // C27-N: Arm ARM AUT*/PAC* hint pseudocode: unused n must satisfy the existing register index range; architectural operands unchanged.
+@@ -300,7 +300,7 @@
+     let 'n = n;
+     let 'd = d;
+     assert(constraint((0 <= 'n & 'n <= 31)));
+-    execute_aarch64_instrs_integer_pac_pacib_dp_1src(d, n, source_is_sp)
++    __ArmCertEndOfDecode(); execute_aarch64_instrs_integer_pac_pacib_dp_1src(d, n, source_is_sp)
+ }
+ 
+ // C27-PMU: Arm ARM PMUEVENTCOUNTER / AArch{32,64}_GetNumEventCountersAccessible: chosen count lies between supplied low and high; keep other unpredictable classes unchanged.
