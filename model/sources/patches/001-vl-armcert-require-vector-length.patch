@@ -1,0 +1,62 @@
+Patch 001-vl-armcert-require-vector-length (sail-inputs/03-v8_base.sail). Owner: modsys-44b2 (R2-b). Apply first.
+PURPOSE: reconstruct the v9 vector-length runtime check. Adds the armcert helper
+  __ArmCertRequireVectorLength(vl), which asserts vl in {128,256,512,1024,2048} and returns vl.
+  CurrentNSVL_read and CurrentSVL_read return through it. CurrentVL_read evaluates only the selected
+  branch (SVL if HaveSME() & PSTATE.SM == '1', else NSVL) and returns through it.
+  Evidence: v9 Lean defs __ArmCertRequireVectorLength (assert at 03-v8_base.sail:6870.70), CurrentNSVL_read,
+  CurrentSVL_read, CurrentVL_read. The 7 inserted lines account for v9's +7 shift of every later
+  03-v8_base location (frozen 6873 -> v9 6880, ...). The signature `forall ('vl : Int). int('vl) -> vector_length`
+  is pinned by v9's doc line 'Type quantifiers: vl : Int'.
+ARM ASL BASIS: shared/functions/vector CurrentVL, CurrentNSVL, CurrentSVL, ImplementedSVEVectorLength
+  (the input ASL version of the frozen C47 sources). In ASL, CurrentVL evaluates one branch only, as reconstructed here.
+  The range assert is an ASL constraint already stated as an architectural invariant (DDI 0487, A1.4:
+  VL is a power of two from 128 to 2048), and the frozen prelude type vector_length = {'vl, is_VL('vl). int('vl)} encodes it.
+RECORDS CITED: D434 (D-MODEL-PROVENANCE reconstruction); l4-fidelity R2 conventions 20261212T174624;
+  R1a/R3e defdiffs (~/fleet/repos/.wt-l4-fid-v10/r1a-vs-v9legacy.tsv, area 'vl'); D464 (R3 accepted).
+DEVIATIONS FROM ARM: none in behaviour. The helper is an armcert addition (named __ArmCert*), and it adds a
+  check that ASL leaves implicit in the type. A VL outside the set fails the assert and does not continue.
+--- sail-inputs/03-v8_base.sail
++++ sail-inputs/03-v8_base.sail
+@@ -6864,6 +6864,13 @@
+     return(FloorPow2(x) == CeilPow2(x))
+ }
+ 
++val __ArmCertRequireVectorLength : forall ('vl : Int). int('vl) -> vector_length
++
++function __ArmCertRequireVectorLength vl = {
++    assert(vl == 128 | vl == 256 | vl == 512 | vl == 1024 | vl == 2048);
++    vl
++}
++
+ val MaxImplementedVL : unit -> int
+ 
+ val ImplementedSVEVectorLength : int -> vector_length
+@@ -6917,7 +6924,7 @@
+     } else ();
+     vl : int = (vl + 1) * 128;
+     let 'vl = ImplementedSVEVectorLength(vl);
+-    return(vl)
++    return(__ArmCertRequireVectorLength(vl))
+ }
+ 
+ val MaxImplementedSVL : unit -> int
+@@ -6983,7 +6990,7 @@
+     } else ();
+     vl : int = (vl + 1) * 128;
+     let 'vl = ImplementedSMEVectorLength(vl);
+-    return(vl)
++    return(__ArmCertRequireVectorLength(vl))
+ }
+ 
+ val HaveSME : unit -> bool
+@@ -6995,8 +7002,8 @@
+ val CurrentVL_read : unit -> vector_length
+ 
+ function CurrentVL_read () = {
+-    let 'SVL = CurrentSVL_read();
+-    return(if HaveSME() & PSTATE.SM == 0b1 then SVL else CurrentNSVL_read())
++    let vl = if HaveSME() & PSTATE.SM == 0b1 then CurrentSVL_read() else CurrentNSVL_read();
++    return(__ArmCertRequireVectorLength(vl))
+ }
+ 
+ val FFR_set : forall 'width, 'width >= 0. (int('width), bits('width)) -> unit

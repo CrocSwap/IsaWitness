@@ -1,0 +1,45 @@
+Patch 001-bti-endofdecode-def (sail-inputs/03-v8_base.sail). Owner: runtime-arch-790c (R2-a). R4 number 004. Apply after modsys R2-b 001-003.
+PURPOSE: reconstruct the v9 BTI definitions. BranchTargetCheck no longer writes BTypeNext (B3), and the armcert
+  helper __ArmCertEndOfDecode() is added: if HaveBTIExt() & not_bool(UsingAArch32()) then BranchTargetCheck() (B1,
+  definition). Evidence: v9 Lean BranchTargetCheck (Fn/M0253) has no BTypeNext write; __ArmCertEndOfDecode (Fn/M0603:156).
+  Net +6 lines before C47 10674, which gives v9's location offsets (CheckForWFxTrap assert at v9 10688 = C47 10675 + 13;
+  +7 of that is R2-b). The text and position of the new definition are reconstructed: the line count is fixed by the
+  pins, the content by the compiled v9.
+ARM ASL BASIS: A64 ISA XML 2025-12 shared/functions/decode/EndOfDecode ("performs Branch target Checks before taking any
+  UNDEFINED exceptions, NOPs, or continuing to execute": BranchTargetCheck() if FEAT_BTI && !UsingAArch32()) and
+  BranchTargetCheck (no BTypeNext write in 2025-12; the 2023-03 text clears it, see sail-arm#35). The helper is the BTI
+  half of EndOfDecode; the NOP/UNDEF half stays at each call site (patch 005).
+RECORDS CITED: D426, D434 (D-MODEL-PROVENANCE reconstruction; R2-a assignment), D437, D439, D453, D464 (R3 accepted);
+  l4-fidelity R2 conventions 20261212T174624; R3a-R3e defdiffs (R3e-t: 0 R2-a residual,
+  ~/fleet/sprint/runtime-arch-r2a/r3e-vs-v9.tsv);
+  sail-arm#35; overnight-decisions-2 14:22Z, 14:45Z; Doug 17:20Z.
+DEVIATIONS FROM ARM: none in behaviour against 2025-12. The helper is an armcert addition (named __ArmCert*).
+  Against the 2023-03 input ASL, BranchTargetCheck differs (no BTypeNext clear), deliberately, per sail-arm#35.
+--- sail-inputs/03-v8_base.sail
++++ sail-inputs/03-v8_base.sail
+@@ -10590,14 +10590,20 @@
+         let pc : bits(64) = ThisInstrAddr(64);
+         AArch64_BranchTargetException(pc[51 .. 0])
+     };
+-    let branch_instr : bool = AArch64_ExecutingBROrBLROrRetInstr();
+-    let bti_instr : bool = AArch64_ExecutingBTIInstr();
+-    if not_bool(branch_instr | bti_instr) then {
+-        BTypeNext = 0b00
+-    };
+     ()
+ }
+ 
++// ArmCert (D434 R2-a): Arm ASL EndOfDecode(reason) (A64 ISA XML 2025-12, shared/functions/decode/EndOfDecode):
++// "if IsFeatureImplemented(FEAT_BTI) && !UsingAArch32() then BranchTargetCheck()", run at the end of every
++// A64 decode, before UNDEFINED, NOP or execute. Called from the decode_* functions (patch 005).
++val __ArmCertEndOfDecode : unit -> unit
++
++function __ArmCertEndOfDecode () = {
++    if HaveBTIExt() & not_bool(UsingAArch32()) then {
++        BranchTargetCheck()
++    }
++}
++
+ val Hint_Yield : unit -> unit
+ 
+ val Hint_DGH : unit -> unit

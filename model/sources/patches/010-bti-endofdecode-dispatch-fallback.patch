@@ -1,0 +1,42 @@
+Patch 007-bti-endofdecode-dispatch-fallback (sail-inputs/18-decode_end.sail). Owner: runtime-arch-790c (R2-a). R4 number 010. Apply after 006.
+PURPOSE: __ArmCertEndOfDecode() before the UNDEF throw in the 10 A64 top-level __DecodeA64_* fallback clauses (unallocated
+  encodings). Evidence: the v9 Lean fallbacks of Reserved, SME, Unallocated1, SVE, Unallocated2, DataProcImm,
+  BranchExcSys, LoadStore, DataProcReg and DataProcFPSIMD each have '(__ArmCertEndOfDecode ()); sailThrow UNDEF'; the 8
+  A32/T32/T16 fallbacks have none. Same lines, no shifts.
+ARM ASL BASIS: EndOfDecode's comment (BTI check before any UNDEFINED). The decode tree's unallocated case is not in the
+  encoding pseudocode, so this is the model's reading. The exception-priority section of DDI 0487 (BTI vs UNDEFINED for
+  unallocated encodings) could not be checked: no copy is available on Mac or GB10.
+RECORDS CITED: D426, D434 (D-MODEL-PROVENANCE reconstruction; R2-a assignment), D437, D439, D453, D464 (R3 accepted);
+  l4-fidelity R2 conventions 20261212T174624; R3a-R3e defdiffs (R3e-t: 0 R2-a residual,
+  ~/fleet/sprint/runtime-arch-r2a/r3e-vs-v9.tsv);
+  R1a defdiff (dispatcher gap found 18:31Z); R3d-t.
+DEVIATIONS FROM ARM: none known. OPEN: BTI-before-UNDEF priority for unallocated encodings is unverified against DDI 0487.
+--- sail-inputs/18-decode_end.sail	2026-11-06 14:59:29.000000000 +0900
++++ sail-inputs/18-decode_end.sail	2026-12-13 03:31:16.850172290 +0900
+@@ -38,16 +38,16 @@
+ /*  THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.         */
+ /******************************************************************************/
+ 
+-function clause __DecodeA64_Reserved(_, _) = throw (Error_Undefined())
+-function clause __DecodeA64_SME(_, _) = throw (Error_Undefined())
+-function clause __DecodeA64_Unallocated1(_, _) = throw (Error_Undefined())
+-function clause __DecodeA64_SVE(_, _) = throw (Error_Undefined())
+-function clause __DecodeA64_Unallocated2(_, _) = throw (Error_Undefined())
+-function clause __DecodeA64_DataProcImm(_, _) = throw (Error_Undefined())
+-function clause __DecodeA64_BranchExcSys(_, _) = throw (Error_Undefined())
+-function clause __DecodeA64_LoadStore(_, _) = throw (Error_Undefined())
+-function clause __DecodeA64_DataProcReg(_, _) = throw (Error_Undefined())
+-function clause __DecodeA64_DataProcFPSIMD(_, _) = throw (Error_Undefined())
++function clause __DecodeA64_Reserved(_, _) = { __ArmCertEndOfDecode(); throw (Error_Undefined()) }
++function clause __DecodeA64_SME(_, _) = { __ArmCertEndOfDecode(); throw (Error_Undefined()) }
++function clause __DecodeA64_Unallocated1(_, _) = { __ArmCertEndOfDecode(); throw (Error_Undefined()) }
++function clause __DecodeA64_SVE(_, _) = { __ArmCertEndOfDecode(); throw (Error_Undefined()) }
++function clause __DecodeA64_Unallocated2(_, _) = { __ArmCertEndOfDecode(); throw (Error_Undefined()) }
++function clause __DecodeA64_DataProcImm(_, _) = { __ArmCertEndOfDecode(); throw (Error_Undefined()) }
++function clause __DecodeA64_BranchExcSys(_, _) = { __ArmCertEndOfDecode(); throw (Error_Undefined()) }
++function clause __DecodeA64_LoadStore(_, _) = { __ArmCertEndOfDecode(); throw (Error_Undefined()) }
++function clause __DecodeA64_DataProcReg(_, _) = { __ArmCertEndOfDecode(); throw (Error_Undefined()) }
++function clause __DecodeA64_DataProcFPSIMD(_, _) = { __ArmCertEndOfDecode(); throw (Error_Undefined()) }
+ 
+ function clause __DecodeA32_Unconditional(_, _) = throw (Error_Undefined())
+ function clause __DecodeA32_DataProMisc(_, _) = throw (Error_Undefined())

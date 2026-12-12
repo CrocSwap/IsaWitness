@@ -1,0 +1,61 @@
+{
+  "schema": "isawitness-model-sources-upstream-v1",
+  "sail_arm": {
+    "repo": "https://github.com/rems-project/sail-arm",
+    "commit": "7d0581642d0e3aaca367bbc5650aca7c53057543",
+    "subdir": "arm-v9.4-a/src",
+    "verbatim_inputs": {
+      "00-prelude.sail": "prelude.sail", "01-decode_start.sail": "decode_start.sail", "02-builtins.sail": "builtins.sail",
+      "03-v8_base.sail": "v8_base.sail", "04-stubs.sail": "stubs.sail", "05-interrupts.sail": "interrupts.sail",
+      "06-interface.sail": "interface.sail", "08-devices.sail": "devices.sail", "09-impdefs.sail": "impdefs.sail",
+      "10-mem.sail": "mem.sail", "11-sysregs_autogen.sail": "sysregs_autogen.sail", "12-sysregs.sail": "sysregs.sail",
+      "13-reset.sail": "reset.sail", "14-instrs32.sail": "instrs32.sail", "15-instrs64.sail": "instrs64.sail",
+      "16-instrs64_sve.sail": "instrs64_sve.sail", "17-instrs64_sme.sail": "instrs64_sme.sail",
+      "18-decode_end.sail": "decode_end.sail", "19-fetch.sail": "fetch.sail", "20-map_clauses.sail": "map_clauses.sail",
+      "21-event_clauses.sail": "event_clauses.sail", "22-termination_measures.sail": "termination_measures.sail"
+    },
+    "verbatim_check": "each file above is byte-identical to <subdir>/<name> at <commit> (checked 2026-12-12)",
+    "armcert_inputs": ["07-sharedisa_lean_extra.sail", "23-armcert-c40-config.sail", "24-armcert-c47-config.sail",
+      "25-sharedisa_lean_splice.sail", "26-armcert_c27.sail", "27-armcert_c27b.sail", "28-armcert_s27.sail",
+      "29-armcert-c27c.sail", "30-armcert-c47.sail", "31-armcert-c47-impdef.sail"],
+    "inputs_origin": "inputs/sail-inputs = the frozen C47 input set, sail-lean-backend commit 0bee2ba4667cb62c001eb86e4105321f247ff6df armcert-frozen/sail-inputs (C47-SAIL-INPUTS.json); concatenation sha256 f630f8045064a15cb1353bd791a4c651c7b34734ff99384a4ccbace4c393367d"
+  },
+  "sail": {
+    "repo": "https://github.com/rems-project/sail",
+    "commit": "3df54034910b31a1e00d948ee965b2e9603d68e0",
+    "version": "0.20.3",
+    "patches": ["generator/0001-armcert-lean-backend.patch"],
+    "patched_src_equals": "src/ of sail-lean-backend da4d2b6748565c862791330e03f37bc6badda39e, the generator of v9 (checked 2026-12-12: git apply on 3df5403, diff -r src/ = empty)",
+    "build": "dune build --release -j 4 src/bin/sail.exe src/sail_lean_backend/sail_plugin_lean.cmxs",
+    "toolchain": "OCaml 5.4.1, Z3 5.1.0, package set generator/sail-toolchain.export (GB10 SDK /home/doug/fleet/sdk/sail-3df5403-ocaml-5.4.1)",
+    "mirror": {
+      "repo": "https://github.com/CrocSwap/sail",
+      "commit": "9f5bd0b26a0eac24a3f7f2ef46267040bda93d05",
+      "status": "convenience mirror (D463); src/ differs from upstream+0001 only in comment text; see ACCEPTANCE.json runs.mirror"
+    }
+  },
+  "isla": {
+    "repo": "https://github.com/rems-project/isla",
+    "commit": "e9b5d945",
+    "use": "R3b cross-check only; not part of model generation",
+    "mirror": {"repo": "https://github.com/CrocSwap/isla", "commit": "4105fc5dba3cb3d60b57be2b934a06b37bd33976", "status": "convenience mirror (D463): upstream + 5 patches"}
+  },
+  "lean_sail_runtime": {
+    "raw": "runtime-raw/Sail.lean, runtime-raw/Sail/ = commit c0615b9e foundation/Sail*, the raw runtime the post-passes start from",
+    "committed": "vendor/lean-sail (its own UPSTREAM.json, edits.json, RUNTIME-SOURCES.sha256)"
+  },
+  "generator_command": "cd <work> && sail --lean --no-color --dsequential --memo-z3-path <file> --lean-output-dir <raw> --lean-lib-path <repo>/vendor/lean-sail --lean-import-file import/ArmExtrasFork.lean -o ArmFull --lean-split-modules 600 --lean-const-width-match --lean-split-dispatch 2500 --lean-split-dispatch-min 12000 --splice sail-inputs/25..31 sail-inputs/00..24",
+  "generator_parameters": {
+    "split_dispatch": "2500: v9's segment counts of all 11 split functions (RECON-LOG R1a/R3d)",
+    "split_dispatch_min": "12000: any value in (11460, 13013] gives the same output (v9 splits a 13013-node function and not an 11460-node one)"
+  },
+  "post_passes": [
+    {"order": 1, "program": "postpass/packed_module_postpass.py", "sha256": "2933023bb15a513e4d7ee4236e1537ac31fb8e69e8c4cf28ade9363a06c380bc",
+     "args": "--meta-import ArmFull/Defs.lean=ArmCert.BuildTools.ExposedRepr --meta-import Sail/Common.lean=ArmCert.BuildTools.ExposedRepr --meta-import Sail/ConcurrencyInterfaceV1.lean=ArmCert.BuildTools.ExposedRepr --meta-import Sail/ConcurrencyInterfaceV1.lean=ArmCert.BuildTools.ExposedHashable"},
+    {"order": 2, "program": "postpass/expose_syntax_postpass.py", "sha256": "3a2beba5163798e8598779c6fb70828fa8ef7fc10d6804fcd91392586e126dc6", "args": ""}
+  ],
+  "history": {
+    "v9_producer": "native-1, 2026-11-16, /home/doug/boss-scratch/armcert-native-1/model-revision-v9 (lost); raw output preserved at commit c0615b9e",
+    "reconstruction": "l4-fidelity lane, 2026-12-12, D434/D464; per-run log in the sprint's RECON-LOG.md"
+  }
+}

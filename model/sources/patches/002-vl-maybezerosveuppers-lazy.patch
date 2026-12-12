@@ -1,0 +1,41 @@
+Patch 002-vl-maybezerosveuppers-lazy (sail-inputs/03-v8_base.sail). Owner: modsys-44b2 (R2-b). Apply after 001.
+PURPOSE: reconstruct v9's MaybeZeroSVEUppers. VL and SVL are read where they are used, not at function entry:
+  VL = if IsSVEEnabled(PSTATE.EL) then CurrentVL_read() else 128 inside the lower_enabled block, and
+  SVL = CurrentSVL_read() inside the HaveSME() & PSTATE.ZA block. This removes 2 lines, which accounts for
+  v9 locations 9456/9463/9496/9816/9844/9870/9871 being frozen +7 -2.
+  Evidence: v9 Lean def MaybeZeroSVEUppers.
+ARM ASL BASIS: shared/functions/sve MaybeZeroSVEUppers (input ASL version). In ASL, VL is
+  "if IsSVEEnabled(PSTATE.EL) then CurrentVL else 128" in the lower_enabled block, and SVL is read in the
+  PSTATE.ZA block. The frozen eager entry reads were a translation artifact; since 001, the eager reads
+  could fail the VL assert on paths that never use VL.
+RECORDS CITED: D434; l4-fidelity R2 conventions 20261212T174624; R1a/R3e defdiffs (area 'vl'); D464.
+DEVIATIONS FROM ARM: none (matches ASL evaluation order).
+--- sail-inputs/03-v8_base.sail
++++ sail-inputs/03-v8_base.sail
+@@ -9442,8 +9442,6 @@
+ val MaybeZeroSVEUppers : bits(2) -> unit
+ 
+ function MaybeZeroSVEUppers target_el = {
+-    let 'SVL = CurrentSVL_read();
+-    let 'VL = CurrentVL_read();
+     lower_enabled : bool = undefined;
+     if UInt(target_el) <= UInt(PSTATE.EL) | not_bool(IsSVEEnabled(target_el)) then {
+         return()
+@@ -9466,7 +9464,7 @@
+         lower_enabled = IsFPEnabled(EL0)
+     };
+     if lower_enabled then {
+-        let 'VL = if IsSVEEnabled(PSTATE.EL) then VL else 128;
++        let 'VL = if IsSVEEnabled(PSTATE.EL) then CurrentVL_read() else 128;
+         let 'PL = DIV(VL, 8);
+         foreach (n from 0 to 31 by 1 in inc) {
+             if ConstrainUnpredictableBool(Unpredictable_SVEZEROUPPER) then {
+@@ -9484,7 +9482,7 @@
+             _FFR = ZeroExtend(_FFR[PL - 1 .. 0], MAX_PL)
+         };
+         if HaveSME() & PSTATE.ZA == 0b1 then {
+-            let 'SVL = SVL;
++            let 'SVL = CurrentSVL_read();
+             let 'accessiblevecs = DIV(SVL, 8);
+             let 'allvecs = DIV(MaxImplementedSVL(), 8);
+             foreach (n from 0 to (accessiblevecs - 1) by 1 in inc) {

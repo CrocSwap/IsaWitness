@@ -1,0 +1,48 @@
+Patch 008-bti-endofdecode-pac-hint-overrides (sail-inputs/26-armcert_c27.sail). Owner: runtime-arch-790c (R2-a). R4 number 011. Apply after 007.
+PURPOSE: __ArmCertEndOfDecode() before execute in the 4 PAC-hint decodes (autia/autib/pacia/pacib *_hint) that
+  26-armcert_c27.sail redefines. These are the live definitions; they shadow the 15-instrs64 copies that 005 patches.
+  Evidence: v9 Lean has the call after the 26:141 assert, before the execute call. Lines 142/193/248/303, no shifts.
+ARM ASL BASIS: as 005 (implicit Decode_OK before execute).
+RECORDS CITED: D426, D434 (D-MODEL-PROVENANCE reconstruction; R2-a assignment), D437, D439, D453, D464 (R3 accepted);
+  l4-fidelity R2 conventions 20261212T174624; R3a-R3e defdiffs (R3e-t: 0 R2-a residual,
+  ~/fleet/sprint/runtime-arch-r2a/r3e-vs-v9.tsv);
+  D453; R3c defdiff.
+DEVIATIONS FROM ARM: as 005 (MD-BTI-EOD-IMPLICIT).
+--- sail-inputs/26-armcert_c27.sail	2026-11-06 14:59:29.000000000 +0900
++++ sail-inputs/26-armcert_c27.sail	2026-12-13 03:45:09.752834372 +0900
+@@ -139,7 +139,7 @@
+     let 'n = n;
+     let 'd = d;
+     assert(constraint((0 <= 'n & 'n <= 31)));
+-    execute_aarch64_instrs_integer_pac_autia_dp_1src(d, n, source_is_sp)
++    __ArmCertEndOfDecode(); execute_aarch64_instrs_integer_pac_autia_dp_1src(d, n, source_is_sp)
+ }
+ 
+ // C27-N: Arm ARM AUT*/PAC* hint pseudocode: unused n must satisfy the existing register index range; architectural operands unchanged.
+@@ -190,7 +190,7 @@
+     let 'n = n;
+     let 'd = d;
+     assert(constraint((0 <= 'n & 'n <= 31)));
+-    execute_aarch64_instrs_integer_pac_autib_dp_1src(d, n, source_is_sp)
++    __ArmCertEndOfDecode(); execute_aarch64_instrs_integer_pac_autib_dp_1src(d, n, source_is_sp)
+ }
+ 
+ // C27-N: Arm ARM AUT*/PAC* hint pseudocode: unused n must satisfy the existing register index range; architectural operands unchanged.
+@@ -245,7 +245,7 @@
+     let 'n = n;
+     let 'd = d;
+     assert(constraint((0 <= 'n & 'n <= 31)));
+-    execute_aarch64_instrs_integer_pac_pacia_dp_1src(d, n, source_is_sp)
++    __ArmCertEndOfDecode(); execute_aarch64_instrs_integer_pac_pacia_dp_1src(d, n, source_is_sp)
+ }
+ 
+ // C27-N: Arm ARM AUT*/PAC* hint pseudocode: unused n must satisfy the existing register index range; architectural operands unchanged.
+@@ -300,7 +300,7 @@
+     let 'n = n;
+     let 'd = d;
+     assert(constraint((0 <= 'n & 'n <= 31)));
+-    execute_aarch64_instrs_integer_pac_pacib_dp_1src(d, n, source_is_sp)
++    __ArmCertEndOfDecode(); execute_aarch64_instrs_integer_pac_pacib_dp_1src(d, n, source_is_sp)
+ }
+ 
+ // C27-PMU: Arm ARM PMUEVENTCOUNTER / AArch{32,64}_GetNumEventCountersAccessible: chosen count lies between supplied low and high; keep other unpredictable classes unchanged.

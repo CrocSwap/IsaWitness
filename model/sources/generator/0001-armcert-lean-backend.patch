@@ -1,0 +1,3283 @@
+diff --git a/src/lib/effects.ml b/src/lib/effects.ml
+index a01a001d8..c8b338d33 100644
+--- a/src/lib/effects.ml
++++ b/src/lib/effects.ml
+@@ -135,6 +135,11 @@ let funcls_info = function
+   | FCL_aux (FCL_funcl (id, Pat_aux (Pat_when (pat, _, _), _)), _) :: _ -> Some (id, typ_of_pat pat, env_of_pat pat)
+   | _ -> None
+ 
++(* Fork: set by a backend (Lean) that bounds unmeasured loops and unmeasured recursive functions with fuel whose
++   exhaustion is an error; such loops and functions then have the [Exit] effect, so they and their callers are
++   monadic. *)
++let opt_fuel_unmeasured = ref false
++
+ let infer_def_direct_effects asserts_termination def =
+   let effects = ref EffectSet.empty in
+ 
+@@ -165,6 +170,8 @@ let infer_def_direct_effects asserts_termination def =
+           effects := EffectSet.add IncompleteMatch !effects
+     | E_loop (_, Measure_aux (Measure_some _, _), _, _) when asserts_termination ->
+         effects := EffectSet.add Exit !effects
++    | E_loop (_, Measure_aux (Measure_none, _), _, _) when !opt_fuel_unmeasured ->
++        effects := EffectSet.add Exit !effects
+     | _ -> ()
+     );
+     E_aux (e_aux, annot)
+@@ -192,7 +199,11 @@ let infer_def_direct_effects asserts_termination def =
+   ( match def with
+   | DEF_aux (DEF_val (VS_aux (VS_val_spec (_, id, Some { pure = false; _ }), _)), _) ->
+       effects := EffectSet.add External !effects
+-  | DEF_aux (DEF_fundef (FD_aux (FD_function (_, _, funcls), (l, _))), def_annot) -> (
++  | DEF_aux (DEF_fundef (FD_aux (FD_function (recopt, _, funcls), (l, _))), def_annot) -> (
++      ( match recopt with
++      | Rec_aux (Rec_rec, _) when !opt_fuel_unmeasured -> effects := EffectSet.add Exit !effects
++      | _ -> ()
++      );
+       match funcls_info funcls with
+       | Some (id, typ, env) ->
+           if Option.is_some (get_def_attribute "incomplete" def_annot) then
+@@ -200,6 +211,9 @@ let infer_def_direct_effects asserts_termination def =
+       | None -> Reporting.unreachable l __POS__ "Empty funcls in infer_def_direct_effects"
+     )
+   | DEF_aux (DEF_mapdef _, _) -> effects := EffectSet.add IncompleteMatch !effects
++  | DEF_aux (DEF_internal_mutrec fds, _) when !opt_fuel_unmeasured ->
++      if List.exists (function FD_aux (FD_function (Rec_aux (Rec_measure _, _), _, _), _) -> false | _ -> true) fds
++      then effects := EffectSet.add Exit !effects
+   | DEF_aux (DEF_scattered _, _) -> effects := EffectSet.add Scattered !effects
+   | _ -> ()
+   );
+diff --git a/src/lib/effects.mli b/src/lib/effects.mli
+index 644bfd26b..19c5b95fb 100644
+--- a/src/lib/effects.mli
++++ b/src/lib/effects.mli
+@@ -93,6 +93,10 @@ val function_is_pure : id -> side_effect_info -> bool
+ (** [infer_side_effects asserts_termination ast] infers all of the side effect information for [ast]. If
+     [asserts_termination] is true then it is assumed that the backend will enforce the termination measures with
+     assertions. *)
++(** Fork: when set, loops without a termination measure and recursive functions without a measure get the [Exit]
++    effect (the backend bounds them with fuel whose exhaustion is an error). *)
++val opt_fuel_unmeasured : bool ref
++
+ val infer_side_effects : bool -> Type_check.typed_ast -> side_effect_info
+ 
+ (** Checks constraints on side effects, raising an error if they are violated. Currently these are that termination
+diff --git a/src/lib/rewrites.ml b/src/lib/rewrites.ml
+index b588cd3a5..cf44282ae 100644
+--- a/src/lib/rewrites.ml
++++ b/src/lib/rewrites.ml
+@@ -1163,7 +1163,12 @@ let contains_bitvector_pexp = function
+ 
+ (* Rewrite bitvector patterns to guarded patterns *)
+ 
+-let remove_bitvector_pat (P_aux (_, (l, _)) as pat) =
++(* Fork (pass-28 blowup fix): when [lit_guards] is set, a bitvector literal bound by an as-pattern
++   ([0b0101 as x]) is turned into [x] plus the guard [x == 0b0101], exactly like bit-list patterns.
++   Used only for clause lists that already contain bit-list patterns, so that all clauses keep an
++   equivalent pattern and guarded_pats produces a single if-cascade instead of nested matches whose
++   fall-through copies double for every literal clause (exponential in the number of literals). *)
++let remove_bitvector_pat ?(lit_guards = false) (P_aux (_, (l, _)) as pat) =
+   let env =
+     try env_of_pat pat with _ -> raise (Reporting.err_unreachable l __POS__ "Pattern without annotation found")
+   in
+@@ -1374,6 +1379,8 @@ let remove_bitvector_pat (P_aux (_, (l, _)) as pat) =
+           let t = Env.base_typ_of env (typ_of_annot annot) in
+           match (pat, is_bitvector_typ t) with
+           | P_as (P_aux (P_vector ps, _), id), true -> (P_aux (P_id id, annot), collect_guards_decls ps id t)
++          | P_as (P_aux (P_lit lit, _), id), true when lit_guards && (match lit with L_aux ((L_bin _ | L_hex _), _) -> true | _ -> false) ->
++              (P_aux (P_id id, annot), (Some (check_eq_exp (mk_exp (E_id id)) (mk_exp (E_lit lit))), (fun b -> b), []))
+           | _, _ -> (P_aux (pat, annot), gdls)
+         );
+     }
+@@ -1388,14 +1395,14 @@ let rewrite_exp_remove_bitvector_pat rewriters (E_aux (exp, (l, annot)) as full_
+   | E_match (e, ps) when List.exists contains_bitvector_pexp ps ->
+       let rewrite_pexp = function
+         | Pat_aux (Pat_exp (pat, body), annot') -> (
+-            let pat', (guard', decls, _) = remove_bitvector_pat pat in
++            let pat', (guard', decls, _) = remove_bitvector_pat ~lit_guards:true pat in
+             let body' = decls (rewrite_rec body) in
+             match guard' with
+             | Some guard' -> Pat_aux (Pat_when (pat', guard', body'), annot')
+             | None -> Pat_aux (Pat_exp (pat', body'), annot')
+           )
+         | Pat_aux (Pat_when (pat, guard, body), annot') -> (
+-            let pat', (guard', decls, _) = remove_bitvector_pat pat in
++            let pat', (guard', decls, _) = remove_bitvector_pat ~lit_guards:true pat in
+             let guard'' = rewrite_rec guard in
+             let body' = decls (rewrite_rec body) in
+             match guard' with
+@@ -1414,9 +1421,10 @@ let rewrite_fun_remove_bitvector_pat rewriters (FD_aux (FD_function (recopt, tan
+   let funcls =
+     match funcls with
+     | FCL_aux (FCL_funcl (id, _), _) :: _ ->
++        let lit_guards = List.exists (fun (FCL_aux (FCL_funcl (_, pexp), _)) -> contains_bitvector_pexp pexp) funcls in
+         let clause (FCL_aux (FCL_funcl (_, pexp), fcl_annot)) =
+           let pat, fguard, exp, pannot = destruct_pexp pexp in
+-          let pat, (guard, decls, _) = remove_bitvector_pat pat in
++          let pat, (guard, decls, _) = remove_bitvector_pat ~lit_guards pat in
+           let guard =
+             let guard = Option.map (rewriters.rewrite_exp rewriters) guard in
+             let fguard = Option.map (rewriters.rewrite_exp rewriters) fguard in
+diff --git a/src/sail_lean_backend/Sail/AbstractReal.lean b/src/sail_lean_backend/Sail/AbstractReal.lean
+new file mode 100644
+index 000000000..9dfa1ef7f
+--- /dev/null
++++ b/src/sail_lean_backend/Sail/AbstractReal.lean
+@@ -0,0 +1,79 @@
++import Sail
++import THE_MODULE_NAME.Defs
++
++/-!
++Fork (`--lean-abstract-reals`, Doug B3): Sail `real` is an abstract carrier. Every generated
++function module declares `variable {real : Type} [Sail.SailReal real]`, so the model is
++parametric over the `SailReal` instance (`Sail.AbstractRealRat` gives exact rationals).
++No `Float`, no Mathlib. `random_real` is deliberately absent (a pure Sail function cannot draw from
++the choice oracle, and a constant would be unfaithful): a model that uses it fails to build.
++-/
++
++namespace THE_MODULE_NAME
++
++open Sail Sail.SailReal
++
++variable {R : Type} [SailReal R]
++
++/-! Literals and arithmetic syntax for real literals emitted by the backend (`1/2`, `-3`). -/
++scoped instance : OfNat R n := ⟨ofInt n⟩
++scoped instance : Inhabited R := ⟨zero⟩
++scoped instance : Neg R := ⟨neg⟩
++scoped instance : Add R := ⟨add⟩
++scoped instance : Sub R := ⟨sub⟩
++scoped instance : Mul R := ⟨mul⟩
++scoped instance : Div R := ⟨div⟩
++/-- Fork (integration): Sail `!=`/`==` on reals print as `bne`/`==`; equality is the class `beq` (same as `eq_real`). -/
++scoped instance : BEq R := ⟨beq⟩
++
++-- val "neg_real" : real -> real
++@[reducible] def neg_real (x : R) : R := neg x
++-- val "mult_real" : (real, real) -> real
++@[reducible] def mult_real (x y : R) : R := mul x y
++-- val "sub_real" : (real, real) -> real
++@[reducible] def sub_real (x y : R) : R := sub x y
++-- val "add_real" : (real, real) -> real
++@[reducible] def add_real (x y : R) : R := add x y
++-- val "div_real" : (real, real) -> real   (total: `x / 0 = 0`)
++@[reducible] def div_real (x y : R) : R := div x y
++/-- val sqrt : real -> real, made monadic by the Lean splice (Doug, integration): the exact root when the
++instance has one (`sqrt?` returns `some y` only when `y * y = x`), otherwise the `RealInexact` error
++(Isla's `RealInexact`). Never an approximation, never a default. Full Arm: FPSqrt and RecipSqrtEstimate. -/
++def sqrt_real (x : R) : SailM R :=
++  match SailReal.sqrt? x with
++  | some y => pure y
++  | none => throw (Sail.Error.RealInexact "sqrt_real" : Sail.Error exception)
++-- val "abs_real" : real -> real
++@[reducible] def abs_real (x : R) : R := SailReal.abs x
++-- val floor = pure "round_down" : real -> int
++@[reducible] def round_down (x : R) : Int := floor x
++-- val ceil = pure "round_up" : real -> int
++@[reducible] def round_up (x : R) : Int := ceil x
++-- val "to_real" : int -> real
++@[reducible] def to_real (x : Int) : R := ofInt x
++-- val "eq_real" : (real, real) -> bool
++@[reducible] def eq_real (x y : R) : Bool := beq x y
++-- val "lt_real" : (real, real) -> bool
++@[reducible] def lt_real (x y : R) : Bool := lt x y
++-- val "gt_real" : (real, real) -> bool
++@[reducible] def gt_real (x y : R) : Bool := lt y x
++-- val "lteq_real" : (real, real) -> bool
++@[reducible] def lteq_real (x y : R) : Bool := le x y
++-- val "gteq_real" : (real, real) -> bool
++@[reducible] def gteq_real (x y : R) : Bool := le y x
++-- val pow_real = pure "real_power" : (real, int) -> real
++@[reducible] def real_power (x : R) (n : Int) : R := zpow x n
++-- val "print_real" : (string, real) -> unit
++def print_real (_ : String) (_ : R) : Unit := ()
++-- val "prerr_real" : (string, real) -> unit
++def prerr_real (_ : String) (_ : R) : Unit := ()
++
++/-- Labelled undefined real: an oracle draw of a numerator (`ℓ.child 0`, any `Int`) and a
++denominator (`ℓ.child 1`, any `Nat`, shifted by one), so the draw ranges over every rational of
++the carrier. Never a constant. -/
++def undefined_real_at (ℓ : Sail.ConcurrencyInterfaceV1.ChoiceLabel) (_ : Unit) : SailM R := do
++  let n ← Sail.ConcurrencyInterfaceV1.PreSail.undefined_int_at (.child ℓ 0) ()
++  let d ← Sail.ConcurrencyInterfaceV1.PreSail.undefined_nat_at (.child ℓ 1) ()
++  pure (div (ofInt n) (ofInt (d + 1)))
++
++end THE_MODULE_NAME
+diff --git a/src/sail_lean_backend/Sail/FakeReal.lean b/src/sail_lean_backend/Sail/FakeReal.lean
+index 84d18cb33..57a3f9375 100644
+--- a/src/sail_lean_backend/Sail/FakeReal.lean
++++ b/src/sail_lean_backend/Sail/FakeReal.lean
+@@ -63,3 +63,8 @@ def prerr_real (_ : String) (_ : real) : Unit := ()
+ def random_real (_ : Unit) : real := 34
+ 
+ def undefined_real (_ : Unit) : SailM real := return default
++
++/-- Fork: labelled undefined real: any `Float` (every 64-bit pattern), chosen by the oracle. -/
++def undefined_real_at (ℓ : Sail.ConcurrencyInterfaceV1.ChoiceLabel) (_ : Unit) : SailM real := do
++  let b ← Sail.ConcurrencyInterfaceV1.PreSail.undefined_bitvector_at ℓ 64
++  pure (Float.ofBits (UInt64.ofNat b.toNat))
+diff --git a/src/sail_lean_backend/Sail/SpecializationV1.lean b/src/sail_lean_backend/Sail/SpecializationV1.lean
+index c4c04f3ee..7d5d7a293 100644
+--- a/src/sail_lean_backend/Sail/SpecializationV1.lean
++++ b/src/sail_lean_backend/Sail/SpecializationV1.lean
+@@ -23,16 +23,35 @@ abbrev undefined_vector (n : Nat) (a : α) : SailM (Vector α n) := PreSail.unde
+ 
+ abbrev internal_pick {α : Type} : List α → SailM α := PreSail.internal_pick
+ 
+-abbrev writeReg (reg : Register) (v : RegisterType reg) : SailM PUnit := PreSail.writeReg reg v
+-
+-abbrev readReg (reg : Register) : SailM (RegisterType reg) := PreSail.readReg reg
+-
+-abbrev RegisterRef := @Sail.ConcurrencyInterfaceV1.RegisterRef Register RegisterType
+-
++/-! Fork: labelled choices (see `ChoiceLabel`). The backend emits `(.site n)` for single-draw sites,
++`(← occLabel n)` for sites that may execute repeatedly, and `(ℓ.child i)` inside initialisers. -/
++abbrev occLabel (n : Nat) : SailM ChoiceLabel := PreSail.occLabel n
++abbrev undefined_bit_at (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 1) := PreSail.undefined_bit_at ℓ ()
++abbrev undefined_bool_at (ℓ : ChoiceLabel) (_ : Unit) : SailM Bool := PreSail.undefined_bool_at ℓ ()
++abbrev undefined_int_at (ℓ : ChoiceLabel) (_ : Unit) : SailM Int := PreSail.undefined_int_at ℓ ()
++abbrev undefined_nat_at (ℓ : ChoiceLabel) (_ : Unit) : SailM Nat := PreSail.undefined_nat_at ℓ ()
++abbrev undefined_string_at (ℓ : ChoiceLabel) (_ : Unit) : SailM String := PreSail.undefined_string_at ℓ ()
++abbrev undefined_range_at (ℓ : ChoiceLabel) (low high : Int) : SailM Int := PreSail.undefined_range_at ℓ low high
++abbrev undefined_bitvector_at (ℓ : ChoiceLabel) (n : Nat) : SailM (BitVec n) := PreSail.undefined_bitvector_at ℓ n
++abbrev internal_pick_at {α : Type} (ℓ : ChoiceLabel) : List α → SailM α := PreSail.internal_pick_at ℓ
++
++/-! Fork (structured registers): `Register.X : RegisterRef T` is the typed reference of register `X`
++(a lens into the generated register file `Regs`); reads are total. -/
++abbrev RegisterRef := Sail.ConcurrencyInterfaceV1.RegisterRef Regs
++
++abbrev writeReg (reg : RegisterRef α) (v : α) : SailM PUnit := PreSail.writeReg reg v
++
++/-- `elab_without_expected_type`: the value type comes from the register, so in `SailME` contexts the
++read is lifted instead of unifying `SailM ?α` with `SailME ε T`. -/
++@[elab_without_expected_type]
++abbrev readReg (reg : RegisterRef α) : SailM α := PreSail.readReg reg
++
++@[elab_without_expected_type]
+ abbrev readRegRef (reg_ref : RegisterRef α) : SailM α := PreSail.readRegRef reg_ref
+ 
+ abbrev writeRegRef (reg_ref : RegisterRef α) (a : α) : SailM Unit := PreSail.writeRegRef reg_ref a
+ 
++@[elab_without_expected_type]
+ abbrev reg_deref (reg_ref : RegisterRef α) : SailM α := PreSail.reg_deref reg_ref
+ 
+ abbrev assert (p : Bool) (s : String) : SailM Unit := PreSail.assert p s
+@@ -41,24 +60,26 @@ namespace ConcurrencyInterfaceV1
+ 
+ open Sail.ConcurrencyInterfaceV1
+ 
+-abbrev sail_mem_write [Arch] (req : Mem_write_request n vasize (BitVec pa_size) ts arch) : SailM (Result (Option Bool) Arch.abort) :=
++abbrev sail_mem_write (req : Mem_write_request n vasize (BitVec pa_size) ts Arch.arch_ak) : SailM (Result (Option Bool) Arch.abort) :=
+   PreSail.sail_mem_write req
+ 
+ abbrev write_ram (addr_size data_size : Nat) (_hex_ram addr : BitVec addr_size) (value : BitVec (8 * data_size)) :
+     SailM Unit := PreSail.write_ram addr_size data_size _hex_ram addr value
+ 
+-abbrev sail_mem_read [Arch] (req : Mem_read_request n vasize (BitVec pa_size) ts arch) : SailM (Result ((BitVec (8 * n)) × (Option Bool)) Arch.abort) := PreSail.sail_mem_read req
++abbrev sail_mem_read (req : Mem_read_request n vasize (BitVec pa_size) ts Arch.arch_ak) : SailM (Result ((BitVec (8 * n)) × (Option Bool)) Arch.abort) := PreSail.sail_mem_read req
+ 
+ abbrev read_ram (addr_size data_size : Nat) (_hex_ram addr : BitVec addr_size) : SailM (BitVec (8 * data_size)) := PreSail.read_ram addr_size data_size _hex_ram addr
+ 
+-abbrev sail_barrier (a : α) : SailM Unit := PreSail.sail_barrier a
+-
+-abbrev sail_cache_op [Arch] (op : Arch.cache_op) : SailM Unit := PreSail.sail_cache_op op
+-abbrev sail_tlbi [Arch] (op : Arch.tlb_op) : SailM Unit := PreSail.sail_tlbi op
+-abbrev sail_translation_start [Arch] (ts : Arch.trans_start) : SailM Unit := PreSail.sail_translation_start ts
+-abbrev sail_translation_end [Arch] (te : Arch.trans_end) : SailM Unit := PreSail.sail_translation_end te
+-abbrev sail_take_exception [Arch] (f : Arch.fault) : SailM Unit := PreSail.sail_take_exception f
+-abbrev sail_return_exception [Arch] (a : Arch.pa) : SailM Unit := PreSail.sail_return_exception a
++/-! Fork (H3): every effect hook appends an `Event` to the state's event log (see `Event`). -/
++abbrev logEvent (e : Event) : SailM Unit := PreSail.logEvent e
++abbrev sail_barrier (b : Arch.barrier) : SailM Unit := PreSail.sail_barrier b
++abbrev sail_barrier_ext {β : Type} [Repr β] (b : β) : SailM Unit := PreSail.sail_barrier_ext b
++abbrev sail_cache_op (op : Arch.cache_op) : SailM Unit := PreSail.sail_cache_op op
++abbrev sail_tlbi (op : Arch.tlb_op) : SailM Unit := PreSail.sail_tlbi op
++abbrev sail_translation_start (ts : Arch.trans_start) : SailM Unit := PreSail.sail_translation_start ts
++abbrev sail_translation_end (te : Arch.trans_end) : SailM Unit := PreSail.sail_translation_end te
++abbrev sail_take_exception (f : Arch.fault) : SailM Unit := PreSail.sail_take_exception f
++abbrev sail_return_exception (a : Arch.pa) : SailM Unit := PreSail.sail_return_exception a
+ 
+ end ConcurrencyInterfaceV1
+ 
+@@ -85,3 +106,26 @@ def unwrapValue [Inhabited α] (x : SailM α) : α :=
+   match x.run default with
+   | .ok x _ => x
+   | _ => default
++
++/-- Fork: running out of loop fuel is an error, never a silent loop exit. -/
++def loopFuelExhausted (_ : Unit) : SailM α := throw (Sail.Error.FuelExhausted "loop")
++
++/-- Fork: a fuel-indexed recursive function (one without a Sail termination measure) ran out of fuel; an error,
++never a default value. -/
++def recursionFuelExhausted (fn : String) : SailM α := throw (Sail.Error.FuelExhausted fn)
++
++/-- Fork: fuel-bounded `while`; structural on `fuel`, so proofs can unfold it one iteration at a time. -/
++def sailWhileFuelM [Monad m] [MonadLiftT SailM m] (fuel : Nat) (cond : α → m Bool) (init : α) (f : α → m α) :
++    m α :=
++  match fuel with
++  | 0 => monadLift (loopFuelExhausted () : SailM α)
++  | n + 1 => do if ← cond init then sailWhileFuelM n cond (← f init) f else pure init
++
++/-- Fork: fuel-bounded `repeat ... until`; exhausting the fuel is an error. -/
++def sailUntilFuelM [Monad m] [MonadLiftT SailM m] (fuel : Nat) (cond : α → m Bool) (init : α) (f : α → m α) :
++    m α :=
++  match fuel with
++  | 0 => monadLift (loopFuelExhausted () : SailM α)
++  | n + 1 => do
++    let x ← f init
++    if ← cond x then pure x else sailUntilFuelM n cond x f
+diff --git a/src/sail_lean_backend/pretty_print_lean.ml b/src/sail_lean_backend/pretty_print_lean.ml
+index 833632e3c..0a9b1a0cb 100644
+--- a/src/sail_lean_backend/pretty_print_lean.ml
++++ b/src/sail_lean_backend/pretty_print_lean.ml
+@@ -19,6 +19,7 @@ let opt_extern_types : string list ref = ref []
+ let opt_line_width : int ref = ref 100
+ 
+ type global_context = {
++  signature_env : Type_check.env;
+   effect_info : Effects.side_effect_info;
+   fun_args : string list Bindings.t;
+   ctor_renames : string Bindings.t;
+@@ -35,8 +36,179 @@ let opt_noncomputable_functions : IdSet.t ref = ref IdSet.empty
+ 
+ let opt_partial_functions : IdSet.t ref = ref IdSet.empty
+ 
++(* Fork: fuel for loops without a Sail termination measure; exhausting it is an error, not an exit *)
++let opt_default_loop_fuel : int ref = ref 1048576
++
++(* Fork: recursive functions without a usable termination measure (and every function of a mutual block in which
++   some function lacks one) are printed as a fuel-indexed definition [f_fuel], structural on its first argument
++   [fuel_rec : Nat], whose exhaustion throws [Error.FuelExhausted "f"], plus a wrapper [f] passing the default
++   fuel. [fuel_group] holds the functions of the definition (or mutual block) being printed, so their recursive
++   calls are printed as [f_fuel fuel_rec ...]. *)
++let fuel_group : IdSet.t ref = ref IdSet.empty
++let fuel_var = "fuel_rec"
++
++(* Fork (opt-in, experimental): cast constant-width bitvector match discriminants (unblocks PAC tables) *)
++let opt_const_width_match : bool ref = ref false
++
++(* Fork: guarded measured recursion. For a function with a Sail termination measure, each self-recursive call
++   with effect-free arguments is printed as
++     (if _h : measure(args) < measure(params) then f args else throw (Sail.Error.Assertion "termination measure"))
++   and [decreasing_by] discharges the goals from [_h]. Sail's measure contract (the measure decreases on every
++   call under the val-spec constraints, which the Lean signature does not carry) makes the else branch
++   unreachable for inputs Sail admits; outside them it is an assertion failure instead of a missing proof. *)
++let measure_guard : (string * (Libsail.Type_check.tannot exp list -> document) * document) option ref = ref None
++
+ let non_beq_types : IdSet.t ref = ref IdSet.empty
+ 
++(* Fork (labelled choices): every nondeterministic choice site ([undefined_*] primitive, [internal_pick], or a
++   call to a generated [undefined_<T>] initialiser) gets a static label. A labelled draw reads the oracle without
++   changing the state (path independent). A static analysis ([analyse_choices]) finds the functions whose sites
++   can execute more than once within one top-level call (recursion, or invoked repeatedly along one execution
++   path, max over paths); those sites, and sites lexically inside loops, draw a per-site occurrence label
++   [occ n k] instead. Initialisers take the label of their call site and label their own draws [child]. *)
++let choice_primitives =
++  [
++    "undefined_bool";
++    "undefined_bit";
++    "undefined_int";
++    "undefined_nat";
++    "undefined_string";
++    "undefined_bitvector";
++    "undefined_range";
++    "internal_pick";
++  ]
++
++let opt_choice_label_real : bool ref = ref true
++let choice_initialisers : (string, unit) Hashtbl.t = Hashtbl.create 1024
++let choice_multi_fns : (string, string) Hashtbl.t = Hashtbl.create 1024
++let choice_site_counter = ref 0
++let choice_child_counters : (string, int) Hashtbl.t = Hashtbl.create 1024
++
++(* site id, enclosing function, callee, label class, reason *)
++let choice_report : (int * string * string * string * string) list ref = ref []
++
++(* Fork (structured registers, H5): direct register footprint per function: (function, "R"/"W", register). *)
++let reg_footprint : (string * string * string, unit) Hashtbl.t = Hashtbl.create 4096
++
++(* Fork (dispatch split): accesses in a segment function are attributed to its parent *)
++let split_parent_of : (string, string) Hashtbl.t = Hashtbl.create 64
++
++let record_reg_access fn kind reg =
++  let fn = Option.value ~default:fn (Hashtbl.find_opt split_parent_of fn) in
++  Hashtbl.replace reg_footprint (fn, kind, reg) ()
++
++(* Fork: structured registers for the V1 interface (the generated register file [Regs]) *)
++let opt_structured_registers : bool ref = ref true
++
++let is_choice_primitive name =
++  List.mem name choice_primitives || (!opt_choice_label_real && name = "undefined_real")
++
++let is_choice_site name = is_choice_primitive name || Hashtbl.mem choice_initialisers name
++
++module SM = Map.Make (String)
++
++let analyse_choices (defs : (tannot, env) def list) =
++  Hashtbl.reset choice_initialisers;
++  Hashtbl.reset choice_multi_fns;
++  let funcls_of_def (DEF_aux (d, _)) =
++    let of_fd (FD_aux (FD_function (_, _, fcls), _)) =
++      List.map (fun (FCL_aux (FCL_funcl (id, pexp), _)) -> (string_of_id id, pexp)) fcls
++    in
++    match d with
++    | DEF_fundef fd -> of_fd fd
++    | DEF_internal_mutrec fds -> List.concat_map of_fd fds
++    | _ -> []
++  in
++  let fns = List.concat_map funcls_of_def defs in
++  let is_init_name n =
++    String.length n > 10 && String.sub n 0 10 = "undefined_" && not (is_choice_primitive n)
++  in
++  List.iter (fun (n, _) -> if is_init_name n then Hashtbl.replace choice_initialisers n ()) fns;
++  let body (_, pexp) =
++    let _, _, e, _ = destruct_pexp pexp in
++    e
++  in
++  (* functions with a direct choice site *)
++  let direct : (string, unit) Hashtbl.t = Hashtbl.create 1024 in
++  let has_site e =
++    let e_app (id, args) = is_choice_site (string_of_id id) || List.exists (fun x -> x) args in
++    fold_exp { (pure_exp_alg false ( || )) with e_app } e
++  in
++  List.iter (fun ((n, _) as f) -> if has_site (body f) then Hashtbl.replace direct n ()) fns;
++  (* T.(f) : saturating (max over paths) count of invocations of each [direct] function during one call of f *)
++  let sat n = if n > 2 then 2 else n in
++  let cadd a b = SM.union (fun _ x y -> Some (sat (x + y))) a b in
++  let cmax a b = SM.union (fun _ x y -> Some (max x y)) a b in
++  let csat a = SM.map (fun _ -> 2) a in
++  let t : (string, int SM.t) Hashtbl.t = Hashtbl.create 4096 in
++  let get_t n = Option.value ~default:SM.empty (Hashtbl.find_opt t n) in
++  let count e =
++    let callee n =
++      let self = if Hashtbl.mem direct n then SM.singleton n 1 else SM.empty in
++      cadd self (get_t n)
++    in
++    let alg =
++      {
++        (pure_exp_alg SM.empty cadd) with
++        e_if = (fun (c, a, b) -> cadd c (cmax a b));
++        e_case = (fun (e, ps) -> cadd e (List.fold_left cmax SM.empty ps));
++        e_try = (fun (e, ps) -> cadd e (List.fold_left cmax SM.empty ps));
++        e_loop = (fun (_, (m, _), c, b) -> csat (cadd (Option.value ~default:SM.empty m) (cadd c b)));
++        e_for = (fun (_, a, b, c, _, body) -> cadd (cadd a (cadd b c)) (csat body));
++        e_app =
++          (fun (id, args) ->
++            let a = List.fold_left cadd SM.empty args in
++            let n = string_of_id id in
++            match n with
++            | "while#" | "while#t" | "until#" | "until#t" | "foreach#" -> csat a
++            | _ -> cadd a (callee n)
++          );
++      }
++    in
++    fold_exp alg e
++  in
++  let changed = ref true and passes = ref 0 in
++  while !changed && !passes < 100 do
++    changed := false;
++    incr passes;
++    List.iter
++      (fun ((n, _) as f) ->
++        let v = cmax (count (body f)) (get_t n) in
++        if not (SM.equal ( = ) v (get_t n)) then (
++          changed := true;
++          Hashtbl.replace t n v
++        )
++      )
++      fns
++  done;
++  if !changed then failwith "analyse_choices: no fixpoint after 100 passes";
++  (* classify *)
++  let maxinv : (string, int * string) Hashtbl.t = Hashtbl.create 1024 in
++  Hashtbl.iter
++    (fun f m ->
++      SM.iter
++        (fun g k ->
++          match Hashtbl.find_opt maxinv g with
++          | Some (k', _) when k' >= k -> ()
++          | _ -> Hashtbl.replace maxinv g (k, f)
++        )
++        m
++    )
++    t;
++  Hashtbl.iter
++    (fun g () ->
++      if SM.mem g (get_t g) then Hashtbl.replace choice_multi_fns g "recursive"
++      else
++        match Hashtbl.find_opt maxinv g with
++        | Some (k, f) when k >= 2 && not (Hashtbl.mem choice_initialisers g) -> Hashtbl.replace choice_multi_fns g ("invoked-repeatedly-by:" ^ f)
++        | _ -> ()
++    )
++    direct;
++  prerr_endline
++    (Printf.sprintf "[lean choices] %d functions with choice sites, %d multi-invoked, %d initialisers, %d passes"
++       (Hashtbl.length direct) (Hashtbl.length choice_multi_fns) (Hashtbl.length choice_initialisers) !passes
++    )
++
+ let remove_empties (docs : document list) = List.filter (fun d -> d != empty) docs
+ 
+ let opens = ref IdSet.empty
+@@ -49,10 +221,13 @@ type context = {
+   kid_id_renames : id option KBindings.t;
+       (** Associates a kind variable to the corresponding argument of the function, used for implicit arguments. *)
+   kid_id_renames_rev : kid Bindings.t;  (** Inverse of the [kid_id_renames] mapping. *)
++  scalar_locals : [`Nat | `Int | `Other] Bindings.t; (* actual types of emitted let bindings *)
+   mutable loop_level : int;
+   in_sail_monad : bool;  (** Indicates whether we are in an expression of `SailM _` *)
+   in_except_monad : document option;
+       (** Indicates whether we are in an expression of `ExceptM _ _` what the return type is. *)
++  cur_fn : string;  (** Fork: the function being printed (choice-site labelling). *)
++  in_loop : bool;  (** Fork: inside a loop body or condition (choice sites there may execute repeatedly). *)
+ }
+ 
+ let context_init env global =
+@@ -61,9 +236,12 @@ let context_init env global =
+     env;
+     kid_id_renames = global.kid_id_renames;
+     kid_id_renames_rev = global.kid_id_renames_rev;
++    scalar_locals = Bindings.empty;
+     loop_level = 0;
+     in_sail_monad = false;
+     in_except_monad = None;
++    cur_fn = "";
++    in_loop = false;
+   }
+ let context_with_env ctx env = { ctx with env }
+ 
+@@ -125,6 +303,13 @@ let doc_id_ctor ?(ren_ctor = false) ctx (Id_aux (i, _) as id) =
+       | Operator x -> string (Util.zencode_string ("op " ^ x))
+     )
+ 
++(* Fork: name of the fuel-indexed version of a recursive function (see [fuel_group]). *)
++let fuel_id (Id_aux (i, l)) =
++  match i with
++  | Id s -> Id_aux (Id (s ^ "_fuel"), l)
++  | Operator x -> Id_aux (Id (Util.zencode_string ("op " ^ x) ^ "_fuel"), l)
++  | And_bool | Or_bool -> Reporting.unreachable l __POS__ "fuel version of a short-circuiting operator"
++
+ let doc_id_typ_ctor ctx env (Id_aux (i, _) as id) =
+   let is_shadowed () = IdSet.mem id ctx.global.defined_functions || not (is_unbound (Env.lookup_id id env)) in
+   match i with
+@@ -232,16 +417,555 @@ let is_lit e lit = match e with E_aux (E_lit (L_aux (lit', _)), _) -> lit = lit'
+ let is_true e = is_lit e L_true
+ let is_false e = is_lit e L_false
+ 
++(* Fork (S22): Lean prints nexps in Nat, where subtraction truncates at 0. Sail's typing of vector_subrange gives
++   widths like [hi - (lo - 1)] (i.e. hi - lo + 1), which in Nat is [hi] when lo = 0 (e.g. BitVec (31 - (0 - 1)) =
++   BitVec 31). Before printing, a nexp that is closed and contains a subtraction is folded to its exact (Int)
++   value, and an open nexp with a nested subtraction on the right of a minus ([a - (b - c)], [a - (-b)]) is
++   rewritten to the linear normal form [p1 + ... + k - n1 - ...] (positive terms first, then each negative term
++   subtracted), which equals the Int value in Nat whenever that value is >= 0. Non-linear subterms are atoms,
++   normalised recursively. Everything else prints unchanged. *)
++let rec nexp_has_minus (Nexp_aux (n, _)) =
++  match n with
++  | Nexp_minus _ | Nexp_neg _ -> true
++  | Nexp_constant c -> Z.lt c Z.zero
++  | Nexp_sum (a, b) | Nexp_times (a, b) -> nexp_has_minus a || nexp_has_minus b
++  | Nexp_exp a -> nexp_has_minus a
++  | Nexp_app (_, args) -> List.exists nexp_has_minus args
++  | Nexp_if (_, t, e) -> nexp_has_minus t || nexp_has_minus e
++  | Nexp_id _ | Nexp_var _ -> false
++
++let rec nexp_nat_unsafe (Nexp_aux (n, _)) =
++  match n with
++  | Nexp_minus (a, b) -> nexp_has_minus b || nexp_nat_unsafe a || nexp_nat_unsafe b
++  | Nexp_neg a -> nexp_nat_unsafe a
++  | Nexp_sum (a, b) | Nexp_times (a, b) -> nexp_nat_unsafe a || nexp_nat_unsafe b
++  | Nexp_exp a -> nexp_nat_unsafe a
++  | Nexp_app (_, args) -> List.exists nexp_nat_unsafe args
++  | Nexp_if (_, t, e) -> nexp_nat_unsafe t || nexp_nat_unsafe e
++  | Nexp_constant _ | Nexp_id _ | Nexp_var _ -> false
++
++let rec nexp_closed_value (Nexp_aux (n, _)) =
++  let ( let* ) = Option.bind in
++  match n with
++  | Nexp_constant c -> Some c
++  | Nexp_sum (a, b) ->
++      let* x = nexp_closed_value a in
++      let* y = nexp_closed_value b in
++      Some (Z.add x y)
++  | Nexp_minus (a, b) ->
++      let* x = nexp_closed_value a in
++      let* y = nexp_closed_value b in
++      Some (Z.sub x y)
++  | Nexp_times (a, b) ->
++      let* x = nexp_closed_value a in
++      let* y = nexp_closed_value b in
++      Some (Z.mul x y)
++  | Nexp_neg a ->
++      let* x = nexp_closed_value a in
++      Some (Z.neg x)
++  | Nexp_exp a ->
++      let* x = nexp_closed_value a in
++      if Z.geq x Z.zero && Z.leq x (Z.of_int 65536) then Some (Z.shift_left Z.one (Z.to_int x)) else None
++  (* div/mod are only folded where Lean's Nat and Sail's semantics agree: nonnegative operands, positive divisor *)
++  | Nexp_app (Id_aux (Id (("div" | "mod") as f), _), [a; b]) ->
++      let* x = nexp_closed_value a in
++      let* y = nexp_closed_value b in
++      if Z.geq x Z.zero && Z.gt y Z.zero then Some (if f = "div" then Z.div x y else Z.rem x y) else None
++  | _ -> None
++
++let rec nexp_nat_safe (Nexp_aux (n, l) as nexp) =
++  if not (nexp_has_minus nexp) then nexp
++  else (
++    match nexp_closed_value nexp with
++    | Some c -> Nexp_aux (Nexp_constant c, l)
++    | None -> (
++        match nexp_linear nexp with
++        (* variables cancel (e.g. base + 1 - base + 1): the exact constant *)
++        | c, terms when List.for_all (fun (_, _, k) -> Z.equal k Z.zero) terms -> Nexp_aux (Nexp_constant c, l)
++        | _ -> if nexp_nat_unsafe nexp then nexp_linear_print nexp else nexp_map_children nexp
++      )
++  )
++
++and nexp_map_children (Nexp_aux (n, l)) =
++  let f = nexp_nat_safe in
++  let n =
++    match n with
++    | Nexp_sum (a, b) -> Nexp_sum (f a, f b)
++    | Nexp_minus (a, b) -> Nexp_minus (f a, f b)
++    | Nexp_times (a, b) -> Nexp_times (f a, f b)
++    | Nexp_neg a -> Nexp_neg (f a)
++    | Nexp_exp a -> Nexp_exp (f a)
++    | Nexp_app (id, args) -> Nexp_app (id, List.map f args)
++    | Nexp_if (i, t, e) -> Nexp_if (i, f t, f e)
++    | n -> n
++  in
++  Nexp_aux (n, l)
++
++(* constant + list of (atom, coefficient), atoms keyed by their printed form, in first-occurrence order *)
++and nexp_linear (Nexp_aux (n, _) as nexp) : Z.t * (string * nexp * Z.t) list =
++  let add (c1, t1) (c2, t2) =
++    let t =
++      List.fold_left
++        (fun acc (k, a, c) ->
++          if List.exists (fun (k', _, _) -> k = k') acc then
++            List.map (fun (k', a', c') -> if k = k' then (k', a', Z.add c c') else (k', a', c')) acc
++          else acc @ [(k, a, c)]
++        )
++        t1 t2
++    in
++    (Z.add c1 c2, t)
++  in
++  let scale s (c, t) = (Z.mul s c, List.map (fun (k, a, c) -> (k, a, Z.mul s c)) t) in
++  let atom () =
++    let a = nexp_map_children nexp in
++    (Z.zero, [(string_of_nexp a, a, Z.one)])
++  in
++  match n with
++  | Nexp_constant c -> (c, [])
++  | Nexp_sum (a, b) -> add (nexp_linear a) (nexp_linear b)
++  | Nexp_minus (a, b) -> add (nexp_linear a) (scale Z.minus_one (nexp_linear b))
++  | Nexp_neg a -> scale Z.minus_one (nexp_linear a)
++  | Nexp_times (a, b) -> (
++      match (nexp_linear a, nexp_linear b) with
++      | (c, []), lb -> scale c lb
++      | la, (c, []) -> scale c la
++      | _ -> atom ()
++    )
++  | _ -> ( match nexp_closed_value nexp with Some c -> (c, []) | None -> atom ())
++
++and nexp_linear_print (Nexp_aux (_, l) as nexp) =
++  let c, terms = nexp_linear nexp in
++  let terms = List.filter (fun (_, _, k) -> not (Z.equal k Z.zero)) terms in
++  let mk n = Nexp_aux (n, l) in
++  let term (_, a, k) = if Z.equal (Z.abs k) Z.one then a else mk (Nexp_times (mk (Nexp_constant (Z.abs k)), a)) in
++  let pos = List.filter (fun (_, _, k) -> Z.gt k Z.zero) terms in
++  let neg = List.filter (fun (_, _, k) -> Z.lt k Z.zero) terms in
++  let pos = List.map term pos @ if Z.gt c Z.zero then [mk (Nexp_constant c)] else [] in
++  let neg = List.map term neg @ if Z.lt c Z.zero then [mk (Nexp_constant (Z.neg c))] else [] in
++  match pos with
++  | [] -> if neg = [] then mk (Nexp_constant Z.zero) else nexp_map_children nexp (* value <= 0: not a Nat *)
++  | p :: ps ->
++      let sum = List.fold_left (fun acc p -> mk (Nexp_sum (acc, p))) p ps in
++      List.fold_left (fun acc n -> mk (Nexp_minus (acc, n))) sum neg
++
++(* Fork (L5): explicit, checked width casts. Lean no longer has a catch-all BitVec coercion in scope, so where
++   Sail's typechecker equated two widths using constraints Lean cannot see (e.g. [bits('hi - 'lo + 1)] with
++   variable indices vs [bits('n)]), the printer emits [Sail.BitVec.castWidth] (identity when the widths agree,
++   panics otherwise). A cast is emitted only where Lean computes a width from integer arguments that are not
++   constant, or where Sail's own width is not a closed constant; when both are closed no cast is printed, so a
++   mismatch there is a Lean type error. *)
++(* closed value, also for open nexps whose linear normal form is constant (e.g. 4 * i + 3 - 4 * i + 1) *)
++let nexp_const n =
++  match nexp_closed_value n with
++  | Some c -> Some c
++  | None -> (
++      match nexp_linear n with
++      | c, terms when List.for_all (fun (_, _, k) -> Z.equal k Z.zero) terms -> Some c
++      | _ -> None
++      | exception _ -> None
++    )
++
++let nexp_is_closed n = Option.is_some (nexp_const n)
++
++(* the type Lean gives a printed variable is its declared type, not Sail's flow-refined annotation *)
++let lean_typ_of (E_aux (e, (_, annot)) as exp) =
++  match e with
++  | E_id id -> ( match Env.lookup_id id (env_of_tannot annot) with Local (_, t) -> t | _ -> typ_of exp | exception _ -> typ_of exp)
++  | _ -> typ_of exp
++
++let bv_widths_differ env1 t1 env2 t2 =
++  match (destruct_bitvector env1 t1, destruct_bitvector env2 t2) with
++  | Some w, Some v -> (not (nexp_is_closed w && nexp_is_closed v)) && not (nexp_identical (nexp_simp w) (nexp_simp v))
++  | _ -> false
++  | exception _ -> false
++
++
++(* an integer argument whose Sail type is a closed singleton (Lean reduces the printed term to a numeral) *)
++(* strict: instance resolution (operator operands) does not evaluate [Int.toNat 63 - Int.toNat 0 + 1], so there
++   any width computed from integer arguments counts as non-static *)
++let strict_width_static = ref false
++
++(* a literal integer term (or integer arithmetic on literals), which Lean evaluates; a flow-typed variable
++   ([length v] under [N == 16]) has a closed Sail type but not a closed Lean term *)
++let rec is_literal_int_term (E_aux (e, _)) =
++  match e with
++  | E_lit (L_aux (L_num _, _)) -> true
++  | E_typ (_, e) -> is_literal_int_term e
++  | E_app (Id_aux (Id ("add_atom" | "add_int" | "sub_atom" | "sub_int" | "mult_atom" | "mult_int" | "negate_atom" | "negate_int"), _), args) ->
++      List.for_all is_literal_int_term args
++  | _ -> false
++
++let is_const_int_arg a = (not !strict_width_static) && is_literal_int_term a
++
++let fn_typ_parts env f =
++  match Env.get_val_spec f env with
++  | _, Typ_aux (Typ_fn (arg_typs, ret), _) -> Some (arg_typs, ret)
++  | _ -> None
++  | exception _ -> None
++
++(* the atom parameters (index, kids) of a function type *)
++(* functions whose implicit('n) arguments are printed as named term arguments (they have recorded argument names) *)
++let implicits_printed : (id -> bool) ref = ref (fun _ -> false)
++
++let atom_params env f arg_typs =
++  (* [implicit('n)] parameters that are not printed are inferred by Lean from the expected type *)
++  let is_implicit = function
++    | Typ_aux (Typ_app (Id_aux (Id "implicit", _), _), _) -> not (!implicits_printed f)
++    | _ -> false
++  in
++  (* a width variable that already occurs in an earlier bitvector parameter is printed as its own implicit
++     ([GetOptimizedScale (op : BitVec k_N) (scale_in : Int) (N : Nat)]): the integer parameter does not fix it *)
++  let earlier_bv_kids i =
++    List.fold_left KidSet.union KidSet.empty
++      (List.filteri (fun j _ -> j < i)
++         (List.map
++            (fun t -> try match destruct_bitvector env t with Some n -> tyvars_of_nexp n | None -> KidSet.empty with _ -> KidSet.empty)
++            arg_typs
++         )
++      )
++  in
++  List.mapi
++    (fun i t ->
++      ( i,
++        if is_implicit t then KidSet.empty
++        else
++          match destruct_atom_nexp env t with
++          | Some n -> KidSet.diff (tyvars_of_nexp n) (earlier_bv_kids i)
++          | None -> KidSet.empty
++          | exception _ -> KidSet.empty
++      )
++    )
++    arg_typs
++
++(* indices of the atom parameters whose kids occur in the width of [typ] (None: [typ] not a bitvector, or closed) *)
++let width_atom_deps env f arg_typs typ =
++  match destruct_bitvector env typ with
++  | Some w when not (nexp_is_closed w) ->
++      let fv = tyvars_of_nexp w in
++      Some
++        (List.filter_map
++           (fun (i, ks) -> if KidSet.is_empty (KidSet.inter ks fv) then None else Some i)
++           (atom_params env f arg_typs)
++        )
++  | _ -> None
++
++let all_const_at args idxs = List.for_all (fun i -> match List.nth_opt args i with Some a -> is_const_int_arg a | None -> false) idxs
++
++(* an integer argument printed as a variable or a length: Lean's term-derived width ([x.toNat], [length v])
++   is the one the printed Sail types use *)
++let is_var_int_arg (E_aux (e, _)) =
++  match e with
++  | E_id _ -> true
++  | E_app (Id_aux (Id f, _), [_]) -> f = "length" || f = "bitvector_length" || f = "vector_length"
++  | _ -> false
++
++let all_var_at args idxs =
++  List.for_all (fun i -> match List.nth_opt args i with Some a -> is_var_int_arg a | None -> false) idxs
++
++(* the width of the printed Lean term is the one Sail gave it, up to Lean's own evaluation: it is not computed
++   from non-constant integer arguments (whose printed term-level arithmetic differs from the printed type) *)
++let rec exp_lean_width_static (E_aux (e, (_, annot)) as exp) =
++  let env = env_of_tannot annot in
++  match destruct_bitvector env (typ_of exp) with
++  | None -> true
++  | Some w -> (
++      match e with
++      | E_app (f, args) -> (
++          match fn_typ_parts env f with
++          | Some (arg_typs, ret) when List.length arg_typs = List.length args -> (
++              let ret_kids0 = match destruct_bitvector env ret with Some r -> tyvars_of_nexp r | None -> KidSet.empty in
++              (* only the bitvector arguments whose width variables reach the result width *)
++              let bv_args_static () =
++                List.for_all2
++                  (fun t a ->
++                    match destruct_bitvector env t with
++                    | Some tw when not (KidSet.is_empty (KidSet.inter (tyvars_of_nexp tw) ret_kids0)) ->
++                        exp_lean_width_static a
++                    | _ -> true
++                  )
++                  arg_typs args
++              in
++              match width_atom_deps env f arg_typs ret with
++              | None -> true
++              | Some [] ->
++                  (* a result width fixed by bitvector arguments: if Sail's width is closed (flow typing, e.g.
++                     ['N == 32]) the arguments' Lean widths must be closed too *)
++                  bv_args_static ()
++                  && ((not (nexp_is_closed w))
++                     || List.for_all2
++                          (fun t a ->
++                            if is_bitvector_typ t then
++                              match destruct_bitvector env (lean_typ_of a) with Some aw -> nexp_is_closed aw | None -> true
++                            else true
++                          )
++                          arg_typs args
++                     )
++              | Some deps ->
++                  let ret_kids = match destruct_bitvector env ret with Some r -> tyvars_of_nexp r | None -> KidSet.empty in
++                  let atom_kids =
++                    List.fold_left (fun acc (_, ks) -> KidSet.union acc ks) KidSet.empty (atom_params env f arg_typs)
++                  in
++                  nexp_is_closed w && all_const_at args deps
++                  && (KidSet.subset ret_kids atom_kids || bv_args_static ())
++            )
++          | _ -> true
++        )
++      | _ -> true
++    )
++
++(* the result of [f args] needs a cast to the width Sail gave it: Some closed target width, or None (implicit) *)
++let app_result_cast env f args full_exp =
++  if not (is_bitvector_typ (typ_of full_exp)) then `No
++  else (
++    match fn_typ_parts env f with
++    | Some (arg_typs, ret) when List.length arg_typs = List.length args -> (
++        match width_atom_deps env f arg_typs ret with
++        | Some _ when not (exp_lean_width_static full_exp) -> (
++            match destruct_bitvector env (typ_of full_exp) with
++            | Some w -> ( match nexp_const w with Some c -> `To c | None -> `Implicit)
++            | None -> `No
++          )
++        | _ -> `No
++      )
++    | _ -> `No
++  )
++
++(* argument [i] of [f args] needs a cast to the parameter width Lean computes from integer arguments *)
++let app_arg_needs_cast env f args i =
++  match fn_typ_parts env f with
++  | Some (arg_typs, _) when List.length arg_typs = List.length args -> (
++      let t = List.nth arg_typs i and (E_aux (_, (_, aannot)) as a) = List.nth args i in
++      match width_atom_deps env f arg_typs t with
++      | None when (match destruct_bitvector env t with Some w -> nexp_is_closed w | None -> false) ->
++          (* closed parameter width (e.g. bits(32)), argument flow-typed ([bits(8 * 'size)] under [size == 4]) *)
++          bv_widths_differ env t (env_of_tannot aannot) (lean_typ_of a) || not (exp_lean_width_static a)
++      | Some (_ :: _ as deps) ->
++          (* with variable integer arguments the argument's own width may be written differently ([size * 8] vs
++             [8 * size]): cast (to the parameter type Lean computes) unless everything is constant *)
++          not (all_const_at args deps && exp_lean_width_static (List.nth args i))
++      | _ -> false
++    )
++  | _ -> false
++
++(* a pure branch [br] of a bitvector-typed conditional [full]: cast when Sail typed the branch with a different
++   width (flow typing, e.g. [bits(16)] under [len == 16] for a [bits('n)] result) and not both are closed *)
++let branch_needs_cast full br =
++  let wf = destruct_bitvector (env_of full) (typ_of full) and wb = destruct_bitvector (env_of br) (typ_of br) in
++  match (wf, wb) with
++  | Some w, Some v ->
++      if nexp_is_closed w && nexp_is_closed v then None
++      else if nexp_identical (nexp_simp w) (nexp_simp v) then None
++      else Some (nexp_const w)
++  | _ -> None
++
++(* set while printing an argument whose parameter width is fixed by that argument alone (a width-polymorphic
++   consumer, e.g. [UInt], [+++]): its own result needs no cast and an implicit target could not be inferred *)
++let suppress_res_cast = ref false
++
++(* no result casts while printing termination measures (their argument tuples give no expected widths) *)
++let casts_disabled = ref false
++
++(* the width variables of parameter [i] also occur in another parameter or the result, so Lean can infer an
++   implicit cast target for argument [i] from there *)
++let param_width_fixed_elsewhere ?(ret_fixed = true) env f args i =
++  match fn_typ_parts env f with
++  | Some (arg_typs, ret) when List.length arg_typs = List.length args -> (
++      match destruct_bitvector env (List.nth arg_typs i) with
++      | Some w ->
++          let ks = tyvars_of_nexp w in
++          (* only types that fix a width for Lean: bitvector widths and integer (atom) parameters *)
++          let rec width_kids t =
++            try
++              match t with
++              | Typ_aux (Typ_tuple ts, _) -> List.fold_left (fun acc t -> KidSet.union acc (width_kids t)) KidSet.empty ts
++              | _ -> (
++                  (* integer parameters do not count: the Lean signature may bind the width separately
++                     ([GetOptimizedScale (op : BitVec k_N) .. (N : Nat)]) *)
++                  match destruct_bitvector env t with Some n -> tyvars_of_nexp n | None -> KidSet.empty
++                )
++            with _ -> KidSet.empty
++          in
++          (* another bitvector argument fixes the width only if it is itself passed uncast *)
++          let clean_arg a =
++            try exp_lean_width_static a && not (bv_widths_differ (env_of a) (lean_typ_of a) (env_of a) (typ_of a))
++            with _ -> false
++          in
++          let others =
++            List.filteri (fun j _ -> j <> i) (List.combine arg_typs args)
++            |> List.filter (fun (t, a) -> (not (is_bitvector_typ t)) || clean_arg a)
++            |> List.map fst
++          in
++          KidSet.is_empty ks
++          || List.exists
++               (fun t -> not (KidSet.is_empty (KidSet.inter ks (width_kids t))))
++               ((if ret_fixed then [ret] else []) @ others)
++      | None -> false
++      | exception _ -> false
++    )
++  | _ -> false
++
++(* Constant-equality constraints are Sail premises, but Lean signatures erase them.
++   Preserve the original kid names for named arguments (get_val_spec freshens them).
++   Only name width kids that remain implicit: atom/implicit term parameters have
++   their own emitted binders and must not receive a duplicate named argument. *)
++let pinned_width_kids env f =
++  try
++    let tq, Typ_aux (ft, _) = Env.get_val_spec_orig f env in
++    match ft with
++    | Typ_fn (args, ret) ->
++        let _, ncs = quant_split tq in
++        let pins = List.fold_left (fun pins nc ->
++          let add a b = match a, b with
++            | A_aux (A_nexp (Nexp_aux (Nexp_var k, _)), _), A_aux (A_nexp c, _)
++              when Option.is_some (nexp_closed_value c) -> KBindings.add k c pins
++            | _ -> pins
++          in
++          match nc with
++          | NC_aux (NC_equal (a, b), _) -> let p = add a b in if KBindings.equal nexp_identical pins p then add b a else p
++          | _ -> pins
++        ) KBindings.empty (List.concat_map constraint_conj ncs) in
++        let rec width_kids t = match t with
++          | Typ_aux (Typ_tuple ts, _) -> List.fold_left (fun ks t -> KidSet.union ks (width_kids t)) KidSet.empty ts
++          | _ -> (match destruct_bitvector env t with Some w -> tyvars_of_nexp w | None -> KidSet.empty)
++        in
++        let widths = List.fold_left (fun ks t -> KidSet.union ks (width_kids t)) KidSet.empty (ret :: args) in
++        let term_kids = List.fold_left (fun ks t -> match t with
++          | Typ_aux (Typ_app (Id_aux (Id ("atom" | "implicit"), _), [A_aux (A_nexp n, _)]), _) -> KidSet.union ks (tyvars_of_nexp n)
++          | _ -> ks
++        ) KidSet.empty args in
++        KBindings.filter (fun k _ -> KidSet.mem k widths && not (KidSet.mem k term_kids)) pins
++    | _ -> KBindings.empty
++  with _ -> KBindings.empty
++
++let param_width_pinned env f i =
++  try
++    let _, Typ_aux (ft, _) = Env.get_val_spec_orig f env in
++    match ft with
++    | Typ_fn (args, _) -> (match destruct_bitvector env (List.nth args i) with
++        | Some w -> let pins = pinned_width_kids env f in
++            not (KBindings.is_empty pins) && Option.is_some (nexp_closed_value (subst_kids_nexp pins w))
++        | None -> false)
++    | _ -> false
++  with _ -> false
++
++(* another bitvector argument with a closed Lean width fixes a width variable of parameter [i]
++   ([FPMulAddH (addend : bits(32)) (op1 : bits(esize / 2))] under ['N == 32]) *)
++let closed_sibling_fixes env f args i =
++  match Env.get_val_spec f env with
++  | _, Typ_aux (Typ_fn (arg_typs, _), _) when List.length arg_typs = List.length args -> (
++      try
++        let kids t = match destruct_bitvector env t with Some n -> tyvars_of_nexp n | None -> KidSet.empty in
++        let ki = kids (List.nth arg_typs i) in
++        (not (KidSet.is_empty ki))
++        && List.exists
++             (fun (j, (t, a)) ->
++               j <> i
++               && (not (KidSet.is_empty (KidSet.inter ki (kids t))))
++               && match destruct_bitvector (env_of a) (lean_typ_of a) with Some aw -> nexp_is_closed aw | None -> false
++             )
++             (List.mapi (fun j x -> (j, x)) (List.combine arg_typs args))
++      with _ -> false
++    )
++  | _ -> false
++  | exception _ -> false
++
++let app_arg_width_polymorphic env f args i =
++  match fn_typ_parts env f with
++  | Some (arg_typs, _) when List.length arg_typs = List.length args -> (
++      match width_atom_deps env f arg_typs (List.nth arg_typs i) with Some [] -> true | _ -> false
++    )
++  | _ -> false
++
++let same_width_binop extern_id =
++  match extern_id with
++  | Some ("_lean_add" | "_lean_sub" | "_lean_bvand" | "_lean_bvor" | "_lean_bvxor" | "_lean_beq" | "_lean_bne") -> true
++  | _ -> false
++
++let cast_width_doc ?target d =
++  match target with
++  | Some c -> parens (string "Sail.BitVec.castWidth (m := " ^^ string (Big_int.to_string c) ^^ string ")" ^^ space ^^ d)
++  | None -> parens (string "Sail.BitVec.castWidth" ^^ space ^^ d)
++
++(* a tuple result whose bitvector components' widths are computed from non-literal integer arguments:
++   Some (per component: needs a cast) *)
++let app_tuple_result_casts env f args =
++  match fn_typ_parts env f with
++  | Some (arg_typs, (Typ_aux (Typ_tuple comps, _))) when List.length arg_typs = List.length args ->
++      let flags =
++        List.map
++          (fun t ->
++            match width_atom_deps env f arg_typs t with Some (_ :: _ as deps) -> not (all_const_at args deps) | _ -> false
++          )
++          comps
++      in
++      if List.exists (fun x -> x) flags then Some flags else None
++  | _ -> None
++  | exception _ -> None
++
++let tuple_cast_fun flags =
++  let xs = List.mapi (fun i _ -> string ("x" ^ string_of_int i)) flags in
++  let ys = List.map2 (fun x c -> if c then cast_width_doc x else x) xs flags in
++  parens (string "fun " ^^ parens (separate (comma ^^ space) xs) ^^ string " => " ^^ parens (separate (comma ^^ space) ys))
++
+ (* Adapted from Coq PP *)
+ (* These all take a local environment so that they can spot type names that are shadowed by let-bound variables. *)
+-let rec doc_nexp ctx env (Nexp_aux (n, l) as nexp) =
++let rec doc_nexp ctx env nexp =
++  (* Normalize exact linear cancellations before deciding Nat vs signed Int.
++     A width such as base+1-base+1 must still print as the closed constant2. *)
++  let nexp = nexp_nat_safe nexp in
++  let named_int ki =
++    match KBindings.find_opt ki ctx.kid_id_renames with
++    | Some (Some id) -> (
++        match Bindings.find_opt id ctx.scalar_locals with
++        | Some `Int -> true
++        | Some `Nat -> false
++        | _ -> not (provably_nneg ctx (Nexp_aux (Nexp_var ki, Unknown))))
++    | _ -> false
++  in
++  let needs_int = KidSet.exists named_int (tyvars_of_nexp nexp) in
++  let rec signed (Nexp_aux (n, _) as nfull) =
++    let bin op a b = parens (signed a ^^ space ^^ string op ^^ space ^^ signed b) in
++    match n with
++    | Nexp_constant c -> parens (doc_big_int c ^^ string " : Int")
++    | Nexp_var k -> parens (doc_kid ctx k ^^ string " : Int")
++    | Nexp_id id -> parens (doc_id_ctor ctx id ^^ string " : Int")
++    | Nexp_sum (a,b) -> bin "+i" a b
++    | Nexp_minus (a,b) -> bin "-i" a b
++    | Nexp_times (a,b) -> bin "*i" a b
++    | Nexp_neg a -> parens (minus ^^ signed a)
++    | Nexp_exp a -> parens (string "2 ^i " ^^ signed a)
++    | Nexp_app (Id_aux (Id ("div" | "mod" as op), _), [a;b]) ->
++        parens (string (if op = "div" then "Int.ediv " else "Int.emod ") ^^ signed a ^^ space ^^ signed b)
++    | Nexp_app (Id_aux (Id "abs", _), [a]) -> parens (string "Sail.Int.intAbs " ^^ signed a)
++    | Nexp_if (c,t,e) ->
++        parens (string "if " ^^ signed_nc c ^^ string " then " ^^ signed t ^^ string " else " ^^ signed e)
++    | _ -> failwith ("Unsupported signed width: " ^ string_of_nexp nfull)
++  and signed_nc (NC_aux (c, _) as nc) =
++    let cmp op a b = parens (signed a ^^ space ^^ string op ^^ space ^^ signed b) in
++    match c with
++    | NC_equal (A_aux (A_nexp a,_), A_aux (A_nexp b,_)) -> cmp "=" a b
++    | NC_not_equal (A_aux (A_nexp a,_), A_aux (A_nexp b,_)) -> cmp "≠" a b
++    | NC_ge (a,b) -> cmp "≥" a b | NC_gt (a,b) -> cmp ">" a b
++    | NC_le (a,b) -> cmp "≤" a b | NC_lt (a,b) -> cmp "<" a b
++    | NC_and (a,b) -> parens (signed_nc a ^^ string " ∧ " ^^ signed_nc b)
++    | NC_or (a,b) -> parens (signed_nc a ^^ string " ∨ " ^^ signed_nc b)
++    | NC_true -> string "True" | NC_false -> string "False"
++    | _ -> failwith ("Unsupported signed width condition: " ^ string_of_n_constraint nc)
++  in
++  if needs_int then parens (string "Sail.Int.toNatChecked " ^^ signed nexp) else
++  let (Nexp_aux (n, l) as nexp) = nexp in
+   let rec plussub (Nexp_aux (n, l) as nexp) =
+     match n with
+     | Nexp_sum (n1, n2) -> separate space [plussub n1; plus; mul n2]
+     | Nexp_minus (n1, n2) -> separate space [plussub n1; minus; mul n2]
+     | _ -> mul nexp
+   and mul (Nexp_aux (n, l) as nexp) =
+-    match n with Nexp_times (n1, n2) -> separate space [mul n1; star; uneg n2] | _ -> uneg nexp
++    match n with
++    | Nexp_times (n1, (Nexp_aux (Nexp_app (Id_aux (Id ("div" | "mod"), _), [_; _]), _) as n2)) ->
++        (* Fork: [a * (b / c)]; unparenthesised, Lean parses [a * b / c] as [(a * b) / c] *)
++        separate space [mul n1; star; parens (app n2)]
++    | Nexp_times (n1, n2) -> separate space [mul n1; star; uneg n2]
++    | _ -> uneg nexp
+   and uneg (Nexp_aux (n, l) as nexp) =
+     match n with Nexp_neg n -> parens (separate space [minus; uneg n]) | _ -> exp nexp
+   and exp (Nexp_aux (n, l) as nexp) =
+@@ -258,8 +982,14 @@ let rec doc_nexp ctx env (Nexp_aux (n, l) as nexp) =
+   and atomic (Nexp_aux (n, l) as nexp) =
+     match n with
+     | Nexp_constant i -> doc_big_int i
+-    | Nexp_var ki -> doc_kid ctx ki
+-    | Nexp_id id -> doc_id_ctor ctx id
++    | Nexp_var ki ->
++        let d = doc_kid ctx ki in
++        (* Unnamed width kids are auto-implicit Nat parameters in Lean; only a
++           named integer term binder can require a checked conversion here. *)
++        let named = match KBindings.find_opt ki ctx.kid_id_renames with Some (Some _) -> true | _ -> false in
++        if not named || provably_nneg ctx nexp then d else
++          parens (string "Sail.Int.toNatChecked" ^^ space ^^ d)
++    | Nexp_id id -> parens (string "Sail.Int.toNatChecked" ^^ space ^^ doc_id_ctor ctx id)
+     | Nexp_sum _ | Nexp_minus _ | Nexp_times _ | Nexp_neg _ | Nexp_exp _ | Nexp_if _
+     | Nexp_app (Id_aux (Id ("div" | "mod"), _), [_; _])
+     | Nexp_app (Id_aux (Id "abs", _), [_]) ->
+@@ -417,7 +1147,8 @@ let doc_lit ~width (L_aux (lit, l)) =
+       | _ -> utf8string ("0b" ^ string_of_bin_lit ~group_separator:"" bin ^ width_specifier)
+     )
+   | L_string s -> utf8string ("\"" ^ lean_escape_string s ^ "\"")
+-  | L_real r -> utf8string (Q.to_string (Util.Rational.from_rocq r))
++  | L_real r -> (* Fork: parenthesised, so a fraction like 1/2 stays one argument *)
++      utf8string ("(" ^ Q.to_string (Util.Rational.from_rocq r) ^ ")")
+ (* TODO test if this is really working *)
+ 
+ let string_of_exp_con (E_aux (e, _)) =
+@@ -700,6 +1431,32 @@ let has_effect_app e =
+ 
+ let has_effect e = effectful (effect_of e) || has_effect_app e
+ 
++(* Fork: label of a choice site printed in [ctx]: returns the (possibly renamed) callee and the label argument. *)
++let choice_label ctx name d_id =
++  if not (is_choice_site name) then (d_id, [])
++  else (
++    incr choice_site_counter;
++    let n = !choice_site_counter in
++    let d_id = if is_choice_primitive name then string (name ^ "_at") else d_id in
++    let in_init = Hashtbl.mem choice_initialisers ctx.cur_fn in
++    let multi = if ctx.in_loop then Some "in-loop" else Hashtbl.find_opt choice_multi_fns ctx.cur_fn in
++    (* diagnostic only (UNFAITHFUL): SAIL_LEAN_CHOICE_DIAG_ALL_SINGLE=1 labels every site statically *)
++    let multi = if Sys.getenv_opt "SAIL_LEAN_CHOICE_DIAG_ALL_SINGLE" = Some "1" then None else multi in
++    let record cls reason = choice_report := (n, ctx.cur_fn, name, cls, reason) :: !choice_report in
++    match multi with
++    | Some reason ->
++        record "occ" reason;
++        (d_id, [string (Printf.sprintf "(← occLabel %d)" n)])
++    | None when in_init ->
++        let i = Option.value ~default:0 (Hashtbl.find_opt choice_child_counters ctx.cur_fn) in
++        Hashtbl.replace choice_child_counters ctx.cur_fn (i + 1);
++        record "child" (string_of_int i);
++        (d_id, [string (Printf.sprintf "(ℓ.child %d)" i)])
++    | None ->
++        record "site" "";
++        (d_id, [string (Printf.sprintf "(.site %d)" n)])
++  )
++
+ let doc_loop_var ctx (E_aux (e, (l, _)) as exp) =
+   match e with
+   | E_id id ->
+@@ -735,6 +1492,107 @@ let prepend_monad ctx exp doc =
+ 
+ let match_or_match_bv (is_match_bv : bool) brs = if is_match_bv then "match_bv " else "match "
+ 
++(* L1: representation chosen by the emitted signature, not flow refinements at a call site. *)
++let scalar_rep ctx env t =
++  let rec potentially_scalar (Typ_aux (t, _)) = match t with
++    | Typ_id _ | Typ_var _ -> true
++    | Typ_app (Id_aux (Id ("atom" | "range"), _), _) -> true
++    | Typ_exist (_, _, t) -> potentially_scalar t
++    | _ -> false in
++  if not (potentially_scalar t) then `Other else
++  let b = Buffer.create 32 in
++  ToBuffer.pretty 1. 100000 b (doc_typ ctx env t);
++  match Buffer.contents b with "Nat" -> `Nat | "Int" -> `Int | _ -> `Other
++
++let callee_parts_cache : (string, (context * typ list * typ) option) Hashtbl.t = Hashtbl.create 4096
++let callee_return_cache : (string, [`Nat | `Int | `Other]) Hashtbl.t = Hashtbl.create 4096
++let nat_argument_cache : (string * int, bool) Hashtbl.t = Hashtbl.create 4096
++
++let reset_nat_analysis () =
++  Hashtbl.clear callee_parts_cache;
++  Hashtbl.clear callee_return_cache;
++  Hashtbl.clear nat_argument_cache
++
++let callee_parts ctx _env f =
++  let key = string_of_id f in
++  match Hashtbl.find_opt callee_parts_cache key with
++  | Some result -> result
++  | None ->
++      let result = try
++        let env = ctx.global.signature_env in
++        let tq, Typ_aux (ft, _) = Env.get_val_spec f env in
++        let callee_ctx = context_init (Env.add_typquant Unknown tq env) ctx.global in
++        match ft with Typ_fn (args, ret) -> Some (callee_ctx, args, ret) | _ -> None
++      with _ -> None in
++      Hashtbl.add callee_parts_cache key result;
++      result
++
++let exp_scalar_rep ctx (E_aux (e, _) as a) =
++  match e with
++  | E_id id -> (match Bindings.find_opt id ctx.scalar_locals with
++               | Some rep -> rep
++               | None -> scalar_rep ctx (env_of a) (lean_typ_of a))
++  | E_app (f, _) -> (
++      let extern = if Env.is_extern f (env_of a) "lean" then Some (Env.get_extern f (env_of a) "lean") else None in
++      match extern with
++      | Some ("_lean_addi" | "_lean_subi" | "_lean_muli" | "_lean_pow2i" |
++              "Int.ediv" | "Int.emod" | "Int.tdiv" | "Int.tmod" |
++              "Int.shiftl" | "Int.shiftr" | "Sail.Int.intAbs" |
++              "BitVec.toNatInt" | "Sail.BitVec.toNatInt" | "BitVec.toInt") -> `Int
++      | Some ("Nat.mod" | "Nat.div" | "BitVec.toNat" | "Sail.BitVec.length" | "Vector.length") -> `Nat
++      | _ -> (match callee_parts ctx (env_of a) f with
++              | Some (cc, _, ret) ->
++                  let key = string_of_id f in
++                  (match Hashtbl.find_opt callee_return_cache key with
++                   | Some rep -> rep
++                   | None -> let rep = scalar_rep cc cc.env ret in
++                       Hashtbl.add callee_return_cache key rep; rep)
++              | None -> scalar_rep ctx (env_of a) (typ_of a)))
++  | E_lit (L_aux (L_num n, _)) when Big_int.greater_equal n Big_int.zero -> `Other
++  | _ -> scalar_rep ctx (env_of a) (lean_typ_of a)
++
++let app_arg_expects_nat_uncached ctx env f i =
++  let extern = if Env.is_extern f env "lean" then Some (Env.get_extern f env "lean") else None in
++  let runtime_nat = match extern with
++    | Some ("BitVec.slice" | "BitVec.sliceBE" | "Sail.BitVec.extractLsb" | "BitVec.subrangeBE" |
++            "Sail.BitVec.updateSubrange" | "Sail.BitVec.updateSubrangeBE") -> i = 1 || i = 2
++    | Some ("BitVec.access" | "BitVec.accessBE" | "BitVec.update" | "BitVec.updateBE" |
++            "BitVec.replicateBits" | "BitVec.sshiftRight" | "Sail.BitVec.zeroExtend" | "Sail.BitVec.signExtend" |
++            "Sail.BitVec.truncate" | "Sail.BitVec.truncateLsb") -> i = 1
++    | Some ("get_slice_int" | "set_slice_int") -> i = 0 || i = 2
++    | Some "set_slice" -> i = 1 || i = 3
++    | Some ("Nat.mod" | "Nat.div") -> true
++    | _ -> false
++  in
++  runtime_nat || (string_of_id f = "undefined_bitvector" && i = 0) || match callee_parts ctx env f with
++  | Some (cc, args, ret) when i < List.length args -> (
++      let t = List.nth args i in
++      scalar_rep cc cc.env t = `Nat ||
++      match t with
++      | Typ_aux (Typ_app (Id_aux (Id "implicit", _), [A_aux (A_nexp (Nexp_aux (Nexp_var k,_)),_)]),_) ->
++          let rec width_kids t = match t with
++            | Typ_aux (Typ_tuple ts,_) -> List.fold_left (fun ks t -> KidSet.union ks (width_kids t)) KidSet.empty ts
++            | _ -> (match destruct_bitvector cc.env t with Some w -> tyvars_of_nexp w | None -> KidSet.empty)
++          in
++          List.exists (fun t -> KidSet.mem k (width_kids t)) (ret :: args)
++      | _ -> false)
++  | _ -> false
++
++let app_arg_expects_nat ctx env f i =
++  let key = (string_of_id f, i) in
++  match Hashtbl.find_opt nat_argument_cache key with
++  | Some result -> result
++  | None ->
++      let result = app_arg_expects_nat_uncached ctx env f i in
++      Hashtbl.add nat_argument_cache key result;
++      result
++
++let nat_conversion_report : (string * string * string) list ref = ref []
++
++let nat_cast_doc ctx l reason d =
++  nat_conversion_report := (ctx.cur_fn, reason, Reporting.short_loc_to_string l) :: !nat_conversion_report;
++  parens (string "Sail.Int.toNatChecked" ^^ space ^^ parens d)
++
+ let rec doc_match_clause (is_bv : bool) (as_monadic : bool) ctx (Pat_aux (cl, l) as p) =
+   match cl with
+   | Pat_exp (pat, branch) ->
+@@ -804,12 +1662,24 @@ and doc_loop l as_monadic ctx loop_kind args =
+   let cond_effects = has_effect cond in
+   let vartuple_pp, base_lambda = make_loop_vars ctx [] varstuple in
+   let vars_pp, body_ctx = name_loop_vars ctx in
++  let body_ctx = { body_ctx with in_loop = true } in
++  let ctx = { ctx with in_loop = true } in
+   let body_pp = doc_exp body_effects body_ctx body in
+   let vars_dec_pp = string "let mut " ^^ vars_pp ^^ string " := " ^^ vartuple_pp in
+   let cond_pp = doc_exp cond_effects ctx cond in
+   let cond_pp = lambda cond_effects base_lambda cond_pp in
+   let loop_cond = wrap_with_left_arrow cond_effects (prefix 2 1 cond_pp vars_pp) in
+-  let measure = Option.map (fun m -> parens (string "fuel :=" ^^ doc_exp false ctx m)) measure in
++  (* Fork: inside the Sail monad, every while/until loop is a fuel-bounded loop whose fuel running out is an
++     error ([sailWhileFuelM]/[sailUntilFuelM]); a loop without a Sail termination measure gets the default fuel.
++     This replaces Lean's partial [while]/[repeat] (opaque to proofs) and the silent exit of [whileFuelM]. *)
++  let loop_kind, measure =
++    match (loop_kind, measure) with
++    | `While, None when ctx.in_sail_monad ->
++        (`WhileFuel, Some (parens (string (Printf.sprintf "fuel := %d" !opt_default_loop_fuel))))
++    | `Until, None when ctx.in_sail_monad ->
++        (`UntilFuel, Some (parens (string (Printf.sprintf "fuel := %d" !opt_default_loop_fuel))))
++    | _ -> (loop_kind, Option.map (fun m -> parens (string "fuel :=" ^^ doc_exp false ctx m)) measure)
++  in
+   match loop_kind with
+   | `While ->
+       let loop_head = prefix 2 1 (string "while " ^^ loop_cond) (string "do") in
+@@ -820,10 +1690,25 @@ and doc_loop l as_monadic ctx loop_kind args =
+       separate hardline [vars_dec_pp; full_loop; wrap_with_pure as_monadic vars_pp]
+   | `WhileFuel | `UntilFuel ->
+       let measure = Option.get measure in
+-      let cond_pp = parens (string "fun " ^^ vartuple_pp ^^ string " => " ^^ doc_exp true ctx cond) in
++      (* Fork: an effectful condition is a multi-statement do block (full Arm SPE while loops) *)
++      let cond_pp =
++        if cond_effects then
++          parens (string "fun " ^^ vartuple_pp ^^ string " => do" ^^ nest 4 (hardline ^^ doc_exp true ctx cond))
++        else parens (string "fun " ^^ vartuple_pp ^^ string " => " ^^ doc_exp true ctx cond)
++      in
+       let init = doc_exp false ctx varstuple in
+-      let loop_fn = match loop_kind with `WhileFuel -> "whileFuelM" | _ -> "untilFuelM" in
+-      let loop_head = string loop_fn ^^ space ^^ measure ^^ space ^^ cond_pp ^^ space ^^ init in
++      let loop_fn =
++        match (loop_kind, ctx.in_sail_monad) with
++        | `WhileFuel, true -> "sailWhileFuelM"
++        | `WhileFuel, false -> "whileFuelM"
++        | _, true -> "sailUntilFuelM"
++        | _, false -> "untilFuelM"
++      in
++      (* L1: the condition is elaborated before the initial state. A Nat operand
++         in that condition must not force an actually emitted Int state to Nat. *)
++      let scalar_state = match exp_scalar_rep ctx varstuple with
++        | `Int -> string " (α := Int)" | _ -> empty in
++      let loop_head = string loop_fn ^^ scalar_state ^^ space ^^ measure ^^ space ^^ cond_pp ^^ space ^^ init in
+       let arrow = if body_effects then leftarrowdo else coloneq in
+       let fun_header = string "fun " ^^ vartuple_pp ^^ space ^^ string "=> do" in
+       let body_pp = doc_exp true body_ctx body in
+@@ -842,6 +1727,9 @@ and doc_loop l as_monadic ctx loop_kind args =
+ 
+ and doc_exp (as_monadic : bool) ctx (E_aux (e, (l, annot)) as full_exp) =
+   let env = env_of_tannot annot in
++  (implicits_printed := fun f -> Bindings.mem f ctx.global.fun_args);
++  let suppress_here = !suppress_res_cast || !casts_disabled in
++  suppress_res_cast := false;
+   let d_of_arg ?(with_arrow = true) ctx arg =
+     let wrap, arg_monadic =
+       match arg with
+@@ -858,10 +1746,42 @@ and doc_exp (as_monadic : bool) ctx (E_aux (e, (l, annot)) as full_exp) =
+     wrap (doc_exp arg_monadic ctx arg)
+   in
+   let d_of_field (FE_aux (FE_fexp (field, e), _) as fexp) = doc_fexp (has_effect e) ctx fexp in
++  (* L5: tail position (let body, if branch) whose Sail width differs from the enclosing expression's *)
++  let tail_doc printer as_m sub =
++    let leaf_like (E_aux (x, _)) = match x with E_app _ | E_id _ | E_lit _ | E_vector _ | E_field _ -> true | _ -> false in
++    if scalar_rep ctx env (typ_of full_exp) = `Nat && exp_scalar_rep ctx sub = `Int then (
++      if not (leaf_like sub) then (
++        let E_aux (x, (l', a')) = sub in
++        printer as_m (E_aux (x, (l', replace_typ (typ_of full_exp) a')))
++      ) else if as_m && has_effect sub then
++        parens (string "(fun n => Sail.Int.toNatChecked n) <$>" ^^ space ^^ parens (doc_exp true ctx sub))
++      else wrap_with_pure as_m (nat_cast_doc ctx (exp_loc sub) "tail" (doc_exp false ctx sub))
++    ) else match branch_needs_cast full_exp sub with
++    | None -> printer as_m sub
++    | Some target ->
++        if not (leaf_like sub) then (
++          let (E_aux (x, (l', a'))) = sub in
++          printer as_m (E_aux (x, (l', replace_typ (typ_of full_exp) a')))
++        )
++        else (
++          suppress_res_cast := true;
++          if as_m && has_effect sub then
++            parens (cast_width_doc ?target empty ^^ string " <$>" ^^ space ^^ doc_exp true ctx sub)
++          else if as_m then wrap_with_pure true (cast_width_doc ?target (doc_exp false ctx sub))
++          else cast_width_doc ?target (doc_exp false ctx sub)
++        )
++  in
+   match e with
+   | E_id id ->
+-      if Env.is_register id env then wrap_with_left_arrow (not as_monadic) (string "readReg " ^^ doc_id_ctor ctx id)
+-      else wrap_with_pure as_monadic (doc_id_ctor ~ren_ctor:true ctx id)
++      if Env.is_register id env then (
++        record_reg_access ctx.cur_fn "R" (string_of_id id);
++        wrap_with_left_arrow (not as_monadic) (string "readReg " ^^ doc_id_ctor ctx id)
++      )
++      else
++        let d = doc_id_ctor ~ren_ctor:true ctx id in
++        let d = if scalar_rep ctx env (typ_of full_exp) = `Nat && exp_scalar_rep ctx full_exp = `Int
++                then nat_cast_doc ctx l "flow-local" d else d in
++        wrap_with_pure as_monadic d
+   | E_lit l -> wrap_with_pure as_monadic (doc_lit ~width:true l)
+   | E_app (Id_aux (Id "None", _), _) -> wrap_with_pure as_monadic (string "none")
+   | E_app (Id_aux (Id "Some", _), args) ->
+@@ -878,16 +1798,15 @@ and doc_exp (as_monadic : bool) ctx (E_aux (e, (l, annot)) as full_exp) =
+   | E_app (Id_aux (Id "foreach#", _), args) -> (
+       match args with
+       | [from_exp; to_exp; step_exp; ord_exp; vartuple; body] ->
+-          let loopvar, body =
++          let loopvar, loop_tp, body =
+             match body with
+             | E_aux
+                 ( E_if
+                     ( _,
+                       E_aux
+                         ( E_let
+-                            ( ( P_aux (P_typ (_, P_aux (P_var (P_aux (P_id id, _), _), _)), _)
+-                              | P_aux (P_var (P_aux (P_id id, _), _), _)
+-                              | P_aux (P_id id, _) ),
++                            ( ( P_aux (P_typ (_, P_aux (P_var (P_aux (P_id id, _), tp), _)), _)
++                              | P_aux (P_var (P_aux (P_id id, _), tp), _) ),
+                               _,
+                               body
+                             ),
+@@ -897,7 +1816,8 @@ and doc_exp (as_monadic : bool) ctx (E_aux (e, (l, annot)) as full_exp) =
+                     ),
+                   _
+                 ) ->
+-                (id, body)
++                (id, Some tp, body)
++            | E_aux (E_if (_, E_aux (E_let (P_aux (P_id id, _), _, body), _), _), _) -> (id, None, body)
+             | _ -> raise (Reporting.err_unreachable l __POS__ ("Unable to find loop variable in " ^ string_of_exp body))
+           in
+           let from_exp_pp, to_exp_pp, step_exp_pp =
+@@ -909,15 +1829,37 @@ and doc_exp (as_monadic : bool) ctx (E_aux (e, (l, annot)) as full_exp) =
+           let vartuple_pp, body_lambda = make_loop_vars ctx [loopvar_pp] vartuple in
+           let body_lambda = if effects then body_lambda ^^ string " do" else body_lambda in
+           let vars_pp, body_ctx = name_loop_vars ctx in
++          let body_ctx = { body_ctx with in_loop = true } in
+           let body_pp = doc_exp (as_monadic && effects) body_ctx body in
+           let vars_dec_pp = string "let mut " ^^ vars_pp ^^ string " := " ^^ vartuple_pp in
+           let loop_bracket = brackets (separate colon [from_exp_pp; to_exp_pp; step_exp_pp]) ^^ string "i" in
+           let loop_head = flow (break 1) [string "for"; loopvar_pp; string "in"; loop_bracket; string "do"] in
+           let arrow = if effects then leftarrowdo else coloneq in
+           let loop_body_1 = string "let " ^^ vartuple_pp ^^ space ^^ coloneq ^^ space ^^ vars_pp in
++          (* Fork: the loop index type variable (e.g. 'loop_i) can occur in type ascriptions inside the body; bind it
++             (as a Nat, the way width expressions use it) when it does. *)
++          let loop_body_1 =
++            match loop_tp with
++            | Some (TP_aux (TP_var kid, _)) ->
++                let kd = doc_kid ctx kid in
++                let rd d = let b = Buffer.create 4096 in ToBuffer.pretty 1. 100000 b d; Buffer.contents b in
++                let kname = rd kd in
++                let body_s = rd body_pp in
++                let is_idc c = match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '\'' -> true | _ -> false in
++                let n = String.length kname and m = String.length body_s in
++                let rec occurs i =
++                  i + n <= m && ((String.sub body_s i n = kname && (i + n = m || not (is_idc body_s.[i + n]))) || occurs (i + 1))
++                in
++                if occurs 0 then loop_body_1 ^^ hardline ^^ string "let " ^^ kd ^^ string " : Nat := " ^^ loopvar_pp ^^ string ".toNat"
++                else loop_body_1
++            | _ -> loop_body_1
++          in
+           let loop_body = loop_body_1 ^^ hardline ^^ prefix 2 1 (vars_pp ^^ space ^^ arrow) body_pp in
+           let full_loop = prefix 2 1 loop_head loop_body in
+-          separate hardline [vars_dec_pp; full_loop; wrap_with_pure as_monadic vars_pp]
++          let block = separate hardline [vars_dec_pp; full_loop; wrap_with_pure as_monadic vars_pp] in
++          (* Fork: scope the [let mut] in its own do block when monadic; inline, a later nested (<- ...) in the
++             enclosing block trips Lean 4.35's do elaborator ("Failed to assign join point RHS"). *)
++          if as_monadic then parens (string "do" ^^ nest 2 (hardline ^^ block)) else block
+       | _ -> raise (Reporting.err_unreachable l __POS__ "Unexpected number of arguments for loop combinator")
+     )
+   | E_for (loopvar, from_exp, to_exp, step_exp, Ord_aux (order, _), body) ->
+@@ -933,12 +1875,22 @@ and doc_exp (as_monadic : bool) ctx (E_aux (e, (l, annot)) as full_exp) =
+       let loop_head =
+         flow (break 1) (remove_empties [enter_monad; string "for"; loopvar_pp; string "in"; loop_bracket; string "do"])
+       in
+-      let loop_body = doc_exp body_effect ctx body in
++      let loop_body = doc_exp body_effect { ctx with in_loop = true } body in
+       let full_loop = prefix 2 1 loop_head loop_body in
+       full_loop
+   | E_app ((Id_aux (Id "early_return", _) as f), [arg]) ->
+       let throw = if ctx.in_sail_monad then string "SailME.throw " else string "throw " in
+       nest 2 (throw ^^ d_of_arg ctx arg)
++  | E_app (f, [left; right])
++    when (is_and_bool f || is_or_bool f)
++         && (has_effect right || has_early_return right || has_loop right) ->
++      (* Sail Boolean operators short-circuit. Do not let Lean do-notation
++         hoist an effectful right operand out of the selected branch. *)
++      let literal value = E_aux (E_lit (L_aux (value, l)), (l, annot)) in
++      let yes, no =
++        if is_and_bool f then (right, literal L_false) else (literal L_true, right)
++      in
++      doc_exp as_monadic ctx (E_aux (E_if (left, yes, no), (l, annot)))
+   | E_app (f, args) -> (
+       let _, f_typ = Env.get_val_spec f env in
+       let implicits = get_fn_implicits f_typ in
+@@ -946,58 +1898,276 @@ and doc_exp (as_monadic : bool) ctx (E_aux (e, (l, annot)) as full_exp) =
+       let arg_names = Option.value ~default:[] arg_names in
+       let extern_id = if Env.is_extern f env "lean" then Some (Env.get_extern f env "lean") else None in
+       let d_id = Option.fold ~some:string ~none:(doc_id_ctor ~ren_ctor:true ctx f) extern_id in
+-      let d_args = List.map (d_of_arg ctx) args in
+-      let d_imargs = doc_implicit_args arg_names implicits d_args in
++      let d_id =
++        if IdSet.mem f !fuel_group && Option.is_none extern_id then
++          doc_id_ctor ctx (fuel_id f) ^^ space ^^ string fuel_var
++        else d_id
++      in
++      let res_cast, res_target =
++        match app_result_cast env f args full_exp with
++        | `No -> (false, None)
++        | `To c -> if suppress_here then (false, None) else (true, Some c)
++        | `Implicit -> if suppress_here then (false, None) else (true, None)
++      in
++      (* the call's result type is fixed by its context (not cast, not under an enclosing cast) *)
++      let ret_fixed = not (res_cast || suppress_here) in
++      let d_args =
++        List.mapi
++          (fun i a ->
++            suppress_res_cast :=
++              op_of_id extern_id <> `NotOp || app_arg_width_polymorphic env f args i || app_arg_needs_cast env f args i;
++            let d = d_of_arg ctx a in
++            suppress_res_cast := false;
++            let d =
++              if app_arg_expects_nat ctx env f i && exp_scalar_rep ctx a = `Int
++              then nat_cast_doc ctx (exp_loc a) ("argument:" ^ string_of_id f ^ ":" ^ string_of_int i) d
++              else d
++            in
++            if app_arg_needs_cast env f args i then cast_width_doc d
++            else if
++              (match a with E_aux (E_id _, _) -> true | _ -> false)
++              && is_bitvector_typ (typ_of a)
++              && bv_widths_differ (env_of a) (lean_typ_of a) (env_of a) (typ_of a)
++              && (not res_cast) && param_width_fixed_elsewhere ~ret_fixed env f args i
++            then cast_width_doc d
++            else if
++              (* callee pins the parameter width by a constant constraint (['N == 32]), argument width open *)
++              is_bitvector_typ (typ_of a)
++              && op_of_id extern_id = `NotOp
++              && (match destruct_bitvector (env_of a) (lean_typ_of a) with
++                 | Some aw -> not (nexp_is_closed aw)
++                 | None -> false
++                 | exception _ -> false)
++              && (param_width_pinned env f i || ((not res_cast) && closed_sibling_fixes env f args i))
++            then cast_width_doc d
++            else if
++              (* width-polymorphic parameter whose width Lean fixes from another argument or the result:
++                 cast a computed-width argument, or a variable when Sail flow-typed the call to a closed width *)
++              is_bitvector_typ (typ_of a)
++              && op_of_id extern_id = `NotOp
++              && app_arg_width_polymorphic env f args i
++              && (not res_cast) && param_width_fixed_elsewhere ~ret_fixed env f args i
++              && ((not (exp_lean_width_static a))
++                 ||
++                 (match (destruct_bitvector env (typ_of full_exp), destruct_bitvector (env_of a) (lean_typ_of a)) with
++                 | Some w, Some aw -> (
++                     nexp_is_closed w
++                     && (not (nexp_is_closed aw))
++                     &&
++                     (* only when the parameter is typed like the result *)
++                     match fn_typ_parts env f with
++                     | Some (arg_typs, ret) -> (
++                         match (destruct_bitvector env (List.nth arg_typs i), destruct_bitvector env ret) with
++                         | Some pw, Some rw -> nexp_identical pw rw
++                         | _ -> false
++                       )
++                     | None -> false
++                   )
++                 | _ -> false
++                 | exception _ -> false)
++                 ||
++                 (* parameter typed like the result ([bits('N)] -> [bits('N)]): the argument's Lean width must be
++                    the call's *)
++                 match fn_typ_parts env f with
++                 | Some (arg_typs, ret) -> (
++                     try
++                       (match (destruct_bitvector env (List.nth arg_typs i), destruct_bitvector env ret) with
++                       | Some pw, Some rw -> nexp_identical pw rw
++                       | _ -> false)
++                       && bv_widths_differ env (typ_of full_exp) (env_of a) (lean_typ_of a)
++                     with _ -> false
++                   )
++                 | None -> false)
++            then cast_width_doc d
++            else if
++              same_width_binop extern_id && i > 0
++              && (match args with
++                 | a0 :: _ when is_bitvector_typ (typ_of a) -> bv_widths_differ (env_of a0) (typ_of a0) (env_of a) (typ_of a)
++                 | _ -> false)
++            then cast_width_doc d
++            else if
++              same_width_binop extern_id
++              &&
++              (strict_width_static := true;
++               let st = exp_lean_width_static a in
++               strict_width_static := false;
++               not st)
++            then (
++              (* operand of a same-width operator whose Lean width is computed from integer terms *)
++              match destruct_bitvector env (typ_of a) with
++              | Some w -> (
++                  match nexp_const w with
++                  | Some c -> cast_width_doc ~target:c d
++                  | None when i > 0 ->
++                      (* second operand: the first operand's type is the target *)
++                      cast_width_doc d
++                  | None ->
++                      (* open first-operand width: name it (its kids are the function's own type variables here) *)
++                      parens (string "Sail.BitVec.castWidth (m := " ^^ doc_nexp ctx env w ^^ string ")" ^^ space ^^ d)
++                )
++              | None -> d
++            )
++            else d
++          )
++          args
++      in
++      let d_pins =
++        if Option.is_some extern_id then [] else
++        KBindings.bindings (pinned_width_kids env f)
++        |> List.map (fun (k, c) ->
++             let callee_ctx = { ctx with kid_id_renames = KBindings.empty } in
++             parens (doc_kid callee_ctx k ^^ string " := " ^^ doc_nexp ctx env c))
++      in
++      let d_imargs = d_pins @ doc_implicit_args arg_names implicits d_args in
++      let d_id, d_label = choice_label ctx (string_of_id f) d_id in
+       let d_args = List.map snd (List.filter (fun x -> not (fst x)) (List.combine implicits d_args)) in
+       let fn_monadic = not (Effects.function_is_pure f ctx.global.effect_info) in
+       match op_of_id extern_id with
+       | `Binop op ->
+           let e1 = List.nth d_args 0 in
+           let e2 = List.nth d_args 1 in
+-          let res = e1 ^^ space ^^ string op ^^ space ^^ e2 in
+-          wrap_with_pure as_monadic (parens res) |> nest 2
++          let res = parens (e1 ^^ space ^^ string op ^^ space ^^ e2) in
++          let concat_cast =
++            op = "+++" && not suppress_here &&
++            (match destruct_bitvector env (typ_of full_exp) with Some w -> not (nexp_is_closed w) | None -> false)
++          in
++          let res = if res_cast || concat_cast then cast_width_doc ?target:res_target res else res in
++          wrap_with_pure as_monadic res |> nest 2
+       | `Unop op ->
+           let e = List.nth d_args 0 in
+           let res = string op ^^ space ^^ e in
+           wrap_with_pure as_monadic (parens res) |> nest 2
+       | `NotOp ->
+-          nest 2
+-            (wrap_with_left_arrow ((not as_monadic) && fn_monadic)
+-               (wrap_with_pure (as_monadic && not fn_monadic) (parens (flow (break 1) ((d_id :: d_imargs) @ d_args))))
+-            )
++          let call = parens (flow (break 1) ((d_id :: d_label) @ d_imargs @ d_args)) in
++          let call =
++            match !measure_guard with
++            | Some (fname, mk_measure, cur_measure)
++              when fn_monadic && fname = string_of_id f && List.for_all (fun a -> not (has_effect a)) args ->
++                parens
++                  (string "if _h : " ^^ parens (mk_measure args) ^^ string ".toNat < " ^^ parens cur_measure
++                 ^^ string ".toNat then " ^^ call
++                 ^^ string " else throw (Sail.Error.Assertion \"termination measure\")"
++                  )
++            | _ -> call
++          in
++          let tuple_casts = if res_cast || suppress_here then None else app_tuple_result_casts env f args in
++          match tuple_casts with
++          | Some flags ->
++              let tf = tuple_cast_fun flags in
++              if fn_monadic && as_monadic then nest 2 (parens (tf ^^ string " <$>" ^^ space ^^ call))
++              else if fn_monadic then nest 2 (parens (tf ^^ space ^^ wrap_with_left_arrow true call))
++              else nest 2 (wrap_with_pure as_monadic (parens (tf ^^ space ^^ call)))
++          | None ->
++          if res_cast && fn_monadic then
++            (* a monadic result is always in a typed position (do-block result / ascribed let): take the target from
++               there, not from Sail's (possibly flow-typed, closed) width of the expression *)
++            if as_monadic then nest 2 (parens (cast_width_doc empty ^^ string " <$>" ^^ space ^^ call))
++            else nest 2 (cast_width_doc ?target:res_target (wrap_with_left_arrow true call))
++          else (
++            let call = if res_cast then cast_width_doc ?target:res_target call else call in
++            nest 2
++              (wrap_with_left_arrow ((not as_monadic) && fn_monadic)
++                 (wrap_with_pure (as_monadic && not fn_monadic) call)
++              )
++          )
+     )
+   | E_vector vals ->
+       if is_bitvector_typ (typ_of full_exp) then
+         nest 2
+           (wrap_with_pure as_monadic
+-             (parens (flow space [string "BitVec.join1"; brackets (separate_map comma_sp (d_of_arg ctx) vals)]))
++             (parens (flow space [string "BitVec.setWidth"; string (string_of_int (List.length vals)); parens (flow space [string "BitVec.join1"; brackets (separate_map comma_sp (d_of_arg ctx) vals)])]))
+           )
+       else
+         string "#v"
+         ^^ wrap_with_pure as_monadic (brackets (nest 2 (separate_map comma_sp (d_of_arg ctx) (List.rev vals))))
+   | E_typ (typ, e) ->
+-      if has_effect e then doc_exp as_monadic ctx e
+-      else wrap_with_pure as_monadic (parens (separate space [doc_exp false ctx e; colon; doc_typ ctx env typ]))
++      if has_effect e then (
++        suppress_res_cast := suppress_here;
++        doc_exp as_monadic ctx e
++      )
++      else (
++        (* L5: a Sail type ascription between equal-but-differently-written bitvector widths *)
++        let need =
++          is_bitvector_typ typ
++          && (bv_widths_differ env typ (env_of e) (typ_of e) || not (exp_lean_width_static e))
++        in
++        suppress_res_cast := need || suppress_here;
++        let d = doc_exp false ctx e in
++        let d = if need then cast_width_doc d else d in
++        wrap_with_pure as_monadic (parens (separate space [d; colon; doc_typ ctx env typ]))
++      )
+   | E_tuple es -> wrap_with_pure as_monadic (parens (separate_map (comma ^^ space) (d_of_arg ctx) es))
+   | E_let (lpat, lexp, e') | E_internal_plet (lpat, lexp, e') ->
+       let has_loop = has_loop lexp in
+       let is_arrow_do = match e with E_let _ when not has_loop -> false | _ -> true in
+       let id_typ = doc_pat ctx false lpat in
+-      let typ_ascription = doc_pat_typ_ascription ctx env lpat in
+-      let ctx = update_ctx_pat ctx lpat in
++      let typ_ascription =
++        match doc_pat_typ_ascription ctx env lpat with
++        | None when has_effect lexp || has_loop -> Some (doc_typ ctx env (typ_of lexp))
++        | None when scalar_rep ctx env (typ_of lexp) = `Nat -> Some (string "Nat")
++        | None when scalar_rep ctx env (typ_of lexp) = `Int -> Some (string "Int")
++        | ascription -> ascription
++      in
++      let rep = match typ_ascription with
++        | Some asc ->
++            let b = Buffer.create 16 in ToBuffer.pretty 1. 100000 b asc;
++            (match Buffer.contents b with "Nat" -> `Nat | "Int" -> `Int | _ -> `Other)
++        | None -> exp_scalar_rep ctx lexp in
++      let rec bind_scalar ctx (P_aux (p, _) as pat) = match p with
++        | P_id id -> { ctx with scalar_locals = Bindings.add id rep ctx.scalar_locals }
++        | P_typ (_, p) | P_var (p, _) | P_as (p, _) -> bind_scalar ctx p
++        | P_tuple ps ->
++            (* A monadic tuple annotation can widen a positive component to Int.
++               Conservatively mark scalar components Int; checked conversion also
++               accepts an actual Nat through Lean's value-preserving Nat-to-Int. *)
++            let rec component ctx (P_aux (p, _) as pat) = match p with
++              | P_id id ->
++                  let r = match scalar_rep ctx (env_of_pat pat) (typ_of_pat pat) with
++                    | `Nat | `Int -> `Int | _ -> `Other in
++                  { ctx with scalar_locals = Bindings.add id r ctx.scalar_locals }
++              | P_typ (_, p) | P_var (p, _) | P_as (p, _) -> component ctx p
++              | P_tuple ps -> List.fold_left component ctx ps
++              | _ -> ctx
++            in List.fold_left component ctx ps
++        | _ -> ctx
++      in
++      let ctx = bind_scalar (update_ctx_pat ctx lpat) lpat in
++      (* L5: an unascribed let gives no expected type, so the bound expression gets no implicit-target cast *)
++      let doc_lexp_untyped m =
++        suppress_res_cast := true;
++        doc_exp m ctx lexp
++      in
++      (* L5: monadic ascribed let whose bound expression Sail typed with a different width than the pattern
++         ([let prod : bits('N) = FPAdd_BF16(...)] typed bits(32) under ['N == 32]) *)
++      let doc_lexp_monadic_typed () =
++        let need =
++          try bv_widths_differ (env_of_pat lpat) (typ_of_pat lpat) (env_of lexp) (typ_of lexp) with _ -> false
++        in
++        let nat_need = rep = `Nat && exp_scalar_rep ctx lexp = `Int in
++        if nat_need then
++          parens (string "(fun n => Sail.Int.toNatChecked n) <$>" ^^ space ^^ parens (doc_exp true ctx lexp))
++        else if not need then doc_exp true ctx lexp
++        else (
++          match lexp with
++          | E_aux ((E_app _ | E_id _), _) ->
++              suppress_res_cast := true;
++              parens (cast_width_doc empty ^^ string " <$>" ^^ space ^^ parens (doc_exp true ctx lexp))
++          | E_aux (x, (l', a')) -> doc_exp true ctx (E_aux (x, (l', replace_typ (typ_of_pat lpat) a')))
++        )
++      in
+       let pp_let_line_f l = group (nest 2 (flow (break 1) l)) in
+       let pp_let_line =
+         if has_effect lexp || has_loop then
+           if is_unit (typ_of lexp) && is_anonymous_pat lpat then doc_exp true ctx lexp
+           else (
+             match (is_arrow_do, typ_ascription) with
+-            | true, None -> pp_let_line_f [separate space [string "let"; id_typ; leftarrowdo]; doc_exp true ctx lexp]
+-            | false, None -> pp_let_line_f [separate space [string "let"; id_typ; leftarrow]; doc_exp true ctx lexp]
++            | true, None -> pp_let_line_f [separate space [string "let"; id_typ; leftarrowdo]; doc_lexp_untyped true]
++            | false, None -> pp_let_line_f [separate space [string "let"; id_typ; leftarrow]; doc_lexp_untyped true]
+             | true, Some asc ->
+                 pp_let_line_f
+                   ([
+                      separate space [string "let"; id_typ; leftarrow; string "(("; string "do"];
+-                     doc_exp true ctx lexp;
++                     doc_lexp_monadic_typed ();
+                      string ")";
+                      colon;
+                    ]
+@@ -1008,7 +2178,7 @@ and doc_exp (as_monadic : bool) ctx (E_aux (e, (l, annot)) as full_exp) =
+                 pp_let_line_f
+                   ([
+                      separate space [string "let"; id_typ; leftarrow; string "(("];
+-                     doc_exp true ctx lexp;
++                     doc_lexp_monadic_typed ();
+                      string ")";
+                      colon;
+                    ]
+@@ -1019,12 +2189,46 @@ and doc_exp (as_monadic : bool) ctx (E_aux (e, (l, annot)) as full_exp) =
+         else (
+           match typ_ascription with
+           | Some asc ->
+-              pp_let_line_f [separate space [string "let"; id_typ; colon; asc; coloneq]; doc_exp false ctx lexp]
+-          | None -> pp_let_line_f [separate space [string "let"; id_typ; coloneq]; doc_exp false ctx lexp]
++              (* L5: ascribed bitvector let whose bound expression Sail typed with a different (equal) width *)
++              let need =
++                match
++                  (destruct_bitvector (env_of_pat lpat) (typ_of_pat lpat), destruct_bitvector (env_of lexp) (typ_of lexp))
++                with
++                | Some w, Some v ->
++                    ((not (nexp_is_closed w && nexp_is_closed v)) && not (nexp_identical (nexp_simp w) (nexp_simp v)))
++                    || not (exp_lean_width_static lexp)
++                | _ -> false
++              in
++              suppress_res_cast := need;
++              let d = doc_exp false ctx lexp in
++              let d = if need then cast_width_doc d else d in
++              let d = if rep = `Nat && exp_scalar_rep ctx lexp = `Int
++                      then nat_cast_doc ctx (exp_loc lexp) "ascribed-let" d else d in
++              pp_let_line_f [separate space [string "let"; id_typ; colon; asc; coloneq]; d]
++          | None -> pp_let_line_f [separate space [string "let"; id_typ; coloneq]; doc_lexp_untyped false]
+         )
+       in
+-      pp_let_line ^^ hardline ^^ doc_exp as_monadic ctx e'
+-  | E_internal_return e -> doc_exp false ctx e (* ??? *)
++      pp_let_line ^^ hardline ^^ tail_doc (fun m s -> doc_exp m ctx s) as_monadic e'
++  | E_internal_return e -> (
++      if scalar_rep ctx env (typ_of full_exp) = `Nat && exp_scalar_rep ctx e = `Int then
++        wrap_with_pure as_monadic ~with_parens:true (nat_cast_doc ctx (exp_loc e) "return" (doc_exp false ctx e))
++      else
++      (* L5: [return(result)] where [result : bits(1 + 'E + 'F)] and the function returns [bits('N)] *)
++      match branch_needs_cast full_exp e with
++      | Some target -> (
++          match e with
++          | E_aux ((E_app _ | E_id _ | E_lit _ | E_vector _ | E_field _), _) ->
++              suppress_res_cast := true;
++              wrap_with_pure as_monadic ~with_parens:true (cast_width_doc ?target (doc_exp false ctx e))
++          | E_aux (x, (l', a')) ->
++              (* compound returned value: push the expected width into its tails *)
++              wrap_with_pure as_monadic ~with_parens:true
++                (doc_exp false ctx (E_aux (x, (l', replace_typ (typ_of full_exp) a'))))
++        )
++      | None ->
++          suppress_res_cast := suppress_here;
++          wrap_with_pure as_monadic ~with_parens:true (doc_exp false ctx e)
++    )
+   | E_struct (_, fexps) ->
+       let args = List.map d_of_field fexps in
+       wrap_with_pure as_monadic (braces (space ^^ align (separate hardline args) ^^ space))
+@@ -1043,23 +2247,78 @@ and doc_exp (as_monadic : bool) ctx (E_aux (e, (l, annot)) as full_exp) =
+         || as_monadic
+       in
+       let cases = separate_map hardline (doc_match_clause is_match_bv as_monadic' ctx) brs in
+-      string (match_or_match_bv is_match_bv brs) ^^ d_of_arg ctx discr ^^ string " with" ^^ hardline ^^ cases
++      (* Fork (opt-in): Sail proved the discriminant has a constant width, but the Lean type is an unreduced
++         width expression (e.g. extractLsb x (4*i+3) (4*i)), so literal patterns fail dependent elimination.
++         [BitVec.setWidth N] is the identity at that width. *)
++      let discr_doc =
++        let d = d_of_arg ctx discr in
++        match discr with
++        | E_aux ((E_app _ | E_id _), _) when !opt_const_width_match -> (
++            (* the width of a bitvector literal pattern is the width Sail checked for the discriminant *)
++            let rec lit_width (P_aux (p, _)) =
++              match p with
++              | P_lit (L_aux (L_bin b, _)) -> Some (String.length (string_of_bin_lit ~group_separator:"" b))
++              | P_lit (L_aux (L_hex h, _)) -> Some (4 * String.length (string_of_hex_lit ~group_separator:"" ~case:Uppercase h))
++              | P_typ (_, p) | P_as (p, _) -> lit_width p
++              | _ -> None
++            in
++            let pat_width =
++              List.find_map
++                (fun (Pat_aux (pe, _)) -> match pe with Pat_exp (p, _) | Pat_when (p, _, _) -> lit_width p)
++                brs
++            in
++            let is_id = match discr with E_aux (E_id _, _) -> true | _ -> false in
++            let const_width =
++              match destruct_bitvector env (typ_of discr) with
++              | Some (Nexp_aux (Nexp_constant _, _)) when is_id -> None (* variable already has a literal width *)
++              | Some n -> (
++                  match nexp_simp n with
++                  | Nexp_aux (Nexp_constant c, _) -> Some (Big_int.to_int c)
++                  | _ -> pat_width
++                )
++              | None -> None
++            in
++            (* Fork: an id whose width is a non-literal expression (e.g. 0 + (base + 1 - base + 1)) also needs the cast;
++               full Arm AArch32_RemappedTEXDecode elaborated for >20 min without it. *)
++            let const_width = if is_id && pat_width = None then None else const_width in
++            match const_width with
++            | Some c -> parens (string ("BitVec.setWidth " ^ string_of_int c) ^^ space ^^ d)
++            | None -> d
++          )
++        | _ -> d
++      in
++      string (match_or_match_bv is_match_bv brs) ^^ discr_doc ^^ string " with" ^^ hardline ^^ cases
+   | E_assign ((LE_aux (le_act, tannot) as le), e) ->
+       wrap_with_left_arrow (not as_monadic)
+         ( match le_act with
+-        | LE_id id | LE_typ (_, id) -> string "writeReg " ^^ doc_id_ctor ctx id ^^ space ^^ d_of_arg ctx e
+-        | LE_deref e' -> string "writeRegRef " ^^ d_of_arg ctx e' ^^ space ^^ d_of_arg ctx e
++        | LE_id id | LE_typ (_, id) ->
++            record_reg_access ctx.cur_fn "W" (string_of_id id);
++            string "writeReg " ^^ doc_id_ctor ctx id ^^ space ^^ d_of_arg ctx e
++        | LE_deref e' ->
++            record_reg_access ctx.cur_fn "W" ("*" ^ string_of_exp e');
++            string "writeRegRef " ^^ d_of_arg ctx e' ^^ space ^^ d_of_arg ctx e
+         | _ -> failwith ("assign " ^ string_of_lexp le ^ "not implemented yet")
+         )
+   | E_if (i, t, e) ->
+       let statements_monadic = as_monadic || has_effect t || has_effect e in
++      let branch_doc br =
++        if suppress_here then (
++          (* an enclosing cast covers the branches *)
++          suppress_res_cast := true;
++          wrap_exp statements_monadic ctx br
++        )
++        else tail_doc (fun m s -> wrap_exp m ctx s) statements_monadic br
++      in
+       nest 2 (string "if (" ^^ nest 1 (d_of_arg ctx i) ^^ string " : Bool)")
+       ^^ hardline
+-      ^^ prefix 2 1 (string "then") (wrap_exp statements_monadic ctx t)
++      ^^ prefix 2 1 (string "then") (branch_doc t)
+       ^^ hardline
+-      ^^ prefix 2 1 (string "else") (wrap_exp statements_monadic ctx e)
++      ^^ prefix 2 1 (string "else") (branch_doc e)
+       |> wrap_with_left_arrow (statements_monadic && not as_monadic)
+-  | E_ref id -> parens (string ".Reg " ^^ doc_id_ctor ctx id)
++  | E_ref id ->
++      (* Fork (structured registers): a register reference is the generated lens [Register.<id>], not [.Reg <id>]. *)
++      if !opt_structured_registers then string "Register." ^^ doc_id_ctor ctx id
++      else parens (string ".Reg " ^^ doc_id_ctor ctx id)
+   | E_exit _ -> string "throw Error.Exit"
+   | E_throw e ->
+       let arrow = if as_monadic then empty else leftarrow in
+@@ -1075,7 +2334,7 @@ and doc_exp (as_monadic : bool) ctx (E_aux (e, (l, annot)) as full_exp) =
+         ^^ space
+         ^^ parens (string "fun the_exception => " ^^ hardline ^^ cases)
+         )
+-  | E_assert (e1, e2) -> string "assert " ^^ d_of_arg ctx e1 ^^ space ^^ d_of_arg ctx e2
++  | E_assert (e1, e2) -> string (ctx.global.out_name_camel ^ ".assert ") ^^ d_of_arg ctx e1 ^^ space ^^ d_of_arg ctx e2
+   | E_list es -> brackets (separate_map comma_sp (doc_exp as_monadic ctx) es)
+   | E_cons (hd_e, tl_e) -> parens (separate space [doc_exp false ctx hd_e; string "::"; doc_exp false ctx tl_e])
+   | _ -> failwith ("Expression " ^ string_of_exp_con full_exp ^ " " ^ string_of_exp full_exp ^ " not translatable yet.")
+@@ -1121,7 +2380,7 @@ let rec add_path_renamings ~path ctx (P_aux (pat, pat_annot)) (Typ_aux (typ, typ
+     )
+   | _ -> ctx
+ 
+-let doc_funcl_init global (FCL_aux (FCL_funcl (id, pexp), annot)) =
++let doc_funcl_init ?(fuel = false) global (FCL_aux (FCL_funcl (id, pexp), annot)) =
+   let env = env_of_tannot (snd annot) in
+   let tq, typ = Env.get_val_spec_orig id env in
+   let arg_typs, ret_typ, _ =
+@@ -1147,7 +2406,8 @@ let doc_funcl_init global (FCL_aux (FCL_funcl (id, pexp), annot)) =
+         (*failwith "Argument pattern not translatable yet."*)
+     )
+   in
+-  let ctx = context_init env global in
++  let ctx = { (context_init env global) with cur_fn = string_of_id id } in
++  let binder_ids = List.map (fun (_, i, _) -> i) binders in
+   let ctx, binders, fixup_binders =
+     List.fold_left
+       (fun (ctx, bs, fixup_binders) (pat, i, t) ->
+@@ -1179,14 +2439,46 @@ let doc_funcl_init global (FCL_aux (FCL_funcl (id, pexp), annot)) =
+   let ctx =
+     { ctx with in_sail_monad = is_monadic; in_except_monad = (if early_return then Some doc_ret_typ_orig else None) }
+   in
+-  let decl_val = decl_val @ dec_val_end in
+   let partiality = if IdSet.mem id !opt_partial_functions then string "partial" else empty in
+   let computability = if IdSet.mem id !opt_noncomputable_functions then string "noncomputable" else empty in
+-  ( typ_quant_comment,
+-    separate space
+-      (remove_empties [partiality; computability; string "def"; doc_id_ctor ctx id] @ binders @ [colon] @ decl_val),
+-    ctx,
+-    fixup_binders
++  let has_label = Hashtbl.mem choice_initialisers (string_of_id id) in
++  let label_binder = if has_label then [string "(ℓ : ChoiceLabel)"] else [] in
++  if not fuel then
++    ( typ_quant_comment,
++      separate space
++        (remove_empties [partiality; computability; string "def"; doc_id_ctor ctx id]
++        @ label_binder @ binders @ [colon] @ decl_val @ dec_val_end
++        ),
++      ctx,
++      fixup_binders,
++      None
++    )
++  else (
++    (* Fork: fuel-indexed definition: [def f_fuel (fuel_rec : Nat) <binders> : <ret> :=]; the do-block opener goes
++       in the [fuel_rec + 1] branch. The wrapper passes every argument by name. *)
++    let named i = parens (separate space [doc_id_ctor ctx i; coloneq; doc_id_ctor ctx i]) in
++    let wrapper =
++      prefix 2 1
++        (separate space
++           (remove_empties [computability; string "def"; doc_id_ctor ctx id] @ label_binder @ binders @ [colon] @ decl_val)
++        )
++        (flow (break 1)
++           ([doc_id_ctor ctx (fuel_id id); string (string_of_int !opt_default_loop_fuel)]
++           @ (if has_label then [string "(ℓ := ℓ)"] else [])
++           @ List.map named binder_ids
++           )
++        )
++    in
++    ( typ_quant_comment,
++      separate space
++        (remove_empties [computability; string "def"; doc_id_ctor ctx (fuel_id id)]
++        @ [parens (string (fuel_var ^ " : Nat"))]
++        @ label_binder @ binders @ [colon] @ decl_val
++        ),
++      ctx,
++      fixup_binders,
++      Some (separate space dec_val_end, wrapper)
++    )
+   )
+ 
+ let mapping_regex = Str.regexp "_\\(forward\\|backwards\\)\\(_matches\\)?$"
+@@ -1215,7 +2507,46 @@ let doc_funcl_body fixup_binders ctx (FCL_aux (FCL_funcl (id, pexp), annot)) =
+      this adds a let binding at the beginning of the function, of the form [let x := (arg0, arg1)] *)
+   let exp = fixup_binders exp in
+   let is_monadic = has_effect exp || not (Effects.function_is_pure id ctx.global.effect_info) in
+-  if untranslatable_mapping id exp then string "throw Error.Exit" else doc_exp is_monadic (context_with_env ctx env) exp
++  (* L5: the body's Sail width may be written differently from the declared result width ([1 + 'E + 'F] vs
++     ['N]); retype the body with the declared result so the tail-position casts compare against it *)
++  let ret_typ = match Env.get_val_spec id env with _, Typ_aux (Typ_fn (_, ret), _) -> Some ret | _ -> None | exception _ -> None in
++  let mismatch =
++    match ret_typ with
++    | Some ret -> (
++        try
++          match (destruct_bitvector env ret, destruct_bitvector (env_of exp) (typ_of exp)) with
++          | Some w, Some v ->
++              (not (nexp_is_closed w && nexp_is_closed v)) && not (nexp_identical (nexp_simp w) (nexp_simp v))
++          | _ -> false
++        with _ -> false
++      )
++    | None -> false
++  in
++  let leaf_like (E_aux (x, _)) = match x with E_app _ | E_id _ | E_lit _ | E_vector _ | E_field _ -> true | _ -> false in
++  let ctx' = context_with_env ctx env in
++  let nat_ret = match Env.get_val_spec_orig id env with
++    | _, Typ_aux (Typ_fn (_, ret), _) when scalar_rep ctx' env ret = `Nat -> true
++    | _ -> false | exception _ -> false in
++  if untranslatable_mapping id exp then string "throw Error.Exit"
++  else if nat_ret then (
++    if leaf_like exp && exp_scalar_rep ctx' exp = `Int then
++      if is_monadic && has_effect exp then
++        parens (string "(fun n => Sail.Int.toNatChecked n) <$>" ^^ space ^^ parens (doc_exp true ctx' exp))
++      else wrap_with_pure is_monadic (nat_cast_doc ctx' (exp_loc exp) "function-result" (doc_exp false ctx' exp))
++    else
++      let E_aux (x, (l', a')) = exp in
++      doc_exp is_monadic ctx' (E_aux (x, (l', replace_typ nat_typ a')))
++  )
++  else if mismatch && leaf_like exp then (
++    suppress_res_cast := true;
++    if is_monadic && has_effect exp then parens (string "Sail.BitVec.castWidth <$>" ^^ space ^^ doc_exp true ctx' exp)
++    else wrap_with_pure is_monadic (cast_width_doc (doc_exp false ctx' exp))
++  )
++  else if mismatch then (
++    let (E_aux (x, (l', a'))) = exp in
++    doc_exp is_monadic ctx' (E_aux (x, (l', replace_typ (Option.get ret_typ) a')))
++  )
++  else doc_exp is_monadic ctx' exp
+ 
+ let doc_termination fixup_binders ctx fnpat (Rec_aux (meas, _)) =
+   match meas with
+@@ -1233,26 +2564,67 @@ let doc_termination fixup_binders ctx fnpat (Rec_aux (meas, _)) =
+           )
+       in
+       let term_by = string "termination_by " ^^ parens term ^^ string ".toNat" in
+-      hardline ^^ term_by
++      hardline ^^ term_by ^^ hardline
++      ^^ string "decreasing_by all_goals first | assumption | (simp_wf; assumption) | simp_all"
+ 
+ let pat_of_funcl (FCL_aux (FCL_funcl (_, funcl), _)) =
+   match funcl with Pat_aux (Pat_exp (pat, _), _) -> pat | Pat_aux (Pat_when (pat, _, _), _) -> pat
+ 
+-let doc_funcl ctx meas funcl =
+-  let comment, signature, ctx, fixup_binders = doc_funcl_init ctx.global funcl in
++(* Returns the definition and, for a fuel-indexed definition, its wrapper (printed after any mutual block). *)
++let doc_funcl ?(fuel = false) ctx meas funcl =
++  let comment, signature, ctx, fixup_binders, fuel_parts = doc_funcl_init ~fuel ctx.global funcl in
+   let fnpat = pat_of_funcl funcl in
+-  let termination = doc_termination fixup_binders ctx fnpat meas in
+-  comment ^^ nest 2 (signature ^^ hardline ^^ doc_funcl_body fixup_binders ctx funcl) ^^ termination
++  match fuel_parts with
++  | None ->
++      let termination = doc_termination fixup_binders ctx fnpat meas in
++      let (FCL_aux (FCL_funcl (fid, _), _)) = funcl in
++      (match meas with
++      | Rec_aux (Rec_measure (pat, mexp), _) ->
++          let mk args_exp =
++            casts_disabled := true;
++            let d =
++              doc_exp false ctx
++                (fixup_binders (E_aux (E_let (pat, args_exp, mexp), (Unknown, mk_tannot ctx.env (typ_of mexp)))))
++            in
++            casts_disabled := false;
++            d
++          in
++          let mk_args args =
++            match args with
++            | [a] -> mk a
++            | _ -> mk (E_aux (E_tuple args, (Unknown, mk_tannot ctx.env (tuple_typ (List.map typ_of args)))))
++          in
++          measure_guard := Some (string_of_id fid, mk_args, mk (Rewrites.pat_to_exp (env_of_pat fnpat) fnpat))
++      | _ -> measure_guard := None);
++      let body = doc_funcl_body fixup_binders ctx funcl in
++      measure_guard := None;
++      (comment ^^ nest 2 (signature ^^ hardline ^^ body) ^^ termination, None)
++  | Some (opener, wrapper) ->
++      let (FCL_aux (FCL_funcl (id, _), _)) = funcl in
++      let body = doc_funcl_body fixup_binders ctx funcl in
++      let exhausted =
++        string "| 0 =>" ^^ space ^^ string "recursionFuelExhausted" ^^ space
++        ^^ string ("\"" ^ String.escaped (string_of_id id) ^ "\"")
++      in
++      let succ = nest 2 (string ("| " ^ fuel_var ^ " + 1 =>") ^^ space ^^ opener ^^ hardline ^^ body) in
++      let d =
++        comment
++        ^^ nest 2
++             (signature ^^ hardline ^^ string ("match " ^ fuel_var ^ " with") ^^ hardline ^^ exhausted ^^ hardline ^^ succ)
++        ^^ hardline
++        ^^ string ("termination_by structural " ^ fuel_var)
++      in
++      (d, Some (comment ^^ wrapper))
+ 
+ let string_of_pexp p =
+   let pat, guard, exp, _ = destruct_pexp p in
+   let guard_str = match guard with None -> "" | Some guard -> " if " ^ string_of_exp guard in
+   "| " ^ string_of_pat pat ^ guard_str ^ " -> " ^ string_of_exp exp ^ "\n"
+ 
+-let doc_fundef ctx (FD_aux (FD_function (meas, typa, fcls), fannot) as full_fundef) =
++let doc_fundef ?(fuel = false) ctx (FD_aux (FD_function (meas, typa, fcls), fannot) as full_fundef) =
+   match fcls with
+   | [] -> failwith "FD_function with empty function list"
+-  | [funcl] -> doc_funcl ctx meas funcl
++  | [funcl] -> doc_funcl ~fuel ctx meas funcl
+   | funcls ->
+       failwith
+         (List.fold_left
+@@ -1376,6 +2748,185 @@ let doc_val ctx pat exp =
+   in
+   (global, nest 2 (group (string "def" ^^ space ^^ idpp ^^ typpp ^^ space ^^ coloneq ^/^ base_pp)))
+ 
++let render_doc doc =
++  let b = Buffer.create 4096 in
++  ToBuffer.pretty 1. !opt_line_width b doc;
++  Buffer.contents b
++
++(* Fork: split the generated [initialize_registers] (one straight-line do block, one undefined draw + write per
++   register) into [initialize_registers_<k>] chunks of about [opt_init_chunk] register writes, called in order.
++   Statements and their order are unchanged; a cut is only made where no later statement uses a variable bound
++   before it. Falls back to the unsplit text if the shape is not the expected one. *)
++let opt_init_chunk : int ref = ref 48
++
++let split_initialize_registers ctx text =
++  let header = "def initialize_registers (_ : Unit) : SailM Unit := do" in
++  let lines = String.split_on_char '\n' text in
++  let is_stmt_start l = String.length l > 2 && String.sub l 0 2 = "  " && l.[2] <> ' ' in
++  match lines with
++  | h :: body when String.trim h = header && !opt_init_chunk > 0 -> (
++      let rec trim_end = function [] -> [] | l :: ls -> if String.trim l = "" && List.for_all (fun x -> String.trim x = "") ls then [] else l :: trim_end ls in
++      let body = trim_end body in
++      (* group lines into statements *)
++      let stmts = ref [] and cur = ref [] in
++      let ok = ref true in
++      List.iter
++        (fun l ->
++          if is_stmt_start l then (
++            if !cur <> [] then stmts := List.rev !cur :: !stmts;
++            cur := [l]
++          )
++          else if String.length l > 2 && String.sub l 0 3 = "   " && !cur <> [] then cur := l :: !cur
++          else ok := false
++        )
++        body;
++      if !cur <> [] then stmts := List.rev !cur :: !stmts;
++      let stmts = Array.of_list (List.rev !stmts) in
++      let n = Array.length stmts in
++      if (not !ok) || n = 0 then text
++      else (
++        let var_re = Str.regexp "w__[0-9]+" in
++        let vars_of s =
++          let rec go pos acc = match Str.search_forward var_re s pos with
++            | p -> go (p + 1) (Str.matched_string s :: acc)
++            | exception Not_found -> acc in
++          go 0 []
++        in
++        let bound = Array.make n None in
++        let last_use = Hashtbl.create 4096 in
++        Array.iteri
++          (fun i st ->
++            let s = String.concat "\n" st in
++            let first = List.hd st in
++            let b =
++              if String.length first > 6 && String.sub first 0 6 = "  let " then
++                (match Str.search_forward var_re first 6 with p when p = 6 -> Some (Str.matched_string first) | _ -> None | exception Not_found -> None)
++              else None
++            in
++            bound.(i) <- b;
++            List.iter (fun v -> if Some v <> b then Hashtbl.replace last_use v i) (vars_of s)
++          )
++          stmts;
++        let chunks = ref [] and cur = ref [] and writes = ref 0 and pending = ref (-1) in
++        Array.iteri
++          (fun i st ->
++            cur := st :: !cur;
++            (match bound.(i) with Some v -> pending := max !pending (Option.value ~default:i (Hashtbl.find_opt last_use v)) | None -> ());
++            let first = List.hd st in
++            if String.length first > 11 && String.sub first 0 11 = "  writeReg " then incr writes;
++            if !writes >= !opt_init_chunk && !pending <= i then (
++              chunks := List.rev !cur :: !chunks;
++              cur := [];
++              writes := 0
++            )
++          )
++          stmts;
++        if !cur <> [] then chunks := List.rev !cur :: !chunks;
++        let chunks = List.rev !chunks in
++        if List.length chunks <= 1 then text
++        else (
++          (* H11: chunking happens after AST access collection. Record the actual
++             emitted functions, not writes on their call-only wrapper. *)
++          Hashtbl.filter_map_inplace
++            (fun (fn, kind, _) () -> if fn = "initialize_registers" && kind = "W" then None else Some ())
++            reg_footprint;
++          let register_names =
++            Bindings.bindings (Env.get_registers ctx.env)
++            |> List.map (fun (id, _) -> (render_doc (doc_id_ctor ctx id), string_of_id id))
++          in
++          let write_re = Str.regexp "writeReg[ \t\n]+\\([^ \t\n()]+\\)" in
++          List.iteri (fun k ch ->
++            let fn = Printf.sprintf "initialize_registers_%d" k in
++            let text = String.concat "\n" (List.concat ch) in
++            let rec collect pos =
++              match Str.search_forward write_re text pos with
++              | _ ->
++                  let printed = Str.matched_group 1 text in
++                  let next = Str.match_end () in
++                  let raw = match List.assoc_opt printed register_names with
++                    | Some raw -> raw
++                    | None -> failwith ("Unknown initializer register in " ^ fn ^ ": " ^ printed)
++                  in
++                  record_reg_access fn "W" raw;
++                  collect next
++              | exception Not_found -> ()
++            in collect 0
++          ) chunks;
++          let b = Buffer.create (String.length text + 4096) in
++          List.iteri
++            (fun k ch ->
++              Printf.bprintf b "def initialize_registers_%d (_ : Unit) : SailM Unit := do\n" k;
++              List.iter (fun st -> List.iter (fun l -> Buffer.add_string b l; Buffer.add_char b '\n') st) ch;
++              let last = List.hd (List.rev ch) in
++              let lf = List.hd last in
++              if String.length lf > 6 && String.sub lf 0 6 = "  let " then Buffer.add_string b "  pure ()\n";
++              Buffer.add_char b '\n'
++            )
++            chunks;
++          Buffer.add_string b (header ^ "\n");
++          List.iteri (fun k _ -> Printf.bprintf b "  initialize_registers_%d ()\n" k) chunks;
++          Buffer.add_char b '\n';
++          Buffer.contents b
++        )
++      )
++    )
++  | _ -> text
++
++(* Fork: the functions of [fdefs] (one definition or a mutual block) that are printed fuel-indexed: all of them
++   when some function lacks a termination measure and some function calls one of the group (recursion). *)
++let fuel_needed fdefs =
++  let ids = List.fold_left (fun s fd -> IdSet.add (id_of_fundef fd) s) IdSet.empty fdefs in
++  let unmeasured =
++    List.exists (function FD_aux (FD_function (Rec_aux (Rec_measure _, _), _, _), _) -> false | _ -> true) fdefs
++  in
++  let calls_group (FD_aux (FD_function (_, _, fcls), _)) =
++    let found = ref false in
++    let alg =
++      {
++        Rewriter.id_exp_alg with
++        e_app =
++          (fun (f, args) ->
++            if IdSet.mem f ids then found := true;
++            E_app (f, args)
++          );
++      }
++    in
++    List.iter
++      (fun (FCL_aux (FCL_funcl (_, pexp), _)) ->
++        let _, guard, e, _ = destruct_pexp pexp in
++        ignore (Rewriter.fold_exp alg e);
++        Option.iter (fun g -> ignore (Rewriter.fold_exp alg g)) guard
++      )
++      fcls;
++    !found
++  in
++  if unmeasured && List.exists calls_group fdefs then ids else IdSet.empty
++
++(* Fork: print one definition or a mutual block; wrappers of fuel-indexed functions follow the block. *)
++let doc_fundef_group ctx fdefs =
++  let ids = fuel_needed fdefs in
++  fuel_group := ids;
++  let ds = List.map (fun fdef -> doc_fundef ~fuel:(not (IdSet.is_empty ids)) ctx fdef) fdefs in
++  fuel_group := IdSet.empty;
++  (List.map fst ds, List.filter_map snd ds)
++
++let doc_mutrec ctx fdefs =
++  let funs, wrappers = doc_fundef_group ctx fdefs in
++  string "mutual" ^^ hardline ^^ separate hardline funs ^^ hardline ^^ string "end" ^^ hardline
++  ^^ concat (List.map (fun w -> hardline ^^ w ^^ hardline) wrappers)
++
++let doc_fundef_top ctx fdef =
++  let d =
++    match doc_fundef_group ctx [fdef] with
++    | [d], [] -> d
++    | [d], [w] -> d ^^ hardline ^^ hardline ^^ w
++    | _ -> Reporting.unreachable Parse_ast.Unknown __POS__ "one definition"
++  in
++  let d = group d ^/^ hardline in
++  if string_of_id (id_of_fundef fdef) = "initialize_registers" && !opt_init_chunk > 0 then
++    string (split_initialize_registers ctx (render_doc d))
++  else d
++
+ let should_print_function_def def =
+   match def with
+   | DEF_aux (DEF_fundef fdef, dannot) -> not (Env.is_extern (id_of_fundef fdef) dannot.env "lean")
+@@ -1389,12 +2940,11 @@ let rec doc_defs_rec ctx defs types (former_funcs : document list) (docdefs : do
+       let env = dannot.env in
+       let pp_f =
+         if Env.is_extern (id_of_fundef fdef) env "lean" then docdefs
+-        else docdefs ^^ group (doc_fundef ctx fdef) ^/^ hardline
++        else docdefs ^^ doc_fundef_top ctx fdef
+       in
+       doc_defs_rec ctx defs' types former_funcs pp_f
+   | DEF_aux (DEF_internal_mutrec fdefs, dannot) :: defs' ->
+-      let funs = separate_map hardline (fun fdef -> doc_fundef ctx fdef) fdefs in
+-      let res = string "mutual" ^^ hardline ^^ funs ^^ hardline ^^ string "end" ^^ hardline in
++      let res = doc_mutrec ctx fdefs in
+       doc_defs_rec ctx defs' types former_funcs (docdefs ^^ hardline ^^ res ^^ hardline)
+   | DEF_aux (DEF_type tdef, _) :: defs' when List.mem (string_of_id (id_of_type_def tdef)) !opt_extern_types ->
+       doc_defs_rec ctx defs' types former_funcs docdefs
+@@ -1417,6 +2967,114 @@ let rec doc_defs_rec ctx defs types (former_funcs : document list) (docdefs : do
+ 
+ let doc_defs ctx defs = doc_defs_rec ctx defs empty [] empty
+ 
++(* Fork (module splitting): like [doc_defs_rec], but keep one document per printable definition, threading
++   [ctx] in the same order so the text of every definition is unchanged. *)
++let rec doc_defs_split ctx defs types acc =
++  match defs with
++  | [] -> (types, List.rev acc)
++  | (DEF_aux (DEF_fundef fdef, dannot) as d) :: defs' ->
++      if Env.is_extern (id_of_fundef fdef) dannot.env "lean" then doc_defs_split ctx defs' types acc
++      else doc_defs_split ctx defs' types ((d, doc_fundef_top ctx fdef) :: acc)
++  | (DEF_aux (DEF_internal_mutrec fdefs, _) as d) :: defs' ->
++      let res = doc_mutrec ctx fdefs in
++      doc_defs_split ctx defs' types ((d, hardline ^^ res ^^ hardline) :: acc)
++  | DEF_aux (DEF_type tdef, _) :: defs' when List.mem (string_of_id (id_of_type_def tdef)) !opt_extern_types ->
++      doc_defs_split ctx defs' types acc
++  | DEF_aux (DEF_type tdef, _) :: defs' ->
++      doc_defs_split ctx defs' (types ^^ group (doc_typdef ctx tdef) ^/^ hardline) acc
++  | (DEF_aux (DEF_let (pat, exp), _) as d) :: defs' ->
++      let global, pp_val = doc_val ctx pat exp in
++      let ctx = { ctx with global } in
++      doc_defs_split ctx defs' types ((d, group pp_val ^/^ hardline) :: acc)
++  | d :: defs' ->
++      if should_print_function_def d then failwith "this case of doc_defs_split should be unreachable"
++      else doc_defs_split ctx defs' types acc
++
++let count_lines s =
++  let n = ref 0 in
++  String.iter (fun c -> if c = '\n' then incr n) s;
++  !n
++
++(* Fork (module splitting): assign printable definitions to modules.
++   Each definition gets a depth (1 + max depth of the definitions it references, via the Sail call graph,
++   looking through overloads and other non-printed nodes). Definitions are ordered by (depth, source order)
++   and cut greedily into modules of about [target] lines. A definition only references strictly shallower
++   definitions, so every module only imports earlier modules, and modules at the same depth range build in
++   parallel. Returns (module of each item, direct module imports of each module, number of modules). *)
++let split_into_modules (cg : Callgraph.callgraph) (items : ((tannot, env) def * string) array) target =
++  let n = Array.length items in
++  let item_of_node =
++    let m = ref Callgraph.NodeMap.empty in
++    Array.iteri
++      (fun i (d, _) -> Callgraph.NodeSet.iter (fun nd -> m := Callgraph.NodeMap.add nd i !m) (Callgraph.nodes_of_def d))
++      items;
++    !m
++  in
++  let pass_through = function
++    | Callgraph.Overload _ | Callgraph.Mapping _ | Callgraph.FunctionMeasure _ | Callgraph.LoopMeasures _
++    | Callgraph.Outcome _ ->
++        true
++    | _ -> false
++  in
++  let deps_of i =
++    let visited = ref Callgraph.NodeSet.empty in
++    let acc = ref IntSet.empty in
++    let rec go nd =
++      List.iter
++        (fun c ->
++          if not (Callgraph.NodeSet.mem c !visited) then (
++            visited := Callgraph.NodeSet.add c !visited;
++            match Callgraph.NodeMap.find_opt c item_of_node with
++            | Some j -> if j <> i then acc := IntSet.add j !acc
++            | None -> if pass_through c then go c
++          )
++        )
++        (Callgraph.G.children cg nd)
++    in
++    Callgraph.NodeSet.iter go (Callgraph.nodes_of_def (fst items.(i)));
++    !acc
++  in
++  let deps = Array.init n deps_of in
++  let depth = Array.make n 0 in
++  for i = 0 to n - 1 do
++    IntSet.iter
++      (fun j ->
++        if j > i then
++          failwith
++            (Printf.sprintf "module split: definition %d references later definition %d (not topologically sorted)" i j);
++        depth.(i) <- max depth.(i) (depth.(j) + 1)
++      )
++      deps.(i)
++  done;
++  let order = List.init n (fun i -> i) in
++  let order = List.stable_sort (fun a b -> compare depth.(a) depth.(b)) order in
++  let module_of = Array.make n 0 in
++  let cur = ref 0 and lines = ref 0 in
++  List.iter
++    (fun i ->
++      if !lines >= target then (
++        incr cur;
++        lines := 0
++      );
++      module_of.(i) <- !cur;
++      lines := !lines + count_lines (snd items.(i))
++    )
++    order;
++  let nmods = if n = 0 then 0 else !cur + 1 in
++  let imports = Array.make nmods IntSet.empty in
++  Array.iteri
++    (fun i ds ->
++      IntSet.iter
++        (fun j ->
++          let mi = module_of.(i) and mj = module_of.(j) in
++          if mj > mi then failwith "module split: import of a later module";
++          if mj <> mi then imports.(mi) <- IntSet.add mj imports.(mi)
++        )
++        ds
++    )
++    deps;
++  (order, module_of, imports, nmods)
++
+ let add_node_to_map_and_ref_set (cg : Callgraph.callgraph) (map : int Bindings.t) (acc : IntSet.t) (idx : int)
+     (m : Callgraph.node) =
+   let map = Bindings.add (Callgraph.node_id m) idx map in
+@@ -1495,14 +3153,174 @@ let inhabit_enum_v2 ctx typ_map =
+ let inhabit_enum_v1 ctx typ_map =
+   separate_map hardline
+     (fun (_, (id, typ)) ->
++      if !opt_structured_registers then
++        string "instance : Inhabited (Sail.ConcurrencyInterfaceV1.RegisterRef Regs "
++        ^^ doc_typ ctx ctx.env typ ^^ string ") where" ^^ hardline ^^ string "  default := Register." ^^ doc_id_ctor ctx id
++      else
+       string "instance : Inhabited (RegisterRef RegisterType "
+       ^^ doc_typ ctx ctx.env typ ^^ string ") where" ^^ hardline ^^ string "  default := .Reg " ^^ doc_id_ctor ctx id
+     )
+     typ_map
+ 
+-let doc_reg_info env global registers =
++(* Fork (structured registers, V1 interface). The register file is one structure [Regs]:
++   - named fields for the architectural core (GPRs [_R], SIMD/SVE/SME [_Z] [_P] [_FFR] [_ZA] [_ZT0], [PSTATE],
++     [_PC], SP_ELx, FPCR/FPSR, ...) and for every register whose type no other register has;
++   - one bank per remaining register type: a total map [RegMap Bank_<T> T] keyed by a generated enum of the
++     registers of that type (system registers mostly land in [Bank_BitVec_64] / [Bank_BitVec_32]).
++   Every register [X] gets a typed reference [Register.X : RegisterRef Regs T] (a lens); generated code keeps
++   writing [readReg X] / [writeReg X v]. Simp lemmas: [get]/[set] equations per bank and per field, plus
++   read-after-write same/other key per bank (cross-group frame is structure projection). *)
++let structured_core_names =
++  [
++    "_R"; "_Z"; "_P"; "_FFR"; "_ZA"; "_ZT0"; "PSTATE"; "_PC"; "SP_EL0"; "SP_EL1"; "SP_EL2"; "SP_EL3"; "FPCR"; "FPSR";
++    "BTypeNext"; "BTypeCompatible"; "TSTATE"; "__BranchTaken"; "ShouldAdvanceIT"; "ShouldAdvanceSS";
++  ]
++
++let sanitize_lean_ident s =
++  let b = Buffer.create (String.length s) in
++  let last_us = ref true in
++  String.iter
++    (fun c ->
++      match c with
++      | 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' ->
++          Buffer.add_char b c;
++          last_us := false
++      | _ ->
++          if not !last_us then (
++            Buffer.add_char b '_';
++            last_us := true
++          )
++    )
++    s;
++  let r = Buffer.contents b in
++  if r <> "" && r.[String.length r - 1] = '_' then String.sub r 0 (String.length r - 1) else r
++
++(* Register families stored as one [Vector] field: (name prefix, field name). [R0..R30] are the GPRs. *)
++let structured_vector_families = [("R", "gpr")]
++
++(* (vector groups: (field, element type, member names in index order), fields: (name, type) list,
++   banks: (bank suffix, type, member names) list) *)
++let structured_groups ctx registers =
++  let one_line s = String.concat " " (String.split_on_char '\n' s) in
++  let regs =
++    List.map
++      (fun (typ, id, _) -> (render_doc (doc_id_ctor ctx id), one_line (render_doc (doc_typ ctx ctx.env typ))))
++      registers
++  in
++  let vecs =
++    List.filter_map
++      (fun (prefix, field) ->
++        let ty i = List.assoc_opt (prefix ^ string_of_int i) regs in
++        match ty 0 with
++        | None -> None
++        | Some t ->
++            let rec len i = if ty i = Some t then len (i + 1) else i in
++            let n = len 0 in
++            if n < 2 then None else Some (field, t, List.init n (fun i -> prefix ^ string_of_int i))
++      )
++      structured_vector_families
++  in
++  let in_vec n = List.exists (fun (_, _, ms) -> List.mem n ms) vecs in
++  let regs = List.filter (fun (n, _) -> not (in_vec n)) regs in
++  let counts = Hashtbl.create 64 in
++  let order = ref [] in
++  List.iter
++    (fun (_, t) ->
++      if not (Hashtbl.mem counts t) then order := t :: !order;
++      Hashtbl.replace counts t (1 + Option.value ~default:0 (Hashtbl.find_opt counts t))
++    )
++    regs;
++  let is_field (n, t) = List.mem n structured_core_names || Hashtbl.find counts t = 1 in
++  let fields = List.filter is_field regs in
++  let used = Hashtbl.create 64 in
++  let banks =
++    List.filter_map
++      (fun t ->
++        let members = List.filter_map (fun ((n, t') as r) -> if t' = t && not (is_field r) then Some n else None) regs in
++        if members = [] then None
++        else (
++          let base = sanitize_lean_ident t in
++          let rec fresh k = let c = if k = 0 then base else base ^ "_" ^ string_of_int k in if Hashtbl.mem used c then fresh (k + 1) else c in
++          let name = fresh 0 in
++          Hashtbl.replace used name ();
++          Some (name, t, members)
++        )
++      )
++      (List.rev !order)
++  in
++  (vecs, fields, banks)
++
++let structured_reg_info ctx registers =
++  opens := IdSet.add (mk_id "Register") !opens;
++  let vecs, fields, banks = structured_groups ctx registers in
++  let b = Buffer.create (1 lsl 20) in
++  let p fmt = Printf.bprintf b fmt in
++  let rr t = Printf.sprintf "Sail.ConcurrencyInterfaceV1.RegisterRef Regs %s" t in
++  p "/-! Fork (structured registers): %d registers = %s + %d named fields + %d banks (%s). -/\n\n" (List.length registers)
++    (String.concat ", " (List.map (fun (f, t, ms) -> Printf.sprintf "%s : Vector %s %d" f t (List.length ms)) vecs))
++    (List.length fields) (List.length banks)
++    (String.concat ", " (List.map (fun (n, _, ms) -> Printf.sprintf "%s:%d" n (List.length ms)) banks));
++  List.iter
++    (fun (n, t, ms) ->
++      p "/-- Register bank of type `%s` (%d registers). -/\ninductive Bank_%s : Type where\n" t (List.length ms) n;
++      List.iter (fun m -> p "  | %s\n" m) ms;
++      p "  deriving DecidableEq, Repr\n\n"
++    )
++    banks;
++  p "/-- The register file: named fields for the architectural core and for singly-typed registers,\none total map per bank of same-typed registers. -/\nstructure Regs : Type where\n";
++  List.iter (fun (f, t, ms) -> p "  %s : Vector %s %d\n" f t (List.length ms)) vecs;
++  List.iter (fun (n, t) -> p "  %s : %s\n" n t) fields;
++  List.iter (fun (n, t, _) -> p "  bank_%s : RegMap Bank_%s %s\n" n n t) banks;
++  p "  deriving Inhabited\n\nnamespace Regs\n\n";
++  List.iter
++    (fun (f, t, ms) ->
++      let n = List.length ms in
++      p "/-- Typed reference to element `i` of the register vector `%s` (%s). -/\ndef ref_%s (i : Nat) (h : i < %d) : %s where\n" f
++        (String.concat " " ms) f n (rr t);
++      p "  get r := r.%s[i]'h\n  set v r := { r with %s := r.%s.set i v h }\n" f f f;
++      p "@[simp] theorem ref_%s_get (i : Nat) (h : i < %d) (r : Regs) : (ref_%s i h).get r = r.%s[i]'h := rfl\n" f n f f;
++      p "@[simp] theorem ref_%s_set (i : Nat) (h : i < %d) (v : %s) (r : Regs) :\n    (ref_%s i h).set v r = { r with %s := r.%s.set i v h } := rfl\n" f n t f f f;
++      p "@[simp] theorem ref_%s_get_set_same (i : Nat) (h : i < %d) (v : %s) (r : Regs) :\n    (ref_%s i h).get ((ref_%s i h).set v r) = v := Vector.getElem_set_self h\n" f n t f f;
++      p "@[simp] theorem ref_%s_get_set_ne {i i' : Nat} (h : i < %d) (h' : i' < %d) (v : %s) (r : Regs) (hne : i' ≠ i) :\n    (ref_%s i' h').get ((ref_%s i h).set v r) = (ref_%s i' h').get r :=\n  Vector.getElem_set_ne h h' (Ne.symm hne)\n\n" f n n t f f f
++    )
++    vecs;
++  List.iter
++    (fun (n, t, _) ->
++      p "/-- Typed reference to register `k` of bank `%s`. -/\ndef ref_%s (k : Bank_%s) : %s where\n" n n n (rr t);
++      p "  get r := r.bank_%s k\n  set v r := { r with bank_%s := RegMap.set r.bank_%s k v }\n" n n n;
++      p "@[simp] theorem ref_%s_get (k : Bank_%s) (r : Regs) : (ref_%s k).get r = r.bank_%s k := rfl\n" n n n n;
++      p "@[simp] theorem ref_%s_set (k : Bank_%s) (v : %s) (r : Regs) :\n    (ref_%s k).set v r = { r with bank_%s := RegMap.set r.bank_%s k v } := rfl\n" n n t n n n;
++      p "@[simp] theorem ref_%s_get_set_same (k : Bank_%s) (v : %s) (r : Regs) :\n    (ref_%s k).get ((ref_%s k).set v r) = v := RegMap.set_same _ _ _\n" n n t n n;
++      p "@[simp] theorem ref_%s_get_set_ne {k k' : Bank_%s} (v : %s) (r : Regs) (h : k' ≠ k) :\n    (ref_%s k').get ((ref_%s k).set v r) = (ref_%s k').get r := RegMap.set_ne _ _ h\n\n" n n t n n n
++    )
++    banks;
++  p "end Regs\n\nnamespace Register\n\n";
++  List.iter
++    (fun (n, t) ->
++      p "def %s : %s where\n  get r := r.%s\n  set v r := { r with %s := v }\n" n (rr t) n n;
++      p "@[simp] theorem %s_get (r : Regs) : %s.get r = r.%s := rfl\n" n n n;
++      p "@[simp] theorem %s_set (v : %s) (r : Regs) : %s.set v r = { r with %s := v } := rfl\n" n t n n;
++      p "@[simp] theorem %s_get_set_same (v : %s) (r : Regs) : %s.get (%s.set v r) = v := rfl\n\n" n t n n
++    )
++    fields;
++  List.iter
++    (fun (f, t, ms) -> List.iteri (fun i m -> p "@[reducible] def %s : %s := Regs.ref_%s %d (by decide)\n" m (rr t) f i) ms)
++    vecs;
++  List.iter
++    (fun (bn, t, ms) -> List.iter (fun m -> p "@[reducible] def %s : %s := Regs.ref_%s .%s\n" m (rr t) bn m) ms)
++    banks;
++  p "\nend Register\nopen Register\n\n";
++  string (Buffer.contents b)
++
++let doc_reg_info ?(version = 1) env global registers =
+   let ctx = context_init env global in
+-  separate hardline [register_enums ctx registers; type_enum ctx registers; empty]
++  if version = 1 && !opt_structured_registers then structured_reg_info ctx registers
++  else separate hardline [register_enums ctx registers; type_enum ctx registers; empty]
++
++let no_registers_info version =
++  if version = 1 && !opt_structured_registers then
++    string "abbrev Regs := Unit\n\n"
++  else string "abbrev Register := PEmpty\nabbrev RegisterType : Register -> Type := PEmpty.elim\n\n"
+ 
+ let doc_monad_abbrev ~version defs =
+   let find_exc_typ defs =
+@@ -1514,10 +3332,14 @@ let doc_monad_abbrev ~version defs =
+   in
+   let excdef = find_exc_typ defs in
+   let pp_register_type =
+-    if version = 1 then string "PreSailM RegisterType trivialChoiceSource exception" else string "PreSailM exception"
++    if version = 1 && !opt_structured_registers then string "PreSailM Regs oracleChoiceSource exception"
++    else if version = 1 then string "PreSailM RegisterType oracleChoiceSource exception"
++    else string "PreSailM exception"
+   in
+   let pp_register_type_e =
+-    if version = 1 then string "PreSailME RegisterType trivialChoiceSource exception" else string "PreSailME exception"
++    if version = 1 && !opt_structured_registers then string "PreSailME Regs oracleChoiceSource exception"
++    else if version = 1 then string "PreSailME RegisterType oracleChoiceSource exception"
++    else string "PreSailME exception"
+   in
+   let monad = separate space [string "abbrev"; string "SailM"; coloneq; pp_register_type] in
+   let monad_e =
+@@ -1529,7 +3351,8 @@ let doc_instantiations_v1 ctx env defs registers =
+   let params = Monad_params.find_monad_parameters env in
+   let arch =
+     match params with
+-    | None -> empty
++    (* Fork (H3): the V1 state carries an event log typed by [Arch], so every model needs an instance *)
++    | None -> string "instance : Arch := Arch.trivial" ^^ hardline
+     | Some params ->
+         nest 2
+           (separate hardline
+@@ -1608,6 +3431,12 @@ let doc_instantiations symbols ctx env defs regs =
+   if Preprocess.have_symbol "CONCURRENCY_INTERFACE_V2" symbols then doc_instantiations_v2 ctx defs regs
+   else doc_instantiations_v1 ctx env defs regs
+ 
++(* S24: public initialized-state constructor. Errors and every oracle choice remain explicit. *)
++let initial_state_api out_name =
++  string (Printf.sprintf
++    "\nnamespace %s\n\nvariable {real : Type} [Sail.SailReal real]\n\n/-- Sail register initialization under the supplied oracle. Errors are propagated. -/\ndef initialState (oracle : Sail.ConcurrencyInterfaceV1.Oracle) :\n    EStateM.Result (Sail.Error exception)\n      (Sail.ConcurrencyInterfaceV1.SequentialState Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource) Unit :=\n  (Functions.sail_model_init ()).run\n    { (default : Sail.ConcurrencyInterfaceV1.SequentialState Regs Sail.ConcurrencyInterfaceV1.oracleChoiceSource)\n      with choiceState := (oracle, 0) }\n\nend %s\n"
++    out_name out_name)
++
+ let main_function_stub effect_info has_registers =
+   let open Effects in
+   let main_function =
+@@ -1692,10 +3521,13 @@ let compute_ctor_renames (env : Type_check.env) =
+ let pp_ast_lean symbols (env : Type_check.env) effect_info ({ defs; _ } as ast : Libsail.Type_check.typed_ast)
+     out_name_camel types_file imp_funcs_files funcs_file =
+   let regs = State.find_registers defs in
++  reset_nat_analysis ();
++  analyse_choices defs;
+   let fun_args = populate_fun_args defs in
+   let ctor_renames = compute_ctor_renames env in
+   let global =
+     {
++      signature_env = env;
+       effect_info;
+       fun_args;
+       ctor_renames;
+@@ -1713,16 +3545,21 @@ let pp_ast_lean symbols (env : Type_check.env) effect_info ({ defs; _ } as ast :
+     match instantiation_deps with [x] -> x | _ -> failwith "expected a single block of instantiation defs"
+   in
+   let instantiations = doc_instantiations symbols ctx env defs regs in
++  let version = if Preprocess.have_symbol "CONCURRENCY_INTERFACE_V2" symbols then 2 else 1 in
+   let has_registers = List.length regs > 0 in
+   let register_refs =
+-    if has_registers then doc_reg_info env global regs
+-    else string "abbrev Register := PEmpty\nabbrev RegisterType : Register -> Type := PEmpty.elim\n\n"
++    if has_registers then doc_reg_info ~version env global regs
++    else no_registers_info version
+   in
+   let types, all_fundefss = doc_defs ctx defs in
+   let imp_fundefss, main_fundefs =
+     if imp_funcs_files = [] then ([], concat all_fundefss) else (Util.butlast all_fundefss, Util.last all_fundefss)
+   in
+   let main_fundefs = main_fundefs ^^ string ("end " ^ out_name_camel ^ ".Functions") ^^ hardline in
++  let main_fundefs =
++    if version = 1 && !opt_structured_registers && has_registers then
++      main_fundefs ^^ initial_state_api out_name_camel
++    else main_fundefs in
+   let main_function =
+     if !the_main_function_has_been_seen then (
+       let stub = main_function_stub effect_info has_registers in
+@@ -1739,3 +3576,346 @@ let pp_ast_lean symbols (env : Type_check.env) effect_info ({ defs; _ } as ast :
+   in
+   print ~len:!opt_line_width funcs_file (separate hardline (remove_empties ([opens; main_fundefs] @ main_function)));
+   !the_main_function_has_been_seen
++
++(* Fork (dispatch split, P12): giant unit-returning functions (the scattered decode trees, the reset sequences, the
++   system-register dispatchers) elaborate slowly and with a large peak because their tail is one huge nested
++   if-else cascade or statement sequence. [split_dispatch_defs] cuts the tail "spine" of such a function (else
++   branches of ifs, let/var bodies, block suffixes) at points whose free local variables are only the function's
++   parameters, into segment functions with the same parameters:
++     seg_k : args -> bool  (k < m)   the spine from cut k to cut k+1, the cut replaced by [true] ("fell through")
++                                     and every other tail exit e (a then-branch on the spine) replaced by {e; false}
++     seg_m : args -> unit            the rest of the spine, unchanged
++   and the parent becomes  let c0 = seg_0(args) in if c0 then (let c1 = seg_1(args) in if c1 then ... seg_m(args)
++   else ()) else ().  Each segment runs exactly the original code between two cuts, in the original order, so branch
++   order, fall-through and the effect sequence are unchanged. Segments only call what the original called, so they
++   share the parent's call-graph depth and build in parallel modules. Functions with early return, type quantifiers,
++   non-identifier parameters, self calls or choice sites are left alone. [opt_split_dispatch] is the segment size
++   budget in AST nodes; a function is split when its body has at least [opt_split_dispatch_min] nodes (default
++   twice the budget). *)
++let opt_split_dispatch : int option ref = ref None
++
++(* minimum body size (AST nodes) of a function to split; default twice the segment budget *)
++let opt_split_dispatch_min : int option ref = ref None
++
++(* segment function name -> parent function name (register-footprint report keeps attributing to the parent) *)
++let split_parent = split_parent_of
++let split_report : (string * int * int) list ref = ref []
++
++let split_ids_used (e : tannot exp) : IdSet.t =
++  let one id = IdSet.singleton id in
++  let alg =
++    {
++      (pure_exp_alg IdSet.empty IdSet.union) with
++      e_id = one;
++      e_ref = one;
++      le_id = one;
++      le_typ = (fun (_, id) -> one id);
++    }
++  in
++  fold_exp alg e
++
++let split_size (e : tannot exp) : int = fold_exp (pure_exp_alg 1 ( + )) e
++
++let split_lexp_ids (LE_aux (le, _)) =
++  match le with LE_id id | LE_typ (_, id) -> IdSet.singleton id | _ -> IdSet.empty
++
++let split_annot env eff typ = add_effect_annot (mk_tannot env typ) eff
++
++let split_retype (l, annot) = (l, split_annot (env_of_tannot annot) (effect_of_annot annot) bool_typ)
++
++let split_bool env l b = E_aux (E_lit (L_aux ((if b then L_true else L_false), l)), (l, mk_tannot env bool_typ))
++
++(* e; b *)
++let split_wrap_exit (E_aux (_, (l, annot)) as e) b =
++  let env = env_of_tannot annot in
++  (* sequenced the way the Lean rewrites sequence statements: [internal_plet _ : unit = e in b] *)
++  let wild = P_aux (P_wild, (l, mk_tannot env unit_typ)) in
++  let seq = if has_effect e then E_internal_plet (wild, e, split_bool env l b) else E_let (wild, e, split_bool env l b) in
++  E_aux (seq, (l, split_annot env (effect_of_annot annot) bool_typ))
++
++(* First valid cut after [budget] spine nodes below [root]: (rebuild, rest, bound) where [rebuild hole] is [root]
++   up to the cut, retyped to bool, exits wrapped, the cut replaced by [hole]; [rest] is the expression at the cut;
++   [bound] the local binders above it. *)
++let split_walk budget (root : tannot exp) (bound0 : IdSet.t) =
++  let count = ref 0 in
++  let valid bound e = is_unit_typ (typ_of e) && IdSet.is_empty (IdSet.inter (split_ids_used e) bound) in
++  let map_cut f = Option.map (fun (rb, rest, b) -> ((fun hole -> f (rb hole)), rest, b)) in
++  let rec go is_root bound (E_aux (aux, a) as e) =
++    if (not is_root) && !count >= budget && valid bound e then Some ((fun hole -> hole), e, bound)
++    else if not (is_unit_typ (typ_of e)) then None
++    else (
++      match aux with
++      | E_if (c, t, f) ->
++          count := !count + split_size c + split_size t;
++          map_cut (fun f' -> E_aux (E_if (c, split_wrap_exit t false, f'), split_retype a)) (go false bound f)
++      | E_let (p, e1, body) ->
++          count := !count + split_size e1;
++          map_cut (fun b' -> E_aux (E_let (p, e1, b'), split_retype a)) (go false (IdSet.union bound (pat_ids p)) body)
++      | E_internal_plet (p, e1, body) ->
++          count := !count + split_size e1;
++          map_cut
++            (fun b' -> E_aux (E_internal_plet (p, e1, b'), split_retype a))
++            (go false (IdSet.union bound (pat_ids p)) body)
++      | E_var (le, e1, body) ->
++          count := !count + split_size e1;
++          map_cut
++            (fun b' -> E_aux (E_var (le, e1, b'), split_retype a))
++            (go false (IdSet.union bound (split_lexp_ids le)) body)
++      | E_typ (_, e1) -> map_cut (fun e' -> E_aux (E_typ (bool_typ, e'), split_retype a)) (go false bound e1)
++      | E_block (_ :: _ as stmts) ->
++          let rec blk prefix = function
++            | [last] -> map_cut (fun l' -> E_aux (E_block (List.rev_append prefix [l']), split_retype a)) (go false bound last)
++            | s :: ss ->
++                count := !count + split_size s;
++                let suffix = E_aux (E_block ss, a) in
++                if !count >= budget && valid bound suffix then
++                  Some ((fun hole -> E_aux (E_block (List.rev_append (s :: prefix) [hole]), split_retype a)), suffix, bound)
++                else blk (s :: prefix) ss
++            | [] -> None
++          in
++          blk [] stmts
++      | _ -> None
++    )
++  in
++  go true bound0 root
++
++let split_dispatch_defs (env : Env.t) (effect_info : Effects.side_effect_info) (defs : (tannot, env) def list) =
++  match !opt_split_dispatch with
++  | None -> (defs, env, effect_info, IdSet.empty)
++  | Some budget ->
++      let genv = ref env and info = ref effect_info and new_ids = ref IdSet.empty in
++      let calls_bad id body =
++        let e_app (f, args) =
++          Id.compare f id = 0 || is_choice_site (string_of_id f) || List.exists (fun x -> x) args
++        in
++        fold_exp { (pure_exp_alg false ( || )) with e_app } body
++      in
++      let try_split d =
++        match d with
++        | DEF_aux
++            ( DEF_fundef
++                (FD_aux (FD_function (rec_opt, tann, [FCL_aux (FCL_funcl (id, Pat_aux (Pat_exp (pat, body), pl)), fa)]), fda)),
++              da ) -> (
++            let fenv = env_of_tannot (snd fa) in
++            let tq, typ = Env.get_val_spec_orig id fenv in
++            let params =
++              match pat with
++              | P_aux (P_tuple ps, _) -> ps
++              | p -> [p]
++            in
++            let param_id (P_aux (p, _)) =
++              match p with
++              | P_id i -> Some i
++              | P_typ (_, P_aux (P_id i, _)) -> Some i
++              | P_wild | P_typ (_, P_aux (P_wild, _)) -> None
++              | P_lit (L_aux (L_unit, _)) | P_typ (_, P_aux (P_lit (L_aux (L_unit, _)), _)) -> None
++              | _ -> raise Not_found
++            in
++            let min_size = Option.value ~default:(2 * budget) !opt_split_dispatch_min in
++            if Sys.getenv_opt "SAIL_SPLIT_DEBUG" <> None && split_size body >= min_size / 4 then
++              prerr_endline
++                (Printf.sprintf "[lean split-dispatch debug] %s size=%d kopts=%d unit=%b early=%b bad=%b" (string_of_id id)
++                   (split_size body) (List.length (quant_kopts tq))
++                   (match typ with Typ_aux (Typ_fn (_, r), _) -> is_unit_typ r | _ -> false)
++                   (has_early_return body) (calls_bad id body)
++                );
++            match typ with
++            | Typ_aux (Typ_fn (arg_typs, ret_typ), _)
++              when is_unit_typ ret_typ
++                   && split_size body >= min_size
++                   && (not (has_early_return body))
++                   && not (calls_bad id body) -> (
++                let rec segs s bound acc =
++                  match split_walk budget s bound with
++                  | None -> (List.rev acc, s)
++                  | Some (rb, rest, b) ->
++                      let (E_aux (_, (rl, rannot))) = rest in
++                      segs rest b (rb (split_bool (env_of_tannot rannot) rl true) :: acc)
++                in
++                let pids = try Some (List.map param_id params) with Not_found -> None in
++                let pids_ok pids =
++                  List.length pids = List.length arg_typs
++                  && List.for_all2 (fun x t -> Option.is_some x || is_unit_typ t) pids arg_typs
++                in
++                match pids with
++                | Some pids when not (pids_ok pids) -> [d]
++                | None -> [d]
++                | Some pids -> (
++                    match segs body IdSet.empty [] with
++                    | [], _ -> [d]
++                    | bool_segs, last ->
++                        let m = List.length bool_segs in
++                        let l = id_loc id in
++                        let seg_id k = mk_id (string_of_id id ^ "__seg" ^ string_of_int k) in
++                        let seg_typ k = Typ_aux (Typ_fn (arg_typs, if k < m then bool_typ else unit_typ), l) in
++                        let add_specs e =
++                          let rec go k e = if k > m then e else go (k + 1) (Env.update_val_spec (seg_id k) (tq, seg_typ k) e) in
++                          go 0 e
++                        in
++                        for k = 0 to m do
++                          info := Effects.copy_function_effect id !info (seg_id k);
++                          new_ids := IdSet.add (seg_id k) !new_ids;
++                          Hashtbl.replace split_parent (string_of_id (seg_id k)) (string_of_id id)
++                        done;
++                        genv := add_specs !genv;
++                        let fenv' = add_specs fenv in
++                        let (E_aux (_, (bl, bannot))) = body in
++                        let benv = add_specs (env_of_tannot bannot) in
++                        let eff = effect_of_annot bannot in
++                        (* parameters: a wildcard parameter (only of type unit) is passed as () *)
++                        let seg_pat =
++                          let ps =
++                            List.map2
++                              (fun x t ->
++                                let inner = match x with Some x -> P_id x | None -> P_wild in
++                                P_aux (P_typ (t, P_aux (inner, (l, mk_tannot fenv' t))), (l, mk_tannot fenv' t))
++                              )
++                              pids arg_typs
++                          in
++                          match ps with [p] -> p | ps -> P_aux (P_tuple ps, (l, mk_tannot fenv' (tuple_typ arg_typs)))
++                        in
++                        let benv_args =
++                          List.fold_left2
++                            (fun e x t -> match x with Some x -> Env.add_local x (Immutable, t) e | None -> e)
++                            benv pids arg_typs
++                        in
++                        let args =
++                          List.map2
++                            (fun x t ->
++                              match x with
++                              | Some x -> E_aux (E_id x, (l, mk_tannot benv_args t))
++                              | None -> E_aux (E_lit (L_aux (L_unit, l)), (l, mk_tannot benv_args unit_typ))
++                            )
++                            pids arg_typs
++                        in
++                        let seg_def k sbody =
++                          let fcl =
++                            FCL_aux (FCL_funcl (seg_id k, Pat_aux (Pat_exp (seg_pat, sbody), pl)), (fst fa, mk_tannot fenv' (seg_typ k)))
++                          in
++                          DEF_aux (DEF_fundef (FD_aux (FD_function (Rec_aux (Rec_nonrec, l), tann, [fcl]), fda)), da)
++                        in
++                        let call k = E_aux (E_app (seg_id k, args), (bl, split_annot benv_args eff (if k < m then bool_typ else unit_typ))) in
++                        let unit_lit = E_aux (E_lit (L_aux (L_unit, bl)), (bl, mk_tannot benv_args unit_typ)) in
++                        let rec build k =
++                          if k = m then call m
++                          else (
++                            let c = mk_id ("split_c" ^ string_of_int k) in
++                            let cenv = Env.add_local c (Immutable, bool_typ) benv_args in
++                            E_aux
++                              ( E_let
++                                  ( P_aux (P_id c, (bl, mk_tannot benv_args bool_typ)),
++                                    call k,
++                                    E_aux
++                                      ( E_if (E_aux (E_id c, (bl, mk_tannot cenv bool_typ)), build (k + 1), unit_lit),
++                                        (bl, split_annot cenv eff unit_typ)
++                                      )
++                                  ),
++                                (bl, split_annot benv_args eff unit_typ)
++                              )
++                          )
++                        in
++                        (* the parent keeps its own parameter pattern; its body binds the same names *)
++                        let parent =
++                          DEF_aux
++                            ( DEF_fundef
++                                (FD_aux
++                                   ( FD_function
++                                       (rec_opt, tann, [FCL_aux (FCL_funcl (id, Pat_aux (Pat_exp (pat, build 0), pl)), (fst fa, replace_env fenv' (snd fa)))]),
++                                     fda
++                                   )
++                                ),
++                              da
++                            )
++                        in
++                        split_report := (string_of_id id, m + 1, split_size body) :: !split_report;
++                        List.mapi seg_def bool_segs @ [seg_def m last; parent]
++                  )
++              )
++            | _ -> [d]
++          )
++        | _ -> [d]
++      in
++      let defs = List.concat_map try_split defs in
++      List.iter
++        (fun (f, n, sz) -> prerr_endline (Printf.sprintf "[lean split-dispatch] %s: %d segments (%d nodes)" f n sz))
++        (List.rev !split_report);
++      (defs, !genv, !info, !new_ids)
++
++(* Fork (module splitting): print types to [types_file] and the functions to [target]-line modules
++   <out>/Fn/M<k>.lean. [open_module name] returns a channel for a new module file; [prelude chan imports]
++   prints the import lines (base imports + [imports]) and the namespace prelude. The root [funcs_file] imports
++   every module and holds the main stub. Returns whether a main function was seen and the module statistics. *)
++let pp_ast_lean_split symbols (env : Type_check.env) effect_info ({ defs; _ } as ast : Libsail.Type_check.typed_ast)
++    out_name_camel types_file funcs_file cg target (open_module : string -> out_channel)
++    (prelude : out_channel -> string list -> unit) =
++  let regs = State.find_registers defs in
++  reset_nat_analysis ();
++  analyse_choices defs;
++  (* Fork (dispatch split): after the choice analysis of the original definitions, so labels are unchanged *)
++  let defs, env, effect_info, split_ids = split_dispatch_defs env effect_info defs in
++  let ast = { ast with defs } in
++  let cg = if IdSet.is_empty split_ids then cg else Callgraph.graph_of_ast ast in
++  let fun_args = populate_fun_args defs in
++  let ctor_renames = compute_ctor_renames env in
++  let global =
++    {
++      signature_env = env;
++      effect_info;
++      fun_args;
++      ctor_renames;
++      kid_id_renames = KBindings.empty;
++      kid_id_renames_rev = Bindings.empty;
++      out_name_camel;
++      defined_functions = IdSet.union split_ids (Env.get_defined_val_specs env);
++    }
++  in
++  let ctx = context_init env global in
++  let inst_defs, defs = Callgraph.partition_instantiation_definitions false defs in
++  let _, instantiation_deps = doc_defs ctx inst_defs in
++  let instantiation_deps =
++    match instantiation_deps with [x] -> x | _ -> failwith "expected a single block of instantiation defs"
++  in
++  let instantiations = doc_instantiations symbols ctx env defs regs in
++  let version = if Preprocess.have_symbol "CONCURRENCY_INTERFACE_V2" symbols then 2 else 1 in
++  let has_registers = List.length regs > 0 in
++  let register_refs =
++    if has_registers then doc_reg_info ~version env global regs
++    else no_registers_info version
++  in
++  let types, items = doc_defs_split ctx defs empty [] in
++  let items = Array.of_list (List.map (fun (d, doc) -> (d, render_doc doc)) items) in
++  let order, module_of, imports, nmods = split_into_modules cg items target in
++  let opens = IdSet.fold (fun id doc -> string "open " ^^ doc_id_ctor ctx id ^^ hardline ^^ doc) !opens empty in
++  let opens = render_doc opens in
++  print types_file (types ^^ register_refs ^^ instantiation_deps ^^ instantiations);
++  let mod_name k = Printf.sprintf "Fn.M%04d" k in
++  (* Fork: write one module at a time (an open channel per module exhausts a 1024 fd limit on the full model). *)
++  let per_mod = Array.make nmods [] in
++  List.iter (fun i -> per_mod.(module_of.(i)) <- i :: per_mod.(module_of.(i))) order;
++  let close_ns = "end " ^ out_name_camel ^ ".Functions\n" in
++  Array.iteri
++    (fun k is ->
++      let c = open_module (mod_name k) in
++      prelude c (List.map mod_name (IntSet.elements imports.(k)));
++      output_string c opens;
++      output_string c "\n";
++      List.iter (fun i -> output_string c (snd items.(i)); output_string c "\n") (List.rev is);
++      output_string c close_ns;
++      close_out c
++    )
++    per_mod;
++  prelude funcs_file (List.init nmods mod_name);
++  output_string funcs_file opens;
++  output_string funcs_file ("\n" ^ close_ns);
++  if version = 1 && !opt_structured_registers && has_registers then
++    print funcs_file (initial_state_api out_name_camel);
++  if !the_main_function_has_been_seen then (
++    let stub = main_function_stub effect_info has_registers in
++    print ~len:!opt_line_width funcs_file
++      (separate hardline
++         [string ("open " ^ out_name_camel); string ("open " ^ out_name_camel ^ ".Functions\n\n") ^^ stub]
++      )
++  );
++  let sizes = Array.make nmods 0 in
++  Array.iteri (fun i (_, s) -> sizes.(module_of.(i)) <- sizes.(module_of.(i)) + count_lines s) items;
++  (!the_main_function_has_been_seen, nmods, sizes, imports)
+diff --git a/src/sail_lean_backend/sail_plugin_lean.ml b/src/sail_lean_backend/sail_plugin_lean.ml
+index d59e939f1..b64298bbb 100644
+--- a/src/sail_lean_backend/sail_plugin_lean.ml
++++ b/src/sail_lean_backend/sail_plugin_lean.ml
+@@ -80,8 +80,17 @@ let opt_lean_noncomputable : bool ref = ref false
+ 
+ let opt_lean_real_numbers : bool ref = ref false
+ 
++(* Fork (Doug B3): reals are an abstract carrier [real] with a [Sail.SailReal] instance (default).
++   [--lean-float-reals] restores the legacy unsound FakeReal (real := Float). *)
++let opt_lean_float_reals : bool ref = ref false
++
++let abstract_reals () = (not !opt_lean_real_numbers) && not !opt_lean_float_reals
++
+ let opt_single_file : bool ref = ref false
+ 
++(* Fork: emit one Lean module per ~N lines of topologically layered definitions *)
++let opt_split_modules : int option ref = ref None
++
+ let opt_lean_executable : bool ref = ref false
+ 
+ let opt_lean_lib_path : string option ref = ref None
+@@ -94,7 +103,7 @@ let opt_lean_lib_rev : string option ref = ref None
+ let opt_enable_matchbv : bool ref = ref false
+ let opt_disable_matchbv : bool ref = ref true
+ 
+-let lean_version : string = "lean4:v4.29.0"
++let lean_version : string = "lean4:v4.35.0"
+ let mathlib_version : string = "v4.29.0"
+ let lib_default_git : string = "https://github.com/rems-project/lean-sail"
+ let lib_default_rev : string = "v6"
+@@ -113,6 +122,34 @@ let lean_options =
+       Arg.Unit (fun () -> opt_single_file := true),
+       "puts the entire output in a single .lean file"
+     );
++    ( Flag.create ~prefix:["lean"] ~arg:"lines" "split_modules",
++      Arg.Int (fun n -> opt_split_modules := Some n),
++      "(fork) split functions into dependency-layered modules of about this many lines"
++    );
++    ( Flag.create ~prefix:["lean"] ~arg:"n" "default_loop_fuel",
++      Arg.Int (fun n -> Pretty_print_lean.opt_default_loop_fuel := n),
++      "(fork) fuel for loops without a termination measure (exhaustion is an error)"
++    );
++    ( Flag.create ~prefix:["lean"] ~arg:"nodes" "split_dispatch",
++      Arg.Int (fun n -> Pretty_print_lean.opt_split_dispatch := Some n),
++      "(fork) split the tail of giant unit functions into parallel segment functions of about this many AST nodes"
++    );
++    ( Flag.create ~prefix:["lean"] ~arg:"nodes" "split_dispatch_min",
++      Arg.Int (fun n -> Pretty_print_lean.opt_split_dispatch_min := Some n),
++      "(fork) only split functions with at least this many AST nodes (default: twice the segment budget)"
++    );
++    ( Flag.create ~prefix:["lean"] "const_width_match",
++      Arg.Unit (fun () -> Pretty_print_lean.opt_const_width_match := true),
++      "(fork, experimental) setWidth-cast constant-width bitvector match discriminants"
++    );
++    ( Flag.create ~prefix:["lean"] "enum_registers",
++      Arg.Unit (fun () -> Pretty_print_lean.opt_structured_registers := false),
++      "(fork) old register representation: one Register enum and a hash map (needs an old lean-sail)"
++    );
++    ( Flag.create ~prefix:["lean"] ~arg:"n" "init_chunk",
++      Arg.Int (fun n -> Pretty_print_lean.opt_init_chunk := n),
++      "(fork) register writes per initialize_registers_<k> chunk (0 = do not split)"
++    );
+     ( Flag.create ~prefix:["lean"] "matchbv",
+       Arg.Unit
+         (fun () ->
+@@ -133,6 +170,18 @@ let lean_options =
+       Arg.Unit (fun () -> opt_lean_real_numbers := true),
+       "enable real numbers (in particular, depend on mathlib)"
+     );
++    ( Flag.create ~prefix:["lean"] "float-reals",
++      Arg.Unit (fun () -> opt_lean_float_reals := true),
++      "(legacy, unsound) model reals as Float; the default is an abstract SailReal carrier"
++    );
++    ( Flag.create ~prefix:["lean"] "abstract-reals",
++      Arg.Unit
++        (fun () ->
++          opt_lean_float_reals := false;
++          opt_lean_real_numbers := false
++        ),
++      "model reals as an abstract carrier with a Sail.SailReal instance (default)"
++    );
+     ( Flag.create ~prefix:["lean"] ~arg:"typename" "extern_type",
+       Arg.String Pretty_print_lean.(fun ty -> opt_extern_types := ty :: !opt_extern_types),
+       "do not generate a definition for the type"
+@@ -210,7 +259,7 @@ let lean_rewrites =
+     (* ("remove_assert", rewrite_ast_remove_assert); *)
+     ("top_sort_defs", []);
+     ("add_register_init_function", []);
+-    ("const_prop_mutrec", [String_arg "lean"]);
++    (* Fork: const_prop_mutrec removed (sail#1811 drops effectful wildcard lets; optimisation only) *)
+     ("exp_lift_assign", []);
+     ("early_return", []);
+     (* We need to do the exhaustiveness check before merging, because it may
+@@ -227,7 +276,7 @@ let lean_rewrites =
+     ("attach_effects", []);
+     ("remove_blocks", []);
+     ("attach_effects", []);
+-    (* ("letbind_effects", []); *)
++    ("letbind_effects", []);
+     ("remove_e_assign", []);
+     (* ^^^^ replace loops by dummy function calls *)
+     ("attach_effects", []);
+@@ -271,8 +320,9 @@ open Sail.%s
+ 
+ %snamespace %s
+ 
+-|}
++%s|}
+     (interface_module version) non_computable namespace
++    (if abstract_reals () then "variable {real : Type} [Sail.SailReal real]\n\n" else "")
+ 
+ let path_to_static_library sail_dir str = Filename.quote (sail_dir ^ "/src/sail_lean_backend/Sail/" ^ str ^ ".lean")
+ 
+@@ -321,9 +371,11 @@ let start_lean_output interface_v (out_name : string) (import_names : string lis
+   let main_import_refs_camel = List.map Libsail.Util.to_upper_camel_case main_import_refs in
+   let lean_src_dir = Filename.concat project_dir out_name_camel in
+   if not (Sys.file_exists lean_src_dir) then Unix.mkdir lean_src_dir 0o775;
++  Pretty_print_lean.opt_choice_label_real := not !opt_lean_real_numbers;
+   let real_numbers_file =
+     if !opt_lean_real_numbers then "/src/sail_lean_backend/Sail/Real.lean"
+-    else "/src/sail_lean_backend/Sail/FakeReal.lean"
++    else if !opt_lean_float_reals then "/src/sail_lean_backend/Sail/FakeReal.lean"
++    else "/src/sail_lean_backend/Sail/AbstractReal.lean"
+   in
+   opt_lean_import_files := (sail_dir ^ real_numbers_file) :: !opt_lean_import_files;
+   let specialization_file = if interface_v = 1 then "SpecializationV1.lean" else "SpecializationArchSem.lean" in
+@@ -357,7 +409,7 @@ let start_lean_output interface_v (out_name : string) (import_names : string lis
+       (List.combine import_files (List.combine import_names_camel import_refs_camel))
+   in
+   let funcs_file_imports = main_import_refs_camel @ last_import_name in
+-  print_function_file_prelude interface_v funcs_file out_name_camel funcs_file_imports;
++  if !opt_split_modules = None then print_function_file_prelude interface_v funcs_file out_name_camel funcs_file_imports;
+   { out_name; out_name_camel; sail_dir; types_file; funcs_file; import_files; lakefile; lakemanifest }
+ 
+ let close_context ctx =
+@@ -383,7 +435,7 @@ let create_lake_project (ctx : lean_context) executable =
+   (* Change the base directory if the option '--lean-output-dir' is set *)
+   output_string ctx.lakefile
+     ("name = \"" ^ ctx.out_name ^ "\"\ndefaultTargets = [\"" ^ ctx.out_name_camel
+-   ^ "\"]\nmoreLeanArgs = [\"--tstack=400000\"]\n\n[[lean_lib]]\nname = \"" ^ ctx.out_name_camel ^ "\""
++   ^ "\"]\nmoreLeanArgs = [\"--tstack=400000\", \"-M12288\"]\n\n[[lean_lib]]\nname = \"" ^ ctx.out_name_camel ^ "\""
+     );
+   output_string ctx.lakefile "\nleanOptions.weak.linter.style.nameCheck = false";
+   output_string ctx.lakefile "\nmoreLeancArgs= [\"-fbracket-depth=500\"]";
+@@ -418,7 +470,7 @@ let output (out_name : string) symbols env effect_info ({ defs; _ } as ast : Lib
+   let interface_v = if Preprocess.have_symbol "CONCURRENCY_INTERFACE_V2" symbols then 2 else 1 in
+   let cg = Callgraph.graph_of_ast ast in
+   let files, import_sets, main_import_set =
+-    if single_file then ([], [], [])
++    if single_file || !opt_split_modules <> None then ([], [], [])
+     else (
+       let import_sets = Pretty_print_lean.collect_imports cg defs in
+       (* Collect all non-empty slices between include pragmas in the file *)
+@@ -441,12 +493,67 @@ let output (out_name : string) symbols env effect_info ({ defs; _ } as ast : Lib
+       (import_files, Util.butlast import_refs, Util.last import_refs)
+     )
+   in
++  let files, import_sets, main_import_set =
++    if !opt_split_modules <> None then ([], [], []) else (files, import_sets, main_import_set)
++  in
+   let ctx = start_lean_output interface_v out_name files import_sets main_import_set default_sail_dir in
+   let out_name_camel = Libsail.Util.to_upper_camel_case out_name in
+   let executable =
+-    Pretty_print_lean.pp_ast_lean symbols env effect_info ast out_name_camel ctx.types_file ctx.import_files
+-      ctx.funcs_file
++    match !opt_split_modules with
++    | None ->
++        Pretty_print_lean.pp_ast_lean symbols env effect_info ast out_name_camel ctx.types_file ctx.import_files
++          ctx.funcs_file
++    | Some target ->
++        let base_dir = match !opt_lean_output_dir with Some dir -> dir | None -> "." in
++        let lean_src_dir = Filename.concat (Filename.concat base_dir out_name) out_name_camel in
++        let fn_dir = Filename.concat lean_src_dir "Fn" in
++        if not (Sys.file_exists fn_dir) then Unix.mkdir fn_dir 0o775;
++        let open_module name =
++          open_out (Filename.concat lean_src_dir (String.concat "/" (String.split_on_char '.' name) ^ ".lean"))
++        in
++        let prelude chan deps =
++          output_string chan "import Sail\n";
++          output_string chan ("import " ^ out_name_camel ^ ".Defs\n");
++          List.iter
++            (fun filename -> output_string chan ("import " ^ out_name_camel ^ "." ^ file_to_module filename ^ "\n"))
++            !opt_lean_import_files;
++          List.iter (fun d -> output_string chan ("import " ^ out_name_camel ^ "." ^ d ^ "\n")) deps;
++          output_string chan ("\n" ^ file_prelude interface_v out_name_camel);
++          Printf.fprintf chan "open %s\n\n" (interface_module interface_v);
++          output_string chan "namespace Functions\n\n"
++        in
++        let main_seen, nmods, sizes, imports =
++          Pretty_print_lean.pp_ast_lean_split symbols env effect_info ast out_name_camel ctx.types_file ctx.funcs_file
++            cg target open_module prelude
++        in
++        let report = open_out (Filename.concat (Filename.concat base_dir out_name) "split-modules.tsv") in
++        Array.iteri
++          (fun k sz ->
++            Printf.fprintf report "M%04d\t%d\t%s\n" k sz
++              (String.concat "," (List.map string_of_int (Pretty_print_lean.IntSet.elements imports.(k))))
++          )
++          sizes;
++        close_out report;
++        main_seen
+   in
++  (* Fork: choice-site report (label, enclosing function, callee, class site/child/occ, reason) *)
++  let base_dir = match !opt_lean_output_dir with Some dir -> dir | None -> "." in
++  let report = open_out (Filename.concat (Filename.concat base_dir out_name) "choice-sites.tsv") in
++  List.iter
++    (fun (n, fn, callee, cls, reason) -> Printf.fprintf report "%d\t%s\t%s\t%s\t%s\n" n fn callee cls reason)
++    (List.rev !Pretty_print_lean.choice_report);
++  close_out report;
++  (* Fork (structured registers, H5): direct register footprint of every generated function *)
++  let report = open_out (Filename.concat (Filename.concat base_dir out_name) "register-footprint.tsv") in
++  let rows = Hashtbl.fold (fun k () acc -> k :: acc) Pretty_print_lean.reg_footprint [] in
++  List.iter (fun (fn, kind, reg) -> Printf.fprintf report "%s\t%s\t%s\n" fn kind reg) (List.sort compare rows);
++  close_out report;
++  (* L1: explicit checked Int-to-Nat conversions inserted at value boundaries. *)
++  let report = open_out (Filename.concat (Filename.concat base_dir out_name) "nat-conversions.tsv") in
++  output_string report "function\treason\tlocation\n";
++  List.iter (fun (fn, reason, loc) -> Printf.fprintf report "%s\t%s\t%s\n" fn reason loc)
++    (List.rev !Pretty_print_lean.nat_conversion_report);
++  close_out report;
+   create_lake_project ctx (executable && !opt_lean_executable)
+ (* Uncomment for debug output of the Sail code after the rewrite passes *)
+ (* Pretty_print_sail.output_ast stdout (Type_check.strip_ast ast) *)
+@@ -455,4 +562,8 @@ let lean_target out_name { default_sail_dir; symbols; ctx; ast; effect_info; env
+   let out_name = match out_name with Some f -> f | None -> "out" in
+   output out_name symbols env effect_info ast default_sail_dir !opt_single_file !opt_lean_noncomputable
+ 
+-let _ = Target.register ~name:"lean" ~options:lean_options ~rewrites:lean_rewrites ~asserts_termination:true lean_target
++(* Fork: unmeasured loops and recursive functions are fuel-bounded with an error on exhaustion, so they are monadic *)
++let _ =
++  Target.register ~name:"lean" ~options:lean_options ~rewrites:lean_rewrites ~asserts_termination:true
++    ~pre_parse_hook:(fun () -> Libsail.Effects.opt_fuel_unmeasured := true)
++    lean_target
