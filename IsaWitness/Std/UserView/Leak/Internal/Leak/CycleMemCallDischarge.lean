@@ -200,7 +200,9 @@ theorem MemSingleReach.trans {s u t : State} (h1 : MemSingleReach s u) (h2 : Mem
     (fun _ _ _ hs ih h => .step hs (ih h)) h2
 
 /-- Release predicate for discharging EL0 `Mem.Call` paired execution (closed across multi-single
-sub-steps, with EL0 data writes disjoint from page tables read by subsequent EL0 walks). -/
+sub-steps, with EL0 data writes disjoint from page tables read by subsequent EL0 walks).
+
+**UNSATISFIABLE (decision 278): lane-a2 proved that no state satisfies `DataMemRelease`, so every statement assuming it, `RelWB` included, is vacuous. Use the repaired copy in namespace `IsaWitness.Std.Leak.Rel2` (module `Leak/Internal/Leak/CycleMemCallDischargeRel2`).** -/
 def DataMemRelease (s : State) : Prop :=
   (∀ u, MemSingleReach s u → DataMemCtrl u) ∧
   (∀ u1 u2 u3,

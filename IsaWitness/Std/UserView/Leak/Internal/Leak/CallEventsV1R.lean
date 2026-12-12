@@ -382,7 +382,9 @@ theorem prog_callBytesOkR (A : AccFnR) (p : Prog) (s : State) (h : CallsBytesOkR
 
 /-- **One memory call at its result, ok path (CallEventsV1).** A call of `MemV1R` run successfully from a state in
 the Normal-WB data scope appends events whose explicit bytes are exactly the bytes of `memAccsR` at the returned
-value. -/
+value.
+
+**Vacuous: `RelWB` is unsatisfiable (decision 278); see `Rel2.memCallV1R_bytes`.** -/
 theorem memCallV1R_bytes {α : Type} (c : Mem.Call α) (hc : MemV1R c) (s : State) (hrel : RelWB s) (v : α) (t : State)
     (h : c.run s = .ok v t) :
     EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ b ∈ accBytes (memAccsR c v) := by
