@@ -1,0 +1,2 @@
+root	namespace	data_module	descriptor	program	policy_module	census	draws	encodings	proof_module	proof
+decode_CNTB_R_S__	Cntb	Sve.CntbProgram	Sve.cntb	Sve.cntbProgram	Sve.BoundPolicy	Sve.census	Sve.draws	Sve.encProgs	Sve.CntbFacts	Sve.cntbFacts
