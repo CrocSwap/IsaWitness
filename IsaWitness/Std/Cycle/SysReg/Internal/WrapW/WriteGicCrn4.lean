@@ -36,8 +36,8 @@ wrapper is the draws, the `X[t]` read, the PMU counter mask, the dispatch and th
 
 public theorem wrapWrite_crn4_notPmr {W : Footprint} {sX : State} (hFp : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
     (hWd : W.Pairwise Exception.Disj) (hT : EL3SysTrapsAt W sX) (hP : PerfOffAt W sX) (hS : SpmOffAt W sX)
-    (hAG : ∀ (el : BitVec 2) (a : BitVec 2) (b : BitVec 3) (c : BitVec 4) (d : BitVec 3) (e : BitVec 4) (i : Int), 0 ≤ i ∧ i ≤ 31 → GT W sX (AArch64_AutoGen_SysRegWrite el a b c d e i))
     (op1 crm op2 t : Int) (ht : 0 ≤ t ∧ t ≤ 31)
+    (hAG : ∀ el : BitVec 2, GT W sX (AArch64_AutoGen_SysRegWrite el (integer_subrange (3 : Int) 1 0) (integer_subrange op1 2 0) (integer_subrange (4 : Int) 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t))
     (hpmr : ((op1 == 0) && (op2 == 0) && (crm == 6)) = false) :
     GT W sX (AArch64_SysRegWrite 3 op1 4 crm op2 t) := by
   have l32 : ((3 : Int) == 2) = false := rfl
@@ -72,7 +72,7 @@ public theorem wrapWrite_crn4_notPmr {W : Footprint} {sX : State} (hFp : WriteFp
       exact ge_pure _ (fun _ h => h)
     · exact ge_pure _ (fun _ h => h)
   refine ge_bind_same (ge_monadLift (g_of_ps (ps_readReg _))) (fun ps => ?_) (fun _ h => le_execW h)
-  refine ge_bind_post (ge_monadLift (hAG _ _ _ _ _ _ _ ht)) (fun _ => ?_)
+  refine ge_bind_post (ge_monadLift (hAG _)) (fun _ => ?_)
   split
   · have hv : ∀ v : BitVec 64, Pw W sX (X_set t 64 v) := by
       have hn : t.toNat < 2^5 := by omega

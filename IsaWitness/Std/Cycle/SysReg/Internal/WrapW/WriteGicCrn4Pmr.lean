@@ -102,16 +102,19 @@ public theorem wrapWrite_crn4_pmr {W : Footprint} {sX : State} (hFp : WriteFpOK 
   simp only [e0, e1, e2, e4]
   exact ge_bind (ge_monadLift (noOk_autoGenWrite_pmr hFp ha64 hWd hT _ t)) (fun _ _ h => h.elim) (fun _ h => h.elim)
 
-/-- **(D334) The `crn = 4` group of `AArch64_SysRegWrite` at `op0 = 3`**, for pipeline's assembly. -/
-public theorem wrapWrite_crn4 {W : Footprint} {sX : State} (hFp : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
+/-- **(D334) The `crn = 4` group of `AArch64_SysRegWrite`**, in pipeline's assembly shape (`hGic4`): binders
+`hFp ha64 hWd hT hP hS op0 op1 crn crm op2 t ht hAG`, `hAG` narrowed to the instance encoding. -/
+public theorem wrapWrite_gic4 {W : Footprint} {sX : State} (hFp : WriteFpOK W) (ha64 : sX.regs.PSTATE.nRW = 0#1)
     (hWd : W.Pairwise Exception.Disj) (hT : EL3SysTrapsAt W sX) (hP : PerfOffAt W sX) (hS : SpmOffAt W sX)
-    (hAG : ∀ (el : BitVec 2) (a : BitVec 2) (b : BitVec 3) (c : BitVec 4) (d : BitVec 3) (e : BitVec 4) (i : Int), 0 ≤ i ∧ i ≤ 31 → GT W sX (AArch64_AutoGen_SysRegWrite el a b c d e i))
-    (op1 crm op2 t : Int) (ht : 0 ≤ t ∧ t ≤ 31) :
-    GT W sX (AArch64_SysRegWrite 3 op1 4 crm op2 t) := by
+    (op0 op1 crn crm op2 t : Int) (ht : 0 ≤ t ∧ t ≤ 31)
+    (hAG : ∀ el : BitVec 2, GT W sX (AArch64_AutoGen_SysRegWrite el (integer_subrange op0 1 0) (integer_subrange op1 2 0) (integer_subrange crn 3 0) (integer_subrange op2 2 0) (integer_subrange crm 3 0) t)) :
+    op0 = 3 → crn = 4 → GT W sX (AArch64_SysRegWrite op0 op1 crn crm op2 t) := by
+  intro h0 h4
+  subst h0 h4
   by_cases hpmr : ((op1 == 0) && (op2 == 0) && (crm == 6)) = true
   · simp only [Bool.and_eq_true, beq_iff_eq] at hpmr
     obtain ⟨⟨rfl, rfl⟩, rfl⟩ := hpmr
     exact wrapWrite_crn4_pmr hFp ha64 hWd hT hP hS t ht
-  · exact wrapWrite_crn4_notPmr hFp ha64 hWd hT hP hS hAG op1 crm op2 t ht (by simpa using hpmr)
+  · exact wrapWrite_crn4_notPmr hFp ha64 hWd hT hP hS op1 crm op2 t ht hAG (by simpa using hpmr)
 
 end IsaWitness.Std.Cycle.Proof.SysGen
