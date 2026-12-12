@@ -4,7 +4,7 @@
 `tools/l1_generality/gen_table.py` from the Lean sources and the model; nothing in it is typed by hand. Read-only
 audit (boss decision 404, queue `l1generality.tsv` row G1): no statement, proof or model file is changed.
 
-Generated at IsaWitness main `b7d2e556e52` (model v9), with `model/sources` read from branch `l4-fid/model-sources`.
+Generated at IsaWitness main `692c0c97a0e` (model v9, with `model/sources` in the tree).
 
 ## Regenerate (for example on v10)
 
@@ -39,7 +39,7 @@ widen), `v10-sensitive`, `referenced by`, `decisions cited` (decision numbers in
 
 ## Counts
 
-`COUNTS.txt` is written by the same run. At `b7d2e556e52`:
+`COUNTS.txt` is written by the same run. At `692c0c97a0e`:
 
 | category | leaf | bundle | definition | broad | GB10-motivated | model-fixed | S | M | L | n/a | v10-sensitive |
 |---|---|---|---|---|---|---|---|---|---|---|---|
