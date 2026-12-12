@@ -1,0 +1,75 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Chip.GB10.SveActiveBase
+public import IsaWitness.Std.Forms.Sve.St1bBi.Body
+import IsaWitness.Chip.GB10.St1bBrGate
+import all IsaWitness.Std.Forms.Sve.St1bBi.Body
+import all IsaWitness.Std.Forms.Sve.Bytes.ReadRun
+import all IsaWitness.Std.Forms.Sve.Bytes.Read
+import all IsaWitness.Std.Forms.Sve.Bytes.Base
+import all IsaWitness.Std.Kit.Memory.Internal.AccDescSVEAll
+import all IsaWitness.Std.Kit.Memory.Defs.AccDescSVEAll
+import all IsaWitness.Std.Kit.SimdLengthQuery
+import all IsaWitness.Std.Model.BtiStep
+import all IsaWitness.Std.Base.Run.Defs
+import all IsaWitness.Std.Base.Schema.Defs
+import IsaWitness.Std.Base.Draw
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Forms.Sve IsaWitness.Std.Forms.Sve.St1bBi
+open IsaWitness.Std.Forms.Sve.Bytes IsaWitness.Std.SimdLength IsaWitness.Std.SimdAccess
+namespace IsaWitness.Chip.GB10.St1bBiRegistry
+set_option autoImplicit false
+set_option maxRecDepth 14000
+set_option maxHeartbeats 2000000
+
+/-- An active immediate store reaches the byte walk with its actual base,
+source vector and descriptor. The prefix can advance oracle counters. -/
+public theorem active_transfer_cut (x : Fields) (vl : Nat) (s : State)
+    (mask : BitVec (Sail.Int.toNatChecked (Int.ediv vl 8)))
+    (read : pValue (pg x) _ s.regs = mask)
+    (active : Mask.anyActive mask (width x) = true)
+    (safe : x.rn.toNat ≠ 31 ∨ LdstKit.spBad s.regs = false) :
+    ∃ (v : State) (seed : AccessDescriptor),
+      v.regs = s.regs ∧ v.mem = s.mem ∧ v.events = s.events ∧
+      (finish x vl).run s =
+        (Bytes.store mask (zValue (zt x) vl s.regs) (width x) (lanes x vl)
+          (address x.imm4.toInt (lanes x vl) (Bytes.base x.rn s.regs))
+          (Mem.accSVEV2 .MemOp_STORE false true (x.rn.toNat != 31) seed s.regs)).run v := by
+  let t := bumpState 6698 s
+  let ks := lengthSites (streaming t.regs) t.regs
+  let r := BtiStep.bumpsState ks t
+  let d := bumpState 6699 r
+  let u := skipState (Mem.accVectorSites d.regs) (bumpState 769 d)
+  have ms := St1bBrRegistry.bumps_mem ks t
+  have mu := St1bBrRegistry.bumps_mem (Mem.accVectorSites d.regs) (bumpState 769 d)
+  have dr : d.regs = s.regs := BtiStep.bumpsState_regs ks t
+  have ur : u.regs = s.regs := (BtiStep.bumpsState_regs _ _).trans dr
+  obtain ⟨orig,ho⟩ := undef_pure (.bits 64) trivial (nextLabel 6698 s) t
+  obtain ⟨init,hi⟩ := undef_pure (.bits vl) trivial (nextLabel 6699 r) d
+  let acc := Mem.accSVEV2 .MemOp_STORE false true (x.rn.toNat != 31) (Mem.adDraw d) d.regs
+  let idle := transfer x mask acc orig init
+  let fetch := Prog.peek (Bytes.base x.rn) fun ptr => readSized (zValue (zt x) vl) (transfer x mask acc ptr)
+  obtain ⟨a,ar,am,ae,go⟩ := sve_active_base x.rn idle fetch u (by rw [ur]; exact safe)
+  let ls := lengthSites (streaming a.regs) a.regs
+  have ma := St1bBrRegistry.bumps_mem ls a
+  have same : a.regs = s.regs := ar.trans ur
+  refine ⟨BtiStep.bumpsState ls a, Mem.adDraw d, (BtiStep.bumpsState_regs ls a).trans same,
+    ma.1.trans (am.trans (mu.1.trans ms.1)),ma.2.trans (ae.trans (mu.2.trans ms.2)),?_⟩
+  have pm : pValue (pg x) _ t.regs = mask := read
+  unfold finish
+  rw [Prog.run_choose,ho]
+  change (readSized (pValue (pg x) (Sail.Int.toNatChecked (Int.ediv vl 8))) (fun m => .choose 6699 (.bits vl)
+    (fun j => access x m j orig))).run t = _
+  rw [Bytes.readSized_run,pm,Prog.run_choose]
+  simp only [d, r, ks] at hi
+  rw [hi]
+  change (access x mask init orig).run d = _
+  rw [access,Mem.accSVEProgV2_run,active]
+  apply go.trans
+  unfold fetch
+  rw [Prog.run_peek,Bytes.readSized_run]
+  unfold transfer acc ls
+  rw [same,dr]
+
+end IsaWitness.Chip.GB10.St1bBiRegistry
