@@ -9,41 +9,41 @@ IsaWitness.Std.Kit.UserView.ReadOk	IsaWitness.ModelIface.Step.Kit.UserView.ReadO
 IsaWitness.Std.Kit.UserView.SimdEffectsAuto	IsaWitness.ModelIface.Step.Kit.UserView.SimdEffectsAuto	l6-2	port	1.60	
 IsaWitness.Std.UserView.Agreement.Internal.CheckpointAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.CheckpointAgreement	l6-2	port	5.30	
 IsaWitness.Std.UserView.Agreement.Internal.ConcreteBranchAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteBranchAgreement	l6-2	port	25.00	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph0	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph0	l6-2	replay_named (call slice)	5.80	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph1	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph1	l6-2	replay_named (call slice)	12.00	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph2	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph2	l6-2	replay_named (call slice)	2.50	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph3	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph3	l6-2	replay_named (call slice)	5.10	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph4	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph4	l6-2	replay_named (call slice)	3.60	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph5	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph5	l6-2	replay_named (call slice)	6.10	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph6	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph6	l6-2	replay_named (call slice)	1.40	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph7	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph7	l6-2	replay_named (call slice)	2.70	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph8	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph8	l6-2	replay_named (call slice)	2.90	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph9	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph9	l6-2	replay_named (call slice)	3.00	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAtomicAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAtomicAgreement	l6-2	replay_named (call slice)	1.00	
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph0	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph0	surge-program-a	replay_named (call slice)	5.80	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph1	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph1	surge-program-a	replay_named (call slice)	12.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph2	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph2	surge-program-a	replay_named (call slice)	2.50	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph3	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph3	surge-program-a	replay_named (call slice)	5.10	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph4	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph4	surge-program-a	replay_named (call slice)	3.60	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph5	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph5	surge-program-a	replay_named (call slice)	6.10	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph6	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph6	surge-program-a	replay_named (call slice)	1.40	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph7	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph7	surge-program-a	replay_named (call slice)	2.70	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph8	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph8	surge-program-a	replay_named (call slice)	2.90	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAbort32Graph9	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAbort32Graph9	surge-program-a	replay_named (call slice)	3.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryAtomicAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryAtomicAgreement	surge-program-a	replay_named (call slice)	1.00	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryCallGlue	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryCallGlue	l6-2	port	2.20	
 IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryCallReceipt	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryCallReceipt	l6-2	port	0.72	
 IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryDataScope	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryDataScope	l6-2	port	4.00	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryDescriptorAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryDescriptorAgreement	l6-2	replay_named (call slice)	12.00	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryExclusiveAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryExclusiveAgreement	l6-2	replay_named (call slice)	0.93	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryGcsAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryGcsAgreement	l6-2	replay_named (call slice)	1.30	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryLS64Agreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryLS64Agreement	l6-2	replay_named (call slice)	1.30	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryOrdinaryAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryOrdinaryAgreement	l6-2	replay_named (call slice)	2.70	
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryDescriptorAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryDescriptorAgreement	surge-program-a	replay_named (call slice)	12.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryExclusiveAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryExclusiveAgreement	surge-program-a	replay_named (call slice)	0.93	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryGcsAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryGcsAgreement	surge-program-a	replay_named (call slice)	1.30	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryLS64Agreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryLS64Agreement	surge-program-a	replay_named (call slice)	1.30	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryOrdinaryAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryOrdinaryAgreement	surge-program-a	replay_named (call slice)	2.70	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryPhysicalAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryPhysicalAgreement	l6-2	port	2.40	
 IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemoryPhysicalOutcome	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryPhysicalOutcome	l6-2	port	1.00	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemorySingleReadAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemorySingleReadAgreement	l6-2	replay_named (call slice)	5.90	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemorySingleReadLeaves0	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemorySingleReadLeaves0	l6-2	replay_named (call slice)	13.00	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemorySingleWriteAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemorySingleWriteAgreement	l6-2	replay_named (call slice)	3.40	
-IsaWitness.Std.UserView.Agreement.Internal.ConcretePacAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcretePacAgreement	l6-2	replay_named (call slice)	4.80	
-IsaWitness.Std.UserView.Agreement.Internal.ConcretePacDispatchAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcretePacDispatchAgreement	l6-2	replay_named (call slice)	4.00	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteProfilingActionAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteProfilingActionAgreement	l6-2	replay_named (call slice)	1.10	
-IsaWitness.Std.UserView.Agreement.Internal.ConcretePStateActionAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcretePStateActionAgreement	l6-2	replay_named (call slice)	2.60	
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemorySingleReadAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemorySingleReadAgreement	surge-program-a	replay_named (call slice)	5.90	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemorySingleReadLeaves0	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemorySingleReadLeaves0	surge-program-a	replay_named (call slice)	13.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteMemorySingleWriteAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemorySingleWriteAgreement	surge-program-a	replay_named (call slice)	3.40	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcretePacAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcretePacAgreement	surge-program-a	replay_named (call slice)	4.80	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcretePacDispatchAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcretePacDispatchAgreement	surge-program-a	replay_named (call slice)	4.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteProfilingActionAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteProfilingActionAgreement	surge-program-a	replay_named (call slice)	1.10	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcretePStateActionAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcretePStateActionAgreement	surge-program-a	replay_named (call slice)	2.60	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationAgreement	l6-2	port	1.50	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph0	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph0	l6-2	replay_named (call slice)	4.10	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph1	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph1	l6-2	replay_named (call slice)	13.00	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph2	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph2	l6-2	replay_named (call slice)	9.90	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph3	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph3	l6-2	replay_named (call slice)	26.00	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph4	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph4	l6-2	replay_named (call slice)	13.00	
-IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph5	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph5	l6-2	replay_named (call slice)	14.00	
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph0	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph0	surge-program-a	replay_named (call slice)	4.10	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph1	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph1	surge-program-a	replay_named (call slice)	13.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph2	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph2	surge-program-a	replay_named (call slice)	9.90	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph3	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph3	surge-program-a	replay_named (call slice)	26.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph4	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph4	surge-program-a	replay_named (call slice)	13.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationGraph5	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationGraph5	surge-program-a	replay_named (call slice)	14.00	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Agreement.Internal.ConcreteTranslationScope	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteTranslationScope	l6-2	port	4.20	
 IsaWitness.Std.UserView.Agreement.Internal.ConcreteUserSystemAgreement	IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteUserSystemAgreement	l6-2	port	1.20	
 IsaWitness.Std.UserView.Agreement.Internal.CycleReads	IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads	surge-program-a	replay_named (row/propGen tables)	5.30	
@@ -391,7 +391,7 @@ IsaWitness.Std.UserView.Leak.Internal.Leak.CycleExplicitV3Compat	IsaWitness.Mode
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleFormPremises	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleFormPremises	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemCallDischarge	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischarge	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemCallDischargeRel2	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischargeRel2	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemCallPure	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallPure	l6-2	replay_named (call slice)		
+IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemCallPure	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallPure	surge-program-a	replay_named (call slice)		D726: reassigned from l6-2
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemCalls	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCalls	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemPrim	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemPrim	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak.CyclePure	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CyclePure	l6-2	port		
@@ -406,7 +406,7 @@ IsaWitness.Std.UserView.Leak.Internal.Leak.CycleSysFrames.F05	IsaWitness.ModelIf
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleSysFrames.F06	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSysFrames.F06	l6-2	frame: FrameFacts citation	26.00	
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleSysWalkAux	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSysWalkAux	surge-program-a	replay_named (row/propGen tables)		
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleTranslateAux	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleTranslateAux	l6-2	frame: generator unchanged		
-IsaWitness.Std.UserView.Leak.Internal.Leak.CycleTranslateDom	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleTranslateDom	l6-2	replay_named (call slice)		
+IsaWitness.Std.UserView.Leak.Internal.Leak.CycleTranslateDom	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleTranslateDom	surge-program-a	replay_named (call slice)		D726: reassigned from l6-2
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleWalkEvents.AArch64_BlocknTFaults	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_BlocknTFaults	l6-2	frame: shared-root dedup + alias	2.20	
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleWalkEvents.AArch64_ContiguousBitFaults	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_ContiguousBitFaults	l6-2	frame: shared-root dedup + alias	1.00	
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleWalkEvents.AArch64_DecodeDescriptorType	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_DecodeDescriptorType	l6-2	frame: shared-root dedup + alias	2.10	
@@ -555,18 +555,18 @@ IsaWitness.Std.UserView.Leak.Internal.Leak.TypedSingleTrace	IsaWitness.ModelIfac
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.Descriptor	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Descriptor	l6-2	port	2.90	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.Devices	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Devices	l6-2	port	1.70	
 IsaWitness.Std.UserView.Leak.Internal.Leak.WalkEventV3	IsaWitness.ModelIface.Step.Leak.Internal.Leak.WalkEventV3	l6-2	port	1.00	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.LeafAttributes	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.LeafAttributes	l6-2	replay_named (call slice)	4.00	
+IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.LeafAttributes	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.LeafAttributes	surge-program-a	replay_named (call slice)	4.00	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.Memory	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Memory	l6-2	port	1.60	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.MPAM	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.MPAM	l6-2	replay_named (call slice)	17.00	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.Oracle	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Oracle	l6-2	replay_named (call slice)	24.00	
+IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.MPAM	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.MPAM	surge-program-a	replay_named (call slice)	17.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.Oracle	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Oracle	surge-program-a	replay_named (call slice)	24.00	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.Pair	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Pair	l6-2	port	1.00	
 IsaWitness.Std.UserView.Leak.Internal.Leak.WalkQuietV3	IsaWitness.ModelIface.Step.Leak.Internal.Leak.WalkQuietV3	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.Regime	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Regime	l6-2	port	4.60	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.S1Loops	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1Loops	l6-2	port	2.60	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.S1Translate	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1Translate	l6-2	port	19.00	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.S1Walk	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1Walk	l6-2	port	2.60	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.S1WalkQueries	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1WalkQueries	l6-2	replay_named (call slice)	7.40	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.Start	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Start	l6-2	replay_named (call slice)	8.10	
+IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.S1WalkQueries	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1WalkQueries	surge-program-a	replay_named (call slice)	7.40	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.Start	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Start	surge-program-a	replay_named (call slice)	8.10	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.Translate	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Translate	l6-2	port	10.00	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.TranslateFrames	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.TranslateFrames	l6-2	port	1.00	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.TranslateFrames.AArch64_GenerateDebugExceptions	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.TranslateFrames.AArch64_GenerateDebugExceptions	l6-2	port	4.10	
@@ -606,29 +606,29 @@ IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.TranslateFrames.undefined_Memory
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.TranslateFrames.undefined_SecurityState	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.TranslateFrames.undefined_SecurityState	l6-2	port	1.60	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.TranslateFrames.undefined_TLBLine	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.TranslateFrames.undefined_TLBLine	l6-2	port	1.60	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.TranslateFrames.undefined_TTWState	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.TranslateFrames.undefined_TTWState	l6-2	port	1.40	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.TranslateLeaves	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.TranslateLeaves	l6-2	replay_named (call slice)	44.00	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.WalkState	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.WalkState	l6-2	replay_named (call slice)	6.20	
+IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.TranslateLeaves	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.TranslateLeaves	surge-program-a	replay_named (call slice)	44.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Leak.Internal.Leak.Walk.WalkState	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.WalkState	surge-program-a	replay_named (call slice)	6.20	D726: reassigned from l6-2
 IsaWitness.Std.UserView.ProjectedForm	IsaWitness.ModelIface.Step.ProjectedForm	l6-2	port	0.97	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteInterpAgreement	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteInterpAgreement	l6-2	port	23.00	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAccessAgreement	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAccessAgreement	l6-2	port	13.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAddrTranslateCore0	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAddrTranslateCore0	l6-2	replay_named (call slice)	6.50	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAddrTranslateCore1	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAddrTranslateCore1	l6-2	replay_named (call slice)	2.40	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAddrTranslateCore2	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAddrTranslateCore2	l6-2	replay_named (call slice)	6.60	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAddrTranslateCore3	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAddrTranslateCore3	l6-2	replay_named (call slice)	4.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAddrTranslateCore4	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAddrTranslateCore4	l6-2	replay_named (call slice)	0.99	
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAddrTranslateCore0	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAddrTranslateCore0	surge-program-a	replay_named (call slice)	6.50	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAddrTranslateCore1	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAddrTranslateCore1	surge-program-a	replay_named (call slice)	2.40	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAddrTranslateCore2	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAddrTranslateCore2	surge-program-a	replay_named (call slice)	6.60	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAddrTranslateCore3	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAddrTranslateCore3	surge-program-a	replay_named (call slice)	4.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAddrTranslateCore4	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAddrTranslateCore4	surge-program-a	replay_named (call slice)	0.99	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAgreement	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAgreement	l6-2	port	4.90	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAuxScope	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAuxScope	l6-2	port	2.90	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemAuxTactics	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAuxTactics	l6-2	port	0.93	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemCallAgreement	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemCallAgreement	l6-2	port	2.90	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemDataCacheCore0	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemDataCacheCore0	l6-2	replay_named (call slice)	17.00	
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemDataCacheCore0	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemDataCacheCore0	surge-program-a	replay_named (call slice)	17.00	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemFeatureReset	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemFeatureReset	l6-2	port	4.10	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemGcsSpecialCore0	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemGcsSpecialCore0	l6-2	replay_named (call slice)	1.40	
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemGcsSpecialCore0	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemGcsSpecialCore0	surge-program-a	replay_named (call slice)	1.40	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemGprAgreement	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemGprAgreement	l6-2	port	1.50	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemHintProof0	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemHintProof0	l6-2	replay_named (call slice)	2.50	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemHintProof1	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemHintProof1	l6-2	replay_named (call slice)	2.50	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemHintProof2	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemHintProof2	l6-2	replay_named (call slice)	7.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemHintProof3	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemHintProof3	l6-2	replay_named (call slice)	6.90	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemHintProof4	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemHintProof4	l6-2	replay_named (call slice)	1.20	
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemHintProof0	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemHintProof0	surge-program-a	replay_named (call slice)	2.50	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemHintProof1	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemHintProof1	surge-program-a	replay_named (call slice)	2.50	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemHintProof2	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemHintProof2	surge-program-a	replay_named (call slice)	7.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemHintProof3	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemHintProof3	surge-program-a	replay_named (call slice)	6.90	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemHintProof4	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemHintProof4	surge-program-a	replay_named (call slice)	1.20	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemImpdefProofs00	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemImpdefProofs00	l6-2	port		
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemImpdefProofs01	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemImpdefProofs01	l6-2	port		
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemImpdefProofs02	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemImpdefProofs02	l6-2	port		
@@ -726,7 +726,7 @@ IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemInstrTactics	IsaWitnes
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemInstrTLBIRange	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemInstrTLBIRange	l6-2	port	1.90	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemInstrTLBIRangeAll	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemInstrTLBIRangeAll	l6-2	port	3.40	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemInterp	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemInterp	l6-2	port		
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemMemZeroAgreement	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemMemZeroAgreement	l6-2	replay_named (call slice)	1.40	
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemMemZeroAgreement	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemMemZeroAgreement	surge-program-a	replay_named (call slice)	1.40	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemRead128Agreement	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemRead128Agreement	l6-2	port	1.10	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemRead128Rows00Part00	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemRead128Rows00Part00	surge-program-a	replay_named (row/propGen tables)	9.80	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemRead128Rows00Part01	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemRead128Rows00Part01	surge-program-a	replay_named (row/propGen tables)	8.70	
@@ -881,46 +881,46 @@ IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemReadTable08	IsaWitness
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemReadTable09	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemReadTable09	l6-2	port	1.70	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemReadTactics	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemReadTactics	l6-2	port	1.10	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemUnallocatedAgreement	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemUnallocatedAgreement	l6-2	port	4.60	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm32Slice00	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm32Slice00	l6-2	replay_named (call slice)		
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm32Slice00	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm32Slice00	surge-program-a	replay_named (call slice)		D726: reassigned from l6-2
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64ImpdefFactored	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64ImpdefFactored	l6-2	port		
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Pre24	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Pre24	l6-2	replay_named (call slice)	3.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Pre25	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Pre25	l6-2	replay_named (call slice)		
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Pre26	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Pre26	l6-2	replay_named (call slice)		
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Pre24	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Pre24	surge-program-a	replay_named (call slice)	3.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Pre25	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Pre25	surge-program-a	replay_named (call slice)		D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Pre26	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Pre26	surge-program-a	replay_named (call slice)		D726: reassigned from l6-2
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Seg0Cut	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Seg0Cut	l6-2	port		
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Seg1Cut	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Seg1Cut	l6-2	port		
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Seg2Cut	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Seg2Cut	l6-2	port	22.00	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Seg3Cut	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Seg3Cut	l6-2	port	14.00	
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Seg4Cut	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Seg4Cut	l6-2	port	23.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice01	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice01	l6-2	replay_named (call slice)	14.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice02	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice02	l6-2	replay_named (call slice)	1.30	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice03	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice03	l6-2	replay_named (call slice)	2.50	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice04	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice04	l6-2	replay_named (call slice)	2.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice05	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice05	l6-2	replay_named (call slice)	1.30	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice06	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice06	l6-2	replay_named (call slice)	1.30	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice07	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice07	l6-2	replay_named (call slice)	1.30	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice08	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice08	l6-2	replay_named (call slice)	14.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice09	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice09	l6-2	replay_named (call slice)	1.50	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice10	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice10	l6-2	replay_named (call slice)	1.20	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice11	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice11	l6-2	replay_named (call slice)	2.20	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice12	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice12	l6-2	replay_named (call slice)	2.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice13	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice13	l6-2	replay_named (call slice)	2.30	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice14	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice14	l6-2	replay_named (call slice)	1.20	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice15	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice15	l6-2	replay_named (call slice)	1.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice16	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice16	l6-2	replay_named (call slice)	2.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice17	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice17	l6-2	replay_named (call slice)	1.40	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice18	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice18	l6-2	replay_named (call slice)	8.60	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice19	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice19	l6-2	replay_named (call slice)	1.50	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice20	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice20	l6-2	replay_named (call slice)	1.20	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice21	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice21	l6-2	replay_named (call slice)	1.50	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice22	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice22	l6-2	replay_named (call slice)	1.20	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice23	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice23	l6-2	replay_named (call slice)	16.00	
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice24	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice24	l6-2	replay_named (call slice)		
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice25	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice25	l6-2	replay_named (call slice)		
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice26	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice26	l6-2	replay_named (call slice)		
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice27	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice27	l6-2	replay_named (call slice)		
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice28	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice28	l6-2	replay_named (call slice)		
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice29	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice29	l6-2	replay_named (call slice)		
-IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarmResetAArch64Callees0	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarmResetAArch64Callees0	l6-2	replay_named (call slice)	3.70	
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice01	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice01	surge-program-a	replay_named (call slice)	14.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice02	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice02	surge-program-a	replay_named (call slice)	1.30	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice03	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice03	surge-program-a	replay_named (call slice)	2.50	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice04	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice04	surge-program-a	replay_named (call slice)	2.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice05	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice05	surge-program-a	replay_named (call slice)	1.30	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice06	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice06	surge-program-a	replay_named (call slice)	1.30	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice07	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice07	surge-program-a	replay_named (call slice)	1.30	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice08	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice08	surge-program-a	replay_named (call slice)	14.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice09	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice09	surge-program-a	replay_named (call slice)	1.50	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice10	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice10	surge-program-a	replay_named (call slice)	1.20	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice11	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice11	surge-program-a	replay_named (call slice)	2.20	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice12	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice12	surge-program-a	replay_named (call slice)	2.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice13	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice13	surge-program-a	replay_named (call slice)	2.30	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice14	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice14	surge-program-a	replay_named (call slice)	1.20	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice15	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice15	surge-program-a	replay_named (call slice)	1.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice16	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice16	surge-program-a	replay_named (call slice)	2.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice17	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice17	surge-program-a	replay_named (call slice)	1.40	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice18	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice18	surge-program-a	replay_named (call slice)	8.60	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice19	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice19	surge-program-a	replay_named (call slice)	1.50	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice20	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice20	surge-program-a	replay_named (call slice)	1.20	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice21	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice21	surge-program-a	replay_named (call slice)	1.50	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice22	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice22	surge-program-a	replay_named (call slice)	1.20	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice23	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice23	surge-program-a	replay_named (call slice)	16.00	D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice24	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice24	surge-program-a	replay_named (call slice)		D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice25	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice25	surge-program-a	replay_named (call slice)		D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice26	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice26	surge-program-a	replay_named (call slice)		D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice27	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice27	surge-program-a	replay_named (call slice)		D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice28	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice28	surge-program-a	replay_named (call slice)		D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarm64Slice29	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Slice29	surge-program-a	replay_named (call slice)		D726: reassigned from l6-2
+IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarmResetAArch64Callees0	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarmResetAArch64Callees0	surge-program-a	replay_named (call slice)	3.70	D726: reassigned from l6-2
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarmResetComplete	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarmResetComplete	l6-2	port		
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarmResetConfig	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarmResetConfig	l6-2	port		
 IsaWitness.Std.UserView.Projection.Internal.ConcreteSystemWarmResetEntry0	IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarmResetEntry0	l6-2	port		
