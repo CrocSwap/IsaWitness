@@ -91,7 +91,8 @@ class _root_.IsaWitness.ModelIface.Step.LeakFacts.Facts : Prop where
   pcAlignmentFault_noOk : NoOk (AArch64_PCAlignmentFault ())
   translate_noData_cutV2 : ∀ {s t : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
     (scope : InScope s va acc c) (regs : t.regs =
-      Register.__InstructionStep.set false (Register.BTypeCompatible.set false s.regs)) (mem : t.mem = s.mem)
+      Register.__InstructionStep.set false (Register.BTypeCompatible.set false s.regs)) (mem : t.mem
+          = s.mem)
     (hreg : runVal (TranslationRegime EL0) s = some .Regime_EL20)
     (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1)
     (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1),
@@ -147,7 +148,8 @@ class _root_.IsaWitness.ModelIface.Step.LeakFacts.Facts : Prop where
       ∃ δ, u.events.toList = st.events.toList ++ δ ∧ dataVATraceV3 δ = []
   translate_noData_cutV3 : ∀ {s t : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
     (scope : InScope s va acc c) (regs : t.regs =
-      Register.__InstructionStep.set false (Register.BTypeCompatible.set false s.regs)) (mem : t.mem = s.mem)
+      Register.__InstructionStep.set false (Register.BTypeCompatible.set false s.regs)) (mem : t.mem
+          = s.mem)
     (hreg : runVal (TranslationRegime EL0) s = some .Regime_EL20)
     (hmde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1)
     (hhde : _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1),

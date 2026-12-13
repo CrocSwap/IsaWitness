@@ -15,7 +15,8 @@ public import IsaWitness.Arch.Interface.Translate.View
 
 NEW (SPRINT-90, D809, cycle-design): v10 definitions the Step LeakFacts statements use that rewrite
 lacks,
-verbatim (v10 branch boss-restore/evidence), each in its v10 namespace. `DescDisjoint` inlines `Mem.Store.readAccess` (D821: no copies; its
+verbatim (v10 branch boss-restore/evidence), each in its v10 namespace. `DescDisjoint` inlines
+`Mem.Store.readAccess` (D821: no copies; its
 Arch-side module is not importable from Step). -/
 set_option autoImplicit false
 
@@ -26,7 +27,8 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 def DescDisjoint (s : State) : Prop :=
   ∀ (x y : BitVec 64) (C : Cfg) (pa : Nat), cfgAt s y = some C → el0ReadPA? s x = some pa →
     ∀ a ∈ (translate C (memOf s)
-      { fetch := false, read := true, write := false, aligned := true } y).reads, ∀ i < 8, pa ≠ a + i
+      { fetch := false, read := true, write := false, aligned := true } y).reads, ∀ i < 8, pa ≠ a +
+          i
 end IsaWitness.Std.Leak
 
 -- v10 IsaWitness/Std/UserView/Leak/Internal/Leak/Flat/FlatDefs.lean
