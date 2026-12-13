@@ -30,3 +30,5 @@ docs/statements/schema-D623e/FormSchema.diff	a2c6427b6c1479f6c7626cdbe58c7f5c966
 docs/statements/schema-D623e/FormValid.diff	7f91c62505f084158ee7c5a61c844a05652e4179a4e20ea5f26999f750da9683	
 docs/statements/schema-D623e/vocabulary.diff	99fe0dd83556bca2b83637f62e8edc4fe7eb841864ce153268642052a9ea247a	
 docs/statements/s1-D665/s1-summary.diff	e7f96082cab3153bd823c7dbb078b228c867c3cd87f527a8f00f354e8b2d501f	
+# Cycle [F] dedup (Doug D778, 2026-12-13 17:39Z): docs/statements/cycle-dedup-D778/ (one diff: Vocab, CycleStmt, EntryCtx, S3.Calls; duplicate declarations removed, originals imported).
+docs/statements/cycle-dedup-D778/cycle-dedup.diff	d39319c96504a3a01897b8f0e52bb611c6a6087b63f39336436aa54da4f0d0c1	
