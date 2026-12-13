@@ -122,8 +122,7 @@ theorem s4_fetch_mapped_case [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped
           (∀ i < 4, ((Translate.applyUpdate c.ee s.mem alt.update).get? (pa + i)).isSome))
     (hres : (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true)
         s.regs._PC).residuals = [])
-    (hIL : s.regs.PSTATE.IL = 0#1) (hal : s.regs._PC.toNat % 4 = 0)
-    (hss : s.regs.PSTATE.SS = 0#1) :
+    (hIL : s.regs.PSTATE.IL = 0#1) (hal : s.regs._PC.toNat % 4 = 0) :
     ∃ (w : BitVec 32) (t : State),
       __FetchInstr s.regs._PC s = .ok (.__A64, w) t ∧
       ∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true)
@@ -132,8 +131,8 @@ theorem s4_fetch_mapped_case [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped
           t.mem = Translate.applyUpdate c.ee s.mem alt.update ∧
           w = readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa ∧
           Register.InGuardedPage.get t.regs = p := by
-  have scope0 : FetchScope s :=
-    ⟨⟨hready.el0, hready.aarch64, hIL, hal, hss⟩, hready.cfg.debugOff.mdscr.1,
+  have scope0 : FetchScopeNS s :=
+    ⟨hready.el0, hready.aarch64, hIL, hal, hready.cfg.debugOff.mdscr.1,
       ⟨acc, c, hacc, inScope⟩⟩
   obtain ⟨a', st, -, ha', -, hfa, -, -⟩ := ifetchAcc_run hacc
   subst ha'

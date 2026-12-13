@@ -61,7 +61,7 @@ public section
 When the stage-1 translation maps PC to a readable word `w`, `__FetchInstr s.regs._PC` returns
 `(.__A64, w)` at `t` with exact descriptor update `t.mem = applyUpdate c.ee s.mem u` and
 `InGuardedPage` set to the page's guarded bit. -/
-theorem s4_fetchInstr_mapped (s : State) (scope : FetchScope s) (w : BitVec 32)
+theorem s4_fetchInstr_mapped (s : State) (scope : FetchScopeNS s) (w : BitVec 32)
     (hword : fetchWord? s s.regs._PC = some w) :
     ∃ (t : State) (c : Translate.Cfg) (pa : Nat) (u : Option LeafUpdate),
       (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, w) t ∧
@@ -88,7 +88,7 @@ instruction-abort exception-entry receipt from `evState` pinned to `s` (`evState
 s.regs._PC`,
 `evState.regs.PSTATE.EL = 0#2`, so `ELR_el = s.regs._PC` at `el ∈ {EL1, EL2}`). -/
 theorem s4_fetchInstr_fault
-    (s : State) (hready : UserReadyCycle s) (scope : FetchScope s)
+    (s : State) (hready : UserReadyCycle s) (scope : FetchScopeNS s)
     (c : Translate.Cfg)
     (hcfg : cfgAt s s.regs._PC = some c)
     (allFaults : ∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
