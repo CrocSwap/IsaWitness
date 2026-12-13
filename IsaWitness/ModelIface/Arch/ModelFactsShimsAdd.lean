@@ -16,3 +16,6 @@ end IsaWitness.Std.UserView
 namespace IsaWitness.Std.LdstKit
 export IsaWitness.Shim.IsaWitness.Std.LdstKit (setX_reads baseProg_reads)
 end IsaWitness.Std.LdstKit
+namespace IsaWitness.Std.Translate.Proof
+export IsaWitness.Shim.IsaWitness.Std.Translate.Proof (EvalTo.ofDetH el2Enabled_det)
+end IsaWitness.Std.Translate.Proof

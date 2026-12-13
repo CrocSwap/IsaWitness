@@ -310,3 +310,8 @@ IsaWitness.Std.Translate.Proof.OkAll.pure	IsaWitness.ModelIface.Arch.ArchFacts.T
 IsaWitness.Std.Translate.Proof.EvalTo.ofDetH	IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts	EvalTo_ofDetH
 IsaWitness.Std.Translate.Proof.el2Enabled_det	IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.WpDet.Facts	el2Enabled_det
 IsaWitness.Std.Translate.Proof.physMemRead4_ok	IsaWitness.ModelIface.Arch.ArchFacts.Translate.Proof.FetchPhysical.Facts	physMemRead4_ok
+IsaWitness.Std.Exception.catchPre_noUser	IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts	catchPre_noUser
+IsaWitness.Std.Exception.Iesb.entrySyncPlan_noUser	IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts	entrySyncPlan_noUser
+IsaWitness.Std.Exception.Iesb.entrySyncPlan_rmte	IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts	entrySyncPlan_rmte
+IsaWitness.Std.Exception.mz_noUser	IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts	mz_noUser
+IsaWitness.Std.Exception.mz_osec	IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts	mz_osec
