@@ -73,7 +73,7 @@ class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryInterr
       ElevatedUser (head >>= tail)
   elevated_ite : ∀ (condition : Prop) [Decidable condition] (yes no : SailM Unit) (left :
       ElevatedUser yes) (right : ElevatedUser no),
-      ElevatedUser (ite condition yes no)
+      ElevatedUser (if condition then yes else no)
   elevated_terminal : ∀ (target : BitVec 2) (record : ExceptionRecord) (returnPC : BitVec 64)
       (vector : Int),
       ElevatedUser (AArch64_TakeException target record returnPC vector)
@@ -100,7 +100,7 @@ class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryInterr
       GoodPrefix (head >>= tail)
   prefix_ite : ∀ {α : Type} (condition : Prop) [Decidable condition] (yes no : SailM α) (left :
       GoodPrefix yes) (right : GoodPrefix no),
-      GoodPrefix (ite condition yes no)
+      GoodPrefix (if condition then yes else no)
   prefix_ok : ∀ {α : Type} (action : SailM α) (ran : ∀ s, ∃ value t, action s = .ok value t ∧
       entryLevelControls t = entryLevelControls s),
       GoodPrefix action

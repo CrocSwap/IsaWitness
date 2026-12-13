@@ -43,7 +43,7 @@ class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Frames.Cach
       OkE (a >>= k) s q e
   OkE_ite : ∀ {ε α : Type} {a b : SailME ε α} {s : State} {p : α → State → Prop} {e : ε → State →
       Prop} {cond : Prop} [Decidable cond] (yes : OkE a s p e) (no : OkE b s p e),
-      OkE (ite cond a b) s p e
+      OkE (if cond then a else b) s p e
   OkE_lift : ∀ {ε α : Type} {a : SailM α} {s : State} {p : α → State → Prop} {e : ε → State → Prop}
       (h : OkAt a s p),
       OkE (liftM a : SailME ε α) s p e
