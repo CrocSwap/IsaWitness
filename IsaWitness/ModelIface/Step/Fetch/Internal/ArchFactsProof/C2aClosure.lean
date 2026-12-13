@@ -210,6 +210,25 @@ theorem Leaf.ArmFull.Functions.IsInHost (u : Unit) : ActionRequires translationC
   intro V mem
   exact isInHost_agreement (useRegime mem)
 
+theorem Leaf.ArmFull.Functions.ELIsInHost (el : BitVec 2) :
+    ActionRequires translationControlLocs (ELIsInHost el) := by
+  unfold ActionRequires
+  intro V mem
+  exact hostMode_agreement (useRegime mem) el
+
+theorem Leaf.ArmFull.Functions.IsSecureBelowEL3 (u : Unit) :
+    ActionRequires translationControlLocs (IsSecureBelowEL3 u) := by
+  cases u
+  unfold ActionRequires
+  intro V mem s t ha hm
+  change ResRel V SameNonRegs (_root_.ArmFull.Functions.IsSecureBelowEL3 () s)
+    (_root_.ArmFull.Functions.IsSecureBelowEL3 () t)
+  rw [IsaWitness.Std.Regime.isSecureBelowEL3_run, IsaWitness.Std.Regime.isSecureBelowEL3_run]
+  have r := secureBelow_agree s t (regimeInputs (useRegime mem) ha) hm
+  exact ⟨r.1,
+    (IsaWitness.Std.Regime.isSecureBelowEL3_regs s).symm ▸
+    (IsaWitness.Std.Regime.isSecureBelowEL3_regs t).symm ▸ ha, r.2⟩
+
 open Lean Meta Elab Tactic in
 private meta def c2FastApply (rule : Expr) (g : MVarId) (goals : List (Nat × Nat)) :
     MetaM (Option (List MVarId)) :=
@@ -256,13 +275,13 @@ private meta def c2TryPstateBind (cl : Expr) (g : MVarId) (rhs : Expr) :
         | .app (.const ``ArmFull.ProcState.nRW _) (.bvar i) =>
           if i == depth then nrw else e
         | .app f a => e.updateApp! (replaceP depth f) (replaceP depth a)
-        | .lam n' t' b' bi' =>
+        | .lam _ t' b' bi' =>
           e.updateLambda! bi' (replaceP depth t') (replaceP (depth + 1) b')
-        | .forallE n' t' b' bi' =>
+        | .forallE _ t' b' bi' =>
           e.updateForall! bi' (replaceP depth t') (replaceP (depth + 1) b')
-        | .letE n' t' v' b' nd =>
+        | .letE _ t' v' b' _ =>
           e.updateLetE! (replaceP depth t') (replaceP depth v') (replaceP (depth + 1) b')
-        | .mdata d b' => e.updateMData! (replaceP depth b')
+        | .mdata _ b' => e.updateMData! (replaceP depth b')
         | .proj _ _ b' => e.updateProj! (replaceP depth b')
         | _ => e
       let body' := replaceP 0 body
@@ -360,126 +379,89 @@ scoped macro "c2_route" : tactic => `(tactic| repeat'
 
 -- Shared feature/config helpers proved once as `Leaf.*` so `C2aClosure` and `C2aWalkParams`
 -- do not re-unfold them inline across regimes.
-private theorem p_HaveRME : ActionRequires translationControlLocs (HaveRME ()) := by
-  unfold HaveRME; c2_route
 theorem Leaf.ArmFull.Functions.HaveRME (u : Unit) :
-    ActionRequires translationControlLocs (HaveRME u) := by cases u; exact p_HaveRME
+    ActionRequires translationControlLocs (HaveRME u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_RME
 
-private theorem p_Have128BitDescriptorExt :
-    ActionRequires translationControlLocs (Have128BitDescriptorExt ()) := by
-  unfold Have128BitDescriptorExt; c2_route
 theorem Leaf.ArmFull.Functions.Have128BitDescriptorExt (u : Unit) :
-    ActionRequires translationControlLocs (Have128BitDescriptorExt u) := by
-  cases u; exact p_Have128BitDescriptorExt
+    ActionRequires translationControlLocs (Have128BitDescriptorExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_D128
 
-private theorem p_Have52BitIPAAndPASpaceExt :
-    ActionRequires translationControlLocs (Have52BitIPAAndPASpaceExt ()) := by
-  unfold Have52BitIPAAndPASpaceExt; c2_route
 theorem Leaf.ArmFull.Functions.Have52BitIPAAndPASpaceExt (u : Unit) :
-    ActionRequires translationControlLocs (Have52BitIPAAndPASpaceExt u) := by
-  cases u; exact p_Have52BitIPAAndPASpaceExt
+    ActionRequires translationControlLocs (Have52BitIPAAndPASpaceExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_LPA2
 
-private theorem p_HaveAIEExt : ActionRequires translationControlLocs (HaveAIEExt ()) := by
-  unfold HaveAIEExt; c2_route
 theorem Leaf.ArmFull.Functions.HaveAIEExt (u : Unit) :
-    ActionRequires translationControlLocs (HaveAIEExt u) := by cases u; exact p_HaveAIEExt
+    ActionRequires translationControlLocs (HaveAIEExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_AIE
 
-private theorem p_HaveAccessFlagUpdateExt :
-    ActionRequires translationControlLocs (HaveAccessFlagUpdateExt ()) := by
-  unfold HaveAccessFlagUpdateExt; c2_route
 theorem Leaf.ArmFull.Functions.HaveAccessFlagUpdateExt (u : Unit) :
-    ActionRequires translationControlLocs (HaveAccessFlagUpdateExt u) := by
-  cases u; exact p_HaveAccessFlagUpdateExt
+    ActionRequires translationControlLocs (HaveAccessFlagUpdateExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_HAFDBS
 
-private theorem p_HaveAccessFlagUpdateForTableExt :
-    ActionRequires translationControlLocs (HaveAccessFlagUpdateForTableExt ()) := by
-  unfold HaveAccessFlagUpdateForTableExt; c2_route
 theorem Leaf.ArmFull.Functions.HaveAccessFlagUpdateForTableExt (u : Unit) :
-    ActionRequires translationControlLocs (HaveAccessFlagUpdateForTableExt u) := by
-  cases u; exact p_HaveAccessFlagUpdateForTableExt
+    ActionRequires translationControlLocs (HaveAccessFlagUpdateForTableExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_HAFT
 
-private theorem p_HaveDirtyBitModifierExt :
-    ActionRequires translationControlLocs (HaveDirtyBitModifierExt ()) := by
-  unfold HaveDirtyBitModifierExt; c2_route
 theorem Leaf.ArmFull.Functions.HaveDirtyBitModifierExt (u : Unit) :
-    ActionRequires translationControlLocs (HaveDirtyBitModifierExt u) := by
-  cases u; exact p_HaveDirtyBitModifierExt
+    ActionRequires translationControlLocs (HaveDirtyBitModifierExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_HAFDBS
 
-private theorem p_HaveE0PDExt : ActionRequires translationControlLocs (HaveE0PDExt ()) := by
-  unfold HaveE0PDExt; c2_route
 theorem Leaf.ArmFull.Functions.HaveE0PDExt (u : Unit) :
-    ActionRequires translationControlLocs (HaveE0PDExt u) := by cases u; exact p_HaveE0PDExt
+    ActionRequires translationControlLocs (HaveE0PDExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_E0PD
 
-private theorem p_HaveFeatCMOW : ActionRequires translationControlLocs (HaveFeatCMOW ()) := by
-  unfold HaveFeatCMOW; c2_route
 theorem Leaf.ArmFull.Functions.HaveFeatCMOW (u : Unit) :
-    ActionRequires translationControlLocs (HaveFeatCMOW u) := by cases u; exact p_HaveFeatCMOW
+    ActionRequires translationControlLocs (HaveFeatCMOW u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_CMOW
 
-private theorem p_HaveFeatMEC : ActionRequires translationControlLocs (HaveFeatMEC ()) := by
-  unfold HaveFeatMEC; c2_route
 theorem Leaf.ArmFull.Functions.HaveFeatMEC (u : Unit) :
-    ActionRequires translationControlLocs (HaveFeatMEC u) := by cases u; exact p_HaveFeatMEC
+    ActionRequires translationControlLocs (HaveFeatMEC u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_MEC
 
-private theorem p_HaveMTE2Ext : ActionRequires translationControlLocs (HaveMTE2Ext ()) := by
-  unfold HaveMTE2Ext; c2_route
 theorem Leaf.ArmFull.Functions.HaveMTE2Ext (u : Unit) :
-    ActionRequires translationControlLocs (HaveMTE2Ext u) := by cases u; exact p_HaveMTE2Ext
+    ActionRequires translationControlLocs (HaveMTE2Ext u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_MTE2
 
-private theorem p_HaveMTE4Ext : ActionRequires translationControlLocs (HaveMTE4Ext ()) := by
-  unfold HaveMTE4Ext; c2_route
 theorem Leaf.ArmFull.Functions.HaveMTE4Ext (u : Unit) :
-    ActionRequires translationControlLocs (HaveMTE4Ext u) := by cases u; exact p_HaveMTE4Ext
+    ActionRequires translationControlLocs (HaveMTE4Ext u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_MTE4
 
-private theorem p_HavePACExt : ActionRequires translationControlLocs (HavePACExt ()) := by
-  unfold HavePACExt; c2_route
 theorem Leaf.ArmFull.Functions.HavePACExt (u : Unit) :
-    ActionRequires translationControlLocs (HavePACExt u) := by cases u; exact p_HavePACExt
+    ActionRequires translationControlLocs (HavePACExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_PAuth
 
-private theorem p_HavePAN3Ext : ActionRequires translationControlLocs (HavePAN3Ext ()) := by
-  unfold HavePAN3Ext; c2_route
 theorem Leaf.ArmFull.Functions.HavePAN3Ext (u : Unit) :
-    ActionRequires translationControlLocs (HavePAN3Ext u) := by cases u; exact p_HavePAN3Ext
+    ActionRequires translationControlLocs (HavePAN3Ext u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_PAN3
 
-private theorem p_HaveS1PIExt : ActionRequires translationControlLocs (HaveS1PIExt ()) := by
-  unfold HaveS1PIExt; c2_route
 theorem Leaf.ArmFull.Functions.HaveS1PIExt (u : Unit) :
-    ActionRequires translationControlLocs (HaveS1PIExt u) := by cases u; exact p_HaveS1PIExt
+    ActionRequires translationControlLocs (HaveS1PIExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_S1PIE
 
-private theorem p_HaveSVE : ActionRequires translationControlLocs (HaveSVE ()) := by
-  unfold HaveSVE; c2_route
 theorem Leaf.ArmFull.Functions.HaveSVE (u : Unit) :
-    ActionRequires translationControlLocs (HaveSVE u) := by cases u; exact p_HaveSVE
+    ActionRequires translationControlLocs (HaveSVE u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_SVE
 
-private theorem p_HaveSecureEL2Ext :
-    ActionRequires translationControlLocs (HaveSecureEL2Ext ()) := by
-  unfold HaveSecureEL2Ext; c2_route
 theorem Leaf.ArmFull.Functions.HaveSecureEL2Ext (u : Unit) :
-    ActionRequires translationControlLocs (HaveSecureEL2Ext u) := by
-  cases u; exact p_HaveSecureEL2Ext
+    ActionRequires translationControlLocs (HaveSecureEL2Ext u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_SEL2
 
-private theorem p_HaveTHExt : ActionRequires translationControlLocs (HaveTHExt ()) := by
-  unfold HaveTHExt; c2_route
 theorem Leaf.ArmFull.Functions.HaveTHExt (u : Unit) :
-    ActionRequires translationControlLocs (HaveTHExt u) := by cases u; exact p_HaveTHExt
+    ActionRequires translationControlLocs (HaveTHExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_THE
 
-private theorem p_HaveTME : ActionRequires translationControlLocs (HaveTME ()) := by
-  unfold HaveTME; c2_route
 theorem Leaf.ArmFull.Functions.HaveTME (u : Unit) :
-    ActionRequires translationControlLocs (HaveTME u) := by cases u; exact p_HaveTME
+    ActionRequires translationControlLocs (HaveTME u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_TME
 
-private theorem p_HaveTrapLoadStoreMultipleDeviceExt :
-    ActionRequires translationControlLocs (HaveTrapLoadStoreMultipleDeviceExt ()) := by
-  unfold HaveTrapLoadStoreMultipleDeviceExt; c2_route
 theorem Leaf.ArmFull.Functions.HaveTrapLoadStoreMultipleDeviceExt (u : Unit) :
-    ActionRequires translationControlLocs (HaveTrapLoadStoreMultipleDeviceExt u) := by
-  cases u; exact p_HaveTrapLoadStoreMultipleDeviceExt
+    ActionRequires translationControlLocs (HaveTrapLoadStoreMultipleDeviceExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_LSMAOC
 
-private theorem p_AArch64_HaveHPDExt :
-    ActionRequires translationControlLocs (AArch64_HaveHPDExt ()) := by
-  unfold AArch64_HaveHPDExt; c2_route
 theorem Leaf.ArmFull.Functions.AArch64_HaveHPDExt (u : Unit) :
-    ActionRequires translationControlLocs (AArch64_HaveHPDExt u) := by
-  cases u; exact p_AArch64_HaveHPDExt
+    ActionRequires translationControlLocs (AArch64_HaveHPDExt u) :=
+  Leaf.ArmFull.Functions.IsFeatureImplemented .FEAT_HPDS
 
 private theorem p_AArch64_HaveS1TG (tg : TGx) :
     ActionRequires translationControlLocs (AArch64_HaveS1TG tg) := by
@@ -514,11 +496,13 @@ private theorem p_AArch64_S1DecodeTG0 (tg0 : BitVec 2) :
     ActionRequires translationControlLocs (AArch64_S1DecodeTG0 tg0) := by
   unfold AArch64_S1DecodeTG0
   repeat' (first
-    | exact p_impdef_tg0
     | c2_fast_step
     | rl_heads closed resolving c2_read
     | ev_known_i IsaWitness.Std.ArchFacts.C2a.Leaf
     | rl_prims closed resolving c2_read
+    | (guard_target =ₛ
+        ActionRequires translationControlLocs (__IMPDEF_bits 2 "TG0 encoded granule size");
+       exact p_impdef_tg0)
     | ev_unfold_head
     | (subst_vars; dsimp -zeta only [Eq.ndrec_symm]))
 theorem Leaf.ArmFull.Functions.AArch64_S1DecodeTG0 (tg0 : BitVec 2) :
@@ -529,11 +513,13 @@ private theorem p_AArch64_S1DecodeTG1 (tg1 : BitVec 2) :
     ActionRequires translationControlLocs (AArch64_S1DecodeTG1 tg1) := by
   unfold AArch64_S1DecodeTG1
   repeat' (first
-    | exact p_impdef_tg1
     | c2_fast_step
     | rl_heads closed resolving c2_read
     | ev_known_i IsaWitness.Std.ArchFacts.C2a.Leaf
     | rl_prims closed resolving c2_read
+    | (guard_target =ₛ
+        ActionRequires translationControlLocs (__IMPDEF_bits 2 "TG1 encoded granule size");
+       exact p_impdef_tg1)
     | ev_unfold_head
     | (subst_vars; dsimp -zeta only [Eq.ndrec_symm]))
 theorem Leaf.ArmFull.Functions.AArch64_S1DecodeTG1 (tg1 : BitVec 2) :
@@ -561,6 +547,34 @@ theorem Leaf.ArmFull.Functions.IsTCR2EL2Enabled (u : Unit) :
     ActionRequires translationControlLocs (IsTCR2EL2Enabled u) := by
   cases u; exact p_IsTCR2EL2Enabled
 
+private theorem p_CurrentSecurityState :
+    ActionRequires translationControlLocs (CurrentSecurityState ()) := by
+  unfold CurrentSecurityState; c2_route
+theorem Leaf.ArmFull.Functions.CurrentSecurityState (u : Unit) :
+    ActionRequires translationControlLocs (CurrentSecurityState u) := by
+  cases u; exact p_CurrentSecurityState
+
+private theorem p_TTBR0_EL1_read :
+    ActionRequires translationControlLocs (TTBR0_EL1_read ()) := by
+  unfold TTBR0_EL1_read; c2_route
+theorem Leaf.ArmFull.Functions.TTBR0_EL1_read (u : Unit) :
+    ActionRequires translationControlLocs (TTBR0_EL1_read u) := by
+  cases u; exact p_TTBR0_EL1_read
+
+private theorem p_TTBR1_EL1_read :
+    ActionRequires translationControlLocs (TTBR1_EL1_read ()) := by
+  unfold TTBR1_EL1_read; c2_route
+theorem Leaf.ArmFull.Functions.TTBR1_EL1_read (u : Unit) :
+    ActionRequires translationControlLocs (TTBR1_EL1_read u) := by
+  cases u; exact p_TTBR1_EL1_read
+
+private theorem p_TTBR0_EL2_read :
+    ActionRequires translationControlLocs (TTBR0_EL2_read ()) := by
+  unfold TTBR0_EL2_read; c2_route
+theorem Leaf.ArmFull.Functions.TTBR0_EL2_read (u : Unit) :
+    ActionRequires translationControlLocs (TTBR0_EL2_read u) := by
+  cases u; exact p_TTBR0_EL2_read
+
 theorem q_regime : ActionRequires translationControlLocs (TranslationRegime EL0) := by
   unfold TranslationRegime
   c2_route
@@ -571,7 +585,8 @@ theorem q_s1en (r : Regime) : ActionRequires translationControlLocs
   unfold AArch64_S1Enabled
   c2_route
 
-theorem q_rme : ActionRequires translationControlLocs (HaveRME ()) := p_HaveRME
+theorem q_rme : ActionRequires translationControlLocs (HaveRME ()) :=
+  Leaf.ArmFull.Functions.HaveRME ()
 
 theorem q_tg (tg : TGx) : ActionRequires translationControlLocs (AArch64_HaveS1TG tg) :=
   p_AArch64_HaveS1TG tg
@@ -613,9 +628,17 @@ theorem q_lpa : ActionRequires translationControlLocs (Have52BitPAExt ()) := by
   unfold Have52BitPAExt
   c2_route
 
+theorem Leaf.ArmFull.Functions.Have52BitPAExt (u : Unit) :
+    ActionRequires translationControlLocs (Have52BitPAExt u) := by
+  cases u; exact q_lpa
+
 theorem q_pamax : ActionRequires translationControlLocs (AArch64_PAMax ()) := by
   unfold AArch64_PAMax
   c2_route
+
+theorem Leaf.ArmFull.Functions.AArch64_PAMax (u : Unit) :
+    ActionRequires translationControlLocs (AArch64_PAMax u) := by
+  cases u; exact q_pamax
 
 theorem q_pasize (a : BitVec 1) (ps : BitVec 3) (tg : TGx) : ActionRequires translationControlLocs
     (AArch64_PhysicalAddressSize a ps tg) :=
