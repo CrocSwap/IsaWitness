@@ -2,6 +2,14 @@ module
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
 public import IsaWitness.Forms.Kit.Raises.Data
 import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
+public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack0
+import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack0
+public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack1
+import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack1
+public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack2
+import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack2
+public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack3
+import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack3
 /-! Port of v10 `UserView.Decode.Forms.Internal.ScalarFpUnpackRaises` into the raises kit (D694). -/
 
 public section
@@ -36,47 +44,6 @@ local macro "fp_safe_step" : tactic => `(tactic|
 local macro "fp_safe" : tactic => `(tactic| iterate 125 (try fp_safe_step))
 
 variable {real : Type} [SailReal real]
-
-theorem unpackBits_safe (fmt : Format) (op : BitVec fmt.bits)
-    (ctrl : BitVec 64) (except bfloat : Bool) :
-    SafeRaises (unpackBits (real := real) fmt op ctrl except bfloat) := by
-  unfold unpackBits
-  fp_safe
-
-theorem unpackBase_safe (fmt : Format) (op : BitVec fmt.bits)
-    (ctrl : BitVec 64) (except : Bool) :
-    SafeRaises (unpackBase (real := real) fmt op ctrl except) := by
-  unfold unpackBase
-  iterate 60 (try first | exact unpackBits_safe _ _ _ _ _ | fp_safe_step)
-
-theorem unpack_safe (fmt : Format) (op : BitVec fmt.bits) (ctrl : BitVec 64) :
-    SafeRaises (unpack (real := real) fmt op ctrl) := by
-  unfold unpack
-  iterate 60 (try first | exact unpackBase_safe _ _ _ _ | fp_safe_step)
-
-theorem unpackWithExceptions_safe (fmt : Format) (op : BitVec fmt.bits)
-    (ctrl : BitVec 64) (except : Bool) :
-    SafeRaises (unpackWithExceptions (real := real) fmt op ctrl except) := by
-  unfold unpackWithExceptions
-  iterate 60 (try first | exact unpackBase_safe _ _ _ _ | fp_safe_step)
-
-
-theorem sign_safe (real : Type) [SailReal real] (neg : Bool) (fmt : Format)
-    (operand : BitVec fmt.bits) (ctrl : BitVec 64) :
-    SafeRaises (Sign.value real neg fmt operand ctrl) := by
-  unfold Sign.value
-  iterate 60 (try first | exact unpackWithExceptions_safe _ _ _ _ | fp_safe_step)
-
-theorem denorms_safe (fmt : Format) (a b : FPType) (ctrl : BitVec 64) :
-    SafeRaises (processDenorms fmt a b ctrl) := by
-  unfold processDenorms
-  fp_safe
-
-theorem compareResult_safe {real : Type} [SailReal real] (fmt : Format)
-    (a b : FPType × BitVec 1 × real) (signalAll : Bool) (ctrl : BitVec 64) :
-    SafeRaises (Compare.result fmt a b signalAll ctrl) := by
-  unfold Compare.result
-  iterate 90 (try first | exact denorms_safe _ _ _ _ | fp_safe_step)
 
 theorem compareValue_safe {real : Type} [SailReal real] (fmt : Format)
     (a b : BitVec fmt.bits) (signalAll : Bool) (ctrl : BitVec 64) :
