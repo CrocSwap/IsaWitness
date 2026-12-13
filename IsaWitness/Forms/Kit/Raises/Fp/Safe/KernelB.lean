@@ -8,6 +8,8 @@ import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack
 import IsaWitness.Forms.Kit.Raises.Fp.Safe.NaN
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Kernel0
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.KernelA
+public import IsaWitness.Forms.Kit.Raises.Fp.Safe.KernelA2
+public import IsaWitness.Forms.Kit.Raises.Fp.Safe.KernelA3
 /-! Port of v10 `Cycle.Proof.S3FpKernelSafe` into the raises kit (D694). -/
 
 /-!

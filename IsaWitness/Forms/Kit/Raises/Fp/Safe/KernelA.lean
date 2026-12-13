@@ -40,30 +40,8 @@ theorem ri_repack_safe (fmt sgn n fits fpcr) :
                          _ | apply foldr_bump_safe | (intro _) | rk_fp_step | exact trivial
                            | (simp only [ExceptT.bindCont]; split) | (dsimp only))
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 20000 in
-theorem rn_zeroOrRound_safe (width size sgn n ok fpcr) :
-    SafeRaises (RoundIntegralN.zeroOrRound (real := real) width size sgn n ok fpcr) := by
-  unfold RoundIntegralN.zeroOrRound
-  iterate 600 (try first | exact round_safe _ _ _ _ _ _ | exact unpackWithExceptions_safe _ _ _ _
-                         | exact processNaN_safe _ _ _ _ _
-                         _ | apply foldr_bump_safe | (intro _) | rk_fp_step | exact trivial
-                           | (simp only [ExceptT.bindCont]; split) | (dsimp only))
-
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 20000 in
-theorem rn_invalid_safe (width size fpcr) :
-    SafeRaises (RoundIntegralN.invalid width size fpcr) := by
-  unfold RoundIntegralN.invalid
-  iterate 600 (try first | exact unpackWithExceptions_safe _ _ _ _
-                         | exact processNaN_safe _ _ _ _ _
-                         _ | apply foldr_bump_safe | (intro _) | rk_fp_step | exact trivial
-                           | (simp only [ExceptT.bindCont]; split) | (dsimp only))
-
 end
 
 #print axioms ri_repack_safe
-#print axioms rn_zeroOrRound_safe
-#print axioms rn_invalid_safe
 
 end IsaWitness.Forms.Kit.Raises.Fp.Safety
