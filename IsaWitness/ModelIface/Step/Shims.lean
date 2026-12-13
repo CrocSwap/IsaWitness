@@ -15,6 +15,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortHandoff
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortTarget
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Catch
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.NoUserFrames
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.CatchSplit
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.DataAbortRecord
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
@@ -142,6 +143,9 @@ class StepFacts : Prop where
     @IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortTarget.Facts ModelFacts_ForArch
   Arch_ArchFacts_Exception_Internal_Catch_Facts :
     @IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Catch.Facts ModelFacts_ForArch
+  Arch_ArchFacts_Exception_Internal_NoUserFrames_Facts :
+    @IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts
+      ModelFacts_ForArch
   Arch_ArchFacts_Exception_Internal_CatchSplit_Facts :
     @IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.CatchSplit.Facts ModelFacts_ForArch
   Arch_ArchFacts_Exception_Internal_DataAbortRecord_Facts :
@@ -337,6 +341,7 @@ attribute [instance] StepFacts.Arch_ArchFacts_Exception_Internal_AbortHandoff_Fa
 attribute [instance] StepFacts.Arch_ArchFacts_Exception_Internal_AbortHandoff_Facts_Part1
 attribute [instance] StepFacts.Arch_ArchFacts_Exception_Internal_AbortTarget_Facts
 attribute [instance] StepFacts.Arch_ArchFacts_Exception_Internal_Catch_Facts
+attribute [instance] StepFacts.Arch_ArchFacts_Exception_Internal_NoUserFrames_Facts
 attribute [instance] StepFacts.Arch_ArchFacts_Exception_Internal_CatchSplit_Facts
 attribute [instance] StepFacts.Arch_ArchFacts_Exception_Internal_DataAbortRecord_Facts
 attribute [instance] StepFacts.Arch_ArchFacts_Exception_Internal_Drive_Facts
@@ -460,6 +465,7 @@ export IsaWitness.Shim.IsaWitness.Std.EodCases («eodW_reads» «eod_bind»)
 end IsaWitness.Std.EodCases
 
 namespace IsaWitness.Std.Exception
+export IsaWitness.Shim.IsaWitness.Std.Exception («catchPre_noUser» «mz_noUser» «mz_osec»)
 export IsaWitness.Shim.IsaWitness.Std.Exception («abortTarget_el2» «abort_elevated»
   «abort_handoff_target» «bind_error» «bind_ok» «bind_user» «branchTargetException_handoff»
   «branchTargetException_handoff_with_record» «catch_split» «dataAbort_handoff_with_record»
@@ -495,6 +501,7 @@ export IsaWitness.Shim.IsaWitness.Std.Exception.EntryLivenessRecord («intro»)
 end IsaWitness.Std.Exception.EntryLivenessRecord
 
 namespace IsaWitness.Std.Exception.Iesb
+export IsaWitness.Shim.IsaWitness.Std.Exception.Iesb («entrySyncPlan_noUser» «entrySyncPlan_rmte»)
 export IsaWitness.Shim.IsaWitness.Std.Exception.Iesb («afterSync_quiet» «currentSecurity_regs»
   «elUsingAArch32_regs» «seg2_normalize_sync» «serror_preserves_of_a64» «takeException_observed»
   «takeException_runs_plan»)
