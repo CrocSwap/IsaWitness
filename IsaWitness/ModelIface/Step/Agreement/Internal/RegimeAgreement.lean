@@ -134,24 +134,36 @@ theorem draw8_agree (s t : State) (hm : SameNonRegs s t) :
   have hn := (sameNonRegs_bump 8 s t hm).2
   simp only [draw8_run, hc, hn]
 
+omit [ModelIface.Step.StepFacts] in
+private theorem RelatedQuery.ite {α : Type} {c : Bool} {a1 b1 a2 b2 : α × State}
+    (h1 : RelatedQuery a1 a2) (h2 : RelatedQuery b1 b2) :
+    RelatedQuery (if c = true then a1 else b1) (if c = true then a2 else b2) := by
+  cases c <;> assumption
+
 theorem elK_agree (el : BitVec 2) (secure : Bool) (s t : State)
     (ha : RegimeInputs s.regs t.regs) (hm : SameNonRegs s t) :
     RelatedQuery (elK el secure s) (elK el secure t) := by
   have hm1 := (sameNonRegs_bump 8 s t hm).1
   have hm2 := (sameNonRegs_bump 8 _ _ hm1).1
+  have hf := featureAt_congr ha.feat
+  have hd1 := draw8_agree s t hm
+  have hd2 := draw8_agree (bumpState 8 s) (bumpState 8 t) hm1
   unfold elK
-  simp only [ha.haveA32El, ha.haveA64, ha.haveEl, ha.scr3, ha.hcr, ha.el, ha.nrw,
-    featureAt_congr ha.feat, draw8_agree s t hm,
-    draw8_agree (bumpState 8 s) (bumpState 8 t) hm1]
-  repeat' first | exact ⟨rfl, hm⟩ | exact ⟨rfl, hm1⟩ | exact ⟨rfl, hm2⟩ | split
+  dsimp only
+  rw [ha.haveA32El el, ha.haveA64, ha.haveEl EL3, ha.haveEl EL2,
+    ha.scr3, ha.hcr, ha.el, ha.nrw, hf .FEAT_SEL2, hf .FEAT_VHE, hd1, hd2]
+  exact RelatedQuery.ite ⟨rfl, hm⟩
+    (RelatedQuery.ite ⟨rfl, hm⟩
+      (RelatedQuery.ite ⟨rfl, hm⟩
+        (RelatedQuery.ite ⟨rfl, hm2⟩ ⟨rfl, hm1⟩)))
 
 theorem secureBelow_agree (s t : State) (ha : RegimeInputs s.regs t.regs)
     (hm : SameNonRegs s t) : RelatedQuery (isSecureBelowEL3 s) (isSecureBelowEL3 t) := by
+  have hf := featureAt_congr ha.feat
   unfold isSecureBelowEL3
-  simp only [ha.haveEl, ha.haveA64, ha.scrGen, featureAt_congr ha.feat]
-  split
-  · exact ⟨rfl, (sameNonRegs_bump 490 s t hm).1⟩
-  · split <;> exact ⟨rfl, hm⟩
+  rw [ha.haveEl EL3, ha.haveEl EL2, ha.haveA64, ha.scrGen, hf]
+  exact RelatedQuery.ite ⟨rfl, (sameNonRegs_bump 490 s t hm).1⟩
+    (RelatedQuery.ite ⟨rfl, hm⟩ ⟨rfl, hm⟩)
 
 theorem elUsing_agree (el : BitVec 2) (s t : State) (ha : RegimeInputs s.regs t.regs)
     (hm : SameNonRegs s t) : RelatedQuery (elUsing el s) (elUsing el t) := by
@@ -180,28 +192,26 @@ theorem elUsing_nonzero_agreement {V : List Loc} (mem : ∀ l ∈ regimeReads, l
 
 theorem elSecure2_agree (s t : State) (ha : RegimeInputs s.regs t.regs)
     (hm : SameNonRegs s t) : RelatedQuery (isSecureEL2Enabled s) (isSecureEL2Enabled t) := by
+  have hf := featureAt_congr ha.feat
   unfold isSecureEL2Enabled
-  simp only [ha.haveEl, featureAt_congr ha.feat, ha.scr3]
-  split
-  · split
-    · have e := elUsing_agree EL3 s t ha hm
-      exact ⟨congrArg (fun b => !b && _get_SCR_EL3_Type_EEL2 (Register.SCR_EL3.get t.regs) == 1#1)
-          e.1, e.2⟩
-    · exact ⟨rfl, hm⟩
-  · exact ⟨rfl, hm⟩
+  rw [ha.haveEl EL2, ha.haveEl EL3, hf, ha.scr3]
+  have e := elUsing_agree EL3 s t ha hm
+  exact RelatedQuery.ite
+    (RelatedQuery.ite
+      ⟨congrArg (fun b => !b && _get_SCR_EL3_Type_EEL2 (Register.SCR_EL3.get t.regs) == 1#1) e.1,
+        e.2⟩
+      ⟨rfl, hm⟩)
+    ⟨rfl, hm⟩
 
 theorem el2_agree (s t : State) (ha : RegimeInputs s.regs t.regs)
     (hm : SameNonRegs s t) : RelatedQuery (el2Enabled s) (el2Enabled t) := by
   have hB := (sameNonRegs_bump 490 s t hm).1
   unfold el2Enabled
-  simp only [ha.haveEl, ha.scrGen]
-  split
-  · split
-    · exact ⟨rfl, hm⟩
-    · split
-      · exact ⟨rfl, hB⟩
-      · exact elSecure2_agree _ _ ha hB
-  · exact ⟨rfl, hm⟩
+  rw [ha.haveEl EL2, ha.haveEl EL3, ha.scrGen]
+  exact RelatedQuery.ite
+    (RelatedQuery.ite ⟨rfl, hm⟩
+      (RelatedQuery.ite ⟨rfl, hB⟩ (elSecure2_agree _ _ ha hB)))
+    ⟨rfl, hm⟩
 
 public theorem el2Enabled_agreement {V : List Loc} (mem : ∀ l ∈ regimeReads, l ∈ V) :
     ActionAgreement V SameNonRegs (EL2Enabled ()) := by

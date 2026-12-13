@@ -41,7 +41,7 @@ open IsaWitness.Std (State)
 namespace IsaWitness.Std.UserView
 open IsaWitness.Std.Translate.Proof
 
-private theorem alignedPC (s : State) (aligned : s.regs._PC.toNat % 4 = 0) :
+theorem alignedPC (s : State) (aligned : s.regs._PC.toNat % 4 = 0) :
     AArch64_CheckPCAlignment () s = .ok () s := by
   unfold AArch64_CheckPCAlignment
   have low : (Sail.BitVec.castWidth (Sail.BitVec.extractLsb s.regs._PC 1 0) : BitVec 2) = 0#2 := by
@@ -95,7 +95,7 @@ theorem fetchInstr_of_parts (s : State) (aligned : s.regs._PC.toNat % 4 = 0)
   obtain ⟨rfl, hregs, hmem, legal⟩ := hw
   exact Runs.bind ⟨(), t, legalFetch t legal, Runs.pure ⟨rfl, hregs, hmem⟩⟩
 
-private theorem afterQuiet {α β : Type} {m : SailM α} {k : α → SailM β} {s : State}
+theorem afterQuiet {α β : Type} {m : SailM α} {k : α → SailM β} {s : State}
     {P : EStateM.Result (Sail.Error ArmFull.exception) State β → Prop}
     (quiet : Quiet m) (next : ∀ v, P (k v s)) : P ((m >>= k) s) := by
   obtain ⟨v, sourceEq⟩ := quiet s

@@ -155,7 +155,7 @@ open IsaWitness.Std (State)
 open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof FetchCongr
 open IsaWitness.Std.Kit.Closure.WKeep
 
-private theorem fetchWord_prefix {s t : State} {va : BitVec 64} {c : Cfg} {pa : Nat}
+theorem fetchWord_prefix {s t : State} {va : BitVec 64} {c : Cfg} {pa : Nat}
     {u : Option LeafUpdate} (hs : cfgAt s va = some c) (ht : cfgAt t va = some c)
     (mem : t.mem = s.mem) (aligned : va.toNat % 4 = 0)
     (ok : okResult (translate c (memOf s) fetchAccess va) = some (pa, u)) :

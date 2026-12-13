@@ -22,11 +22,11 @@ namespace IsaWitness.Std.UserView
 open IsaWitness.Std (State)
 open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
 
-private theorem readFrame {α : Type} (r : RegisterRef Regs α) :
+theorem readFrame {α : Type} (r : RegisterRef Regs α) :
     FrameOk (ArmFull.readReg r) :=
   fun s => ⟨r.get s.regs, s, rfl, Frame.refl s⟩
 
-private theorem haveELFrame (el : BitVec 2) : FrameOk (HaveEL el) :=
+theorem haveELFrame (el : BitVec 2) : FrameOk (HaveEL el) :=
   fun s => ⟨haveEL s.regs el, s, haveEL_run el s, Frame.refl s⟩
 
 private theorem frameBumps (sites : List Nat) (s : State) : Frame s
@@ -42,14 +42,14 @@ private theorem frameSkip (sites : List Nat) (s : State) : Frame s (skipState si
   | cons l ls ih =>
       exact (show Frame s (bumpState l s) from ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩).trans (ih _)
 
-private theorem currentSec (s : State) (hel : s.regs.PSTATE.EL = EL0)
+theorem currentSec (s : State) (hel : s.regs.PSTATE.EL = EL0)
     (ha : noAArch32Above s.regs) (hv : SecurityEncodingValid s.regs) :
     Runs (CurrentSecurityState ()) s (fun v t => v = security0 s.regs ∧ Frame s t) := by
   unfold CurrentSecurityState
   refine Runs.bind ⟨s.regs.PSTATE, s, rfl, ?_⟩
   exact ⟨_, _, securityStateAtEL_run' _ hel s ha hv, rfl, frameSkip _ _⟩
 
-private theorem usingAbove (s : State) (el : BitVec 2) (ha : noAArch32Above s.regs) (above : el ≠
+theorem usingAbove (s : State) (el : BitVec 2) (ha : noAArch32Above s.regs) (above : el ≠
     EL0) :
     Runs (ELUsingAArch32 el) s (fun b t => b = false ∧ Frame s t) := by
   have run := elUsing_run el s above
@@ -62,7 +62,7 @@ private theorem frameIte {α : Type} {p : Prop} [Decidable p] {x y : SailM α}
   · exact hx ‹_›
   · exact hy ‹_›
 
-private theorem doubleLockFrame (s : State) (ha : noAArch32Above s.regs) :
+theorem doubleLockFrame (s : State) (ha : noAArch32Above s.regs) :
     Runs (DoubleLockStatus ()) s (fun _ t => Frame s t) := by
   unfold DoubleLockStatus
   refine Runs.bind (Runs.frameOk (by unfold HaveDoubleLock; frame2_tac) fun _ v f => ?_)
@@ -78,13 +78,13 @@ private theorem doubleLockFrame (s : State) (ha : noAArch32Above s.regs) :
       | refine FrameOk.bind ?_ (fun _ => ?_)
       | refine frameIte (fun _ => ?_) (fun _ => ?_))) fun _ _ body => f.trans (g.trans body)
 
-private theorem frameRegBind {α β : Type} {m : SailM α} {next : α → SailM β} {s : State}
+theorem frameRegBind {α β : Type} {m : SailM α} {next : α → SailM β} {s : State}
     (p : RegsFrameOk m s) (q : ∀ a, RegsFrameOk (next a) s) : RegsFrameOk (m >>= next) s := by
   intro t ht
   refine Runs.bind (Runs.regsFrameOk p ht fun a u f => ?_)
   exact Runs.regsFrameOk (q a) (f.1.trans ht) fun _ _ g => f.trans g
 
-private theorem frameRegIte {α : Type} {p : Prop} [Decidable p] {x y : SailM α} {s : State}
+theorem frameRegIte {α : Type} {p : Prop} [Decidable p] {x y : SailM α} {s : State}
     (hx : p → RegsFrameOk x s) (hy : ¬p → RegsFrameOk y s) : RegsFrameOk (if p then x else y) s :=
         by
   split
@@ -125,7 +125,7 @@ private theorem generateFromNS (s : State) (ha : noAArch32Above s.regs) (mask : 
   simp only [Bool.false_eq_true, ite_false, pure_bind]
   exact Runs.regsFrameOk (by debug_query_frames lock) (f6.1.trans ht) fun _ _ h => f6.trans h
 
-private theorem haveA64Frame : FrameOk (HaveAArch64 ()) := by
+theorem haveA64Frame : FrameOk (HaveAArch64 ()) := by
   intro t
   have h : RegsFrameOk (HaveAArch64 ()) t := by unfold HaveAArch64; debug_query_frames readFrame
   exact h t rfl
@@ -199,7 +199,7 @@ theorem generateNS (s : State) (hel : s.regs.PSTATE.EL = EL0)
   rw [ns, te]
   exact Runs.regsFrameOk (generateFromNS s ha _) f.1 fun _ _ g => f.trans g
 
-private theorem setStepFrame {s t : State} (f : Frame s t) :
+theorem setStepFrame {s t : State} (f : Frame s t) :
     Frame { s with regs := Register.__InstructionStep.set false s.regs }
           { t with regs := Register.__InstructionStep.set false t.regs } :=
   ⟨congrArg (Register.__InstructionStep.set false) f.1, f.2⟩

@@ -1,6 +1,7 @@
 module
 public import IsaWitness.ModelIface.Core.Interface.MemCallAcc
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
+public import IsaWitness.ModelIface.Core.P.MemCallAcc.Leaves
 /-! Core.P (D641 follow-up, lane-c): the success-path `accInputs` frame of `MemLoad64B`, in the
 pattern of the six D641 frames. -/
 
@@ -13,6 +14,9 @@ set_option autoImplicit false
 set_option maxRecDepth 20000
 set_option maxHeartbeats 1200000
 
+set_option isawitness.sourceFrame.projectionFacts
+    "IsaWitness.Std.Cycle.Proof.S3CallsQ.translateAddress_ok_accInputs,\
+    IsaWitness.Std.Cycle.Proof.S3CallsQ.abort_ok_accInputs" in
 source_success_projection_frame load64B_ok_accInputs :
   (fun (va : BitVec 64) (acc : AccessDescriptor) => MemLoad64B va acc) using accInputs
 

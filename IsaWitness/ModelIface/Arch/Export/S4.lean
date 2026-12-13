@@ -13,6 +13,13 @@ public import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryFrames
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.AbortRoute
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.Fetch
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchIllegalState
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryCtx
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchAbortCut
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchTagsChoice
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryLivenessFetchKind
+import IsaWitness.ModelIface.Arch.Fetch.Internal.FetchCongr.Instance
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Arch.Interface.Open.FetchCongr
 public import IsaWitness.ModelIface.Arch.Interface.Open.EntryLivenessFetchKind
 public import IsaWitness.ModelIface.Step.Shims
@@ -35,18 +42,22 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 open IsaWitness.ModelIface.Arch.Fetch.Internal IsaWitness.ModelIface.Arch.ArchFacts
 open IsaWitness.Std.UserView.S4Proofs
 
+/-- D899: `FetchCongr.Open` discharged from `FetchKeep` + landed `IgpCongr`. -/
+instance fetchCongrOpen : Fetch.FetchCongr.Open :=
+  IsaWitness.Std.UserView.FetchCongrProof.instFetchCongrOpen
+
 /-- D847: `S4Frames.Facts` from its OPEN part plus the proved fields. -/
 instance s4FramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Exception.EntryAbortRoute.Facts]
-    [Exception.EntryLivenessFetchKind.Open] [Fetch.FetchCongr.Open]
-    [S4Frames.Open] :
+    [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    :
     S4Frames.Facts where
   takeException_el0_taken_fetchKind :=
-    Exception.EntryLivenessFetchKind.Open.takeException_el0_taken_fetchKind
-  exceptionEntry_ctx_of_halted := S4Frames.Open.exceptionEntry_ctx_of_halted
-  actualFetchAbortCut := S4Frames.Open.actualFetchAbortCut
-  checkIllegalState_route := S4Frames.Open.checkIllegalState_route
-  fetchInstr_illegal_cut := S4Frames.Open.fetchInstr_illegal_cut
-  fetchInstr_pcAlignment_cut := S4Frames.Open.fetchInstr_pcAlignment_cut
+    IsaWitness.Std.Exception.EntryLivenessFetchKindProof.takeException_el0_taken_fetchKind
+  exceptionEntry_ctx_of_halted := IsaWitness.Std.UserView.Decode.exceptionEntry_ctx_of_halted
+  actualFetchAbortCut := IsaWitness.Std.UserView.actualFetchAbortCut
+  checkIllegalState_route := IsaWitness.Std.UserView.checkIllegalState_route
+  fetchInstr_illegal_cut := IsaWitness.Std.UserView.fetchInstr_illegal_cut
+  fetchInstr_pcAlignment_cut := IsaWitness.Std.UserView.fetchInstr_pcAlignment_cut
   userCtx_cutRegs := IsaWitness.Std.UserView.userCtx_cutRegs
   fetchAbortRoute_agrees := AbortRoute.fetchAbortRoute_agrees
   fetchProducer := IsaWitness.Std.UserView.fetchProducerNS
@@ -54,7 +65,7 @@ instance s4FramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Exception.EntryAb
   haltedAt_of_off := HaltedOff.haltedAt_of_off
 
 /-- D847/D869: `S4ExcFrames.Facts`, every field proved (Lo32 and FetchCongr OPEN). -/
-instance s4ExcFramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Fetch.FetchCongr.Open]
+instance s4ExcFramesFacts [IsaWitness.ModelIface.Step.StepFacts]
     [Receipt.Lo32.Open] :
     S4ExcFrames.Facts where
   receipt_transport := IsaWitness.Std.Exception.Iesb.receipt_transport
@@ -82,6 +93,12 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Facts]
   [Fetch.FetchTransport.Facts] [Exception.Internal.TranslateFault.Facts]
   [Exception.Internal.EntrySecurityState.Facts] [Exception.Internal.S6Frames.Facts]
+
+/-- D879: `S4Mapped.Facts` closed by `S4Proofs.fetch_tagsChoice`. -/
+instance s4MappedFacts [IsaWitness.ModelIface.Step.StepFacts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] :
+    IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts where
+  fetch_tagsChoice := IsaWitness.Std.UserView.S4Proofs.fetch_tagsChoice
 
 theorem s4_fetchInstr [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts] :
     IsaWitness.Std.Cycle.s4_fetchInstr_stmt :=
