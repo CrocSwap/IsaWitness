@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.FetchRegs
+public import IsaWitness.ModelIface.Arch.Fetch.FetchStmt
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
@@ -219,9 +220,14 @@ theorem scope_cut [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
       exact b.debugQuiet
     descMem := b.descMem }
 
+/-- `FetchScope` without its `PSTATE.SS` premise (D819 H2: the fetch proof never reads it). -/
+private theorem FetchScope.toNS {s : State} (sc : FetchScope s) : FetchScopeNS s :=
+  { el0 := sc.ready.el0, aarch64 := sc.ready.aarch64, legal := sc.ready.legal,
+    aligned := sc.ready.aligned, softwareStepOff := sc.softwareStepOff, scope := sc.scope }
+
 private theorem fetch_cut_of_scope
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] (equiv : TranslateEquiv)
-    (s : State) (sc : FetchScope s) (word : BitVec 32)
+    (s : State) (sc : FetchScopeNS s) (word : BitVec 32)
     (view : fetchWord? s s.regs._PC = some word) :
     ∃ (t : State) (c : Cfg) (pa : Nat) (u : Option LeafUpdate),
       (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, word) t ∧
@@ -234,13 +240,13 @@ private theorem fetch_cut_of_scope
   subst actualAcc
   obtain ⟨valid, nonsecure⟩ := scope_security scope
   obtain ⟨pa, u, _, _, _, _, ok, _, _, _, _, _, _⟩ :=
-    fetchWord_physBytes s s.regs._PC c scope.cfg sc.ready.aligned word view
+    fetchWord_physBytes s s.regs._PC c scope.cfg sc.aligned word view
   let afterBit : State := { created with regs := Register.BTypeCompatible.set false created.regs }
   have regsBit : afterBit.regs = Register.BTypeCompatible.set false s.regs := by
     dsimp only [afterBit]
     rw [descFrame.1]
   have step := checkSoftwareStep_off afterBit
-    (by rw [regsBit]; exact sc.ready.el0)
+    (by rw [regsBit]; exact sc.el0)
     (by rw [regsBit]; exact scope.noA32)
     (by rw [regsBit]; exact valid)
     (by rw [regsBit]; exact nonsecure)
@@ -254,7 +260,7 @@ private theorem fetch_cut_of_scope
       rw [frame.1, cutRegs]
       exact congrArg (Register.__InstructionStep.set false) regsBit
     have memCut : afterStep.mem = s.mem := frame.2.1.trans descFrame.2.1
-    have memRun := fetchMemory_of_translate afterStep s.regs._PC acc sc.ready.aligned tag
+    have memRun := fetchMemory_of_translate afterStep s.regs._PC acc sc.aligned tag
         transaction word
       (fetchRegs s s.regs._PC) (applyUpdate c.ee s.mem u) (by
         intro atTranslate f
@@ -262,10 +268,10 @@ private theorem fetch_cut_of_scope
         have atMem : atTranslate.mem = s.mem := f.2.1.trans memCut
         have cut := scope_cut scope atRegs atMem
         have atView : fetchWord? atTranslate s.regs._PC = some word :=
-          (fetchWord_prefix scope.cfg cut.cfg atMem sc.ready.aligned ok).trans view
+          (fetchWord_prefix scope.cfg cut.cfg atMem sc.aligned ok).trans view
         obtain ⟨otherPa, otherU, address, tr, selected, eqRun, nf, off, finalRegs, finalMem,
                 readPhys⟩ :=
-          fetchTranslate_of_equiv equiv atTranslate s.regs._PC acc c cut fetch sc.ready.aligned word
+          fetchTranslate_of_equiv equiv atTranslate s.regs._PC acc c cut fetch sc.aligned word
               atView
         have raw : memOf atTranslate = memOf s := by unfold memOf; rw [atMem]
         rw [raw, ok] at selected
@@ -279,10 +285,10 @@ private theorem fetch_cut_of_scope
         have memOut : tr.mem = applyUpdate c.ee s.mem u := by rwa [atMem] at finalMem
         exact ⟨address, tr, eqRun, nf, off, fun v fv =>
           Runs.mono (readPhys v fv) fun _ _ h => ⟨h.1, h.2.1.trans regOut, h.2.2.trans memOut⟩⟩)
-    refine ⟨by rw [regsCut]; exact sc.ready.aarch64, by rw [regsCut]; rfl, ?_⟩
-    exact Runs.mono memRun fun w t h => ⟨h.1, h.2.1, h.2.2, by rw [h.2.1]; exact sc.ready.legal⟩
+    refine ⟨by rw [regsCut]; exact sc.aarch64, by rw [regsCut]; rfl, ?_⟩
+    exact Runs.mono memRun fun w t h => ⟨h.1, h.2.1, h.2.2, by rw [h.2.1]; exact sc.legal⟩
   obtain ⟨_, t, eqRun, enc, regs, mem⟩ :=
-    fetchInstr_of_parts s sc.ready.aligned acc created create word _ _ read
+    fetchInstr_of_parts s sc.aligned acc created create word _ _ read
   exact ⟨t, c, pa, u, enc ▸ eqRun, scope.cfg, ok, regs, mem⟩
 
 /-- The successful A64 fetch producer follows from the translation equivalence.
@@ -291,12 +297,24 @@ theorem fetchProducer_of_translateEquiv
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
     (equiv : TranslateEquiv) : FetchProducer := by
   intro s scope word view
-  exact fetch_cut_of_scope equiv s scope word view
+  exact fetch_cut_of_scope equiv s (FetchScope.toNS scope) word view
 
 /-- The scoped A64 fetch producer for the frozen Sail model. -/
 theorem fetchProducer
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] : FetchProducer :=
   fetchProducer_of_translateEquiv Translate.Proof.translateEquiv
+
+/-- `FetchProducer` over `FetchScopeNS` (D819 H2), from the same proof. -/
+theorem fetchProducerNS_of_translateEquiv
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
+    (equiv : TranslateEquiv) : FetchProducerNS := by
+  intro s scope word view
+  exact fetch_cut_of_scope equiv s scope word view
+
+/-- The scoped A64 fetch producer over `FetchScopeNS`, for the frozen Sail model. -/
+theorem fetchProducerNS
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] : FetchProducerNS :=
+  fetchProducerNS_of_translateEquiv Translate.Proof.translateEquiv
 
 /-- A successful fetch preserves EL0 data bytes at addresses satisfying the leaf-store locality
     witness. -/
@@ -318,12 +336,12 @@ theorem fetch_projMem [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Ope
 /-- The successful fetch returns the projected word and records its defined guarded-page bit. -/
 theorem fetch_word_and_guarded
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
-    (equiv : TranslateEquiv) {s : State} (scope : FetchScope s)
+    (equiv : TranslateEquiv) {s : State} (scope : FetchScopeNS s)
     {word : BitVec 32} (view : fetchWord? s s.regs._PC = some word) :
     ∃ t, (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, word) t ∧
       el0FetchGuarded? s s.regs._PC = some (Register.InGuardedPage.get t.regs) := by
   obtain ⟨t, c, pa, u, eqRun, config, chosen, regs, _⟩ :=
-    fetchProducer_of_translateEquiv equiv s scope word view
+    fetchProducerNS_of_translateEquiv equiv s scope word view
   obtain ⟨_, _, gp, one⟩ := okResult_singleton _ pa u chosen
   have defined : el0FetchGuarded? s s.regs._PC = some gp := by
     unfold el0FetchGuarded?

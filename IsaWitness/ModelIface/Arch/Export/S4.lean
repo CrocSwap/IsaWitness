@@ -37,7 +37,8 @@ open IsaWitness.Std.UserView.S4Proofs
 
 /-- D847: `S4Frames.Facts` from its OPEN part plus the proved fields. -/
 instance s4FramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Exception.EntryAbortRoute.Facts]
-    [Exception.EntryLivenessFetchKind.Open] [S4Frames.Open] :
+    [Exception.EntryLivenessFetchKind.Open] [Fetch.FetchCongr.Open]
+    [S4Frames.Open] :
     S4Frames.Facts where
   takeException_el0_taken_fetchKind :=
     Exception.EntryLivenessFetchKind.Open.takeException_el0_taken_fetchKind
@@ -48,8 +49,8 @@ instance s4FramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Exception.EntryAb
   fetchInstr_pcAlignment_cut := S4Frames.Open.fetchInstr_pcAlignment_cut
   userCtx_cutRegs := IsaWitness.Std.UserView.userCtx_cutRegs
   fetchAbortRoute_agrees := AbortRoute.fetchAbortRoute_agrees
-  fetchProducer := S4Frames.Open.fetchProducer
-  fetch_word_and_guarded := S4Frames.Open.fetch_word_and_guarded
+  fetchProducer := IsaWitness.Std.UserView.fetchProducerNS
+  fetch_word_and_guarded := IsaWitness.Std.UserView.fetch_word_and_guarded
   haltedAt_of_off := HaltedOff.haltedAt_of_off
 
 /-- D847/D869: `S4ExcFrames.Facts`, every field proved (Lo32 and FetchCongr OPEN). -/

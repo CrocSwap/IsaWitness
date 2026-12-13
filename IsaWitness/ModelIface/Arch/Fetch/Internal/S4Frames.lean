@@ -208,10 +208,5 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
                        false s.regs)) } u ∧
       (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
         (AArch64_PCAlignmentFault () >>= k) u
-  fetchProducer : FetchProducerNS
-  fetch_word_and_guarded : ∀ (equiv : TranslateEquiv) {s : State} (scope : FetchScopeNS s)
-    {word : BitVec 32} (view : fetchWord? s s.regs._PC = some word),
-    ∃ t, (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, word) t ∧
-      el0FetchGuarded? s s.regs._PC = some (Register.InGuardedPage.get t.regs)
 
 end IsaWitness.Std.UserView
