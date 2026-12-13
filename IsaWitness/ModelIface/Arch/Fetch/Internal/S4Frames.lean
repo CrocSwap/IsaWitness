@@ -181,32 +181,5 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
         beforeAbort.regs = fetchAbortRegs s gp ∧
         (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
           (AArch64_Abort s.regs._PC ad.fault >>= tail) beforeAbort
-  checkIllegalState_route : ∀ (t : State) (el0 : t.regs.PSTATE.EL = 0#2)
-    (il : t.regs.PSTATE.IL = 1#1) (h3 : featureAt t.regs .FEAT_AA32EL3 = false),
-    ∃ (target : BitVec 2) (entry : State) (exc : ExceptionRecord),
-      (target = EL1 ∨ target = EL2) ∧ (target = EL2 → (Regime.el2Enabled entry).1 = true) ∧
-      entry.regs = t.regs ∧ exc.exceptype = .Exception_IllegalState ∧ exc.pavalid = false ∧
-      AArch64_CheckIllegalState () t = AArch64_TakeException target exc t.regs._PC 0 entry
-  fetchInstr_illegal_cut : ∀ (s : State) (hel : s.regs.PSTATE.EL = 0#2)
-    (hn : s.regs.PSTATE.nRW = 0#1)
-    (off : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s.regs) = 0#1)
-    (aligned : s.regs._PC.toNat % 4 = 0)
-    (acc : AccessDescriptor) (c : Cfg) (descriptor : ifetchAcc s = some acc)
-    (scope : InScope s s.regs._PC acc c)
-    (word : BitVec 32) (view : fetchWord? s s.regs._PC = some word),
-    ∃ (t : State) (k : Unit → SailM (__InstrEnc × BitVec 32)),
-      t.regs = fetchRegs s s.regs._PC ∧
-      (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
-        (AArch64_CheckIllegalState () >>= k) t
-  fetchInstr_pcAlignment_cut : ∀ (s : State) (hel : s.regs.PSTATE.EL = EL0)
-    (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
-    (hn : s.regs.PSTATE.nRW = 0#1) (valid : SecurityEncodingValid s.regs)
-    (off : _get_MDSCR_EL1_Type_SS (Register.MDSCR_EL1.get s.regs) = 0#1)
-    (hmis : s.regs._PC.toNat % 4 ≠ 0),
-    ∃ (u : State) (k : Unit → SailM (__InstrEnc × BitVec 32)),
-      Frame { s with regs := (Register.__InstructionStep.set false (Register.BTypeCompatible.set
-                       false s.regs)) } u ∧
-      (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
-        (AArch64_PCAlignmentFault () >>= k) u
 
 end IsaWitness.Std.UserView
