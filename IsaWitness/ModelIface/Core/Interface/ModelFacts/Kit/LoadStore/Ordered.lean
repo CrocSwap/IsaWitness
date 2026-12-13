@@ -9,6 +9,7 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Model.BtiStep.Defs
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Security
@@ -16,6 +17,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Mpa
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDesc
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescAtomicEL0
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.AccDescAtomicEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Single
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Single.Tactic
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubShift.Core.Defs
@@ -24,9 +26,11 @@ public import ArmFull
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import Sail.ConcurrencyInterfaceV1
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MemStep
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.MemStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Align.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Single.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Ordered.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.LoadStore.Ordered.Defs
 @[expose] public section
 /-!
 # IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Ordered

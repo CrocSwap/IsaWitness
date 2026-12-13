@@ -8,6 +8,7 @@ public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
 public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Model.BtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.EodCases.Defs
 @[expose] public section
 /-!
