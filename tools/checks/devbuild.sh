@@ -7,7 +7,7 @@
 #    module's A725-seconds, flagging >45 and failing >60 (devbuild.py; env DEVBUILD_CORES, DEVBUILD_TIMEOUT);
 # 2. runs rwcheck.py static on HEAD against <base>;
 # both with the checker taken from <base> (git archive, as land.sh does: the land's code, no copy).
-# It refuses to run while a land window in ~/fleet/sprint/rewrite/windows.tsv is open. Exit non-zero on any
+# It refuses to run while a land window (a launch-1 row of ~/fleet/sprint/rewrite/windows.tsv) is open. Exit non-zero on any
 # rejection.
 set -u
 WT=$(cd "${1:-.}" && git rev-parse --show-toplevel) || exit 2
@@ -17,6 +17,7 @@ now=$(date -u +%s)
 if [ -f "$WINDOWS" ]; then
   while IFS=$'\t' read -r start end cores owner note; do
     case "$start" in ''|\#*) continue;; esac
+    [ "$owner" = launch-1 ] || continue          # other rows are core reservations, not land windows
     s=$(date -u -d "$start" +%s 2>/dev/null) || continue
     e=$(date -u -d "$end" +%s 2>/dev/null) || continue
     if [ "$now" -ge "$s" ] && [ "$now" -lt "$e" ]; then
