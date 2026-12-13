@@ -312,7 +312,8 @@ def routingError (x : Fields) : Option String :=
   else none
 def writePState (field : PSTATEField) (operand : BitVec 4) : Prog :=
   .call (fun _ => .sys (.writePState field operand)) (fun _ => .done)
-def umaTrap (r : Regs) : Bool := Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb (Register.SCTLR_EL1.get r) 9 9) == 0#1
+def umaTrap (r : Regs) : Bool :=
+  Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb (Register.SCTLR_EL1.get r) 9 9) == 0#1
 def trapThen (el : BitVec 2) (k : Prog) : Prog :=
   .call (fun _ => .exc (.systemAccessTrap el 24)) (fun _ => k)
 def daifTrap (field : PSTATEField) (operand : BitVec 4) : Prog :=
