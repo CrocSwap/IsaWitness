@@ -36,5 +36,5 @@ docs/statements/cycle-dedup-D778/cycle-dedup.diff	d39319c96504a3a01897b8f0e52bb6
 docs/statements/s7c-amendB-D806/s7c-amendB.diff	6e89a0bf638021df7fe8e6231d18c5159f2408bc9157bfcafb6f0deb8945b002	
 # S4 amendment (Doug D808, signed 2026-12-13 19:03Z D819): docs/statements/s4-D808/ (D1 ExceptionOutcomeFrom fetchEntryFp, D2 InGuardedPage = gp, H4 hil).
 docs/statements/s4-D808/s4-D808.diff	22224caa112f56c5d9f0bc1ae5d1f6a8a1db569534595bb27d6cacef62ee0b0b	
-# S4 amendment H5 (hnoRes = S3 noResidual; on D808): docs/statements/s4-H5/.
+# S4 amendment H5 (hnoRes = S3 noResidual; on D808; signed by Doug, D836): docs/statements/s4-H5/.
 docs/statements/s4-H5/s4-H5.diff	89ec03dd204aeb0a0ff04ae0175039146f900051cbd7c053ce3a632054d7ad6d	
