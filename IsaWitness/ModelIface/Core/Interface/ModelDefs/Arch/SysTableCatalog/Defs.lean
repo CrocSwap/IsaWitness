@@ -72,6 +72,6 @@ structure Entry where
     row.run t s = (trapProg trap.sites trap.el trap.ec).run s
 
 def plain (row : SysRow) (sound : row.Sound) : Entry :=
-  ⟨row, sound, fun _ => none, fun _ _ _ h => by cases h⟩
+  ⟨row, sound, fun _ => none, fun _ _ _ h => nomatch h⟩
 
 end IsaWitness.Std.SysTable

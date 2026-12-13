@@ -56,6 +56,6 @@ noncomputable def spec [P : SpecProofs] {f : Form} (D : Bool → F → Prog) (ks
   covers := P.covers f D f.seeIndex ks
   reads := ls
   reads_ok := P.reads_ok D f.seeIndex ks ls hD
-  lawful_fp := by first | (intro h; exact absurd h Bool.false_ne_true) | decide
+  lawful_fp := fun h => absurd h Bool.false_ne_true
 
 end IsaWitness.Std.EodCases

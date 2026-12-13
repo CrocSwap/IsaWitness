@@ -69,6 +69,6 @@ noncomputable def spec [P : SpecProofs] {f : Form} (E : ExecSpec F) (ks : List N
   covers := P.covers f E f.seeIndex ks
   reads := E.reads
   reads_ok := P.reads_ok E f.seeIndex ks
-  lawful_fp := by first | (intro h; exact absurd h Bool.false_ne_true) | decide
+  lawful_fp := fun h => absurd h Bool.false_ne_true
 
 end IsaWitness.Std.BtiStep
