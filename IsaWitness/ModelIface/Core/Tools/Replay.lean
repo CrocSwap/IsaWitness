@@ -56,8 +56,18 @@ meta def FastRule.run (r : FastRule) (g : MVarId) : MetaM (Option (List MVarId))
     let some (p, isRun) := goalProgram? t | return none
     unless isRun == r.isRun && p.getAppFn.constName? == some r.head do return none
     let h ← r.rule
-    let (xs, _, concl) ← forallMetaTelescope (← inferType h)
+    let (xs, bis, concl) ← forallMetaTelescope (← inferType h)
     unless ← isDefEq concl t do return none
+    let goalIdx := r.goals.map (fun (i, _) => xs.size - 1 - i)
+    for j in [0:xs.size] do
+      if goalIdx.contains j then continue
+      let m := xs[j]!.mvarId!
+      if ← m.isAssigned then continue
+      -- as `refine` would: synthesize an instance binder; anything else unsolved means the shape
+      -- differs, so the caller runs the tactic
+      unless bis[j]! == .instImplicit do return none
+      let some inst ← synthInstance? (← instantiateMVars (← m.getType)) | return none
+      unless ← isDefEq xs[j]! inst do return none
     let mut out := []
     for (i, n) in r.goals do
       let x := xs[xs.size - 1 - i]!
@@ -173,5 +183,72 @@ meta def recordTac (stx : Syntax) (stuck : OnStuck) : TacticM Unit := do
 @[tactic replayFirst] meta def evalReplayFirst : Tactic := fun stx => do
   let ks := stx[2].getSepArgs.toList.map (·.isNatLit?.getD 0)
   setGoals (← replay stx[5].getSepArgs ks)
+
+/-! ## Scripts keyed by declaration (`#replay_table`, `rec_named`, `replay_named`)
+
+For generator commands that take `by <tactic>` and elaborate many declarations (l6-2's RNamed,
+D679), the script is looked up by the name of the declaration being elaborated rather than
+written inline. The record step logs `replay_entry (decl, #[..])`. The generator collects the
+entries and emits `#replay_table tag [(decl, #[..]), ..]` before the commands. **The emitter sorts
+the entries by declaration name**, so the generated text does not depend on elaboration order and
+regeneration is byte-identical (C11). The table is a map, so entry order never affects replay.
+A key may be loaded once, and a missing key is an error at replay. `tag` names a fast-rule table
+registered by tooling with `meta initialize registerFast `tag rules`. The table lives for the one
+file being elaborated (one module per process). -/
+
+/-- Fast-rule tables by tag. -/
+meta initialize fastTables : IO.Ref (Std.HashMap Name (Array FastRule)) ← IO.mkRef {}
+
+/-- Registers the fast rules of a family under `tag` (call from a `meta initialize` in tooling). -/
+meta def registerFast (tag : Name) (rules : Array FastRule) : IO Unit :=
+  fastTables.modify (·.insert tag rules)
+
+/-- The loaded scripts: declaration name to (fast-rule tag, script). -/
+meta initialize scriptTable : IO.Ref (Std.HashMap Name (Name × List Nat)) ← IO.mkRef {}
+
+/-- `#replay_table tag [(decl, #[k, ..]), ..]`: loads recorded scripts (generated text). -/
+syntax (name := replayTable)
+  "#replay_table " ident " [" ("(" ident ", " "#[" num,* "]" ")"),* "]" : command
+
+@[command_elab replayTable] meta def elabReplayTable : Command.CommandElab := fun stx => do
+  let tag := stx[1].getId
+  for e in stx[3].getSepArgs do
+    let d := e[1].getId
+    let ks ← e[4].getSepArgs.toList.mapM fun k => match k.isNatLit? with
+      | some n => pure n
+      | none => throwErrorAt k "#replay_table: expected a numeral"
+    if (← scriptTable.get).contains d then throwErrorAt e[1] "#replay_table: {d} loaded twice"
+    scriptTable.modify (·.insert d (tag, ks))
+
+/-- The declaration being elaborated, the key of `rec_named` / `replay_named`. -/
+meta def currentDecl : TacticM Name := do
+  let some n ← Term.getDeclName? | throwError "replay: no declaration name to key the script"
+  -- private declarations key by their user name (one file cannot hold both forms of a name)
+  return ((privateToUserName? n).getD n).eraseMacroScopes
+
+/-- `rec_named [t0, .., tn]`: `rec_repeat`, logging `replay_entry (decl, #[..])`. -/
+syntax (name := recNamed) "rec_named " "[" sepBy1(tacticSeq, ", ") "]" : tactic
+/-- `rec_named_first [t0, .., tn]`: `rec_first` (complete search), logging the same entry. -/
+syntax (name := recNamedFirst) "rec_named_first " "[" sepBy1(tacticSeq, ", ") "]" : tactic
+/-- `replay_named [t0, .., tn]`: replays the script `#replay_table` loaded for this
+declaration, with its table's fast rules. -/
+syntax (name := replayNamed) "replay_named " "[" sepBy1(tacticSeq, ", ") "]" : tactic
+
+meta def recordNamed (stx : Syntax) (stuck : OnStuck) : TacticM Unit := do
+  let d ← currentDecl
+  let (ks, gs) ← record stx[2].getSepArgs stuck
+  logInfo m!"replay_entry ({d}, {scriptLit ks})"
+  setGoals gs
+
+@[tactic recNamed] meta def evalRecNamed : Tactic := fun stx => recordNamed stx .keep
+@[tactic recNamedFirst] meta def evalRecNamedFirst : Tactic := fun stx => recordNamed stx .fail
+@[tactic replayNamed] meta def evalReplayNamed : Tactic := fun stx => do
+  let d ← currentDecl
+  let some (tag, ks) := (← scriptTable.get)[d]? | throwError "replay_named: no script for {d}"
+  let some fast := (← fastTables.get)[tag]? | throwError "replay_named: no fast-rule table {tag}"
+  setGoals (← replay stx[2].getSepArgs ks fast)
+
+/-- The empty fast-rule table, for families without fast rules. -/
+meta initialize registerFast `none #[]
 
 end IsaWitness.Replay
