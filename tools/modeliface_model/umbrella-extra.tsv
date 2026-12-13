@@ -1,0 +1,4 @@
+# umbrella	field	class	[F] module	Core.P module (instance)
+Arch	Model_BtiStep_SpecProofs	IsaWitness.Std.BtiStep.SpecProofs	IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep	IsaWitness.ModelIface.Core.P.Model.BtiStep
+Arch	Kit_EodCases_SpecProofs	IsaWitness.Std.EodCases.SpecProofs	IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.EodCases	IsaWitness.ModelIface.Core.P.Kit.EodCases
+Arch	Kit_FeatureProgram_WrapProofs	IsaWitness.Std.FeatureProgram.WrapProofs	IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureProgram	IsaWitness.ModelIface.Core.P.Kit.FeatureProgram
