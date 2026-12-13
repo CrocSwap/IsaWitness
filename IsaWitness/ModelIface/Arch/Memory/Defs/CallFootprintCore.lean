@@ -1,6 +1,7 @@
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.CallFootprintCore
+public import IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg

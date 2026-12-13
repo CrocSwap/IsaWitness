@@ -73,23 +73,4 @@ def transferRead (ad : AddressDescriptor) (n : Nat) (acc : AccessDescriptor)
         acc)
     pure r.2.2
 
-/-- The normal-WB case is atomic. Otherwise an ordered access requires alignment,
-and the model's plain unaligned case uses its fixed LSE2 choice. -/
-def transferAtomic (address : BitVec 64) (ad : AddressDescriptor) (acc : AccessDescriptor)
-    (aligned pair initial : Bool) : SailM Bool :=
-  if ((ad.memattrs.memtype == .MemType_Normal) && (ad.memattrs.inner.attrs == MemAttr_WB)) &&
-      (ad.memattrs.outer.attrs == MemAttr_WB) then pure true
-  else if ((((acc.exclusive || acc.atomicop) || acc.acqsc) || acc.acqpc) || acc.relsc) then do
-    let reject ← (if !aligned then do
-        let permit ← ConstrainUnpredictableBool .Unpredictable_MISALIGNEDATOMIC
-        pure (!permit)
-      else pure false : SailM Bool)
-    if reject then do
-      let fault ← AlignmentFault acc
-      AArch64_Abort address fault
-      pure initial
-    else pure true
-  else if aligned then pure (!pair)
-  else __IMPDEF_boolean "FEAT_LSE2: access is atomic"
-
 end IsaWitness.Std.Mem.Store
