@@ -7,7 +7,7 @@ public import IsaWitness.Cycle.Interface.CycleStmt
 public import IsaWitness.Arch.Interface.Translate.PropsUpd
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 
-@[expose] public section
+@[expose] public noncomputable section
 
 /-! # Cycle.Outcome: foundational (statements only; text verbatim from the signed-statement
 reference set, theorems restated as `Prop`s). -/
