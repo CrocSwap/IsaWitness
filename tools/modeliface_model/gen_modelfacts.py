@@ -254,8 +254,13 @@ def field_lines(fname, hdr, inc):
             tlines.append((col, txt.rstrip()))
     base = min(c for c, _ in tlines)
     out = wrap(f"{fname} : ∀ {allb}," if allb else f"{fname} :", "  ")
-    for c, t in tlines:
-        ind = " " * (6 + c - base)
+    # The first type line starts at the field indent even when the source put it after long binders
+    # (a column beyond its continuation lines); continuations then keep their relative layout, two
+    # deeper than the field. Output must not depend on where the source wrapped (C6 rewraps).
+    moved = len(tlines) > 1 and tlines[0][0] > min(c for c, _ in tlines[1:])
+    base_c = min(c for c, _ in tlines[1:]) if moved else base
+    for k, (c, t) in enumerate(tlines):
+        ind = " " * (6 if k == 0 else (8 + c - base_c if moved else 6 + c - base))
         out += [ind + t] if len(ind + t) <= 100 else wrap(t, ind)
     return out
 

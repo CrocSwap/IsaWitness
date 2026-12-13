@@ -18,18 +18,26 @@ public meta import Lean
 /-!
 # Effect summaries (S2): the generator
 
-`#sum_gen root` proves, for every monadic `ArmFull.Functions` definition `f` reachable from `root` (callees first,
-the order of `#prop_gen`), a summary `Auto.sig.f : Summary` and a lemma `Auto.ok.f : ∀ xs, RespectsP sig.f (f xs)`.
+`#sum_gen root` proves, for every monadic `ArmFull.Functions` definition `f` reachable from `root`
+(callees first,
+the order of `#prop_gen`), a summary `Auto.sig.f : Summary` and a lemma `Auto.ok.f : ∀ xs, RespectsP
+sig.f (f xs)`.
 
-* **Summary pass** (meta, no proof): `sig.f` is computed from `f`'s body: the locations of every register write,
-  the exception kinds it names, model-error sources, memory writes, and the summaries of its callees.
-* **Proof pass**: the closure rules below, one per construct the translation emits. A site rule's side condition
-  (a membership in `sig.f`'s lists or a callee's `Le`) is closed by `decide`. A callee is closed by its own lemma
+* **Summary pass** (meta, no proof): `sig.f` is computed from `f`'s body: the locations of every
+register write,
+  the exception kinds it names, model-error sources, memory writes, and the summaries of its
+  callees.
+* **Proof pass**: the closure rules below, one per construct the translation emits. A site rule's
+side condition
+  (a membership in `sig.f`'s lists or a callee's `Le`) is closed by `decide`. A callee is closed by
+  its own lemma
   and `Le`, never by its body.
-* Functions that take a register reference as an argument (the field setters `_set_*`) get no lemma. They are
+* Functions that take a register reference as an argument (the field setters `_set_*`) get no lemma.
+They are
   inlined at each call, where the reference is a concrete register.
 
-Early-return blocks (`PreSailME.run`) are v1-conservative: their target allows every raise kind and model errors.
+Early-return blocks (`PreSailME.run`) are v1-conservative: their target allows every raise kind and
+model errors.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -45,13 +53,15 @@ open IsaWitness.Std.Kit.Closure (St M)
 theorem allMem_nil {α : Type} {W : List α} : ∀ l ∈ ([] : List α), l ∈ W := by
   intro l hl; cases hl
 
-theorem allMem_cons {α : Type} {a : α} {L W : List α} (h : a ∈ W) (t : ∀ l ∈ L, l ∈ W) : ∀ l ∈ a :: L, l ∈ W := by
+theorem allMem_cons {α : Type} {a : α} {L W : List α} (h : a ∈ W) (t : ∀ l ∈ L, l ∈ W) : ∀ l ∈ a ::
+    L, l ∈ W := by
   intro l hl
   cases hl with
   | head => exact h
   | tail _ hl => exact t l hl
 
-theorem le_of {σ τ : Summary} (hw : ∀ l ∈ σ.writes, l ∈ τ.writes) (he : σ.elChange = true → τ.elChange = true)
+theorem le_of {σ τ : Summary} (hw : ∀ l ∈ σ.writes, l ∈ τ.writes) (he : σ.elChange = true →
+    τ.elChange = true)
     (hr : ∀ k ∈ σ.raises, k ∈ τ.raises) (hc : ∀ c ∈ σ.calls, c ∈ τ.calls)
     (hm : σ.mayFail = true → τ.mayFail = true) : σ.Le τ := ⟨hw, he, hr, hc, hm⟩
 
@@ -72,25 +82,31 @@ theorem adm_of_error {α : Type} {s s₁ : St} {e : Sail.Error ArmFull.exception
 
 theorem pureG {α : Type} (a : α) : RespectsP τ (pure a : M α) := respects_pure a
 
-theorem bindG {α β : Type} (p : M α) (f : α → M β) (hp : RespectsP τ p) (hf : ∀ a, RespectsP τ (f a)) :
+theorem bindG {α β : Type} (p : M α) (f : α → M β) (hp : RespectsP τ p) (hf : ∀ a, RespectsP τ (f
+    a)) :
     RespectsP τ (p >>= f) := respects_bind p f hp hf
 
-theorem readRegG {α : Type} (r : RegisterRef ArmFull.Regs α) : RespectsP τ (readReg r : M α) := respects_readReg r
+theorem readRegG {α : Type} (r : RegisterRef ArmFull.Regs α) : RespectsP τ (readReg r : M α) :=
+    respects_readReg r
 theorem logEventG (e : Sail.ConcurrencyInterfaceV1.Event) :
     RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.logEvent e : M Unit) := respects_logEvent e
 theorem occLabelG (n : Nat) : RespectsP τ (occLabel n : M ChoiceLabel) := respects_occLabel n
 theorem chooseAtG (q : Sail.Primitive) (l : ChoiceLabel) :
-    RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect) := respects_chooseAt q l
+    RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect) :=
+        respects_chooseAt q l
 theorem chooseG (q : Sail.Primitive) :
     RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.choose q : M q.reflect) := respects_choose q
 theorem memReadG {n vasize pa_size : Nat} {ts : Type}
     (req : Mem_read_request n vasize (BitVec pa_size) ts Arch.arch_ak) (h : τ.mayFail = true) :
-    RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_read req : M _) := respects_memRead req h
+    RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_read req : M _) := respects_memRead
+        req h
 theorem writeByteG (a : Nat) (v : BitVec 8) (h : CallKind.write ∈ τ.calls) :
-    RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.writeByte a v : M PUnit) := respects_writeByte a v h
+    RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.writeByte a v : M PUnit) := respects_writeByte
+        a v h
 theorem throwUserG {α : Type} (e : ArmFull.exception) (h : RaiseKind.of e ∈ τ.raises) :
     RespectsP τ (EStateM.throw (.User e) : M α) := respects_throwUser e h
-theorem throwFailG {α : Type} (e : Sail.Error ArmFull.exception) (hu : ∀ u, e ≠ .User u) (h : τ.mayFail = true) :
+theorem throwFailG {α : Type} (e : Sail.Error ArmFull.exception) (hu : ∀ u, e ≠ .User u) (h :
+    τ.mayFail = true) :
     RespectsP τ (EStateM.throw e : M α) := respects_throwFail e hu h
 theorem throwAdmG {α : Type} (e : Sail.Error ArmFull.exception) (h : Admissible τ e) :
     RespectsP τ (EStateM.throw e : M α) := by
@@ -101,12 +117,15 @@ theorem throwAdmG {α : Type} (e : Sail.Error ArmFull.exception) (h : Admissible
 theorem armThrowG {α : Type} (e : ArmFull.exception) (h : RaiseKind.of e ∈ τ.raises) :
     RespectsP τ (ArmFull.sailThrow e : M α) := throwUserG e h
 
-theorem callG {α : Type} {σ : Summary} (m : M α) (hm : RespectsP σ m) (hle : σ.Le τ) : RespectsP τ m :=
+theorem callG {α : Type} {σ : Summary} (m : M α) (hm : RespectsP σ m) (hle : σ.Le τ) : RespectsP τ m
+    :=
   respects_call m hm hle
 
-/-- A register write whose new register file equals copying the locations `L` from it: it frames outside
+/-- A register write whose new register file equals copying the locations `L` from it: it frames
+outside
 `τ.writes` when `L ⊆ τ.writes`. -/
-theorem writeRegG {α : Type} (r : RegisterRef ArmFull.Regs α) (x : α) (L : List Loc) (hL : ∀ l ∈ L, l ∈ τ.writes)
+theorem writeRegG {α : Type} (r : RegisterRef ArmFull.Regs α) (x : α) (L : List Loc) (hL : ∀ l ∈ L,
+    l ∈ τ.writes)
     (heq : ∀ rs, r.set x rs = L.foldr (fun l acc => l.copy (r.set x rs) acc) rs)
     (hel : τ.elChange = false → ∀ rs : ArmFull.Regs, (r.set x rs).PSTATE.EL = rs.PSTATE.EL) :
     RespectsP τ (writeReg r x : M PUnit) := by
@@ -121,7 +140,8 @@ theorem writeRegG {α : Type} (r : RegisterRef ArmFull.Regs α) (x : α) (L : Li
     exact agree_trans (ih (fun l' hl' => hL l' (List.mem_cons_of_mem _ hl')))
       (Loc.copy_frame l₁ l h₁ _ _)
 
-/-- A GPR write is its own copy: copying GPR `i` from the written file into the old one gives the written
+/-- A GPR write is its own copy: copying GPR `i` from the written file into the old one gives the
+written
 file. This is the frame equation `writeRegG` needs for `Regs.ref_gpr` (not `rfl`: it reads through
 `Vector.set`/`getElem`). -/
 theorem gpr_copy_set (i : Nat) (h : i < 31) (x : BitVec 64) (rs : ArmFull.Regs) :
@@ -129,13 +149,17 @@ theorem gpr_copy_set (i : Nat) (h : i < 31) (x : BitVec 64) (rs : ArmFull.Regs) 
       (Loc.gpr ⟨i, h⟩).copy ((ArmFull.Regs.ref_gpr i h).set x rs) rs := by
   simp only [Loc.copy, ArmFull.Regs.ref_gpr, Fin.getElem_fin, Vector.getElem_set_self]
 
-/-- A whole `PSTATE` write is the copy of its 29 locations (NZCV and the 28 other fields cover `ProcState`), in
+/-- A whole `PSTATE` write is the copy of its 29 locations (NZCV and the 28 other fields cover
+`ProcState`), in
 the order `regLocs` lists them. -/
 theorem pstate_copy_set (w : ArmFull.ProcState) (rs : ArmFull.Regs) :
     ArmFull.Register.PSTATE.set w rs =
-      ([.nzcv, .pstate .D, .pstate .A, .pstate .I, .pstate .F, .pstate .EXLOCK, .pstate .PAN, .pstate .UAO, .pstate .DIT,
-         .pstate .TCO, .pstate .PM, .pstate .PPEND, .pstate .BTYPE, .pstate .ZA, .pstate .SM, .pstate .ALLINT, .pstate .SS,
-         .pstate .IL, .pstate .EL, .pstate .nRW, .pstate .SP, .pstate .Q, .pstate .GE, .pstate .SSBS, .pstate .IT, .pstate .J,
+      ([.nzcv, .pstate .D, .pstate .A, .pstate .I, .pstate .F, .pstate .EXLOCK, .pstate .PAN,
+          .pstate .UAO, .pstate .DIT,
+         .pstate .TCO, .pstate .PM, .pstate .PPEND, .pstate .BTYPE, .pstate .ZA, .pstate .SM,
+             .pstate .ALLINT, .pstate .SS,
+         .pstate .IL, .pstate .EL, .pstate .nRW, .pstate .SP, .pstate .Q, .pstate .GE, .pstate
+             .SSBS, .pstate .IT, .pstate .J,
          .pstate .T, .pstate .E, .pstate .M] : List Loc).foldr
         (fun l acc => l.copy (ArmFull.Register.PSTATE.set w rs) acc) rs := by
   simp only [List.foldr, Loc.copy, ArmFull.Register.PSTATE, PField.set, PField.get]
@@ -175,14 +199,26 @@ theorem copyZ_foldr (src rs : ArmFull.Regs) (L : List (Fin 32)) :
 
 theorem p_copy_set (v : Vector (BitVec 256) 16) (rs : ArmFull.Regs) :
     ArmFull.Register._P.set v rs =
-      [Loc.p 0, Loc.p 1, Loc.p 2, Loc.p 3, Loc.p 4, Loc.p 5, Loc.p 6, Loc.p 7, Loc.p 8, Loc.p 9, Loc.p 10, Loc.p 11, Loc.p 12, Loc.p 13, Loc.p 14, Loc.p 15].foldr (fun l acc => l.copy (ArmFull.Register._P.set v rs) acc) rs := by
-  rw [show [Loc.p 0, Loc.p 1, Loc.p 2, Loc.p 3, Loc.p 4, Loc.p 5, Loc.p 6, Loc.p 7, Loc.p 8, Loc.p 9, Loc.p 10, Loc.p 11, Loc.p 12, Loc.p 13, Loc.p 14, Loc.p 15] = (List.finRange 16).map Loc.p from by decide, copyP_foldr]
+      [Loc.p 0, Loc.p 1, Loc.p 2, Loc.p 3, Loc.p 4, Loc.p 5, Loc.p 6, Loc.p 7, Loc.p 8, Loc.p 9,
+          Loc.p 10, Loc.p 11, Loc.p 12, Loc.p 13, Loc.p 14, Loc.p 15].foldr (fun l acc =>
+          l.copy (ArmFull.Register._P.set v rs) acc) rs := by
+  rw [show [Loc.p 0, Loc.p 1, Loc.p 2, Loc.p 3, Loc.p 4, Loc.p 5, Loc.p 6, Loc.p 7, Loc.p 8, Loc.p
+      9, Loc.p 10, Loc.p 11, Loc.p 12, Loc.p 13, Loc.p 14, Loc.p 15] = (List.finRange 16).map Loc.p
+      from by decide, copyP_foldr]
   simp only [ArmFull.Register._P, vecFoldr_all]
 
 theorem z_copy_set (v : Vector (BitVec 2048) 32) (rs : ArmFull.Regs) :
     ArmFull.Register._Z.set v rs =
-      [Loc.z 0, Loc.z 1, Loc.z 2, Loc.z 3, Loc.z 4, Loc.z 5, Loc.z 6, Loc.z 7, Loc.z 8, Loc.z 9, Loc.z 10, Loc.z 11, Loc.z 12, Loc.z 13, Loc.z 14, Loc.z 15, Loc.z 16, Loc.z 17, Loc.z 18, Loc.z 19, Loc.z 20, Loc.z 21, Loc.z 22, Loc.z 23, Loc.z 24, Loc.z 25, Loc.z 26, Loc.z 27, Loc.z 28, Loc.z 29, Loc.z 30, Loc.z 31].foldr (fun l acc => l.copy (ArmFull.Register._Z.set v rs) acc) rs := by
-  rw [show [Loc.z 0, Loc.z 1, Loc.z 2, Loc.z 3, Loc.z 4, Loc.z 5, Loc.z 6, Loc.z 7, Loc.z 8, Loc.z 9, Loc.z 10, Loc.z 11, Loc.z 12, Loc.z 13, Loc.z 14, Loc.z 15, Loc.z 16, Loc.z 17, Loc.z 18, Loc.z 19, Loc.z 20, Loc.z 21, Loc.z 22, Loc.z 23, Loc.z 24, Loc.z 25, Loc.z 26, Loc.z 27, Loc.z 28, Loc.z 29, Loc.z 30, Loc.z 31] = (List.finRange 32).map Loc.z from by decide, copyZ_foldr]
+      [Loc.z 0, Loc.z 1, Loc.z 2, Loc.z 3, Loc.z 4, Loc.z 5, Loc.z 6, Loc.z 7, Loc.z 8, Loc.z 9,
+          Loc.z 10, Loc.z 11, Loc.z 12, Loc.z 13, Loc.z 14, Loc.z 15, Loc.z 16, Loc.z 17, Loc.z 18,
+          Loc.z 19, Loc.z 20, Loc.z 21, Loc.z 22, Loc.z 23, Loc.z 24, Loc.z 25, Loc.z 26, Loc.z 27,
+          Loc.z 28, Loc.z 29, Loc.z 30, Loc.z 31].foldr (fun l acc =>
+          l.copy (ArmFull.Register._Z.set v rs) acc) rs := by
+  rw [show [Loc.z 0, Loc.z 1, Loc.z 2, Loc.z 3, Loc.z 4, Loc.z 5, Loc.z 6, Loc.z 7, Loc.z 8, Loc.z
+      9, Loc.z 10, Loc.z 11, Loc.z 12, Loc.z 13, Loc.z 14, Loc.z 15, Loc.z 16, Loc.z 17, Loc.z 18,
+      Loc.z 19, Loc.z 20, Loc.z 21, Loc.z 22, Loc.z 23, Loc.z 24, Loc.z 25, Loc.z 26, Loc.z 27,
+      Loc.z 28, Loc.z 29, Loc.z 30, Loc.z 31] = (List.finRange 32).map Loc.z from by decide,
+      copyZ_foldr]
   simp only [ArmFull.Register._Z, vecFoldr_all]
 
 theorem tryCatchG {α : Type} (p : M α) (h : Sail.Error ArmFull.exception → M α) (hp : RespectsP τ p)
@@ -208,7 +244,8 @@ theorem sailTryCatchG {α : Type} (p : M α) (h : ArmFull.exception → M α) (h
   | _ => exact throwAdmG _ he
 
 theorem armTryCatchG {α : Type} (p : M α) (h : ArmFull.exception → M α) (hp : RespectsP τ p)
-    (hh : ∀ u, RaiseKind.of u ∈ τ.raises → RespectsP τ (h u)) : RespectsP τ (ArmFull.sailTryCatch p h : M α) := by
+    (hh : ∀ u, RaiseKind.of u ∈ τ.raises → RespectsP τ (h u)) : RespectsP τ (ArmFull.sailTryCatch p
+        h : M α) := by
   unfold ArmFull.sailTryCatch
   exact sailTryCatchG p h hp hh
 
@@ -217,7 +254,8 @@ theorem natFixG {α : Sort _} {β : Type} (h : α → Nat)
     (hF : ∀ x (rec : (y : α) → InvImage (· < ·) h y x → M β), (∀ y hy, RespectsP τ (rec y hy)) →
       RespectsP τ (F x rec)) (x : α) :
     RespectsP τ (WellFounded.Nat.fix (motive := fun _ => M β) h F x) := by
-  suffices H : ∀ n x, h x < n → RespectsP τ (WellFounded.Nat.fix (motive := fun _ => M β) h F x) from
+  suffices H : ∀ n x, h x < n → RespectsP τ (WellFounded.Nat.fix (motive := fun _ => M β) h F x)
+      from
     H _ x (Nat.lt_succ_self _)
   intro n
   induction n with
@@ -227,14 +265,16 @@ theorem natFixG {α : Sort _} {β : Type} (h : α → Nat)
     rw [WellFounded.Nat.fix_eq]
     exact hF x _ (fun y hy => ih y (Nat.lt_of_lt_of_le hy (Nat.le_of_lt_succ hx)))
 
-theorem iteG {α : Type} (c : Prop) {inst : Decidable c} (p q : M α) (hp : RespectsP τ p) (hq : RespectsP τ q) :
+theorem iteG {α : Type} (c : Prop) {inst : Decidable c} (p q : M α) (hp : RespectsP τ p) (hq :
+    RespectsP τ q) :
     RespectsP τ (@ite _ c inst p q) := by
   split
   · exact hp
   · exact hq
 
 theorem diteG {α : Type} (c : Prop) {inst : Decidable c} (p : c → M α) (q : ¬ c → M α)
-    (hp : ∀ h, RespectsP τ (p h)) (hq : ∀ h, RespectsP τ (q h)) : RespectsP τ (@dite _ c inst p q) := by
+    (hp : ∀ h, RespectsP τ (p h)) (hq : ∀ h, RespectsP τ (q h)) : RespectsP τ (@dite _ c inst p q)
+        := by
   split
   · next h => exact hp h
   · next h => exact hq h
@@ -260,19 +300,23 @@ theorem bindE {ε α β : Type} (x : ExceptT ε M α) (f : α → ExceptT ε M �
 
 theorem pureE {ε α : Type} (a : α) : RespectsP τ (pure a : ExceptT ε M α).run := pureG _
 theorem throwE {ε α : Type} (e : ε) : RespectsP τ (throw e : ExceptT ε M α).run := pureG _
-theorem liftE {ε α : Type} (m : M α) (hm : RespectsP τ m) : RespectsP τ (ExceptT.lift m : ExceptT ε M α).run :=
+theorem liftE {ε α : Type} (m : M α) (hm : RespectsP τ m) : RespectsP τ (ExceptT.lift m : ExceptT ε
+    M α).run :=
   mapG _ _ hm
 theorem monadLiftE {ε α : Type} (m : M α) (hm : RespectsP τ m) :
     RespectsP τ (monadLift m : ExceptT ε M α).run := mapG _ _ hm
 
-theorem iteE {ε α : Type} (c : Prop) {inst : Decidable c} (p q : ExceptT ε M α) (hp : RespectsP τ p.run)
+theorem iteE {ε α : Type} (c : Prop) {inst : Decidable c} (p q : ExceptT ε M α) (hp : RespectsP τ
+    p.run)
     (hq : RespectsP τ q.run) : RespectsP τ (@ite _ c inst p q).run := by
   split
   · exact hp
   · exact hq
 
-theorem diteE {ε α : Type} (c : Prop) {inst : Decidable c} (p : c → ExceptT ε M α) (q : ¬ c → ExceptT ε M α)
-    (hp : ∀ h, RespectsP τ (p h).run) (hq : ∀ h, RespectsP τ (q h).run) : RespectsP τ (@dite _ c inst p q).run := by
+theorem diteE {ε α : Type} (c : Prop) {inst : Decidable c} (p : c → ExceptT ε M α) (q : ¬ c →
+    ExceptT ε M α)
+    (hp : ∀ h, RespectsP τ (p h).run) (hq : ∀ h, RespectsP τ (q h).run) : RespectsP τ (@dite _ c
+        inst p q).run := by
   split
   · next h => exact hp h
   · next h => exact hq h
@@ -284,7 +328,8 @@ theorem mapE {ε α β : Type} (f : α → β) (x : ExceptT ε M α) (hx : Respe
   refine bindG _ _ hx (fun r => ?_)
   cases r <;> exact pureG _
 
-/-- v1-conservative: an early-return block rethrows whatever it caught, so the target allows everything. -/
+/-- v1-conservative: an early-return block rethrows whatever it caught, so the target allows
+  everything. -/
 theorem runME {α : Type} (m : PreSailME ArmFull.Regs oracleChoiceSource ArmFull.exception α α)
     (hm : RespectsP τ m.run) (hr : ∀ k : RaiseKind, k ∈ τ.raises) (hf : τ.mayFail = true) :
     RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run m) := by
@@ -296,11 +341,13 @@ theorem runME {α : Type} (m : PreSailME ArmFull.Regs oracleChoiceSource ArmFull
   · exact pureG _
 
 theorem runSME {α : Type} (m : ArmFull.SailME α α) (hm : RespectsP τ (ExceptT.run m))
-    (hr : ∀ k : RaiseKind, k ∈ τ.raises) (hf : τ.mayFail = true) : RespectsP τ (ArmFull.SailME.run m) := by
+    (hr : ∀ k : RaiseKind, k ∈ τ.raises) (hf : τ.mayFail = true) : RespectsP τ (ArmFull.SailME.run
+        m) := by
   unfold ArmFull.SailME.run
   exact runME m hm hr hf
 
-theorem throwSME {ε α : Type} (e : ε) : RespectsP τ (ExceptT.run (ArmFull.SailME.throw e : ArmFull.SailME ε α)) := by
+theorem throwSME {ε α : Type} (e : ε) : RespectsP τ (ExceptT.run (ArmFull.SailME.throw e :
+    ArmFull.SailME ε α)) := by
   unfold ArmFull.SailME.throw Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.throw
   exact pureG _
 
@@ -327,7 +374,8 @@ theorem pickG {α : Type} (l : ChoiceLabel) (xs : List α) (hf : τ.mayFail = tr
   cases xs with
   | nil => exact throwFailG _ (fun _ h => by cases h) hf
   | cons a rest =>
-    show RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt (.fin rest.length) l >>= fun idx =>
+    show RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt (.fin rest.length) l >>= fun
+        idx =>
       pure ((a :: rest).get idx))
     exact bindG _ _ (chooseAtG _ _) (fun _ => pureG _)
 
@@ -349,7 +397,8 @@ theorem writeBytesG (n a : Nat) (v : BitVec (8 * n)) (hw : CallKind.write ∈ τ
   exact bindG _ _ (forMG _ _ (fun _ => writeByteG _ _ hw)) (fun _ => pureG _)
 
 theorem memWriteG {n vasize pa_size : Nat} {ts : Type}
-    (req : Mem_write_request n vasize (BitVec pa_size) ts Arch.arch_ak) (hw : CallKind.write ∈ τ.calls) :
+    (req : Mem_write_request n vasize (BitVec pa_size) ts Arch.arch_ak) (hw : CallKind.write ∈
+        τ.calls) :
     RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_write req : M _) := by
   unfold Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_write
   refine bindG _ _ (logEventG _) (fun _ => ?_)
@@ -383,7 +432,8 @@ theorem forInListE {ε σ β : Type} (l : List σ) (b : β) (f : σ → β → E
     | yield b' => exact ih b'
 
 theorem intLoopG {β : Type} (range : IntRange) (f : (i : Int) → i ∈ range → β → M (ForInStep β))
-    (hf : ∀ i h b, RespectsP τ (f i h b)) (b : β) (i : Int) (hs : (i - range.start) % range.step = 0) :
+    (hf : ∀ i h b, RespectsP τ (f i h b)) (b : β) (i : Int) (hs : (i - range.start) % range.step =
+        0) :
     RespectsP τ (IntRange.forIn'.loop range f b i hs) := by
   induction b, i, hs using IntRange.forIn'.loop.induct range with
   | case1 b i hs hmem ih =>
@@ -395,8 +445,10 @@ theorem intLoopG {β : Type} (range : IntRange) (f : (i : Int) → i ∈ range �
   | case2 b i hs hmem =>
     rw [IntRange.forIn'.loop.eq_1, dite_eq_right_of_eq_false (eq_false hmem)]; exact pureG _
 
-theorem intLoopE {ε β : Type} (range : IntRange) (f : (i : Int) → i ∈ range → β → ExceptT ε M (ForInStep β))
-    (hf : ∀ i h b, RespectsP τ (f i h b).run) (b : β) (i : Int) (hs : (i - range.start) % range.step = 0) :
+theorem intLoopE {ε β : Type} (range : IntRange) (f : (i : Int) → i ∈ range → β → ExceptT ε M
+    (ForInStep β))
+    (hf : ∀ i h b, RespectsP τ (f i h b).run) (b : β) (i : Int) (hs : (i - range.start) % range.step
+        = 0) :
     RespectsP τ (IntRange.forIn'.loop range f b i hs).run := by
   induction b, i, hs using IntRange.forIn'.loop.induct range with
   | case1 b i hs hmem ih =>
@@ -420,18 +472,21 @@ theorem forInIntE {ε β : Type} (r : IntRange) (b : β) (f : Int → β → Exc
   unfold IntRange.forIn'
   exact intLoopE _ _ (fun i _ c => hf i c) _ _ _
 
-theorem realG {R : Type} [SailReal R] (l : ChoiceLabel) : RespectsP τ (ArmFull.undefined_real_at (R := R) l () : M R) := by
+theorem realG {R : Type} [SailReal R] (l : ChoiceLabel) : RespectsP τ (ArmFull.undefined_real_at (R
+    := R) l () : M R) := by
   unfold ArmFull.undefined_real_at Sail.ConcurrencyInterfaceV1.PreSail.undefined_int_at
     Sail.ConcurrencyInterfaceV1.PreSail.undefined_nat_at
   exact bindG _ _ (chooseAtG _ _) (fun _ => bindG _ _ (chooseAtG _ _) (fun _ => pureG _))
 
-theorem sqrtG {R : Type} [SailReal R] (x : R) (hf : τ.mayFail = true) : RespectsP τ (ArmFull.sqrt_real x : M R) := by
+theorem sqrtG {R : Type} [SailReal R] (x : R) (hf : τ.mayFail = true) : RespectsP τ
+    (ArmFull.sqrt_real x : M R) := by
   unfold ArmFull.sqrt_real
   split
   · exact pureG _
   · exact throwFailG _ (fun _ h => by cases h) hf
 
-theorem fuelOutG {α : Type} (hf : τ.mayFail = true) : RespectsP τ (ArmFull.loopFuelExhausted () : M α) := by
+theorem fuelOutG {α : Type} (hf : τ.mayFail = true) : RespectsP τ (ArmFull.loopFuelExhausted () : M
+    α) := by
   unfold ArmFull.loopFuelExhausted; exact throwFailG _ (fun _ h => by cases h) hf
 
 theorem untilG {α : Type} (fuel : Nat) (cond : α → M Bool) (init : α) (f : α → M α)
@@ -443,7 +498,8 @@ theorem untilG {α : Type} (fuel : Nat) (cond : α → M Bool) (init : α) (f : 
     rw [ArmFull.sailUntilFuelM]
     exact bindG _ _ (hf _) (fun x => bindG _ _ (hc x) (fun _ => iteG _ _ _ (pureG _) (ih _)))
 
-theorem untilE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (init : α) (f : α → ExceptT ε M α)
+theorem untilE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (init : α) (f : α → ExceptT ε
+    M α)
     (hc : ∀ a, RespectsP τ (cond a).run) (hf : ∀ a, RespectsP τ (f a).run) (hm : τ.mayFail = true) :
     RespectsP τ (ArmFull.sailUntilFuelM fuel cond init f).run := by
   induction fuel generalizing init with
@@ -461,7 +517,8 @@ theorem whileG {α : Type} (fuel : Nat) (cond : α → M Bool) (init : α) (f : 
     rw [ArmFull.sailWhileFuelM]
     exact bindG _ _ (hc _) (fun _ => iteG _ _ _ (bindG _ _ (hf _) (fun y => ih y)) (pureG _))
 
-theorem whileE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (init : α) (f : α → ExceptT ε M α)
+theorem whileE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (init : α) (f : α → ExceptT ε
+    M α)
     (hc : ∀ a, RespectsP τ (cond a).run) (hf : ∀ a, RespectsP τ (f a).run) (hm : τ.mayFail = true) :
     RespectsP τ (ArmFull.sailWhileFuelM fuel cond init f).run := by
   induction fuel generalizing init with
@@ -476,8 +533,10 @@ end Rules
 
 open Lean Meta Elab Term Command Tactic
 
-/-- A proof of `∀ l ∈ L, l ∈ W` for list literals, built from each element's index in `W` (no decision
-procedure: `List.Mem.tail`^j `List.Mem.head`). `none` if an element of `L` is not syntactically in `W`. -/
+/-- A proof of `∀ l ∈ L, l ∈ W` for list literals, built from each element's index in `W` (no
+decision
+procedure: `List.Mem.tail`^j `List.Mem.head`). `none` if an element of `L` is not syntactically in
+`W`. -/
 meta def allMemProof (α : Expr) (L W : Array Expr) : MetaM (Option Expr) := do
   -- suffixes of `W` as shared list literals
   let mut suff : Array Expr := Array.replicate (W.size + 1) (mkApp (Lean.mkConst ``List.nil [0]) α)
@@ -501,11 +560,13 @@ meta def allMemProof (α : Expr) (L W : Array Expr) : MetaM (Option Expr) := do
     Ltail := mkApp3 (Lean.mkConst ``List.cons [0]) α L[i]! Ltail
   return some acc
 
-/-- `σ.Le τ` for two generated summary constants: the writes part by `allMemProof`, the rest by `decide`. -/
+/-- `σ.Le τ` for two generated summary constants: the writes part by `allMemProof`, the rest by
+  `decide`. -/
 meta def leProof (σc τc : Name) : TacticM Expr := do
   let σd ← readSig σc
   let τd ← readSig τc
-  let some hw ← allMemProof (Lean.mkConst ``Loc) σd.writes τd.writes | throwError "le: writes not included"
+  let some hw ← allMemProof (Lean.mkConst ``Loc) σd.writes
+      τd.writes | throwError "le: writes not included"
   let σe := Lean.mkConst σc
   let τe := Lean.mkConst τc
   let ty := mkApp2 (Lean.mkConst ``le_of) σe τe
@@ -520,7 +581,8 @@ meta def leProof (σc τc : Name) : TacticM Expr := do
   let .forallE _ hmT _ _ := b3.instantiate1 hc | throwError "le: shape"
   let hm ← mkFreshExprMVar hmT
   for m in [he, hr, hc, hm] do
-    let [] ← Lean.Elab.Tactic.run m.mvarId! (evalTactic (← `(tactic| decide))) | throwError "le: side"
+    let [] ← Lean.Elab.Tactic.run m.mvarId! (evalTactic (← `(tactic|
+        decide))) | throwError "le: side"
   instantiateMVars (mkAppN ty #[hw, he, hr, hc, hm])
 
 /-- `pure a` closed by `pureG` at the goal's own type arguments (as `ev_pure`). -/
@@ -533,7 +595,8 @@ elab "sum_pure" : tactic => withMainContext do
   g.assign (mkAppN (Lean.mkConst ``pureG) #[t.getArg! 0, p.getArg! 2, p.getArg! 3])
   replaceMainGoal []
 
-/-- A call `g xs` of a function with a generated lemma: `callG (g xs) (ok.g xs) le`, with `le : sig.g.Le τ`
+/-- A call `g xs` of a function with a generated lemma: `callG (g xs) (ok.g xs) le`, with `le :
+sig.g.Le τ`
 taken from the context when present, else proved by `decide`. -/
 elab "sum_known" : tactic => withMainContext do
   let g ← getMainGoal
@@ -558,7 +621,8 @@ elab "sum_known" : tactic => withMainContext do
       | some τc => leProof (sigName autoPfx n) τc
       | none =>
         let m ← mkFreshExprMVar leTy
-        let [] ← Lean.Elab.Tactic.run m.mvarId! (evalTactic (← `(tactic| (refine le_of ?_ ?_ ?_ ?_ ?_ <;> decide))))
+        let [] ← Lean.Elab.Tactic.run m.mvarId! (evalTactic (← `(tactic|
+            (refine le_of ?_ ?_ ?_ ?_ ?_ <;> decide))))
           | throwError "le: components left goals"
         pure m
   let call := mkAppN (Lean.mkConst ``callG) #[τ, t.getArg! 1, sig, p, pf, hle]
@@ -566,7 +630,8 @@ elab "sum_known" : tactic => withMainContext do
   g.assign call
   replaceMainGoal []
 
-/-- A register write `writeReg r x` (any of the write heads): `writeRegG` with `r`'s canonical locations. -/
+/-- A register write `writeReg r x` (any of the write heads): `writeRegG` with `r`'s canonical
+  locations. -/
 elab "sum_wr" : tactic => withMainContext do
   let g ← getMainGoal
   let t ← instantiateMVars (← g.getType)
@@ -607,7 +672,8 @@ elab "sum_wr" : tactic => withMainContext do
   rest := rest ++ (← Lean.Elab.Tactic.run gEl (evalTactic tEl))
   replaceMainGoal rest
 
-/-- `throw e`: an architectural exception of a listed kind (literal, or a caught one by hypothesis), or a model
+/-- `throw e`: an architectural exception of a listed kind (literal, or a caught one by hypothesis),
+or a model
 error under `mayFail`. -/
 macro "sum_throw" : tactic => `(tactic| first
   | exact throwUserG _ (by assumption)
@@ -625,7 +691,8 @@ macro "sum_heads" : tactic => `(tactic| first
   | sum_wr
   | (ev_head Bind.bind; refine bindG _ _ ?_ (fun _ => ?_))
   | (ev_head ite; refine iteG _ _ _ ?_ ?_)
-  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch; refine sailTryCatchG _ _ ?_ (fun _ _ => ?_))
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch; refine sailTryCatchG _ _ ?_ (fun _
+       _ => ?_))
   | (ev_head ArmFull.sailTryCatch; refine armTryCatchG _ _ ?_ (fun _ _ => ?_))
   | (ev_head WellFounded.Nat.fix; refine natFixG _ _ (fun _ _ _ => ?_) _)
   | (ev_head dite; refine diteG _ _ _ (fun _ => ?_) (fun _ => ?_))
@@ -635,15 +702,19 @@ macro "sum_heads" : tactic => `(tactic| first
   | (ev_head EStateM.throw; sum_throw)
   | (ev_head MonadExcept.throw; sum_throw)
   | (ev_head MonadExceptOf.throw; sum_throw)
-  | (ev_head ArmFull.sailThrow; first | exact armThrowG _ (by assumption) | exact armThrowG _ (by decide) | exact armThrowG _ (by simp only [RaiseKind.of]; decide))
-  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sailThrow; unfold Sail.ConcurrencyInterfaceV1.PreSail.sailThrow; sum_throw)
+  | (ev_head ArmFull.sailThrow;
+       first | exact armThrowG _ (by assumption) | exact armThrowG _ (by decide)
+             | exact armThrowG _ (by simp only [RaiseKind.of]; decide))
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sailThrow; unfold
+       Sail.ConcurrencyInterfaceV1.PreSail.sailThrow; sum_throw)
   | (ev_head EStateM.tryCatch; refine tryCatchG _ _ ?_ (fun _ _ => ?_))
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.logEvent; exact logEventG _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.occLabel; exact occLabelG _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.chooseAt; exact chooseAtG _ _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.choose; exact chooseG _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_read; exact memReadG _ (by decide))
-  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run; refine runME _ ?_ (fun k => by cases k <;> decide) (by decide))
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run; refine runME _ ?_ (fun k =>
+       by cases k <;> decide) (by decide))
   | (ev_head Eq.ndrec_symm; refine ndrecG _ _ ?_)
   | (ev_head run Bind.bind; refine bindE _ _ ?_ (fun _ => ?_))
   | (ev_head run ite; refine iteE _ _ _ ?_ ?_)
@@ -656,10 +727,13 @@ macro "sum_heads" : tactic => `(tactic| first
   | (ev_head run MonadLift.monadLift; refine monadLiftE _ ?_)
   | (ev_head run liftM; refine monadLiftE _ ?_)
   | (ev_head run Functor.map; refine mapE _ _ ?_)
-  | (ev_head run Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatchE; refine sailTryCatchE _ _ ?_ (fun _ _ => ?_))
+  | (ev_head run Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatchE; refine sailTryCatchE _ _ ?_ (fun
+       _ _ => ?_))
   | (ev_head run ArmFull.sailTryCatchE; refine sailTryCatchE _ _ ?_ (fun _ _ => ?_))
-  | (ev_head run ArmFull.sailUntilFuelM; refine untilE _ _ _ _ (fun _ => ?_) (fun _ => ?_) (by decide))
-  | (ev_head run ArmFull.sailWhileFuelM; refine whileE _ _ _ _ (fun _ => ?_) (fun _ => ?_) (by decide))
+  | (ev_head run ArmFull.sailUntilFuelM; refine untilE _ _ _ _ (fun _ => ?_) (fun _ => ?_) (by
+       decide))
+  | (ev_head run ArmFull.sailWhileFuelM; refine whileE _ _ _ _ (fun _ => ?_) (fun _ => ?_) (by
+       decide))
   | (ev_head ArmFull.sailUntilFuelM; refine untilG _ _ _ _ (fun _ => ?_) (fun _ => ?_) (by decide))
   | (ev_head ArmFull.sailWhileFuelM; refine whileG _ _ _ _ (fun _ => ?_) (fun _ => ?_) (by decide))
   | (ev_head run ForIn.forIn;
@@ -672,7 +746,8 @@ macro "sum_heads" : tactic => `(tactic| first
   | (ev_head run ArmFull.SailME.throw; exact throwSME _)
   | ev_asrun)
 
-/-- Primitive fallbacks by definitional unfolding (wrappers such as `ArmFull.readReg`, `ArmFull.sailThrow`). -/
+/-- Primitive fallbacks by definitional unfolding (wrappers such as `ArmFull.readReg`,
+  `ArmFull.sailThrow`). -/
 macro "sum_prims" : tactic => `(tactic| first
   | exact readRegG _
   | exact logEventG _
@@ -702,10 +777,13 @@ macro "sum_free" : tactic => `(tactic| repeat' (first
 
 /-! ## The driver -/
 
-/-- Generate `sig.f` and `ok.f` for one monadic function `n` whose callees already have theirs. Returns `none` when
-there is nothing to do (not monadic, already done, or a register-reference setter inlined at its calls), else
+/-- Generate `sig.f` and `ok.f` for one monadic function `n` whose callees already have theirs.
+Returns `none` when
+there is nothing to do (not monadic, already done, or a register-reference setter inlined at its
+calls), else
 whether the lemma was proved. Logs one line to `$SUM_GEN_LOG` when set:
-`name<TAB>ok|FAIL|NOSUM<TAB>ms<TAB>heartbeats/1000<TAB>|writes|<TAB>|raises|<TAB>flags`; first errors go to
+`name<TAB>ok|FAIL|NOSUM<TAB>ms<TAB>heartbeats/1000<TAB>|writes|<TAB>|raises|<TAB>flags`; first
+errors go to
 `$SUM_GEN_LOG.err`. A failed lemma is rolled back, so no caller can cite it. -/
 meta def genOne (n : Name) (logPath? : Option String) : CommandElabM (Option Bool) := do
   unless ← IsaWitness.Std.Kit.Closure.isMonadicFn n do return none
@@ -720,7 +798,8 @@ meta def genOne (n : Name) (logPath? : Option String) : CommandElabM (Option Boo
       let sd ← liftTermElabM (summarize autoPfx n d.value)
       let sigE ← liftTermElabM sd.toExpr
       let dv : DefinitionVal :=
-        { name := sn, levelParams := [], type := Lean.mkConst ``Summary, value := sigE, hints := .abbrev,
+        { name := sn, levelParams := [], type := Lean.mkConst ``Summary, value := sigE, hints :=
+            .abbrev,
           safety := .safe }
       liftCoreM <| addDecl (Declaration.defnDecl dv) (forceExpose := true)
       pure (some sd)
@@ -736,7 +815,8 @@ meta def genOne (n : Name) (logPath? : Option String) : CommandElabM (Option Boo
   let fn : TSyntax `ident := mkCIdent n
   let ln : TSyntax `ident := mkIdent (`_root_ ++ okName autoPfx n)
   let sid : TSyntax `ident := mkIdent (`_root_ ++ sn)
-  -- per-function budget: `$SUM_GEN_HB` (≤ 4000000), default 400000; a heartbeat timeout is retried once at
+  -- per-function budget: `$SUM_GEN_HB` (≤ 4000000), default 400000; a heartbeat timeout is retried
+  -- once at
   -- 4000000 (the failed attempt's environment and messages are discarded first)
   let hb := min 4000000 ((← IO.getEnv "SUM_GEN_HB").bind String.toNat? |>.getD 400000)
   let attempt (hb : Nat) : CommandElabM Unit := do
@@ -749,7 +829,8 @@ meta def genOne (n : Name) (logPath? : Option String) : CommandElabM (Option Boo
       set_option synthInstance.maxSize 4096 in
       theorem $ln : prop_stmt% @$fn (@RespectsP $sid) := by
         intros
-        first | (delta $fn:ident; ev_head WellFounded.Nat.fix) | (delta $fn:ident; ev_head_unary) | unfold $fn:ident
+        first | (delta $fn:ident; ev_head WellFounded.Nat.fix) | (delta $fn:ident; ev_head_unary)
+              | unfold $fn:ident
         sum_free
         done)
     withEnableInfoTree false (elabCommand stx)
@@ -760,15 +841,18 @@ meta def genOne (n : Name) (logPath? : Option String) : CommandElabM (Option Boo
   let mut msgs := (← get).messages.toList.drop before
   let mut timedOut := false
   for m in msgs do
-    if m.severity == .error && ((← m.data.toString).splitOn "maximum number of heartbeats").length > 1 then
+    if m.severity == .error && ((← m.data.toString).splitOn "maximum number of heartbeats").length >
+        1 then
       timedOut := true
   if timedOut && hb < 4000000 then
     setEnv envBefore
     modify fun st => { st with messages := msgLog }
     attempt 4000000
     msgs := (← get).messages.toList.drop before
-  -- No per-lemma `collectAxioms` (it re-walked the whole dependency closure per function; Fast-proofs rule,
-  -- decision 101): the integration collects axioms, and `-EhasSorry` makes any error-recovery `sorryAx` fail.
+  -- No per-lemma `collectAxioms` (it re-walked the whole dependency closure per function;
+  -- Fast-proofs rule,
+  -- decision 101): the integration collects axioms, and `-EhasSorry` makes any error-recovery
+  -- `sorryAx` fail.
   let good := !(msgs.any (·.severity == .error)) && (← getEnv).contains (okName autoPfx n)
   if !good then
     if let some path := logPath? then
@@ -787,12 +871,14 @@ meta def genOne (n : Name) (logPath? : Option String) : CommandElabM (Option Boo
     let el := if sd.elChange then "EL" else "-"
     let mf := if sd.mayFail then "F" else "-"
     let mw := if sd.calls.isEmpty then "-" else "W"
-    let line := s!"{n}\t{st}\t{dt}\t{dhb / 1000}\t{sd.writes.size}\t{sd.raises.size}\t{el}{mf}{mw}\n"
+    let line :=
+        s!"{n}\t{st}\t{dt}\t{dhb / 1000}\t{sd.writes.size}\t{sd.raises.size}\t{el}{mf}{mw}\n"
     let h ← IO.FS.Handle.mk path .append
     h.putStr line
   return some good
 
-/-- Generate `sig.f` and `ok.f` for the monadic functions reachable from `root`, callees first (see `genOne`). -/
+/-- Generate `sig.f` and `ok.f` for the monadic functions reachable from `root`, callees first (see
+  `genOne`). -/
 elab "#sum_gen " root:ident : command => do
   let order := IsaWitness.Std.Kit.Closure.callOrder (← getEnv) root.getId
   let logPath? ← IO.getEnv "SUM_GEN_LOG"
@@ -808,8 +894,10 @@ elab "#sum_gen " root:ident : command => do
   else
     logError m!"#sum_gen {root.getId}: proved {ok}; failed {failed.size}: {failed.toList.take 40}"
 
-/-- `#sum_gen_slice [f₁, …, fₖ]`: `genOne` for exactly these functions, in this (callee-first) order. Every monadic
-callee outside the slice must already have its `ok` lemma (imported from an earlier module): the command fails before
+/-- `#sum_gen_slice [f₁, …, fₖ]`: `genOne` for exactly these functions, in this (callee-first)
+order. Every monadic
+callee outside the slice must already have its `ok` lemma (imported from an earlier module): the
+command fails before
 proving anything otherwise, and never re-proves a callee. Any failed function is an error. -/
 elab "#sum_gen_slice " "[" fs:ident,* "]" : command => do
   let names := fs.getElems.map (·.getId)
@@ -823,7 +911,8 @@ elab "#sum_gen_slice " "[" fs:ident,* "]" : command => do
       if ← liftTermElabM (takesRegRef c) then continue
       missing := missing.push (n, c)
   unless missing.isEmpty do
-    throwError "#sum_gen_slice: {missing.size} callees outside the slice have no lemma (first: {missing.toList.take 10})"
+    throwError "#sum_gen_slice: {missing.size} callees outside the slice have no lemma (first: \
+        {missing.toList.take 10})"
   let logPath? ← IO.getEnv "SUM_GEN_LOG"
   let mut ok : Nat := 0
   let mut failed : Array Name := #[]
@@ -835,6 +924,7 @@ elab "#sum_gen_slice " "[" fs:ident,* "]" : command => do
   if failed.isEmpty then
     logInfo m!"#sum_gen_slice: {names.size} functions; proved {ok}; failed 0"
   else
-    logError m!"#sum_gen_slice: {names.size} functions; proved {ok}; failed {failed.size}: {failed.toList.take 40}"
+    logError m!"#sum_gen_slice: {names.size} functions; proved {ok}; failed {failed.size}: \
+        {failed.toList.take 40}"
 
 end IsaWitness.Std.SummaryPhase0.Gen

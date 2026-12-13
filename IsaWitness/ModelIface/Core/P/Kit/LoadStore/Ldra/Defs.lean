@@ -14,17 +14,22 @@ public import IsaWitness.ModelIface.Core.P.Kit.BtiEffects
 
 /-! # LOAD/STORE kit: pointer-authenticated loads (LDRAA, LDRAB; FEAT_PAuth)
 
-`execute_aarch64_instrs_memory_single_general_immediate_signed_pac`: the address draw (site 4580, unused), the
-access descriptor, the execute's own writeback-overlap choice (`Unpredictable_WBOVERLAPLD`, site 1208, when
-`wback ∧ n = t ∧ n ≠ 31`), the base (`SP` or `X[n]`), the data-address authentication `AuthDA`/`AuthDB` with
-modifier `X[31] = 0` (the typed `.pac` call), the SP alignment check (after the authentication), the 8-byte read,
+`execute_aarch64_instrs_memory_single_general_immediate_signed_pac`: the address draw (site 4580,
+unused), the
+access descriptor, the execute's own writeback-overlap choice (`Unpredictable_WBOVERLAPLD`, site
+1208, when
+`wback ∧ n = t ∧ n ≠ 31`), the base (`SP` or `X[n]`), the data-address authentication
+`AuthDA`/`AuthDB` with
+modifier `X[31] = 0` (the typed `.pac` call), the SP alignment check (after the authentication), the
+8-byte read,
 `X[t]`, then the writeback of the authenticated address plus offset.
 
 * `authDA_readCfg` / `authDB_readCfg`: a successful authentication keeps `readCfg`.
 * `ldraProg` / `ldra_run`: the execute as a program. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.MemStep IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.BtiStep
+open IsaWitness.Std IsaWitness.Std.MemStep IsaWitness.Std.Regime IsaWitness.Std.SimdAccess
+    IsaWitness.Std.BtiStep
 open IsaWitness.Std.Mem
 open IsaWitness.Std.Forms.AddSubShift (rd64 writeX64)
 set_option autoImplicit false
@@ -44,7 +49,8 @@ def spCheckIf (Rn : BitVec 5) (k : Prog) : Prog :=
   if Rn.toNat = 31 then spCheckProg k else k
 
 /-- From the base on: authenticate, check SP alignment, read 8 bytes, write `X[t]`, write back. -/
-def ldraTail (Rn Rt : BitVec 5) (offset : BitVec 64) (keyA wb wbU : Bool) (acc : AccessDescriptor) : Prog :=
+def ldraTail (Rn Rt : BitVec 5) (offset : BitVec 64) (keyA wb wbU : Bool) (acc : AccessDescriptor) :
+    Prog :=
   ldraBase Rn fun b =>
   .call (fun _ => ldraAuth keyA b) fun a =>
   spCheckIf Rn <|
@@ -82,15 +88,18 @@ structure FxA (p : Prog) : Prop where
 noncomputable def ldraWb (Rn : BitVec 5) (wb wbU : Bool) (a : BitVec 64) : SailM Unit :=
   if wb = true then
     (((if wbU = true then __UNKNOWN_bits 64 else pure a) >>= fun address =>
-        if (Rn.toNat == 31) = true then SP_set address else X_set (↑Rn.toNat) 64 address) >>= fun _ =>
+        if (Rn.toNat == 31) = true then SP_set address else
+            X_set (↑Rn.toNat) 64 address) >>= fun _ =>
       readReg Register.SPESampleInFlight >>= fun w__8 =>
         if w__8 = true then SPESampleGeneralPurposeLoadStore () else pure ())
   else
     (readReg Register.SPESampleInFlight >>= fun w__8 =>
       if w__8 = true then SPESampleGeneralPurposeLoadStore () else pure ())
 
-/-- The model after the base, the authentication and the alignment check: the read, `X[t]`, the writeback. -/
-noncomputable def ldraModelTail (Rn Rt : BitVec 5) (offset : BitVec 64) (wb wbU : Bool) (acc : AccessDescriptor)
+/-- The model after the base, the authentication and the alignment check: the read, `X[t]`, the
+  writeback. -/
+noncomputable def ldraModelTail (Rn Rt : BitVec 5) (offset : BitVec 64) (wb wbU : Bool) (acc :
+    AccessDescriptor)
     (address : BitVec 64) : SailM Unit := do
   let data ← Mem_read (address + offset) 8 acc
   X_set (↑Rt.toNat) 64 data
@@ -108,7 +117,8 @@ noncomputable def effects {f : Form} (D : Bool → F → Prog) (ks : List Nat) (
   writes := .bInt .SEE :: ldstWrites
   writes_ok := by
     intro c hc real _ x
-    have hx := fun b => BtiStep.writes_mono (fun l hl => List.mem_cons_of_mem (Loc.bInt .SEE) hl) (hfx b x).w
+    have hx := fun b =>
+        BtiStep.writes_mono (fun l hl => List.mem_cons_of_mem (Loc.bInt .SEE) hl) (hfx b x).w
     rcases List.mem_cons.1 hc with rfl | hc
     · exact .setRegs (BtiStep.see_in _) (BtiStep.bumps_writes ks (hx false))
     rcases List.mem_cons.1 hc with rfl | hc

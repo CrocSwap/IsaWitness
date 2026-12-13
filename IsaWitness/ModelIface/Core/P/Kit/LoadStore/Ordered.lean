@@ -14,10 +14,14 @@ public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescAtomicEL0
 # LOAD/STORE kit: Ordered (`LDAR*`, `STLR*`, `LDLAR*`, `STLLR*`) and RCpc (`LDAPR*`)
 
 Provides:
-* `speExtendedTail` / `speExtendedTail_run`: shared SPE profiling tail for Ordered, RCpc, LSE Atomics, and Exclusives.
-* `baseProg_run`: shared base-address (`SP` + `CheckSPAlignment` when `Rn = 31`, else `X[Rn]`) proof helper.
-* `orderedLoadProg` / `orderedLoad_run`: all 6 ordered/LOR load forms (`LDAR`, `LDARB`, `LDARH`, `LDLAR`, `LDLARB`, `LDLARH`).
-* `orderedStoreProg` / `orderedStore_run`: all 6 ordered/LOR store forms (`STLR`, `STLRB`, `STLRH`, `STLLR`, `STLLRB`, `STLLRH`).
+* `speExtendedTail` / `speExtendedTail_run`: shared SPE profiling tail for Ordered, RCpc, LSE
+Atomics, and Exclusives.
+* `baseProg_run`: shared base-address (`SP` + `CheckSPAlignment` when `Rn = 31`, else `X[Rn]`) proof
+helper.
+* `orderedLoadProg` / `orderedLoad_run`: all 6 ordered/LOR load forms (`LDAR`, `LDARB`, `LDARH`,
+`LDLAR`, `LDLARB`, `LDLARH`).
+* `orderedStoreProg` / `orderedStore_run`: all 6 ordered/LOR store forms (`STLR`, `STLRB`, `STLRH`,
+`STLLR`, `STLLRB`, `STLLRH`).
 * `rcpcLoadProg` / `rcpcLoad_run`: all 3 RCpc load forms (`LDAPR`, `LDAPRB`, `LDAPRH`).
 -/
 
@@ -40,11 +44,13 @@ theorem speExtendedTail_run (ar excl at' : BitVec 1) (isLoad : Bool) (s : State)
   · have hb : s.regs.bank_Bool Bank_Bool.SPESampleInFlight = false := h
     simp [bind, EStateM.bind, PreSail.readReg_apply, hb, pure, EStateM.pure, Prog.run_done]
   · have hb : s.regs.bank_Bool Bank_Bool.SPESampleInFlight = true := h
-    simp only [bind, EStateM.bind, PreSail.readReg_apply, h, hb, ↓reduceIte, Prog.run_call, Call.run,
+    simp only [bind, EStateM.bind, PreSail.readReg_apply, h, hb, ↓reduceIte, Prog.run_call,
+        Call.run,
       ProfOp.run, Prog.run_done]
     cases SPESampleExtendedLoadStore ar excl at' isLoad s <;> rfl
 
-/-- Base address helper for `execute_aarch64_instrs_memory_*` (`if n == 31 then CheckSPAlignment; SP_read else X_read n 64`). -/
+/-- Base address helper for `execute_aarch64_instrs_memory_*` (`if n == 31 then CheckSPAlignment;
+  SP_read else X_read n 64`). -/
 theorem baseProg_run (Rn : BitVec 5) (m : BitVec 64 → SailM Unit) (k : BitVec 64 → Prog)
     (s : State) (hm : MemReady s)
     (htail : ∀ (addr : BitVec 64) (t : State), t.regs = s.regs → m addr t = (k addr).run t) :
@@ -73,7 +79,8 @@ theorem memReady_of_regs_eq {s t : State} (h : t.regs = s.regs) (hm : MemReady s
 theorem orderedLoad_run (dsz regsize : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64)
     (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize)
     (limitedordered : Bool) (Rn Rt : BitVec 5) (offset : Int) (s : State) (hm : MemReady s) :
-    execute_aarch64_instrs_memory_ordered dsz limitedordered .MemOp_LOAD Rn.toNat offset regsize false Rt.toNat
+    execute_aarch64_instrs_memory_ordered dsz limitedordered .MemOp_LOAD Rn.toNat offset regsize
+        false Rt.toNat
       (Rn.toNat != 31) false s =
       (orderedLoadProg dsz regsize limitedordered Rn Rt).run s := by
   unfold execute_aarch64_instrs_memory_ordered orderedLoadProg
@@ -85,7 +92,8 @@ theorem orderedLoad_run (dsz regsize : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz =
   refine (bind_dead _ _ _ (bumpState 4431 (bumpState 4430 s)) default ?_ ?_).trans ?_
   · exact ⟨_, rfl⟩
   · intro _ _; rfl
-  refine (bind_dead _ _ _ (bumpState 4432 (bumpState 4431 (bumpState 4430 s))) default ?_ ?_).trans ?_
+  refine (bind_dead _ _ _ (bumpState 4432 (bumpState 4431 (bumpState 4430 s))) default ?_ ?_).trans
+      ?_
   · exact ⟨_, rfl⟩
   · intro _ _; rfl
   have hm3 : MemReady (bumpState 4432 (bumpState 4431 (bumpState 4430 s))) :=
@@ -94,7 +102,8 @@ theorem orderedLoad_run (dsz regsize : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz =
       (((if (Rn.toNat == 31 : Bool) then do CheckSPAlignment (); SP_read ()
           else X_read Rn.toNat 64) >>= fun addr => do
         let data ← (Sail.BitVec.castWidth <$> Mem_read addr (dbytes dsz) acc : SailM (BitVec dsz))
-        ArmFull.assert ((dsz ≥b 0) && (regsize ≥b dsz)) "sail-inputs/15-instrs64.sail:28464.69-28464.70"
+        ArmFull.assert ((dsz ≥b 0) && (regsize ≥b dsz))
+            "sail-inputs/15-instrs64.sail:28464.69-28464.70"
         X_set Rt.toNat regsize (Sail.BitVec.castWidth (Sail.BitVec.zeroExtend data regsize))
         let w__6 ← readReg Register.SPESampleInFlight
         if w__6 then SPESampleExtendedLoadStore 1#1 0#1 0#1 true else pure ()) : SailM Unit) t =
@@ -123,7 +132,8 @@ theorem orderedLoad_run (dsz regsize : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz =
         simp only []
         rw [speExtendedTail_run]
         congr 1
-        split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte] <;> rfl
+        split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz,
+            ↓reduceIte] <;> rfl
       · rename_i e s' hres
         simp only [hres])
   have hload : (MemOp.MemOp_LOAD == MemOp.MemOp_LOAD) = true := by decide
@@ -131,22 +141,27 @@ theorem orderedLoad_run (dsz regsize : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz =
   · simp only [Bool.false_eq_true, ↓reduceIte, accAcqRelProg, accDescProg_run, bind_assoc]
     refine (bind_okS (createAccDescAcqRel_run .MemOp_LOAD (Rn.toNat != 31) _
       hm3.el0 hm3.noAArch32Above hm3.aa64el0 hm3.securityEncoding hm3.nRW)).trans ?_
-    have hmt : MemReady (skipState (accSites (bumpState 4432 (bumpState 4431 (bumpState 4430 s))).regs)
+    have hmt : MemReady (skipState (accSites (bumpState 4432 (bumpState 4431 (bumpState 4430
+        s))).regs)
         (bumpState 769 (bumpState 4432 (bumpState 4431 (bumpState 4430 s))))) :=
       memReady_of_regs_eq (by simp [skipState_regs, bump_regs]) hm
-    simpa only [bind_assoc, hload, Bool.false_eq_true, ↓reduceIte, pure_bind, dbytes] using hacc _ _ hmt
+    simpa only [bind_assoc, hload, Bool.false_eq_true, ↓reduceIte, pure_bind, dbytes] using hacc _ _
+        hmt
   · simp only [↓reduceIte, accLORProg, accDescProg_run, bind_assoc]
     refine (bind_okS (createAccDescLOR_run .MemOp_LOAD (Rn.toNat != 31) _
       hm3.el0 hm3.noAArch32Above hm3.aa64el0 hm3.securityEncoding hm3.nRW)).trans ?_
-    have hmt : MemReady (skipState (accSites (bumpState 4432 (bumpState 4431 (bumpState 4430 s))).regs)
+    have hmt : MemReady (skipState (accSites (bumpState 4432 (bumpState 4431 (bumpState 4430
+        s))).regs)
         (bumpState 769 (bumpState 4432 (bumpState 4431 (bumpState 4430 s))))) :=
       memReady_of_regs_eq (by simp [skipState_regs, bump_regs]) hm
-    simpa only [bind_assoc, hload, Bool.false_eq_true, ↓reduceIte, pure_bind, dbytes] using hacc _ _ hmt
+    simpa only [bind_assoc, hload, Bool.false_eq_true, ↓reduceIte, pure_bind, dbytes] using hacc _ _
+        hmt
 
 theorem orderedStore_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64)
     (limitedordered : Bool) (Rn Rt : BitVec 5) (offset : Int) (regsize : Nat)
     (s : State) (hm : MemReady s) :
-    execute_aarch64_instrs_memory_ordered dsz limitedordered .MemOp_STORE Rn.toNat offset regsize false Rt.toNat
+    execute_aarch64_instrs_memory_ordered dsz limitedordered .MemOp_STORE Rn.toNat offset regsize
+        false Rt.toNat
       (Rn.toNat != 31) false s =
       (orderedStoreProg dsz limitedordered Rn Rt offset).run s := by
   unfold execute_aarch64_instrs_memory_ordered orderedStoreProg
@@ -158,7 +173,8 @@ theorem orderedStore_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨
   refine (bind_dead _ _ _ (bumpState 4431 (bumpState 4430 s)) default ?_ ?_).trans ?_
   · exact ⟨_, rfl⟩
   · intro _ _; rfl
-  refine (bind_dead _ _ _ (bumpState 4432 (bumpState 4431 (bumpState 4430 s))) default ?_ ?_).trans ?_
+  refine (bind_dead _ _ _ (bumpState 4432 (bumpState 4431 (bumpState 4430 s))) default ?_ ?_).trans
+      ?_
   · exact ⟨_, rfl⟩
   · intro _ _; rfl
   have hm3 : MemReady (bumpState 4432 (bumpState 4431 (bumpState 4430 s))) :=
@@ -172,7 +188,8 @@ theorem orderedStore_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨
         if w__6 then SPESampleExtendedLoadStore 1#1 0#1 0#1 false else pure ()) : SailM Unit) t =
       (baseProg Rn fun addr =>
         .peek (storeData dsz Rt) fun d =>
-        .call (fun _ => .mem (.write (BitVec.addInt addr offset) (dbytes dsz) acc (Sail.BitVec.castWidth d))) fun _ =>
+        .call (fun _ => .mem (.write (BitVec.addInt addr offset) (dbytes dsz) acc
+                          (Sail.BitVec.castWidth d))) fun _ =>
           speExtendedTail 1#1 0#1 0#1 false).run t := by
     intro acc t hmt
     refine baseProg_run Rn _ _ t hmt fun addr t' _ => ?_
@@ -184,7 +201,8 @@ theorem orderedStore_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨
         | refine (bind_okS (IsaWitness.Std.Regs.x_read16_total_spec _ _ hRt)).trans ?_
         | refine (bind_okS (IsaWitness.Std.Regs.x_read32_total_spec _ _ hRt)).trans ?_
         | refine (bind_okS (IsaWitness.Std.Regs.x_read64_total_spec _ _ hRt)).trans ?_
-      simp (config := { decide := true }) only [storeData, ↓reduceIte, Sail.BitVec.castWidth_eq, dbytes]
+      simp (config := { decide := true }) only [storeData, ↓reduceIte, Sail.BitVec.castWidth_eq,
+          dbytes]
       show EStateM.bind _ _ _ = _
       simp only [EStateM.bind]
       split
@@ -196,17 +214,20 @@ theorem orderedStore_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨
   have hneq : (MemOp.MemOp_STORE == MemOp.MemOp_LOAD) = false := by decide
   have hload : (MemOp.MemOp_LOAD == MemOp.MemOp_LOAD) = true := by decide
   cases limitedordered
-  · simp only [Bool.false_eq_true, ↓reduceIte, accAcqRelProg, accDescProg_run, bind_assoc, pure_bind, hneq]
+  · simp only [Bool.false_eq_true, ↓reduceIte, accAcqRelProg, accDescProg_run, bind_assoc,
+      pure_bind, hneq]
     refine (bind_okS (createAccDescAcqRel_run .MemOp_STORE (Rn.toNat != 31) _
       hm3.el0 hm3.noAArch32Above hm3.aa64el0 hm3.securityEncoding hm3.nRW)).trans ?_
-    have hmt : MemReady (skipState (accSites (bumpState 4432 (bumpState 4431 (bumpState 4430 s))).regs)
+    have hmt : MemReady (skipState (accSites (bumpState 4432 (bumpState 4431 (bumpState 4430
+        s))).regs)
         (bumpState 769 (bumpState 4432 (bumpState 4431 (bumpState 4430 s))))) :=
       memReady_of_regs_eq (by simp [skipState_regs, bump_regs]) hm
     simpa only [bind_assoc, pure_bind, Bool.false_eq_true, ↓reduceIte, dbytes] using hacc _ _ hmt
   · simp only [↓reduceIte, accLORProg, accDescProg_run, bind_assoc, pure_bind, hneq]
     refine (bind_okS (createAccDescLOR_run .MemOp_STORE (Rn.toNat != 31) _
       hm3.el0 hm3.noAArch32Above hm3.aa64el0 hm3.securityEncoding hm3.nRW)).trans ?_
-    have hmt : MemReady (skipState (accSites (bumpState 4432 (bumpState 4431 (bumpState 4430 s))).regs)
+    have hmt : MemReady (skipState (accSites (bumpState 4432 (bumpState 4431 (bumpState 4430
+        s))).regs)
         (bumpState 769 (bumpState 4432 (bumpState 4431 (bumpState 4430 s))))) :=
       memReady_of_regs_eq (by simp [skipState_regs, bump_regs]) hm
     simpa only [bind_assoc, pure_bind, Bool.false_eq_true, ↓reduceIte, dbytes] using hacc _ _ hmt
@@ -224,7 +245,8 @@ theorem rcpcLoad_run (dsz regsize : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32
   have hm1 : MemReady (bumpState 4397 s) := memReady_of_regs_eq (s := s) rfl hm
   refine (bind_okS (createAccDescLDAcqPC_run (Rn.toNat != 31) _
     hm1.el0 hm1.noAArch32Above hm1.aa64el0 hm1.securityEncoding hm1.nRW)).trans ?_
-  have hmt : MemReady (skipState (accSites (bumpState 4397 s).regs) (bumpState 769 (bumpState 4397 s))) :=
+  have hmt : MemReady (skipState (accSites (bumpState 4397 s).regs) (bumpState 769 (bumpState 4397
+      s))) :=
     memReady_of_regs_eq (by simp [skipState_regs, bump_regs]) hm
   refine baseProg_run Rn _ _ _ hmt fun addr t' _ => ?_
   have hRt := Rt.isLt
@@ -246,7 +268,8 @@ theorem rcpcLoad_run (dsz regsize : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32
       simp only []
       rw [speExtendedTail_run]
       congr 1
-      split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte] <;> rfl
+      split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte]
+          <;> rfl
     · rename_i e s' hres
       simp only [hres])
 

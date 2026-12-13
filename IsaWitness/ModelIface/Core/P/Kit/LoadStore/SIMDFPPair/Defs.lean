@@ -36,7 +36,8 @@ noncomputable def discardVectorDraws : List (Nat × Nat) → SailM Unit
     discardVectorDraws rest
 
 
-noncomputable def pairPrefixModel (mode : VectorPairAddressing) (size : VectorPairSize) (op : MemOp) (rn : BitVec 5)
+noncomputable def pairPrefixModel (mode : VectorPairAddressing) (size : VectorPairSize) (op : MemOp)
+    (rn : BitVec 5)
     (m : AccessDescriptor → BitVec 64 → SailM Unit) : SailM Unit := do
   CheckFPEnabled64 ()
   discardVectorDraws (mode.draws size)

@@ -25,7 +25,8 @@ def unsigned : ExtendType → Bool
 
 
 def regValue {w : Nat} (ext : ExtendType) (amount : Nat) (v : BitVec w) : BitVec w :=
-  if unsigned ext then Sail.BitVec.zeroExtend (seed ext amount v) w else sign_extend (seed ext amount v) w
+  if unsigned ext then Sail.BitVec.zeroExtend (seed ext amount v) w else
+      sign_extend (seed ext amount v) w
 
 def extendSites : List Nat := [2457, 2458]
 

@@ -22,11 +22,13 @@ set_option autoImplicit false in
 /-- Facts restated from `Core.P.Kit.BtiEffects` (verbatim statements). -/
 class _root_.IsaWitness.ModelIface.ModelFacts.Kit.BtiEffects.Facts : Prop where
   bumps_calls : ∀ {cs : List CallKind} (ks : List Nat) {p : Prog} (h : p.Calls cs),
-      (bumps ks p).Calls cs
+      (bumps ks
+        p).Calls cs
   bumps_choices : ∀ {chs : List Nat} (ks : List Nat) {p : Prog} (h : p.ChoiceSites chs),
       (bumps ks p).ChoiceSites chs
   bumps_writes : ∀ {ws : List Loc} (ks : List Nat) {p : Prog} (h : p.Writes ws),
-      (bumps ks p).Writes ws
+      (bumps ks
+        p).Writes ws
   calls_mono : ∀ {cs cs' : List CallKind} (hc : ∀ k ∈ cs, k ∈ cs') {p : Prog} (h : p.Calls cs),
       p.Calls cs'
   see_in : ∀ (ws : List Loc),

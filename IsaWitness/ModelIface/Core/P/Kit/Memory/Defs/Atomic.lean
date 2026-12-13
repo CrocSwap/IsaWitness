@@ -12,8 +12,10 @@ public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Ordered
 # LOAD/STORE kit: LSE Atomics (`CAS*`, `LDADD*`..`LDUMIN*`, `SWP*`)
 
 Provides:
-* `casSingleProg` / `casSingle_run`: single-register compare-and-swap (`CAS`, `CASB`, `CASH`, all acq/rel variants).
-* `atomicLdProg` / `atomicLd_run`: atomic load/store arithmetic & logical (`LDADD*`, `LDCLR*`, `LDEOR*`, `LDSET*`,
+* `casSingleProg` / `casSingle_run`: single-register compare-and-swap (`CAS`, `CASB`, `CASH`, all
+acq/rel variants).
+* `atomicLdProg` / `atomicLd_run`: atomic load/store arithmetic & logical (`LDADD*`, `LDCLR*`,
+`LDEOR*`, `LDSET*`,
   `LDSMAX*`, `LDSMIN*`, `LDUMAX*`, `LDUMIN*`, plus `ST*` when `Rt = 31`).
 * `swpSingleProg` / `swpSingle_run`: atomic swap (`SWP`, `SWPB`, `SWPH`, all acq/rel variants).
 -/
@@ -40,7 +42,8 @@ def casSingleProg (acquire release : Bool) (dsz regsize : Nat) (Rn Rs Rt : BitVe
     setX Rs (loadVal dsz regsize false d)
       (speExtendedTail (atomicArBit acquire release) 0#1 1#1 true)
 
-/-! ## Atomic Load/Store Ops (`LDADD*`, `LDCLR*`, `LDEOR*`, `LDSET*`, `LDSMAX*`, `LDSMIN*`, `LDUMAX*`, `LDUMIN*`) -/
+/-! ## Atomic Load/Store Ops (`LDADD*`, `LDCLR*`, `LDEOR*`, `LDSET*`, `LDSMAX*`, `LDSMIN*`,
+  `LDUMAX*`, `LDUMIN*`) -/
 
 
 /-! ## Atomic Swap (`SWP`, `SWPB`, `SWPH`) -/

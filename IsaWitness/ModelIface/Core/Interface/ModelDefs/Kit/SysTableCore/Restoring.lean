@@ -36,14 +36,16 @@ public import IsaWitness.ModelIface.Core.Interface.ModelGen
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SysTableCore.Restoring` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SysTableCore.Restoring` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.SysTable
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
-/-- The fixed-selector write wrapper in model v10's shape: the handler sees `restore` and the saved value. -/
+/-- The fixed-selector write wrapper in model v10's shape: the handler sees `restore` and the saved
+  value. -/
 def rawWriteT (t : BitVec 5) (body : BitVec 2 → Bool → BitVec 64 → SailM Unit)
     (tail : BitVec 64 → SailME Unit Unit) : SailM Unit :=
   SailME.run do

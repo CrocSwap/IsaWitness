@@ -81,5 +81,6 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.SysTableWrappers.Facts : Prop 
   tpidrro_el0_read : ∀ (t : BitVec 5),
       AArch64_SysRegRead 3 3 13 0 3 t.toNat =
         rawRead t (fun el => TPIDRRO_EL0_SysRegRead_914a0b925fac624e el 3#2 3#3 13#4 3#3 0#4
-            t.toNat) (currentELTail 3 3 13 0 3 t)
+            t.toNat)
+            (currentELTail 3 3 13 0 3 t)
 end IsaWitness.Std.SysTable.Wrappers

@@ -40,19 +40,22 @@ def structureElemRead (sz : StructureSize) (e : Nat) (v : BitVec sz.bits) : BitV
     (Sail.Int.toNatChecked ((e : Int) * sz.lane.bits + sz.lane.bits - 1))
     (Sail.Int.toNatChecked ((e : Int) * sz.lane.bits)))
 
-def structureElemPut (sz : StructureSize) (e : Nat) (v : BitVec sz.bits) (lane : BitVec sz.lane.bits) :
+def structureElemPut (sz : StructureSize) (e : Nat) (v : BitVec sz.bits) (lane : BitVec
+    sz.lane.bits) :
     BitVec sz.bits :=
   Sail.BitVec.castWidth (Sail.BitVec.updateSubrange v
     (Sail.Int.toNatChecked (((e : Int) + 1) * sz.lane.bits - 1))
     (Sail.Int.toNatChecked ((e : Int) * sz.lane.bits)) (Sail.BitVec.castWidth lane))
 
-private theorem structureLane_guard (sz : StructureSize) (e : Nat) (he : e < sz.elements) (v : BitVec sz.bits) :
+private theorem structureLane_guard (sz : StructureSize) (e : Nat) (he : e < sz.elements) (v :
+    BitVec sz.bits) :
     ((0 ≤b (e : Int)) && (((e : Int) + 1) * sz.lane.bits ≤b Sail.BitVec.length v)) = true := by
   have h := sz.inBounds e he
   simp only [Sail.BitVec.length, decide_eq_true_iff, Bool.and_eq_true]
   exact ⟨Int.natCast_nonneg _, by exact_mod_cast h⟩
 
-theorem structureElemRead_model (sz : StructureSize) (e : Nat) (he : e < sz.elements) (v : BitVec sz.bits) :
+theorem structureElemRead_model (sz : StructureSize) (e : Nat) (he : e < sz.elements) (v : BitVec
+    sz.bits) :
     Elem_read v e sz.lane.bits = pure (structureElemRead sz e v) := by
   unfold Elem_read structureElemRead
   rw [structureLane_guard sz e he v]
@@ -65,7 +68,8 @@ theorem structureElemPut_model (sz : StructureSize) (e : Nat) (he : e < sz.eleme
   rw [structureLane_guard sz e he v]
   rfl
 
-/-- An element load reads the current register before the access, and commits it before the next lane. -/
+/-- An element load reads the current register before the access, and commits it before the next
+  lane. -/
 def loadStructureLane (sz : StructureSize) (e : Nat) (rt : Fin 32) (addr : BitVec 64)
     (acc : AccessDescriptor) (next : Prog) : Prog :=
   .peek (SimdReg.readV rt sz.bits) fun current =>
@@ -75,7 +79,8 @@ def loadStructureLane (sz : StructureSize) (e : Nat) (rt : Fin 32) (addr : BitVe
 def storeStructureLane (sz : StructureSize) (e : Nat) (rt : Fin 32) (addr : BitVec 64)
     (acc : AccessDescriptor) (next : Prog) : Prog :=
   .peek (SimdReg.readV rt sz.bits) fun current =>
-  .call (fun _ => .mem (.write addr sz.lane.bytes acc (structureElemRead sz e current))) fun _ => next
+  .call (fun _ => .mem (.write addr sz.lane.bytes acc (structureElemRead sz e current))) fun _ =>
+      next
 
 
 
@@ -83,13 +88,16 @@ theorem loadStructureLane_run (sz : StructureSize) (e : Nat) (he : e < sz.elemen
     (addr : BitVec 64) (acc : AccessDescriptor) (m : BitVec sz.bits → SailM Unit) (k : Prog)
     (s : State) (hs : ReadyBtiStep.ExecutionConfig s.regs)
     (next : ∀ v t, ReadyBtiStep.ExecutionConfig t.regs → m v t = k.run t) :
-    EStateM.bind (loadStructureLaneModel sz e rt.val addr acc) m s = (loadStructureLane sz e rt addr acc k).run s := by
-  simp only [loadStructureLaneModel, loadStructureLane, Prog.run_peek, Prog.run_call, Call.run, Mem.Call.run,
+    EStateM.bind (loadStructureLaneModel sz e rt.val addr acc) m s = (loadStructureLane sz e rt addr
+        acc k).run s := by
+  simp only [loadStructureLaneModel, loadStructureLane, Prog.run_peek, Prog.run_call, Call.run,
+      Mem.Call.run,
     Bind.bind, EStateM.bind, SimdReg.readV_run rt sz.bits sz.valid]
   cases read : Mem_read addr sz.lane.bytes acc s with
   | error err t => simp only [read]
   | ok lane t =>
-    have ht := read_ok_execConfig (.mem (.read addr sz.lane.bytes acc)) (Or.inl rfl) s lane t read hs
+    have ht := read_ok_execConfig (.mem (.read addr sz.lane.bytes acc)) (Or.inl rfl) s lane t read
+        hs
     simp only [read, Prog.thenProg_run]
     have put := congrFun (structureElemPut_model sz e he (SimdReg.readV rt sz.bits s.regs) lane) t
     rw [put]
@@ -107,11 +115,14 @@ theorem loadStructureLane_run (sz : StructureSize) (e : Nat) (he : e < sz.elemen
 theorem storeStructureLane_run (sz : StructureSize) (e : Nat) (he : e < sz.elements) (rt : Fin 32)
     (addr : BitVec 64) (acc : AccessDescriptor) (m : BitVec sz.bits → SailM Unit) (k : Prog)
     (s : State) (next : ∀ v t, m v t = k.run t) :
-    EStateM.bind (storeStructureLaneModel sz e rt.val addr acc) m s = (storeStructureLane sz e rt addr acc k).run s := by
-  simp only [storeStructureLaneModel, storeStructureLane, Prog.run_peek, Prog.run_call, Call.run, Mem.Call.run,
+    EStateM.bind (storeStructureLaneModel sz e rt.val addr acc) m s = (storeStructureLane sz e rt
+        addr acc k).run s := by
+  simp only [storeStructureLaneModel, storeStructureLane, Prog.run_peek, Prog.run_call, Call.run,
+      Mem.Call.run,
     Bind.bind, EStateM.bind, SimdReg.readV_run rt sz.bits sz.valid, structureElemRead_model sz e he,
     Pure.pure, EStateM.pure]
-  cases saved : Mem_set addr sz.lane.bytes acc (structureElemRead sz e (SimdReg.readV rt sz.bits s.regs)) s with
+  cases saved : Mem_set addr sz.lane.bytes acc (structureElemRead sz e (SimdReg.readV rt sz.bits
+      s.regs)) s with
   | error err t => simp only [saved]
   | ok _ t => simpa only [saved] using next (SimdReg.readV rt sz.bits s.regs) t
 

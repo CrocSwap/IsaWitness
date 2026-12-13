@@ -22,28 +22,32 @@ theorem fpcrRead_gate (el : BitVec 2) (t : BitVec 5) (s : State)
     FPCR_SysRegRead_48b824e8174adfc0 el 3#2 3#3 4#4 0#3 4#4 t.toNat s =
       fpGateRaw (do let v ← readReg Register.FPCR; let w ← __get_FPCR v; X_set t.toNat 64 w) s := by
   have hp : readReg Register.PSTATE s = .ok (Register.PSTATE.get s.regs) s := rfl
-  simp only [FPCR_SysRegRead_48b824e8174adfc0, fpGateRaw, Regime.bind_okS hp, pstate_get, hel, beq_self_eq_true, ↓reduceIte]
+  simp only [FPCR_SysRegRead_48b824e8174adfc0, fpGateRaw, Regime.bind_okS hp, pstate_get, hel,
+      beq_self_eq_true, ↓reduceIte]
 
 theorem fpsrRead_gate (el : BitVec 2) (t : BitVec 5) (s : State)
     (hel : s.regs.PSTATE.EL = EL0) :
     FPSR_SysRegRead_f0c8f9b942affbc0 el 3#2 3#3 4#4 1#3 4#4 t.toNat s =
       fpGateRaw (do let v ← readReg Register.FPSR; X_set t.toNat 64 (__get_FPSR v)) s := by
   have hp : readReg Register.PSTATE s = .ok (Register.PSTATE.get s.regs) s := rfl
-  simp only [FPSR_SysRegRead_f0c8f9b942affbc0, fpGateRaw, Regime.bind_okS hp, pstate_get, hel, beq_self_eq_true, ↓reduceIte]
+  simp only [FPSR_SysRegRead_f0c8f9b942affbc0, fpGateRaw, Regime.bind_okS hp, pstate_get, hel,
+      beq_self_eq_true, ↓reduceIte]
 
 theorem fpcrWrite_gate (el : BitVec 2) (t : BitVec 5) (s : State)
     (hel : s.regs.PSTATE.EL = EL0) :
     FPCR_SysRegWrite_b4b7f4f4f63e39e4 el 3#2 3#3 4#4 0#3 4#4 t.toNat s =
       fpGateRaw (do let v ← X_read t.toNat 64; __set_FPCR (Mk_FPCR_Type v)) s := by
   have hp : readReg Register.PSTATE s = .ok (Register.PSTATE.get s.regs) s := rfl
-  simp only [FPCR_SysRegWrite_b4b7f4f4f63e39e4, fpGateRaw, Regime.bind_okS hp, pstate_get, hel, beq_self_eq_true, ↓reduceIte]
+  simp only [FPCR_SysRegWrite_b4b7f4f4f63e39e4, fpGateRaw, Regime.bind_okS hp, pstate_get, hel,
+      beq_self_eq_true, ↓reduceIte]
 
 theorem fpsrWrite_gate (el : BitVec 2) (t : BitVec 5) (s : State)
     (hel : s.regs.PSTATE.EL = EL0) :
     FPSR_SysRegWrite_d0a803d1b7d0c76d el 3#2 3#3 4#4 1#3 4#4 t.toNat s =
       fpGateRaw (do let v ← X_read t.toNat 64; writeReg Register.FPSR (Mk_FPSR_Type v)) s := by
   have hp : readReg Register.PSTATE s = .ok (Register.PSTATE.get s.regs) s := rfl
-  simp only [FPSR_SysRegWrite_d0a803d1b7d0c76d, fpGateRaw, Regime.bind_okS hp, pstate_get, hel, beq_self_eq_true, ↓reduceIte]
+  simp only [FPSR_SysRegWrite_d0a803d1b7d0c76d, fpGateRaw, Regime.bind_okS hp, pstate_get, hel,
+      beq_self_eq_true, ↓reduceIte]
 
 end
 end IsaWitness.Std.SysTable

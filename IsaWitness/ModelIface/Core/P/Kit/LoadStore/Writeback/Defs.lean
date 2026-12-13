@@ -13,13 +13,16 @@ public import IsaWitness.ModelIface.Core.P.Base.Regs.SP
 
 /-! # LOAD/STORE kit: writeback
 
-The base-register update of the pre-index and post-index forms (`SP_set` or `X_set n`, the new base UNKNOWN
+The base-register update of the pre-index and post-index forms (`SP_set` or `X_set n`, the new base
+UNKNOWN
 when the decode's writeback-overlap choice says so), and the general family core for
-`execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx` with every decode-time flag symbolic:
+`execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx` with every decode-time flag
+symbolic:
 `postindex`, `wback`, `wb_unknown`, `rt_unknown` and `tagchecked`. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem IsaWitness.Std.MemStep
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem
+    IsaWitness.Std.MemStep
 open IsaWitness.Std.Forms.AddSubShift
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false

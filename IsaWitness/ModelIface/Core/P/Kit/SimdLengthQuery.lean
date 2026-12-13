@@ -19,7 +19,8 @@ namespace IsaWitness.Std.SimdLength
 theorem lengthSetup_run (stream : Bool) (p : Prog) (s : State) :
     (lengthSetup stream p).run s = p.run (BtiStep.bumpsState (lengthSites stream s.regs) s) := by
   cases h : hostAt s.regs <;>
-    simp [lengthSetup, lengthSites, h, askHost_run, askEL2_run, BtiStep.bumpsState_regs, Regime.bump_regs] <;>
+    simp [lengthSetup, lengthSites, h, askHost_run, askEL2_run, BtiStep.bumpsState_regs,
+        Regime.bump_regs] <;>
     simp [BtiStep.bumpsState, List.foldl_append]
 
 theorem index_lt (stream : Bool) (r : Regs) : index stream r < 16 := by
@@ -77,16 +78,20 @@ theorem currentNSVL_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   have hbranch2 (h : hostAt s.regs = false) :
       s3 = BtiStep.bumpsState (lengthSites false s.regs) s := by
     simp [s3, s2, s1, s0, lengthSites, h, BtiStep.bumpsState, List.foldl_append]
-  have impl2 := implementedNonStreaming_run s2 (index false s.regs) (index_lt _ _) (by rw [hs2]; exact valid.1)
-  have impl3 := implementedNonStreaming_run s3 (index false s.regs) (index_lt _ _) (by rw [hs3]; exact valid.1)
+  have impl2 := implementedNonStreaming_run s2 (index false s.regs) (index_lt _ _) (by
+      rw [hs2]; exact valid.1)
+  have impl3 := implementedNonStreaming_run s3 (index false s.regs) (index_lt _ _) (by
+      rw [hs3]; exact valid.1)
   have valid2 := roundedLength_valid ((index false s.regs + 1) * 128) 
-    (if false then Register.__max_implemented_smeveclen.get s.regs else maximumNonStreamingVectorLength s.regs)
+    (if false then Register.__max_implemented_smeveclen.get s.regs else
+        maximumNonStreamingVectorLength s.regs)
   have require2 := require_run _ s2 valid2
   have require3 := require_run _ s3 valid2
   cases hh : hostAt s.regs <;> cases he : el2At s.regs <;> cases h3 : hasEL3 s.regs <;>
     simp [CurrentNSVL_read, lengthAtMode, index, len1, len2, len3, hh, he, h3, host1, host2, el2,
       lvl2, lvl3, hs0, hs1, hs2, hs3, el0, EL0, EL1, EL2, EL3,
-      Regime.pure_apply, bind, EStateM.bind, PreSail.readReg_apply, occLabel_run, PreSail.undefined_int_at,
+      Regime.pure_apply, bind, EStateM.bind, PreSail.readReg_apply, occLabel_run,
+          PreSail.undefined_int_at,
       PreSail.chooseAt, get, getThe, MonadStateOf.get, EStateM.get, sail_ite_apply,
       s0, ← intCastMin] at impl2 impl3 require2 require3 ⊢ <;>
     simp [impl2, impl3, require2, require3, lvl2, lvl3, Regime.pure_apply, el0,
@@ -124,16 +129,20 @@ theorem currentSVL_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   have hbranch2 (h : hostAt s.regs = false) :
       s3 = BtiStep.bumpsState (lengthSites true s.regs) s := by
     simp [s3, s2, s1, s0, lengthSites, h, BtiStep.bumpsState, List.foldl_append]
-  have impl2 := implementedStreaming_run s2 (index true s.regs) (index_lt _ _) (by rw [hs2]; exact valid.2 sme)
-  have impl3 := implementedStreaming_run s3 (index true s.regs) (index_lt _ _) (by rw [hs3]; exact valid.2 sme)
+  have impl2 := implementedStreaming_run s2 (index true s.regs) (index_lt _ _) (by
+      rw [hs2]; exact valid.2 sme)
+  have impl3 := implementedStreaming_run s3 (index true s.regs) (index_lt _ _) (by
+      rw [hs3]; exact valid.2 sme)
   have valid2 := roundedLength_valid ((index true s.regs + 1) * 128) 
-    (if true then Register.__max_implemented_smeveclen.get s.regs else maximumNonStreamingVectorLength s.regs)
+    (if true then Register.__max_implemented_smeveclen.get s.regs else
+        maximumNonStreamingVectorLength s.regs)
   have require2 := require_run _ s2 valid2
   have require3 := require_run _ s3 valid2
   cases hh : hostAt s.regs <;> cases he : el2At s.regs <;> cases h3 : hasEL3 s.regs <;>
     simp [CurrentSVL_read, lengthAtMode, index, len1, len2, len3, hh, he, h3, host1, host2, el2,
       lvl2, lvl3, hs0, hs1, hs2, hs3, el0, EL0, EL1, EL2, EL3,
-      Regime.pure_apply, bind, EStateM.bind, PreSail.readReg_apply, occLabel_run, PreSail.undefined_int_at,
+      Regime.pure_apply, bind, EStateM.bind, PreSail.readReg_apply, occLabel_run,
+          PreSail.undefined_int_at,
       PreSail.chooseAt, get, getThe, MonadStateOf.get, EStateM.get, sail_ite_apply,
       s0, ← intCastMin] at impl2 impl3 require2 require3 ⊢ <;>
     simp [impl2, impl3, require2, require3, lvl2, lvl3, Regime.pure_apply, el0,

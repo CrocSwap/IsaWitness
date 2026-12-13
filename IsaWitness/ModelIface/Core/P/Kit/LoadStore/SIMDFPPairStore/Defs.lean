@@ -18,7 +18,8 @@ set_option linter.unusedSimpArgs false
 namespace IsaWitness.Std.LdstKit
 
 
-noncomputable def vectorPairExitModel (mode : VectorPairAddressing) (rn : BitVec 5) (address : BitVec 64) :
+noncomputable def vectorPairExitModel (mode : VectorPairAddressing) (rn : BitVec 5) (address :
+    BitVec 64) :
     SailM Unit := do
   let _ ← (if mode.writeback then
     if rn.toNat = 31 then SP_set address else X_set rn.toNat 64 address
@@ -31,10 +32,12 @@ def storeVectorPair (size : VectorTransferSize) (rt rt2 : Fin 32) (address : Bit
   .peek (SimdReg.readV rt size.bits) fun first =>
   .peek (SimdReg.readV rt2 size.bits) fun second =>
   .call (fun _ => .mem (.write (BitVec.addInt address 0) size.bytes acc first)) fun _ =>
-  .call (fun _ => .mem (.write (BitVec.addInt address (size.bytes : Int)) size.bytes acc second)) fun _ =>
+  .call (fun _ => .mem (.write (BitVec.addInt address (size.bytes : Int)) size.bytes acc second))
+      fun _ =>
     next
 
-noncomputable def storeVectorPairModel (size : VectorTransferSize) (rt rt2 : Fin 32) (address : BitVec 64)
+noncomputable def storeVectorPairModel (size : VectorTransferSize) (rt rt2 : Fin 32) (address :
+    BitVec 64)
     (acc : AccessDescriptor) (next : SailM Unit) : SailM Unit := do
   let first ← V_read rt.val size.bits
   let second ← V_read rt2.val size.bits
@@ -42,13 +45,15 @@ noncomputable def storeVectorPairModel (size : VectorTransferSize) (rt rt2 : Fin
   Mem_set (BitVec.addInt address (size.bytes : Int)) size.bytes acc second
   next
 
-def strVectorPairProg (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5) (rt rt2 : Fin 32)
+def strVectorPairProg (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5) (rt rt2
+    : Fin 32)
     (offset : BitVec 64) : Prog :=
   pairPrefix mode .MemOp_STORE rn (fun acc base =>
     storeVectorPair size.transfer rt rt2 (mode.accessAddress base offset) acc
       (vectorPairExit mode rn (base + offset)))
 
-noncomputable def strVectorPairModel (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5)
+noncomputable def strVectorPairModel (mode : VectorPairAddressing) (size : VectorPairSize) (rn :
+    BitVec 5)
     (rt rt2 : Fin 32) (offset : BitVec 64) : SailM Unit :=
   pairPrefixModel mode size .MemOp_STORE rn (fun acc base =>
     storeVectorPairModel size.transfer rt rt2 (mode.accessAddress base offset) acc

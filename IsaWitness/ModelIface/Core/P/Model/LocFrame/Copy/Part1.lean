@@ -16,7 +16,8 @@ set_option maxRecDepth 8192
 namespace IsaWitness.Std
 
 /-- `Loc.copy_frame` at `Loc.bBitVec_32` (D705 split). -/
-theorem Loc.copy_frame_c07 (k : Bank_BitVec_32) (l' : Loc) (h : (Loc.bBitVec_32 k).overlaps l' = false) (src dst : Regs) :
+theorem Loc.copy_frame_c07 (k : Bank_BitVec_32) (l' : Loc) (h : (Loc.bBitVec_32 k).overlaps l' =
+    false) (src dst : Regs) :
     Agree [l'] dst ((Loc.bBitVec_32 k).copy src dst) := by
   revert k
   intro _ h
@@ -26,7 +27,8 @@ theorem Loc.copy_frame_c07 (k : Bank_BitVec_32) (l' : Loc) (h : (Loc.bBitVec_32 
   cases m <;> frame_case
 
 /-- `Loc.copy_frame` at `Loc.bVector_BitVec_32_16` (D705 split). -/
-theorem Loc.copy_frame_c08 (k : Bank_Vector_BitVec_32_16) (l' : Loc) (h : (Loc.bVector_BitVec_32_16 k).overlaps l' = false) (src dst : Regs) :
+theorem Loc.copy_frame_c08 (k : Bank_Vector_BitVec_32_16) (l' : Loc) (h : (Loc.bVector_BitVec_32_16
+    k).overlaps l' = false) (src dst : Regs) :
     Agree [l'] dst ((Loc.bVector_BitVec_32_16 k).copy src dst) := by
   revert k
   intro _ h
@@ -36,7 +38,8 @@ theorem Loc.copy_frame_c08 (k : Bank_Vector_BitVec_32_16) (l' : Loc) (h : (Loc.b
   cases m <;> frame_case
 
 /-- `Loc.copy_frame` at `Loc.bVector_BitVec_32_4` (D705 split). -/
-theorem Loc.copy_frame_c09 (k : Bank_Vector_BitVec_32_4) (l' : Loc) (h : (Loc.bVector_BitVec_32_4 k).overlaps l' = false) (src dst : Regs) :
+theorem Loc.copy_frame_c09 (k : Bank_Vector_BitVec_32_4) (l' : Loc) (h : (Loc.bVector_BitVec_32_4
+    k).overlaps l' = false) (src dst : Regs) :
     Agree [l'] dst ((Loc.bVector_BitVec_32_4 k).copy src dst) := by
   revert k
   intro _ h
@@ -46,7 +49,8 @@ theorem Loc.copy_frame_c09 (k : Bank_Vector_BitVec_32_4) (l' : Loc) (h : (Loc.bV
   cases m <;> frame_case
 
 /-- `Loc.copy_frame` at `Loc.bVector_BitVec_64_32` (D705 split). -/
-theorem Loc.copy_frame_c10 (k : Bank_Vector_BitVec_64_32) (l' : Loc) (h : (Loc.bVector_BitVec_64_32 k).overlaps l' = false) (src dst : Regs) :
+theorem Loc.copy_frame_c10 (k : Bank_Vector_BitVec_64_32) (l' : Loc) (h : (Loc.bVector_BitVec_64_32
+    k).overlaps l' = false) (src dst : Regs) :
     Agree [l'] dst ((Loc.bVector_BitVec_64_32 k).copy src dst) := by
   revert k
   intro _ h
@@ -56,7 +60,8 @@ theorem Loc.copy_frame_c10 (k : Bank_Vector_BitVec_64_32) (l' : Loc) (h : (Loc.b
   cases m <;> frame_case
 
 /-- `Loc.copy_frame` at `Loc.bBitVec_64` (D705 split). -/
-theorem Loc.copy_frame_c11 (k : Bank_BitVec_64) (l' : Loc) (h : (Loc.bBitVec_64 k).overlaps l' = false) (src dst : Regs) :
+theorem Loc.copy_frame_c11 (k : Bank_BitVec_64) (l' : Loc) (h : (Loc.bBitVec_64 k).overlaps l' =
+    false) (src dst : Regs) :
     Agree [l'] dst ((Loc.bBitVec_64 k).copy src dst) := by
   revert k
   intro _ h
@@ -66,7 +71,8 @@ theorem Loc.copy_frame_c11 (k : Bank_BitVec_64) (l' : Loc) (h : (Loc.bBitVec_64 
   cases m <;> frame_case
 
 /-- `Loc.copy_frame` at `Loc.bVector_BitVec_64_16` (D705 split). -/
-theorem Loc.copy_frame_c12 (k : Bank_Vector_BitVec_64_16) (l' : Loc) (h : (Loc.bVector_BitVec_64_16 k).overlaps l' = false) (src dst : Regs) :
+theorem Loc.copy_frame_c12 (k : Bank_Vector_BitVec_64_16) (l' : Loc) (h : (Loc.bVector_BitVec_64_16
+    k).overlaps l' = false) (src dst : Regs) :
     Agree [l'] dst ((Loc.bVector_BitVec_64_16 k).copy src dst) := by
   revert k
   intro _ h
@@ -76,7 +82,8 @@ theorem Loc.copy_frame_c12 (k : Bank_Vector_BitVec_64_16) (l' : Loc) (h : (Loc.b
   cases m <;> frame_case
 
 /-- `Loc.copy_frame` at `Loc.bVector_BitVec_64_4` (D705 split). -/
-theorem Loc.copy_frame_c13 (k : Bank_Vector_BitVec_64_4) (l' : Loc) (h : (Loc.bVector_BitVec_64_4 k).overlaps l' = false) (src dst : Regs) :
+theorem Loc.copy_frame_c13 (k : Bank_Vector_BitVec_64_4) (l' : Loc) (h : (Loc.bVector_BitVec_64_4
+    k).overlaps l' = false) (src dst : Regs) :
     Agree [l'] dst ((Loc.bVector_BitVec_64_4 k).copy src dst) := by
   revert k
   intro _ h

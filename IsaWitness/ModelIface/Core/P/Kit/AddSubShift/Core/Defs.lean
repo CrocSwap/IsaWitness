@@ -11,9 +11,12 @@ public import IsaWitness.ModelIface.Core.P.Kit.AddSubImm.Core.Defs
 /-!
 # ADD, ADDS, SUB, SUBS (shifted register): the family core
 
-`execute_..._add_sub_shiftedreg d datasize m n setflags amount shift_type sub_op`, proved once for every `S`, `op`:
-* `execS64`, `execS32`: the execute (XZR/WZR reads and the discarded XZR write as `if`s, no case split);
-* the program: UNDEFINED (a `raise`) for `shift = 11` and for 32 bits with `imm6<5> = 1`, exactly the decode's own
+`execute_..._add_sub_shiftedreg d datasize m n setflags amount shift_type sub_op`, proved once for
+every `S`, `op`:
+* `execS64`, `execS32`: the execute (XZR/WZR reads and the discarded XZR write as `if`s, no case
+split);
+* the program: UNDEFINED (a `raise`) for `shift = 11` and for 32 bits with `imm6<5> = 1`, exactly
+the decode's own
   guards, otherwise the execute's draws and one register update;
 * its read footprint (`execSpec`), for `Kit/BtiStep`.
 The decode has no draw (`ks = []`).
@@ -42,7 +45,8 @@ noncomputable def bump3s (s : State) : State := bumpState 3920 (bumpState 3919 (
 
 /-- The decode's shift type. -/
 @[expose] def decShift (sh : BitVec 2) : ShiftType :=
-  if sh = 0#2 then .ShiftType_LSL else if sh = 1#2 then .ShiftType_LSR else if sh = 2#2 then .ShiftType_ASR
+  if sh = 0#2 then .ShiftType_LSL else
+      if sh = 1#2 then .ShiftType_LSR else if sh = 2#2 then .ShiftType_ASR
   else .ShiftType_ROR
 
 /-! ## Fields and encoding -/
@@ -57,10 +61,12 @@ noncomputable def bump3s (s : State) : State := bumpState 3920 (bumpState 3919 (
 
 @[expose] def result (S op : Bool) (x : Fields) (r : Regs) : BitVec 64 × BitVec 4 :=
   if x.sf = 1#1 then
-    let rr := AddWithCarry (rd64 x.Rn r) (opnd2 op (shiftV (decShift x.shift) (rd64 x.Rm r) x.imm6.toNat)) (cin op)
+    let rr := AddWithCarry (rd64 x.Rn r) (opnd2 op (shiftV (decShift x.shift) (rd64 x.Rm r)
+        x.imm6.toNat)) (cin op)
     (rr.1, rr.2)
   else
-    let rr := AddWithCarry (rd32 x.Rn r) (opnd2 op (shiftV (decShift x.shift) (rd32 x.Rm r) x.imm6.toNat)) (cin op)
+    let rr := AddWithCarry (rd32 x.Rn r) (opnd2 op (shiftV (decShift x.shift) (rd32 x.Rm r)
+        x.imm6.toNat)) (cin op)
     (Sail.BitVec.zeroExtend rr.1 64, rr.2)
 
 @[expose] def writeResult (S op : Bool) (x : Fields) (r : Regs) : Regs :=
@@ -73,9 +79,11 @@ noncomputable def bump3s (s : State) : State := bumpState 3920 (bumpState 3919 (
 @[expose] noncomputable def execBody (S op : Bool) (x : Fields) : SailM Unit :=
   if bad x then sailThrow (.Error_Undefined ())
   else if x.sf = 1#1 then
-    execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg x.Rd.toNat 64 x.Rm.toNat x.Rn.toNat S x.imm6.toNat
+    execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg x.Rd.toNat 64 x.Rm.toNat x.Rn.toNat
+        S x.imm6.toNat
       (decShift x.shift) op
-  else execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg x.Rd.toNat 32 x.Rm.toNat x.Rn.toNat S
+  else execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg x.Rd.toNat 32 x.Rm.toNat
+         x.Rn.toNat S
       x.imm6.toNat (decShift x.shift) op
 
 /-! ## Read footprint -/

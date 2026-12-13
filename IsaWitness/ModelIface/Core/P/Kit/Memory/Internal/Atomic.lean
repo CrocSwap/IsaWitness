@@ -13,8 +13,10 @@ public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Ordered
 # LOAD/STORE kit: LSE Atomics (`CAS*`, `LDADD*`..`LDUMIN*`, `SWP*`)
 
 Provides:
-* `casSingleProg` / `casSingle_run`: single-register compare-and-swap (`CAS`, `CASB`, `CASH`, all acq/rel variants).
-* `atomicLdProg` / `atomicLd_run`: atomic load/store arithmetic & logical (`LDADD*`, `LDCLR*`, `LDEOR*`, `LDSET*`,
+* `casSingleProg` / `casSingle_run`: single-register compare-and-swap (`CAS`, `CASB`, `CASH`, all
+acq/rel variants).
+* `atomicLdProg` / `atomicLd_run`: atomic load/store arithmetic & logical (`LDADD*`, `LDCLR*`,
+`LDEOR*`, `LDSET*`,
   `LDSMAX*`, `LDSMIN*`, `LDUMAX*`, `LDUMIN*`, plus `ST*` when `Rt = 31`).
 * `swpSingleProg` / `swpSingle_run`: atomic swap (`SWP`, `SWPB`, `SWPH`, all acq/rel variants).
 -/
@@ -29,7 +31,8 @@ namespace IsaWitness.Std.LdstKit
 noncomputable section
 
 /-- Helper for `let v ← castWidth <$> __UNKNOWN_bits dsz; m v`. -/
-theorem unknownBits_run (dsz : Nat) (m : BitVec dsz → SailM Unit) (k : BitVec dsz → Prog) (s : State)
+theorem unknownBits_run (dsz : Nat) (m : BitVec dsz → SailM Unit) (k : BitVec dsz → Prog) (s :
+    State)
     (hk : ∀ (v : BitVec dsz) (s' : State), m v s' = (k v).run s') :
     (((Sail.BitVec.castWidth <$> __UNKNOWN_bits dsz) >>= m) : SailM Unit) s =
       (Prog.choose 6 (.bits dsz) k).run s := by
@@ -59,12 +62,15 @@ theorem xReadBits_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ ds
       | refine (bind_okS (IsaWitness.Std.Regs.x_read16_total_spec _ _ hR)).trans ?_
       | refine (bind_okS (IsaWitness.Std.Regs.x_read32_total_spec _ _ hR)).trans ?_
       | refine (bind_okS (IsaWitness.Std.Regs.x_read64_total_spec _ _ hR)).trans ?_
-    simpa (config := { decide := true }) only [storeData, ↓reduceIte, Sail.BitVec.castWidth_eq] using hk)
+    simpa (config := { decide := true }) only [storeData, ↓reduceIte, Sail.BitVec.castWidth_eq]
+        using hk)
 
 theorem casSingle_run (acquire release : Bool) (dsz regsize : Nat)
-    (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize)
+    (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤
+        regsize)
     (Rn Rs Rt : BitVec 5) (s : State) (hm : MemReady s) :
-    execute_aarch64_instrs_memory_atomicops_cas_single acquire dsz Rn.toNat regsize release Rs.toNat Rt.toNat
+    execute_aarch64_instrs_memory_atomicops_cas_single acquire dsz Rn.toNat regsize release Rs.toNat
+        Rt.toNat
       (Rn.toNat != 31) s =
       (casSingleProg acquire release dsz regsize Rn Rs Rt).run s := by
   unfold execute_aarch64_instrs_memory_atomicops_cas_single casSingleProg
@@ -75,7 +81,8 @@ theorem casSingle_run (acquire release : Bool) (dsz regsize : Nat)
   have hm1 : MemReady (bumpState 4027 s) := memReady_of_regs_eq (s := s) rfl hm
   refine (bind_okS (createAccDescAtomicOp_run .MemAtomicOp_CAS acquire release (Rn.toNat != 31) _
     hm1.el0 hm1.noAArch32Above hm1.aa64el0 hm1.securityEncoding hm1.nRW)).trans ?_
-  have hmt : MemReady (skipState (accSites (bumpState 4027 s).regs) (bumpState 769 (bumpState 4027 s))) :=
+  have hmt : MemReady (skipState (accSites (bumpState 4027 s).regs) (bumpState 769 (bumpState 4027
+      s))) :=
     memReady_of_regs_eq (by simp [skipState_regs, bump_regs]) hm
   refine xReadBits_run dsz hd Rs _ _ _ ?_
   refine xReadBits_run dsz hd Rt _ _ _ ?_
@@ -99,14 +106,17 @@ theorem casSingle_run (acquire release : Bool) (dsz regsize : Nat)
       simp only []
       rw [speExtendedTail_run]
       congr 1
-      split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte] <;> rfl
+      split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte]
+          <;> rfl
     · rename_i e s' hres
       simp only [hres])
 
 theorem atomicLd_run (acquire release isLoad : Bool) (op : MemAtomicOp) (dsz regsize : Nat)
-    (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize)
+    (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤
+        regsize)
     (Rn Rs Rt : BitVec 5) (s : State) (hm : MemReady s) :
-    execute_aarch64_instrs_memory_atomicops_ld acquire dsz isLoad Rn.toNat op regsize release Rs.toNat Rt.toNat
+    execute_aarch64_instrs_memory_atomicops_ld acquire dsz isLoad Rn.toNat op regsize release
+        Rs.toNat Rt.toNat
       (Rn.toNat != 31) s =
       (atomicLdProg acquire release isLoad op dsz regsize Rn Rs Rt).run s := by
   unfold execute_aarch64_instrs_memory_atomicops_ld atomicLdProg
@@ -117,7 +127,8 @@ theorem atomicLd_run (acquire release isLoad : Bool) (op : MemAtomicOp) (dsz reg
   have hm1 : MemReady (bumpState 4367 s) := memReady_of_regs_eq (s := s) rfl hm
   refine (bind_okS (createAccDescAtomicOp_run op acquire release (Rn.toNat != 31) _
     hm1.el0 hm1.noAArch32Above hm1.aa64el0 hm1.securityEncoding hm1.nRW)).trans ?_
-  have hmt : MemReady (skipState (accSites (bumpState 4367 s).regs) (bumpState 769 (bumpState 4367 s))) :=
+  have hmt : MemReady (skipState (accSites (bumpState 4367 s).regs) (bumpState 769 (bumpState 4367
+      s))) :=
     memReady_of_regs_eq (by simp [skipState_regs, bump_regs]) hm
   refine xReadBits_run dsz hd Rs _ _ _ ?_
   refine baseProg_run Rn _ _ _ hmt fun addr t' _ => ?_
@@ -131,7 +142,8 @@ theorem atomicLd_run (acquire release isLoad : Bool) (op : MemAtomicOp) (dsz reg
     · rename_i v s' hres
       simp only [hres]
       by_cases h31 : Rt.toNat = 31
-      · simp (config := { decide := true }) only [h31, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, pure_bind]
+      · simp (config := { decide := true }) only [h31, bne_self_eq_false, Bool.false_eq_true,
+          ↓reduceIte, pure_bind]
         exact speExtendedTail_run (atomicArBit acquire release) 0#1 1#1 isLoad s'
       · have hne : (Rt.toNat != 31) = true := by simp [h31]
         simp (config := { decide := true }) only [hne, ↓reduceIte, setX, Prog.run_setRegs, loadVal,
@@ -151,9 +163,11 @@ theorem atomicLd_run (acquire release isLoad : Bool) (op : MemAtomicOp) (dsz reg
       simp only [hres])
 
 theorem swpSingle_run (acquire release : Bool) (dsz regsize : Nat)
-    (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize)
+    (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤
+        regsize)
     (Rn Rs Rt : BitVec 5) (s : State) (hm : MemReady s) :
-    execute_aarch64_instrs_memory_atomicops_swp acquire dsz Rn.toNat regsize release Rs.toNat Rt.toNat
+    execute_aarch64_instrs_memory_atomicops_swp acquire dsz Rn.toNat regsize release Rs.toNat
+        Rt.toNat
       (Rn.toNat != 31) s =
       (swpSingleProg acquire release dsz regsize Rn Rs Rt).run s := by
   unfold execute_aarch64_instrs_memory_atomicops_swp swpSingleProg
@@ -164,7 +178,8 @@ theorem swpSingle_run (acquire release : Bool) (dsz regsize : Nat)
   have hm1 : MemReady (bumpState 5017 s) := memReady_of_regs_eq (s := s) rfl hm
   refine (bind_okS (createAccDescAtomicOp_run .MemAtomicOp_SWP acquire release (Rn.toNat != 31) _
     hm1.el0 hm1.noAArch32Above hm1.aa64el0 hm1.securityEncoding hm1.nRW)).trans ?_
-  have hmt : MemReady (skipState (accSites (bumpState 5017 s).regs) (bumpState 769 (bumpState 5017 s))) :=
+  have hmt : MemReady (skipState (accSites (bumpState 5017 s).regs) (bumpState 769 (bumpState 5017
+      s))) :=
     memReady_of_regs_eq (by simp [skipState_regs, bump_regs]) hm
   refine baseProg_run Rn _ _ _ hmt fun addr t' _ => ?_
   refine xReadBits_run dsz hd Rs _ _ t' ?_
@@ -188,7 +203,8 @@ theorem swpSingle_run (acquire release : Bool) (dsz regsize : Nat)
       simp only []
       rw [speExtendedTail_run]
       congr 1
-      split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte] <;> rfl
+      split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte]
+          <;> rfl
     · rename_i e s' hres
       simp only [hres])
 

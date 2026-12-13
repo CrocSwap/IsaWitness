@@ -8,12 +8,15 @@ public import IsaWitness.ModelIface.Core.P.Model.SimdAccess
 
 @[expose] public section
 
--- CORE: total transcription of the model's security-state query at EL0, the base of every access descriptor.
+-- CORE: total transcription of the model's security-state query at EL0, the base of every access
+-- descriptor.
 /-!
 # The security state of an EL0 access
 
-`SecurityStateAtEL EL0` as a function of the registers. Its one draw (site 503) is unused. Under FEAT_RME the model
-reaches `Unreachable` for two `SCR_EL3.{NSE, NS}` encodings: `10`, and `00` without FEAT_SEL2. The schema's
+`SecurityStateAtEL EL0` as a function of the registers. Its one draw (site 503) is unused. Under
+FEAT_RME the model
+reaches `Unreachable` for two `SCR_EL3.{NSE, NS}` encodings: `10`, and `00` without FEAT_SEL2. The
+schema's
 `SecurityEncodingValid` (`UserReady.securityEncoding`, v2.3.1) excludes exactly those.
 -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

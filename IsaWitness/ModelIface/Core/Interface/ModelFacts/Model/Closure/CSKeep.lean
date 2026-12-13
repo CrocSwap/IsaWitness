@@ -23,7 +23,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.Closure.CSKeep.Facts : Prop 
   csClosed :
       ClosedCS @CsKeep
   csKeep_iff : ∀ {α : Type} (p : M α),
-      CsKeep p ↔ ∀ s : St, (fin (p s)).choiceState = s.choiceState
+      CsKeep p ↔ ∀ s : St, (fin (p s)).choiceState =
+        s.choiceState
   writeRegK : ∀ {α : Type} (r : RegisterRef Regs α) (v : α),
       CsKeep (writeReg r v : M PUnit)
 end IsaWitness.Std.Kit.Closure.CS

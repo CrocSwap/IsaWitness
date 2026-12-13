@@ -13,8 +13,10 @@ public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Atomic
 # LOAD/STORE kit: Single-register Exclusives (`LDXR*`, `LDAXR*`, `STXR*`, `STLXR*`)
 
 Provides:
-* `exclLoadSingleProg` / `exclLoadSingle_run`: covers all 6 single-register exclusive loads (`LDXR`, `LDXRB`, `LDXRH`, `LDAXR`, `LDAXRB`, `LDAXRH`).
-* `exclStoreSingleProg` / `exclStoreSingle_run`: covers all 6 single-register exclusive stores (`STXR`, `STXRB`, `STXRH`, `STLXR`, `STLXRB`, `STLXRH`),
+* `exclLoadSingleProg` / `exclLoadSingle_run`: covers all 6 single-register exclusive loads (`LDXR`,
+`LDXRB`, `LDXRH`, `LDAXR`, `LDAXRB`, `LDAXRH`).
+* `exclStoreSingleProg` / `exclStoreSingle_run`: covers all 6 single-register exclusive stores
+(`STXR`, `STXRB`, `STXRH`, `STLXR`, `STLXRB`, `STLXRH`),
   including `rn_unknown` / `rt_unknown` CONSTRAINED UNPREDICTABLE variants.
 -/
 
@@ -40,16 +42,19 @@ theorem speSetDataVATail_run (addr : BitVec 64) (m : SailM Unit) (k : Prog) (s :
       pure, EStateM.pure]
     exact hk s
   · have hb : s.regs.bank_Bool Bank_Bool.SPESampleInFlight = true := h
-    simp only [bind, EStateM.bind, PreSail.readReg_apply, h, hb, ↓reduceIte, Prog.run_call, Call.run,
+    simp only [bind, EStateM.bind, PreSail.readReg_apply, h, hb, ↓reduceIte, Prog.run_call,
+        Call.run,
       ProfOp.run]
     cases SPESetDataVirtualAddress addr s with
     | ok _ s' => exact hk s'
     | error e s' => rfl
 
 theorem exclLoadSingle_run (acqrel : Bool) (dsz elsize regsize : Nat)
-    (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize)
+    (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤
+        regsize)
     (Rn Rs Rt Rt2 : BitVec 5) (s : State) (hm : MemReady s) :
-    execute_aarch64_instrs_memory_exclusive_single acqrel dsz elsize .MemOp_LOAD Rn.toNat false regsize false false
+    execute_aarch64_instrs_memory_exclusive_single acqrel dsz elsize .MemOp_LOAD Rn.toNat false
+        regsize false false
       Rs.toNat Rt.toNat Rt2.toNat (Rn.toNat != 31) s =
       (exclLoadSingleProg acqrel dsz regsize Rn Rt).run s := by
   unfold execute_aarch64_instrs_memory_exclusive_single exclLoadSingleProg
@@ -95,13 +100,15 @@ theorem exclLoadSingle_run (acqrel : Bool) (dsz elsize regsize : Nat)
         simp only []
         rw [speExtendedTail_run]
         congr 1
-        split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte] <;> rfl
+        split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz,
+            ↓reduceIte] <;> rfl
       · rename_i e s' hres
         simp only [hres])
   · rename_i e0 s0 hres0
     simp only [hres0]
 
-theorem exclBaseProg_run (Rn : BitVec 5) (rn_unknown : Bool) (m : BitVec 64 → SailM Unit) (k : BitVec 64 → Prog)
+theorem exclBaseProg_run (Rn : BitVec 5) (rn_unknown : Bool) (m : BitVec 64 → SailM Unit) (k :
+    BitVec 64 → Prog)
     (s : State) (hm : MemReady s)
     (htail : ∀ (addr : BitVec 64) (t : State), m addr t = (k addr).run t) :
     (((if (Rn.toNat == 31 : Bool) then do CheckSPAlignment (); SP_read ()
@@ -132,7 +139,8 @@ theorem exclBaseProg_run (Rn : BitVec 5) (rn_unknown : Bool) (m : BitVec 64 → 
 theorem exclStoreSingle_run (acqrel : Bool) (dsz elsize regsize : Nat)
     (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64)
     (rn_unknown rt_unknown : Bool) (Rn Rs Rt Rt2 : BitVec 5) (s : State) (hm : MemReady s) :
-    execute_aarch64_instrs_memory_exclusive_single acqrel dsz elsize .MemOp_STORE Rn.toNat false regsize
+    execute_aarch64_instrs_memory_exclusive_single acqrel dsz elsize .MemOp_STORE Rn.toNat false
+        regsize
       rn_unknown rt_unknown Rs.toNat Rt.toNat Rt2.toNat (Rn.toNat != 31) s =
       (exclStoreSingleProg acqrel dsz rn_unknown rt_unknown Rn Rs Rt).run s := by
   unfold execute_aarch64_instrs_memory_exclusive_single exclStoreSingleProg
@@ -158,15 +166,18 @@ theorem exclStoreSingle_run (acqrel : Bool) (dsz elsize regsize : Nat)
         (if w__7 then do
             Mem_set addr (dbytes dsz)
               (accExLDST0 .MemOp_STORE acqrel (Rn.toNat != 31)
-                (adDraw (bumpState 4436 (bumpState 4435 s))) (bumpState 4436 (bumpState 4435 s)).regs)
+                (adDraw (bumpState 4436 (bumpState 4435 s))) (bumpState 4436 (bumpState 4435
+                    s)).regs)
               (Sail.BitVec.castWidth d)
             ExclusiveMonitorsStatus ()
           else do
             let w__9 ← readReg Register.SPESampleInFlight
-            if w__9 then do SPESetDataVirtualAddress addr; pure 1#1 else pure 1#1) >>= fun status => do
+            if w__9 then
+                do SPESetDataVirtualAddress addr; pure 1#1 else pure 1#1) >>= fun status => do
         X_set Rs.toNat 32 (Sail.BitVec.zeroExtend status 32)
         let w__15 ← readReg Register.SPESampleInFlight
-        if w__15 then SPESampleExtendedLoadStore (exclArBit acqrel) 1#1 0#1 false else pure ()) : SailM Unit) t'' =
+        if w__15 then SPESampleExtendedLoadStore (exclArBit acqrel) 1#1 0#1 false else
+            pure ()) : SailM Unit) t'' =
       (Prog.call (fun _ => .mem (.exclusivePass addr (dbytes dsz))) fun pass =>
         if pass then
           .call (fun _ => .mem (.write addr (dbytes dsz)
@@ -190,7 +201,8 @@ theorem exclStoreSingle_run (acqrel : Bool) (dsz elsize regsize : Nat)
       simp only [hpass]
       cases pass
       · simp only [Bool.false_eq_true, ↓reduceIte, bind_assoc, pure_bind]
-        refine (bind_okS (x := readReg Register.SPESampleInFlight) (a := Register.SPESampleInFlight.get s1.regs) (s' := s1) rfl).trans ?_
+        refine (bind_okS (x := readReg Register.SPESampleInFlight) (a :=
+            Register.SPESampleInFlight.get s1.regs) (s' := s1) rfl).trans ?_
         simp only [speSetDataVATail, Prog.run_test]
         cases h9 : Register.SPESampleInFlight.get s1.regs
         · simp only [Bool.false_eq_true, ↓reduceIte, pure_bind, setX, Prog.run_setRegs]
@@ -200,7 +212,8 @@ theorem exclStoreSingle_run (acqrel : Bool) (dsz elsize regsize : Nat)
           simp only []
           rw [speExtendedTail_run]
           congr 1
-          split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte] <;> rfl
+          split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz,
+              ↓reduceIte] <;> rfl
         · simp only [↓reduceIte, bind_assoc, pure_bind, Prog.run_call, Call.run, ProfOp.run]
           show EStateM.bind _ _ _ = _
           simp only [EStateM.bind]
@@ -213,7 +226,8 @@ theorem exclStoreSingle_run (acqrel : Bool) (dsz elsize regsize : Nat)
             simp only []
             rw [speExtendedTail_run]
             congr 1
-            split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte] <;> rfl
+            split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz,
+                ↓reduceIte] <;> rfl
           | error e s2 => rfl
       · simp only [↓reduceIte, bind_assoc, Prog.run_call, Call.run, Mem.Call.run]
         show EStateM.bind _ _ _ = _
@@ -233,7 +247,8 @@ theorem exclStoreSingle_run (acqrel : Bool) (dsz elsize regsize : Nat)
             simp only []
             rw [speExtendedTail_run]
             congr 1
-            split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte] <;> rfl
+            split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz,
+                ↓reduceIte] <;> rfl
           | error e s3 => rfl
         · rename_i e s2 hwr
           simp only [hwr]
@@ -242,7 +257,8 @@ theorem exclStoreSingle_run (acqrel : Bool) (dsz elsize regsize : Nat)
   cases rt_unknown
   · simp only [Bool.false_eq_true, ↓reduceIte, bind_assoc]
     refine (bind_okS (s' := t') (a := ()) ?_).trans ?_
-    · rcases hd with rfl | rfl | rfl | rfl <;> simp [ArmFull.assert, PreSail.assert, pure, EStateM.pure]
+    · rcases hd with
+        rfl | rfl | rfl | rfl <;> simp [ArmFull.assert, PreSail.assert, pure, EStateM.pure]
     refine xReadBits_run dsz hd Rt _ _ t' ?_
     simpa only [bind_assoc, dbytes, exclArBit] using htail (storeData dsz Rt t'.regs) t'
   · simp only [↓reduceIte, bind_assoc]

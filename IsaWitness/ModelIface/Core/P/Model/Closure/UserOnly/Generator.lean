@@ -73,12 +73,14 @@ theorem pureEarly {ε α : Type} (value : α) : SafeME (pure value : SailME ε �
 
 theorem throwEarly {ε α : Type} (value : ε) : SafeME (SailME.throw value : SailME ε α) := by
   unfold SafeME
-  exact pureRuns (Except.error (α := α) (Sum.inr (α := Sail.Error exception) value)) (fun _ _ => trivial)
+  exact pureRuns (Except.error (α := α) (Sum.inr (α := Sail.Error exception) value)) (fun _ _ =>
+      trivial)
 
 theorem throwEarlyUser {ε α : Type} (reason : exception) :
     SafeME (throwThe (Sail.Error exception ⊕ ε) (Sum.inl (.User reason)) : SailME ε α) := by
   unfold SafeME
-  exact pureRuns (Except.error (α := α) (.inl (.User reason) : Sail.Error exception ⊕ ε)) (fun _ _ => trivial)
+  exact pureRuns (Except.error (α := α) (.inl (.User reason) : Sail.Error exception ⊕ ε)) (fun _
+      _ => trivial)
 
 theorem bindEarly {ε α β : Type} {action : SailME ε α} {next : α → SailME ε β}
     (first : SafeME action) (rest : ∀ value, SafeME (next value)) :
@@ -169,7 +171,8 @@ end Auto
 
 open Lean Elab Tactic
 
-/-- Leaves with a source guard become proof goals. The closure never treats an unchecked primitive as safe. -/
+/-- Leaves with a source guard become proof goals. The closure never treats an unchecked primitive
+  as safe. -/
 macro "user_only_steps" : tactic => `(tactic| repeat' (first
   | ev_beta
   | ev_jp
@@ -250,7 +253,8 @@ elab "user_only" : tactic => do
   if let g :: _ ← getGoals then
     g.withContext do
       let target ← g.getType
-      throwError "User-only closure needs explicit guard evidence or a checked action contract for {target}"
+      throwError "User-only closure needs explicit guard evidence or a checked action contract for \
+          {target}"
 
 elab "#user_only_gen " root:ident : command => do
   let script ← `(Parser.Tactic.tacticSeq| user_only)

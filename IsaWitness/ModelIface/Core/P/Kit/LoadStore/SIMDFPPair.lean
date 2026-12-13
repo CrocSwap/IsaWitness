@@ -45,9 +45,11 @@ private theorem sameMemReady {s t : State} (ready : MemReady s) (same : t.regs =
   · exact ready.securityEncoding
   · exact ready.implementationParameters
 
-theorem pairPrefix_run (mode : VectorPairAddressing) (size : VectorPairSize) (op : MemOp) (rn : BitVec 5)
+theorem pairPrefix_run (mode : VectorPairAddressing) (size : VectorPairSize) (op : MemOp) (rn :
+    BitVec 5)
     (m : AccessDescriptor → BitVec 64 → SailM Unit) (k : AccessDescriptor → BitVec 64 → Prog)
-    (s : State) (ready : MemReady s) (tail : ∀ acc base t, t.regs = s.regs → m acc base t = (k acc base).run t) :
+    (s : State) (ready : MemReady s) (tail : ∀ acc base t, t.regs = s.regs → m acc base t = (k acc
+        base).run t) :
     pairPrefixModel mode size op rn m s = (pairPrefix mode op rn k).run s := by
   rw [pairPrefix, ← checkFpen_run _ s ready.el0 ready.noAArch32Above ready.aa64el0]
   unfold pairPrefixModel CheckFPEnabled64

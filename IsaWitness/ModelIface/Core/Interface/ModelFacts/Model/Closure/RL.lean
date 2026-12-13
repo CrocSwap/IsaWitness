@@ -27,7 +27,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.Closure.RL.Facts : Prop wher
       P (ArmFull.sailTryCatch p h : M α)
   assertG : ∀ {sameRegs : Regs → Regs → Prop} {P : ∀ {α : Type}, M α → Prop} (C : ClosedRL sameRegs
       P) (b : Bool) (msg : String),
-      P (Sail.ConcurrencyInterfaceV1.PreSail.assert b msg : M Unit)
+      P (Sail.ConcurrencyInterfaceV1.PreSail.assert b msg : M
+        Unit)
   bindE : ∀ {sameRegs : Regs → Regs → Prop} {P : ∀ {α : Type}, M α → Prop} (C : ClosedRL sameRegs
       P) {ε α β : Type} (x : ExceptT ε M α) (f : α → ExceptT ε M β) (hx : P x.run) (hf : ∀ a, P (f
       a).run),
@@ -99,14 +100,16 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.Closure.RL.Facts : Prop wher
       P (Sail.ConcurrencyInterfaceV1.PreSail.undefined_range_at l lo hi : M Int)
   realG : ∀ {sameRegs : Regs → Regs → Prop} {P : ∀ {α : Type}, M α → Prop} (C : ClosedRL sameRegs
       P) {R : Type} [SailReal R] (l : ChoiceLabel),
-      P (ArmFull.undefined_real_at (R := R) l () : M R)
+      P (ArmFull.undefined_real_at (R := R) l ()
+        : M R)
   runME : ∀ {sameRegs : Regs → Regs → Prop} {P : ∀ {α : Type}, M α → Prop} (C : ClosedRL sameRegs
       P) {α : Type} (m : PreSailME ArmFull.Regs oracleChoiceSource ArmFull.exception α α) (hm : P
       m.run),
       P (Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run m)
   runSME : ∀ {sameRegs : Regs → Regs → Prop} {P : ∀ {α : Type}, M α → Prop} (C : ClosedRL sameRegs
       P) {α : Type} (m : ArmFull.SailME α α) (hm : P (ExceptT.run m)),
-      P (ArmFull.SailME.run m)
+      P (ArmFull.SailME.run
+        m)
   sailTryCatchG : ∀ {sameRegs : Regs → Regs → Prop} {P : ∀ {α : Type}, M α → Prop} (C : ClosedRL
       sameRegs P) {α : Type} (p : M α) (h : ArmFull.exception → M α) (hp : P p) (hh : ∀ u, P (h
       u)),
@@ -119,7 +122,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.Closure.RL.Facts : Prop wher
       P (throw e : ExceptT ε M α).run
   throwSME : ∀ {sameRegs : Regs → Regs → Prop} {P : ∀ {α : Type}, M α → Prop} (C : ClosedRL
       sameRegs P) {ε α : Type} (e : ε),
-      P (ExceptT.run (ArmFull.SailME.throw e : ArmFull.SailME ε α))
+      P (ExceptT.run (ArmFull.SailME.throw e : ArmFull.SailME ε
+        α))
   untilE : ∀ {sameRegs : Regs → Regs → Prop} {P : ∀ {α : Type}, M α → Prop} (C : ClosedRL sameRegs
       P) {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (init : α) (f : α → ExceptT ε M α)
       (hc : ∀ a, P (cond a).run) (hf : ∀ a, P (f a).run),

@@ -17,7 +17,8 @@ set_option maxRecDepth 8192
 
 namespace IsaWitness.Std
 
-theorem pstate_frame (f : PField) (m : Loc) (h : (Loc.pstate f).overlaps m = false) (src dst : Regs) :
+theorem pstate_frame (f : PField) (m : Loc) (h : (Loc.pstate f).overlaps m = false) (src dst : Regs)
+    :
     m.copy dst ((Loc.pstate f).copy src dst) = (Loc.pstate f).copy src dst := by
   cases f
   · exact pstate_frame_c00 m h src dst

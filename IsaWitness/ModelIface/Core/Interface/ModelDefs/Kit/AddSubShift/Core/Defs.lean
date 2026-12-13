@@ -19,7 +19,8 @@ public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.AddSubShift.Core.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.AddSubShift.Core.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.Forms.AddSubShift
@@ -27,7 +28,8 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Forms.AddSubImm
 set_option autoImplicit false
 /-- Xn at 64 bits, XZR for 31. -/
-@[expose] def rd64 (n : BitVec 5) (r : Regs) : BitVec 64 := if n.toNat = 31 then 0#64 else (r.gpr[n.toNat]?).getD 0
+@[expose] def rd64 (n : BitVec 5) (r : Regs) : BitVec 64 := if n.toNat = 31 then 0#64 else
+    (r.gpr[n.toNat]?).getD 0
 
 @[expose] def writeX64 (d : BitVec 5) (v : BitVec 64) (r : Regs) : Regs :=
   if d.toNat = 31 then r else { r with gpr := r.gpr.setIfInBounds d.toNat v }
@@ -42,7 +44,8 @@ structure Fields where
 
 /-- The decode's UNDEFINED guards, verbatim. -/
 @[expose] def bad (x : Fields) : Bool :=
-  (x.shift == 0b11#2) || ((x.sf == 0#1) && (BitVec.setWidth 1 (BitVec.join1 [BitVec.access x.imm6 5]) == 1#1))
+  (x.shift == 0b11#2) || ((x.sf == 0#1) && (BitVec.setWidth 1 (BitVec.join1 [BitVec.access x.imm6
+      5]) == 1#1))
 
 @[expose] def readsList : List Loc := (List.finRange 31).map Loc.gpr ++ BtiStep.btiReads
 

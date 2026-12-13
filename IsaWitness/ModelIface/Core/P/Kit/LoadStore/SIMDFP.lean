@@ -31,13 +31,15 @@ theorem speSIMDFP_frames : speFp.Frames speSIMDFP := by
 theorem speSIMDFPTail_run (s : State) :
     (do
       let active ← readReg Register.SPESampleInFlight
-      if active then SPESampleSIMDFPLoadStore () else pure () : SailM Unit) s = speSIMDFPTail.run s := by
+      if active then SPESampleSIMDFPLoadStore () else
+          pure () : SailM Unit) s = speSIMDFPTail.run s := by
   simp only [speSIMDFPTail, Prog.run_test]
   cases h : Register.SPESampleInFlight.get s.regs <;>
     change s.regs.bank_Bool Bank_Bool.SPESampleInFlight = _ at h
   · simp [bind, EStateM.bind, PreSail.readReg_apply, h, pure, EStateM.pure, Prog.run_done]
   · simp [bind, EStateM.bind, PreSail.readReg_apply, h, Prog.run_setRegs, Prog.run_done,
-      SPESampleSIMDFPLoadStore, PreSail.writeReg_apply, speSIMDFP, speGPR, Register.SPESampleSubclass,
+      SPESampleSIMDFPLoadStore, PreSail.writeReg_apply, speSIMDFP, speGPR,
+          Register.SPESampleSubclass,
       Regs.ref_BitVec_8, regmap_set_self]
 
 namespace VectorTransferSize
@@ -116,7 +118,8 @@ theorem vectorMemoryBase_run (size : VectorTransferSize) (first second : Nat) (l
     · exact ready.implementationParameters
   have dr1 : undefined_bitvector_at (nextLabel first s) 64 t1 = .ok
       (oracleChoiceSource.chooseAt (.bitvector 64) (nextLabel first s) t1.choiceState) t1 := rfl
-  have dr2 : undefined_bitvector_at (nextLabel second t1) (Sail.Int.toNatChecked (size.bits : Int)) t2 = .ok
+  have dr2 : undefined_bitvector_at (nextLabel second t1) (Sail.Int.toNatChecked (size.bits : Int))
+      t2 = .ok
       (oracleChoiceSource.chooseAt (.bitvector (Sail.Int.toNatChecked (size.bits : Int)))
         (nextLabel second t1) t2.choiceState) t2 := rfl
   have descriptor := asimdDescriptorModel_run load false tagchecked adjust t2 r2
@@ -132,7 +135,8 @@ theorem vectorMemoryBase_run (size : VectorTransferSize) (first second : Nat) (l
     · exact ready.aa64el0
     · exact ready.securityEncoding
     · exact ready.implementationParameters
-  exact vectorBase_runWith rn _ _ out outReady (fun addr t agree => tail _ addr t (agree.trans regsOut))
+  exact vectorBase_runWith rn _ _ out outReady (fun addr t agree =>
+      tail _ addr t (agree.trans regsOut))
 
 theorem vectorImmediatePrefix_run (size : VectorTransferSize) (first second : Nat) (load : MemOp)
     (rn : BitVec 5) (tagchecked : Bool)
@@ -174,10 +178,12 @@ theorem vectorUnsignedPrefix_run (size : VectorTransferSize) (load : MemOp) (rn 
     (vectorUnsignedPrefixModel size load rn m) s = (vectorUnsignedPrefix load rn k).run s :=
   vectorUnsignedPrefix_runWith size load rn m k s ready (fun acc addr t _ => tail acc addr t)
 
-def strVectorUProg (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin 32) (offset : BitVec 64) : Prog :=
+def strVectorUProg (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin 32) (offset : BitVec 64) :
+    Prog :=
   vectorUnsignedPrefix .MemOp_STORE rn (fun acc base => storeVector size rt (base + offset) acc)
 
-theorem strVectorU_run (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin 32) (offset : BitVec 64)
+theorem strVectorU_run (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin 32) (offset : BitVec
+    64)
     (s : State) (ready : MemReady s) :
     execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx size.bits .MemOp_STORE
       rn.toNat false offset false rt.val (rn.toNat != 31) false s =
@@ -190,7 +196,8 @@ theorem strVectorU_run (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin 32)
       if active then SPESampleSIMDFPLoadStore () else pure ()) _
     s ready (fun acc base t => storeVector_run size rt (base + offset) acc t)]
   cases size <;>
-    simp (config := {decide := true}) only [vectorUnsignedPrefixModel, vectorImmediatePrefixModel, vectorMemoryBaseModel, createAccDescASIMD_eq, id,
+    simp (config := {decide := true}) only [vectorUnsignedPrefixModel, vectorImmediatePrefixModel,
+        vectorMemoryBaseModel, createAccDescASIMD_eq, id,
       execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx,
       VectorTransferSize.bits, VectorTransferSize.bytes, VectorTransferSize.scale, Nat.reducePow,
       Nat.reduceMul, vectorBaseModel, beq_iff_eq, bind_assoc, pure_bind, map_eq_pure_bind,

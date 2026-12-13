@@ -12,7 +12,8 @@ import IsaWitness.ModelIface.Core.P.Model.ModelGenRun
 
 @[expose] public noncomputable section
 
-/-! SIMD&FP descriptor construction, with the kind, streaming bit, and retained fields from the frozen model. -/
+/-! SIMD&FP descriptor construction, with the kind, streaming bit, and retained fields from the
+  frozen model. -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.MemStep
 set_option autoImplicit false
@@ -26,8 +27,10 @@ theorem noStreamingTagSuppression :
       (pure false : SailM Bool) := rfl
 
 theorem createAccDescASIMD_eq (memop : MemOp) (nontemporal tagchecked : Bool) :
-    CreateAccDescASIMD memop nontemporal tagchecked = asimdDescriptorModel memop nontemporal tagchecked id := by
-  simp only [CreateAccDescASIMD, asimdDescriptorModel, id, NewAccDesc, Undef.run, ModelGen.run_AccessDescriptor, accASIMD, accGPR,
+    CreateAccDescASIMD memop nontemporal tagchecked = asimdDescriptorModel memop nontemporal
+        tagchecked id := by
+  simp only [CreateAccDescASIMD, asimdDescriptorModel, id, NewAccDesc, Undef.run,
+      ModelGen.run_AccessDescriptor, accASIMD, accGPR,
     bind_assoc, pure_bind, noStreamingTagSuppression, ite_self]
   rfl
 
@@ -84,7 +87,8 @@ theorem accASIMDProg_run (memop : MemOp) (nontemporal tagchecked : Bool)
     (accASIMDProg memop nontemporal tagchecked k).run s =
       (k (accASIMD0 memop nontemporal tagchecked (adDraw s) s.regs)).run
         (skipState (accVectorSites s.regs) (bumpState 769 s)) := by
-  simp only [accASIMDProg, Prog.run_choose, Undef.run, ModelGen.run_AccessDescriptor, adDraw_eq, Prog.run_skip,
+  simp only [accASIMDProg, Prog.run_choose, Undef.run, ModelGen.run_AccessDescriptor, adDraw_eq,
+      Prog.run_skip,
     Prog.run_peek, bump_regs, skipState_regs]
 
 

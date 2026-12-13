@@ -30,13 +30,17 @@ theorem field_frame_c07 (m : Loc) (h : (Loc.field .SP_EL0).overlaps m = false) (
   cases m <;> frame_case
 
 /-- `field_frame` at `RField.«__mpam_vpmr_max»` (D705 split). -/
-theorem field_frame_c08 (m : Loc) (h : (Loc.field .«__mpam_vpmr_max»).overlaps m = false) (src dst : Regs) :
-    m.copy dst ((Loc.field .«__mpam_vpmr_max»).copy src dst) = (Loc.field .«__mpam_vpmr_max»).copy src dst := by
+theorem field_frame_c08 (m : Loc) (h : (Loc.field .«__mpam_vpmr_max»).overlaps m = false) (src dst :
+    Regs) :
+    m.copy dst ((Loc.field .«__mpam_vpmr_max»).copy src dst) = (Loc.field .«__mpam_vpmr_max»).copy
+        src dst := by
   cases m <;> frame_case
 
 /-- `field_frame` at `RField.«__BranchTaken»` (D705 split). -/
-theorem field_frame_c09 (m : Loc) (h : (Loc.field .«__BranchTaken»).overlaps m = false) (src dst : Regs) :
-    m.copy dst ((Loc.field .«__BranchTaken»).copy src dst) = (Loc.field .«__BranchTaken»).copy src dst := by
+theorem field_frame_c09 (m : Loc) (h : (Loc.field .«__BranchTaken»).overlaps m = false) (src dst :
+    Regs) :
+    m.copy dst ((Loc.field .«__BranchTaken»).copy src dst) = (Loc.field .«__BranchTaken»).copy src
+        dst := by
   cases m <;> frame_case
 
 end IsaWitness.Std

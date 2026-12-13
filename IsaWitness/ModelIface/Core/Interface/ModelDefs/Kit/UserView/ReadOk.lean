@@ -20,15 +20,18 @@ public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.UserView.ReadOk` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.UserView.ReadOk` that ModelFacts
+statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.UserView
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 /-- The execution configuration a consumer continuing after a read relies on. -/
 def readCfg (s : IsaWitness.Std.State) :=
-  (s.regs.PSTATE.EL, s.regs.PSTATE.nRW, s.regs.PSTATE.SM, s.regs.FeatureImpl, s.regs.VariantImplemented,
-    Register.__max_implemented_sveveclen.get s.regs, Register.__max_implemented_smeveclen.get s.regs,
+  (s.regs.PSTATE.EL, s.regs.PSTATE.nRW, s.regs.PSTATE.SM, s.regs.FeatureImpl,
+      s.regs.VariantImplemented,
+    Register.__max_implemented_sveveclen.get s.regs, Register.__max_implemented_smeveclen.get
+        s.regs,
     Register.SCR_EL3.get s.regs, Register.HCR_EL2.get s.regs)
 
 end IsaWitness.Std.UserView

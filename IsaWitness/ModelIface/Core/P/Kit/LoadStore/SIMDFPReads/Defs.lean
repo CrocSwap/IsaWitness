@@ -25,7 +25,8 @@ def descriptorBanks : List Bank_BitVec_64 :=
 @[expose]
 def vectorMemoryReads : List Loc :=
   [.pstate .EL, .field .TSTATE, .field .SP_EL0, .bBitVec_64 .SCTLR_EL1, .bBitVec_64 .SCTLR_EL2,
-   .bBool .SPESampleInFlight, .bBitVec_8 .SPESampleSubclass] ++ descriptorBanks.map Loc.bBitVec_64 ++
+   .bBool .SPESampleInFlight, .bBitVec_8 .SPESampleSubclass] ++ descriptorBanks.map Loc.bBitVec_64
+       ++
     VectorResult.reads ++ Forms.AddSubShift.readsList
 
 end IsaWitness.Std.LdstKit

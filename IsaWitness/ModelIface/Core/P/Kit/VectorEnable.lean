@@ -9,7 +9,8 @@ public import IsaWitness.ModelIface.Core.P.Model.SimdAccess
 
 @[expose] public noncomputable section
 
--- CORE: The model's current-EL execution-state and SVE/SME enable queries preserve registers and consume ordered draws.
+-- CORE: The model's current-EL execution-state and SVE/SME enable queries preserve registers and
+-- consume ordered draws.
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess
 set_option autoImplicit false
@@ -63,13 +64,15 @@ theorem askEL0Mode_run (k : Bool → Prog) (s : State) :
   have noA32 : featureAt s.regs .FEAT_AA32EL0 = false → el0A32 s.regs = false := by
     intro h
     simp [el0A32, h]
-  cases h3 : hasEL3 s.regs <;> cases hf : featureAt s.regs .FEAT_AA32EL0 <;> cases hmode : el0A32 s.regs <;>
+  cases h3 : hasEL3 s.regs <;> cases hf : featureAt s.regs .FEAT_AA32EL0 <;> cases hmode : el0A32
+      s.regs <;>
     simp [askEL0Mode, SimdAccess.testRegs, h3, hf, hmode, el0Sites, BtiStep.run_bumps,
       BtiStep.bumpsState_regs, BtiStep.bumpsState, bump_regs] <;> simp_all
 
 theorem queryMode_run (stream : Bool) (k : Bool → Prog) (s : State) :
     (queryMode stream k).run s =
-      (k (enabledPlan stream s.regs).1).run (BtiStep.bumpsState (enabledPlan stream s.regs).2 s) := by
+      (k (enabledPlan stream s.regs).1).run (BtiStep.bumpsState (enabledPlan stream s.regs).2 s) :=
+          by
   have hs (state : State) (rs : List Nat) :
       (List.foldl (fun st site => bumpState site st) state rs).regs = state.regs :=
     BtiStep.bumpsState_regs rs state
@@ -111,7 +114,8 @@ theorem askEL0Mode_reads {ls : List Loc} (mem : ∀ l ∈ accessReads, l ∈ ls)
     (.bump (BtiStep.bumps_reads [487, 488] p hp)) (BtiStep.bumps_reads [487, 488] p hp)
 
 theorem queryMode_reads {ls : List Loc} (mem : ∀ l ∈ accessReads, l ∈ ls)
-    (state : ∀ l ∈ stateReads, l ∈ ls) (stream : Bool) {k : Bool → Prog} (hk : ∀ b, (k b).Reads ls) :
+    (state : ∀ l ∈ stateReads, l ∈ ls) (stream : Bool) {k : Bool → Prog} (hk : ∀ b, (k b).Reads ls)
+        :
     (queryMode stream k).Reads ls := by
   have hr1 : ReadsRegs ls (el1Blocked stream) := by
     intro r r' h

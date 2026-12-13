@@ -15,8 +15,10 @@ set_option maxRecDepth 8192
 namespace IsaWitness.Std
 
 /-- `field_frame` at `RField.BTypeCompatible` (D705 split). -/
-theorem field_frame_c20 (m : Loc) (h : (Loc.field .BTypeCompatible).overlaps m = false) (src dst : Regs) :
-    m.copy dst ((Loc.field .BTypeCompatible).copy src dst) = (Loc.field .BTypeCompatible).copy src dst := by
+theorem field_frame_c20 (m : Loc) (h : (Loc.field .BTypeCompatible).overlaps m = false) (src dst :
+    Regs) :
+    m.copy dst ((Loc.field .BTypeCompatible).copy src dst) = (Loc.field .BTypeCompatible).copy src
+        dst := by
   cases m <;> frame_case
 
 /-- `field_frame` at `RField.BTypeNext` (D705 split). -/
@@ -30,8 +32,10 @@ theorem field_frame_c22 (m : Loc) (h : (Loc.field .RC).overlaps m = false) (src 
   cases m <;> frame_case
 
 /-- `field_frame` at `RField.PhysicalCount` (D705 split). -/
-theorem field_frame_c23 (m : Loc) (h : (Loc.field .PhysicalCount).overlaps m = false) (src dst : Regs) :
-    m.copy dst ((Loc.field .PhysicalCount).copy src dst) = (Loc.field .PhysicalCount).copy src dst := by
+theorem field_frame_c23 (m : Loc) (h : (Loc.field .PhysicalCount).overlaps m = false) (src dst :
+    Regs) :
+    m.copy dst ((Loc.field .PhysicalCount).copy src dst) = (Loc.field .PhysicalCount).copy src dst
+        := by
   cases m <;> frame_case
 
 /-- `field_frame` at `RField.«_PC»` (D705 split). -/

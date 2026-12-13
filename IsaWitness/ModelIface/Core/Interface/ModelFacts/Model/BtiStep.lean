@@ -23,9 +23,11 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.BtiStep.Facts : Prop where
   bumpsState_regs : ∀ (ks : List Nat) (s : State),
       (bumpsState ks s).regs = s.regs
   ready_see : ∀ (f : Form) (s : State) (ready : UserReady f s),
-      (Register.SEE.get s.regs <b f.seeIndex) = true
+      (Register.SEE.get s.regs <b
+        f.seeIndex) = true
   run_bumps : ∀ (ks : List Nat) (p : Prog) (s : State),
-      (bumps ks p).run s = p.run (bumpsState ks s)
+      (bumps ks p).run s = p.run (bumpsState ks
+        s)
   see_frames : ∀ (see : Int),
       seeFootprint.Frames (Register.SEE.set see)
 end IsaWitness.Std.BtiStep

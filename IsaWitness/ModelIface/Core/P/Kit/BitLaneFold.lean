@@ -36,7 +36,8 @@ theorem fold_exact {size count width : Nat} (fill : Nat → BitVec size)
       (valid : ∀ j ∈ lanes, j < count)
       (ok : old.getLsbD i = target.getLsbD i ∨
         ∃ j ∈ lanes, j * size ≤ i ∧ i < j * size + size) :
-      (lanes.foldl (fun r j => Sail.BitVec.updateSubrange' r (j * size) size (fill j)) old).getLsbD i =
+      (lanes.foldl (fun r j => Sail.BitVec.updateSubrange' r (j * size) size (fill j)) old).getLsbD
+          i =
         target.getLsbD i := by
     induction lanes generalizing old with
     | nil => rcases ok with h | ⟨_, hj, _⟩
@@ -76,7 +77,8 @@ theorem fold_seed_cover {index : Type} {size count width : Nat}
     (sizePos : 0 < size) (covers : count * size = width)
     (visited : ∀ lane < count, ∃ j ∈ writes, target j = lane) (a b : BitVec width) :
     writes.foldl (fun r j => Sail.BitVec.updateSubrange' r (target j * size) size (fill j)) a =
-      writes.foldl (fun r j => Sail.BitVec.updateSubrange' r (target j * size) size (fill j)) b := by
+      writes.foldl (fun r j => Sail.BitVec.updateSubrange' r (target j * size) size (fill j)) b :=
+          by
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
   let lane := i / size
@@ -96,8 +98,10 @@ theorem fold_seed_cover {index : Type} {size count width : Nat}
   have aux (lanes : List index) (x y : BitVec width)
       (safe : x.getLsbD i = y.getLsbD i ∨
         ∃ j ∈ lanes, target j * size ≤ i ∧ i < target j * size + size) :
-      (lanes.foldl (fun r j => Sail.BitVec.updateSubrange' r (target j * size) size (fill j)) x).getLsbD i =
-      (lanes.foldl (fun r j => Sail.BitVec.updateSubrange' r (target j * size) size (fill j)) y).getLsbD i := by
+      (lanes.foldl (fun r j => Sail.BitVec.updateSubrange' r (target j * size) size (fill j))
+          x).getLsbD i =
+      (lanes.foldl (fun r j => Sail.BitVec.updateSubrange' r (target j * size) size (fill j))
+          y).getLsbD i := by
     induction lanes generalizing x y with
     | nil => rcases safe with same | ⟨_, hNil, _⟩
              · exact same
@@ -120,8 +124,10 @@ theorem fold_seed_cover {index : Type} {size count width : Nat}
 -- CORE: a complete set of ordered lane writes overwrites every bit in the seed.
 theorem fold_seed {size count width : Nat} (fill : Nat → BitVec size)
     (sizePos : 0 < size) (covers : count * size = width) (a b : BitVec width) :
-    (List.range' 0 count).foldl (fun r j => Sail.BitVec.updateSubrange' r (j * size) size (fill j)) a =
-      (List.range' 0 count).foldl (fun r j => Sail.BitVec.updateSubrange' r (j * size) size (fill j)) b :=
+    (List.range' 0 count).foldl (fun r j => Sail.BitVec.updateSubrange' r (j * size) size (fill j))
+        a =
+      (List.range' 0 count).foldl (fun r j =>
+          Sail.BitVec.updateSubrange' r (j * size) size (fill j)) b :=
   fold_seed_cover (List.range' 0 count) id fill sizePos covers
     (fun j hj => ⟨j, List.mem_range'.mpr ⟨j, hj, by simp⟩, rfl⟩) a b
 
@@ -131,9 +137,11 @@ private theorem laneLo (lane size : Nat) :
   exact Int.toNat_mul (by omega) (by omega)
 
 private theorem laneHi (lane size : Nat) (pos : 0 < size) :
-    Sail.Int.toNatChecked ((lane : Int) * (size : Int) + (size : Int) - 1) = lane * size + size - 1 := by
+    Sail.Int.toNatChecked ((lane : Int) * (size : Int) + (size : Int) - 1) = lane * size + size - 1
+        := by
   have lower : 1 ≤ lane * size + size := by omega
-  have cast : ((lane * size + size - 1 : Nat) : Int) = (lane : Int) * (size : Int) + (size : Int) - 1 := by
+  have cast : ((lane * size + size - 1 : Nat) : Int) = (lane : Int) * (size : Int) + (size : Int) -
+      1 := by
     rw [Int.ofNat_sub lower]
     push_cast
     rfl
@@ -153,7 +161,8 @@ theorem element_extract {width : Nat} (v : BitVec width) (lane size : Nat) (pos 
     _ = extract (lane * size, lane * size + size - 1) := congrArg extract equals
     _ = v.extractLsb' (lane * size) size := by
       have len : lane * size + size - 1 - lane * size + 1 = size := by omega
-      exact (congrArg (fun k => (Sail.BitVec.castWidth (v.extractLsb' (lane * size) k) : BitVec size)) len).trans
+      exact (congrArg (fun k =>
+          (Sail.BitVec.castWidth (v.extractLsb' (lane * size) k) : BitVec size)) len).trans
         (Sail.BitVec.castWidth_eq _)
 
 theorem insert_aligned {width : Nat} (v : BitVec width) (lane size : Nat) (pos : 0 < size)
@@ -167,7 +176,8 @@ theorem insert_aligned {width : Nat} (v : BitVec width) (lane size : Nat) (pos :
     unfold hi
     rw [Int.add_mul, Int.one_mul]
     exact laneHi lane size pos
-  have equals : (lo, hi) = (lane * size, lane * size + size - 1) := Prod.ext (laneLo lane size) hi_eq
+  have equals : (lo, hi) = (lane * size, lane * size + size - 1) := Prod.ext (laneLo lane size)
+      hi_eq
   calc
     insert v lane size word = put (lo, hi) := rfl
     _ = put (lane * size, lane * size + size - 1) := congrArg put equals
@@ -175,7 +185,8 @@ theorem insert_aligned {width : Nat} (v : BitVec width) (lane size : Nat) (pos :
       have len : lane * size + size - 1 - lane * size + 1 = size := by omega
       exact (congrArg (fun k => Sail.BitVec.updateSubrange' v (lane * size) k
         (Sail.BitVec.castWidth word)) len).trans
-        (congrArg (Sail.BitVec.updateSubrange' v (lane * size) size) (Sail.BitVec.castWidth_eq word))
+        (congrArg (Sail.BitVec.updateSubrange' v (lane * size) size) (Sail.BitVec.castWidth_eq
+            word))
 
 theorem byteElement {width : Nat} (v : BitVec width) (lane : Nat) :
     element v lane 8 = v.extractLsb' (lane * 8) 8 :=

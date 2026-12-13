@@ -51,7 +51,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDS
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDStructure.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDStructure.Defs`
+that ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.LdstKit
@@ -71,7 +72,8 @@ noncomputable def structureBodyModel (sz : StructureSize) (shape : StructureShap
   let _ ← sourceStructureTransfers sz shape (structureOp load) base acc rt (0#64, seed, cursor)
   if ← readReg Register.SPESampleInFlight then SPESampleSIMDFPLoadStore () else pure ()
 
-noncomputable def structureModel (sz : StructureSize) (shape : StructureShape) (load : Bool) (rn : BitVec 5)
+noncomputable def structureModel (sz : StructureSize) (shape : StructureShape) (load : Bool) (rn :
+    BitVec 5)
     (rt : Fin 32) : SailM Unit := do
   CheckFPAdvSIMDEnabled64 ()
   structureBodyModel sz shape load rn rt

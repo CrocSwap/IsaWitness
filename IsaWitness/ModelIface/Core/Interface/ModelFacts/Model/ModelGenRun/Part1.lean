@@ -17,7 +17,9 @@ set_option autoImplicit true in
 /-- Facts restated from `Core.P.Model.ModelGenRun.Part1` (verbatim statements). -/
 class _root_.IsaWitness.ModelIface.ModelFacts.Model.ModelGenRun.Part1.Facts : Prop where
   ModelGen_run_AccessDescriptor :
-      ModelGen.run .«AccessDescriptor» = fun l => undefined_AccessDescriptor l ()
+      ModelGen.run .«AccessDescriptor» = fun l =>
+        undefined_AccessDescriptor l ()
   ModelGen_run_ExceptionRecord :
-      ModelGen.run .«ExceptionRecord» = fun l => undefined_ExceptionRecord l ()
+      ModelGen.run .«ExceptionRecord» = fun l =>
+        undefined_ExceptionRecord l ()
 end IsaWitness.Std

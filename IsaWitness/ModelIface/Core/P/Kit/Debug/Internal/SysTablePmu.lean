@@ -16,9 +16,11 @@ open IsaWitness.Std IsaWitness.Std.SimdAccess
 # Shared PMU query prefix in the MSR wrapper
 
 The model evaluates this query even when the selected register is outside the PMU bank.
-The counter count comes from IMPDEF; the accessible count is bounded even on the constrained draw branch.
+The counter count comes from IMPDEF; the accessible count is bounded even on the constrained draw
+branch.
 -/
--- CORE: preserve the exact occurrence state while proving the range guarantee of the finite oracle draw.
+-- CORE: preserve the exact occurrence state while proving the range guarantee of the finite oracle
+-- draw.
 namespace IsaWitness.Std.SysTable
 noncomputable section
 set_option autoImplicit false
@@ -36,10 +38,12 @@ private theorem pmuRange (n : Int) (hn : 0 ≤ n) (s : State) :
     bind, EStateM.bind, pure, EStateM.pure, occLabel_run, undefined_Constraint,
     undefined_range_at, PreSail.undefined_range_at, PreSail.chooseAt,
     get, getThe, MonadStateOf.get, EStateM.get, skipState, List.foldl]
-  have hkind : ((.Unpredictable_PMUEVENTCOUNTER : Unpredictable) == .Unpredictable_BPNOTIMPL) = false := by decide
+  have hkind : ((.Unpredictable_PMUEVENTCOUNTER : Unpredictable) == .Unpredictable_BPNOTIMPL) =
+      false := by decide
   have hother : ((.Unpredictable_PMUEVENTCOUNTER : Unpredictable) == .Unpredictable_BPNOTCTXCMP ||
       ((.Unpredictable_PMUEVENTCOUNTER : Unpredictable) == .Unpredictable_RESBPMASK ||
-        (.Unpredictable_PMUEVENTCOUNTER : Unpredictable) == .Unpredictable_RESWPMASK)) = false := by decide
+        (.Unpredictable_PMUEVENTCOUNTER : Unpredictable) == .Unpredictable_RESWPMASK)) = false := by
+            decide
   simp only [ite_true, hkind, hother, hn, Bool.false_eq_true, ↓reduceIte, EStateM.pure,
     PreSail.internal_pick_at, internal_pick_at, PreSail.chooseAt, Bind.bind, EStateM.bind,
     get, getThe, MonadStateOf.get, EStateM.get, pure, EStateM.pure, Int.sub_zero, Int.zero_add]
@@ -55,7 +59,8 @@ theorem pmuAccessible (s : State) (hel : s.regs.PSTATE.EL = EL0)
     (h32 : IsaWitness.Std.Regime.noAArch32Above s.regs)
     (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
     (hn : PmuCountersWellFormed s.regs) :
-    ∃ n, AArch64_GetNumEventCountersAccessible () s = .ok n (skipState (pmuAccessibleSites s.regs) s) ∧
+    ∃ n, AArch64_GetNumEventCountersAccessible () s = .ok n (skipState (pmuAccessibleSites s.regs)
+        s) ∧
       0 ≤ n ∧ n ≤ 31 := by
   let u := bumpState 501 s
   have he : EL2Enabled () u = .ok (el2At s.regs) (skipState (el2Sites s.regs) u) :=
@@ -129,7 +134,8 @@ theorem pmuMask_run (s : State) (hel : s.regs.PSTATE.EL = EL0)
   simp only [PMUCounterMask, Bind.bind, EStateM.bind, pure, EStateM.pure, occLabel_run,
     PreSail.undefined_int_at, PreSail.chooseAt, get, getThe, MonadStateOf.get, EStateM.get,
     ha, Bool.false_eq_true, ↓reduceIte, hx, hlo, hhi, ArmFull.assert, PreSail.assert,
-    HaveAArch64, HavePMUv3ICNTR, feature_run, skipState_regs, show (bumpState 502 s).regs = s.regs from rfl,
+    HaveAArch64, HavePMUv3ICNTR, feature_run, skipState_regs, show (bumpState 502 s).regs = s.regs
+        from rfl,
     h64, Bool.true_eq, ite_true, pmuMaskSites]
   exact ⟨_, rfl⟩
 

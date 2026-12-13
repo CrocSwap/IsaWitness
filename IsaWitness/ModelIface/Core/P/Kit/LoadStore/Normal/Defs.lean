@@ -9,8 +9,10 @@ public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Writeback
 
 /-! # LOAD/STORE kit: unscaled immediate (LDUR*, STUR*)
 
-`execute_aarch64_instrs_memory_single_general_immediate_signed_offset_normal` is the shared single-register body
-`ldstBody` at draws 4614/4615 (`normal_eq`). The decodes fix `wback` and `postindex` false and tag-check when
+`execute_aarch64_instrs_memory_single_general_immediate_signed_offset_normal` is the shared
+single-register body
+`ldstBody` at draws 4614/4615 (`normal_eq`). The decodes fix `wback` and `postindex` false and
+tag-check when
 `n != 31`.
 
 * `loadN_run` / `storeN_run`: the execute as `loadProg 4614 4615` / `storeProg 4614 4615`. -/

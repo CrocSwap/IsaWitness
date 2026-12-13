@@ -12,8 +12,10 @@ public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.Atomic
 # LOAD/STORE kit: Single-register Exclusives (`LDXR*`, `LDAXR*`, `STXR*`, `STLXR*`)
 
 Provides:
-* `exclLoadSingleProg` / `exclLoadSingle_run`: covers all 6 single-register exclusive loads (`LDXR`, `LDXRB`, `LDXRH`, `LDAXR`, `LDAXRB`, `LDAXRH`).
-* `exclStoreSingleProg` / `exclStoreSingle_run`: covers all 6 single-register exclusive stores (`STXR`, `STXRB`, `STXRH`, `STLXR`, `STLXRB`, `STLXRH`),
+* `exclLoadSingleProg` / `exclLoadSingle_run`: covers all 6 single-register exclusive loads (`LDXR`,
+`LDXRB`, `LDXRH`, `LDAXR`, `LDAXRB`, `LDAXRH`).
+* `exclStoreSingleProg` / `exclStoreSingle_run`: covers all 6 single-register exclusive stores
+(`STXR`, `STXRB`, `STXRH`, `STLXR`, `STLXRB`, `STLXRH`),
   including `rn_unknown` / `rt_unknown` CONSTRAINED UNPREDICTABLE variants.
 -/
 

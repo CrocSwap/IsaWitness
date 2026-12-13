@@ -69,7 +69,8 @@ theorem pickUser {α : Type} (label : ChoiceLabel) (values : List α) (nonempty 
   cases values with
   | nil => exact False.elim (nonempty rfl)
   | cons head tail =>
-    show UserOnly (PreSail.chooseAt (.fin tail.length) label >>= fun i => pure ((head :: tail).get i))
+    show UserOnly (PreSail.chooseAt (.fin tail.length) label >>= fun i =>
+        pure ((head :: tail).get i))
     exact bindUser (chooseAtUser _ _) fun _ => pureUser _
 
 theorem rangeUser (label : ChoiceLabel) (lower upper : Int) (ordered : lower ≤ upper) :
@@ -78,7 +79,8 @@ theorem rangeUser (label : ChoiceLabel) (lower upper : Int) (ordered : lower ≤
   simp only [ite_eq_left ordered]
   exact bindUser (chooseAtUser _ _) fun _ => pureUser _
 
-theorem sqrtUser {real : Type} [SailReal real] (x : real) (exactResult : (SailReal.sqrt? x).isSome) :
+theorem sqrtUser {real : Type} [SailReal real] (x : real) (exactResult : (SailReal.sqrt? x).isSome)
+    :
     UserOnly (ArmFull.sqrt_real x : SailM real) := by
   cases result : SailReal.sqrt? x with
   | none => simp only [result, Option.isSome_none, Bool.false_eq_true] at exactResult
@@ -87,7 +89,8 @@ theorem sqrtUser {real : Type} [SailReal real] (x : real) (exactResult : (SailRe
 theorem catchUser {α : Type} {action : SailM α} {handler : exception → SailM α}
     (first : UserOnly action) (rest : ∀ reason, UserOnly (handler reason)) :
     UserOnly (sailTryCatch action handler) :=
-  (userOnly_iff _).2 (catchRuns _ _ ((userOnly_iff _).1 first) fun reason => (userOnly_iff _).1 (rest reason))
+  (userOnly_iff _).2 (catchRuns _ _ ((userOnly_iff _).1 first) fun reason =>
+      (userOnly_iff _).1 (rest reason))
 
 theorem forMUser {α : Type} (xs : List α) (body : α → SailM PUnit)
     (safe : ∀ x, UserOnly (body x)) : UserOnly (List.forM xs body) := by
@@ -98,7 +101,8 @@ theorem forMUser {α : Type} (xs : List α) (body : α → SailM PUnit)
 theorem readByteBacked (address : Nat) (state : St) (value : BitVec 8)
     (backed : state.mem.get? address = some value) :
     (PreSail.readByte address : SailM (BitVec 8)) state = .ok value state := by
-  simp only [PreSail.readByte, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, backed]
+  simp only [PreSail.readByte, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get,
+      backed]
   rfl
 
 theorem readBytesBacked (size address : Nat) (state : St) (backed : ReadBacked size address state) :
@@ -108,7 +112,8 @@ theorem readBytesBacked (size address : Nat) (state : St) (backed : ReadBacked s
   | zero => exact ⟨_, rfl⟩
   | succ size ih =>
     obtain ⟨byte, existsByte⟩ := backed 0 (by omega)
-    have before : state.mem.get? address = some byte := by simpa only [Nat.add_zero] using existsByte
+    have before : state.mem.get? address = some byte := by
+        simpa only [Nat.add_zero] using existsByte
     have first := readByteBacked address state byte before
     cases size with
     | zero =>

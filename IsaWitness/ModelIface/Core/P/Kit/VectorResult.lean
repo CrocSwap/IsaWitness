@@ -21,7 +21,8 @@ theorem reads_z (i : Fin 32) : Loc.z i ∈ reads := by
   simp [reads]
 
 theorem result_run {n : Nat} (legal : SimdReg.Width n) {model : SailM Unit} {sites : List Nat}
-    {dst : Fin 32} {value : Regs → BitVec n} (equation : ResultEquation model sites dst value) (s : State)
+    {dst : Fin 32} {value : Regs → BitVec n} (equation : ResultEquation model sites dst value) (s :
+        State)
     (ready : ReadyBtiStep.ExecutionConfig s.regs) :
     model s = (prog sites dst value).run s := by
   rw [equation s, prog, ← checkAdvSimd_run _ s ready.el0 ready.noAArch32Above ready.aa64el0]
@@ -75,7 +76,8 @@ def sizedExecSpec {F : Type} {n : F → Nat} (sites : F → List Nat) (dst : F �
     · exact hv _
 
 @[expose]
-def execSpec {F : Type} {n : Nat} (sites : F → List Nat) (dst : F → Fin 32) (value : F → Regs → BitVec n)
+def execSpec {F : Type} {n : Nat} (sites : F → List Nat) (dst : F → Fin 32) (value : F → Regs →
+    BitVec n)
     (hv : ∀ x, ReadsRegs reads (value x)) : BtiStep.ExecSpec F :=
   sizedExecSpec sites dst value hv
 
@@ -92,7 +94,8 @@ theorem featureExecEq {F : Type} {n : Nat} (feature : Feature) (legal : SimdReg.
     {model : F → SailM Unit} {sites : F → List Nat} {dst : F → Fin 32} {value : F → Regs → BitVec n}
     (hv : ∀ x, ReadsRegs reads (value x))
     (hm : ∀ x, ResultEquation (model x) (sites x) (dst x) (value x)) :
-    ReadyBtiStep.ExecEq (FeatureProgram.body feature model) (FeatureProgram.wrap feature (execSpec sites dst value hv)) := by
+    ReadyBtiStep.ExecEq (FeatureProgram.body feature model) (FeatureProgram.wrap feature (execSpec
+        sites dst value hv)) := by
   intro x s ready
   cases hf : featureAt s.regs feature <;>
     simp only [FeatureProgram.body, FeatureGate.guard, FeatureProgram.wrap, Prog.run_test, hf,

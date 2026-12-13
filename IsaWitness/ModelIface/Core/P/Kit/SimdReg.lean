@@ -30,7 +30,8 @@ theorem agree_Z {ls : List Loc} {r r' : Regs} (h : Agree ls r r') (i : Fin 32) (
   have hp := congrArg (fun rs : Regs => rs._Z[i]) (h _ hm)
   simpa [Loc.copy] using hp
 
-theorem updateZ_frames (i : Fin 32) (value : BitVec 2048) : Footprint.Frames [(.z i : Loc)] (updateZ i value) := by
+theorem updateZ_frames (i : Fin 32) (value : BitVec 2048) : Footprint.Frames [(.z i : Loc)] (updateZ
+    i value) := by
   intro r
   simp only [Footprint.restore, List.foldl, Loc.copy, updateZ]
   congr 1
@@ -40,8 +41,10 @@ theorem updateZ_frames (i : Fin 32) (value : BitVec 2048) : Footprint.Frames [(.
 
 
 
-theorem storeWith_run (i : Fin 32) {n : Nat} (value : Regs → BitVec n) (vlen : Regs → Int) (s : State) :
-    (storeWith i (fun t => value t.regs) vlen).run s = (store i (fun _ => value s.regs) (vlen s.regs)).run s := by
+theorem storeWith_run (i : Fin 32) {n : Nat} (value : Regs → BitVec n) (vlen : Regs → Int) (s :
+    State) :
+    (storeWith i (fun t => value t.regs) vlen).run s = (store i (fun _ => value s.regs) (vlen
+        s.regs)).run s := by
   rfl
 
 theorem vectorUpdate_eq (z : Vector (BitVec 2048) 32) (i : Fin 32) (v : BitVec 2048) :

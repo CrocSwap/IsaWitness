@@ -23,7 +23,8 @@ public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.Memory.Defs.MpamASIMD` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.Memory.Defs.MpamASIMD` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.Mem
@@ -46,13 +47,15 @@ def genVectorPartid (stream : Bool) (el : BitVec 2) (r : Regs) : BitVec 16 × Bo
 def genVectorPartidSites (stream : Bool) (el : BitVec 2) (r : Regs) : List Nat :=
   let entry := vectorPartidOf stream el r
   [763] ++ el2Sites r ++
-    (if ((BitVec.toNat entry) >b (BitVec.toNat (_get_MPAMIDR_EL1_Type_PARTID_MAX (mpamidr r)))) then []
+    (if ((BitVec.toNat entry) >b (BitVec.toNat (_get_MPAMIDR_EL1_Type_PARTID_MAX (mpamidr r)))) then
+        []
      else isVirtualSites r ++ (if isVirtual el r then mapVSites r entry else []))
 
 def genVectorPmg (stream : Bool) (el : BitVec 2) (perr : Bool) (r : Regs) : BitVec 8 :=
   let entry := vectorPmgOf stream el r
   if perr then DefaultPMG
-  else if ((BitVec.toNat entry : Int) ≤b (BitVec.toNat (_get_MPAMIDR_EL1_Type_PMG_MAX (mpamidr r)))) then entry
+  else if ((BitVec.toNat entry : Int) ≤b (BitVec.toNat (_get_MPAMIDR_EL1_Type_PMG_MAX (mpamidr r))))
+         then entry
   else DefaultPMG
 
 def genVectorMpam (stream : Bool) (r : Regs) (p : PARTIDspaceType) : MPAMinfo :=

@@ -9,12 +9,14 @@ public import IsaWitness.ModelIface.Core.P.Kit.ReadyBtiStep
 
 @[expose] public noncomputable section
 
-/-! Successful plain and pair reads keep the execution configuration (Kit `source_success_projection_frame`). -/
+/-! Successful plain and pair reads keep the execution configuration (Kit
+  `source_success_projection_frame`). -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 namespace IsaWitness.Std.UserView
 
 theorem readCfg_occ (site : Nat) :
-    IsaWitness.Std.Kit.Core.SuccessFrame.Preserves readCfg (PreSail.occLabel site : SailM ChoiceLabel) := by
+    IsaWitness.Std.Kit.Core.SuccessFrame.Preserves readCfg (PreSail.occLabel site : SailM
+        ChoiceLabel) := by
   intro s a t h
   cases h
   rfl

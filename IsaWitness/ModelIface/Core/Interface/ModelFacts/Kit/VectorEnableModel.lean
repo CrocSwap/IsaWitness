@@ -26,8 +26,8 @@ set_option autoImplicit false in
 /-- Facts restated from `Core.P.Kit.VectorEnableModel` (verbatim statements). -/
 class _root_.IsaWitness.ModelIface.ModelFacts.Kit.VectorEnableModel.Facts : Prop where
   askEnabled_run : ∀ (k : Bool → Prog) (s : State),
-      (askEnabled k).run s = (k (activePlan s.regs).1).run (BtiStep.bumpsState (activePlan
-          s.regs).2 s)
+      (askEnabled k).run s = (k (activePlan s.regs).1).run (BtiStep.bumpsState (activePlan s.regs).2
+          s)
   isOriginalSVEEnabled_run : ∀ (s : State) (el0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above
       s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true),
       IsOriginalSVEEnabled EL0 s =

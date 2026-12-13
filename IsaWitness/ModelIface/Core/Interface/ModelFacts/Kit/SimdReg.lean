@@ -22,7 +22,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.SimdReg.Facts : Prop where
   agree_Z : ∀ {ls : List Loc} {r r' : Regs} (h : Agree ls r r') (i : Fin 32) (hm : Loc.z i ∈ ls),
       r._Z[i] = r'._Z[i]
   updateZ_frames : ∀ (i : Fin 32) (value : BitVec 2048),
-      Footprint.Frames [(.z i : Loc)] (updateZ i value)
+      Footprint.Frames [(.z i : Loc)] (updateZ
+        i value)
   vectorUpdate_eq : ∀ (z : Vector (BitVec 2048) 32) (i : Fin 32) (v : BitVec 2048),
       vectorUpdate z i.val v = z.set i v
 end IsaWitness.Std.SimdReg

@@ -28,7 +28,8 @@ public import IsaWitness.Base.Interface.Form
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SimdVectorStore.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SimdVectorStore.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.SimdReg
@@ -36,7 +37,8 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdLength IsaWitness.Std.VectorEnable
 set_option autoImplicit false
 def writeV {n : Nat} (i : Fin 32) (value : Regs → BitVec n) : Prog :=
-  let finish := askEnabled fun enabled => storeWith i (fun s => value s.regs) (fun r => if enabled then lengthAt r else 128)
+  let finish := askEnabled fun enabled =>
+      storeWith i (fun s => value s.regs) (fun r => if enabled then lengthAt r else 128)
   testRegs streaming (lengthSetup true finish) (lengthSetup false finish)
 
 def lengthReads : List Loc :=

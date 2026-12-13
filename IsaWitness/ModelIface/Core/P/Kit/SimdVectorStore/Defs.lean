@@ -11,7 +11,8 @@ public import IsaWitness.ModelIface.Core.P.Kit.ReadyBtiStep
 
 @[expose] public noncomputable section
 
--- CORE: Length selection and SVE enablement consume only draw sites before the framed Z register update.
+-- CORE: Length selection and SVE enablement consume only draw sites before the framed Z register
+-- update.
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdLength IsaWitness.Std.VectorEnable
 set_option autoImplicit false

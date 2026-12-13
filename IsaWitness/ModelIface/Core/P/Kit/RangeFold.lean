@@ -35,7 +35,8 @@ theorem runFrom {β : Type} (first size : Nat) (body : Int → β → SailM (For
     (forIn (m := SailM) (boundsFrom first size) init body) s =
       .ok ((List.range' first size).foldl (fun b i => step i b) init) s := by
   have aux (remaining start : Nat) (hs : first ≤ start) (h : start + remaining = first + size)
-      (b : β) (modular : (↑start - (boundsFrom first size).start) % (boundsFrom first size).step = 0) :
+      (b : β) (modular : (↑start - (boundsFrom first size).start) % (boundsFrom first size).step =
+          0) :
       IntRange.forIn'.loop (boundsFrom first size) (fun i _ b => body i b) b start modular s =
         .ok ((List.range' start remaining).foldl (fun b i => step i b) b) s := by
     induction remaining generalizing start b with
@@ -56,7 +57,8 @@ theorem runFrom {β : Type} (first size : Nat) (body : Int → β → SailM (For
 /-- The zero-based specialization used by existing instruction forms. -/
 theorem run {β : Type} (n : Nat) (f : Int → β → SailM (ForInStep β)) (step : Nat → β → β)
     (ok : ∀ (i : Nat), i < n → ∀ b s, f i b s = .ok (.yield (step i b)) s) (init : β) (s : State) :
-    (forIn (m := SailM) (bounds n) init f) s = .ok ((List.range' 0 n).foldl (fun b i => step i b) init) s := by
+    (forIn (m := SailM) (bounds n) init f) s = .ok ((List.range' 0 n).foldl (fun b i => step i b)
+        init) s := by
   have same : boundsFrom 0 n = bounds n := by simp [boundsFrom, bounds]
   rw [← same]
   exact runFrom 0 n f step (fun i _ hi => ok i (by simpa using hi)) init s
@@ -65,7 +67,8 @@ theorem run {β : Type} (n : Nat) (f : Int → β → SailM (ForInStep β)) (ste
 theorem runIndexed {β γ : Type} (n : Nat) (body : Int → β → SailM (ForInStep β))
     (step : γ → Nat → γ) (embed : Nat → γ → β)
     (init : γ) (s : State)
-    (ok : ∀ (i : Nat), i < n → ∀ c, body i (embed i c) s = .ok (.yield (embed (i + 1) (step c i))) s) :
+    (ok : ∀ (i : Nat), i < n → ∀ c, body i (embed i c) s = .ok (.yield (embed (i + 1) (step c i)))
+        s) :
     (forIn (m := SailM) (bounds n) (embed 0 init) body) s =
       .ok (embed n ((List.range' 0 n).foldl step init)) s := by
   have aux (remaining start : Nat) (h : start + remaining = n) (c : γ)

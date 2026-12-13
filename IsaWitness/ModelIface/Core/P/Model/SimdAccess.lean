@@ -28,8 +28,10 @@ theorem haveEL3_eq (r : Regs) (h : noAArch32Above r) : haveEL r EL3 = hasEL3 r :
   simp [haveEL, EL0, EL1, EL2, EL3, hasEL3, h.2.2]
 
 theorem elUsingSites (el : BitVec 2) (s : State) (h32 : noAArch32Above s.regs) (he : el ≠ EL0) :
-    elUsing el s = (false, BtiStep.bumpsState (if hasEL3 s.regs then [490, 487, 488] else [487, 488]) s) := by
-  have hb : haveAArch32EL (bumpState 488 (bumpState 487 (isSecureBelowEL3 s).2)).regs el = false := by
+    elUsing el s = (false, BtiStep.bumpsState (if hasEL3 s.regs then [490, 487, 488] else
+        [487, 488]) s) := by
+  have hb : haveAArch32EL (bumpState 488 (bumpState 487 (isSecureBelowEL3 s).2)).regs el = false :=
+      by
     rw [bump_regs, bump_regs, isSecureBelowEL3_regs]
     exact haveAArch32EL_false s.regs h32 el he
   simp only [elUsing, elK, hb, Bool.not_false, ↓reduceIte]
@@ -48,7 +50,8 @@ theorem el2EnabledSites (s : State) (h32 : noAArch32Above s.regs)
     haveEL2_eq _ h32
   have hu := elUsingSites EL3 (bumpState 490 s) h32 el3_ne
   change elUsing EL3 (bumpState 490 s) =
-    (false, BtiStep.bumpsState (if hasEL3 s.regs then [490, 487, 488] else [487, 488]) (bumpState 490 s)) at hu
+    (false, BtiStep.bumpsState (if hasEL3 s.regs then [490, 487, 488] else [487, 488]) (bumpState
+        490 s)) at hu
   cases h2 : hasEL2 s.regs <;> cases h3 : hasEL3 s.regs <;>
     cases hn : nonSecure s.regs <;> cases hs : secureEL2 s.regs <;>
     simp [el2Enabled, el2At, el2Sites, haveEL2_eq _ h32, haveEL3_eq _ h32,
@@ -74,7 +77,8 @@ theorem hostSites_eq (s : State) (h32 : noAArch32Above s.regs)
 theorem askEL2_run (k : Bool → Prog) (s : State) :
     (askEL2 k).run s = (k (el2At s.regs)).run (BtiStep.bumpsState (el2Sites s.regs) s) := by
   cases h2 : hasEL2 s.regs <;> cases h3 : hasEL3 s.regs <;>
-    cases hn : nonSecure s.regs <;> cases hs : secureEL2 s.regs <;> cases ha : secureEL2Allowed s.regs <;>
+    cases hn : nonSecure s.regs <;> cases hs : secureEL2 s.regs <;> cases ha : secureEL2Allowed
+        s.regs <;>
     simp [askEL2, testRegs, el2At, el2Sites, h2, h3, hn, hs, ha, BtiStep.run_bumps,
       BtiStep.bumpsState, BtiStep.bumpsState_regs, bump_regs]
 
@@ -123,11 +127,13 @@ theorem el3Priority_run (s : State) :
       EDSCR_read, PreSail.readReg_apply]
     split <;> simp [el3PriorityConstant, pure_apply]
 
-theorem fpTrap_result (el : BitVec 2) (s : State) : (fpTrap el).run s = AArch64_AdvSIMDFPAccessTrap el s := by
+theorem fpTrap_result (el : BitVec 2) (s : State) : (fpTrap el).run s = AArch64_AdvSIMDFPAccessTrap
+    el s := by
   obtain ⟨e, s', he⟩ := (ae_fpTrap el).err s
   simp [fpTrap, Call.run, Exc.run, he]
 
-theorem fpTrap_match (el : BitVec 2) (s : State) (k : State → EStateM.Result (Sail.Error exception) State Unit) :
+theorem fpTrap_match (el : BitVec 2) (s : State) (k : State → EStateM.Result (Sail.Error exception)
+    State Unit) :
     (match AArch64_AdvSIMDFPAccessTrap el s with
       | .ok _ s' => k s'
       | .error e s' => .error e s') = AArch64_AdvSIMDFPAccessTrap el s := by
@@ -175,9 +181,12 @@ theorem checkCptr_run (p : Prog) (s : State) (h0 : s.regs.PSTATE.EL = EL0)
   by_cases ht3 : _get_CPTR_EL3_Type_TFP (s.regs.bank_BitVec_64 .CPTR_EL3) = 1#1 <;>
     cases h3 : hasEL3 s.regs <;> cases h2 : el2At s.regs <;>
     cases vhe : featureAt s.regs .FEAT_VHE <;>
-    simp [afterEL2Query, checkEL3, testRegs, h3, h2, vhe, ht3, hr, hel, HaveVirtHostExt, feature_run, PreSail.readReg_apply,
-      pure_apply, bind, EStateM.bind, sail_ite_apply, h0, h2model, el3Priority_run, occLabel_run, PreSail.undefined_bool_at, PreSail.chooseAt,
-      get, getThe, MonadStateOf.get, EStateM.get, bump_regs, hl3, hl3b, el2TrapUsesFpen, el2TrapFpenDisabled,
+    simp [afterEL2Query, checkEL3, testRegs, h3, h2, vhe, ht3, hr, hel, HaveVirtHostExt,
+        feature_run, PreSail.readReg_apply,
+      pure_apply, bind, EStateM.bind, sail_ite_apply, h0, h2model, el3Priority_run, occLabel_run,
+          PreSail.undefined_bool_at, PreSail.chooseAt,
+      get, getThe, MonadStateOf.get, EStateM.get, bump_regs, hl3, hl3b, el2TrapUsesFpen,
+          el2TrapFpenDisabled,
       el2TrapTfp, el3TrapEnabled, el3TrapUndefined_run, fpTrap_result, fpTrap_match, Prog.run_raise,
       sailThrow, PreSail.sailThrow, EStateM.throw, result_ite, fpenCase, Sail.BitVec.castWidth_eq,
       Sail.BitVec.extractLsb]
@@ -189,7 +198,8 @@ theorem checkCptr_run (p : Prog) (s : State) (h0 : s.regs.PSTATE.EL = EL0)
   all_goals
     rcases bit2_cases (_get_CPTR_EL2_Type_FPEN (s.regs.bank_BitVec_64 .CPTR_EL2))
         with hf | hf | hf | hf <;>
-      simp (config := {failIfUnchanged := false}) [hf, result_ite, fpTrap_match, pure_apply, sail_ite_apply,
+      simp (config := {failIfUnchanged := false}) [hf, result_ite, fpTrap_match, pure_apply,
+          sail_ite_apply,
         bind, EStateM.bind, hl3, hl3b, h3, hr, hel, ht3, bump_regs, get, getThe, MonadStateOf.get,
         EStateM.get, PreSail.readReg_apply, PreSail.sailThrow, EStateM.throw]
 
@@ -201,7 +211,8 @@ theorem checkCptr_run (p : Prog) (s : State) (h0 : s.regs.PSTATE.EL = EL0)
     by_cases htge : _get_HCR_EL2_Type_TGE (s.regs.bank_BitVec_64 .HCR_EL2) = 1#1 <;>
     by_cases hsd : el3TrapUndefined s.regs = true <;>
     simp (config := {failIfUnchanged := false}) [trap2, trap2b, trap3, trap3b, htge, hsd,
-      hr, hel, h0, h3, ht3, hl3, hl3b, el3TrapUndefined_run, PreSail.readReg_apply, bump_regs, pure_apply]
+      hr, hel, h0, h3, ht3, hl3, hl3b, el3TrapUndefined_run, PreSail.readReg_apply, bump_regs,
+          pure_apply]
 
 theorem checkFpen_run (p : Prog) (s : State) (h0 : s.regs.PSTATE.EL = EL0)
     (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true) :
@@ -210,7 +221,8 @@ theorem checkFpen_run (p : Prog) (s : State) (h0 : s.regs.PSTATE.EL = EL0)
   have hr : s2.regs = s.regs := BtiStep.bumpsState_regs _ _
   have he : s2.regs.PSTATE.EL = EL0 := by rwa [hr]
   have hc := checkCptr_run p s2 he (by rwa [hr]) (by rwa [hr])
-  have hcb := checkCptr_run p (bumpState 2417 s2) he (by rwa [bump_regs, hr]) (by rwa [bump_regs, hr])
+  have hcb := checkCptr_run p (bumpState 2417 s2) he (by rwa [bump_regs, hr]) (by
+      rwa [bump_regs, hr])
   have hm : IsInHost () s = .ok (hostAt s.regs) s2 := isInHost_run s h0 h32 h64
   simp only [checkFpen, askHost_run]
   unfold AArch64_CheckFPEnabled
@@ -218,7 +230,8 @@ theorem checkFpen_run (p : Prog) (s : State) (h0 : s.regs.PSTATE.EL = EL0)
     simp [testRegs, hh, bind, EStateM.bind, pure_apply, PreSail.readReg_apply, h0, he,
       hr, sail_ite_apply, hm, occLabel_run, PreSail.undefined_bool_at, PreSail.chooseAt,
       get, getThe, MonadStateOf.get, EStateM.get, bump_regs, el1FpenDisabled, fpenCase,
-      Sail.BitVec.castWidth_eq, Sail.BitVec.extractLsb, result_ite, fpTrap_result, fpTrap_match, hc, hcb]
+      Sail.BitVec.castWidth_eq, Sail.BitVec.extractLsb, result_ite, fpTrap_result, fpTrap_match, hc,
+          hcb]
   all_goals
     obtain ⟨e, t, trap⟩ := (ae_fpTrap EL1).err (bumpState 2417 s2)
     have trapExpanded := trap
@@ -285,13 +298,16 @@ theorem fullA64Model_run (s : State) (h0 : s.regs.PSTATE.EL = EL0)
     simp [fullA64El1] at c1 <;> simp [fullA64El2] at c2 <;> simp [fullA64El3] at c3 <;>
     simp [fullA64Plan, hva, host, h2, hl3, fullA64El1, fullA64El2, fullA64El3, c1, c2, c3,
       h0, tx, th, uh, EStateM.pure, EStateM.bind, ExceptT.bindCont, pure, pure_apply,
-      lift_ok (β := Bool) _ _ _ _ hh, lift_ok (β := Bool) _ _ _ _ he, lift_ok (β := Bool) _ _ _ _ h3,
-      lift_read (β := Bool), SailME.throw, PreSail.PreSailME.throw, List.foldl_append, BtiStep.bumpsState,
+      lift_ok (β := Bool) _ _ _ _ hh, lift_ok (β := Bool) _ _ _ _ he, lift_ok (β := Bool) _ _ _ _
+          h3,
+      lift_read (β := Bool), SailME.throw, PreSail.PreSailME.throw, List.foldl_append,
+          BtiStep.bumpsState,
       sites] <;> (try rfl)
   all_goals
     simp [sail_ite_apply, EStateM.pure, EStateM.bind, ExceptT.bindCont, pure, tx, th, uh, h0,
       h2, hl3, c1, c2, c3,
-      lift_ok (β := Bool) _ _ _ _ hh, lift_ok (β := Bool) _ _ _ _ he, lift_ok (β := Bool) _ _ _ _ h3,
+      lift_ok (β := Bool) _ _ _ _ hh, lift_ok (β := Bool) _ _ _ _ he, lift_ok (β := Bool) _ _ _ _
+          h3,
       lift_read (β := Bool)] <;> (try rfl)
 
 theorem undefExceptionRecord_run (label : ChoiceLabel) :
@@ -337,7 +353,8 @@ theorem exceptionSyndrome_run (kind : Exception) (s : State) :
   let s1 := bumpState 721 s
   let s2 := bumpState 137 s1
   let s3 := bumpState 6 s2
-  have h1 := undef_pure (.model .«ExceptionRecord») (by intro l state; exact ⟨_, rfl⟩) (nextLabel 721 s) s1
+  have h1 := undef_pure (.model .«ExceptionRecord») (by intro l state; exact ⟨_, rfl⟩) (nextLabel
+      721 s) s1
   have h2 := undef_pure (.model .«PASpace») (by intro l state; exact ⟨_, rfl⟩) (nextLabel 137 s1) s2
   have h3 := undef_pure (.bits 56) (by trivial) (nextLabel 6 s2) s3
   obtain ⟨rec, hrec⟩ := h1
@@ -368,8 +385,10 @@ theorem streamingSyndrome_bits (s : State) : (syndrome s).1.syndrome = 1#25 := b
   let s1 := bumpState 721 s
   let s2 := bumpState 137 s1
   let s3 := bumpState 6 s2
-  obtain ⟨_, hrec⟩ := undef_pure (.model .«ExceptionRecord») (by intro l state; exact ⟨_, rfl⟩) (nextLabel 721 s) s1
-  obtain ⟨_, hsp⟩ := undef_pure (.model .«PASpace») (by intro l state; exact ⟨_, rfl⟩) (nextLabel 137 s1) s2
+  obtain ⟨_, hrec⟩ := undef_pure (.model .«ExceptionRecord») (by intro l state; exact ⟨_, rfl⟩)
+      (nextLabel 721 s) s1
+  obtain ⟨_, hsp⟩ := undef_pure (.model .«PASpace») (by intro l state; exact ⟨_, rfl⟩) (nextLabel
+      137 s1) s2
   obtain ⟨_, hpa⟩ := undef_pure (.bits 56) (by trivial) (nextLabel 6 s2) s3
   simp only [undefExceptionRecord_run, undefPASpace_run, undefBits_run, s1, s2, s3] at hrec hsp hpa
   simp only [syndrome, hrec, hsp, hpa, smTrapRecord]
@@ -416,15 +435,18 @@ theorem raise_preserves (f : State → exception) : PreservesRegs (.raise f) := 
   intro _ _ h
   cases h
 
-theorem bump_preserves {k : Prog} (site : Nat) (h : PreservesRegs k) : PreservesRegs (.bump site k) :=
+theorem bump_preserves {k : Prog} (site : Nat) (h : PreservesRegs k) : PreservesRegs (.bump site k)
+    :=
   fun s t hrun => h (bumpState site s) t (by simpa only [Prog.run_bump] using hrun)
 
-theorem askEL2_preserves {k : Bool → Prog} (h : ∀ b, PreservesRegs (k b)) : PreservesRegs (askEL2 k) := by
+theorem askEL2_preserves {k : Bool → Prog} (h : ∀ b, PreservesRegs (k b)) : PreservesRegs (askEL2 k)
+    := by
   intro s t hrun
   rw [askEL2_run] at hrun
   exact (h _ _ _ hrun).trans (BtiStep.bumpsState_regs _ _)
 
-theorem askHost_preserves {k : Bool → Prog} (h : ∀ b, PreservesRegs (k b)) : PreservesRegs (askHost k) := by
+theorem askHost_preserves {k : Bool → Prog} (h : ∀ b, PreservesRegs (k b)) : PreservesRegs (askHost
+    k) := by
   intro s t hrun
   rw [askHost_run] at hrun
   exact (h _ _ _ hrun).trans (BtiStep.bumpsState_regs _ _)
@@ -520,7 +542,8 @@ theorem streamingGate_run (p : Prog) (t : State) (hl : t.regs.PSTATE.EL = EL0)
 
 theorem checkAdvSimd_run (p : Prog) (s : State) (h0 : s.regs.PSTATE.EL = EL0)
     (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true) :
-    EStateM.bind (AArch64_CheckFPAdvSIMDEnabled ()) (fun _ => p.run) s = (checkAdvSimd p).run s := by
+    EStateM.bind (AArch64_CheckFPAdvSIMDEnabled ()) (fun _ => p.run) s = (checkAdvSimd p).run s :=
+        by
   unfold checkAdvSimd
   rw [← checkFpen_run (checkStreaming p) s h0 h32 h64]
   change EStateM.bind (EStateM.bind (AArch64_CheckFPEnabled ()) (fun _ => modelStreamingGate))
@@ -532,7 +555,8 @@ theorem checkAdvSimd_run (p : Prog) (s : State) (h0 : s.regs.PSTATE.EL = EL0)
     exact gate
   · simp only [EStateM.bind, hb]
 
-theorem checkAdvSimd_preserves {p : Prog} (hp : PreservesRegs p) : PreservesRegs (checkAdvSimd p) := by
+theorem checkAdvSimd_preserves {p : Prog} (hp : PreservesRegs p) : PreservesRegs (checkAdvSimd p) :=
+    by
   have hEntry (el : BitVec 2) : PreservesRegs (enterStreamingTrap el) := by
     intro s t h
     rw [streamingTrap_entry_model] at h
@@ -550,7 +574,8 @@ theorem checkAdvSimd_preserves {p : Prog} (hp : PreservesRegs p) : PreservesRegs
     intro s t h
     rw [askFullA64_run] at h
     cases he : (fullA64Plan s.regs).1
-    · exact (ht _ _ (by simpa only [he, Bool.false_eq_true, ↓reduceIte] using h)).trans (BtiStep.bumpsState_regs _ _)
+    · exact (ht _ _ (by simpa only [he, Bool.false_eq_true, ↓reduceIte] using h)).trans
+        (BtiStep.bumpsState_regs _ _)
     · exact (hp _ _ (by simpa only [he, ↓reduceIte] using h)).trans (BtiStep.bumpsState_regs _ _)
   exact checkFpen_preserves (testRegs_preserves _ ha hp)
 
@@ -567,7 +592,8 @@ theorem testRegs_reads {ls : List Loc} {c : Regs → Bool} {y n : Prog} (hc : Re
     (hy : y.Reads ls) (hn : n.Reads ls) : (testRegs c y n).Reads ls :=
   .test (fun s s' h => hc s.regs s'.regs h) hy hn
 
-theorem agree_features {ls : List Loc} {r r' : Regs} (h : Agree ls r r') (hm : Loc.field .FeatureImpl ∈ ls) :
+theorem agree_features {ls : List Loc} {r r' : Regs} (h : Agree ls r r') (hm : Loc.field
+    .FeatureImpl ∈ ls) :
     r.FeatureImpl = r'.FeatureImpl := by
   have hp := congrArg (fun rs : Regs => rs.FeatureImpl) (h _ hm)
   exact hp
@@ -588,21 +614,31 @@ elab "simd_reads " mem:term : tactic => do
        agree_b32 h reg ($mem _ hm)
      have sm := agree_pstateField h .SM ($mem _ (by decide : Loc.pstate .SM ∈ accessReads))
      change r.PSTATE.SM = r'.PSTATE.SM at sm
-     simp only [hasEL2, hasEL3, nonSecure, secureEL2, secureEL2Allowed, hostBits, el2At, hostAt, el3TrapEnabled,
-       el3TrapUndefined, haltedAt, el2TrapFpenDisabled, el2TrapUsesFpen, el2TrapTfp, el1FpenDisabled,
+     simp only [hasEL2, hasEL3, nonSecure, secureEL2, secureEL2Allowed, hostBits, el2At, hostAt,
+         el3TrapEnabled,
+       el3TrapUndefined, haltedAt, el2TrapFpenDisabled, el2TrapUsesFpen, el2TrapTfp,
+           el1FpenDisabled,
        fullA64El1, fullA64El2, fullA64El3, streaming, hcrTge, featureAt_congr feat,
        Register.SCR_EL3, Register.HCR_EL2, Register.CPACR_EL1, Register.CPTR_EL2, Register.CPTR_EL3,
-       Register.SMCR_EL1, Register.SMCR_EL2, Register.SMCR_EL3, Register._EDSCR, Register.MDCCSR_EL0,
+       Register.SMCR_EL1, Register.SMCR_EL2, Register.SMCR_EL3, Register._EDSCR,
+           Register.MDCCSR_EL0,
        Regs.ref_BitVec_64, Regs.ref_BitVec_32,
        show r.bank_BitVec_64 .SCR_EL3 = r'.bank_BitVec_64 .SCR_EL3 from reg64 .SCR_EL3 (by decide),
        show r.bank_BitVec_64 .HCR_EL2 = r'.bank_BitVec_64 .HCR_EL2 from reg64 .HCR_EL2 (by decide),
-       show r.bank_BitVec_64 .CPACR_EL1 = r'.bank_BitVec_64 .CPACR_EL1 from reg64 .CPACR_EL1 (by decide),
-       show r.bank_BitVec_64 .CPTR_EL2 = r'.bank_BitVec_64 .CPTR_EL2 from reg64 .CPTR_EL2 (by decide),
-       show r.bank_BitVec_64 .CPTR_EL3 = r'.bank_BitVec_64 .CPTR_EL3 from reg64 .CPTR_EL3 (by decide),
-       show r.bank_BitVec_64 .SMCR_EL1 = r'.bank_BitVec_64 .SMCR_EL1 from reg64 .SMCR_EL1 (by decide),
-       show r.bank_BitVec_64 .SMCR_EL2 = r'.bank_BitVec_64 .SMCR_EL2 from reg64 .SMCR_EL2 (by decide),
-       show r.bank_BitVec_64 .SMCR_EL3 = r'.bank_BitVec_64 .SMCR_EL3 from reg64 .SMCR_EL3 (by decide),
-       show r.bank_BitVec_64 .MDCCSR_EL0 = r'.bank_BitVec_64 .MDCCSR_EL0 from reg64 .MDCCSR_EL0 (by decide),
+       show r.bank_BitVec_64 .CPACR_EL1 = r'.bank_BitVec_64 .CPACR_EL1 from reg64 .CPACR_EL1 (by
+           decide),
+       show r.bank_BitVec_64 .CPTR_EL2 = r'.bank_BitVec_64 .CPTR_EL2 from reg64 .CPTR_EL2 (by
+           decide),
+       show r.bank_BitVec_64 .CPTR_EL3 = r'.bank_BitVec_64 .CPTR_EL3 from reg64 .CPTR_EL3 (by
+           decide),
+       show r.bank_BitVec_64 .SMCR_EL1 = r'.bank_BitVec_64 .SMCR_EL1 from reg64 .SMCR_EL1 (by
+           decide),
+       show r.bank_BitVec_64 .SMCR_EL2 = r'.bank_BitVec_64 .SMCR_EL2 from reg64 .SMCR_EL2 (by
+           decide),
+       show r.bank_BitVec_64 .SMCR_EL3 = r'.bank_BitVec_64 .SMCR_EL3 from reg64 .SMCR_EL3 (by
+           decide),
+       show r.bank_BitVec_64 .MDCCSR_EL0 = r'.bank_BitVec_64 .MDCCSR_EL0 from reg64 .MDCCSR_EL0 (by
+           decide),
        show r.bank_BitVec_32 ._EDSCR = r'.bank_BitVec_32 ._EDSCR from reg32 ._EDSCR (by decide), sm]
     )))
 
@@ -620,7 +656,8 @@ theorem askEL2_reads (mem : ∀ l ∈ accessReads, l ∈ ls) {k : Bool → Prog}
 
 theorem askHost_reads (mem : ∀ l ∈ accessReads, l ∈ ls) {k : Bool → Prog}
     (hk : ∀ b, (k b).Reads ls) : (askHost k).Reads ls := by
-  have he : (askEL2 fun enabled => if enabled then testRegs hostBits (k true) (k false) else k false).Reads ls := by
+  have he : (askEL2 fun enabled =>
+      if enabled then testRegs hostBits (k true) (k false) else k false).Reads ls := by
     apply askEL2_reads mem
     intro enabled
     cases enabled
@@ -628,7 +665,8 @@ theorem askHost_reads (mem : ∀ l ∈ accessReads, l ∈ ls) {k : Bool → Prog
     · exact testRegs_reads (by simd_reads mem) (hk true) (hk false)
   unfold askHost
   exact testRegs_reads (by simd_reads mem)
-    (testRegs_reads (by simd_reads mem) (.bump (BtiStep.bumps_reads _ _ he)) (BtiStep.bumps_reads _ _ he)) (hk false)
+    (testRegs_reads (by simd_reads mem) (.bump (BtiStep.bumps_reads _ _ he)) (BtiStep.bumps_reads _
+        _ he)) (hk false)
 
 theorem fpTrap_reads (el : BitVec 2) : (fpTrap el).Reads ls :=
   .call (by intros; rfl) (fun _ => .done)
@@ -659,7 +697,8 @@ theorem askFullA64_reads (mem : ∀ l ∈ accessReads, l ∈ ls) {k : Bool → P
   have h3 : (testRegs (fun r => !hasEL3 r || fullA64El3 r) (k true) (k false)).Reads ls :=
     testRegs_reads (by simd_reads mem) (hk true) (hk false)
   have h2 : (askEL2 fun enabled =>
-      if enabled then testRegs fullA64El2 (testRegs (fun r => !hasEL3 r || fullA64El3 r) (k true) (k false)) (k false)
+      if enabled then testRegs fullA64El2 (testRegs (fun r => !hasEL3 r || fullA64El3 r) (k true) (k
+                        false)) (k false)
       else testRegs (fun r => !hasEL3 r || fullA64El3 r) (k true) (k false)).Reads ls := by
     apply askEL2_reads mem
     intro b
@@ -688,7 +727,8 @@ theorem checkAdvSimd_reads (mem : ∀ l ∈ accessReads, l ∈ ls) {p : Prog}
     intro b
     cases b
     · exact enterStreamingTrap_reads mem EL1
-    · exact testRegs_reads (by simd_reads mem) (enterStreamingTrap_reads mem EL2) (enterStreamingTrap_reads mem EL1)
+    · exact testRegs_reads (by simd_reads mem) (enterStreamingTrap_reads mem EL2)
+        (enterStreamingTrap_reads mem EL1)
   unfold checkAdvSimd checkStreaming
   apply checkFpen_reads mem
   apply testRegs_reads (by simd_reads mem) _ hp

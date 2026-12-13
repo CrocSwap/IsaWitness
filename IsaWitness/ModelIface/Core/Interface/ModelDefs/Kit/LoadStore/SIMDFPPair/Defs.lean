@@ -44,7 +44,8 @@ public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDFPPair.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDFPPair.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.LdstKit
@@ -103,9 +104,11 @@ set_option linter.unusedSimpArgs false
 def pairPrefix (mode : VectorPairAddressing) (op : MemOp) (rn : BitVec 5)
     (k : AccessDescriptor → BitVec 64 → Prog) : Prog :=
   checkFpen (BtiStep.bumps mode.sites <|
-    accASIMDProg op mode.nonTemp (mode.writeback || rn.toNat != 31) (fun acc => baseProg rn (k acc)))
+    accASIMDProg op mode.nonTemp (mode.writeback || rn.toNat != 31) (fun acc =>
+        baseProg rn (k acc)))
 
-noncomputable def frozenVectorPair (mode : VectorPairAddressing) (size : VectorPairSize) (op : MemOp)
+noncomputable def frozenVectorPair (mode : VectorPairAddressing) (size : VectorPairSize) (op :
+    MemOp)
     (rn : BitVec 5) (rt rt2 : Fin 32) (offset : BitVec 64) (unknown : Bool) : SailM Unit :=
   let execute := if mode.nonTemp then execute_aarch64_instrs_memory_pair_simdfp_no_alloc
     else execute_aarch64_instrs_memory_pair_simdfp_post_idx

@@ -15,7 +15,8 @@ public import IsaWitness.Base.Interface.Form
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SimdReg.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SimdReg.Defs` that ModelFacts
+statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.SimdReg
@@ -29,7 +30,8 @@ def readV (i : Fin 32) (n : Nat) (r : Regs) : BitVec n :=
 def updateZ (i : Fin 32) (value : BitVec 2048) (r : Regs) : Regs :=
   { r with _Z := r._Z.set i value }
 
-def updatedZValue {n : Nat} (old : BitVec 2048) (value : BitVec n) (vlen : Int) (zeroUpper : Bool) : BitVec 2048 :=
+def updatedZValue {n : Nat} (old : BitVec 2048) (value : BitVec n) (vlen : Int) (zeroUpper : Bool) :
+    BitVec 2048 :=
   if zeroUpper then value.zeroExtend 2048
   else Sail.BitVec.castWidth (Sail.BitVec.updateSubrange old
     (Sail.Int.toNatChecked (vlen - 1)) 0

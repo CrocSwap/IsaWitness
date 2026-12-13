@@ -23,7 +23,8 @@ public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.Memory.Defs.AccDescAtomicEL0` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.Memory.Defs.AccDescAtomicEL0`
+that ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.Mem
@@ -44,21 +45,25 @@ def newAccDescGPR0 (D : AccessDescriptor) (r : Regs) : AccessDescriptor :=
     mpam := mpamGPR0 r }
 
 /-- Generic EL0 descriptor program from a pure descriptor builder `f D r`. -/
-def accDescProg (f : AccessDescriptor → Regs → AccessDescriptor) (k : AccessDescriptor → Prog) : Prog :=
+def accDescProg (f : AccessDescriptor → Regs → AccessDescriptor) (k : AccessDescriptor → Prog) :
+    Prog :=
   .choose 769 (.model .AccessDescriptor) fun D =>
     .skip accSites (.peek (f D) k)
 
-def accAtomicOp0 (modop : MemAtomicOp) (acquire release tagchecked : Bool) (D : AccessDescriptor) (r : Regs) :
+def accAtomicOp0 (modop : MemAtomicOp) (acquire release tagchecked : Bool) (D : AccessDescriptor) (r
+    : Regs) :
     AccessDescriptor :=
   { newAccDescGPR0 D r with
     acqsc := acquire, relsc := release, atomicop := true, modop := modop,
     read := true, write := true, pan := true,
     tagchecked := tagchecked, transactional := tmeFlag r }
 
-def accAtomicOpProg (modop : MemAtomicOp) (acquire release tagchecked : Bool) (k : AccessDescriptor → Prog) : Prog :=
+def accAtomicOpProg (modop : MemAtomicOp) (acquire release tagchecked : Bool) (k : AccessDescriptor
+    → Prog) : Prog :=
   accDescProg (accAtomicOp0 modop acquire release tagchecked) k
 
-def accExLDST0 (memop : MemOp) (acqrel tagchecked : Bool) (D : AccessDescriptor) (r : Regs) : AccessDescriptor :=
+def accExLDST0 (memop : MemOp) (acqrel tagchecked : Bool) (D : AccessDescriptor) (r : Regs) :
+    AccessDescriptor :=
   { newAccDescGPR0 D r with
     acqsc := (acqrel && (memop == .MemOp_LOAD)),
     relsc := (acqrel && (memop == .MemOp_STORE)),

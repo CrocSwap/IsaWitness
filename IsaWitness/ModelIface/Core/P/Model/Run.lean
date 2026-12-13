@@ -47,7 +47,8 @@ namespace Prog
 
 @[simp] theorem run_skip (ks : Regs → List Nat) (k : Prog) (s : State) :
     (Prog.skip ks k).run s = k.run (skipState (ks s.regs) s) := by
-  simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, skipSites_run]
+  simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get,
+      skipSites_run]
 
 @[simp] theorem run_peek {α : Type} (f : Regs → α) (k : α → Prog) (s : State) :
     (Prog.peek f k).run s = (k (f s.regs)).run s := by
@@ -60,18 +61,22 @@ namespace Prog
       | .error e s' => .error e s' := by
   have hl := occLabel_run site s
   rcases h : u.run (nextLabel site s) (bumpState site s) with ⟨v, s'⟩ | ⟨e, s'⟩ <;>
-    simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, pure, EStateM.pure, hl, h]
+    simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, pure,
+        EStateM.pure, hl, h]
 
 @[simp] theorem run_test (c : State → Bool) (t e : Prog) (s : State) :
     (Prog.test c t e).run s = if c s then t.run s else e.run s := by
-  cases h : c s <;> simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, pure, EStateM.pure, h] <;> rfl
+  cases h : c s <;> simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get,
+      EStateM.get, pure, EStateM.pure, h] <;> rfl
 
 @[simp] theorem run_call {α : Type} (c : State → Call α) (k : α → Prog) (s : State) :
     (Prog.call c k).run s =
       match (c s).run s with
       | .ok v s' => (k v).run s'
       | .error e s' => .error e s' := by
-  rcases h : (c s).run s with ⟨v, s'⟩ | ⟨e, s'⟩ <;> simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, pure, EStateM.pure, h]
+  rcases h : (c s).run s with ⟨v,
+      s'⟩ | ⟨e, s'⟩ <;> simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get,
+              EStateM.get, pure, EStateM.pure, h]
 
 @[simp] theorem run_raise (e : State → ArmFull.exception) (s : State) :
     (Prog.raise e).run s = .error (.User (e s)) s := rfl

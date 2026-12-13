@@ -12,13 +12,16 @@ public import IsaWitness.ModelIface.Core.P.Kit.AddSubShift.Core.Defs
 
 /-! # LOAD/STORE kit: single-register transfers
 
-Shared register writes (`setX`, `setSP`), the SPE sample tail every general-purpose load/store ends with
+Shared register writes (`setX`, `setSP`), the SPE sample tail every general-purpose load/store ends
+with
 (`speTail`), the base register with the SP alignment check (`baseProg`), and the family core for
 `execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx`: the execute every general
-unsigned-offset, pre-index and post-index LDR*/STR* decode calls (only PRFM calls the `_unsigned` execute). -/
+unsigned-offset, pre-index and post-index LDR*/STR* decode calls (only PRFM calls the `_unsigned`
+execute). -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem IsaWitness.Std.MemStep
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem
+    IsaWitness.Std.MemStep
 open IsaWitness.Std.Forms.AddSubShift
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false

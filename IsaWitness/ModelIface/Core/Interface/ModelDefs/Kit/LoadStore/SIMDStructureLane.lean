@@ -46,7 +46,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDF
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDStructureLane` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDStructureLane`
+that ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.LdstKit
@@ -74,7 +75,8 @@ def StructureSize.bits (sz : StructureSize) : Nat := if sz.quad then 128 else 64
 
 def StructureSize.elements (sz : StructureSize) : Nat := sz.bits / sz.lane.bits
 
-noncomputable def loadStructureLaneModel (sz : StructureSize) (e : Int) (rt : Int) (addr : BitVec 64)
+noncomputable def loadStructureLaneModel (sz : StructureSize) (e : Int) (rt : Int) (addr : BitVec
+    64)
     (acc : AccessDescriptor) : SailM (BitVec sz.bits) := do
   let current ← V_read rt sz.bits
   let lane ← Mem_read addr sz.lane.bytes acc
@@ -82,7 +84,8 @@ noncomputable def loadStructureLaneModel (sz : StructureSize) (e : Int) (rt : In
   V_set rt sz.bits updated
   pure updated
 
-noncomputable def storeStructureLaneModel (sz : StructureSize) (e : Int) (rt : Int) (addr : BitVec 64)
+noncomputable def storeStructureLaneModel (sz : StructureSize) (e : Int) (rt : Int) (addr : BitVec
+    64)
     (acc : AccessDescriptor) : SailM (BitVec sz.bits) := do
   let current ← V_read rt sz.bits
   let lane ← Elem_read current e sz.lane.bits

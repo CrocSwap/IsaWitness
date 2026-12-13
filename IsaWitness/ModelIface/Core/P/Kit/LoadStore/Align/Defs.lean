@@ -13,8 +13,10 @@ public import IsaWitness.ModelIface.Core.P.Model.AlwaysErr
 
 /-! # LOAD/STORE kit: the SP alignment check at EL0
 
-`S1TranslationRegime EL0` as a value and a draw-site list (`regime0`, `regime0Sites`), `SCTLR_read__1` at EL0
-(`sctlr0`, one more draw at 667), and `CheckSPAlignment` as a program (`spCheckProg`), with run lemmas. -/
+`S1TranslationRegime EL0` as a value and a draw-site list (`regime0`, `regime0Sites`),
+`SCTLR_read__1` at EL0
+(`sctlr0`, one more draw at 667), and `CheckSPAlignment` as a program (`spCheckProg`), with run
+lemmas. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.BtiStep

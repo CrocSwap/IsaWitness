@@ -16,15 +16,18 @@ public import IsaWitness.Base.Interface.Form
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.RangeTransfer.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.RangeTransfer.Defs`
+that ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.RangeTransfer
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 set_option autoImplicit false
-def programFrom {α : Type} (start : Nat) : Nat → (Nat → α → (α → Prog) → Prog) → α → (α → Prog) → Prog
+def programFrom {α : Type} (start : Nat) : Nat → (Nat → α → (α → Prog) → Prog) → α → (α → Prog) →
+    Prog
   | 0, _, accum, next => next accum
-  | n + 1, step, accum, next => step start accum fun value => programFrom (start + 1) n step value next
+  | n + 1, step, accum, next =>
+      step start accum fun value => programFrom (start + 1) n step value next
 
 def program {α : Type} (count : Nat) (step : Nat → α → (α → Prog) → Prog)
     (accum : α) (next : α → Prog) : Prog := programFrom 0 count step accum next

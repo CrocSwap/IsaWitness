@@ -22,18 +22,23 @@ private theorem predCount (n : Nat) (hn : 0 < n) :
   simp only [Int.toNatChecked, h, ↓reduceIte, Int.toNat_of_nonneg]
 
 private theorem sourceLoadTest (load : Bool) :
-    ((if load then MemOp.MemOp_LOAD else .MemOp_STORE) == .MemOp_LOAD) = load := by cases load <;> rfl
+    ((if load then MemOp.MemOp_LOAD else .MemOp_STORE) == .MemOp_LOAD) = load := by
+        cases load <;> rfl
 
 theorem sourceStructureTransfers_eq (sz : StructureSize) (shape : StructureShape) (load : Bool)
     (address : BitVec 64) (acc : AccessDescriptor) (rt : Fin 32) (a : StructureCarry sz) :
-    sourceStructureTransfers sz shape (if load then .MemOp_LOAD else .MemOp_STORE) address acc rt a =
+    sourceStructureTransfers sz shape (if load then .MemOp_LOAD else .MemOp_STORE) address acc rt a
+        =
       structureTransfersModel sz shape load address acc rt a := by
   obtain ⟨off, seed, cursor⟩ := a
   obtain ⟨q, lane⟩ := sz
   cases lane <;> cases load <;>
-    simp only [sourceStructureTransfers, structureTransfersModel, structureElementsModel, structureRegistersModel,
-      elementModel, loadStructureLaneModel, storeStructureLaneModel, resetStructureRegister, sourceIterationRegister,
-      RangeTransfer.model, RangeFold.bounds, predCount _ shape.repeatsPositive, predCount _ shape.registersPositive,
+    simp only [sourceStructureTransfers, structureTransfersModel, structureElementsModel,
+        structureRegistersModel,
+      elementModel, loadStructureLaneModel, storeStructureLaneModel, resetStructureRegister,
+          sourceIterationRegister,
+      RangeTransfer.model, RangeFold.bounds, predCount _ shape.repeatsPositive, predCount _
+          shape.registersPositive,
       sourceLoadTest, show (MemOp.MemOp_STORE == .MemOp_LOAD) = false by decide,
       show (MemOp.MemOp_LOAD == .MemOp_LOAD) = true by decide,
       Bool.false_eq_true, Bool.true_eq, ↓reduceIte, bind_assoc, map_eq_pure_bind, pure_bind,

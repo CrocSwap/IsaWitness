@@ -62,12 +62,14 @@ public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDSingleStructure.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10
+`IsaWitness.Std.Kit.LoadStore.SIMDSingleStructure.Defs` that ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.LdstKit
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Mem IsaWitness.Std.MemStep IsaWitness.Std.SimdAccess IsaWitness.Std.Regime
+open IsaWitness.Std IsaWitness.Std.Mem IsaWitness.Std.MemStep IsaWitness.Std.SimdAccess
+    IsaWitness.Std.Regime
 open IsaWitness.Std.Forms.ScalarFP (ProgramEffects)
 open IsaWitness.Std.UserView
 set_option autoImplicit false
@@ -75,7 +77,8 @@ set_option maxRecDepth 4096
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 inductive SingleStructureFormat : Bool → Type where
-  | lane {load : Bool} (width : StructureLaneSize) (index : Fin (StructureSize.elements ⟨true, width⟩)) :
+  | lane {load : Bool} (width : StructureLaneSize) (index : Fin (StructureSize.elements ⟨true,
+      width⟩)) :
       SingleStructureFormat load
   | replicate (size : StructureSize) : SingleStructureFormat true
 
@@ -116,19 +119,22 @@ noncomputable def singleBody (load : Bool) (format : SingleStructureFormat load)
   let stride ← transferModel load format rt base acc
   structureExitModel rn post base stride
 
-noncomputable def singleStructureModel (load : Bool) (format : SingleStructureFormat load) (rn : BitVec 5)
+noncomputable def singleStructureModel (load : Bool) (format : SingleStructureFormat load) (rn :
+    BitVec 5)
     (post : Option (BitVec 5)) (rt : Fin 32) : SailM Unit := do
   CheckFPAdvSIMDEnabled64 ()
   singleBody load format rn post rt
 
-noncomputable def singleRawModel (quad load : Bool) (format : SingleStructureFormat load) (rn : BitVec 5)
+noncomputable def singleRawModel (quad load : Bool) (format : SingleStructureFormat load) (rn :
+    BitVec 5)
     (post : Option (BitVec 5)) (rt : Fin 32) (unused ignoredIndex : Int) : SailM Unit :=
   let m := post.elim unused (fun rm => (rm.toNat : Int))
   let tagged := structureTag rn post
   match format with
   | .lane width index =>
     let sz : StructureSize := ⟨quad, width⟩
-    execute_aarch64_instrs_memory_vector_single_no_wb sz.bits width.bits index.val m (structureOp load)
+    execute_aarch64_instrs_memory_vector_single_no_wb sz.bits width.bits index.val m (structureOp
+        load)
       rn.toNat false false 1 rt.val tagged post.isSome
   | .replicate sz =>
     execute_aarch64_instrs_memory_vector_single_no_wb sz.bits sz.lane.bits ignoredIndex m

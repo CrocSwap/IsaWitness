@@ -60,7 +60,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDS
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDStructureAccess.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10
+`IsaWitness.Std.Kit.LoadStore.SIMDStructureAccess.Defs` that ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.LdstKit
@@ -80,7 +81,8 @@ def structureSPEModel : SailM Unit := do
 noncomputable def structureWriteBaseModel (rn : BitVec 5) (address : BitVec 64) : SailM Unit :=
   if rn.toNat = 31 then SP_set address else X_set rn.toNat 64 address
 
-noncomputable def structurePostUpdateModel (rn rm : BitVec 5) (base stride : BitVec 64) : SailM Unit := do
+noncomputable def structurePostUpdateModel (rn rm : BitVec 5) (base stride : BitVec 64) : SailM Unit
+    := do
   let offset ← (if rm.toNat = 31 then pure stride else X_read rm.toNat 64 : SailM (BitVec 64))
   structureWriteBaseModel rn (base + offset)
 

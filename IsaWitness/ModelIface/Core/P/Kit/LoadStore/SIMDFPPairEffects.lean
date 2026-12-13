@@ -19,22 +19,27 @@ set_option autoImplicit false
 
 namespace IsaWitness.Std.LdstKit
 
-private theorem pairPrefix_effects (mode : VectorPairAddressing) (load : Bool) (op : MemOp) (rn : BitVec 5)
+private theorem pairPrefix_effects (mode : VectorPairAddressing) (load : Bool) (op : MemOp) (rn :
+    BitVec 5)
     (k : AccessDescriptor → BitVec 64 → Prog) (tail : ∀ acc a, PairEffects mode load (k acc a)) :
     PairEffects mode load (pairPrefix mode op rn k) := by
   have trap : CallKind.fpAccessTrap ∈ (if load then .branchTargetException :: vectorCalls load
       else vectorCalls load) := by cases load <;> decide
-  have alignment : CallKind.spAlignmentFault ∈ (if load then .branchTargetException :: vectorCalls load
+  have alignment : CallKind.spAlignmentFault ∈ (if load then
+      .branchTargetException :: vectorCalls load
       else vectorCalls load) := by cases load <;> decide
   have descriptor : 769 ∈ pairChoices load := by cases load <;> decide
   unfold pairPrefix accASIMDProg
-  refine ProgramEffects.checkFpen trap (ProgramEffects.bumps _ (.choose descriptor (fun seed => ?_)))
+  refine ProgramEffects.checkFpen trap (ProgramEffects.bumps _ (.choose descriptor (fun seed =>
+      ?_)))
   have acc : PairEffects mode load (.peek
-      (accASIMD0 op mode.nonTemp (mode.writeback || rn.toNat != 31) seed) (fun v => baseProg rn (k v))) :=
+      (accASIMD0 op mode.nonTemp (mode.writeback || rn.toNat != 31) seed) (fun v =>
+          baseProg rn (k v))) :=
     .peek (fun v => vectorBase_effects alignment rn (k v) (tail v))
   exact ⟨.skip acc.writes, .skip acc.calls, .skip acc.choices⟩
 
-theorem vectorExit_effects (mode : VectorPairAddressing) (load : Bool) (rn : BitVec 5) (address : BitVec 64)
+theorem vectorExit_effects (mode : VectorPairAddressing) (load : Bool) (rn : BitVec 5) (address :
+    BitVec 64)
     {cs : List CallKind} {ks : List Nat} :
     ProgramEffects (pairWrites mode load) cs ks (vectorPairExit mode rn address) := by
   have spe : ProgramEffects (pairWrites mode load) cs ks speSIMDFPTail :=
@@ -59,14 +64,16 @@ theorem vectorExit_effects (mode : VectorPairAddressing) (load : Bool) (rn : Bit
   · exact spe
 
 theorem strVectorPair_effects (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5)
-    (rt rt2 : Fin 32) (offset : BitVec 64) : PairEffects mode false (strVectorPairProg mode size rn rt rt2 offset) :=
+    (rt rt2 : Fin 32) (offset : BitVec 64) : PairEffects mode false (strVectorPairProg mode size rn
+        rt rt2 offset) :=
   pairPrefix_effects _ false _ _ _ fun _ base => .peek fun _ => .peek fun _ =>
     .call (fun _ => (by decide : CallKind.write ∈ vectorCalls false)) fun _ =>
     .call (fun _ => (by decide : CallKind.write ∈ vectorCalls false)) fun _ =>
       vectorExit_effects mode false rn (base + offset)
 
 private theorem pairEffects_then {mode : VectorPairAddressing} {p q : Prog}
-    (hp : PairEffects mode true p) (hq : PairEffects mode true q) : PairEffects mode true (p.thenProg q) :=
+    (hp : PairEffects mode true p) (hq : PairEffects mode true q) : PairEffects mode true
+        (p.thenProg q) :=
   ⟨Prog.thenProg_writes hp.writes hq.writes, Prog.thenProg_calls hp.calls hq.calls,
     Prog.thenProg_choiceSites hp.choices hq.choices⟩
 
@@ -77,11 +84,13 @@ theorem ldrVectorPair_effects (mode : VectorPairAddressing) (size : VectorPairSi
   intro acc base
   have read : CallKind.read ∈ .branchTargetException :: vectorCalls true := by decide
   refine .call (fun _ => read) (fun left => .call (fun _ => read) (fun right => ?_))
-  have vw (r : Fin 32) (v : BitVec size.transfer.bits) : PairEffects mode true (SimdReg.writeV r (fun _ => v)) :=
+  have vw (r : Fin 32) (v : BitVec size.transfer.bits) : PairEffects mode true (SimdReg.writeV r
+      (fun _ => v)) :=
     SimdReg.writeV_effects _ _ (List.mem_append_left _ (by simp [vectorWrites])) (by decide)
   have write (v w : BitVec size.transfer.bits) :
       PairEffects mode true (writeVectorPair rt rt2 v w (vectorPairExit mode rn (base + offset))) :=
-    pairEffects_then (vw rt v) (pairEffects_then (vw rt2 w) (vectorExit_effects mode true rn (base + offset)))
+    pairEffects_then (vw rt v) (pairEffects_then (vw rt2 w) (vectorExit_effects mode true rn (base +
+        offset)))
   cases unknown
   · exact write left right
   · exact .choose (by decide) (fun v => .choose (by decide) (write v))

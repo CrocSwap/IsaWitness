@@ -47,13 +47,13 @@ set_option autoImplicit false in
 class _root_.IsaWitness.ModelIface.ModelFacts.Kit.SysTableCore.Restoring.Facts : Prop where
   rawWriteT_restoringXt : ∀ (t : BitVec 5) (op0 : BitVec 2) (op1 : BitVec 3) (crn : BitVec 4) (op2
       : BitVec 3) (crm : BitVec 4) (tail : BitVec 64 → SailME Unit Unit),
-      rawWriteT t (fun el r b => AArch64_AutoGen_SysRegWriteRestoringXt el op0 op1 crn op2 crm
-          t.toNat r b) tail =
+      rawWriteT t (fun el r b =>
+          AArch64_AutoGen_SysRegWriteRestoringXt el op0 op1 crn op2 crm t.toNat r b) tail =
         rawWriteT t (fun el _ _ => AArch64_AutoGen_SysRegWrite el op0 op1 crn op2 crm t.toNat) tail
   rawWrite_restoringXt : ∀ (t : BitVec 5) (op0 : BitVec 2) (op1 : BitVec 3) (crn : BitVec 4) (op2 :
       BitVec 3) (crm : BitVec 4),
-      rawWriteT t (fun el r b => AArch64_AutoGen_SysRegWriteRestoringXt el op0 op1 crn op2 crm
-          t.toNat r b)
+      rawWriteT t (fun el r b =>
+          AArch64_AutoGen_SysRegWriteRestoringXt el op0 op1 crn op2 crm t.toNat r b)
           (fun _ => pure ()) =
         rawWrite t (fun el => AArch64_AutoGen_SysRegWrite el op0 op1 crn op2 crm t.toNat)
 end IsaWitness.Std.SysTable

@@ -11,9 +11,12 @@ public import IsaWitness.ModelIface.Core.P.Model.Run
 /-!
 # Model functions that never return normally
 
-`AlwaysErr m`: every run of `m` ends in an error. `ae_auto [lemmas]` proves it structurally (binds, `if`, `let`/`have`,
-`do` join points, `match`), closing leaves with the given lemmas; it builds the proof term directly, with no
-unification search, so it scales to long model bodies. Exception entry (`AArch64_TakeException` and its debug-state
+`AlwaysErr m`: every run of `m` ends in an error. `ae_auto [lemmas]` proves it structurally (binds,
+`if`, `let`/`have`,
+`do` join points, `match`), closing leaves with the given lemmas; it builds the proof term directly,
+with no
+unification search, so it scales to long model bodies. Exception entry (`AArch64_TakeException` and
+its debug-state
 variant, and the branch-target exception) never returns normally: after entry the model throws
 `Error_ExceptionTaken`.
 -/

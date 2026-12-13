@@ -8,7 +8,8 @@ public import IsaWitness.ModelIface.Core.P.Model.SimdAccess
 
 @[expose] public noncomputable section
 
--- CORE: The model's current-EL execution-state and SVE/SME enable queries preserve registers and consume ordered draws.
+-- CORE: The model's current-EL execution-state and SVE/SME enable queries preserve registers and
+-- consume ordered draws.
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess
 set_option autoImplicit false

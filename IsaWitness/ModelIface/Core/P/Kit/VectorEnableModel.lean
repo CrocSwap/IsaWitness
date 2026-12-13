@@ -40,7 +40,8 @@ theorem isOriginalSVEEnabled_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   have hs012 : BtiStep.bumpsState ((620 :: el0Sites s.regs) ++ hostSites s.regs) s = s2 := by
     simp only [BtiStep.bumpsState, List.foldl_append]
     rfl
-  have hs0123 : BtiStep.bumpsState ((620 :: el0Sites s.regs) ++ hostSites s.regs ++ el2Sites s.regs) s = s3 := by
+  have hs0123 : BtiStep.bumpsState ((620 :: el0Sites s.regs) ++ hostSites s.regs ++ el2Sites s.regs)
+      s = s3 := by
     simp only [BtiStep.bumpsState, List.foldl_append]
     rfl
   simp only [List.cons_append, List.append_assoc] at hs012 hs0123
@@ -52,7 +53,8 @@ theorem isOriginalSVEEnabled_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
       .ok (.ok (oracleChoiceSource.chooseAt .bool (nextLabel 620 s) t.choiceState)) t :=
     lift_ok _ _ _ _ (draw0 _ _)
   have label : ((liftM (PreSail.occLabel 620) : SailME Bool ChoiceLabel) :
-      SailM (Except (Sail.Error exception ⊕ Bool) ChoiceLabel)) s = .ok (.ok (nextLabel 620 s)) s0 :=
+      SailM (Except (Sail.Error exception ⊕ Bool) ChoiceLabel)) s = .ok (.ok (nextLabel 620 s)) s0
+          :=
     lift_ok _ _ _ _ (occLabel_run _ _)
   have vhe (t : State) : HaveVirtHostExt () t = .ok (featureAt t.regs .FEAT_VHE) t :=
     feature_run .FEAT_VHE t
@@ -65,8 +67,10 @@ theorem isOriginalSVEEnabled_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   · cases host0 : hostAt s.regs <;> cases h2 : el2At s.regs <;> cases h3 : hasEL3 s.regs <;>
       rcases bit2_cases (_get_CPACR_EL1_Type_ZEN (s.regs.bank_BitVec_64 .CPACR_EL1))
         with b1 | b1 | b1 | b1 <;>
-      simp (config := {decide := true}) [enabledPlan, mode0, host0, h2, h3, el1Blocked, el2Blocked, el3Blocked, el2TrapUsesFpen,
-        el0, hs1, hs2, hs3, b1, hs01, hs012, hs0123, fpenCase, sail_ite_apply, EStateM.pure, EStateM.bind,
+      simp (config := {decide := true}) [enabledPlan, mode0, host0, h2, h3, el1Blocked, el2Blocked,
+          el3Blocked, el2TrapUsesFpen,
+        el0, hs1, hs2, hs3, b1, hs01, hs012, hs0123, fpenCase, sail_ite_apply, EStateM.pure,
+            EStateM.bind,
         ExceptT.bindCont, lift_read (β := Bool), lift_ok (β := Bool) _ _ _ _ host,
         lift_ok (β := Bool) _ _ _ _ el2, lift_ok (β := Bool) _ _ _ _ lvl3,
         lift_ok (β := Bool) _ _ _ _ (vhe _), SailME.throw, PreSail.PreSailME.throw,
@@ -76,16 +80,19 @@ theorem isOriginalSVEEnabled_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
       by_cases e2h : _get_HCR_EL2_Type_E2H (s.regs.bank_BitVec_64 .HCR_EL2) = 1#1 <;>
       by_cases e3 : _get_CPTR_EL3_Type_EZ (s.regs.bank_BitVec_64 .CPTR_EL3) = 0#1 <;>
       by_cases trap : _get_CPTR_EL2_Type_TZ (s.regs.bank_BitVec_64 .CPTR_EL2) = 1#1 <;>
-        simp (config := {decide := true}) [v, e2h, e3, trap, h2, h3, el0, hs1, hs2, hs3, mode0, hs01, hs012, hs0123, fpenCase,
+        simp (config := {decide := true}) [v, e2h, e3, trap, h2, h3, el0, hs1, hs2, hs3, mode0,
+            hs01, hs012, hs0123, fpenCase,
           sail_ite_apply, EStateM.pure, EStateM.bind, ExceptT.bindCont, lift_read (β := Bool),
-          lift_ok (β := Bool) _ _ _ _ host, lift_ok (β := Bool) _ _ _ _ el2, lift_ok (β := Bool) _ _ _ _ lvl3,
+          lift_ok (β := Bool) _ _ _ _ host, lift_ok (β := Bool) _ _ _ _ el2, lift_ok (β := Bool) _ _
+              _ _ lvl3,
           lift_ok (β := Bool) _ _ _ _ (vhe _), SailME.throw, PreSail.PreSailME.throw,
           Sail.BitVec.extractLsb, BitVec.extractLsb, pure] <;> try rfl <;> try rfl
     all_goals
       rcases bit2_cases (_get_CPTR_EL2_Type_ZEN (s.regs.bank_BitVec_64 .CPTR_EL2))
         with b2 | b2 | b2 | b2 <;>
       by_cases htge : _get_HCR_EL2_Type_TGE (s.regs.bank_BitVec_64 .HCR_EL2) = 1#1 <;>
-      simp (config := {decide := true}) [b2, htge, v, e2h, e3, trap, Sail.BitVec.extractLsb, BitVec.extractLsb, fpenCase,
+      simp (config := {decide := true}) [b2, htge, v, e2h, e3, trap, Sail.BitVec.extractLsb,
+          BitVec.extractLsb, fpenCase,
         el0, hs1, hs2, hs3, h2, h3, sail_ite_apply, EStateM.pure, EStateM.bind, ExceptT.bindCont,
         lift_read (β := Bool), lift_ok (β := Bool) _ _ _ _ host, lift_ok (β := Bool) _ _ _ _ el2,
         lift_ok (β := Bool) _ _ _ _ lvl3, SailME.throw, PreSail.PreSailME.throw, pure] <;> try rfl
@@ -116,7 +123,8 @@ theorem isSMEEnabled_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   have hs012 : BtiStep.bumpsState ((621 :: el0Sites s.regs) ++ hostSites s.regs) s = s2 := by
     simp only [BtiStep.bumpsState, List.foldl_append]
     rfl
-  have hs0123 : BtiStep.bumpsState ((621 :: el0Sites s.regs) ++ hostSites s.regs ++ el2Sites s.regs) s = s3 := by
+  have hs0123 : BtiStep.bumpsState ((621 :: el0Sites s.regs) ++ hostSites s.regs ++ el2Sites s.regs)
+      s = s3 := by
     simp only [BtiStep.bumpsState, List.foldl_append]
     rfl
   simp only [List.cons_append, List.append_assoc] at hs012 hs0123
@@ -128,7 +136,8 @@ theorem isSMEEnabled_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
       .ok (.ok (oracleChoiceSource.chooseAt .bool (nextLabel 621 s) t.choiceState)) t :=
     lift_ok _ _ _ _ (draw0 _ _)
   have label : ((liftM (PreSail.occLabel 621) : SailME Bool ChoiceLabel) :
-      SailM (Except (Sail.Error exception ⊕ Bool) ChoiceLabel)) s = .ok (.ok (nextLabel 621 s)) s0 :=
+      SailM (Except (Sail.Error exception ⊕ Bool) ChoiceLabel)) s = .ok (.ok (nextLabel 621 s)) s0
+          :=
     lift_ok _ _ _ _ (occLabel_run _ _)
   have vhe (t : State) : HaveVirtHostExt () t = .ok (featureAt t.regs .FEAT_VHE) t :=
     feature_run .FEAT_VHE t
@@ -141,8 +150,10 @@ theorem isSMEEnabled_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   · cases host0 : hostAt s.regs <;> cases h2 : el2At s.regs <;> cases h3 : hasEL3 s.regs <;>
       rcases bit2_cases (_get_CPACR_EL1_Type_SMEN (s.regs.bank_BitVec_64 .CPACR_EL1))
         with b1 | b1 | b1 | b1 <;>
-      simp (config := {decide := true}) [enabledPlan, mode0, host0, h2, h3, el1Blocked, el2Blocked, el3Blocked, el2TrapUsesFpen,
-        el0, hs1, hs2, hs3, b1, hs01, hs012, hs0123, fpenCase, sail_ite_apply, EStateM.pure, EStateM.bind,
+      simp (config := {decide := true}) [enabledPlan, mode0, host0, h2, h3, el1Blocked, el2Blocked,
+          el3Blocked, el2TrapUsesFpen,
+        el0, hs1, hs2, hs3, b1, hs01, hs012, hs0123, fpenCase, sail_ite_apply, EStateM.pure,
+            EStateM.bind,
         ExceptT.bindCont, lift_read (β := Bool), lift_ok (β := Bool) _ _ _ _ host,
         lift_ok (β := Bool) _ _ _ _ el2, lift_ok (β := Bool) _ _ _ _ lvl3,
         lift_ok (β := Bool) _ _ _ _ (vhe _), SailME.throw, PreSail.PreSailME.throw,
@@ -152,16 +163,19 @@ theorem isSMEEnabled_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
       by_cases e2h : _get_HCR_EL2_Type_E2H (s.regs.bank_BitVec_64 .HCR_EL2) = 1#1 <;>
       by_cases e3 : _get_CPTR_EL3_Type_ESM (s.regs.bank_BitVec_64 .CPTR_EL3) = 0#1 <;>
       by_cases trap : _get_CPTR_EL2_Type_TSM (s.regs.bank_BitVec_64 .CPTR_EL2) = 1#1 <;>
-        simp (config := {decide := true}) [v, e2h, e3, trap, h2, h3, el0, hs1, hs2, hs3, mode0, hs01, hs012, hs0123, fpenCase,
+        simp (config := {decide := true}) [v, e2h, e3, trap, h2, h3, el0, hs1, hs2, hs3, mode0,
+            hs01, hs012, hs0123, fpenCase,
           sail_ite_apply, EStateM.pure, EStateM.bind, ExceptT.bindCont, lift_read (β := Bool),
-          lift_ok (β := Bool) _ _ _ _ host, lift_ok (β := Bool) _ _ _ _ el2, lift_ok (β := Bool) _ _ _ _ lvl3,
+          lift_ok (β := Bool) _ _ _ _ host, lift_ok (β := Bool) _ _ _ _ el2, lift_ok (β := Bool) _ _
+              _ _ lvl3,
           lift_ok (β := Bool) _ _ _ _ (vhe _), SailME.throw, PreSail.PreSailME.throw,
           Sail.BitVec.extractLsb, BitVec.extractLsb, pure] <;> try rfl <;> try rfl
     all_goals
       rcases bit2_cases (_get_CPTR_EL2_Type_SMEN (s.regs.bank_BitVec_64 .CPTR_EL2))
         with b2 | b2 | b2 | b2 <;>
       by_cases htge : _get_HCR_EL2_Type_TGE (s.regs.bank_BitVec_64 .HCR_EL2) = 1#1 <;>
-      simp (config := {decide := true}) [b2, htge, v, e2h, e3, trap, Sail.BitVec.extractLsb, BitVec.extractLsb, fpenCase,
+      simp (config := {decide := true}) [b2, htge, v, e2h, e3, trap, Sail.BitVec.extractLsb,
+          BitVec.extractLsb, fpenCase,
         el0, hs1, hs2, hs3, h2, h3, sail_ite_apply, EStateM.pure, EStateM.bind, ExceptT.bindCont,
         lift_read (β := Bool), lift_ok (β := Bool) _ _ _ _ host, lift_ok (β := Bool) _ _ _ _ el2,
         lift_ok (β := Bool) _ _ _ _ lvl3, SailME.throw, PreSail.PreSailME.throw, pure] <;> try rfl
@@ -170,7 +184,8 @@ theorem isSMEEnabled_run (s : State) (el0 : s.regs.PSTATE.EL = EL0)
 
 
 theorem askEnabled_run (k : Bool → Prog) (s : State) :
-    (askEnabled k).run s = (k (activePlan s.regs).1).run (BtiStep.bumpsState (activePlan s.regs).2 s) := by
+    (askEnabled k).run s = (k (activePlan s.regs).1).run (BtiStep.bumpsState (activePlan s.regs).2
+        s) := by
   cases a : streaming s.regs <;> cases b : featureAt s.regs .FEAT_SVE <;>
     simp [askEnabled, activePlan, testRegs, a, b, queryMode_run, BtiStep.bumpsState]
 

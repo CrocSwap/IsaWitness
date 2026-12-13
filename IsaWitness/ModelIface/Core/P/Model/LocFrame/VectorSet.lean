@@ -14,7 +14,8 @@ set_option maxRecDepth 8192
 
 namespace IsaWitness.Std
 
-theorem vset_frame {α : Type} {n : Nat} (v : Vector α n) (i j : Nat) (hi : i < n) (hj : j < n) (a : α)
+theorem vset_frame {α : Type} {n : Nat} (v : Vector α n) (i j : Nat) (hi : i < n) (hj : j < n) (a :
+    α)
     (h : i ≠ j) : (v.set i a hi).set j v[j] hj = v.set i a hi := by
   apply Vector.ext; intro k hk
   by_cases hkj : k = j

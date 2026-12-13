@@ -19,7 +19,8 @@ public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.FeatureProgram` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.FeatureProgram` that ModelFacts
+statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.FeatureProgram
@@ -31,8 +32,10 @@ class WrapProofs : Prop where
     Prog.Reads (.field .FeatureImpl :: spec.reads)
       (.test (fun s => featureAt s.regs f) (spec.prog x) (.raise (fun _ => .Error_Undefined ())))
 
-def wrap [P : WrapProofs] {F : Type} (f : Feature) (spec : BtiStep.ExecSpec F) : BtiStep.ExecSpec F where
-  prog x := .test (fun s => featureAt s.regs f) (spec.prog x) (.raise (fun _ => .Error_Undefined ()))
+def wrap [P : WrapProofs] {F : Type} (f : Feature) (spec : BtiStep.ExecSpec F) : BtiStep.ExecSpec F
+    where
+  prog x := .test (fun s => featureAt s.regs f) (spec.prog x) (.raise (fun _ =>
+      .Error_Undefined ()))
   reads := .field .FeatureImpl :: spec.reads
   prog_reads x := P.prog_reads f spec x
   bti_reads l hl := List.mem_cons_of_mem _ (spec.bti_reads l hl)

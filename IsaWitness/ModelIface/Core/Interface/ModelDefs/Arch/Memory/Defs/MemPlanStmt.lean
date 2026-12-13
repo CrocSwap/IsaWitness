@@ -12,13 +12,15 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.UserView.LocA
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Arch.Memory.Defs.MemPlanStmt` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Arch.Memory.Defs.MemPlanStmt` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.Mem.Store
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
 open IsaWitness.Std.Mem
-/-- A data load descriptor: GPR or SIMD&FP, a read, not exclusive / atomic / RCW (acquire-release free). -/
+/-- A data load descriptor: GPR or SIMD&FP, a read, not exclusive / atomic / RCW (acquire-release
+  free). -/
 structure DataLoadAcc (acc : AccessDescriptor) : Prop where
   data : acc.acctype = AccessType.AccessType_GPR ∨ acc.acctype = AccessType.AccessType_ASIMD
   write : acc.write = false

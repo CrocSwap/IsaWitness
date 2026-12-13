@@ -37,7 +37,8 @@ theorem structureTransfers_property (P : Prog → Prop) (sz : StructureSize) (sh
   · intro cursor
     exact more cursor.1
 
-theorem structure_reads (sz : StructureSize) (shape : StructureShape) (load : Bool) (rn : BitVec 5) (rt : Fin 32) :
+theorem structure_reads (sz : StructureSize) (shape : StructureShape) (load : Bool) (rn : BitVec 5)
+    (rt : Fin 32) :
     (structureProg sz shape load rn rt).Reads vectorMemoryReads := by
   apply checkAdvSimd_reads vector_access
   apply BtiStep.bumps_reads
@@ -55,13 +56,15 @@ theorem structure_reads (sz : StructureSize) (shape : StructureShape) (load : Bo
           Prog.thenProg_reads (vectorWrite_reads a.2 (structureElemPut sz e current v)) (tail _)
   · exact fun _ => speSIMDFPTail_reads
 
-theorem vectorMemoryAdvSimd_effects (load : Bool) {ws : List Loc} {p : Prog} (tail : ProgramEffects ws (structureCalls load) (structureChoices load) p) :
+theorem vectorMemoryAdvSimd_effects (load : Bool) {ws : List Loc} {p : Prog} (tail : ProgramEffects
+    ws (structureCalls load) (structureChoices load) p) :
     ProgramEffects ws (structureCalls load) (structureChoices load) (checkAdvSimd p) := by
   have fp : CallKind.fpAccessTrap ∈ structureCalls load := by cases load <;> decide
   have site1 : 721 ∈ structureChoices load := by cases load <;> decide
   have site2 : 137 ∈ structureChoices load := by cases load <;> decide
   have site3 : 6 ∈ structureChoices load := by cases load <;> decide
-  have trap (el : BitVec 2) : ProgramEffects ws (structureCalls load) (structureChoices load) (enterStreamingTrap el) :=
+  have trap (el : BitVec 2) : ProgramEffects ws (structureCalls load) (structureChoices load)
+      (enterStreamingTrap el) :=
     .choose site1 (fun _ => .choose site2 (fun _ => .choose site3 (fun _ =>
       .call (fun _ => List.mem_cons_self) (fun _ => .done))))
   have blocked : ProgramEffects ws (structureCalls load) (structureChoices load) streamingTrap := by
@@ -80,7 +83,8 @@ theorem vectorMemoryAdvSimd_effects (load : Bool) {ws : List Loc} {p : Prog} (ta
   · exact blocked
   · exact tail
 
-theorem structure_effects (sz : StructureSize) (shape : StructureShape) (load : Bool) (rn : BitVec 5) (rt : Fin 32) :
+theorem structure_effects (sz : StructureSize) (shape : StructureShape) (load : Bool) (rn : BitVec
+    5) (rt : Fin 32) :
     StructureEffects load (structureProg sz shape load rn rt) := by
   have descriptor : 769 ∈ structureChoices load := by cases load <;> decide
   have alignment : CallKind.spAlignmentFault ∈ structureCalls load := by cases load <;> decide
@@ -98,16 +102,20 @@ theorem structure_effects (sz : StructureSize) (shape : StructureShape) (load : 
       cases load
       · exact .peek fun _ => .call (fun _ => (by decide : CallKind.write ∈ structureCalls false))
           (fun _ => tail _)
-      · refine .peek (fun current => .call (fun _ => (by decide : CallKind.read ∈ structureCalls true))
+      · refine .peek (fun current =>
+          .call (fun _ => (by decide : CallKind.read ∈ structureCalls true))
           (fun v => ?_))
         have z : Loc.z a.2 ∈ vectorWrites true := by simp [vectorWrites]
-        have write : StructureEffects true (SimdReg.writeV a.2 fun _ => structureElemPut sz e current v) :=
+        have write : StructureEffects true (SimdReg.writeV a.2 fun _ =>
+            structureElemPut sz e current v) :=
           SimdReg.writeV_effects _ _ z (by decide)
         exact ⟨Prog.thenProg_writes write.writes (tail _).writes,
-          Prog.thenProg_calls write.calls (tail _).calls, Prog.thenProg_choiceSites write.choices (tail _).choices⟩
+          Prog.thenProg_calls write.calls (tail _).calls, Prog.thenProg_choiceSites write.choices
+              (tail _).choices⟩
     · intro _
       exact .test (.setRegs (fun _ h => List.mem_append_left _ h) .done) .done
-  have peek := ProgramEffects.peek (read := accASIMD0 (structureOp load) false (rn.toNat != 31) seed) body
+  have peek := ProgramEffects.peek (read := accASIMD0 (structureOp load) false (rn.toNat != 31)
+      seed) body
   exact ⟨.skip peek.writes, .skip peek.calls, .skip peek.choices⟩
 
 

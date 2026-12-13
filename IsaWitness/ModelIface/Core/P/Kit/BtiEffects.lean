@@ -13,9 +13,12 @@ public noncomputable section
 /-!
 # Effects of `BtiStep` specifications (schema v2.3.1b)
 
-A `BtiStep.spec` adds to the family's execute program the decode prefix (the `SEE` write and the decode's unused
-draws) and, with FEAT_BTI, the branch-target check. `BtiStep.effects` builds the `FormEffects` of the specification
-from the effects of the execute program alone: its writes plus `SEE`, its calls plus the branch-target exception, its
+A `BtiStep.spec` adds to the family's execute program the decode prefix (the `SEE` write and the
+decode's unused
+draws) and, with FEAT_BTI, the branch-target check. `BtiStep.effects` builds the `FormEffects` of
+the specification
+from the effects of the execute program alone: its writes plus `SEE`, its calls plus the
+branch-target exception, its
 choices, and its raise flag.
 -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -27,12 +30,14 @@ variable {F : Type}
 
 theorem gpr_mem_allGprs (i : Fin 31) : Loc.gpr i ∈ allGprs := by simp [allGprs]
 
-theorem bumps_writes {ws : List Loc} (ks : List Nat) {p : Prog} (h : p.Writes ws) : (bumps ks p).Writes ws := by
+theorem bumps_writes {ws : List Loc} (ks : List Nat) {p : Prog} (h : p.Writes ws) : (bumps ks
+    p).Writes ws := by
   induction ks with
   | nil => exact h
   | cons k ks ih => exact .bump ih
 
-theorem bumps_calls {cs : List CallKind} (ks : List Nat) {p : Prog} (h : p.Calls cs) : (bumps ks p).Calls cs := by
+theorem bumps_calls {cs : List CallKind} (ks : List Nat) {p : Prog} (h : p.Calls cs) : (bumps ks
+    p).Calls cs := by
   induction ks with
   | nil => exact h
   | cons k ks ih => exact .bump ih
@@ -48,7 +53,8 @@ theorem bumps_noRaise (ks : List Nat) {p : Prog} (h : p.NoRaise) : (bumps ks p).
   | nil => exact h
   | cons k ks ih => exact .bump ih
 
-theorem writes_mono {ws ws' : List Loc} (hw : ∀ l ∈ ws, l ∈ ws') {p : Prog} (h : p.Writes ws) : p.Writes ws' := by
+theorem writes_mono {ws ws' : List Loc} (hw : ∀ l ∈ ws, l ∈ ws') {p : Prog} (h : p.Writes ws) :
+    p.Writes ws' := by
   induction h with
   | done => exact .done
   | setRegs hfp _ ih => exact .setRegs (fun l hl => hw l (hfp l hl)) ih
@@ -60,7 +66,8 @@ theorem writes_mono {ws ws' : List Loc} (hw : ∀ l ∈ ws, l ∈ ws') {p : Prog
   | call _ ih => exact .call ih
   | raise => exact .raise
 
-theorem calls_mono {cs cs' : List CallKind} (hc : ∀ k ∈ cs, k ∈ cs') {p : Prog} (h : p.Calls cs) : p.Calls cs' := by
+theorem calls_mono {cs cs' : List CallKind} (hc : ∀ k ∈ cs, k ∈ cs') {p : Prog} (h : p.Calls cs) :
+    p.Calls cs' := by
   induction h with
   | done => exact .done
   | setRegs _ ih => exact .setRegs ih
@@ -76,7 +83,8 @@ theorem see_in (ws : List Loc) : ∀ l ∈ seeFootprint, l ∈ (Loc.bInt .SEE ::
   intro l hl; simp [seeFootprint] at hl; simp [hl]
 
 /-- The two cases of a `BtiStep` specification. -/
-theorem mem_cases {E : ExecSpec F} {see : Int} {ks : List Nat} {c : Case F} (hc : c ∈ cases E see ks) :
+theorem mem_cases {E : ExecSpec F} {see : Int} {ks : List Nat} {c : Case F} (hc : c ∈ cases E see
+    ks) :
     c = caseOff E see ks ∨ c = caseOn E see ks := by
   rcases List.mem_cons.1 hc with rfl | hc
   · exact .inl rfl
@@ -102,7 +110,8 @@ def effects {f : Form} (E : ExecSpec F) (ks : List Nat) (enc : F → BitVec 32) 
   calls := .branchTargetException :: cs
   calls_ok := by
     intro c hc real _ x
-    have hx := calls_mono (fun k hk => List.mem_cons_of_mem CallKind.branchTargetException hk) (hC x)
+    have hx := calls_mono (fun k hk => List.mem_cons_of_mem CallKind.branchTargetException hk) (hC
+        x)
     rcases mem_cases hc with rfl | rfl
     · exact .setRegs (bumps_calls ks hx)
     · exact .setRegs (bumps_calls ks (.test (.call (fun _ => List.mem_cons_self) fun _ => hx) hx))

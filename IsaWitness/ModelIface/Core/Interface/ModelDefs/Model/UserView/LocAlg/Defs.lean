@@ -11,7 +11,8 @@ public import IsaWitness.ModelIface.Core.Interface.Model
 
 /-! # Location algebra: laws of `Loc.copy`
 
-Core [F] ModelDefs (D617): v10 `IsaWitness/Std/Model/UserView/LocAlg/Defs.lean` verbatim (defs only); the signed
+Core [F] ModelDefs (D617): v10 `IsaWitness/Std/Model/UserView/LocAlg/Defs.lean` verbatim (defs
+only); the signed
 `Exception.EntryFps` opens this namespace. -/
 
 open IsaWitness.ModelIface.Model
@@ -30,7 +31,8 @@ def overlap : Loc → Loc → Bool
 /-- `a` and `b` have the same content at `l`. -/
 def AgreeAt (l : Loc) (a b : Regs) : Prop := l.copy a b = b
 
-/-- Allowed overlaps between an agreement list `V` and a write list `W`: equal locations, or `vlow i ∈ V` with
+/-- Allowed overlaps between an agreement list `V` and a write list `W`: equal locations, or `vlow i
+∈ V` with
 `z i ∈ W`. -/
 def OverlapOK (V W : List Loc) : Prop :=
   ∀ l ∈ V, ∀ l' ∈ W, overlap l l' = true → l = l' ∨ ∃ i, l = .vlow i ∧ l' = .z i

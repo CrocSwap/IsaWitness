@@ -22,7 +22,8 @@ theorem rotateLeft_run {w : Nat} (x : BitVec w) (amount : Nat) (h : amount ≤ w
   simp [ROL, rotateLeft, ArmFull.assert, PreSail.assert, Sail.BitVec.length, hi, hw, bind,
     EStateM.bind, pure, EStateM.pure, Sail.BitVec.castWidth_eq]
 
-theorem element_run {w : Nat} (x : BitVec w) (lane size : Nat) (h : (lane + 1) * size ≤ w) (s : State) :
+theorem element_run {w : Nat} (x : BitVec w) (lane size : Nat) (h : (lane + 1) * size ≤ w) (s :
+    State) :
     Elem_read x lane size s = .ok (element x lane size) s := by
   have sizeBound : ((lane : Int) + 1) * size ≤ w := by exact_mod_cast h
   simp [Elem_read, element, Sail.BitVec.length, sizeBound, ArmFull.assert, PreSail.assert,

@@ -60,7 +60,8 @@ theorem loadVector_effects (size : VectorTransferSize) (rt : Fin 32) (address : 
     SimdReg.writeV_effects _ _ z (by decide : 514 ∈ vectorChoices true)
   have sample := speEffects true
   refine .call (fun _ => (by decide : CallKind.read ∈ vectorCalls true)) (fun v => ?_)
-  exact ⟨Prog.thenProg_writes (write v).writes sample.writes, Prog.thenProg_calls (write v).calls sample.calls,
+  exact ⟨Prog.thenProg_writes (write v).writes sample.writes, Prog.thenProg_calls (write v).calls
+      sample.calls,
     Prog.thenProg_choiceSites (write v).choices sample.choices⟩
 
 

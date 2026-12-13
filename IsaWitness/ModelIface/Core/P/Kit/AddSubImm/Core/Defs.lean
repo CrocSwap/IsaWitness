@@ -13,12 +13,15 @@ public import IsaWitness.ModelIface.Core.P.Base.Regs.SP
 /-!
 # ADD, ADDS, SUB, SUBS (immediate): the family core
 
-The four forms share one decode shape and one execute function, `execute_..._add_sub_immediate d datasize imm n
-setflags sub_op`. They differ only in `S` (setflags), `op` (sub_op), the decode draw label and the SEE index.
+The four forms share one decode shape and one execute function, `execute_..._add_sub_immediate d
+datasize imm n
+setflags sub_op`. They differ only in `S` (setflags), `op` (sub_op), the decode draw label and the
+SEE index.
 This module proves everything once, for every `S` and `op`:
 * `execG64`, `execG32`: the execute function at EL0, for both widths;
 * the effect program (`execProg`), its frames and read footprint, packaged as `execSpec S op`.
-The step, cases, satisfiability, coverage and read obligations are `Kit/BtiStep`'s. A form module supplies the
+The step, cases, satisfiability, coverage and read obligations are `Kit/BtiStep`'s. A form module
+supplies the
 encoding, the binding of its words to its decode function, and its decode equation.
 -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -49,8 +52,10 @@ def cin (sub : Bool) : BitVec 1 := if sub then 1#1 else 0#1
 
 /-- The flags write: N, Z, C, V from `nzcv`. -/
 def setNZCV (nzcv : BitVec 4) (r : Regs) : Regs :=
-  { r with PSTATE := { r.PSTATE with N := Sail.BitVec.extractLsb nzcv 3 3, Z := Sail.BitVec.extractLsb nzcv 2 2,
-                                       C := Sail.BitVec.extractLsb nzcv 1 1, V := Sail.BitVec.extractLsb nzcv 0 0 } }
+  { r with PSTATE := { r.PSTATE with N := Sail.BitVec.extractLsb nzcv 3 3, Z :=
+                                       Sail.BitVec.extractLsb nzcv 2 2,
+                                       C := Sail.BitVec.extractLsb nzcv 1 1, V :=
+                                           Sail.BitVec.extractLsb nzcv 0 0 } }
 
 /-- Destination write: Xd for Rd < 31; for Rd = 31, SP_EL0 without flags, discarded with flags. -/
 def writeDst (setflags : Bool) (Rd : BitVec 5) (v : BitVec 64) (r : Regs) : Regs :=
@@ -66,7 +71,8 @@ def encodeG (mid : BitVec 8) (x : Fields) : BitVec 32 :=
 
 /-! ## Semantics -/
 
-/-- The value written (zero-extended to 64 bits) and the flags, from the registers before the write. -/
+/-- The value written (zero-extended to 64 bits) and the flags, from the registers before the write.
+  -/
 def result (S op : Bool) (x : Fields) (r : Regs) : BitVec 64 × BitVec 4 :=
   if x.sf = 1#1 then
     let rr := AddWithCarry (op64 x.Rn r) (opnd2 op (immOf x.imm12 x.sh)) (cin op); (rr.1, rr.2)
@@ -88,8 +94,10 @@ def resultFootprint (S : Bool) (x : Fields) : Footprint :=
 /-- The model's execute, as a decode function calls it. -/
 noncomputable def execBody (S op : Bool) (x : Fields) : SailM Unit :=
   if x.sf = 1#1 then
-    execute_aarch64_instrs_integer_arithmetic_add_sub_immediate x.Rd.toNat 64 (immOf x.imm12 x.sh) x.Rn.toNat S op
-  else execute_aarch64_instrs_integer_arithmetic_add_sub_immediate x.Rd.toNat 32 (immOf32 x.imm12 x.sh)
+    execute_aarch64_instrs_integer_arithmetic_add_sub_immediate x.Rd.toNat 64 (immOf x.imm12 x.sh)
+        x.Rn.toNat S op
+  else execute_aarch64_instrs_integer_arithmetic_add_sub_immediate x.Rd.toNat 32 (immOf32 x.imm12
+         x.sh)
     x.Rn.toNat S op
 
 /-! ## Read footprint -/

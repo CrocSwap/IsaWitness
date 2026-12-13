@@ -30,7 +30,8 @@ theorem vectorPairExit_run (mode : VectorPairAddressing) (rn : BitVec 5) (addres
       refine (bind_okS (IsaWitness.Std.Regs.sp_set_el0 address s (ready wb))).trans ?_
       exact speSIMDFPTail_run _
     · simp only [wb, Bool.true_eq, sp, ↓reduceIte, setX, Prog.run_setRegs]
-      refine (bind_okS (IsaWitness.Std.Regs.x_write64_total_spec rn.toNat address s rn.isLt)).trans ?_
+      refine (bind_okS (IsaWitness.Std.Regs.x_write64_total_spec rn.toNat address s rn.isLt)).trans
+          ?_
       rw [speSIMDFPTail_run]
       congr 1
       simp [writeX64, sp]
@@ -48,7 +49,8 @@ theorem storeVectorPair_run (size : VectorTransferSize) (rt rt2 : Fin 32) (addre
   refine (bind_okS (SimdReg.readV_run rt size.bits size.width s)).trans ?_
   refine (bind_okS (SimdReg.readV_run rt2 size.bits size.width s)).trans ?_
   rw [Prog.run_call]
-  cases left : Mem_set (BitVec.addInt address 0) size.bytes acc (SimdReg.readV rt size.bits s.regs) s with
+  cases left : Mem_set (BitVec.addInt address 0) size.bytes acc (SimdReg.readV rt size.bits s.regs)
+      s with
   | error e mid => simp only [Call.run, Mem.Call.run, Bind.bind, EStateM.bind, left]
   | ok value mid =>
     cases value
@@ -61,11 +63,14 @@ theorem storeVectorPair_run (size : VectorTransferSize) (rt rt2 : Fin 32) (addre
       simp only [Call.run, Mem.Call.run, right]
       exact tail _ _ mid out left right
 
-theorem strVectorPair_lower (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5) (rt rt2 : Fin 32)
+theorem strVectorPair_lower (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5)
+    (rt rt2 : Fin 32)
     (offset : BitVec 64) (s : State) (ready : MemReady s)
     (keeps : mode.writeback = true → ∀ va acc v t out,
-      Mem_set va size.transfer.bytes acc v t = .ok () out → t.regs.PSTATE.EL = 0#2 → out.regs.PSTATE.EL = 0#2) :
-    strVectorPairModel mode size rn rt rt2 offset s = (strVectorPairProg mode size rn rt rt2 offset).run s := by
+      Mem_set va size.transfer.bytes acc v t = .ok () out → t.regs.PSTATE.EL = 0#2 →
+          out.regs.PSTATE.EL = 0#2) :
+    strVectorPairModel mode size rn rt rt2 offset s = (strVectorPairProg mode size rn rt rt2
+        offset).run s := by
   unfold strVectorPairModel strVectorPairProg
   refine pairPrefix_run mode size .MemOp_STORE rn _ _ s ready (fun acc base t same => ?_)
   apply storeVectorPair_run
@@ -82,11 +87,14 @@ theorem strVectorPair_exact (mode : VectorPairAddressing) (size : VectorPairSize
   cases mode <;> cases size <;>
     simp (config := {decide := true}) only [frozenVectorPair, strVectorPairModel, pairPrefixModel,
       vectorPairExitModel, storeVectorPairModel, vectorBaseModel, discardVectorDraws,
-      execute_aarch64_instrs_memory_pair_simdfp_no_alloc, execute_aarch64_instrs_memory_pair_simdfp_post_idx,
+      execute_aarch64_instrs_memory_pair_simdfp_no_alloc,
+          execute_aarch64_instrs_memory_pair_simdfp_post_idx,
       VectorPairAddressing.nonTemp, VectorPairAddressing.postIndex, VectorPairAddressing.writeback,
       VectorPairAddressing.accessAddress, VectorPairAddressing.draws, VectorPairAddressing.sites,
-      VectorPairSize.transfer, VectorTransferSize.bytes, VectorTransferSize.scale, VectorTransferSize.bits,
-      List.zip, List.zipWith, Nat.reducePow, Nat.reduceMul, beq_iff_eq, map_eq_pure_bind, bind_assoc, pure_bind,
+      VectorPairSize.transfer, VectorTransferSize.bytes, VectorTransferSize.scale,
+          VectorTransferSize.bits,
+      List.zip, List.zipWith, Nat.reducePow, Nat.reduceMul, beq_iff_eq, map_eq_pure_bind,
+          bind_assoc, pure_bind,
       ArmFull.assert, PreSail.assert, Sail.BitVec.castWidth_eq, Bool.not_false, Bool.false_eq_true,
       Bool.true_eq, Bool.true_or, Bool.false_or, ↓reduceIte] <;> rfl
 

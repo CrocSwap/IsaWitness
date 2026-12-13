@@ -16,7 +16,8 @@ set_option maxRecDepth 8192
 namespace IsaWitness.Std
 
 /-- Copying `vlow j` back into a vector whose entry `j` is unchanged. -/
-theorem zv_frame {w n : Nat} (v : Vector (BitVec w) n) (i j : Nat) (hi : i < n) (hj : j < n) (a M : BitVec w)
+theorem zv_frame {w n : Nat} (v : Vector (BitVec w) n) (i j : Nat) (hi : i < n) (hj : j < n) (a M :
+    BitVec w)
     (h : i ≠ j) :
     (v.set i a hi).set j ((((v.set i a hi)[j]) &&& ~~~M) ||| (v[j] &&& M)) hj = v.set i a hi := by
   have e : (v.set i a hi)[j] = v[j] := by simp [Vector.getElem_set, h]

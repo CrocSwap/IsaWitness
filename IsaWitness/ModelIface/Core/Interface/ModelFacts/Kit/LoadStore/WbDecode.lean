@@ -55,12 +55,13 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.WbDecode.Facts : Pro
   nop_run : ∀ (b : Bool) (s : State) (hb : featureAt s.regs .FEAT_BTI = b) (nrw : s.regs.PSTATE.nRW
       = 0#1) (aa64 : featureAt s.regs .FEAT_AA64EL0 = true) (k : Unit → SailM Unit),
       EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => EndOfInstruction () >>= k) s =
-          (EodCases.eodW b nopProg).run s
+          (EodCases.eodW b
+          nopProg).run s
   rank_cases : ∀ (r : Nat),
       r = 0 ∨ r = 1 ∨ r = 2 ∨ 3 ≤ r
   wbld_pair : ∀ (t : State),
-                                  ∃ v : Int,
-      ConstrainUnpredictable .Unpredictable_WBOVERLAPLD t = .ok (rankLD (Sail.Int.toNatChecked v))
-          (bumpState 1208 t) ∧
-      ∀ g : Int → Prog, (Prog.choose 1208 (.range 0 3) g).run t = (g v).run (bumpState 1208 t)
+      ∃ v : Int,
+        ConstrainUnpredictable .Unpredictable_WBOVERLAPLD t = .ok (rankLD (Sail.Int.toNatChecked v))
+            (bumpState 1208 t) ∧
+        ∀ g : Int → Prog, (Prog.choose 1208 (.range 0 3) g).run t = (g v).run (bumpState 1208 t)
 end IsaWitness.Std.LdstKit

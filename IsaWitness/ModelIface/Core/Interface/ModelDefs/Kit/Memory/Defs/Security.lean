@@ -23,7 +23,8 @@ public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.Memory.Defs.Security` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.Memory.Defs.Security` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.Mem
@@ -32,7 +33,8 @@ open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 /-- The `SCR_EL3.{NSE, NS}` pair the model decodes under FEAT_RME. -/
-def nseNS (r : Regs) : BitVec 2 := _get_SCR_EL3_Type_NSE (Register.SCR_EL3.get r) +++ effectiveSCR_EL3_NS r
+def nseNS (r : Regs) : BitVec 2 := _get_SCR_EL3_Type_NSE (Register.SCR_EL3.get r) +++
+    effectiveSCR_EL3_NS r
 
 /-- `SecurityStateAtEL EL0`. -/
 def security0 (r : Regs) : SecurityState :=

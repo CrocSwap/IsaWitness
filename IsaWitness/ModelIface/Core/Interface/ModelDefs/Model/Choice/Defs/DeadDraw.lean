@@ -8,7 +8,8 @@ public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Model.Choice.Defs.DeadDraw` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Model.Choice.Defs.DeadDraw` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std
@@ -23,7 +24,8 @@ def obs (s : State) : Obs := (s.regs, s.mem, s.tags, s.cycleCount, s.sailOutput,
 /-- `s` and `s'` differ at most in the oracle. -/
 def OracleVariant (s s' : State) : Prop := obs s = obs s'
 
-/-- The oracle draws of `m` never reach `out`: from oracle variants, both runs fail, or both succeed with equal
+/-- The oracle draws of `m` never reach `out`: from oracle variants, both runs fail, or both succeed
+with equal
 `out` of value and final state. -/
 def DeadDraw {α β : Type} (m : SailM α) (out : α → State → β) : Prop :=
   ∀ s s' : State, OracleVariant s s' →
@@ -37,6 +39,7 @@ abbrev DeadDraw.Val {α β : Type} (m : SailM α) (out : α → β) : Prop := De
 abbrev DeadDraw.Obs {α : Type} (m : SailM α) : Prop := DeadDraw m fun v u => (v, obs u)
 
 /-- `m` changes only the oracle and always succeeds (a draw, an occurrence-label step). -/
-def OracleOnly {α : Type} (m : SailM α) : Prop := ∀ s : State, ∃ v u, m s = .ok v u ∧ OracleVariant s u
+def OracleOnly {α : Type} (m : SailM α) : Prop := ∀ s : State, ∃ v u, m s = .ok v u ∧ OracleVariant
+    s u
 
 end IsaWitness.Std

@@ -8,7 +8,8 @@ public import IsaWitness.ModelIface.Core.P.Model.EndOfDecode
 
 @[expose] public noncomputable section
 
--- CORE: The model rounds each control-register bound down to an implemented power-of-two vector length.
+-- CORE: The model rounds each control-register bound down to an implemented power-of-two vector
+-- length.
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -35,12 +36,14 @@ theorem implementedNonStreaming_run (s : State) (i : Nat) (hi : i < 16)
     ImplementedSVEVectorLength ((i + 1) * 128 : Int) s =
       .ok (roundedLength ((i + 1) * 128 : Int) (maximumNonStreamingVectorLength s.regs)) s := by
   have h := maximumNonStreaming_run s
-  have hi' : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 ∨ i = 10 ∨ i = 11 ∨ i = 12 ∨ i = 13 ∨ i = 14 ∨ i = 15 := by omega
+  have hi' : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 ∨ i = 10
+      ∨ i = 11 ∨ i = 12 ∨ i = 13 ∨ i = 14 ∨ i = 15 := by omega
   simp only [ValidImplementedVectorLength, List.mem_cons, List.not_mem_nil, or_false] at hm
   rcases hm with hm | hm | hm | hm | hm <;> rw [hm] at h ⊢
   all_goals
     have hl := lift_ok (β := Int) _ _ _ _ h
-    rcases hi' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rcases hi' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+                        | rfl | rfl | rfl <;>
       simp only [ImplementedSVEVectorLength, SailME.run, PreSail.PreSailME.run, bind, EStateM.bind,
         ExceptT.bind, ExceptT.run, ExceptT.mk, hl, ExceptT.bindCont] <;>
       rfl
@@ -49,14 +52,17 @@ theorem implementedNonStreaming_run (s : State) (i : Nat) (hi : i < 16)
 theorem implementedStreaming_run (s : State) (i : Nat) (hi : i < 16)
     (hm : ValidImplementedVectorLength (Register.__max_implemented_smeveclen.get s.regs)) :
     ImplementedSMEVectorLength ((i + 1) * 128 : Int) s =
-      .ok (roundedLength ((i + 1) * 128 : Int) (Register.__max_implemented_smeveclen.get s.regs)) s := by
+      .ok (roundedLength ((i + 1) * 128 : Int) (Register.__max_implemented_smeveclen.get s.regs)) s
+          := by
   have h := maximumStreaming_run s
-  have hi' : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 ∨ i = 10 ∨ i = 11 ∨ i = 12 ∨ i = 13 ∨ i = 14 ∨ i = 15 := by omega
+  have hi' : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 ∨ i = 10
+      ∨ i = 11 ∨ i = 12 ∨ i = 13 ∨ i = 14 ∨ i = 15 := by omega
   simp only [ValidImplementedVectorLength, List.mem_cons, List.not_mem_nil, or_false] at hm
   rcases hm with hm | hm | hm | hm | hm <;> rw [hm] at h ⊢
   all_goals
     have hl := lift_ok (β := Int) _ _ _ _ h
-    rcases hi' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rcases hi' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+                        | rfl | rfl | rfl <;>
       simp only [ImplementedSMEVectorLength, SailME.run, PreSail.PreSailME.run, bind, EStateM.bind,
         ExceptT.bind, ExceptT.run, ExceptT.mk, hl, ExceptT.bindCont] <;>
       rfl

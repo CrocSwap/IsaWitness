@@ -8,7 +8,8 @@ import IsaWitness.ModelIface.Core.P.Kit.Branch.GcsPlan.Defs
 
 @[expose] public noncomputable section
 
-/-! `hcrxPlan`, used by the LS64 step kits: moved down from `Forms.Branch.GcsPlan` (port layering fix; names unchanged). -/
+/-! `hcrxPlan`, used by the LS64 step kits: moved down from `Forms.Branch.GcsPlan` (port layering
+  fix; names unchanged). -/
 
 open ArmFull ArmFull.Functions Sail Sail.ConcurrencyInterfaceV1
 open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess
@@ -36,6 +37,7 @@ theorem hcrxPlan (s : State) (cfg : ReadyBtiStep.ExecutionConfig s.regs) :
   change _ = _
   cases hf : featureAt s.regs .FEAT_HCX <;> cases h3 : hasEL3 s.regs <;>
     cases hbit : (_get_SCR_EL3_Type_HXEn (Register.SCR_EL3.get s.regs) == 0#1) <;>
-    simp [hf, h3, hbit, he, sail_ite_apply, Regime.pure_apply, Register.SCR_EL3, Regs.ref_BitVec_64] at *
+    simp [hf, h3, hbit, he, sail_ite_apply, Regime.pure_apply, Register.SCR_EL3, Regs.ref_BitVec_64]
+        at *
 
 end IsaWitness.Std.Forms.Branch

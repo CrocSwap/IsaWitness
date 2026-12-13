@@ -50,14 +50,16 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDS
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDStructureModel` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDStructureModel`
+that ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.LdstKit
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
-noncomputable def sourceStructureTransfers (sz : StructureSize) (shape : StructureShape) (op : MemOp)
+noncomputable def sourceStructureTransfers (sz : StructureSize) (shape : StructureShape) (op :
+    MemOp)
     (address : BitVec 64) (accdesc : AccessDescriptor) (rt : Fin 32) (a : StructureCarry sz) :
     SailM (StructureCarry sz) := do
   let (offs, rval, tt) := a
@@ -95,7 +97,8 @@ noncomputable def sourceStructureTransfers (sz : StructureSize) (shape : Structu
                           let w__3 ← (( do
                             ((Sail.BitVec.castWidth ) <$> (Mem_read (address + offs) sz.lane.bytes
                               accdesc)) ) : SailM (BitVec (sz.lane.bits / 8 * 8)) )
-                          let w__4 ← (( do (Elem_set rval e sz.lane.bits (Sail.BitVec.castWidth w__3))
+                          let w__4 ← (( do
+                              (Elem_set rval e sz.lane.bits (Sail.BitVec.castWidth w__3))
                             ) : SailM (BitVec sz.bits) )
                           let rval := (w__4 : (BitVec sz.bits))
                           (V_set tt sz.bits (Sail.BitVec.castWidth rval))
@@ -105,7 +108,8 @@ noncomputable def sourceStructureTransfers (sz : StructureSize) (shape : Structu
                           let w__5 ← (( do
                             ((Sail.BitVec.castWidth ) <$> (Elem_read rval e sz.lane.bits)) ) : SailM
                             (BitVec ((Sail.Int.toNatChecked sz.lane.bytes) * 8)) )
-                          (Mem_set (address + offs) sz.lane.bytes accdesc (Sail.BitVec.castWidth w__5))
+                          (Mem_set (address + offs) sz.lane.bytes accdesc (Sail.BitVec.castWidth
+                              w__5))
                           (pure (rval))) ) : SailM (BitVec sz.bits) )
                     let offs : (BitVec 64) := (BitVec.addInt offs sz.lane.bytes)
                     let tt : Int := (fmod_int (tt +i 1) 32)

@@ -13,9 +13,12 @@ public import IsaWitness.ModelIface.Core.P.Model.Agree
 
 /-! # LOAD/STORE kit: what the load/store programs read
 
-`ldstReads`: the general registers, the BTI reads, and the system state the EL0 access descriptor (security
-state, MPAM), the SP alignment check (SCTLR of the EL0 regime) and the SPE tail read. `SysEq` collects the
-equalities two register files agreeing on `ldstReads` give, and `ldst_agree` proves a function of the
+`ldstReads`: the general registers, the BTI reads, and the system state the EL0 access descriptor
+(security
+state, MPAM), the SP alignment check (SCTLR of the EL0 regime) and the SPE tail read. `SysEq`
+collects the
+equalities two register files agreeing on `ldstReads` give, and `ldst_agree` proves a function of
+the
 registers takes equal values on them. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -33,7 +36,8 @@ theorem sys_mem {l : Loc} (h : l ∈ sysReads) : l ∈ ldstReads := List.mem_app
 theorem gpr_mem (i : Fin 31) : Loc.gpr i ∈ ldstReads :=
   List.mem_append_left _ (List.mem_append_left _ (List.mem_map.2 ⟨i, List.mem_finRange _, rfl⟩))
 
-theorem bti_mem {l : Loc} (h : l ∈ btiReads) : l ∈ ldstReads := List.mem_append_left _ (List.mem_append_right _ h)
+theorem bti_mem {l : Loc} (h : l ∈ btiReads) : l ∈ ldstReads := List.mem_append_left _
+    (List.mem_append_right _ h)
 
 theorem sysEq_of_agree {r r' : Regs} (h : Agree ldstReads r r') : SysEq r r' where
   feat := by
@@ -42,7 +46,8 @@ theorem sysEq_of_agree {r r' : Regs} (h : Agree ldstReads r r') : SysEq r r' whe
     simpa [Loc.copy] using this
   sp := agree_SP_EL0 h (sys_mem (by decide))
   tstate := by
-    have := congrArg (fun q : Regs => q.TSTATE) (h _ (sys_mem (by decide : Loc.field .TSTATE ∈ sysReads)))
+    have := congrArg (fun q : Regs => q.TSTATE) (h _ (sys_mem (by
+        decide : Loc.field .TSTATE ∈ sysReads)))
     simpa [Loc.copy] using this
   inflight := agree_bBool h .SPESampleInFlight (sys_mem (by decide))
   subclass := by
@@ -54,21 +59,58 @@ theorem sysEq_of_agree {r r' : Regs} (h : Agree ldstReads r r') : SysEq r r' whe
 theorem accEL_false (r : Regs) : accEL false r = EL0 := rfl
 
 
-theorem haveEL_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : haveEL r el = haveEL r' el := by
+theorem haveEL_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : haveEL r el = haveEL r' el :=
+    by
   unfold haveEL
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide)]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide)]
   all_goals rfl
 
 theorem hasEL2_agree {r r' : Regs} (e : SysEq r r')  : hasEL2 r = hasEL2 r' := by
   unfold hasEL2
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e]
   repeat (first
       | rw [haveEL_agree e])
   all_goals rfl
 
 theorem hasEL3_agree {r r' : Regs} (e : SysEq r r')  : hasEL3 r = hasEL3 r' := by
   unfold hasEL3
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e])
@@ -76,7 +118,19 @@ theorem hasEL3_agree {r r' : Regs} (e : SysEq r r')  : hasEL3 r = hasEL3 r' := b
 
 theorem nonSecure_agree {r r' : Regs} (e : SysEq r r')  : nonSecure r = nonSecure r' := by
   unfold nonSecure
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -85,7 +139,20 @@ theorem nonSecure_agree {r r' : Regs} (e : SysEq r r')  : nonSecure r = nonSecur
 
 theorem secureEL2_agree {r r' : Regs} (e : SysEq r r')  : secureEL2 r = secureEL2 r' := by
   unfold secureEL2
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -93,9 +160,23 @@ theorem secureEL2_agree {r r' : Regs} (e : SysEq r r')  : secureEL2 r = secureEL
       | rw [nonSecure_agree e])
   all_goals rfl
 
-theorem secureEL2Allowed_agree {r r' : Regs} (e : SysEq r r')  : secureEL2Allowed r = secureEL2Allowed r' := by
+theorem secureEL2Allowed_agree {r r' : Regs} (e : SysEq r r')  : secureEL2Allowed r =
+    secureEL2Allowed r' := by
   unfold secureEL2Allowed
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -106,7 +187,20 @@ theorem secureEL2Allowed_agree {r r' : Regs} (e : SysEq r r')  : secureEL2Allowe
 
 theorem el2At_agree {r r' : Regs} (e : SysEq r r')  : el2At r = el2At r' := by
   unfold el2At
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -118,7 +212,20 @@ theorem el2At_agree {r r' : Regs} (e : SysEq r r')  : el2At r = el2At r' := by
 
 theorem el2Sites_agree {r r' : Regs} (e : SysEq r r')  : el2Sites r = el2Sites r' := by
   unfold el2Sites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -131,7 +238,21 @@ theorem el2Sites_agree {r r' : Regs} (e : SysEq r r')  : el2Sites r = el2Sites r
 
 theorem hostBits_agree {r r' : Regs} (e : SysEq r r')  : hostBits r = hostBits r' := by
   unfold hostBits
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -145,7 +266,21 @@ theorem hostBits_agree {r r' : Regs} (e : SysEq r r')  : hostBits r = hostBits r
 
 theorem hostAt_agree {r r' : Regs} (e : SysEq r r')  : hostAt r = hostAt r' := by
   unfold hostAt
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -160,7 +295,21 @@ theorem hostAt_agree {r r' : Regs} (e : SysEq r r')  : hostAt r = hostAt r' := b
 
 theorem hostSites_agree {r r' : Regs} (e : SysEq r r')  : hostSites r = hostSites r' := by
   unfold hostSites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -176,7 +325,21 @@ theorem hostSites_agree {r r' : Regs} (e : SysEq r r')  : hostSites r = hostSite
 
 theorem rmeEL3_agree {r r' : Regs} (e : SysEq r r')  : rmeEL3 r = rmeEL3 r' := by
   unfold rmeEL3
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -191,9 +354,24 @@ theorem rmeEL3_agree {r r' : Regs} (e : SysEq r r')  : rmeEL3 r = rmeEL3 r' := b
       | rw [hostSites_agree e])
   all_goals rfl
 
-theorem effectiveSCR_EL3_NS_agree {r r' : Regs} (e : SysEq r r')  : effectiveSCR_EL3_NS r = effectiveSCR_EL3_NS r' := by
+theorem effectiveSCR_EL3_NS_agree {r r' : Regs} (e : SysEq r r')  : effectiveSCR_EL3_NS r =
+    effectiveSCR_EL3_NS r' := by
   unfold effectiveSCR_EL3_NS
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -211,7 +389,22 @@ theorem effectiveSCR_EL3_NS_agree {r r' : Regs} (e : SysEq r r')  : effectiveSCR
 
 theorem nseNS_agree {r r' : Regs} (e : SysEq r r')  : nseNS r = nseNS r' := by
   unfold nseNS
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -230,7 +423,22 @@ theorem nseNS_agree {r r' : Regs} (e : SysEq r r')  : nseNS r = nseNS r' := by
 
 theorem security0_agree {r r' : Regs} (e : SysEq r r')  : security0 r = security0 r' := by
   unfold security0
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -248,9 +456,25 @@ theorem security0_agree {r r' : Regs} (e : SysEq r r')  : security0 r = security
       | rw [nseNS_agree e])
   all_goals rfl
 
-theorem security0Sites_agree {r r' : Regs} (e : SysEq r r')  : security0Sites r = security0Sites r' := by
+theorem security0Sites_agree {r r' : Regs} (e : SysEq r r')  : security0Sites r = security0Sites r'
+    := by
   unfold security0Sites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -271,7 +495,22 @@ theorem security0Sites_agree {r r' : Regs} (e : SysEq r r')  : security0Sites r 
 
 theorem mpam2_agree {r r' : Regs} (e : SysEq r r')  : mpam2 r = mpam2 r' := by
   unfold mpam2
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -293,7 +532,23 @@ theorem mpam2_agree {r r' : Regs} (e : SysEq r r')  : mpam2 r = mpam2 r' := by
 
 theorem mpam3_agree {r r' : Regs} (e : SysEq r r')  : mpam3 r = mpam3 r' := by
   unfold mpam3
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -316,7 +571,23 @@ theorem mpam3_agree {r r' : Regs} (e : SysEq r r')  : mpam3 r = mpam3 r' := by
 
 theorem mpam1_agree {r r' : Regs} (e : SysEq r r')  : mpam1 r = mpam1 r' := by
   unfold mpam1
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -340,7 +611,23 @@ theorem mpam1_agree {r r' : Regs} (e : SysEq r r')  : mpam1 r = mpam1 r' := by
 
 theorem mpamEnabled_agree {r r' : Regs} (e : SysEq r r')  : mpamEnabled r = mpamEnabled r' := by
   unfold mpamEnabled
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -363,9 +650,26 @@ theorem mpamEnabled_agree {r r' : Regs} (e : SysEq r r')  : mpamEnabled r = mpam
       | rw [mpam1_agree e])
   all_goals rfl
 
-theorem usePrimaryEL2_agree {r r' : Regs} (e : SysEq r r')  : usePrimaryEL2 r = usePrimaryEL2 r' := by
+theorem usePrimaryEL2_agree {r r' : Regs} (e : SysEq r r')  : usePrimaryEL2 r = usePrimaryEL2 r' :=
+    by
   unfold usePrimaryEL2
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -389,9 +693,26 @@ theorem usePrimaryEL2_agree {r r' : Regs} (e : SysEq r r')  : usePrimaryEL2 r = 
       | rw [mpamEnabled_agree e])
   all_goals rfl
 
-theorem usePrimaryEL10_agree {r r' : Regs} (e : SysEq r r')  : usePrimaryEL10 r = usePrimaryEL10 r' := by
+theorem usePrimaryEL10_agree {r r' : Regs} (e : SysEq r r')  : usePrimaryEL10 r = usePrimaryEL10 r'
+    := by
   unfold usePrimaryEL10
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -416,9 +737,27 @@ theorem usePrimaryEL10_agree {r r' : Regs} (e : SysEq r r')  : usePrimaryEL10 r 
       | rw [usePrimaryEL2_agree e])
   all_goals rfl
 
-theorem usePrimaryEL10Sites_agree {r r' : Regs} (e : SysEq r r')  : usePrimaryEL10Sites r = usePrimaryEL10Sites r' := by
+theorem usePrimaryEL10Sites_agree {r r' : Regs} (e : SysEq r r')  : usePrimaryEL10Sites r =
+    usePrimaryEL10Sites r' := by
   unfold usePrimaryEL10Sites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -444,9 +783,27 @@ theorem usePrimaryEL10Sites_agree {r r' : Regs} (e : SysEq r r')  : usePrimaryEL
       | rw [usePrimaryEL10_agree e])
   all_goals rfl
 
-theorem altSecure0_agree {r r' : Regs} (e : SysEq r r') (p : PARTIDspaceType) : altSecure0 r p = altSecure0 r' p := by
+theorem altSecure0_agree {r r' : Regs} (e : SysEq r r') (p : PARTIDspaceType) : altSecure0 r p =
+    altSecure0 r' p := by
   unfold altSecure0
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -473,9 +830,27 @@ theorem altSecure0_agree {r r' : Regs} (e : SysEq r r') (p : PARTIDspaceType) : 
       | rw [usePrimaryEL10Sites_agree e])
   all_goals rfl
 
-theorem altSecure0Sites_agree {r r' : Regs} (e : SysEq r r')  : altSecure0Sites r = altSecure0Sites r' := by
+theorem altSecure0Sites_agree {r r' : Regs} (e : SysEq r r')  : altSecure0Sites r = altSecure0Sites
+    r' := by
   unfold altSecure0Sites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -503,9 +878,28 @@ theorem altSecure0Sites_agree {r r' : Regs} (e : SysEq r r')  : altSecure0Sites 
       | rw [altSecure0_agree e])
   all_goals rfl
 
-theorem altRealm0_agree {r r' : Regs} (e : SysEq r r') (p : PARTIDspaceType) : altRealm0 r p = altRealm0 r' p := by
+theorem altRealm0_agree {r r' : Regs} (e : SysEq r r') (p : PARTIDspaceType) : altRealm0 r p =
+    altRealm0 r' p := by
   unfold altRealm0
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -534,9 +928,28 @@ theorem altRealm0_agree {r r' : Regs} (e : SysEq r r') (p : PARTIDspaceType) : a
       | rw [altSecure0Sites_agree e])
   all_goals rfl
 
-theorem altRealm0Sites_agree {r r' : Regs} (e : SysEq r r')  : altRealm0Sites r = altRealm0Sites r' := by
+theorem altRealm0Sites_agree {r r' : Regs} (e : SysEq r r')  : altRealm0Sites r = altRealm0Sites r'
+    := by
   unfold altRealm0Sites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -566,9 +979,28 @@ theorem altRealm0Sites_agree {r r' : Regs} (e : SysEq r r')  : altRealm0Sites r 
       | rw [altRealm0_agree e])
   all_goals rfl
 
-theorem altSpace0_agree {r r' : Regs} (e : SysEq r r') (sec : SecurityState) (p : PARTIDspaceType) : altSpace0 r sec p = altSpace0 r' sec p := by
+theorem altSpace0_agree {r r' : Regs} (e : SysEq r r') (sec : SecurityState) (p : PARTIDspaceType) :
+    altSpace0 r sec p = altSpace0 r' sec p := by
   unfold altSpace0
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -599,9 +1031,28 @@ theorem altSpace0_agree {r r' : Regs} (e : SysEq r r') (sec : SecurityState) (p 
       | rw [altRealm0Sites_agree e])
   all_goals rfl
 
-theorem altSpace0Sites_agree {r r' : Regs} (e : SysEq r r') (sec : SecurityState) (p : PARTIDspaceType) : altSpace0Sites r sec p = altSpace0Sites r' sec p := by
+theorem altSpace0Sites_agree {r r' : Regs} (e : SysEq r r') (sec : SecurityState) (p :
+    PARTIDspaceType) : altSpace0Sites r sec p = altSpace0Sites r' sec p := by
   unfold altSpace0Sites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -635,7 +1086,26 @@ theorem altSpace0Sites_agree {r r' : Regs} (e : SysEq r r') (sec : SecurityState
 
 theorem mpamidr_agree {r r' : Regs} (e : SysEq r r')  : mpamidr r = mpamidr r' := by
   unfold mpamidr
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -670,7 +1140,26 @@ theorem mpamidr_agree {r r' : Regs} (e : SysEq r r')  : mpamidr r = mpamidr r' :
 
 theorem mpamhcr_agree {r r' : Regs} (e : SysEq r r')  : mpamhcr r = mpamhcr r' := by
   unfold mpamhcr
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -706,7 +1195,26 @@ theorem mpamhcr_agree {r r' : Regs} (e : SysEq r r')  : mpamhcr r = mpamhcr r' :
 
 theorem hcr2_agree {r r' : Regs} (e : SysEq r r')  : hcr2 r = hcr2 r' := by
   unfold hcr2
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -743,7 +1251,26 @@ theorem hcr2_agree {r r' : Regs} (e : SysEq r r')  : hcr2 r = hcr2 r' := by
 
 theorem vpmv_agree {r r' : Regs} (e : SysEq r r')  : vpmv r = vpmv r' := by
   unfold vpmv
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -779,9 +1306,29 @@ theorem vpmv_agree {r r' : Regs} (e : SysEq r r')  : vpmv r = vpmv r' := by
       | rw [hcr2_agree e])
   all_goals rfl
 
-theorem partidOf_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : partidOf el r = partidOf el r' := by
+theorem partidOf_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : partidOf el r = partidOf el
+    r' := by
   unfold partidOf
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -820,7 +1367,27 @@ theorem partidOf_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : partidOf
 
 theorem pmgOf_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : pmgOf el r = pmgOf el r' := by
   unfold pmgOf
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -858,9 +1425,30 @@ theorem pmgOf_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : pmgOf el r 
       | rw [partidOf_agree e])
   all_goals rfl
 
-theorem isVirtual_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : isVirtual el r = isVirtual el r' := by
+theorem isVirtual_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : isVirtual el r = isVirtual
+    el r' := by
   unfold isVirtual
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -899,9 +1487,30 @@ theorem isVirtual_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : isVirtu
       | rw [pmgOf_agree e])
   all_goals rfl
 
-theorem isVirtualSites_agree {r r' : Regs} (e : SysEq r r')  : isVirtualSites r = isVirtualSites r' := by
+theorem isVirtualSites_agree {r r' : Regs} (e : SysEq r r')  : isVirtualSites r = isVirtualSites r'
+    := by
   unfold isVirtualSites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -943,7 +1552,27 @@ theorem isVirtualSites_agree {r r' : Regs} (e : SysEq r r')  : isVirtualSites r 
 
 theorem virtOf_agree {r r' : Regs} (e : SysEq r r') (v : BitVec 16) : virtOf r v = virtOf r' v := by
   unfold virtOf
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -986,7 +1615,27 @@ theorem virtOf_agree {r r' : Regs} (e : SysEq r r') (v : BitVec 16) : virtOf r v
 
 theorem vpmwOf_agree {r r' : Regs} (e : SysEq r r') (vp : Int) : vpmwOf r vp = vpmwOf r' vp := by
   unfold vpmwOf
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1030,7 +1679,28 @@ theorem vpmwOf_agree {r r' : Regs} (e : SysEq r r') (vp : Int) : vpmwOf r vp = v
 
 theorem vbit_agree {r r' : Regs} (e : SysEq r r') (v : BitVec 16) : vbit r v = vbit r' v := by
   unfold vbit
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1075,7 +1745,28 @@ theorem vbit_agree {r r' : Regs} (e : SysEq r r') (v : BitVec 16) : vbit r v = v
 
 theorem mapV_agree {r r' : Regs} (e : SysEq r r') (v : BitVec 16) : mapV r v = mapV r' v := by
   unfold mapV
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1119,9 +1810,31 @@ theorem mapV_agree {r r' : Regs} (e : SysEq r r') (v : BitVec 16) : mapV r v = m
       | rw [vbit_agree e])
   all_goals rfl
 
-theorem mapVSites_agree {r r' : Regs} (e : SysEq r r') (v : BitVec 16) : mapVSites r v = mapVSites r' v := by
+theorem mapVSites_agree {r r' : Regs} (e : SysEq r r') (v : BitVec 16) : mapVSites r v = mapVSites
+    r' v := by
   unfold mapVSites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1166,9 +1879,31 @@ theorem mapVSites_agree {r r' : Regs} (e : SysEq r r') (v : BitVec 16) : mapVSit
       | rw [mapV_agree e])
   all_goals rfl
 
-theorem genPartid_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : genPartid el r = genPartid el r' := by
+theorem genPartid_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : genPartid el r = genPartid
+    el r' := by
   unfold genPartid
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1214,9 +1949,31 @@ theorem genPartid_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : genPart
       | rw [mapVSites_agree e])
   all_goals rfl
 
-theorem genPartidSites_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : genPartidSites el r = genPartidSites el r' := by
+theorem genPartidSites_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : genPartidSites el r =
+    genPartidSites el r' := by
   unfold genPartidSites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1263,9 +2020,32 @@ theorem genPartidSites_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) : ge
       | rw [genPartid_agree e])
   all_goals rfl
 
-theorem genPmg_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) (perr : Bool) : genPmg el perr r = genPmg el perr r' := by
+theorem genPmg_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) (perr : Bool) : genPmg el perr r
+    = genPmg el perr r' := by
   unfold genPmg
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1313,9 +2093,32 @@ theorem genPmg_agree {r r' : Regs} (e : SysEq r r') (el : BitVec 2) (perr : Bool
       | rw [genPartidSites_agree e])
   all_goals rfl
 
-theorem genPmgSites_agree {r r' : Regs} (e : SysEq r r') (perr : Bool) : genPmgSites perr r = genPmgSites perr r' := by
+theorem genPmgSites_agree {r r' : Regs} (e : SysEq r r') (perr : Bool) : genPmgSites perr r =
+    genPmgSites perr r' := by
   unfold genPmgSites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1366,7 +2169,29 @@ theorem genPmgSites_agree {r r' : Regs} (e : SysEq r r') (perr : Bool) : genPmgS
 
 theorem gstplk_agree {r r' : Regs} (e : SysEq r r')  : gstplk r = gstplk r' := by
   unfold gstplk
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1418,7 +2243,29 @@ theorem gstplk_agree {r r' : Regs} (e : SysEq r r')  : gstplk r = gstplk r' := b
 
 theorem effEL_agree {r r' : Regs} (e : SysEq r r')  : effEL r = effEL r' := by
   unfold effEL
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1469,9 +2316,32 @@ theorem effEL_agree {r r' : Regs} (e : SysEq r r')  : effEL r = effEL r' := by
       | rw [gstplk_agree e])
   all_goals rfl
 
-theorem genMpam0_agree {r r' : Regs} (e : SysEq r r') (p : PARTIDspaceType) : genMpam0 r p = genMpam0 r' p := by
+theorem genMpam0_agree {r r' : Regs} (e : SysEq r r') (p : PARTIDspaceType) : genMpam0 r p =
+    genMpam0 r' p := by
   unfold genMpam0
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1523,9 +2393,33 @@ theorem genMpam0_agree {r r' : Regs} (e : SysEq r r') (p : PARTIDspaceType) : ge
       | rw [effEL_agree e])
   all_goals rfl
 
-theorem genMpam0Sites_agree {r r' : Regs} (e : SysEq r r')  : genMpam0Sites r = genMpam0Sites r' := by
+theorem genMpam0Sites_agree {r r' : Regs} (e : SysEq r r')  : genMpam0Sites r = genMpam0Sites r' :=
+    by
   unfold genMpam0Sites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1580,7 +2474,30 @@ theorem genMpam0Sites_agree {r r' : Regs} (e : SysEq r r')  : genMpam0Sites r = 
 
 theorem p0_agree {r r' : Regs} (e : SysEq r r')  : p0 r = p0 r' := by
   unfold p0
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1636,7 +2553,30 @@ theorem p0_agree {r r' : Regs} (e : SysEq r r')  : p0 r = p0 r' := by
 
 theorem defaultFirst_agree {r r' : Regs} (e : SysEq r r')  : defaultFirst r = defaultFirst r' := by
   unfold defaultFirst
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1693,7 +2633,30 @@ theorem defaultFirst_agree {r r' : Regs} (e : SysEq r r')  : defaultFirst r = de
 
 theorem altOn_agree {r r' : Regs} (e : SysEq r r')  : altOn r = altOn r' := by
   unfold altOn
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1751,7 +2714,30 @@ theorem altOn_agree {r r' : Regs} (e : SysEq r r')  : altOn r = altOn r' := by
 
 theorem p1_agree {r r' : Regs} (e : SysEq r r')  : p1 r = p1 r' := by
   unfold p1
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1810,7 +2796,31 @@ theorem p1_agree {r r' : Regs} (e : SysEq r r')  : p1 r = p1 r' := by
 
 theorem p1Sites_agree {r r' : Regs} (e : SysEq r r')  : p1Sites r = p1Sites r' := by
   unfold p1Sites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1870,7 +2880,31 @@ theorem p1Sites_agree {r r' : Regs} (e : SysEq r r')  : p1Sites r = p1Sites r' :
 
 theorem forceOn_agree {r r' : Regs} (e : SysEq r r')  : forceOn r = forceOn r' := by
   unfold forceOn
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1931,7 +2965,31 @@ theorem forceOn_agree {r r' : Regs} (e : SysEq r r')  : forceOn r = forceOn r' :
 
 theorem p2_agree {r r' : Regs} (e : SysEq r r')  : p2 r = p2 r' := by
   unfold p2
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e, forceOn_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1993,7 +3051,31 @@ theorem p2_agree {r r' : Regs} (e : SysEq r r')  : p2 r = p2 r' := by
 
 theorem sdefltOn_agree {r r' : Regs} (e : SysEq r r')  : sdefltOn r = sdefltOn r' := by
   unfold sdefltOn
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -2056,7 +3138,31 @@ theorem sdefltOn_agree {r r' : Regs} (e : SysEq r r')  : sdefltOn r = sdefltOn r
 
 theorem sdeflt_agree {r r' : Regs} (e : SysEq r r')  : sdeflt r = sdeflt r' := by
   unfold sdeflt
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -2120,7 +3226,31 @@ theorem sdeflt_agree {r r' : Regs} (e : SysEq r r')  : sdeflt r = sdeflt r' := b
 
 theorem mpamGPR0_agree {r r' : Regs} (e : SysEq r r')  : mpamGPR0 r = mpamGPR0 r' := by
   unfold mpamGPR0
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -2183,9 +3313,35 @@ theorem mpamGPR0_agree {r r' : Regs} (e : SysEq r r')  : mpamGPR0 r = mpamGPR0 r
       | rw [sdeflt_agree e])
   all_goals rfl
 
-theorem mpamGPR0Sites_agree {r r' : Regs} (e : SysEq r r')  : mpamGPR0Sites r = mpamGPR0Sites r' := by
+theorem mpamGPR0Sites_agree {r r' : Regs} (e : SysEq r r')  : mpamGPR0Sites r = mpamGPR0Sites r' :=
+    by
   unfold mpamGPR0Sites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e,
+        mpamGPR0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -2251,7 +3407,32 @@ theorem mpamGPR0Sites_agree {r r' : Regs} (e : SysEq r r')  : mpamGPR0Sites r = 
 
 theorem tmeFlag_agree {r r' : Regs} (e : SysEq r r')  : tmeFlag r = tmeFlag r' := by
   unfold tmeFlag
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e,
+        mpamGPR0_agree e, mpamGPR0Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -2318,7 +3499,32 @@ theorem tmeFlag_agree {r r' : Regs} (e : SysEq r r')  : tmeFlag r = tmeFlag r' :
 
 theorem accSites_agree {r r' : Regs} (e : SysEq r r')  : accSites r = accSites r' := by
   unfold accSites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e,
+        mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -2384,9 +3590,35 @@ theorem accSites_agree {r r' : Regs} (e : SysEq r r')  : accSites r = accSites r
       | rw [tmeFlag_agree e])
   all_goals rfl
 
-theorem accGPR0_agree {r r' : Regs} (e : SysEq r r') (memop : MemOp) (nt tc : Bool) (D : AccessDescriptor) : accGPR0 memop nt false tc D r = accGPR0 memop nt false tc D r' := by
+theorem accGPR0_agree {r r' : Regs} (e : SysEq r r') (memop : MemOp) (nt tc : Bool) (D :
+    AccessDescriptor) : accGPR0 memop nt false tc D r = accGPR0 memop nt false tc D r' := by
   unfold accGPR0
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e,
+        mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -2455,7 +3687,32 @@ theorem accGPR0_agree {r r' : Regs} (e : SysEq r r') (memop : MemOp) (nt tc : Bo
 
 theorem regime0Sites_agree {r r' : Regs} (e : SysEq r r')  : regime0Sites r = regime0Sites r' := by
   unfold regime0Sites
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e, accGPR0_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e,
+        mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e, accGPR0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -2525,7 +3782,33 @@ theorem regime0Sites_agree {r r' : Regs} (e : SysEq r r')  : regime0Sites r = re
 
 theorem sctlr0_agree {r r' : Regs} (e : SysEq r r')  : sctlr0 r = sctlr0 r' := by
   unfold sctlr0
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e, accGPR0_agree e, regime0Sites_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e,
+        mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e, accGPR0_agree e,
+        regime0Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -2596,7 +3879,33 @@ theorem sctlr0_agree {r r' : Regs} (e : SysEq r r')  : sctlr0 r = sctlr0 r' := b
 
 theorem spBad_agree {r r' : Regs} (e : SysEq r r')  : spBad r = spBad r' := by
   unfold spBad
-  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2, Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3, Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2 (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64 .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e, accGPR0_agree e, regime0Sites_agree e, sctlr0_agree e]
+  try simp only [Register.SCR_EL3, Register.HCR_EL2, Register.SCTLR_EL1, Register.SCTLR_EL2,
+        Register.MPAM0_EL1, Register._MPAM1_EL1, Register.MPAM2_EL2, Register._MPAM3_EL3,
+        Register.MPAMIDR_EL1, Register.MPAMHCR_EL2, Register.MPAMVPMV_EL2, Register.MPAMVPM0_EL2,
+        Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2,
+        Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2, Regs.ref_BitVec_64,
+        Register.TSTATE_get, accEL_false, featureAt_congr e.feat, e.sp, e.tstate, e.b64 .SCR_EL3 (by
+        decide), e.b64 .HCR_EL2 (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64 .SCTLR_EL2 (by
+        decide), e.b64 .MPAM0_EL1 (by decide), e.b64 ._MPAM1_EL1 (by decide), e.b64 .MPAM2_EL2 (by
+        decide), e.b64 ._MPAM3_EL3 (by decide), e.b64 .MPAMIDR_EL1 (by decide), e.b64 .MPAMHCR_EL2
+        (by decide), e.b64 .MPAMVPMV_EL2 (by decide), e.b64 .MPAMVPM0_EL2 (by decide), e.b64
+        .MPAMVPM1_EL2 (by decide), e.b64 .MPAMVPM2_EL2 (by decide), e.b64 .MPAMVPM3_EL2 (by decide),
+        e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by
+        decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e,
+        nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e,
+        el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e,
+        effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e,
+        mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e,
+        usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e,
+        altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e,
+        altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e,
+        partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e,
+        vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+        genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e,
+        genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e,
+        p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e,
+        mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e, accGPR0_agree e,
+        regime0Sites_agree e, sctlr0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -2680,7 +3989,8 @@ theorem accGPRProg_reads (memop : MemOp) (nt tc : Bool) {k : AccessDescriptor �
 
 theorem spCheckProg_reads {k : Prog} (hk : k.Reads ldstReads) : (spCheckProg k).Reads ldstReads :=
   .bump <| .skip (fun _ _ h => by rw [regime0Sites_agree (sysEq_of_agree h)])
-    (.test (fun _ _ h => spBad_agree (sysEq_of_agree h)) (.call (fun _ _ _ => rfl) (fun _ => hk)) hk)
+    (.test (fun _ _ h => spBad_agree (sysEq_of_agree h)) (.call (fun _ _ _ => rfl) (fun _ => hk))
+        hk)
 
 theorem baseProg_reads (Rn : BitVec 5) {k : BitVec 64 → Prog} (hk : ∀ v, (k v).Reads ldstReads) :
     (baseProg Rn k).Reads ldstReads := by
@@ -2703,15 +4013,18 @@ theorem setX_reads (d : BitVec 5) (v : BitVec 64) {k : Prog} (hk : k.Reads ldstR
   · simp at hl
 
 theorem speTail_reads : speTail.Reads ldstReads := by
-  refine .test (fun s s' h => (sysEq_of_agree h).inflight) (.setRegs (fun _ _ r r' _ h => ?_) .done) .done
+  refine .test (fun s s' h => (sysEq_of_agree h).inflight) (.setRegs (fun _ _ r r' _ h => ?_) .done)
+      .done
   have hs := (sysEq_of_agree h).subclass
   intro l hl
   simp only [speFp, List.mem_cons, List.not_mem_nil, or_false] at hl
   rcases hl with rfl | rfl | rfl <;>
-    simp [Loc.copy, speGPR, Register.SPESampleClass, Register.SPESampleSubclass, Register.SPESampleSubclassValid,
+    simp [Loc.copy, speGPR, Register.SPESampleClass, Register.SPESampleSubclass,
+        Register.SPESampleSubclassValid,
       Regs.ref_BitVec_2, Regs.ref_BitVec_8, Regs.ref_Bool, hs, regmap_set_self]
 
-theorem loadUProg_reads (dsz regsize : Nat) (signed : Bool) (Rn Rt : BitVec 5) (offset : BitVec 64) :
+theorem loadUProg_reads (dsz regsize : Nat) (signed : Bool) (Rn Rt : BitVec 5) (offset : BitVec 64)
+    :
     (loadUProg dsz regsize signed Rn Rt offset).Reads ldstReads :=
   .bump <| .bump <| accGPRProg_reads _ _ _ fun _ => baseProg_reads Rn fun _ =>
     .call (fun _ _ _ => rfl) fun _ => setX_reads _ _ speTail_reads
@@ -2723,7 +4036,8 @@ theorem storeData_agree (dsz : Nat) (Rt : BitVec 5) {r r' : Regs} (h : Agree lds
 theorem storeUProg_reads (dsz : Nat) (Rn Rt : BitVec 5) (offset : BitVec 64) :
     (storeUProg dsz Rn Rt offset).Reads ldstReads :=
   .bump <| .bump <| accGPRProg_reads _ _ _ fun _ => baseProg_reads Rn fun _ =>
-    .peek (fun _ _ h => storeData_agree dsz Rt h) fun _ => .call (fun _ _ _ => rfl) fun _ => speTail_reads
+    .peek (fun _ _ h => storeData_agree dsz Rt h) fun _ =>
+        .call (fun _ _ _ => rfl) fun _ => speTail_reads
 
 theorem ldstReads_bti : ∀ l ∈ btiReads, l ∈ ldstReads := fun _ hl => bti_mem hl
 

@@ -25,9 +25,12 @@ import IsaWitness.ModelIface.Core.P.Model.Summary.Laws.Undef6
 /-!
 # Effect summaries (S1): proved laws
 
-The S1 statements of the signed Phase-0 statement file (`docs/armcert/l1-summary-phase0-statements.lean.txt`),
-each with its statement text unchanged and a proof in place of its Phase-0 placeholder. Not yet here:
-the S1.4 bridge `prog_respects`. (`respects_memRead` is the S1.3 statement as amended by Doug on 2026-12-09.)
+The S1 statements of the signed Phase-0 statement file
+(`docs/armcert/l1-summary-phase0-statements.lean.txt`),
+each with its statement text unchanged and a proof in place of its Phase-0 placeholder. Not yet
+here:
+the S1.4 bridge `prog_respects`. (`respects_memRead` is the S1.3 statement as amended by Doug on
+2026-12-09.)
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -44,11 +47,13 @@ open IsaWitness.Std.UserView.LocAlg
 /-- Unfold the head constant of a `Respects m τ` goal's program (a model draw generator). -/
 local elab "unfold_head" : tactic => Lean.Elab.Tactic.withMainContext do
   let t ← Lean.instantiateMVars (← Lean.Elab.Tactic.getMainTarget)
-  let some m := (if t.isAppOfArity ``Respects 3 then some (t.getArg! 1) else none) | Lean.throwError "not Respects"
+  let some m := (if t.isAppOfArity ``Respects 3 then some (t.getArg! 1) else
+      none) | Lean.throwError "not Respects"
   let some c := m.getAppFn.constName? | Lean.throwError "no head"
   Lean.Elab.Tactic.evalTactic (← `(tactic| unfold $(Lean.mkIdent c)))
 
-/-- Closure steps for draw generators, at reducible transparency (cheap to fail); `unfold_head` exposes the
+/-- Closure steps for draw generators, at reducible transparency (cheap to fail); `unfold_head`
+exposes the
 next generator, draw primitive or `internal_pick_at`. -/
 local macro "draw_close" hf:term : tactic => `(tactic| repeat' first
   | with_reducible exact respects_pure _
@@ -64,8 +69,10 @@ local macro "draw_close" hf:term : tactic => `(tactic| repeat' first
   | refine respects_bind _ _ ?_ (fun _ => ?_))
 
 set_option maxHeartbeats 4000000 in
-/-- Every draw respects any summary that allows model errors (an empty `range` or pick list is `Unreachable`). -/
-theorem respects_undef {α : Type} {τ : Summary} (hf : τ.mayFail = true) (u : Undef α) (l : ChoiceLabel) :
+/-- Every draw respects any summary that allows model errors (an empty `range` or pick list is
+  `Unreachable`). -/
+theorem respects_undef {α : Type} {τ : Summary} (hf : τ.mayFail = true) (u : Undef α) (l :
+    ChoiceLabel) :
     Respects (u.run l) τ := by
   cases u with
   | range lo hi =>
@@ -98,7 +105,8 @@ theorem respects_undef {α : Type} {τ : Summary} (hf : τ.mayFail = true) (u : 
     | «InstrSet» => exact UndefLaws.«respects_mg_InstrSet» hf l
     | «DSBAlias» => exact UndefLaws.«respects_mg_DSBAlias» hf l
     | «WFxType» => exact UndefLaws.«respects_mg_WFxType» hf l
-    | «ExceptionalOccurrenceTargetState» => exact UndefLaws.«respects_mg_ExceptionalOccurrenceTargetState» hf l
+    | «ExceptionalOccurrenceTargetState» =>
+        exact UndefLaws.«respects_mg_ExceptionalOccurrenceTargetState» hf l
     | «PARTIDspaceType» => exact UndefLaws.«respects_mg_PARTIDspaceType» hf l
     | «AccessType» => exact UndefLaws.«respects_mg_AccessType» hf l
     | «MemOp» => exact UndefLaws.«respects_mg_MemOp» hf l
@@ -936,12 +944,15 @@ theorem prog_respects (p : Prog) (ws : List Loc) (cs : List CallKind) (ks : List
       ∀ (s : St) (e : ArmFull.exception) (s' : St), (c.run : SailM α) s = .error (.User e) s' →
         RaiseKind.of e ∈ ks)
     (hcm : ∀ k ∈ cs, k ∉ memWriteKinds → ∀ {α : Type} (c : Call α), c.kind = k → ∀ s : St,
-      (resultState ((c.run : SailM α) s)).mem = s.mem ∧ (resultState ((c.run : SailM α) s)).tags = s.tags) :
+      (resultState ((c.run : SailM α) s)).mem = s.mem ∧ (resultState ((c.run : SailM α) s)).tags =
+          s.tags) :
     Respects p.run ⟨ws, true, ks, cs, true⟩ := by
   -- a call of a listed kind
-  have hcall : ∀ {α : Type} (c : Call α), c.kind ∈ cs → Respects c.run ⟨ws, true, ks, cs, true⟩ := by
+  have hcall : ∀ {α : Type} (c : Call α), c.kind ∈ cs → Respects c.run ⟨ws, true, ks, cs, true⟩ :=
+      by
     intro α c hk s0
-    refine ⟨(fun l hl => hcf _ hk c rfl s0 l hl), (fun h => by cases h), (fun e s' he => hcr _ hk c rfl s0 e s' he),
+    refine ⟨(fun l hl => hcf _ hk c rfl s0 l hl), (fun h => by cases h), (fun e s' he =>
+        hcr _ hk c rfl s0 e s' he),
       (fun h => by cases h), (fun hm => ?_)⟩
     have hnm : c.kind ∉ memWriteKinds := fun hmem => hm _ hmem hk
     exact hcm _ hk hnm c rfl s0
@@ -953,9 +964,12 @@ theorem prog_respects (p : Prog) (ws : List Loc) (cs : List CallKind) (ks : List
     cases hr with | setRegs hr' => ?_
     cases hfo with | setRegs hfs hfo' => ?_
     refine respects_getBind _ fun s => ?_
-    have step : RespectsResult (α := Unit) ⟨ws, true, ks, cs, true⟩ s (.ok () { s with regs := g s s.regs }) := by
-      exact rr_okStep (fun l hl => agree_of_frames (hfs s) (fun w hw => hl w (hfp w hw)) s.regs) rfl rfl rfl
-    exact rr_mono (rr_seq step rfl (ih hw' hc' hr' hfo' _)) (Summary.join_le (Summary.le_refl _) (Summary.le_refl _))
+    have step : RespectsResult (α := Unit) ⟨ws, true, ks, cs, true⟩ s (.ok ()
+        { s with regs := g s s.regs }) := by
+      exact rr_okStep (fun l hl => agree_of_frames (hfs s) (fun w hw => hl w (hfp w hw)) s.regs) rfl
+          rfl rfl
+    exact rr_mono (rr_seq step rfl (ih hw' hc' hr' hfo' _)) (Summary.join_le (Summary.le_refl _)
+        (Summary.le_refl _))
   | bump site k ih =>
     cases hw with | bump hw' => ?_
     cases hc with | bump hc' => ?_
@@ -981,7 +995,8 @@ theorem prog_respects (p : Prog) (ws : List Loc) (cs : List CallKind) (ks : List
     cases hr with | choose hr' => ?_
     cases hfo with | choose hfo' => ?_
     exact respects_bind _ _ (respects_occLabel site)
-      (fun l => respects_bind _ _ (respects_undef rfl u l) (fun v => ih v (hw' v) (hc' v) (hr' v) (hfo' v)))
+      (fun l => respects_bind _ _ (respects_undef rfl u l) (fun v =>
+                  ih v (hw' v) (hc' v) (hr' v) (hfo' v)))
   | test c t e iht ihe =>
     cases hw with | test hwt hwe => ?_
     cases hc with | test hct hce => ?_

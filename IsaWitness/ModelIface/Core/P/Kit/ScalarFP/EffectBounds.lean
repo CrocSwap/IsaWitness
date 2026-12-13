@@ -22,7 +22,8 @@ variable {ws : List Loc} {cs : List CallKind} {ks : List Nat}
 
 theorem done : ProgramEffects ws cs ks .done := ⟨.done, .done, .done⟩
 
-theorem raise (e : State → exception) : ProgramEffects ws cs ks (.raise e) := ⟨.raise, .raise, .raise⟩
+theorem raise (e : State → exception) : ProgramEffects ws cs ks (.raise e) := ⟨.raise, .raise,
+    .raise⟩
 
 theorem setRegs {g fp k} (members : ∀ l ∈ fp, l ∈ ws) (tail : ProgramEffects ws cs ks k) :
     ProgramEffects ws cs ks (.setRegs g fp k) :=
@@ -60,7 +61,8 @@ theorem call {α : Type} {c : State → Call α} {k : α → Prog}
 theorem askEL2 {k : Bool → Prog} (tail : ∀ enabled, ProgramEffects ws cs ks (k enabled)) :
     ProgramEffects ws cs ks (SimdAccess.askEL2 k) := by
   unfold SimdAccess.askEL2
-  exact test (test (bump (test (tail true) (test (bumps _ (test (tail true) (tail false))) (tail false))))
+  exact test (test (bump (test (tail true) (test (bumps _ (test (tail true) (tail false))) (tail
+      false))))
     (tail true)) (tail false)
 
 theorem askHost {k : Bool → Prog} (tail : ∀ host, ProgramEffects ws cs ks (k host)) :

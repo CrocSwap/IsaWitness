@@ -11,14 +11,19 @@ public import IsaWitness.ModelIface.Core.P.Kit.EodCases
 
 /-! # LOAD/STORE kit: the writeback-overlap decode choices
 
-A pre-index or post-index decode with `n = t` and `n ≠ 31` draws a CONSTRAINED UNPREDICTABLE choice before the end of
-decode: `Unpredictable_WBOVERLAPLD` (site 1208) for loads, `Unpredictable_WBOVERLAPST` (site 1209) for stores. The
-programs here give that choice in `EodCases` form (`eodW bti` at each end-of-decode point): NOP (the end of decode,
-then `EndOfInstruction`), UNDEF, UNKNOWN (load: the new base; store: the data) or the architected alternative
+A pre-index or post-index decode with `n = t` and `n ≠ 31` draws a CONSTRAINED UNPREDICTABLE choice
+before the end of
+decode: `Unpredictable_WBOVERLAPLD` (site 1208) for loads, `Unpredictable_WBOVERLAPST` (site 1209)
+for stores. The
+programs here give that choice in `EodCases` form (`eodW bti` at each end-of-decode point): NOP (the
+end of decode,
+then `EndOfInstruction`), UNDEF, UNKNOWN (load: the new base; store: the data) or the architected
+alternative
 (load: no writeback; store: the register data). -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem IsaWitness.Std.MemStep
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem
+    IsaWitness.Std.MemStep
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 
@@ -42,12 +47,16 @@ def wbOverlapLD (b overlap : Bool) (k : Bool → Bool → Prog) : Prog :=
 
 /-- The constraint the store overlap pick returns for a drawn rank. -/
 def rankST (r : Nat) : Constraint :=
-  if r == 0 then .Constraint_NONE else if r == 1 then .Constraint_NOP else if r == 2 then .Constraint_UNDEF
+  if r == 0 then .Constraint_NONE else
+      if r == 1 then .Constraint_NOP else if r == 2 then .Constraint_UNDEF
   else .Constraint_UNKNOWN
 
-/-- A load decode with writeback, from the overlap check on: the choice, the end of decode and the execute
-`m wback wb_unknown`. `c0` is the decode's earlier (unused) constraint draw and `msg` the model's assertion text. -/
-def wbDecodeLD (c0 : Constraint) (overlap : Bool) (msg : String) (m : Bool → Bool → SailM Unit) : SailM Unit := do
+/-- A load decode with writeback, from the overlap check on: the choice, the end of decode and the
+execute
+`m wback wb_unknown`. `c0` is the decode's earlier (unused) constraint draw and `msg` the model's
+assertion text. -/
+def wbDecodeLD (c0 : Constraint) (overlap : Bool) (msg : String) (m : Bool → Bool → SailM Unit) :
+    SailM Unit := do
   let wb_unknown : Bool := false
   let wback : Bool := true
   let (_c, wb_unknown, wback) ← (( do
@@ -55,7 +64,8 @@ def wbDecodeLD (c0 : Constraint) (overlap : Bool) (msg : String) (m : Bool → B
       (do
         let w__0 ← (( do (ConstrainUnpredictable .Unpredictable_WBOVERLAPLD) ) : SailM Constraint )
         let c := (w__0 : Constraint)
-        ArmFull.assert ((BEq.beq c Constraint.Constraint_WBSUPPRESS) || ((BEq.beq c Constraint.Constraint_UNKNOWN) ||
+        ArmFull.assert ((BEq.beq c Constraint.Constraint_WBSUPPRESS) || ((BEq.beq c
+            Constraint.Constraint_UNKNOWN) ||
           ((BEq.beq c Constraint.Constraint_UNDEF) || (BEq.beq c Constraint.Constraint_NOP)))) msg
         let (wb_unknown, wback) ← (( do
           match c with
@@ -80,14 +90,16 @@ def wbDecodeLD (c0 : Constraint) (overlap : Bool) (msg : String) (m : Bool → B
   (__ArmCertEndOfDecode ())
   m wback wb_unknown
 
-/-- A store decode with writeback, from the overlap check on: the choice, the end of decode and the execute
+/-- A store decode with writeback, from the overlap check on: the choice, the end of decode and the
+execute
 `m rt_unknown`. -/
 def wbDecodeST (overlap : Bool) (msg : String) (m : Bool → SailM Unit) : SailM Unit := do
   let rt_unknown ← (( do
     if overlap then
       (do
         let c ← ConstrainUnpredictable .Unpredictable_WBOVERLAPST
-        ArmFull.assert ((BEq.beq c Constraint.Constraint_NONE) || ((BEq.beq c Constraint.Constraint_UNKNOWN) || ((BEq.beq
+        ArmFull.assert ((BEq.beq c Constraint.Constraint_NONE) || ((BEq.beq c
+            Constraint.Constraint_UNKNOWN) || ((BEq.beq
                 c Constraint.Constraint_UNDEF) || (BEq.beq c Constraint.Constraint_NOP)))) msg
         match c with
         | .Constraint_NONE => pure false

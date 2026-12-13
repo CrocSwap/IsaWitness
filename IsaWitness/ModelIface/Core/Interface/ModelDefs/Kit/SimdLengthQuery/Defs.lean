@@ -21,7 +21,8 @@ public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SimdLengthQuery.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SimdLengthQuery.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.SimdLength
@@ -29,7 +30,8 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.SimdAccess
 set_option autoImplicit false
 def lengthSites (stream : Bool) (r : Regs) : List Nat :=
-  (if stream then 606 else 602) :: (hostSites r ++ hostSites r ++ if hostAt r then [] else el2Sites r)
+  (if stream then 606 else 602) :: (hostSites r ++ hostSites r ++ if hostAt r then [] else
+      el2Sites r)
 
 def lengthSetup (stream : Bool) (p : Prog) : Prog :=
   .bump (if stream then 606 else 602) <|
@@ -48,13 +50,15 @@ def len3 (stream : Bool) (r : Regs) : BitVec 4 :=
   else _get_ZCR_EL3_Type_LEN (Register.ZCR_EL3.get r)
 
 def index (stream : Bool) (r : Regs) : Nat :=
-  let guest := if el2At r then min (len1 stream r).toNat (len2 stream r).toNat else (len1 stream r).toNat
+  let guest := if el2At r then min (len1 stream r).toNat (len2 stream r).toNat else
+      (len1 stream r).toNat
   let host := if hostAt r then (len2 stream r).toNat else guest
   if hasEL3 r then min host (len3 stream r).toNat else host
 
 def lengthAtMode (stream : Bool) (r : Regs) : Int :=
   roundedLength ((index stream r + 1) * 128 : Int)
-    (if stream then Register.__max_implemented_smeveclen.get r else maximumNonStreamingVectorLength r)
+    (if stream then Register.__max_implemented_smeveclen.get r else
+        maximumNonStreamingVectorLength r)
 
 def lengthAt (r : Regs) : Int := lengthAtMode (streaming r) r
 

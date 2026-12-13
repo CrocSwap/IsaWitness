@@ -11,9 +11,12 @@ public import IsaWitness.ModelIface.Core.P.Model.Agree
 
 /-! # LOAD/STORE kit: what the load/store programs read
 
-`ldstReads`: the general registers, the BTI reads, and the system state the EL0 access descriptor (security
-state, MPAM), the SP alignment check (SCTLR of the EL0 regime) and the SPE tail read. `SysEq` collects the
-equalities two register files agreeing on `ldstReads` give, and `ldst_agree` proves a function of the
+`ldstReads`: the general registers, the BTI reads, and the system state the EL0 access descriptor
+(security
+state, MPAM), the SP alignment check (SCTLR of the EL0 regime) and the SPE tail read. `SysEq`
+collects the
+equalities two register files agreeing on `ldstReads` give, and `ldst_agree` proves a function of
+the
 registers takes equal values on them. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

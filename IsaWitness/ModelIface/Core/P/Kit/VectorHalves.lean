@@ -57,7 +57,8 @@ theorem hi_write (old : BitVec 128) (value : BitVec 64) : hi (setHi old value) =
 theorem high_last (old : BitVec 128) (a b : BitVec 64) : setHi (setHi old a) b = setHi old b := by
   apply BitVec.eq_of_getLsbD_eq
   intro i bound
-  change (Sail.BitVec.updateSubrange' (Sail.BitVec.updateSubrange' old 64 64 a) 64 64 b).getLsbD i = _
+  change (Sail.BitVec.updateSubrange' (Sail.BitVec.updateSubrange' old 64 64 a) 64 64 b).getLsbD i =
+      _
   change _ = (Sail.BitVec.updateSubrange' old 64 64 b).getLsbD i
   simp only [getWrite _ _ _ _ bound]
   split <;> simp_all

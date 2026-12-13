@@ -58,9 +58,11 @@ private theorem extend_run {w n : Nat} (v : BitVec n) (u : Bool) (s : State)
     hn0, hn1, hn2, ArmFull.assert, PreSail.assert, bind, EStateM.bind, pure, EStateM.pure, castSame]
 
 -- CORE: the two draws are overwritten before selecting the signed or unsigned extension.
-theorem extendReg_run (w : Nat) (ext : ExtendType) (amount : Nat) (rm : BitVec 5) (v : BitVec w) (s : State)
+theorem extendReg_run (w : Nat) (ext : ExtendType) (amount : Nat) (rm : BitVec 5) (v : BitVec w) (s
+    : State)
     (hw : 8 ≤ w) (ha : amount ≤ 4) (read : X_read rm.toNat w s = .ok v s) :
-    ExtendReg rm.toNat ext amount w s = .ok (regValue ext amount v) (BtiStep.bumpsState extendSites s) := by
+    ExtendReg rm.toNat ext amount w s = .ok (regValue ext amount v) (BtiStep.bumpsState extendSites
+        s) := by
   have lo : ((amount : Int) ≥b 0) = true := decide_eq_true (by omega)
   have hi : ((amount : Int) ≤b 4) = true := decide_eq_true (by omega)
   have hlen := hi_nonnegative w ext amount hw ha
@@ -73,9 +75,12 @@ theorem extendReg_run (w : Nat) (ext : ExtendType) (amount : Nat) (rm : BitVec 5
   cases ext <;>
     simp only [ExtendReg, lo, hi, Bool.true_and, Bool.or_false, Bool.not_true,
       ArmFull.assert, PreSail.assert, bind, EStateM.bind, Functor.map, EStateM.map, castSame, read,
-      PreSail.occLabel, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, PreSail.undefined_bool_at,
-      PreSail.undefined_int_at, PreSail.chooseAt, pure, EStateM.pure, get, getThe, MonadStateOf.get, EStateM.get,
-      unsigned, widthOf, hiIndex, seed, extendSites, BtiStep.bumpsState, List.foldl, bumpState] at bound model ⊢ <;>
+      PreSail.occLabel, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet,
+          PreSail.undefined_bool_at,
+      PreSail.undefined_int_at, PreSail.chooseAt, pure, EStateM.pure, get, getThe, MonadStateOf.get,
+          EStateM.get,
+      unsigned, widthOf, hiIndex, seed, extendSites, BtiStep.bumpsState, List.foldl, bumpState]
+          at bound model ⊢ <;>
     simp only [ite_true, EStateM.pure] <;>
     erw [read] <;>
     erw [bound] <;>

@@ -20,7 +20,8 @@ public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.EodCases` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.EodCases` that ModelFacts
+statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.EodCases
@@ -41,10 +42,12 @@ class SpecProofs : Prop where
 
 /-- The FormSpec of a form in this shape. -/
 @[expose]
-noncomputable def spec [P : SpecProofs] {f : Form} (D : Bool → F → Prog) (ks : List Nat) (ls : List Loc)
+noncomputable def spec [P : SpecProofs] {f : Form} (D : Bool → F → Prog) (ks : List Nat) (ls : List
+    Loc)
     (hD : ∀ b x, (D b x).Reads ls) (enc : F → BitVec 32)
     (encode_mask : ∀ x, enc x &&& f.mask = f.value) (encode_inj : Function.Injective enc)
-    (encode_onto : ∀ w, w &&& f.mask = f.value → (∀ c ∈ f.reserved, w &&& c.1 ≠ c.2) → ∃ x, enc x = w)
+    (encode_onto : ∀ w, w &&& f.mask = f.value → (∀ c ∈ f.reserved, w &&& c.1 ≠ c.2) → ∃ x, enc x =
+        w)
     (hidx : -1 < f.seeIndex) (hfl : f.seeFloor = none) : FormSpec f where
   Fields := F
   encode := enc

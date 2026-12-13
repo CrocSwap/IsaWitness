@@ -21,7 +21,8 @@ public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.VectorEnable.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.VectorEnable.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.VectorEnable
@@ -50,7 +51,8 @@ def el0Sites (r : Regs) : List Nat :=
 def askEL0Mode (k : Bool → Prog) : Prog :=
   let after := SimdAccess.testRegs (fun r => featureAt r .FEAT_AA32EL0)
     (.bump 8 (SimdAccess.testRegs el0A32 (k true) (k false))) (k false)
-  SimdAccess.testRegs hasEL3 (.bump 490 (BtiStep.bumps [487, 488] after)) (BtiStep.bumps [487, 488] after)
+  SimdAccess.testRegs hasEL3 (.bump 490 (BtiStep.bumps [487, 488] after)) (BtiStep.bumps [487, 488]
+      after)
 
 def el1Blocked (stream : Bool) (r : Regs) : Bool :=
   let c := Register.CPACR_EL1.get r
@@ -60,7 +62,8 @@ def el2Blocked (stream : Bool) (r : Regs) : Bool :=
   let c := Register.CPTR_EL2.get r
   if el2TrapUsesFpen r then
     let en := if stream then _get_CPTR_EL2_Type_SMEN c else _get_CPTR_EL2_Type_ZEN c
-    (Sail.BitVec.extractLsb en 0 0 == 0#1) || (en == 1#2 && _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get r) == 1#1)
+    (Sail.BitVec.extractLsb en 0 0 == 0#1) || (en == 1#2 && _get_HCR_EL2_Type_TGE
+        (Register.HCR_EL2.get r) == 1#1)
   else (if stream then _get_CPTR_EL2_Type_TSM c else _get_CPTR_EL2_Type_TZ c) == 1#1
 
 def el3Blocked (stream : Bool) (r : Regs) : Bool :=

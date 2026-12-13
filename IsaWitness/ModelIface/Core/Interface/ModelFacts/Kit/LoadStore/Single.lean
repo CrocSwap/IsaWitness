@@ -47,7 +47,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Single.Facts : Prop 
   speTail_run : ∀ (s : State),
       (do
         let w ← readReg Register.SPESampleInFlight
-        if w then SPESampleGeneralPurposeLoadStore () else pure () : SailM Unit) s = speTail.run s
+        if w then SPESampleGeneralPurposeLoadStore () else
+            pure () : SailM Unit) s = speTail.run s
   spe_frames :
       speFp.Frames speGPR
   x_frames : ∀ (d : BitVec 5) (v : BitVec 64),

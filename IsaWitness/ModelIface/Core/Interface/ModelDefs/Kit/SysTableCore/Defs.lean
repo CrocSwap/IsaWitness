@@ -33,7 +33,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelGen
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SysTableCore.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SysTableCore.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.SysTable
@@ -50,7 +51,8 @@ def rawRead (t : BitVec 5) (body : BitVec 2 → SailM Unit) (tail : SailME Unit 
     body pst.EL
     tail
 
-/-- The fixed-selector write wrapper for rows that leave the source GPR unchanged before the register handler. -/
+/-- The fixed-selector write wrapper for rows that leave the source GPR unchanged before the
+  register handler. -/
 def rawWrite (t : BitVec 5) (body : BitVec 2 → SailM Unit) : SailM Unit :=
   SailME.run do
     let _ ← ((do undefined_int_at (← occLabel 2897) ()) : SailME Unit Int)
@@ -68,7 +70,8 @@ def rawWrite (t : BitVec 5) (body : BitVec 2 → SailM Unit) : SailM Unit :=
     body pst.EL
     if restore then (do X_set t.toNat 64 before; pure ()) else pure ()
 
-/-- NZCV, TPIDR and FP selectors leave the CurrentEL-specific post-read adjustment inactive in EL0. -/
+/-- NZCV, TPIDR and FP selectors leave the CurrentEL-specific post-read adjustment inactive in EL0.
+  -/
 def currentELTail (op0 op1 n m op2 : Int) (t : BitVec 5) : SailME Unit Unit := do
   let nv ← AArch64_CheckNVCondsIfCurrentEL op0 op1 n m op2
   if nv then
@@ -79,7 +82,8 @@ def currentELTail (op0 op1 n m op2 : Int) (t : BitVec 5) : SailME Unit Unit := d
       pure ())
   else pure ()
 
-/-- The DCZID read handler returns the register; the wrapper derives DZP from the active regime's controls. -/
+/-- The DCZID read handler returns the register; the wrapper derives DZP from the active regime's
+  controls. -/
 def dczidTail (t : BitVec 5) : SailME Unit Unit := do
   let p ← readReg Register.PSTATE
   if p.EL == EL0 then

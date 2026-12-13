@@ -28,8 +28,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.Debug.Internal.SysTablePmu.Fac
   pmuAccessible : ∀ (s : State) (hel : s.regs.PSTATE.EL = EL0) (h32 :
       IsaWitness.Std.Regime.noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
       (hn : PmuCountersWellFormed s.regs),
-      ∃ n, AArch64_GetNumEventCountersAccessible () s = .ok n (skipState (pmuAccessibleSites
-          s.regs) s) ∧
+      ∃ n, AArch64_GetNumEventCountersAccessible () s = .ok n (skipState (pmuAccessibleSites s.regs)
+          s) ∧
         0 ≤ n ∧ n ≤ 31
   pmuMask_run : ∀ (s : State) (hel : s.regs.PSTATE.EL = EL0) (nrw : s.regs.PSTATE.nRW = 0#1) (h32 :
       IsaWitness.Std.Regime.noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)

@@ -12,21 +12,27 @@ public import IsaWitness.ModelIface.Core.P.Kit.EodCases
 
 /-! # LOAD/STORE kit: the writeback-overlap decode choices
 
-A pre-index or post-index decode with `n = t` and `n ≠ 31` draws a CONSTRAINED UNPREDICTABLE choice before the end of
-decode: `Unpredictable_WBOVERLAPLD` (site 1208) for loads, `Unpredictable_WBOVERLAPST` (site 1209) for stores. The
-programs here give that choice in `EodCases` form (`eodW bti` at each end-of-decode point): NOP (the end of decode,
-then `EndOfInstruction`), UNDEF, UNKNOWN (load: the new base; store: the data) or the architected alternative
+A pre-index or post-index decode with `n = t` and `n ≠ 31` draws a CONSTRAINED UNPREDICTABLE choice
+before the end of
+decode: `Unpredictable_WBOVERLAPLD` (site 1208) for loads, `Unpredictable_WBOVERLAPST` (site 1209)
+for stores. The
+programs here give that choice in `EodCases` form (`eodW bti` at each end-of-decode point): NOP (the
+end of decode,
+then `EndOfInstruction`), UNDEF, UNKNOWN (load: the new base; store: the data) or the architected
+alternative
 (load: no writeback; store: the register data). -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem IsaWitness.Std.MemStep
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem
+    IsaWitness.Std.MemStep
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 
 namespace IsaWitness.Std.LdstKit
 noncomputable section
 
-theorem wbOverlapLD_reads (b overlap : Bool) {k : Bool → Bool → Prog} (hk : ∀ wb wbU, (k wb wbU).Reads ldstReads) :
+theorem wbOverlapLD_reads (b overlap : Bool) {k : Bool → Bool → Prog} (hk : ∀ wb wbU, (k wb
+    wbU).Reads ldstReads) :
     (wbOverlapLD b overlap k).Reads ldstReads := by
   have e : ∀ {p : Prog}, p.Reads ldstReads → (EodCases.eodW b p).Reads ldstReads :=
     fun hp => EodCases.eodW_reads ldstReads_bti b hp
@@ -40,7 +46,8 @@ theorem wbOverlapLD_reads (b overlap : Bool) {k : Bool → Bool → Prog} (hk : 
     · exact e (hk _ _)
   · exact e (hk _ _)
 
-theorem wbOverlapST_reads (b overlap : Bool) {k : Bool → Prog} (hk : ∀ rtU, (k rtU).Reads ldstReads) :
+theorem wbOverlapST_reads (b overlap : Bool) {k : Bool → Prog} (hk : ∀ rtU, (k rtU).Reads ldstReads)
+    :
     (wbOverlapST b overlap k).Reads ldstReads := by
   have e : ∀ {p : Prog}, p.Reads ldstReads → (EodCases.eodW b p).Reads ldstReads :=
     fun hp => EodCases.eodW_reads ldstReads_bti b hp
@@ -65,9 +72,11 @@ theorem memReady_regs {s t : State} (h : t.regs = s.regs) (hm : MemReady s) : Me
 
 /-- The model's load overlap choice and the program's draw see the same value. -/
 theorem wbld_pair (t : State) : ∃ v : Int,
-    ConstrainUnpredictable .Unpredictable_WBOVERLAPLD t = .ok (rankLD (Sail.Int.toNatChecked v)) (bumpState 1208 t) ∧
+    ConstrainUnpredictable .Unpredictable_WBOVERLAPLD t = .ok (rankLD (Sail.Int.toNatChecked v))
+        (bumpState 1208 t) ∧
     ∀ g : Int → Prog, (Prog.choose 1208 (.range 0 3) g).run t = (g v).run (bumpState 1208 t) := by
-  obtain ⟨v, hv⟩ : ∃ v, undefined_range_at (nextLabel 1208 t) 0 3 (bumpState 1208 t) = .ok v (bumpState 1208 t) :=
+  obtain ⟨v, hv⟩ : ∃ v, undefined_range_at (nextLabel 1208 t) 0 3 (bumpState 1208 t) = .ok v
+      (bumpState 1208 t) :=
     ⟨_, rfl⟩
   refine ⟨v, ?_, fun g => ?_⟩
   · simp only [ConstrainUnpredictable, C47PickWBOVERLAPLD, bind_assoc, bind_map_left]
@@ -78,9 +87,11 @@ theorem wbld_pair (t : State) : ∃ v : Int,
 
 /-- The model's store overlap choice and the program's draw see the same value. -/
 theorem wbst_pair (t : State) : ∃ v : Int,
-    ConstrainUnpredictable .Unpredictable_WBOVERLAPST t = .ok (rankST (Sail.Int.toNatChecked v)) (bumpState 1209 t) ∧
+    ConstrainUnpredictable .Unpredictable_WBOVERLAPST t = .ok (rankST (Sail.Int.toNatChecked v))
+        (bumpState 1209 t) ∧
     ∀ g : Int → Prog, (Prog.choose 1209 (.range 0 3) g).run t = (g v).run (bumpState 1209 t) := by
-  obtain ⟨v, hv⟩ : ∃ v, undefined_range_at (nextLabel 1209 t) 0 3 (bumpState 1209 t) = .ok v (bumpState 1209 t) :=
+  obtain ⟨v, hv⟩ : ∃ v, undefined_range_at (nextLabel 1209 t) 0 3 (bumpState 1209 t) = .ok v
+      (bumpState 1209 t) :=
     ⟨_, rfl⟩
   refine ⟨v, ?_, fun g => ?_⟩
   · simp only [ConstrainUnpredictable, C47PickWBOVERLAPST, bind_assoc, bind_map_left]
@@ -89,14 +100,18 @@ theorem wbst_pair (t : State) : ∃ v : Int,
   · simp only [Prog.run_choose, Undef.run]
     simp only [hv]
 
-theorem nop_run (b : Bool) (s : State) (hb : featureAt s.regs .FEAT_BTI = b) (nrw : s.regs.PSTATE.nRW = 0#1)
+theorem nop_run (b : Bool) (s : State) (hb : featureAt s.regs .FEAT_BTI = b) (nrw :
+    s.regs.PSTATE.nRW = 0#1)
     (aa64 : featureAt s.regs .FEAT_AA64EL0 = true) (k : Unit → SailM Unit) :
-    EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => EndOfInstruction () >>= k) s = (EodCases.eodW b nopProg).run s :=
+    EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => EndOfInstruction () >>= k) s = (EodCases.eodW b
+        nopProg).run s :=
   EodCases.eod_bind b _ nopProg s hb nrw aa64 rfl
 
-theorem undef_run (b : Bool) (s : State) (hb : featureAt s.regs .FEAT_BTI = b) (nrw : s.regs.PSTATE.nRW = 0#1)
+theorem undef_run (b : Bool) (s : State) (hb : featureAt s.regs .FEAT_BTI = b) (nrw :
+    s.regs.PSTATE.nRW = 0#1)
     (aa64 : featureAt s.regs .FEAT_AA64EL0 = true) {α : Type} :
-    EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => (sailThrow (.Error_Undefined ()) : SailM α) >>= fun _ => pure ())
+    EStateM.bind (__ArmCertEndOfDecode ()) (fun _ =>
+        (sailThrow (.Error_Undefined ()) : SailM α) >>= fun _ => pure ())
       s = (EodCases.eodW b undefProg).run s :=
   EodCases.eod_bind b _ undefProg s hb nrw aa64 rfl
 
@@ -110,7 +125,8 @@ theorem natCast_beq (a b : Nat) : ((a : Int) == (b : Int)) = (a == b) := by
 
 theorem rank_cases (r : Nat) : r = 0 ∨ r = 1 ∨ r = 2 ∨ 3 ≤ r := by omega
 
-theorem wbDecodeLD_run (c0 : Constraint) (b overlap : Bool) (msg : String) (m : Bool → Bool → SailM Unit) (k : Bool → Bool → Prog)
+theorem wbDecodeLD_run (c0 : Constraint) (b overlap : Bool) (msg : String) (m : Bool → Bool → SailM
+    Unit) (k : Bool → Bool → Prog)
     (t : State) (hb : featureAt t.regs .FEAT_BTI = b) (nrw : t.regs.PSTATE.nRW = 0#1)
     (aa64 : featureAt t.regs .FEAT_AA64EL0 = true)
     (hmk : ∀ wb wbU (u : State), u.regs = t.regs → m wb wbU u = (k wb wbU).run u) :
@@ -124,13 +140,16 @@ theorem wbDecodeLD_run (c0 : Constraint) (b overlap : Bool) (msg : String) (m : 
   rw [bind_okS hcu, hch]
   have hr : (bumpState 1208 t).regs = t.regs := rfl
   rcases rank_cases (Sail.Int.toNatChecked v) with h | h | h | h
-  · simp (config := { decide := true }) only [h, rankLD, beq_self_eq_true, ↓reduceIte, ArmFull.assert, PreSail.assert,
+  · simp (config := { decide := true }) only [h, rankLD, beq_self_eq_true, ↓reduceIte,
+      ArmFull.assert, PreSail.assert,
       pure_bind, bind_assoc, reduceCtorEq, Bool.or_true, Bool.true_or]
     exact nop_run b (bumpState 1208 t) hb nrw aa64 _
-  · simp (config := { decide := true }) only [h, rankLD, ↓reduceIte, ArmFull.assert, PreSail.assert, pure_bind,
+  · simp (config := { decide := true }) only [h, rankLD, ↓reduceIte, ArmFull.assert, PreSail.assert,
+      pure_bind,
       bind_assoc, reduceCtorEq, Bool.or_true, Bool.true_or]
     exact EodCases.eod_bind b _ undefProg _ hb nrw aa64 rfl
-  · simp (config := { decide := true }) only [h, rankLD, ↓reduceIte, ArmFull.assert, PreSail.assert, pure_bind,
+  · simp (config := { decide := true }) only [h, rankLD, ↓reduceIte, ArmFull.assert, PreSail.assert,
+      pure_bind,
       bind_assoc, reduceCtorEq, Bool.or_true, Bool.true_or]
     exact EodCases.eod_bind b _ _ _ hb nrw aa64 (hmk _ _ _ hr)
   · have h0 : (Sail.Int.toNatChecked v == 0) = false := by simp; omega
@@ -138,7 +157,8 @@ theorem wbDecodeLD_run (c0 : Constraint) (b overlap : Bool) (msg : String) (m : 
     have h2 : (Sail.Int.toNatChecked v == 2) = false := by simp; omega
     match hR : Sail.Int.toNatChecked v, h with
     | n + 3, _ =>
-      simp (config := { decide := true }) only [hR, rankLD, ↓reduceIte, ArmFull.assert, PreSail.assert, pure_bind,
+      simp (config := { decide := true }) only [hR, rankLD, ↓reduceIte, ArmFull.assert,
+          PreSail.assert, pure_bind,
         bind_assoc, reduceCtorEq, Bool.or_true, Bool.true_or, Bool.false_eq_true] at h0 h1 h2 ⊢
       exact EodCases.eod_bind b _ _ _ hb nrw aa64 (hmk _ _ _ hr)
 
@@ -156,13 +176,16 @@ theorem wbDecodeST_run (b overlap : Bool) (msg : String) (m : Bool → SailM Uni
   rw [bind_okS hcu, hch]
   have hr : (bumpState 1209 t).regs = t.regs := rfl
   rcases rank_cases (Sail.Int.toNatChecked v) with h | h | h | h
-  · simp only [h, rankST, beq_self_eq_true, ↓reduceIte, ArmFull.assert, PreSail.assert, pure_bind, bind_assoc,
+  · simp only [h, rankST, beq_self_eq_true, ↓reduceIte, ArmFull.assert, PreSail.assert, pure_bind,
+      bind_assoc,
       reduceCtorEq, Bool.or_true, Bool.true_or]
     exact EodCases.eod_bind b _ _ _ hb nrw aa64 (hmk _ _ hr)
-  · simp (config := { decide := true }) only [h, rankST, ↓reduceIte, ArmFull.assert, PreSail.assert, pure_bind,
+  · simp (config := { decide := true }) only [h, rankST, ↓reduceIte, ArmFull.assert, PreSail.assert,
+      pure_bind,
       bind_assoc, reduceCtorEq, Bool.or_true, Bool.true_or]
     exact nop_run b (bumpState 1209 t) hb nrw aa64 _
-  · simp (config := { decide := true }) only [h, rankST, ↓reduceIte, ArmFull.assert, PreSail.assert, pure_bind,
+  · simp (config := { decide := true }) only [h, rankST, ↓reduceIte, ArmFull.assert, PreSail.assert,
+      pure_bind,
       bind_assoc, reduceCtorEq, Bool.or_true, Bool.true_or]
     exact EodCases.eod_bind b _ undefProg _ hb nrw aa64 rfl
   · have h0 : (Sail.Int.toNatChecked v == 0) = false := by simp; omega
@@ -170,7 +193,8 @@ theorem wbDecodeST_run (b overlap : Bool) (msg : String) (m : Bool → SailM Uni
     have h2 : (Sail.Int.toNatChecked v == 2) = false := by simp; omega
     match hR : Sail.Int.toNatChecked v, h with
     | n + 3, _ =>
-      simp (config := { decide := true }) only [hR, rankST, ↓reduceIte, ArmFull.assert, PreSail.assert, pure_bind,
+      simp (config := { decide := true }) only [hR, rankST, ↓reduceIte, ArmFull.assert,
+          PreSail.assert, pure_bind,
         bind_assoc, reduceCtorEq, Bool.or_true, Bool.true_or, Bool.false_eq_true] at h0 h1 h2 ⊢
       exact EodCases.eod_bind b _ _ _ hb nrw aa64 (hmk _ _ hr)
 

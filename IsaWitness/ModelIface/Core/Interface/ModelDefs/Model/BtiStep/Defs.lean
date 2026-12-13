@@ -17,7 +17,8 @@ public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Model.BtiStep.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Model.BtiStep.Defs` that ModelFacts
+statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.BtiStep
@@ -26,11 +27,14 @@ set_option autoImplicit false
 /-- The registers the BTI check and the branch-target exception's address read. -/
 @[expose]
 def btiReads : List Loc :=
-  [.bBool .InGuardedPage, .pstate .BTYPE, .field .BTypeCompatible, .bBitVec_32 ._EDSCR, .bBitVec_64 .MDCCSR_EL0,
+  [.bBool .InGuardedPage, .pstate .BTYPE, .field .BTypeCompatible, .bBitVec_32 ._EDSCR, .bBitVec_64
+      .MDCCSR_EL0,
    .field ._PC]
 
-/-- The execute of a family, as a program, with its read footprint. Data only: the model's execute and the
-equation relating it to `prog` are separate (`ExecEq`), so a spec never contains a model function. -/
+/-- The execute of a family, as a program, with its read footprint. Data only: the model's execute
+and the
+equation relating it to `prog` are separate (`ExecEq`), so a spec never contains a model function.
+-/
 structure ExecSpec (F : Type) where
   prog : F → Prog
   reads : List Loc
@@ -45,6 +49,7 @@ def seeFootprint : Footprint := [.bInt .SEE]
 def bumps (ks : List Nat) (p : Prog) : Prog := ks.foldr Prog.bump p
 
 @[expose]
-noncomputable def bumpsState (ks : List Nat) (s : State) : State := ks.foldl (fun s k => bumpState k s) s
+noncomputable def bumpsState (ks : List Nat) (s : State) : State := ks.foldl (fun s k =>
+    bumpState k s) s
 
 end IsaWitness.Std.BtiStep

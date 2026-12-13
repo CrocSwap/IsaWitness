@@ -9,9 +9,12 @@ public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Reads
 
 /-! # LOAD/STORE kit: the shared single-register execute body
 
-The general single-register execute functions (`…_immediate_signed_post_idx`, `…_register`; the unsigned-offset
-decodes call the former) share one body after the offset: it differs only in the two draw sites (`address`,
-`data`) and the source text of the two width assertions. `ldstBody l1 l2 msgS msgZ …` is that body, copied verbatim
+The general single-register execute functions (`…_immediate_signed_post_idx`, `…_register`; the
+unsigned-offset
+decodes call the former) share one body after the offset: it differs only in the two draw sites
+(`address`,
+`data`) and the source text of the two width assertions. `ldstBody l1 l2 msgS msgZ …` is that body,
+copied verbatim
 from the model; `imm_eq` and `reg_eq` show the two execute functions are it, by `rfl`. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -21,9 +24,12 @@ set_option maxHeartbeats 1000000
 
 namespace IsaWitness.Std.LdstKit
 
-/-- The shared execute body (model text; `l1 l2` the draw sites, `msgS msgZ` the assertion texts). -/
-def ldstBody (l1 l2 : Nat) (msgS msgZ : String) (datasize : Nat) (memop : MemOp) (n : Nat) (nontemporal : Bool)
-    (offset : (BitVec 64)) (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (is_signed : Bool) (t : Nat)
+/-- The shared execute body (model text; `l1 l2` the draw sites, `msgS msgZ` the assertion texts).
+  -/
+def ldstBody (l1 l2 : Nat) (msgS msgZ : String) (datasize : Nat) (memop : MemOp) (n : Nat)
+    (nontemporal : Bool)
+    (offset : (BitVec 64)) (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (is_signed : Bool)
+        (t : Nat)
     (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel l1) 64) ) : SailM (BitVec 64) )
   let data ← (( do
@@ -126,19 +132,26 @@ def regMsgS : String := "sail-inputs/15-instrs64.sail:35245.72-35245.73"
 def regMsgZ : String := "sail-inputs/15-instrs64.sail:35248.73-35248.74"
 
 theorem imm_eq (datasize : Nat) (memop : MemOp) (n : Nat) (nontemporal : Bool) (offset : BitVec 64)
-    (postindex : Bool) (regsize : Nat) (rt_unknown is_signed : Bool) (t : Nat) (tagchecked wb_unknown wback : Bool) :
-    execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx datasize memop n nontemporal offset
+    (postindex : Bool) (regsize : Nat) (rt_unknown is_signed : Bool) (t : Nat) (tagchecked
+        wb_unknown wback : Bool) :
+    execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx datasize memop n
+        nontemporal offset
       postindex regsize rt_unknown is_signed t tagchecked wb_unknown wback =
-    ldstBody 4463 4464 immMsgS immMsgZ datasize memop n nontemporal offset postindex regsize rt_unknown is_signed t
+    ldstBody 4463 4464 immMsgS immMsgZ datasize memop n nontemporal offset postindex regsize
+        rt_unknown is_signed t
       tagchecked wb_unknown wback := rfl
 
-theorem reg_eq (datasize : Nat) (extend_type : ExtendType) (m : Nat) (memop : MemOp) (n : Nat) (nontemporal : Bool)
-    (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (shift : Nat) (is_signed : Bool) (t : Nat)
+theorem reg_eq (datasize : Nat) (extend_type : ExtendType) (m : Nat) (memop : MemOp) (n : Nat)
+    (nontemporal : Bool)
+    (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (shift : Nat) (is_signed : Bool) (t :
+        Nat)
     (tagchecked wb_unknown wback : Bool) :
-    execute_aarch64_instrs_memory_single_general_register datasize extend_type m memop n nontemporal postindex
+    execute_aarch64_instrs_memory_single_general_register datasize extend_type m memop n nontemporal
+        postindex
       regsize rt_unknown shift is_signed t tagchecked wb_unknown wback =
     (ExtendReg m extend_type shift 64 >>= fun offset =>
-      ldstBody 4546 4547 regMsgS regMsgZ datasize memop n nontemporal offset postindex regsize rt_unknown is_signed t
+      ldstBody 4546 4547 regMsgS regMsgZ datasize memop n nontemporal offset postindex regsize
+          rt_unknown is_signed t
         tagchecked wb_unknown wback) := rfl
 
 end IsaWitness.Std.LdstKit

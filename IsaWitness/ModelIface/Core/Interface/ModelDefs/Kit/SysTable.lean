@@ -32,7 +32,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelGen
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SysTable` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SysTable` that ModelFacts
+statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std
@@ -47,7 +48,8 @@ def SysRow.prog (row : SysRow) (t : BitVec 5) : Prog :=
            .setRegs (fun _ => row.put v) row.writes .done))
     (.call (fun _ => .userSys (.keyed row t)) fun _ => .done)
 
-/-- The per-row L1 lemma (one per table row, generated): under `pre` the model run is the row's program. -/
+/-- The per-row L1 lemma (one per table row, generated): under `pre` the model run is the row's
+  program. -/
 def SysRow.Sound (row : SysRow) : Prop :=
   ∀ (t : BitVec 5) (s : State), row.pre s.regs = true → row.run t s = (row.prog t).run s
 

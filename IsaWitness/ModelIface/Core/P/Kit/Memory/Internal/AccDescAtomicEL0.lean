@@ -33,7 +33,8 @@ namespace IsaWitness.Std.Mem
 noncomputable section
 
 theorem newAccDescGPR_run (s : State)
-    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
+    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs
+        .FEAT_AA64EL0 = true)
     (hv : SecurityEncodingValid s.regs) (hn : s.regs.PSTATE.nRW = 0#1) :
     NewAccDesc .AccessType_GPR s =
       .ok (newAccDescGPR0 (adDraw s) s.regs) (skipState (accSites s.regs) (bumpState 769 s)) := by
@@ -62,66 +63,82 @@ private theorem tmeExpr_run (t : State) (r : Regs) (ht : t.regs = r) :
   · simp [tmeFlag, hT, pure, EStateM.pure]
   · simp [tmeFlag, hT, bind, EStateM.bind, PreSail.readReg_apply, pure, EStateM.pure, ht]
 
-theorem accDescProg_run (f : AccessDescriptor → Regs → AccessDescriptor) (k : AccessDescriptor → Prog) (s : State) :
+theorem accDescProg_run (f : AccessDescriptor → Regs → AccessDescriptor) (k : AccessDescriptor →
+    Prog) (s : State) :
     (accDescProg f k).run s =
       (k (f (adDraw s) s.regs)).run (skipState (accSites s.regs) (bumpState 769 s)) := by
-  simp only [accDescProg, Prog.run_choose, Undef.run, ModelGen.run_AccessDescriptor, adDraw_eq, Prog.run_skip, Prog.run_peek,
+  simp only [accDescProg, Prog.run_choose, Undef.run, ModelGen.run_AccessDescriptor, adDraw_eq,
+      Prog.run_skip, Prog.run_peek,
     bump_regs, skipState_regs]
 
 theorem createAccDescAcqRel_run (memop : MemOp) (tagchecked : Bool) (s : State)
-    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
+    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs
+        .FEAT_AA64EL0 = true)
     (hv : SecurityEncodingValid s.regs) (hn : s.regs.PSTATE.nRW = 0#1) :
     CreateAccDescAcqRel memop tagchecked s =
-      .ok (accAcqRel0 memop tagchecked (adDraw s) s.regs) (skipState (accSites s.regs) (bumpState 769 s)) := by
+      .ok (accAcqRel0 memop tagchecked (adDraw s) s.regs) (skipState (accSites s.regs) (bumpState
+          769 s)) := by
   unfold CreateAccDescAcqRel
   refine (bind_okS (newAccDescGPR_run s h0 h32 h64 hv hn)).trans ?_
-  have ht : (skipState (accSites s.regs) (bumpState 769 s)).regs = s.regs := by simp [skipState_regs, bump_regs]
+  have ht : (skipState (accSites s.regs) (bumpState 769 s)).regs = s.regs := by
+      simp [skipState_regs, bump_regs]
   refine (bind_okS (tmeExpr_run _ s.regs ht)).trans ?_
   rfl
 
 theorem createAccDescLOR_run (memop : MemOp) (tagchecked : Bool) (s : State)
-    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
+    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs
+        .FEAT_AA64EL0 = true)
     (hv : SecurityEncodingValid s.regs) (hn : s.regs.PSTATE.nRW = 0#1) :
     CreateAccDescLOR memop tagchecked s =
-      .ok (accLOR0 memop tagchecked (adDraw s) s.regs) (skipState (accSites s.regs) (bumpState 769 s)) := by
+      .ok (accLOR0 memop tagchecked (adDraw s) s.regs) (skipState (accSites s.regs) (bumpState 769
+          s)) := by
   unfold CreateAccDescLOR
   refine (bind_okS (newAccDescGPR_run s h0 h32 h64 hv hn)).trans ?_
-  have ht : (skipState (accSites s.regs) (bumpState 769 s)).regs = s.regs := by simp [skipState_regs, bump_regs]
+  have ht : (skipState (accSites s.regs) (bumpState 769 s)).regs = s.regs := by
+      simp [skipState_regs, bump_regs]
   refine (bind_okS (tmeExpr_run _ s.regs ht)).trans ?_
   rfl
 
 theorem createAccDescLDAcqPC_run (tagchecked : Bool) (s : State)
-    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
+    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs
+        .FEAT_AA64EL0 = true)
     (hv : SecurityEncodingValid s.regs) (hn : s.regs.PSTATE.nRW = 0#1) :
     CreateAccDescLDAcqPC tagchecked s =
-      .ok (accLDAcqPC0 tagchecked (adDraw s) s.regs) (skipState (accSites s.regs) (bumpState 769 s)) := by
+      .ok (accLDAcqPC0 tagchecked (adDraw s) s.regs) (skipState (accSites s.regs) (bumpState 769 s))
+          := by
   unfold CreateAccDescLDAcqPC
   refine (bind_okS (newAccDescGPR_run s h0 h32 h64 hv hn)).trans ?_
-  have ht : (skipState (accSites s.regs) (bumpState 769 s)).regs = s.regs := by simp [skipState_regs, bump_regs]
+  have ht : (skipState (accSites s.regs) (bumpState 769 s)).regs = s.regs := by
+      simp [skipState_regs, bump_regs]
   refine (bind_okS (tmeExpr_run _ s.regs ht)).trans ?_
   rfl
 
-theorem createAccDescAtomicOp_run (modop : MemAtomicOp) (acquire release tagchecked : Bool) (s : State)
-    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
+theorem createAccDescAtomicOp_run (modop : MemAtomicOp) (acquire release tagchecked : Bool) (s :
+    State)
+    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs
+        .FEAT_AA64EL0 = true)
     (hv : SecurityEncodingValid s.regs) (hn : s.regs.PSTATE.nRW = 0#1) :
     CreateAccDescAtomicOp modop acquire release tagchecked s =
       .ok (accAtomicOp0 modop acquire release tagchecked (adDraw s) s.regs)
         (skipState (accSites s.regs) (bumpState 769 s)) := by
   unfold CreateAccDescAtomicOp
   refine (bind_okS (newAccDescGPR_run s h0 h32 h64 hv hn)).trans ?_
-  have ht : (skipState (accSites s.regs) (bumpState 769 s)).regs = s.regs := by simp [skipState_regs, bump_regs]
+  have ht : (skipState (accSites s.regs) (bumpState 769 s)).regs = s.regs := by
+      simp [skipState_regs, bump_regs]
   refine (bind_okS (tmeExpr_run _ s.regs ht)).trans ?_
   rfl
 
 theorem createAccDescExLDST_run (memop : MemOp) (acqrel tagchecked : Bool) (s : State)
-    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true)
+    (h0 : s.regs.PSTATE.EL = EL0) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs
+        .FEAT_AA64EL0 = true)
     (hv : SecurityEncodingValid s.regs) (hn : s.regs.PSTATE.nRW = 0#1) :
     CreateAccDescExLDST memop acqrel tagchecked s =
       .ok (accExLDST0 memop acqrel tagchecked (adDraw s) s.regs)
         (skipState (accSites s.regs) (bumpState 769 s)) := by
   unfold CreateAccDescExLDST
   refine (bind_okS (newAccDescGPR_run s h0 h32 h64 hv hn)).trans ?_
-  have ht : (skipState (accSites s.regs) (bumpState 769 s)).regs = s.regs := by simp [skipState_regs, bump_regs]
+  have ht : (skipState (accSites s.regs) (bumpState 769 s)).regs = s.regs := by
+      simp [skipState_regs, bump_regs]
   refine (bind_okS (tmeExpr_run _ s.regs ht)).trans ?_
   rfl
 

@@ -21,23 +21,27 @@ namespace IsaWitness.Std.SysTable.Wrappers
 
 theorem tpidr_el0_read (t : BitVec 5) :
     AArch64_SysRegRead 3 3 13 0 2 t.toNat =
-      rawRead t (fun el => TPIDR_EL0_SysRegRead_512297cd575d98fa el 3#2 3#3 13#4 2#3 0#4 t.toNat) (currentELTail 3 3 13 0 2 t) := by
+      rawRead t (fun el => TPIDR_EL0_SysRegRead_512297cd575d98fa el 3#2 3#3 13#4 2#3 0#4 t.toNat)
+          (currentELTail 3 3 13 0 2 t) := by
   simp only [AArch64_SysRegRead, Int.reduceBEq, Int.reduceEq,
     Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
     Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or,
     Bool.false_eq_true, ↓reduceIte, pure_bind]
-  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 13#4 2#3 0#4 t.toNat) (currentELTail 3 3 13 0 2 t) = _
+  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 13#4 2#3 0#4 t.toNat)
+      (currentELTail 3 3 13 0 2 t) = _
   simp only [Dispatch.tpidr_el0_read]
 
 
 theorem tpidr_el0_write (t : BitVec 5) :
     AArch64_SysRegWrite 3 3 13 0 2 t.toNat =
-      rawWrite t (fun el => TPIDR_EL0_SysRegWrite_0cc7097850c46a2a el 3#2 3#3 13#4 2#3 0#4 t.toNat) := by
+      rawWrite t (fun el => TPIDR_EL0_SysRegWrite_0cc7097850c46a2a el 3#2 3#3 13#4 2#3 0#4 t.toNat)
+          := by
   simp only [AArch64_SysRegWrite, Int.reduceBEq, Int.reduceEq,
     Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
     Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or,
     Bool.false_eq_true, ↓reduceIte, pure_bind]
-  change rawWriteT t (fun el r b => AArch64_AutoGen_SysRegWriteRestoringXt el 3#2 3#3 13#4 2#3 0#4 t.toNat r b)
+  change rawWriteT t (fun el r b =>
+      AArch64_AutoGen_SysRegWriteRestoringXt el 3#2 3#3 13#4 2#3 0#4 t.toNat r b)
     (fun _ => pure ()) = _
   rw [rawWrite_restoringXt]
   simp only [Dispatch.tpidr_el0_write]
@@ -45,23 +49,27 @@ theorem tpidr_el0_write (t : BitVec 5) :
 
 theorem tpidrro_el0_read (t : BitVec 5) :
     AArch64_SysRegRead 3 3 13 0 3 t.toNat =
-      rawRead t (fun el => TPIDRRO_EL0_SysRegRead_914a0b925fac624e el 3#2 3#3 13#4 3#3 0#4 t.toNat) (currentELTail 3 3 13 0 3 t) := by
+      rawRead t (fun el => TPIDRRO_EL0_SysRegRead_914a0b925fac624e el 3#2 3#3 13#4 3#3 0#4 t.toNat)
+          (currentELTail 3 3 13 0 3 t) := by
   simp only [AArch64_SysRegRead, Int.reduceBEq, Int.reduceEq,
     Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
     Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or,
     Bool.false_eq_true, ↓reduceIte, pure_bind]
-  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 13#4 3#3 0#4 t.toNat) (currentELTail 3 3 13 0 3 t) = _
+  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 13#4 3#3 0#4 t.toNat)
+      (currentELTail 3 3 13 0 3 t) = _
   simp only [Dispatch.tpidrro_el0_read]
 
 
 theorem nzcv_read (t : BitVec 5) :
     AArch64_SysRegRead 3 3 4 2 0 t.toNat =
-      rawRead t (fun el => NZCV_SysRegRead_66dd3f91dc048279 el 3#2 3#3 4#4 0#3 2#4 t.toNat) (currentELTail 3 3 4 2 0 t) := by
+      rawRead t (fun el => NZCV_SysRegRead_66dd3f91dc048279 el 3#2 3#3 4#4 0#3 2#4 t.toNat)
+          (currentELTail 3 3 4 2 0 t) := by
   simp only [AArch64_SysRegRead, Int.reduceBEq, Int.reduceEq,
     Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
     Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or,
     Bool.false_eq_true, ↓reduceIte, pure_bind]
-  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 4#4 0#3 2#4 t.toNat) (currentELTail 3 3 4 2 0 t) = _
+  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 4#4 0#3 2#4 t.toNat)
+      (currentELTail 3 3 4 2 0 t) = _
   simp only [Dispatch.nzcv_read]
 
 
@@ -72,7 +80,8 @@ theorem nzcv_write (t : BitVec 5) :
     Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
     Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or,
     Bool.false_eq_true, ↓reduceIte, pure_bind]
-  change rawWriteT t (fun el r b => AArch64_AutoGen_SysRegWriteRestoringXt el 3#2 3#3 4#4 0#3 2#4 t.toNat r b)
+  change rawWriteT t (fun el r b =>
+      AArch64_AutoGen_SysRegWriteRestoringXt el 3#2 3#3 4#4 0#3 2#4 t.toNat r b)
     (fun _ => pure ()) = _
   rw [rawWrite_restoringXt]
   simp only [Dispatch.nzcv_write]
@@ -80,12 +89,14 @@ theorem nzcv_write (t : BitVec 5) :
 
 theorem fpcr_read (t : BitVec 5) :
     AArch64_SysRegRead 3 3 4 4 0 t.toNat =
-      rawRead t (fun el => FPCR_SysRegRead_48b824e8174adfc0 el 3#2 3#3 4#4 0#3 4#4 t.toNat) (currentELTail 3 3 4 4 0 t) := by
+      rawRead t (fun el => FPCR_SysRegRead_48b824e8174adfc0 el 3#2 3#3 4#4 0#3 4#4 t.toNat)
+          (currentELTail 3 3 4 4 0 t) := by
   simp only [AArch64_SysRegRead, Int.reduceBEq, Int.reduceEq,
     Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
     Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or,
     Bool.false_eq_true, ↓reduceIte, pure_bind]
-  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 4#4 0#3 4#4 t.toNat) (currentELTail 3 3 4 4 0 t) = _
+  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 4#4 0#3 4#4 t.toNat)
+      (currentELTail 3 3 4 4 0 t) = _
   simp only [Dispatch.fpcr_read]
 
 
@@ -96,7 +107,8 @@ theorem fpcr_write (t : BitVec 5) :
     Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
     Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or,
     Bool.false_eq_true, ↓reduceIte, pure_bind]
-  change rawWriteT t (fun el r b => AArch64_AutoGen_SysRegWriteRestoringXt el 3#2 3#3 4#4 0#3 4#4 t.toNat r b)
+  change rawWriteT t (fun el r b =>
+      AArch64_AutoGen_SysRegWriteRestoringXt el 3#2 3#3 4#4 0#3 4#4 t.toNat r b)
     (fun _ => pure ()) = _
   rw [rawWrite_restoringXt]
   simp only [Dispatch.fpcr_write]
@@ -104,12 +116,14 @@ theorem fpcr_write (t : BitVec 5) :
 
 theorem fpsr_read (t : BitVec 5) :
     AArch64_SysRegRead 3 3 4 4 1 t.toNat =
-      rawRead t (fun el => FPSR_SysRegRead_f0c8f9b942affbc0 el 3#2 3#3 4#4 1#3 4#4 t.toNat) (currentELTail 3 3 4 4 1 t) := by
+      rawRead t (fun el => FPSR_SysRegRead_f0c8f9b942affbc0 el 3#2 3#3 4#4 1#3 4#4 t.toNat)
+          (currentELTail 3 3 4 4 1 t) := by
   simp only [AArch64_SysRegRead, Int.reduceBEq, Int.reduceEq,
     Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
     Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or,
     Bool.false_eq_true, ↓reduceIte, pure_bind]
-  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 4#4 1#3 4#4 t.toNat) (currentELTail 3 3 4 4 1 t) = _
+  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 4#4 1#3 4#4 t.toNat)
+      (currentELTail 3 3 4 4 1 t) = _
   simp only [Dispatch.fpsr_read]
 
 
@@ -120,7 +134,8 @@ theorem fpsr_write (t : BitVec 5) :
     Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
     Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or,
     Bool.false_eq_true, ↓reduceIte, pure_bind]
-  change rawWriteT t (fun el r b => AArch64_AutoGen_SysRegWriteRestoringXt el 3#2 3#3 4#4 1#3 4#4 t.toNat r b)
+  change rawWriteT t (fun el r b =>
+      AArch64_AutoGen_SysRegWriteRestoringXt el 3#2 3#3 4#4 1#3 4#4 t.toNat r b)
     (fun _ => pure ()) = _
   rw [rawWrite_restoringXt]
   simp only [Dispatch.fpsr_write]
@@ -128,12 +143,14 @@ theorem fpsr_write (t : BitVec 5) :
 
 theorem dczid_el0_read (t : BitVec 5) :
     AArch64_SysRegRead 3 3 0 0 7 t.toNat =
-      rawRead t (fun el => DCZID_EL0_SysRegRead_9bb2971f34b1558f el 3#2 3#3 0#4 7#3 0#4 t.toNat) (dczidTail t) := by
+      rawRead t (fun el => DCZID_EL0_SysRegRead_9bb2971f34b1558f el 3#2 3#3 0#4 7#3 0#4 t.toNat)
+          (dczidTail t) := by
   simp only [AArch64_SysRegRead, Int.reduceBEq, Int.reduceEq,
     Bool.and_true, Bool.and_false, Bool.true_and, Bool.false_and,
     Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or,
     Bool.false_eq_true, ↓reduceIte, pure_bind]
-  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 0#4 7#3 0#4 t.toNat) (dczidTail t) = _
+  change rawRead t (fun el => AArch64_AutoGen_SysRegRead el 3#2 3#3 0#4 7#3 0#4 t.toNat) (dczidTail
+      t) = _
   simp only [Dispatch.dczid_el0_read]
 
 

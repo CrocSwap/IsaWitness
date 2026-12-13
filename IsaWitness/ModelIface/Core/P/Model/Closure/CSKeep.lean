@@ -14,9 +14,12 @@ public noncomputable section
 /-!
 # `choiceState` is unchanged by every choose-free Sail program
 
-`CsKeep p`: every run of `p` (ok or error) ends in a state with the same `choiceState`. It is `ClosedCS`
-(`csClosed`): `chooseAt` only READS `choiceState`, `occLabel` writes `choiceOcc` only, and register / memory /
-event writes leave it alone. It is NOT `Closed`: `PreSail.choose` advances `choiceState` (`nextState`), so the
+`CsKeep p`: every run of `p` (ok or error) ends in a state with the same `choiceState`. It is
+`ClosedCS`
+(`csClosed`): `chooseAt` only READS `choiceState`, `occLabel` writes `choiceOcc` only, and register
+/ memory /
+event writes leave it alone. It is NOT `Closed`: `PreSail.choose` advances `choiceState`
+(`nextState`), so the
 generator `#cs_gen` fails at any function whose call graph reaches the anonymous `choose`.
 -/
 
@@ -29,10 +32,12 @@ set_option autoImplicit false
 
 open IsaWitness.Std.Kit.Closure (St M)
 
-theorem csKeep_iff {α : Type} (p : M α) : CsKeep p ↔ ∀ s : St, (fin (p s)).choiceState = s.choiceState := by
+theorem csKeep_iff {α : Type} (p : M α) : CsKeep p ↔ ∀ s : St, (fin (p s)).choiceState =
+    s.choiceState := by
   unfold CsKeep; exact Iff.rfl
 
-theorem of_eq {α : Type} (p : M α) (h : ∀ s : St, (fin (p s)).choiceState = s.choiceState) : CsKeep p :=
+theorem of_eq {α : Type} (p : M α) (h : ∀ s : St, (fin (p s)).choiceState = s.choiceState) : CsKeep
+    p :=
   (csKeep_iff p).2 h
 
 theorem pureK {α : Type} (a : α) : CsKeep (pure a : M α) := of_eq _ (fun _ => rfl)
@@ -74,21 +79,26 @@ theorem logEventK (e : Sail.ConcurrencyInterfaceV1.Event) :
 theorem occLabelK (n : Nat) : CsKeep (occLabel n : M ChoiceLabel) := of_eq _ (fun _ => rfl)
 
 theorem chooseAtK (q : Sail.Primitive) (l : ChoiceLabel) :
-    CsKeep (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect) := of_eq _ (fun _ => rfl)
+    CsKeep (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect) := of_eq _ (fun _ =>
+        rfl)
 
 theorem writeByteK (a : Nat) (v : BitVec 8) :
     CsKeep (Sail.ConcurrencyInterfaceV1.PreSail.writeByte a v : M PUnit) := of_eq _ (fun _ => rfl)
 
-theorem readByteK (a : Nat) : CsKeep (Sail.ConcurrencyInterfaceV1.PreSail.readByte a : M (BitVec 8)) := by
+theorem readByteK (a : Nat) : CsKeep (Sail.ConcurrencyInterfaceV1.PreSail.readByte a : M (BitVec 8))
+    := by
   refine of_eq _ (fun s => ?_)
-  rcases Sail.ConcurrencyInterfaceV1.PreSail.readByte_state (ue := ArmFull.exception) a s with ⟨v, hv⟩ | ⟨e, he⟩
+  rcases Sail.ConcurrencyInterfaceV1.PreSail.readByte_state (ue := ArmFull.exception) a s with ⟨v,
+      hv⟩ | ⟨e, he⟩
   · rw [hv]; rfl
   · rw [he]; rfl
 
 theorem readBytesK (n a : Nat) :
-    CsKeep (Sail.ConcurrencyInterfaceV1.PreSail.readBytes n a : M ((BitVec (8 * n)) × Option Bool)) := by
+    CsKeep (Sail.ConcurrencyInterfaceV1.PreSail.readBytes n a : M ((BitVec (8 * n)) × Option Bool))
+        := by
   refine of_eq _ (fun s => ?_)
-  rcases Sail.ConcurrencyInterfaceV1.PreSail.readBytes_state (ue := ArmFull.exception) n a s with ⟨v, hv⟩ | ⟨e, he⟩
+  rcases Sail.ConcurrencyInterfaceV1.PreSail.readBytes_state (ue := ArmFull.exception) n a s with
+      ⟨v, hv⟩ | ⟨e, he⟩
   · rw [hv]; rfl
   · rw [he]; rfl
 

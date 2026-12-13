@@ -21,7 +21,8 @@ theorem feature_agree (f : Feature) {r r' : Regs} {reads : List Loc} (h : Agree 
 
 -- CORE: a successful BTI check returns the original state; the failure path never reaches the body.
 theorem state_of_end_ok (s t : State) (nrw : s.regs.PSTATE.nRW = 0#1)
-    (aa64 : featureAt s.regs .FEAT_AA64EL0 = true) (h : __ArmCertEndOfDecode () s = .ok () t) : s = t := by
+    (aa64 : featureAt s.regs .FEAT_AA64EL0 = true) (h : __ArmCertEndOfDecode () s = .ok () t) : s =
+        t := by
   cases hb : featureAt s.regs .FEAT_BTI
   · simpa only [eod_off s hb, EStateM.Result.ok.injEq, true_and] using h
   · rw [eod_on_btc s hb nrw aa64, btc_run s hb nrw aa64] at h

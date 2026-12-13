@@ -25,7 +25,8 @@ public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.Memory.Defs.AccDescASIMD` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.Memory.Defs.AccDescASIMD` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.Mem
@@ -47,7 +48,8 @@ def accASIMD0 (memop : MemOp) (nontemporal tagchecked : Bool)
 
 def accVectorSites (r : Regs) : List Nat := security0Sites r ++ mpamASIMD0Sites r
 
-def accASIMDProg (memop : MemOp) (nontemporal tagchecked : Bool) (k : AccessDescriptor → Prog) : Prog :=
+def accASIMDProg (memop : MemOp) (nontemporal tagchecked : Bool) (k : AccessDescriptor → Prog) :
+    Prog :=
   .choose 769 (.model .AccessDescriptor) fun seed =>
     .skip accVectorSites (.peek (accASIMD0 memop nontemporal tagchecked seed) k)
 

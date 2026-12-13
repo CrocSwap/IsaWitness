@@ -32,7 +32,8 @@ private theorem getVectorPartid_run (stream : Bool) (el : BitVec 2) (hel : el = 
   · exact getPartid_run r h32 h64 el hel s hs
   · subst hs
     have he := el2_run (bumpState 763 s).regs h32 h64 (bumpState 763 s) rfl
-    simp [getMPAM_PARTID, vectorPartidOf, bind, EStateM.bind, occLabel_run, PreSail.undefined_bitvector_at,
+    simp [getMPAM_PARTID, vectorPartidOf, bind, EStateM.bind, occLabel_run,
+        PreSail.undefined_bitvector_at,
       PreSail.chooseAt, get, getThe, MonadStateOf.get, EStateM.get, he, pure, EStateM.pure,
       PreSail.readReg_apply, bump_regs, skipState_regs]
 
@@ -45,38 +46,49 @@ private theorem getVectorPmg_run (stream : Bool) (el : BitVec 2) (hel : el = EL0
   · exact getPmg_run r h32 h64 el hel s hs
   · subst hs
     have he := el2_run (bumpState 764 s).regs h32 h64 (bumpState 764 s) rfl
-    simp [getMPAM_PMG, vectorPmgOf, bind, EStateM.bind, occLabel_run, PreSail.undefined_bitvector_at,
+    simp [getMPAM_PMG, vectorPmgOf, bind, EStateM.bind, occLabel_run,
+        PreSail.undefined_bitvector_at,
       PreSail.chooseAt, get, getThe, MonadStateOf.get, EStateM.get, he, pure, EStateM.pure,
       PreSail.readReg_apply, bump_regs, skipState_regs]
 
 include h32 h64 in
-theorem genVectorPartid_run (stream : Bool) (el : BitVec 2) (hel : el = EL0 ∨ el = EL1) (s : State) (hs : s.regs = r) :
-    genPARTID el false stream s = .ok (genVectorPartid stream el r) (skipState (genVectorPartidSites stream el r) s) := by
+theorem genVectorPartid_run (stream : Bool) (el : BitVec 2) (hel : el = EL0 ∨ el = EL1) (s : State)
+    (hs : s.regs = r) :
+    genPARTID el false stream s = .ok (genVectorPartid stream el r) (skipState (genVectorPartidSites
+        stream el r) s) := by
   subst hs
   have hg := getVectorPartid_run s.regs h32 h64 stream el hel s rfl
-  have hv := isVirtual_run s.regs h32 h64 el hel (skipState (el2Sites s.regs) (bumpState 763 s)) (skipState_regs _ _)
+  have hv := isVirtual_run s.regs h32 h64 el hel (skipState (el2Sites s.regs) (bumpState 763 s))
+      (skipState_regs _ _)
   have hm := mapV_run s.regs (vectorPartidOf stream el s.regs)
-    (skipState (isVirtualSites s.regs) (skipState (el2Sites s.regs) (bumpState 763 s))) (by simp [skipState_regs, bump_regs])
+    (skipState (isVirtualSites s.regs) (skipState (el2Sites s.regs) (bumpState 763 s))) (by
+        simp [skipState_regs, bump_regs])
   unfold genPARTID genVectorPartid genVectorPartidSites
-  by_cases hp : (BitVec.toNat (vectorPartidOf stream el s.regs)) > (BitVec.toNat (_get_MPAMIDR_EL1_Type_PARTID_MAX (mpamidr s.regs))) <;>
+  by_cases hp : (BitVec.toNat (vectorPartidOf stream el s.regs)) > (BitVec.toNat
+      (_get_MPAMIDR_EL1_Type_PARTID_MAX (mpamidr s.regs))) <;>
   cases hi : isVirtual el s.regs <;>
-    simp_all [bind, EStateM.bind, PreSail.readReg_apply, pure, EStateM.pure, sail_ite_apply, skipState_regs,
+    simp_all [bind, EStateM.bind, PreSail.readReg_apply, pure, EStateM.pure, sail_ite_apply,
+        skipState_regs,
       bump_regs, skipState_append, mpamidr] <;>
     (split <;> simp_all [skipState_append])
 
 include h32 h64 in
-theorem genVectorPmg_run (stream : Bool) (el : BitVec 2) (hel : el = EL0 ∨ el = EL1) (perr : Bool) (s : State) (hs : s.regs = r) :
-    genPMG el false stream perr s = .ok (genVectorPmg stream el perr r) (skipState (genPmgSites perr r) s) := by
+theorem genVectorPmg_run (stream : Bool) (el : BitVec 2) (hel : el = EL0 ∨ el = EL1) (perr : Bool)
+    (s : State) (hs : s.regs = r) :
+    genPMG el false stream perr s = .ok (genVectorPmg stream el perr r) (skipState (genPmgSites perr
+        r) s) := by
   subst hs
   have hg := getVectorPmg_run s.regs h32 h64 stream el hel s rfl
   unfold genPMG genVectorPmg genPmgSites
   cases perr <;>
-    simp_all [bind, EStateM.bind, PreSail.readReg_apply, pure, EStateM.pure, sail_ite_apply, skipState_regs,
+    simp_all [bind, EStateM.bind, PreSail.readReg_apply, pure, EStateM.pure, sail_ite_apply,
+        skipState_regs,
       bump_regs, skipState_append, mpamidr]
 
 include h32 h64 in
 theorem genVectorMpam_run (stream : Bool) (p : PARTIDspaceType) (s : State) (hs : s.regs = r) :
-    genMPAM EL0 false stream p s = .ok (genVectorMpam stream r p) (skipState (genVectorMpamSites stream r) s) := by
+    genMPAM EL0 false stream p s = .ok (genVectorMpam stream r p) (skipState (genVectorMpamSites
+        stream r) s) := by
   subst hs
   let s3 := bumpState 767 (bumpState 766 (bumpState 765 s))
   let s4 := skipState (el2Sites s.regs) s3
@@ -89,7 +101,8 @@ theorem genVectorMpam_run (stream : Bool) (p : PARTIDspaceType) (s : State) (hs 
   · cases ha : el2At s.regs <;>
     by_cases hk : _get_MPAMHCR_EL2_Type_GSTAPP_PLK (mpamhcr s.regs) = 1#1 <;>
     by_cases ht : _get_HCR_EL2_Type_TGE (hcr2 s.regs) = 0#1 <;>
-      simp_all [s4, s3, gstplk, skipState_regs, bump_regs, bind, EStateM.bind, PreSail.readReg_apply, pure, EStateM.pure, sail_ite_apply,
+      simp_all [s4, s3, gstplk, skipState_regs, bump_regs, bind, EStateM.bind,
+          PreSail.readReg_apply, pure, EStateM.pure, sail_ite_apply,
         mpamhcr, hcr2, show (EL0 == EL0) = true by decide] <;> rfl
   · refine (bind_okS (genVectorPartid_run s.regs h32 h64 stream (effEL s.regs) (effEL_cases _) s4
       (by simp [s4, s3, skipState_regs, bump_regs]))).trans ?_
@@ -140,9 +153,11 @@ theorem genMpamASIMD_run (s : State) (hs : s.regs = r) (hv : SecurityEncodingVal
   have LF : ∀ (f : Feature) (t : State), t.regs = s.regs →
       IsFeatureImplemented f t = .ok (featureAt s.regs f) t := fun f t h => by rw [feature_run, h]
   have LR : ∀ {α : Type} (reg : RegisterRef Regs α) (t : State), t.regs = s.regs →
-      ((liftM (readReg reg) : SailME MPAMinfo α) : SailM (Except (Sail.Error exception ⊕ MPAMinfo) α)) t =
+      ((liftM (readReg reg) : SailME MPAMinfo α) : SailM (Except (Sail.Error exception ⊕ MPAMinfo)
+          α)) t =
         .ok (.ok (reg.get s.regs)) t := fun reg t h => by rw [lift_read, h]
-  have hfin : ∀ (st : State) (v : MPAMinfo), v = mpamASIMD0 s.regs → st = skipState (mpamASIMD0Sites s.regs) s →
+  have hfin : ∀ (st : State) (v : MPAMinfo), v = mpamASIMD0 s.regs → st = skipState (mpamASIMD0Sites
+      s.regs) s →
       (EStateM.Result.ok v st : EStateM.Result (Sail.Error exception) State MPAMinfo) =
         .ok (mpamASIMD0 s.regs) (skipState (mpamASIMD0Sites s.regs) s) := by
     intro st v h1 h2; rw [h1, h2]
@@ -155,7 +170,8 @@ theorem genMpamASIMD_run (s : State) (hs : s.regs = r) (hv : SecurityEncodingVal
     intro hsd hA
     refine (runME_bind_ok (lift_ok _ _ _ _ (mpamEnabled_run s.regs t2 ht2))).trans ?_
     by_cases hE : mpamEnabled s.regs = true
-    · rw [if_neg (by simp [hE]), runME_lift_ok (genVectorMpam_run s.regs h32 h64 (streaming s.regs) _ t2 ht2)]
+    · rw [if_neg (by simp [hE]), runME_lift_ok (genVectorMpam_run s.regs h32 h64 (streaming s.regs)
+        _ t2 ht2)]
       apply hfin
       · simp [mpamASIMD0, hA, hsd, hE]
       · simp [mpamASIMD0Sites, hA, hsd, hE, t2, t1, s1, skipState_append]
@@ -171,7 +187,8 @@ theorem genMpamASIMD_run (s : State) (hs : s.regs = r) (hv : SecurityEncodingVal
   refine (runME_bind_ok (lift_ok _ _ _ _ hsec)).trans ?_
   try dsimp only
   refine (runME_bind_ok (a := defaultFirst s.regs) (t' := t1) ?_).trans ?_
-  · by_cases hp : (PARTIDspaceFromSS (security0 s.regs) == PARTIDspaceType.PIdSpace_NonSecure) = true
+  · by_cases hp : (PARTIDspaceFromSS (security0 s.regs) == PARTIDspaceType.PIdSpace_NonSecure) =
+      true
     · refine (ite_apply_pos _ _ _ hp).trans ?_
       refine (bindME_ok (lift_ok _ _ _ _ (mpamEnabled_run s.regs t1 ht1))).trans ?_
       rw [show defaultFirst s.regs = !mpamEnabled s.regs by simp [defaultFirst, p0, hp]]; rfl
@@ -184,7 +201,8 @@ theorem genMpamASIMD_run (s : State) (hs : s.regs = r) (hv : SecurityEncodingVal
     · simp [mpamASIMD0, hA, p0]
     · simp [mpamASIMD0Sites, hA, t1, s1, skipState_append]
   rw [if_neg hA]
-  refine (runME_bind_ok (lift_ok _ _ _ _ (usingAArch32_run t1 (by rw [ht1]; exact hn) (by rw [ht1]; exact h64)))).trans ?_
+  refine (runME_bind_ok (lift_ok _ _ _ _ (usingAArch32_run t1 (by rw [ht1]; exact hn) (by
+      rw [ht1]; exact h64)))).trans ?_
   try dsimp only
   refine (runME_bind_ok (a := (EL0, true)) (t' := t1) ?_).trans ?_
   · exact (ite_apply_neg _ _ _ (by decide)).trans rfl
@@ -199,14 +217,16 @@ theorem genMpamASIMD_run (s : State) (hs : s.regs = r) (hv : SecurityEncodingVal
     by_cases hR : featureAt s.regs .FEAT_RME = true
     · refine (ite_apply_pos _ _ _ hR).trans ?_
       refine (bindME_ok (LR _ t1 ht1)).trans ?_
-      rw [show altOn s.regs = (_get_MPAMIDR_EL1_Type_HAS_ALTSP (mpamidr s.regs) == 1#1) by simp [altOn, hR]]; rfl
+      rw [show altOn s.regs = (_get_MPAMIDR_EL1_Type_HAS_ALTSP (mpamidr s.regs) == 1#1) by
+          simp [altOn, hR]]; rfl
     · refine (ite_apply_neg _ _ _ hR).trans ?_
       rw [show altOn s.regs = false by simp [altOn, hR]]; rfl
   try dsimp only
   refine (runME_bind_ok (a := p1 s.regs) (t' := t2) ?_).trans ?_
   · by_cases hal : altOn s.regs = true
     · refine (ite_apply_pos _ _ _ hal).trans ?_
-      refine (lift_ok _ _ _ _ (altSpace0_run s.regs h32 h64 t1 ht1 _ (security0_ne_root _) _)).trans ?_
+      refine (lift_ok _ _ _ _ (altSpace0_run s.regs h32 h64 t1 ht1 _ (security0_ne_root _) _)).trans
+          ?_
       simp [p1, p1Sites, hal, t2, p0]
     · refine (ite_apply_neg _ _ _ hal).trans ?_
       simp [p1, p1Sites, hal, t2, p0]; rfl
@@ -242,7 +262,8 @@ theorem genMpamASIMD_run (s : State) (hs : s.regs = r) (hv : SecurityEncodingVal
       rw [show sdefltOn s.regs = (_get_MPAMIDR_EL1_Type_HAS_SDEFLT (mpamidr s.regs) == 1#1) by
         simp [sdefltOn, hF]]; rfl
     · refine (ite_apply_neg _ _ _ hF).trans ?_
-      refine (bindME_ok (lift_ok _ _ _ _ (show HaveMPAMv1p1Ext () t2 = _ from LF _ t2 ht2))).trans ?_
+      refine (bindME_ok (lift_ok _ _ _ _ (show HaveMPAMv1p1Ext () t2 = _ from LF _ t2 ht2))).trans
+          ?_
       by_cases hF1 : featureAt s.regs .FEAT_MPAMv1p1 = true
       · refine (ite_apply_pos _ _ _ hF1).trans ?_
         refine (bindME_ok (LR _ t2 ht2)).trans ?_

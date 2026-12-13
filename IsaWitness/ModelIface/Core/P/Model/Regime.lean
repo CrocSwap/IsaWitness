@@ -12,12 +12,17 @@ public import IsaWitness.ModelIface.Core.P.Model.EndOfDecode
 /-!
 # Exception-level, security and translation-regime queries at EL0
 
-Total transcriptions of the model's `HaveEL`, `HaveAArch64`, `HaveAArch32EL`, `SCR_GEN_read`, `IsSecureBelowEL3`,
+Total transcriptions of the model's `HaveEL`, `HaveAArch64`, `HaveAArch32EL`, `SCR_GEN_read`,
+`IsSecureBelowEL3`,
 `ELStateUsingAArch32K` / `ELUsingAArch32`, `IsSecureEL2Enabled`, `EL2Enabled`, `ELIsInHost EL0`,
-`S1TranslationRegime EL0`, `EffectiveTBI _ _ EL0`, `AddrTop _ _ EL0` and `AArch64_BranchAddr _ EL0` as functions of
-the state, each with a run lemma (`X s = .ok (f s).1 (f s).2`). Draw sites a path takes appear as `bumpState` in the
-result state; a draw whose value is used (`drawBool`, `drawBit1`) reads the oracle at that site. Every function leaves
-the registers unchanged (`_regs` lemmas). The assertions on these paths (an AArch32 translation regime) are
+`S1TranslationRegime EL0`, `EffectiveTBI _ _ EL0`, `AddrTop _ _ EL0` and `AArch64_BranchAddr _ EL0`
+as functions of
+the state, each with a run lemma (`X s = .ok (f s).1 (f s).2`). Draw sites a path takes appear as
+`bumpState` in the
+result state; a draw whose value is used (`drawBool`, `drawBit1`) reads the oracle at that site.
+Every function leaves
+the registers unchanged (`_regs` lemmas). The assertions on these paths (an AArch32 translation
+regime) are
 discharged by `UserReady.noAArch32Above` (`addrTopOk_of_ready`); `addrTopOk_rw` gives the same from
 SCR_EL3.RW = HCR_EL2.RW = 1.
 -/
@@ -27,7 +32,8 @@ namespace IsaWitness.Std.Regime
 noncomputable section
 
 /-- `bind_ok` for a first action that may move the state. -/
-theorem bind_okS {α β : Type} {x : SailM α} {k : α → SailM β} {s s' : State} {a : α} (hx : x s = .ok a s') :
+theorem bind_okS {α β : Type} {x : SailM α} {k : α → SailM β} {s s' : State} {a : α} (hx : x s = .ok
+    a s') :
     (x >>= k) s = k a s' := by
   show EStateM.bind x k s = _
   simp only [EStateM.bind, hx]
@@ -50,9 +56,11 @@ theorem haveAArch64_run (s : State) : HaveAArch64 () s = .ok (haveAArch64 s.regs
     cases h2 : featureAt s.regs .FEAT_AA64EL2 <;> cases h3 : featureAt s.regs .FEAT_AA64EL3 <;>
     simp [bind, EStateM.bind, feature_run, pure, EStateM.pure, h0, h1, h2, h3]
 
-theorem haveAArch32EL_run (el : BitVec 2) (s : State) : HaveAArch32EL el s = .ok (haveAArch32EL s.regs el) s := by
+theorem haveAArch32EL_run (el : BitVec 2) (s : State) : HaveAArch32EL el s = .ok (haveAArch32EL
+    s.regs el) s := by
   unfold HaveAArch32EL haveAArch32EL
-  by_cases h0 : (el == EL0) = true <;> by_cases h1 : (el == EL1) = true <;> by_cases h2 : (el == EL2) = true <;>
+  by_cases h0 : (el == EL0) = true <;> by_cases h1 : (el == EL1) = true <;> by_cases h2 : (el ==
+      EL2) = true <;>
     simp only [h0, h1, h2, ↓reduceIte, Bool.false_eq_true, feature_run]
 
 theorem scrGen_run (s : State) (h3 : haveEL s.regs EL3 = true) :
@@ -60,8 +68,10 @@ theorem scrGen_run (s : State) (h3 : haveEL s.regs EL3 = true) :
   unfold SCR_GEN_read scrGen
   refine (bind_okS (haveEL_run EL3 s)).trans ?_
   rw [h3]
-  refine (bind_okS (s' := s) (a := ()) (by simp [ArmFull.assert, PreSail.assert, pure, EStateM.pure])).trans ?_
-  simp only [bind, EStateM.bind, occLabel_run, PreSail.undefined_bitvector_at, PreSail.chooseAt, get, getThe,
+  refine (bind_okS (s' := s) (a := ()) (by
+      simp [ArmFull.assert, PreSail.assert, pure, EStateM.pure])).trans ?_
+  simp only [bind, EStateM.bind, occLabel_run, PreSail.undefined_bitvector_at, PreSail.chooseAt,
+      get, getThe,
     MonadStateOf.get, EStateM.get, pure, EStateM.pure, haveAArch64_run, bump_regs]
   cases h : haveAArch64 s.regs <;>
     simp [h, PreSail.readReg_apply, bind, EStateM.bind, pure, EStateM.pure, bump_regs]
@@ -74,14 +84,18 @@ theorem isSecureBelowEL3_run (s : State) :
   unfold IsSecureBelowEL3 isSecureBelowEL3
   refine (bind_okS (haveEL_run EL3 s)).trans ?_
   cases h3 : haveEL s.regs EL3
-  · simp only [Bool.false_eq_true, ↓reduceIte, bind, EStateM.bind, haveEL_run, HaveSecureEL2Ext, feature_run,
+  · simp only [Bool.false_eq_true, ↓reduceIte, bind, EStateM.bind, haveEL_run, HaveSecureEL2Ext,
+      feature_run,
       haveAArch64_run, pure, EStateM.pure]
-    cases h2 : haveEL s.regs EL2 <;> cases hs : featureAt s.regs .FEAT_SEL2 <;> cases ha : haveAArch64 s.regs <;>
-      simp [h2, hs, ha, __IMPDEF_boolean, secureOnly_run, bind, EStateM.bind, pure, EStateM.pure, haveEL_run,
+    cases h2 : haveEL s.regs EL2 <;> cases hs : featureAt s.regs .FEAT_SEL2 <;> cases ha :
+        haveAArch64 s.regs <;>
+      simp [h2, hs, ha, __IMPDEF_boolean, secureOnly_run, bind, EStateM.bind, pure, EStateM.pure,
+          haveEL_run,
         HaveSecureEL2Ext, feature_run, haveAArch64_run]
   · simp only [↓reduceIte, bind, EStateM.bind, scrGen_run s h3, pure, EStateM.pure]
 
-theorem unknownBool_run (s : State) : __UNKNOWN_boolean () s = .ok (drawBool 8 s) (bumpState 8 s) := by rfl
+theorem unknownBool_run (s : State) : __UNKNOWN_boolean () s = .ok (drawBool 8 s) (bumpState 8 s) :=
+    by rfl
 
 theorem bit1_cases (b : BitVec 1) : b = 0#1 ∨ b = 1#1 := by
   rcases b with ⟨v, hv⟩
@@ -115,9 +129,11 @@ theorem elK_run (el : BitVec 2) (secure : Bool) (s : State) :
     cases h64 : haveAArch64 s.regs
     · simp [elK, h32, hse, h64]
     refine (bind_okS (unknownBool_run s)).trans ?_
-    simp only [bind, EStateM.bind, sail_ite_apply, pure_apply, haveEL_run, HaveSecureEL2Ext, HaveVirtHostExt,
+    simp only [bind, EStateM.bind, sail_ite_apply, pure_apply, haveEL_run, HaveSecureEL2Ext,
+        HaveVirtHostExt,
       feature_run, PreSail.readReg_apply, bump_regs, unknownBool_run, Register.PSTATE_get]
-    cases h3 : haveEL s.regs EL3 <;> cases h2 : haveEL s.regs EL2 <;> cases hsel : featureAt s.regs .FEAT_SEL2 <;>
+    cases h3 : haveEL s.regs EL3 <;> cases h2 : haveEL s.regs EL2 <;> cases hsel : featureAt s.regs
+        .FEAT_SEL2 <;>
       cases hv : featureAt s.regs .FEAT_VHE <;> cases secure <;>
       simp [elK, h32, hse, h64, h3, h2, hsel, hv, bump_regs, ite_ok] <;>
       by_cases he : el = EL0 <;> by_cases hp : s.regs.PSTATE.EL = EL0 <;>
@@ -130,10 +146,12 @@ theorem elK_run (el : BitVec 2) (secure : Bool) (s : State) :
          _get_HCR_EL2_Type_TGE (s.regs.bank_BitVec_64 Bank_BitVec_64.HCR_EL2)) = a4 at *
        rcases bit1_cases a1 with rfl | rfl <;> rcases bit1_cases a2 with rfl | rfl <;>
          rcases bit1_cases a3 with rfl | rfl <;> rcases bit2_cases a4 with rfl | rfl | rfl | rfl <;>
-         rcases bit2_cases el with rfl | rfl | rfl | rfl <;> (try rfl) <;> simp_all (config := {decide := true}))
+         rcases bit2_cases el with
+             rfl | rfl | rfl | rfl <;> (try rfl) <;> simp_all (config := {decide := true}))
   · simp [elK, h32, hse]
 
-theorem elK_known (el : BitVec 2) (secure : Bool) (s : State) (h : el ≠ EL0) : (elK el secure s).1.1 = true := by
+theorem elK_known (el : BitVec 2) (secure : Bool) (s : State) (h : el ≠ EL0) : (elK el secure s).1.1
+    = true := by
   have : (el == EL0) = false := by simpa using h
   unfold elK; dsimp only
   split
@@ -146,9 +164,11 @@ theorem elK_known (el : BitVec 2) (secure : Bool) (s : State) (h : el ≠ EL0) :
 
 theorem elState_run (el : BitVec 2) (secure : Bool) (s : State) (h : el ≠ EL0) :
     ELStateUsingAArch32 el secure s =
-      .ok (elK el secure (bumpState 488 (bumpState 487 s))).1.2 (elK el secure (bumpState 488 (bumpState 487 s))).2 := by
+      .ok (elK el secure (bumpState 488 (bumpState 487 s))).1.2 (elK el secure (bumpState 488
+          (bumpState 487 s))).2 := by
   unfold ELStateUsingAArch32
-  simp only [bind, EStateM.bind, occLabel_run, PreSail.undefined_bool_at, PreSail.chooseAt, get, getThe,
+  simp only [bind, EStateM.bind, occLabel_run, PreSail.undefined_bool_at, PreSail.chooseAt, get,
+      getThe,
     MonadStateOf.get, EStateM.get, pure, EStateM.pure, elK_run, pure_apply]
   have hk := elK_known el secure (bumpState 488 (bumpState 487 s)) h
   simp only [ArmFull.assert, PreSail.assert, sail_ite_apply, hk, ↓reduceIte, pure_apply]
@@ -174,8 +194,10 @@ theorem elUsing_regs (el : BitVec 2) (s : State) : (elUsing el s).2.regs = s.reg
 theorem isSecureEL2Enabled_run (s : State) :
     IsSecureEL2Enabled () s = .ok (isSecureEL2Enabled s).1 (isSecureEL2Enabled s).2 := by
   unfold IsSecureEL2Enabled isSecureEL2Enabled
-  simp only [bind, EStateM.bind, sail_ite_apply, pure_apply, haveEL_run, HaveSecureEL2Ext, feature_run]
-  cases h2 : haveEL s.regs EL2 <;> cases hs : featureAt s.regs .FEAT_SEL2 <;> cases h3 : haveEL s.regs EL3 <;>
+  simp only [bind, EStateM.bind, sail_ite_apply, pure_apply, haveEL_run, HaveSecureEL2Ext,
+      feature_run]
+  cases h2 : haveEL s.regs EL2 <;> cases hs : featureAt s.regs .FEAT_SEL2 <;> cases h3 : haveEL
+      s.regs EL3 <;>
     simp [h2, hs, h3, sail_ite_apply, pure_apply, elUsing_run EL3 s el3_ne, PreSail.readReg_apply,
       SecureOnlyImplementation, __IMPDEF_boolean, secureOnly_run, elUsing_regs] <;>
     cases (elUsing EL3 s).1 <;> simp [elUsing_regs]
@@ -185,7 +207,8 @@ theorem el2Enabled_run (s : State) : EL2Enabled () s = .ok (el2Enabled s).1 (el2
   simp only [bind, EStateM.bind, sail_ite_apply, pure_apply, haveEL_run]
   cases h2 : haveEL s.regs EL2 <;> cases h3 : haveEL s.regs EL3 <;>
     simp [h2, h3, sail_ite_apply, pure_apply, scrGen_run, isSecureEL2Enabled_run, bump_regs] <;>
-    cases hn : (_get_SCRType_NS (scrGen s.regs) == 1#1) <;> simp_all [isSecureEL2Enabled_run, pure_apply]
+    cases hn : (_get_SCRType_NS (scrGen s.regs) == 1#1) <;> simp_all [isSecureEL2Enabled_run,
+        pure_apply]
 
 theorem isSecureEL2Enabled_regs (s : State) : (isSecureEL2Enabled s).2.regs = s.regs := by
   unfold isSecureEL2Enabled; repeat' split <;> simp [elUsing_regs]
@@ -193,27 +216,34 @@ theorem isSecureEL2Enabled_regs (s : State) : (isSecureEL2Enabled s).2.regs = s.
 theorem el2Enabled_regs (s : State) : (el2Enabled s).2.regs = s.regs := by
   unfold el2Enabled
   by_cases h2 : haveEL s.regs EL2 <;> by_cases h3 : haveEL s.regs EL3 <;>
-    by_cases hn : _get_SCRType_NS (scrGen s.regs) = 1#1 <;> simp [h2, h3, hn, isSecureEL2Enabled_regs, bump_regs]
+    by_cases hn : _get_SCRType_NS (scrGen s.regs) = 1#1 <;> simp [h2, h3, hn,
+        isSecureEL2Enabled_regs, bump_regs]
 
-theorem elIsInHost0_run (s : State) : ELIsInHost EL0 s = .ok (elIsInHost0 s).1 (elIsInHost0 s).2 := by
+theorem elIsInHost0_run (s : State) : ELIsInHost EL0 s = .ok (elIsInHost0 s).1 (elIsInHost0 s).2 :=
+    by
   unfold ELIsInHost elIsInHost0
   simp only [bind, EStateM.bind, sail_ite_apply, pure_apply, HaveVirtHostExt, feature_run]
   cases hv : featureAt s.regs .FEAT_VHE
   · simp [hv, pure_apply]
   simp only [hv, Bool.not_true, Bool.false_eq_true, ↓reduceIte, elUsing_run EL2 s el2_ne]
   cases hu : (elUsing EL2 s).1
-  · simp (config := {decide := true}) [hu, sail_ite_apply, pure_apply, el2Enabled_run, PreSail.readReg_apply]
-    cases he : (el2Enabled (elUsing EL2 s).2).1 <;> simp [he, pure_apply, el2Enabled_regs, elUsing_regs]
+  · simp (config := {decide := true}) [hu, sail_ite_apply, pure_apply, el2Enabled_run,
+      PreSail.readReg_apply]
+    cases he : (el2Enabled (elUsing EL2 s).2).1 <;> simp [he, pure_apply, el2Enabled_regs,
+        elUsing_regs]
   · simp [hu, pure_apply]
 
 theorem elIsInHost0_regs (s : State) : (elIsInHost0 s).2.regs = s.regs := by
   unfold elIsInHost0; dsimp only
   by_cases hv : featureAt s.regs .FEAT_VHE <;> by_cases hu : (elUsing EL2 s).1 <;>
-    by_cases he : (el2Enabled (elUsing EL2 s).2).1 <;> simp [hv, hu, he, elUsing_regs, el2Enabled_regs]
+    by_cases he : (el2Enabled (elUsing EL2 s).2).1 <;> simp [hv, hu, he, elUsing_regs,
+        el2Enabled_regs]
 
-theorem s1Regime0_run (s : State) : S1TranslationRegime EL0 s = .ok (s1Regime0 s).1 (s1Regime0 s).2 := by
+theorem s1Regime0_run (s : State) : S1TranslationRegime EL0 s = .ok (s1Regime0 s).1 (s1Regime0 s).2
+    := by
   unfold S1TranslationRegime s1Regime0
-  simp only [bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, bind, EStateM.bind, sail_ite_apply, pure_apply,
+  simp only [bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, bind, EStateM.bind, sail_ite_apply,
+      pure_apply,
     haveEL_run, HaveVirtHostExt, feature_run]
   cases h3 : haveEL s.regs EL3
   · cases hv : featureAt s.regs .FEAT_VHE <;> simp [hv, pure_apply, elIsInHost0_run]
@@ -223,13 +253,16 @@ theorem s1Regime0_run (s : State) : S1TranslationRegime EL0 s = .ok (s1Regime0 s
       cases hv : featureAt s.regs .FEAT_VHE <;> simp [hv, pure_apply, elIsInHost0_run, elUsing_regs]
     · simp only [↓reduceIte, PreSail.readReg_apply, pure_apply, elUsing_regs]
       cases hn : (_get_SCR_Type_NS (Register.SCR.get s.regs) == 0#1) <;>
-        cases hv : featureAt s.regs .FEAT_VHE <;> simp_all [pure_apply, elIsInHost0_run, elUsing_regs]
+        cases hv : featureAt s.regs .FEAT_VHE <;> simp_all [pure_apply, elIsInHost0_run,
+            elUsing_regs]
 
 theorem regSel (b : Bool) :
-    (if b = true then EL2 else EL1) = EL1 ∨ (if b = true then EL2 else EL1) = EL2 ∨ (if b = true then EL2 else EL1) = EL3 := by
+    (if b = true then EL2 else EL1) = EL1 ∨ (if b = true then EL2 else EL1) = EL2 ∨ (if b = true
+        then EL2 else EL1) = EL3 := by
   cases b <;> simp
 
-theorem s1Regime0_cases (s : State) : (s1Regime0 s).1 = EL1 ∨ (s1Regime0 s).1 = EL2 ∨ (s1Regime0 s).1 = EL3 := by
+theorem s1Regime0_cases (s : State) : (s1Regime0 s).1 = EL1 ∨ (s1Regime0 s).1 = EL2 ∨ (s1Regime0
+    s).1 = EL3 := by
   unfold s1Regime0; dsimp only
   generalize (if haveEL s.regs EL3 = true then _ else _ : Bool × State) = p
   generalize (if featureAt p.2.regs .FEAT_VHE = true then _ else _ : Bool × State) = q
@@ -254,15 +287,19 @@ theorem tbiPre_regs (s : State) : (tbiPre s).2.regs = s.regs := by
   simp [tbiPre, s1Regime0_regs, bump_regs]
 
 theorem tbiPre_ne (s : State) : (tbiPre s).1 ≠ EL0 := by
-  rcases s1Regime0_cases (bumpState 568 (bumpState 567 s)) with h | h | h <;> simp [tbiPre, h] <;> decide
+  rcases s1Regime0_cases (bumpState 568 (bumpState 567 s)) with
+      h | h | h <;> simp [tbiPre, h] <;> decide
 
 set_option maxHeartbeats 4000000 in
 theorem effTbi0_run (addr : BitVec 64) (isInstr : Bool) (s : State) (ok : effTbiOk s = true) :
-    EffectiveTBI addr isInstr EL0 s = .ok (effTbi0 addr isInstr s).1 (effTbi0 addr isInstr s).2 := by
+    EffectiveTBI addr isInstr EL0 s = .ok (effTbi0 addr isInstr s).1 (effTbi0 addr isInstr s).2 :=
+        by
   unfold EffectiveTBI
-  simp only [bind, EStateM.bind, occLabel_run, PreSail.undefined_bitvector_at, PreSail.chooseAt, get, getThe,
+  simp only [bind, EStateM.bind, occLabel_run, PreSail.undefined_bitvector_at, PreSail.chooseAt,
+      get, getThe,
     MonadStateOf.get, EStateM.get, pure, EStateM.pure, haveEL_run, bump_regs]
-  simp only [haveEL, beq_self_eq_true, Bool.true_or, ↓reduceIte, ArmFull.assert, PreSail.assert, pure_apply,
+  simp only [haveEL, beq_self_eq_true, Bool.true_or, ↓reduceIte, ArmFull.assert, PreSail.assert,
+      pure_apply,
     sail_ite_apply]
   have hpre : s1Regime0 (bumpState 568 (bumpState 567 s)) = tbiPre s := rfl
   simp only [s1Regime0_run, hpre, elUsing_run _ _ (tbiPre_ne s)]
@@ -273,14 +310,17 @@ theorem effTbi0_run (addr : BitVec 64) (isInstr : Bool) (s : State) (ok : effTbi
   by_cases hb : BitVec.join1 [BitVec.access addr 55] = 1#1 <;>
   cases hp : featureAt s.regs .FEAT_PAuth
   all_goals first
-    | (simp [h, hb, hp, effTbi0, tbiPair, bit55, drawBit1, bump_cs, HavePACExt, feature_run, elUsing_regs,
-        tbiPre_regs, ite_ok, el21, el31, el32, PreSail.readReg_apply, sail_ite_apply, pure_apply, EStateM.bind, EStateM.pure]; done)
+    | (simp [h, hb, hp, effTbi0, tbiPair, bit55, drawBit1, bump_cs, HavePACExt, feature_run,
+         elUsing_regs,
+        tbiPre_regs, ite_ok, el21, el31, el32, PreSail.readReg_apply, sail_ite_apply, pure_apply,
+            EStateM.bind, EStateM.pure]; done)
     | (cases hv : featureAt s.regs .FEAT_VHE <;>
        simp [h, hb, hp, hv, effTbi0, tbiPair, bit55, drawBit1, bump_cs, HavePACExt, HaveVirtHostExt,
          feature_run, PreSail.readReg_apply, sail_ite_apply, pure_apply, EStateM.bind, EStateM.pure,
          elIsInHost0_run, elIsInHost0_regs, elUsing_regs, tbiPre_regs, ite_ok, el21, el31, el32] <;>
        cases hh : (elIsInHost0 (elUsing EL2 (tbiPre s).2).2).1 <;>
-       simp [hh, hb, hp, elIsInHost0_regs, elUsing_regs, tbiPre_regs, feature_run, PreSail.readReg_apply,
+       simp [hh, hb, hp, elIsInHost0_regs, elUsing_regs, tbiPre_regs, feature_run,
+           PreSail.readReg_apply,
          HavePACExt, EStateM.bind, EStateM.pure, pure_apply, ite_ok, el21, el31, el32])
 
 theorem s1Regime0_ne (s : State) : (s1Regime0 s).1 ≠ EL0 := by
@@ -289,7 +329,8 @@ theorem s1Regime0_ne (s : State) : (s1Regime0 s).1 ≠ EL0 := by
 theorem addrTop0_run (addr : BitVec 64) (isInstr : Bool) (s : State) (ok : addrTopOk s = true) :
     AddrTop addr isInstr EL0 s = .ok (addrTop0 addr isInstr s).1 (addrTop0 addr isInstr s).2 := by
   unfold AddrTop addrTop0
-  simp only [bind, EStateM.bind, haveEL_run, haveEL, beq_self_eq_true, Bool.true_or, ↓reduceIte, ArmFull.assert,
+  simp only [bind, EStateM.bind, haveEL_run, haveEL, beq_self_eq_true, Bool.true_or, ↓reduceIte,
+      ArmFull.assert,
     PreSail.assert, pure_apply, sail_ite_apply, s1Regime0_run, elUsing_run _ _ (s1Regime0_ne s)]
   cases hu : (elUsing (s1Regime0 s).1 (s1Regime0 s).2).1
   · have hok : effTbiOk (elUsing (s1Regime0 s).1 (s1Regime0 s).2).2 = true := by
@@ -298,7 +339,8 @@ theorem addrTop0_run (addr : BitVec 64) (isInstr : Bool) (s : State) (ok : addrT
   · simp [hu, pure_apply, EStateM.pure]
 
 theorem addrTop0_range (addr : BitVec 64) (isInstr : Bool) (s : State) :
-    (addrTop0 addr isInstr s).1 = 31 ∨ (addrTop0 addr isInstr s).1 = 55 ∨ (addrTop0 addr isInstr s).1 = 63 := by
+    (addrTop0 addr isInstr s).1 = 31 ∨ (addrTop0 addr isInstr s).1 = 55 ∨ (addrTop0 addr isInstr
+        s).1 = 63 := by
   unfold addrTop0; dsimp only
   split
   · simp
@@ -308,17 +350,20 @@ theorem branchAddr0_run (v : BitVec 64) (s : State) (nrw : s.regs.PSTATE.nRW = 0
     (aa64 : featureAt s.regs .FEAT_AA64EL0 = true) (ok : addrTopOk s = true) :
     AArch64_BranchAddr v EL0 s = .ok (branchAddr0 v s).1 (branchAddr0 v s).2 := by
   unfold AArch64_BranchAddr branchAddr0
-  simp only [bind, EStateM.bind, usingAArch32_run s nrw aa64, Bool.not_false, ArmFull.assert, PreSail.assert,
+  simp only [bind, EStateM.bind, usingAArch32_run s nrw aa64, Bool.not_false, ArmFull.assert,
+      PreSail.assert,
     ↓reduceIte, pure_apply, sail_ite_apply, addrTop0_run v true s ok]
   rcases addrTop0_range v true s with h | h | h <;>
     simp (config := {decide := true}) [h, pure_apply, EStateM.pure, EL0, EL1]
 
-theorem effTbi0_regs (addr : BitVec 64) (i : Bool) (s : State) : (effTbi0 addr i s).2.regs = s.regs := by
+theorem effTbi0_regs (addr : BitVec 64) (i : Bool) (s : State) : (effTbi0 addr i s).2.regs = s.regs
+    := by
   unfold effTbi0 tbiPair; dsimp only
   repeat' split
   all_goals simp [elUsing_regs, tbiPre_regs, elIsInHost0_regs]
 
-theorem addrTop0_regs (addr : BitVec 64) (i : Bool) (s : State) : (addrTop0 addr i s).2.regs = s.regs := by
+theorem addrTop0_regs (addr : BitVec 64) (i : Bool) (s : State) : (addrTop0 addr i s).2.regs =
+    s.regs := by
   unfold addrTop0; dsimp only
   split <;> simp [elUsing_regs, s1Regime0_regs, effTbi0_regs]
 
@@ -336,7 +381,8 @@ theorem haveAArch32EL_false (r : Regs) (h : noAArch32Above r) (el : BitVec 2) (h
 theorem elUsing_false (el : BitVec 2) (s : State) (h : noAArch32Above s.regs) (hne : el ≠ EL0) :
     (elUsing el s).1 = false := by
   have hk := haveAArch32EL_false s.regs h el hne
-  have hk' : haveAArch32EL (bumpState 488 (bumpState 487 (isSecureBelowEL3 s).2)).regs el = false := by
+  have hk' : haveAArch32EL (bumpState 488 (bumpState 487 (isSecureBelowEL3 s).2)).regs el = false :=
+      by
     rw [bump_regs, bump_regs, isSecureBelowEL3_regs]; exact hk
   simp [elUsing, elK, hk']
 
@@ -368,17 +414,23 @@ theorem elUsing_false_rw (el : BitVec 2) (s : State) (h : aa64RegimeBits s.regs)
     (aa : featureAt s.regs .FEAT_AA64EL0 = true) (hne : el ≠ EL0) : (elUsing el s).1 = false := by
   have e : (bumpState 488 (bumpState 487 (isSecureBelowEL3 s).2)).regs = s.regs := by
     rw [bump_regs, bump_regs, isSecureBelowEL3_regs]
-  have h' : aa64RegimeBits (bumpState 488 (bumpState 487 (isSecureBelowEL3 s).2)).regs := by rw [e]; exact h
-  have aa' : featureAt (bumpState 488 (bumpState 487 (isSecureBelowEL3 s).2)).regs .FEAT_AA64EL0 = true := by
+  have h' : aa64RegimeBits (bumpState 488 (bumpState 487 (isSecureBelowEL3 s).2)).regs := by
+      rw [e]; exact h
+  have aa' : featureAt (bumpState 488 (bumpState 487 (isSecureBelowEL3 s).2)).regs .FEAT_AA64EL0 =
+      true := by
     rw [e]; exact aa
   exact elK_false_rw el _ _ h' aa' hne
 
-theorem addrTopOk_rw (s : State) (h : aa64RegimeBits s.regs) (aa : featureAt s.regs .FEAT_AA64EL0 = true) :
+theorem addrTopOk_rw (s : State) (h : aa64RegimeBits s.regs) (aa : featureAt s.regs .FEAT_AA64EL0 =
+    true) :
     addrTopOk s = true := by
-  have e : (elUsing (s1Regime0 s).1 (s1Regime0 s).2).2.regs = s.regs := by rw [elUsing_regs, s1Regime0_regs]
-  have e2 : (tbiPre (elUsing (s1Regime0 s).1 (s1Regime0 s).2).2).2.regs = s.regs := by rw [tbiPre_regs, e]
+  have e : (elUsing (s1Regime0 s).1 (s1Regime0 s).2).2.regs = s.regs := by
+      rw [elUsing_regs, s1Regime0_regs]
+  have e2 : (tbiPre (elUsing (s1Regime0 s).1 (s1Regime0 s).2).2).2.regs = s.regs := by
+      rw [tbiPre_regs, e]
   have := elUsing_false_rw (tbiPre (elUsing (s1Regime0 s).1 (s1Regime0 s).2).2).1
-    (tbiPre (elUsing (s1Regime0 s).1 (s1Regime0 s).2).2).2 (by rw [e2]; exact h) (by rw [e2]; exact aa) (tbiPre_ne _)
+    (tbiPre (elUsing (s1Regime0 s).1 (s1Regime0 s).2).2).2 (by rw [e2]; exact h) (by
+        rw [e2]; exact aa) (tbiPre_ne _)
   simp [addrTopOk, effTbiOk, this]
 
 

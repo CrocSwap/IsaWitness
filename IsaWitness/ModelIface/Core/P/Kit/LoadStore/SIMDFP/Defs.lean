@@ -34,10 +34,13 @@ def storeVectorThen (size : VectorTransferSize) (rt : Fin 32) (address : BitVec 
   .call (fun _ => .mem (.write address size.bytes acc v)) fun _ => k
 
 def vectorMemoryBaseProg (first second : Nat) (op : MemOp) (rn : BitVec 5) (tagchecked : Bool)
-    (adjust : AccessDescriptor → AccessDescriptor) (k : AccessDescriptor → BitVec 64 → Prog) : Prog :=
-  .bump first (.bump second (accASIMDProg op false tagchecked (fun acc => baseProg rn (k (adjust acc)))))
+    (adjust : AccessDescriptor → AccessDescriptor) (k : AccessDescriptor → BitVec 64 → Prog) : Prog
+        :=
+  .bump first (.bump second (accASIMDProg op false tagchecked (fun acc =>
+      baseProg rn (k (adjust acc)))))
 
-noncomputable def vectorMemoryBaseModel (size : VectorTransferSize) (first second : Nat) (op : MemOp)
+noncomputable def vectorMemoryBaseModel (size : VectorTransferSize) (first second : Nat) (op :
+    MemOp)
     (rn : BitVec 5) (tagchecked : Bool) (adjust : AccessDescriptor → AccessDescriptor)
     (m : AccessDescriptor → BitVec 64 → SailM Unit) : SailM Unit := do
   let _ ← undefined_bitvector_at (← occLabel first) 64
@@ -59,7 +62,8 @@ abbrev vectorUnsignedPrefix (load : MemOp) (rn : BitVec 5)
     (k : AccessDescriptor → BitVec 64 → Prog) : Prog :=
   vectorImmediatePrefix 4460 4461 load rn (rn.toNat != 31) k
 
-noncomputable abbrev vectorUnsignedPrefixModel (size : VectorTransferSize) (load : MemOp) (rn : BitVec 5)
+noncomputable abbrev vectorUnsignedPrefixModel (size : VectorTransferSize) (load : MemOp) (rn :
+    BitVec 5)
     (m : AccessDescriptor → BitVec 64 → SailM Unit) : SailM Unit :=
   vectorImmediatePrefixModel size 4460 4461 load rn (rn.toNat != 31) m
 

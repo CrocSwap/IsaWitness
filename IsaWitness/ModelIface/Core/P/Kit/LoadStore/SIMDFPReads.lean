@@ -34,12 +34,14 @@ private theorem vector_register64 {r r' : Regs} (same : Agree vectorMemoryReads 
     (bank : Bank_BitVec_64) (member : Loc.bBitVec_64 bank ∈ vectorMemoryReads) :
     r.bank_BitVec_64 bank = r'.bank_BitVec_64 bank := agree_b64 same bank member
 
-private theorem vector_sp {r r' : Regs} (same : Agree vectorMemoryReads r r') : r.SP_EL0 = r'.SP_EL0 := by
+private theorem vector_sp {r r' : Regs} (same : Agree vectorMemoryReads r r') : r.SP_EL0 = r'.SP_EL0
+    := by
   have h := congrArg (fun regs : Regs => regs.SP_EL0)
     (same _ (by decide : Loc.field .SP_EL0 ∈ vectorMemoryReads))
   exact h
 
-theorem readVectorState (i : Fin 32) (n : Nat) : ReadsRegs vectorMemoryReads (SimdReg.readV i n) := by
+theorem readVectorState (i : Fin 32) (n : Nat) : ReadsRegs vectorMemoryReads (SimdReg.readV i n) :=
+    by
   intro r r' same
   simp only [SimdReg.readV, SimdReg.agree_Z same i (vector_z i)]
 
@@ -47,23 +49,28 @@ private theorem descriptorAndSites_agree (op : MemOp) (nontemporal tagchecked : 
     (seed : AccessDescriptor) (r r' : Regs) (same : Agree vectorMemoryReads r r') :
     accASIMD0 op nontemporal tagchecked seed r = accASIMD0 op nontemporal tagchecked seed r' ∧
       accVectorSites r = accVectorSites r' := by
-  have feat := agree_features same (vector_access _ (by decide : Loc.field .FeatureImpl ∈ accessReads))
+  have feat := agree_features same (vector_access _ (by
+      decide : Loc.field .FeatureImpl ∈ accessReads))
   have sm := agree_pstateField same .SM (vector_access _ (by decide : Loc.pstate .SM ∈ accessReads))
   change r.PSTATE.SM = r'.PSTATE.SM at sm
   have el := agree_pstateField same .EL (by decide : Loc.pstate .EL ∈ vectorMemoryReads)
   change r.PSTATE.EL = r'.PSTATE.EL at el
-  have tr := congrArg (fun rs : Regs => rs.TSTATE) (same _ (by decide : Loc.field .TSTATE ∈ vectorMemoryReads))
+  have tr := congrArg (fun rs : Regs => rs.TSTATE) (same _ (by
+      decide : Loc.field .TSTATE ∈ vectorMemoryReads))
   change r.TSTATE = r'.TSTATE at tr
   have bank (b : Bank_BitVec_64) (h : Loc.bBitVec_64 b ∈ vectorMemoryReads) :=
     vector_register64 same b h
   have scr := bank .SCR_EL3 (by decide)
   have hcr := bank .HCR_EL2 (by decide)
-  have el2 : el2At r = el2At r' := (by simd_reads vector_access : ReadsRegs vectorMemoryReads el2At) _ _ same
-  have host : hostAt r = hostAt r' := (by simd_reads vector_access : ReadsRegs vectorMemoryReads hostAt) _ _ same
+  have el2 : el2At r = el2At r' := (by simd_reads vector_access : ReadsRegs vectorMemoryReads el2At)
+      _ _ same
+  have host : hostAt r = hostAt r' := (by
+      simd_reads vector_access : ReadsRegs vectorMemoryReads hostAt) _ _ same
   have sites2 : el2Sites r = el2Sites r' := by
     simp only [el2Sites, hasEL3, hasEL2, secureEL2, nonSecure, featureAt_congr feat,
       Register.SCR_EL3, Regs.ref_BitVec_64, scr] <;> rfl
-  have hs : hostSites r = hostSites r' := by simp only [hostSites, hasEL3, featureAt_congr feat, sites2] <;> rfl
+  have hs : hostSites r = hostSites r' := by
+      simp only [hostSites, hasEL3, featureAt_congr feat, sites2] <;> rfl
   have sec : security0 r = security0 r' := by
     simp only [security0, nseNS, effectiveSCR_EL3_NS, rmeEL3, Regime.haveEL, featureAt_congr feat,
       Register.SCR_EL3, Regs.ref_BitVec_64, scr] <;> rfl
@@ -72,7 +79,8 @@ private theorem descriptorAndSites_agree (op : MemOp) (nontemporal tagchecked : 
   have mm2 : mpam2 r = mpam2 r' :=
     bank .MPAM2_EL2 (by decide)
   have mm3 : mpam3 r = mpam3 r' := by
-    simp only [mpam3, mm2, Register._MPAM3_EL3, Regs.ref_BitVec_64, bank ._MPAM3_EL3 (by decide)] <;> rfl
+    simp only [mpam3, mm2, Register._MPAM3_EL3, Regs.ref_BitVec_64, bank ._MPAM3_EL3 (by decide)]
+        <;> rfl
   have mm1 : mpam1 r = mpam1 r' := by
     simp only [mpam1, Regime.haveEL, featureAt_congr feat, mm2, mm3, Register._MPAM1_EL1,
       Regs.ref_BitVec_64, bank ._MPAM1_EL1 (by decide)] <;> rfl
@@ -86,23 +94,30 @@ private theorem descriptorAndSites_agree (op : MemOp) (nontemporal tagchecked : 
     simp only [usePrimaryEL10Sites, mm3, enabled, sites2] <;> rfl
   have alternate (state : SecurityState) (part : PARTIDspaceType) :
       altSpace0 r state part = altSpace0 r' state part := by
-    cases state <;> simp only [altSpace0, altSecure0, altRealm0, el2, host, primary2, primary10, mm3] <;> rfl
+    cases state <;> simp only [altSpace0, altSecure0, altRealm0, el2, host, primary2, primary10,
+        mm3] <;> rfl
   have alternateSites (state : SecurityState) (part : PARTIDspaceType) :
       altSpace0Sites r state part = altSpace0Sites r' state part := by
-    cases state <;> simp only [altSpace0Sites, altSecure0Sites, altRealm0Sites, sites2, el2, host, hs, primarySites] <;> rfl
+    cases state <;> simp only [altSpace0Sites, altSecure0Sites, altRealm0Sites, sites2, el2, host,
+        hs, primarySites] <;> rfl
   have idr : mpamidr r = mpamidr r' := bank .MPAMIDR_EL1 (by decide)
   have mhcr : mpamhcr r = mpamhcr r' := bank .MPAMHCR_EL2 (by decide)
   have mhcr2 : hcr2 r = hcr2 r' := hcr
   have pFirst : p0 r = p0 r' := by simp only [p0, sec] <;> rfl
-  have pNext : p1 r = p1 r' := by simp only [p1, altOn, featureAt_congr feat, idr, sec, pFirst, alternate] <;> rfl
-  have pLast : p2 r = p2 r' := by simp only [p2, forceOn, featureAt_congr feat, idr, mm3, sec, pNext] <;> rfl
+  have pNext : p1 r = p1 r' := by
+      simp only [p1, altOn, featureAt_congr feat, idr, sec, pFirst, alternate] <;> rfl
+  have pLast : p2 r = p2 r' := by
+      simp only [p2, forceOn, featureAt_congr feat, idr, mm3, sec, pNext] <;> rfl
   have pSites : p1Sites r = p1Sites r' := by
     simp only [p1Sites, altOn, featureAt_congr feat, idr, sec, pFirst, alternateSites] <;> rfl
   have effective : effEL r = effEL r' := by simp only [effEL, gstplk, el2, mhcr, mhcr2] <;> rfl
-  have part (stream : Bool) (level : BitVec 2) : vectorPartidOf stream level r = vectorPartidOf stream level r' := by
-    simp only [vectorPartidOf, partidOf, mm1, Register.MPAMSM_EL1, Register.MPAM0_EL1, Regs.ref_BitVec_64,
+  have part (stream : Bool) (level : BitVec 2) : vectorPartidOf stream level r = vectorPartidOf
+      stream level r' := by
+    simp only [vectorPartidOf, partidOf, mm1, Register.MPAMSM_EL1, Register.MPAM0_EL1,
+        Regs.ref_BitVec_64,
       bank .MPAMSM_EL1 (by decide), bank .MPAM0_EL1 (by decide)] <;> rfl
-  have group (stream : Bool) (level : BitVec 2) : vectorPmgOf stream level r = vectorPmgOf stream level r' := by
+  have group (stream : Bool) (level : BitVec 2) : vectorPmgOf stream level r = vectorPmgOf stream
+      level r' := by
     simp only [vectorPmgOf, pmgOf, mm1, Register.MPAMSM_EL1, Register.MPAM0_EL1, Regs.ref_BitVec_64,
       bank .MPAMSM_EL1 (by decide), bank .MPAM0_EL1 (by decide)] <;> rfl
   have vpm : vpmv r = vpmv r' := bank .MPAMVPMV_EL2 (by decide)
@@ -115,8 +130,10 @@ private theorem descriptorAndSites_agree (op : MemOp) (nontemporal tagchecked : 
     split <;> simp only [Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2,
       Register.MPAMVPM3_EL2, Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2,
       Register.MPAMVPM7_EL2, Regs.ref_BitVec_64, bank .MPAMVPM0_EL2 (by decide),
-      bank .MPAMVPM1_EL2 (by decide), bank .MPAMVPM2_EL2 (by decide), bank .MPAMVPM3_EL2 (by decide),
-      bank .MPAMVPM4_EL2 (by decide), bank .MPAMVPM5_EL2 (by decide), bank .MPAMVPM6_EL2 (by decide),
+      bank .MPAMVPM1_EL2 (by decide), bank .MPAMVPM2_EL2 (by decide), bank .MPAMVPM3_EL2 (by
+          decide),
+      bank .MPAMVPM4_EL2 (by decide), bank .MPAMVPM5_EL2 (by decide), bank .MPAMVPM6_EL2 (by
+          decide),
       bank .MPAMVPM7_EL2 (by decide)] <;> rfl
   have bit0 : (BitVec.setWidth 1 (BitVec.join1 [BitVec.access (vpmv r) 0])) =
       (BitVec.setWidth 1 (BitVec.join1 [BitVec.access (vpmv r') 0])) :=
@@ -124,10 +141,12 @@ private theorem descriptorAndSites_agree (op : MemOp) (nontemporal tagchecked : 
   have mapping (v : BitVec 16) : mapV r v = mapV r' v := by
     simp only [mapV, valid, vword, vindex, bit0, idr, Register.MPAMVPM0_EL2, Regs.ref_BitVec_64,
       bank .MPAMVPM0_EL2 (by decide)] <;> rfl
-  have mapSites (v : BitVec 16) : mapVSites r v = mapVSites r' v := by simp only [mapVSites, valid] <;> rfl
+  have mapSites (v : BitVec 16) : mapVSites r v = mapVSites r' v := by
+      simp only [mapVSites, valid] <;> rfl
   have vtest (level : BitVec 2) : isVirtual level r = isVirtual level r' := by
     simp only [isVirtual, idr, el2, mhcr, mhcr2] <;> rfl
-  have vSites : isVirtualSites r = isVirtualSites r' := by simp only [isVirtualSites, idr, sites2] <;> rfl
+  have vSites : isVirtualSites r = isVirtualSites r' := by
+      simp only [isVirtualSites, idr, sites2] <;> rfl
   have gen (stream : Bool) (level : BitVec 2) :
       genVectorPartid stream level r = genVectorPartid stream level r' := by
     simp only [genVectorPartid, part, idr, vtest, mapping] <;> rfl
@@ -139,7 +158,8 @@ private theorem descriptorAndSites_agree (op : MemOp) (nontemporal tagchecked : 
     simp only [genVectorMpam, effective, gen, genVectorPmg, group, idr] <;> rfl
   have labelSites (stream : Bool) : genVectorMpamSites stream r = genVectorMpamSites stream r' := by
     simp only [genVectorMpamSites, sites2, effective, genSites, gen, genPmgSites] <;> rfl
-  have stream : streaming r = streaming r' := by simp only [streaming, sm, featureAt_congr feat] <;> rfl
+  have stream : streaming r = streaming r' := by
+      simp only [streaming, sm, featureAt_congr feat] <;> rfl
   have mpam : mpamASIMD0 r = mpamASIMD0 r' := by
     simp only [mpamASIMD0, defaultFirst, sdefltOn, sdeflt, featureAt_congr feat, idr, mm3, sec,
       pFirst, pLast, enabled, label, stream] <;> rfl
@@ -147,7 +167,8 @@ private theorem descriptorAndSites_agree (op : MemOp) (nontemporal tagchecked : 
     simp only [mpamASIMD0Sites, defaultFirst, sdefltOn, sdeflt, featureAt_congr feat, idr, mm3, sec,
       pFirst, pSites, enabled, labelSites, stream, secSites] <;> rfl
   constructor
-  · simp only [accASIMD0, el, sec, mpam, stream, tmeFlag, featureAt_congr feat, Register.TSTATE, tr] <;> rfl
+  · simp only [accASIMD0, el, sec, mpam, stream, tmeFlag, featureAt_congr feat, Register.TSTATE, tr]
+      <;> rfl
   · simp only [accVectorSites, secSites, mpamSites] <;> rfl
 
 theorem vector_descriptor_reads (op : MemOp) (nontemporal tagchecked : Bool)
@@ -162,7 +183,8 @@ private theorem spAlign_reads {k : Prog} (tail : k.Reads vectorMemoryReads) :
   have host : ReadsRegs vectorMemoryReads hostAt := by simd_reads vector_access
   have sites : ReadsRegs vectorMemoryReads hostSites := by
     intro a b agree
-    have fp := agree_features agree (vector_access _ (by decide : Loc.field .FeatureImpl ∈ accessReads))
+    have fp := agree_features agree (vector_access _ (by
+        decide : Loc.field .FeatureImpl ∈ accessReads))
     have sc := vector_register64 agree .SCR_EL3 (by decide)
     simp only [hostSites, hasEL3, el2Sites, hasEL2, secureEL2, nonSecure, featureAt_congr fp,
       Register.SCR_EL3, Regs.ref_BitVec_64, sc] <;> rfl
@@ -171,11 +193,14 @@ private theorem spAlign_reads {k : Prog} (tail : k.Reads vectorMemoryReads) :
     simp only [spBad, sctlr0, host r r' same, vector_sp same, Register.SCTLR_EL1,
       Register.SCTLR_EL2, Regs.ref_BitVec_64,
       vector_register64 same .SCTLR_EL1 (by decide), vector_register64 same .SCTLR_EL2 (by decide)]
-  refine .bump (.skip (fun a b agree => ?_) (testRegs_reads bad (.call (by intros; rfl) (fun _ => tail)) tail))
-  have feat := agree_features agree (vector_access _ (by decide : Loc.field .FeatureImpl ∈ accessReads))
+  refine .bump (.skip (fun a b agree => ?_) (testRegs_reads bad (.call (by intros; rfl) (fun _ =>
+      tail)) tail))
+  have feat := agree_features agree (vector_access _ (by
+      decide : Loc.field .FeatureImpl ∈ accessReads))
   simp only [regime0Sites, hasEL3, featureAt_congr feat, sites a b agree] <;> rfl
 
-theorem vectorBase_reads (rn : BitVec 5) (k : BitVec 64 → Prog) (tail : ∀ a, (k a).Reads vectorMemoryReads) :
+theorem vectorBase_reads (rn : BitVec 5) (k : BitVec 64 → Prog) (tail : ∀ a, (k a).Reads
+    vectorMemoryReads) :
     (baseProg rn k).Reads vectorMemoryReads := by
   unfold baseProg
   split
@@ -201,7 +226,8 @@ theorem speSIMDFPTail_reads : speSIMDFPTail.Reads vectorMemoryReads := by
 
 theorem storeVector_reads (size : VectorTransferSize) (rt : Fin 32) (address : BitVec 64)
     (acc : AccessDescriptor) : (storeVector size rt address acc).Reads vectorMemoryReads :=
-  .peek (readVectorState rt size.bits) (fun _ => .call (by intros; rfl) (fun _ => speSIMDFPTail_reads))
+  .peek (readVectorState rt size.bits) (fun _ =>
+      .call (by intros; rfl) (fun _ => speSIMDFPTail_reads))
 
 theorem vectorWrite_reads (rt : Fin 32) {n : Nat} (v : BitVec n) :
     (SimdReg.writeV rt (fun _ => v)).Reads vectorMemoryReads := by

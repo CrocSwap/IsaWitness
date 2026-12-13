@@ -39,7 +39,8 @@ theorem loadVector_runWith (size : VectorTransferSize) (rt : Fin 32) (address : 
       simp only [written]
       exact speSIMDFPTail_run out
 
-theorem ldrVectorU_runWith (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin 32) (offset : BitVec 64)
+theorem ldrVectorU_runWith (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin 32) (offset :
+    BitVec 64)
     (s : State) (ready : MemReady s)
     (keeps : ∀ addr acc t value out, t.regs = s.regs →
       Mem_read addr size.bytes acc t = .ok value out → ReadyBtiStep.ExecutionConfig out.regs) :
@@ -51,14 +52,16 @@ theorem ldrVectorU_runWith (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin
     (fun acc base t agree => loadVector_runWith size rt (base + offset) acc t (fun value out h =>
       keeps _ _ t value out agree h))]
   cases size <;>
-    simp (config := {decide := true}) only [vectorUnsignedPrefixModel, vectorImmediatePrefixModel, vectorMemoryBaseModel, createAccDescASIMD_eq, id, loadVectorModel,
+    simp (config := {decide := true}) only [vectorUnsignedPrefixModel, vectorImmediatePrefixModel,
+        vectorMemoryBaseModel, createAccDescASIMD_eq, id, loadVectorModel,
       execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx,
       VectorTransferSize.bits, VectorTransferSize.bytes, VectorTransferSize.scale, Nat.reducePow,
       Nat.reduceMul, vectorBaseModel, beq_iff_eq, bind_assoc, pure_bind, map_eq_pure_bind,
       ArmFull.assert, PreSail.assert, Sail.BitVec.castWidth_eq, Bool.not_false, Bool.false_eq_true,
       ↓reduceIte] <;> rfl
 
-theorem ldrVectorU_run (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin 32) (offset : BitVec 64)
+theorem ldrVectorU_run (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin 32) (offset : BitVec
+    64)
     (s : State) (ready : MemReady s) :
     execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx size.bits .MemOp_LOAD
       rn.toNat false offset false rt.val (rn.toNat != 31) false s =

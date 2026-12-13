@@ -50,7 +50,8 @@ set_option autoImplicit false in
 class _root_.IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Writeback.Facts : Prop where
   loadProg_reads : ∀ (l1 l2 : Nat) (dsz regsize : Nat) (signed : Bool) (Rn Rt : BitVec 5) (offset :
       BitVec 64) (post wb wbU tc : Bool),
-      (loadProg l1 l2 dsz regsize signed Rn Rt offset post wb wbU tc).Reads ldstReads
+      (loadProg l1 l2 dsz regsize signed Rn Rt offset post wb wbU tc).Reads
+        ldstReads
   read_ok_el0 : ∀ {va : BitVec 64} {size : Nat} {acc : AccessDescriptor} {s t : State} {v : BitVec
       (size * 8)} (h : Mem_read va size acc s = .ok v t) (el0 : s.regs.PSTATE.EL = 0#2),
       t.regs.PSTATE.EL = 0#2
@@ -86,5 +87,6 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Writeback.Facts : Pr
             if w = true then SPESampleGeneralPurposeLoadStore () else pure ())) s =
         (wbTail Rn wb wbU a).run s
   wbTail_reads : ∀ (Rn : BitVec 5) (wb wbU : Bool) (a : BitVec 64),
-      (wbTail Rn wb wbU a).Reads ldstReads
+      (wbTail Rn wb wbU a).Reads
+        ldstReads
 end IsaWitness.Std.LdstKit

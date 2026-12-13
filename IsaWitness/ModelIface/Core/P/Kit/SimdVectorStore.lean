@@ -12,7 +12,8 @@ public import IsaWitness.ModelIface.Core.P.Kit.ReadyBtiStep
 
 @[expose] public noncomputable section
 
--- CORE: Length selection and SVE enablement consume only draw sites before the framed Z register update.
+-- CORE: Length selection and SVE enablement consume only draw sites before the framed Z register
+-- update.
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdLength IsaWitness.Std.VectorEnable
 set_option autoImplicit false
@@ -24,7 +25,8 @@ theorem writeV_run {n : Nat} (i : Fin 32) (width : Width n) (value : Regs → Bi
     V_set i.val n (value s.regs) s = (writeV i value).run s := by
   let s1 := BtiStep.bumpsState (lengthSites (streaming s.regs) s.regs) s
   have hr : s1.regs = s.regs := BtiStep.bumpsState_regs _ _
-  have hv := currentLength_run s ready.el0 ready.noAArch32Above ready.aa64el0 ready.implementationParameters
+  have hv := currentLength_run s ready.el0 ready.noAArch32Above ready.aa64el0
+      ready.implementationParameters
   have he : IsSVEEnabled s1.regs.PSTATE.EL s1 =
       .ok (activePlan s.regs).1 (BtiStep.bumpsState (activePlan s.regs).2 s1) := by
     have he0 : s1.regs.PSTATE.EL = EL0 := by rw [hr]; exact ready.el0
@@ -37,7 +39,8 @@ theorem writeV_run {n : Nat} (i : Fin 32) (width : Width n) (value : Regs → Bi
     (BtiStep.bumpsState (activePlan s.regs).2 s1) (activePlan s.regs).1 hv he
   rw [hx]
   cases hm : streaming s.regs <;>
-    simp [writeV, testRegs, hm, lengthSetup_run, askEnabled_run, storeWith_run, BtiStep.bumpsState_regs, s1, hr, hs]
+    simp [writeV, testRegs, hm, lengthSetup_run, askEnabled_run, storeWith_run,
+        BtiStep.bumpsState_regs, s1, hr, hs]
 
 theorem agree_bInt {ls : List Loc} {r r' : Regs} (h : Agree ls r r') (k : Bank_Int)
     (hm : Loc.bInt k ∈ ls) : r.bank_Int k = r'.bank_Int k := by
@@ -58,13 +61,16 @@ theorem lengthAt_reads {ls : List Loc} (mem : ∀ l ∈ accessReads, l ∈ ls)
   have m1 := agree_b64 h .SMCR_EL1 (mem _ (by decide : Loc.bBitVec_64 .SMCR_EL1 ∈ accessReads))
   have m2 := agree_b64 h .SMCR_EL2 (mem _ (by decide : Loc.bBitVec_64 .SMCR_EL2 ∈ accessReads))
   have m3 := agree_b64 h .SMCR_EL3 (mem _ (by decide : Loc.bBitVec_64 .SMCR_EL3 ∈ accessReads))
-  have mx1 := agree_bInt h .__max_implemented_sveveclen (vlmem _ (by decide : Loc.bInt .__max_implemented_sveveclen ∈ lengthReads))
-  have mx2 := agree_bInt h .__max_implemented_smeveclen (vlmem _ (by decide : Loc.bInt .__max_implemented_smeveclen ∈ lengthReads))
+  have mx1 := agree_bInt h .__max_implemented_sveveclen (vlmem _ (by
+      decide : Loc.bInt .__max_implemented_sveveclen ∈ lengthReads))
+  have mx2 := agree_bInt h .__max_implemented_smeveclen (vlmem _ (by
+      decide : Loc.bInt .__max_implemented_smeveclen ∈ lengthReads))
   rw [lengthAt, lengthAt, stream r r' h]
   simp [lengthAtMode, maximumNonStreamingVectorLength, index, len1, len2, len3,
     host r r' h, el2 r r' h, el3 r r' h, featureAt_congr feat, v1, v2, v3, m1, m2, m3, mx1, mx2]
 
-theorem lengthSetup_reads {ls : List Loc} (mem : ∀ l ∈ accessReads, l ∈ ls) (stream : Bool) {p : Prog}
+theorem lengthSetup_reads {ls : List Loc} (mem : ∀ l ∈ accessReads, l ∈ ls) (stream : Bool) {p :
+    Prog}
     (hp : p.Reads ls) : (lengthSetup stream p).Reads ls := by
   unfold lengthSetup
   apply Prog.Reads.bump
@@ -105,7 +111,8 @@ theorem writeV_reads {ls : List Loc} {n : Nat} (i : Fin 32) (value : Regs → Bi
     · exact fun _ _ _ => rfl
     · exact lengthAt_reads mem vl
   unfold writeV
-  exact testRegs_reads (by simd_reads mem) (lengthSetup_reads mem true hf) (lengthSetup_reads mem false hf)
+  exact testRegs_reads (by simd_reads mem) (lengthSetup_reads mem true hf) (lengthSetup_reads mem
+      false hf)
 
 theorem writeV_length_covers (r : Regs) (enabled : Bool) :
     128 ≤ (if enabled then SimdLength.lengthAt r else 128) := by

@@ -25,7 +25,8 @@ universe u_mf1
 class _root_.IsaWitness.ModelIface.ModelFacts.Model.Summary.Gen.Facts : Prop where
   armTryCatchG : ∀ {τ : Summary} {α : Type} (p : M α) (h : ArmFull.exception → M α) (hp : RespectsP
       τ p) (hh : ∀ u, RaiseKind.of u ∈ τ.raises → RespectsP τ (h u)),
-      RespectsP τ (ArmFull.sailTryCatch p h : M α)
+      RespectsP τ (ArmFull.sailTryCatch p
+        h : M α)
   forInListE : ∀ {τ : Summary} {ε σ β : Type} (l : List σ) (b : β) (f : σ → β → ExceptT ε M
       (ForInStep β)) (hf : ∀ a b, RespectsP τ (f a b).run),
       RespectsP τ (forIn l b f).run
@@ -33,7 +34,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.Summary.Gen.Facts : Prop whe
       : ∀ a b, RespectsP τ (f a b)),
       RespectsP τ (forIn l b f)
   liftE : ∀ {τ : Summary} {ε α : Type} (m : M α) (hm : RespectsP τ m),
-      RespectsP τ (ExceptT.lift m : ExceptT ε M α).run
+      RespectsP τ (ExceptT.lift m : ExceptT ε
+        M α).run
   natFixG : ∀ {τ : Summary} {α : Sort u_mf1} {β : Type} (h : α → Nat) (F : (x : α) → ((y : α) →
       InvImage (· < ·) h y x → M β) → M β) (hF : ∀ x (rec : (y : α) → InvImage (· < ·) h y x → M
       β), (∀ y hy, RespectsP τ (rec y hy)) → RespectsP τ (F x rec)) (x : α),
@@ -46,7 +48,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.Summary.Gen.Facts : Prop whe
       RespectsP τ p) (hh : ∀ u, RaiseKind.of u ∈ τ.raises → RespectsP τ (h u)),
       RespectsP τ (Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch p h : M α)
   sqrtG : ∀ {τ : Summary} {R : Type} [SailReal R] (x : R) (hf : τ.mayFail = true),
-      RespectsP τ (ArmFull.sqrt_real x : M R)
+      RespectsP τ
+        (ArmFull.sqrt_real x : M R)
   throwE : ∀ {τ : Summary} {ε α : Type} (e : ε),
       RespectsP τ (throw e : ExceptT ε M α).run
   untilG : ∀ {τ : Summary} {α : Type} (fuel : Nat) (cond : α → M Bool) (init : α) (f : α → M α) (hc

@@ -7,8 +7,10 @@ public import IsaWitness.ModelIface.Core.P.Kit.UserView.ReadOk
 
 @[expose] public noncomputable section
 
-/-! The exception level survives a successful store: one success-projection frame on `Mem_set__2`, the store every
-`Mem_set` wrapper calls (`Mem_set`, `Mem_set__1`, `Mem_set__2`; the plain, paired and ordered writes). -/
+/-! The exception level survives a successful store: one success-projection frame on `Mem_set__2`,
+the store every
+`Mem_set` wrapper calls (`Mem_set`, `Mem_set__1`, `Mem_set__2`; the plain, paired and ordered
+writes). -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 set_option autoImplicit false
 
@@ -23,13 +25,15 @@ theorem pstateEL_occ (site : Nat) :
   cases h
   rfl
 
--- Named memSet2_execLevel heartbeat exception (1M, one frame for all three Mem_set wrappers) approved by boss-e4b5,
+-- Named memSet2_execLevel heartbeat exception (1M, one frame for all three Mem_set wrappers)
+-- approved by boss-e4b5,
 -- bus 20261204T200658.997743Z-3ab1; it replaces the 4M memSet_execLevel frame.
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1000000 in
 set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.LdstKit.pstateEL_occ" in
 source_success_projection_frame memSet2_execLevel :
-  (fun (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) (ispair hi : Bool) (v : BitVec (size * 8)) =>
+  (fun (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) (ispair hi : Bool) (v : BitVec (size *
+      8)) =>
     Mem_set__2 va size acc ispair hi v) using pstateEL
 
 /-- A successful `Mem_set__2` (ordered paired store) keeps EL0. -/

@@ -26,12 +26,15 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts : Prop whe
   bteAt_run : ∀ (s : State),
       bteAt s = AArch64_BranchTargetException (pcBits s) s
   eod_off : ∀ (s : State) (h : featureAt s.regs .FEAT_BTI = false),
-      __ArmCertEndOfDecode () s = .ok () s
+      __ArmCertEndOfDecode () s =
+        .ok () s
   eod_on_btc : ∀ (s : State) (h : featureAt s.regs .FEAT_BTI = true) (nrw : s.regs.PSTATE.nRW =
       0#1) (aa64 : featureAt s.regs .FEAT_AA64EL0 = true),
-      __ArmCertEndOfDecode () s = BranchTargetCheck () s
+      __ArmCertEndOfDecode () s = BranchTargetCheck
+        () s
   feature_run : ∀ (f : Feature) (s : State),
-      IsFeatureImplemented f s = .ok (featureAt s.regs f) s
+      IsFeatureImplemented f s = .ok (featureAt s.regs f)
+        s
   halted_run : ∀ (s : State),
       Halted () s = .ok (haltedAt s.regs) s
   pstate_get : ∀ (r : Regs),

@@ -12,9 +12,12 @@ public import IsaWitness.ModelIface.Core.P.Model.Closure.CS
 /-!
 # `choiceState` is unchanged by every choose-free Sail program
 
-`CsKeep p`: every run of `p` (ok or error) ends in a state with the same `choiceState`. It is `ClosedCS`
-(`csClosed`): `chooseAt` only READS `choiceState`, `occLabel` writes `choiceOcc` only, and register / memory /
-event writes leave it alone. It is NOT `Closed`: `PreSail.choose` advances `choiceState` (`nextState`), so the
+`CsKeep p`: every run of `p` (ok or error) ends in a state with the same `choiceState`. It is
+`ClosedCS`
+(`csClosed`): `chooseAt` only READS `choiceState`, `occLabel` writes `choiceOcc` only, and register
+/ memory /
+event writes leave it alone. It is NOT `Closed`: `PreSail.choose` advances `choiceState`
+(`nextState`), so the
 generator `#cs_gen` fails at any function whose call graph reaches the anonymous `choose`.
 -/
 

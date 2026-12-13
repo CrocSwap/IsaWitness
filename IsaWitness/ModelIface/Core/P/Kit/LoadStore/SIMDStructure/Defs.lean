@@ -21,7 +21,8 @@ def structureProg (sz : StructureSize) (shape : StructureShape) (load : Bool) (r
     (rt : Fin 32) : Prog :=
   checkAdvSimd <| BtiStep.bumps [4362, 4363, 4364] <|
     accASIMDProg (structureOp load) false (rn.toNat != 31) fun acc =>
-    baseProg rn fun base => structureTransfers sz shape load base acc rt 0#64 (fun _ => speSIMDFPTail)
+    baseProg rn fun base =>
+        structureTransfers sz shape load base acc rt 0#64 (fun _ => speSIMDFPTail)
 
 
 

@@ -26,7 +26,8 @@ theorem program_property {α : Type} (P : Prog → Prop) (count : Nat)
     | succ n ih => exact each start a _ (ih (start + 1))
   exact induct count 0 accum
 
--- CORE: induction on the remaining range preserves the continuation through each successful iteration.
+-- CORE: induction on the remaining range preserves the continuation through each successful
+-- iteration.
 theorem model_run {α β : Type} (count : Nat) (step : Int → α → SailM α)
     (project : α → β) (lower : Nat → β → (β → Prog) → Prog) (I : α → State → Prop)
     (step_run : ∀ (i : Nat), i < count → ∀ (a : α) (m : α → SailM Unit) (k : β → Prog)

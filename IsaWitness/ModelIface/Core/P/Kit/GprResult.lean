@@ -46,7 +46,8 @@ theorem run (draws : List Nat) (dst : BitVec 5) (value : Regs → BitVec 64) (s 
 
 @[expose]
 def execSpec {F : Type} (draws : F → List Nat) (dst : F → BitVec 5) (value : F → Regs → BitVec 64)
-    (congrValue : ∀ x r r', Agree readsList r r' → value x r = value x r') : BtiStep.ExecSpec F where
+    (congrValue : ∀ x r r', Agree readsList r r' → value x r = value x r') : BtiStep.ExecSpec F
+        where
   prog x := prog (draws x) (dst x) (value x)
   reads := readsList
   prog_reads x := BtiStep.bumps_reads _ _ <|

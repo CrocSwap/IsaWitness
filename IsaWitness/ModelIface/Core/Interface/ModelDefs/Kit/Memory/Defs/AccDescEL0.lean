@@ -25,7 +25,8 @@ public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.Memory.Defs.AccDescEL0` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.Memory.Defs.AccDescEL0` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.Mem
@@ -43,18 +44,22 @@ def adDraw (s : State) : AccessDescriptor :=
 def tmeFlag (r : Regs) : Bool := featureAt r .FEAT_TME && ((Register.TSTATE.get r).depth >b 0)
 
 /-- The descriptor's access level. -/
-def accEL (privileged : Bool) (r : Regs) : BitVec 2 := if (!privileged) = true then EL0 else r.PSTATE.EL
+def accEL (privileged : Bool) (r : Regs) : BitVec 2 := if (!privileged) = true then EL0 else
+    r.PSTATE.EL
 
 /-- The descriptor of an EL0 general-purpose access, from the draw `D`. -/
-def accGPR0 (memop : MemOp) (nontemporal privileged tagchecked : Bool) (D : AccessDescriptor) (r : Regs) :
+def accGPR0 (memop : MemOp) (nontemporal privileged tagchecked : Bool) (D : AccessDescriptor) (r :
+    Regs) :
     AccessDescriptor :=
   accGPR memop nontemporal tagchecked D (accEL privileged r) (security0 r) (mpamGPR0 r) (tmeFlag r)
 
 /-- The value-unused draws after the descriptor draw. -/
 def accSites (r : Regs) : List Nat := security0Sites r ++ mpamGPR0Sites r
 
-/-- `CreateAccDescGPR` at EL0 as a program: the draw, the value-unused draws, then the descriptor. -/
-def accGPRProg (memop : MemOp) (nontemporal privileged tagchecked : Bool) (k : AccessDescriptor → Prog) : Prog :=
+/-- `CreateAccDescGPR` at EL0 as a program: the draw, the value-unused draws, then the descriptor.
+  -/
+def accGPRProg (memop : MemOp) (nontemporal privileged tagchecked : Bool) (k : AccessDescriptor →
+    Prog) : Prog :=
   .choose 769 (.model .AccessDescriptor) fun D =>
     .skip accSites (.peek (accGPR0 memop nontemporal privileged tagchecked D) k)
 

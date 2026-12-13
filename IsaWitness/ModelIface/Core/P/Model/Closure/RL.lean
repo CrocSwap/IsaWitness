@@ -32,16 +32,20 @@ section Generic
 variable {sameRegs : Regs → Regs → Prop} {P : ∀ {α : Type}, M α → Prop} (C : ClosedRL sameRegs P)
 include C
 
-theorem sailTryCatchG {α : Type} (p : M α) (h : ArmFull.exception → M α) (hp : P p) (hh : ∀ u, P (h u)) :
+theorem sailTryCatchG {α : Type} (p : M α) (h : ArmFull.exception → M α) (hp : P p) (hh : ∀ u, P (h
+    u)) :
     P (Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch p h : M α) := by
   unfold Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch
   exact C.tryCatch _ _ hp (fun e => by cases e <;> first | exact hh _ | exact C.throw _)
 
-/-- Well-founded recursion on a `Nat` measure (`f._unary` of a Sail function with `termination_by`): the
-property holds for the fixpoint if each unfolding step keeps it given it for every recursive call. -/
+/-- Well-founded recursion on a `Nat` measure (`f._unary` of a Sail function with `termination_by`):
+the
+property holds for the fixpoint if each unfolding step keeps it given it for every recursive call.
+-/
 theorem natFixG {α : Sort _} {β : Type} (h : α → Nat)
     (F : (x : α) → ((y : α) → InvImage (· < ·) h y x → M β) → M β)
-    (hF : ∀ x (rec : (y : α) → InvImage (· < ·) h y x → M β), (∀ y hy, P (rec y hy)) → P (F x rec)) (x : α) :
+    (hF : ∀ x (rec : (y : α) → InvImage (· < ·) h y x → M β), (∀ y hy, P (rec y hy)) → P (F x rec))
+        (x : α) :
     P (WellFounded.Nat.fix (motive := fun _ => M β) h F x) := by
   suffices H : ∀ n x, h x < n → P (WellFounded.Nat.fix (motive := fun _ => M β) h F x) from
     H _ x (Nat.lt_succ_self _)
@@ -54,7 +58,8 @@ theorem natFixG {α : Sort _} {β : Type} (h : α → Nat)
     exact hF x _ (fun y hy => ih y (Nat.lt_of_lt_of_le hy (Nat.le_of_lt_succ hx)))
 
 /-- `ArmFull.sailTryCatch` (the ArmFull specialisation the generated code calls). -/
-theorem armTryCatchG {α : Type} (p : M α) (h : ArmFull.exception → M α) (hp : P p) (hh : ∀ u, P (h u)) :
+theorem armTryCatchG {α : Type} (p : M α) (h : ArmFull.exception → M α) (hp : P p) (hh : ∀ u, P (h
+    u)) :
     P (ArmFull.sailTryCatch p h : M α) := by
   unfold ArmFull.sailTryCatch
   exact sailTryCatchG C p h hp hh
@@ -100,13 +105,15 @@ theorem liftE {ε α : Type} (m : M α) (hm : P m) : P (ExceptT.lift m : ExceptT
 theorem monadLiftE {ε α : Type} (m : M α) (hm : P m) : P (monadLift m : ExceptT ε M α).run :=
   mapG C _ _ hm
 
-theorem iteE {ε α : Type} (c : Prop) {inst : Decidable c} (p q : ExceptT ε M α) (hp : P p.run) (hq : P q.run) :
+theorem iteE {ε α : Type} (c : Prop) {inst : Decidable c} (p q : ExceptT ε M α) (hp : P p.run) (hq :
+    P q.run) :
     P (@ite _ c inst p q).run := by
   by_cases hc : c
   · rw [if_pos hc]; exact hp
   · rw [if_neg hc]; exact hq
 
-theorem diteE {ε α : Type} (c : Prop) {inst : Decidable c} (p : c → ExceptT ε M α) (q : ¬ c → ExceptT ε M α)
+theorem diteE {ε α : Type} (c : Prop) {inst : Decidable c} (p : c → ExceptT ε M α) (q : ¬ c →
+    ExceptT ε M α)
     (hp : ∀ h, P (p h).run) (hq : ∀ h, P (q h).run) : P (@dite _ c inst p q).run := by
   by_cases hc : c
   · rw [dif_pos hc]; exact hp hc
@@ -118,7 +125,8 @@ theorem mapE {ε α β : Type} (f : α → β) (x : ExceptT ε M α) (hx : P x.r
   refine C.bind _ _ hx (fun r => ?_)
   cases r <;> exact C.pure _
 
-theorem runME {α : Type} (m : PreSailME ArmFull.Regs oracleChoiceSource ArmFull.exception α α) (hm : P m.run) :
+theorem runME {α : Type} (m : PreSailME ArmFull.Regs oracleChoiceSource ArmFull.exception α α) (hm :
+    P m.run) :
     P (Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run m) := by
   unfold Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run
   refine C.bind _ _ hm (fun r => ?_)
@@ -127,17 +135,20 @@ theorem runME {α : Type} (m : PreSailME ArmFull.Regs oracleChoiceSource ArmFull
   · exact C.pure _
   · exact C.pure _
 
-theorem runSME {α : Type} (m : ArmFull.SailME α α) (hm : P (ExceptT.run m)) : P (ArmFull.SailME.run m) := by
+theorem runSME {α : Type} (m : ArmFull.SailME α α) (hm : P (ExceptT.run m)) : P (ArmFull.SailME.run
+    m) := by
   unfold ArmFull.SailME.run
   exact runME C m hm
 
-theorem throwSME {ε α : Type} (e : ε) : P (ExceptT.run (ArmFull.SailME.throw e : ArmFull.SailME ε α)) := by
+theorem throwSME {ε α : Type} (e : ε) : P (ExceptT.run (ArmFull.SailME.throw e : ArmFull.SailME ε
+    α)) := by
   unfold ArmFull.SailME.throw Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.throw
   exact C.pure _
 
 /-! ### Library functions built from the primitives -/
 
-theorem assertG (b : Bool) (msg : String) : P (Sail.ConcurrencyInterfaceV1.PreSail.assert b msg : M Unit) := by
+theorem assertG (b : Bool) (msg : String) : P (Sail.ConcurrencyInterfaceV1.PreSail.assert b msg : M
+    Unit) := by
   unfold Sail.ConcurrencyInterfaceV1.PreSail.assert
   cases b
   · exact C.throw _
@@ -148,7 +159,8 @@ theorem pickG {α : Type} (l : ChoiceLabel) (xs : List α) :
   cases xs with
   | nil => exact C.throw _
   | cons a rest =>
-    show P (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt (.fin rest.length) l >>= fun idx => pure ((a :: rest).get idx))
+    show P (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt (.fin rest.length) l >>= fun idx =>
+        pure ((a :: rest).get idx))
     exact C.bind _ _ (C.chooseAt _ _) (fun _ => C.pure _)
 
 theorem rangeG (l : ChoiceLabel) (lo hi : Int) :
@@ -157,7 +169,8 @@ theorem rangeG (l : ChoiceLabel) (lo hi : Int) :
   refine iteG C _ _ _ ?_ (C.throw _)
   exact C.bind _ _ (C.chooseAt _ _) (fun _ => C.pure _)
 
-theorem forMG {β : Type} (l : List β) (f : β → M PUnit) (hf : ∀ b, P (f b)) : P (List.forM l f) := by
+theorem forMG {β : Type} (l : List β) (f : β → M PUnit) (hf : ∀ b, P (f b)) : P (List.forM l f) :=
+    by
   induction l with
   | nil => exact C.pure _
   | cons b bs ih => exact C.bind _ _ (hf b) (fun _ => ih)
@@ -214,7 +227,8 @@ theorem intLoopG {β : Type} (range : IntRange) (f : (i : Int) → i ∈ range �
   | case2 b i hs hmem =>
     rw [IntRange.forIn'.loop.eq_1, dif_neg hmem]; exact C.pure _
 
-theorem intLoopE {ε β : Type} (range : IntRange) (f : (i : Int) → i ∈ range → β → ExceptT ε M (ForInStep β))
+theorem intLoopE {ε β : Type} (range : IntRange) (f : (i : Int) → i ∈ range → β → ExceptT ε M
+    (ForInStep β))
     (hf : ∀ i h b, P (f i h b).run) (b : β) (i : Int) (hs : (i - range.start) % range.step = 0) :
     P (IntRange.forIn'.loop range f b i hs).run := by
   induction b, i, hs using IntRange.forIn'.loop.induct range with
@@ -239,7 +253,8 @@ theorem forInIntE {ε β : Type} (r : IntRange) (b : β) (f : Int → β → Exc
   unfold IntRange.forIn'
   exact intLoopE C _ _ (fun i _ c => hf i c) _ _ _
 
-theorem realG {R : Type} [SailReal R] (l : ChoiceLabel) : P (ArmFull.undefined_real_at (R := R) l () : M R) := by
+theorem realG {R : Type} [SailReal R] (l : ChoiceLabel) : P (ArmFull.undefined_real_at (R := R) l ()
+    : M R) := by
   unfold ArmFull.undefined_real_at Sail.ConcurrencyInterfaceV1.PreSail.undefined_int_at
     Sail.ConcurrencyInterfaceV1.PreSail.undefined_nat_at
   exact C.bind _ _ (C.chooseAt _ _) (fun _ => C.bind _ _ (C.chooseAt _ _) (fun _ => C.pure _))
@@ -261,14 +276,16 @@ theorem untilG {α : Type} (fuel : Nat) (cond : α → M Bool) (init : α) (f : 
     rw [ArmFull.sailUntilFuelM]
     exact C.bind _ _ (hf _) (fun x => C.bind _ _ (hc x) (fun _ => iteG C _ _ _ (C.pure _) (ih _)))
 
-theorem untilE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (init : α) (f : α → ExceptT ε M α)
+theorem untilE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (init : α) (f : α → ExceptT ε
+    M α)
     (hc : ∀ a, P (cond a).run) (hf : ∀ a, P (f a).run) :
     P (ArmFull.sailUntilFuelM fuel cond init f).run := by
   induction fuel generalizing init with
   | zero => rw [ArmFull.sailUntilFuelM]; exact monadLiftE C _ (fuelOutG C)
   | succ n ih =>
     rw [ArmFull.sailUntilFuelM]
-    exact bindE C _ _ (hf _) (fun x => bindE C _ _ (hc x) (fun _ => iteE C _ _ _ (pureE C _) (ih _)))
+    exact bindE C _ _ (hf _) (fun x =>
+        bindE C _ _ (hc x) (fun _ => iteE C _ _ _ (pureE C _) (ih _)))
 
 theorem whileG {α : Type} (fuel : Nat) (cond : α → M Bool) (init : α) (f : α → M α)
     (hc : ∀ a, P (cond a)) (hf : ∀ a, P (f a)) : P (ArmFull.sailWhileFuelM fuel cond init f) := by
@@ -278,14 +295,16 @@ theorem whileG {α : Type} (fuel : Nat) (cond : α → M Bool) (init : α) (f : 
     rw [ArmFull.sailWhileFuelM]
     exact C.bind _ _ (hc _) (fun _ => iteG C _ _ _ (C.bind _ _ (hf _) (fun y => ih y)) (C.pure _))
 
-theorem whileE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (init : α) (f : α → ExceptT ε M α)
+theorem whileE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (init : α) (f : α → ExceptT ε
+    M α)
     (hc : ∀ a, P (cond a).run) (hf : ∀ a, P (f a).run) :
     P (ArmFull.sailWhileFuelM fuel cond init f).run := by
   induction fuel generalizing init with
   | zero => rw [ArmFull.sailWhileFuelM]; exact monadLiftE C _ (fuelOutG C)
   | succ n ih =>
     rw [ArmFull.sailWhileFuelM]
-    exact bindE C _ _ (hc _) (fun _ => iteE C _ _ _ (bindE C _ _ (hf _) (fun y => ih y)) (pureE C _))
+    exact bindE C _ _ (hc _) (fun _ =>
+        iteE C _ _ _ (bindE C _ _ (hf _) (fun y => ih y)) (pureE C _))
 
 end Generic
 

@@ -13,11 +13,14 @@ public import IsaWitness.ModelIface.Core.P.Model.EndOfDecode
 /-!
 # MPAM information at EL0
 
-`GenMPAMcurEL` at EL0, on a user-ready state, as a pure function of the registers (`mpam0`) and the list of draw
-sites it advances (`mpamSites`): every draw on its paths is overwritten before use, and every branch reads only
+`GenMPAMcurEL` at EL0, on a user-ready state, as a pure function of the registers (`mpam0`) and the
+list of draw
+sites it advances (`mpamSites`): every draw on its paths is overwritten before use, and every branch
+reads only
 registers. Used by the access-descriptor programs (schema v2.3.1b, F2).
 
-Each `_run` lemma fixes the register file `r` (with no AArch32 above EL0 and AArch64 at EL0) and holds for every state
+Each `_run` lemma fixes the register file `r` (with no AArch32 above EL0 and AArch64 at EL0) and
+holds for every state
 with those registers.
 -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -48,7 +51,8 @@ noncomputable section
 
 
 
-/-! ## PARTID and PMG generation (EL0, or EL1 under `GSTAPP_PLK`; data accesses outside streaming mode) -/
+/-! ## PARTID and PMG generation (EL0, or EL1 under `GSTAPP_PLK`; data accesses outside streaming
+  mode) -/
 
 
 

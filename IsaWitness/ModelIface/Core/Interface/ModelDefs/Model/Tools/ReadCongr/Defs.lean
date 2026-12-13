@@ -9,7 +9,8 @@ public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Model.Tools.ReadCongr.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Model.Tools.ReadCongr.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.Kit.Tools.ReadCongr
@@ -20,7 +21,8 @@ set_option autoImplicit false
 def OkCongr {ε σ α : Type} (r₁ r₂ : EStateM.Result ε σ α) : Prop :=
   ∀ v t, r₁ = .ok v t → ∃ t', r₂ = .ok v t'
 
-/-- The successful value of a result (`okVal (m s)` is `Translate.Equiv.runVal m s` by definition). -/
+/-- The successful value of a result (`okVal (m s)` is `Translate.Equiv.runVal m s` by definition).
+  -/
 @[expose]
 def okVal {ε σ α : Type} : EStateM.Result ε σ α → Option α
   | .ok a _ => some a

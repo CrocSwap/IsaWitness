@@ -53,13 +53,14 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.SimdAccess.Facts : Prop wher
   el3TrapUndefined_run : ∀ (s : State),
       EL3SDDUndef () s = .ok (el3TrapUndefined s.regs) s
   elUsingSites : ∀ (el : BitVec 2) (s : State) (h32 : noAArch32Above s.regs) (he : el ≠ EL0),
-      elUsing el s = (false, BtiStep.bumpsState (if hasEL3 s.regs then [490, 487, 488] else [487,
-          488]) s)
+      elUsing el s = (false, BtiStep.bumpsState (if hasEL3 s.regs then [490, 487, 488] else
+          [487, 488]) s)
   exceptionSyndrome_run : ∀ (kind : Exception) (s : State),
       ExceptionSyndrome kind s =
         .ok { (syndrome s).1 with exceptype := kind, syndrome := 0#25 } (syndrome s).2
   fpTrap_result : ∀ (el : BitVec 2) (s : State),
-      (fpTrap el).run s = AArch64_AdvSIMDFPAccessTrap el s
+      (fpTrap el).run s = AArch64_AdvSIMDFPAccessTrap
+        el s
   haveEL2_eq : ∀ (r : Regs) (h : noAArch32Above r),
       haveEL r EL2 = hasEL2 r
   haveEL3_eq : ∀ (r : Regs) (h : noAArch32Above r),

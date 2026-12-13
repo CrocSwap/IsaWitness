@@ -18,7 +18,8 @@ public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.EodCases.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.EodCases.Defs` that ModelFacts
+statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.EodCases
@@ -27,7 +28,8 @@ open IsaWitness.Std.BtiStep
 set_option autoImplicit false
 /-- The branch-target exception, then (never reached) `k`. -/
 @[expose]
-def bteCall (k : Prog) : Prog := .call (fun s => .exc (.branchTargetException (pcBits s))) fun _ => k
+def bteCall (k : Prog) : Prog := .call (fun s => .exc (.branchTargetException (pcBits s))) fun _ =>
+    k
 
 /-- The end-of-decode check: with FEAT_BTI, the branch-target check. -/
 @[expose]

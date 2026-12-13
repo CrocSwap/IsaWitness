@@ -41,7 +41,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Align.Facts : Prop w
         .ok (if el = EL2 then Register.SCTLR_EL2.get s.regs else Register.SCTLR_EL1.get s.regs)
             (bumpState 667 s)
   skipState_append : ∀ (a b : List Nat) (s : State),
-      skipState (a ++ b) s = skipState b (skipState a s)
+      skipState (a ++ b) s = skipState b
+        (skipState a s)
   spCheckProg_run : ∀ (k : Prog) (m : SailM Unit) (s : State) (el0 : s.regs.PSTATE.EL = 0#2) (h32 :
       noAArch32Above s.regs) (h64 : featureAt s.regs .FEAT_AA64EL0 = true) (hk : m (spCheckState s)
       = k.run (spCheckState s)),

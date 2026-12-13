@@ -41,7 +41,8 @@ theorem exec_eq {F : Type} (f : Feature) {model : F → SailM Unit} {spec : BtiS
     (h : BtiStep.ExecEq model spec) : BtiStep.ExecEq (body f model) (wrap f spec) := by
   intro x s el0
   cases hf : featureAt s.regs f <;>
-    simp only [body, FeatureGate.guard, wrap, Prog.run_test, hf, Bool.false_eq_true, ↓reduceIte, Prog.run_raise]
+    simp only [body, FeatureGate.guard, wrap, Prog.run_test, hf, Bool.false_eq_true, ↓reduceIte,
+        Prog.run_raise]
   · rfl
   · exact h x s el0
 

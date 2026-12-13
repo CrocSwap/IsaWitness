@@ -16,22 +16,30 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.Tacti
 # Programs that commute with one register write
 
 `WKeep R p`: running `p` after writing `v` to register `R` is running `p` and then writing `v`:
-`p (W R v s) = mapFin (W R v) (p s)` for every `v` and `s`, where `W R v s := { s with regs := R.set v s.regs }`.
-So `p` never reads `R` and never writes anything the write to `R` overlaps. Value, exception and every other
-state field agree, draws included: the write leaves `choiceState` / `choiceOcc` alone, so draws see the same
+`p (W R v s) = mapFin (W R v) (p s)` for every `v` and `s`, where `W R v s := { s with regs := R.set
+v s.regs }`.
+So `p` never reads `R` and never writes anything the write to `R` overlaps. Value, exception and
+every other
+state field agree, draws included: the write leaves `choiceState` / `choiceOcc` alone, so draws see
+the same
 labels and the same oracle state.
 
-`WKeep R` is `ClosedRL (sameRegs R)` (`wClosed`): a register read needs `r.get` to agree across the write, a
-register write `r := x` needs `R.set v` and `r.set x` to commute. Both side conditions are closed per register by
-`reg_read_eq` (definitional unfolding / bank-map laws). The generator therefore proves `WKeep R` for whole call
+`WKeep R` is `ClosedRL (sameRegs R)` (`wClosed`): a register read needs `r.get` to agree across the
+write, a
+register write `r := x` needs `R.set v` and `r.set x` to commute. Both side conditions are closed
+per register by
+`reg_read_eq` (definitional unfolding / bank-map laws). The generator therefore proves `WKeep R` for
+whole call
 graphs from the code, callees first and memoised, with no decision-tree drive.
 
 Usage (one constant per written register, since `#prop_gen` keys lemmas by the property's name):
 
-    write_keep IgpKeep : Register.InGuardedPage       -- defines `IgpKeep`, `IgpKeep.closed`, macro-free
-    #prop_gen ArmFull.Functions.AArch64_GetS1TTWParams IgpKeep IgpKeepAuto by write_keep_tac IgpKeep IgpKeepAuto
+    write_keep IgpKeep : Register.InGuardedPage -- defines `IgpKeep`, `IgpKeep.closed`, macro-free
+    #prop_gen ArmFull.Functions.AArch64_GetS1TTWParams IgpKeep IgpKeepAuto by write_keep_tac IgpKeep
+    IgpKeepAuto
 
-and then `WKeep.okVal_eq _ ((IgpKeep.iff _).1 (IgpKeepAuto.ArmFull.Functions.AArch64_GetS1TTWParams r ss va)) v s :
+and then `WKeep.okVal_eq _ ((IgpKeep.iff _).1 (IgpKeepAuto.ArmFull.Functions.AArch64_GetS1TTWParams
+r ss va)) v s :
 okVal (AArch64_GetS1TTWParams r ss va (W R v s)) = okVal (AArch64_GetS1TTWParams r ss va s)`
 (`okVal (m s)` is `Translate.Equiv.runVal m s` by definition).
 -/
@@ -81,11 +89,13 @@ theorem tryCatchW {α : Type} (p : M α) (h : Sail.Error ArmFull.exception → M
   | ok a t => rfl
   | error e t => exact (wKeep_iff R _).1 (hh e) v t
 
-theorem readRegW {α : Type} (r : RegisterRef Regs α) (hr : ∀ a b, sameRegs R a b → r.get a = r.get b) :
+theorem readRegW {α : Type} (r : RegisterRef Regs α) (hr : ∀ a b, sameRegs R a b → r.get a = r.get
+    b) :
     WKeep R (readReg r : M α) := by
   refine of_eq R _ (fun v s => ?_)
   have := hr s.regs (R.set v s.regs) ⟨v, rfl⟩
-  show EStateM.Result.ok (r.get (R.set v s.regs)) (W R v s) = EStateM.Result.ok (r.get s.regs) (W R v s)
+  show EStateM.Result.ok (r.get (R.set v s.regs)) (W R v s) = EStateM.Result.ok (r.get s.regs) (W R
+      v s)
   rw [← this]
 
 theorem writeRegW {α : Type} (r : RegisterRef Regs α) (x : α)
@@ -102,13 +112,16 @@ theorem logEventW (e : Sail.ConcurrencyInterfaceV1.Event) :
 theorem occLabelW (n : Nat) : WKeep R (occLabel n : M ChoiceLabel) := of_eq R _ (fun _ _ => rfl)
 
 theorem chooseAtW (q : Sail.Primitive) (l : ChoiceLabel) :
-    WKeep R (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect) := of_eq R _ (fun _ _ => rfl)
+    WKeep R (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect) := of_eq R _ (fun _
+        _ => rfl)
 
 theorem chooseW (q : Sail.Primitive) :
-    WKeep R (Sail.ConcurrencyInterfaceV1.PreSail.choose q : M q.reflect) := of_eq R _ (fun _ _ => rfl)
+    WKeep R (Sail.ConcurrencyInterfaceV1.PreSail.choose q : M q.reflect) := of_eq R _ (fun _ _ =>
+        rfl)
 
 theorem writeByteW (a : Nat) (v : BitVec 8) :
-    WKeep R (Sail.ConcurrencyInterfaceV1.PreSail.writeByte a v : M PUnit) := of_eq R _ (fun _ _ => rfl)
+    WKeep R (Sail.ConcurrencyInterfaceV1.PreSail.writeByte a v : M PUnit) := of_eq R _ (fun _ _ =>
+        rfl)
 
 theorem wClosed : ClosedRL (sameRegs R) (WKeep R) where
   pure := pureW R
@@ -122,9 +135,11 @@ theorem wClosed : ClosedRL (sameRegs R) (WKeep R) where
   writeByte := writeByteW R
   tryCatch := tryCatchW R
 
-/-- The value (and success) of `p` is unchanged by the write: `okVal` is `Translate.Equiv.runVal`. -/
+/-- The value (and success) of `p` is unchanged by the write: `okVal` is `Translate.Equiv.runVal`.
+  -/
 theorem okVal_eq {α : Type} {p : M α} (h : WKeep R p) (v : τ) (s : St) :
-    IsaWitness.Std.Kit.Tools.ReadCongr.okVal (p (W R v s)) = IsaWitness.Std.Kit.Tools.ReadCongr.okVal (p s) := by
+    IsaWitness.Std.Kit.Tools.ReadCongr.okVal (p (W R v s)) =
+        IsaWitness.Std.Kit.Tools.ReadCongr.okVal (p s) := by
   rw [(wKeep_iff R p).1 h v s]
   cases p s <;> rfl
 

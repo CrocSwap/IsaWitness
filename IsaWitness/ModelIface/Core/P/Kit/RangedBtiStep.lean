@@ -18,8 +18,10 @@ namespace IsaWitness.Std.RangedBtiStep
 
 variable {F : Type}
 
-theorem step_off {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List Nat}
-    (hdec : DecodeEq enc body f ks) (hexec : ExecEq body E) (real : Type) [SailReal real] (x : F) (pc : Int) (s : State)
+theorem step_off {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks :
+    List Nat}
+    (hdec : DecodeEq enc body f ks) (hexec : ExecEq body E) (real : Type) [SailReal real] (x : F)
+        (pc : Int) (s : State)
     (ready : UserReady f s) (h : (caseOff E f.seeIndex ks).ctx.Holds s.regs) :
     __DecodeA64 (real := real) pc (enc x) s = ((caseOff E f.seeIndex ks).prog real x).run s := by
   have hbti : featureAt s.regs .FEAT_BTI = false := by
@@ -32,8 +34,10 @@ theorem step_off {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E
   simp only [EStateM.bind, eod_off s2 hb2]
   exact hexec x _ el0
 
-theorem step_on {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List Nat}
-    (hdec : DecodeEq enc body f ks) (hexec : ExecEq body E) (real : Type) [SailReal real] (x : F) (pc : Int) (s : State)
+theorem step_on {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List
+    Nat}
+    (hdec : DecodeEq enc body f ks) (hexec : ExecEq body E) (real : Type) [SailReal real] (x : F)
+        (pc : Int) (s : State)
     (ready : UserReady f s) (h : (caseOn E f.seeIndex ks).ctx.Holds s.regs) :
     __DecodeA64 (real := real) pc (enc x) s = ((caseOn E f.seeIndex ks).prog real x).run s := by
   have hbti : featureAt s.regs .FEAT_BTI = true := by
@@ -44,7 +48,8 @@ theorem step_on {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E 
   have el0 : s2.regs.PSTATE.EL = 0#2 := by rw [← hs2, bumpsState_regs]; exact ready.el0
   have hb2 : featureAt s2.regs .FEAT_BTI = true := by rw [← hs2, bumpsState_regs]; exact hbti
   have nrw : s2.regs.PSTATE.nRW = 0#1 := by rw [← hs2, bumpsState_regs]; exact ready.aarch64
-  have aa : featureAt s2.regs .FEAT_AA64EL0 = true := by rw [← hs2, bumpsState_regs]; exact ready.aa64el0
+  have aa : featureAt s2.regs .FEAT_AA64EL0 = true := by
+      rw [← hs2, bumpsState_regs]; exact ready.aa64el0
   simp only [EStateM.bind, eod_on_btc s2 hb2 nrw aa, btc_run s2 hb2 nrw aa]
   cases hb : btiFault s2
   · simp only [Bool.false_eq_true, ↓reduceIte]
@@ -53,10 +58,12 @@ theorem step_on {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E 
     obtain ⟨e, s', he⟩ := (ae_bte (pcBits s2)).err s2
     rw [he]
 
-theorem step {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List Nat}
+theorem step {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List
+    Nat}
     (hdec : DecodeEq enc body f ks) (hexec : ExecEq body E) :
     ∀ c ∈ cases E f.seeIndex ks, ∀ (real : Type) [SailReal real] (x : F) (pc : Int) (s : State),
-      UserReady f s → c.ctx.Holds s.regs → __DecodeA64 (real := real) pc (enc x) s = (c.prog real x).run s := by
+      UserReady f s → c.ctx.Holds s.regs → __DecodeA64 (real := real) pc (enc x) s = (c.prog real
+          x).run s := by
   intro c hc real _ x pc s ready hctx
   rcases List.mem_cons.1 hc with rfl | hc
   · exact step_off hdec hexec real x pc s ready hctx
@@ -64,10 +71,12 @@ theorem step {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : E
   · exact step_on hdec hexec real x pc s ready hctx
   cases hc
 
-theorem floorState_bti (floor : Int) (bti : Bool) : featureAt (floorState floor bti).regs .FEAT_BTI = bti :=
+theorem floorState_bti (floor : Int) (bti : Bool) : featureAt (floorState floor bti).regs .FEAT_BTI
+    = bti :=
   readyState_bti bti
 
-theorem floorState_ready (f : Form) (floor : Int) (hidx : floor < f.seeIndex) (hfl : f.seeFloor = some floor) (bti : Bool) :
+theorem floorState_ready (f : Form) (floor : Int) (hidx : floor < f.seeIndex) (hfl : f.seeFloor =
+    some floor) (bti : Bool) :
     UserReady f (floorState floor bti) where
   el0 := rfl
   aarch64 := rfl
@@ -77,13 +86,15 @@ theorem floorState_ready (f : Form) (floor : Int) (hidx : floor < f.seeIndex) (h
     simp only [Register.SEE, Regs.ref_Int, RegMap.set_same]
     exact hidx
   seeGe := by intro k hk; rw [hfl] at hk; cases hk; exact Int.le_refl _
-  noAArch32Above := ⟨readyState_off bti _ (by decide) (by decide), readyState_off bti _ (by decide) (by decide),
+  noAArch32Above := ⟨readyState_off bti _ (by decide) (by decide), readyState_off bti _ (by decide)
+      (by decide),
     readyState_off bti _ (by decide) (by decide)⟩
   implementationParameters := readyState_implementationParameters bti
   securityEncoding := readyState_securityEncoding bti
   census := readyState_census_see bti floor
 
-theorem sat (f : Form) (floor : Int) (hidx : floor < f.seeIndex) (hfl : f.seeFloor = some floor) (E : ExecSpec F) (see : Int) (ks : List Nat) :
+theorem sat (f : Form) (floor : Int) (hidx : floor < f.seeIndex) (hfl : f.seeFloor = some floor) (E
+    : ExecSpec F) (see : Int) (ks : List Nat) :
     ∀ c ∈ cases E see ks, ∃ s : State, UserReady f s ∧ c.ctx.Holds s.regs := by
   intro c hc
   rcases List.mem_cons.1 hc with rfl | hc
@@ -98,7 +109,8 @@ theorem sat (f : Form) (floor : Int) (hidx : floor < f.seeIndex) (hfl : f.seeFlo
 
 noncomputable def spec {f : Form} (E : ExecSpec F) (ks : List Nat) (enc : F → BitVec 32)
     (encode_mask : ∀ x, enc x &&& f.mask = f.value) (encode_inj : Function.Injective enc)
-    (encode_onto : ∀ w, w &&& f.mask = f.value → (∀ c ∈ f.reserved, w &&& c.1 ≠ c.2) → ∃ x, enc x = w)
+    (encode_onto : ∀ w, w &&& f.mask = f.value → (∀ c ∈ f.reserved, w &&& c.1 ≠ c.2) → ∃ x, enc x =
+        w)
     (floor : Int) (hidx : floor < f.seeIndex) (hfl : f.seeFloor = some floor) : FormSpec f where
   Fields := F
   encode := enc
@@ -112,7 +124,8 @@ noncomputable def spec {f : Form} (E : ExecSpec F) (ks : List Nat) (enc : F → 
   reads_ok := reads_ok E f.seeIndex ks
   lawful_fp := by first | (intro h; exact absurd h Bool.false_ne_true) | decide
 
-theorem spec_step {f : Form} {E : ExecSpec F} {ks : List Nat} {enc : F → BitVec 32} {em ei eo floor hidx hfl}
+theorem spec_step {f : Form} {E : ExecSpec F} {ks : List Nat} {enc : F → BitVec 32} {em ei eo floor
+    hidx hfl}
     {body : F → SailM Unit} (hdec : DecodeEq enc body f ks) (hexec : ExecEq body E) :
     StepTheorem (spec (f := f) E ks enc em ei eo floor hidx hfl) :=
   step hdec hexec

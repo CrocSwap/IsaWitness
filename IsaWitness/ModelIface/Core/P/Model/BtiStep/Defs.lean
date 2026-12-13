@@ -13,13 +13,17 @@ public import IsaWitness.ModelIface.Core.P.Model.Agree
 /-!
 # The two BTI cases of a user-mode data-processing form
 
-Most A64 forms decode as: latch SEE, draw the decode's unused value, run the end-of-decode check, then execute.
-Given a form's decode equation (`DecodeEq`) and the equation of its execute at EL0 (`ExecSpec`), this module
+Most A64 forms decode as: latch SEE, draw the decode's unused value, run the end-of-decode check,
+then execute.
+Given a form's decode equation (`DecodeEq`) and the equation of its execute at EL0 (`ExecSpec`),
+this module
 proves the whole step theorem obligation set once:
-* two cases, FEAT_BTI off and on; with BTI on, a `test` on `btiFault` whose branch is the branch-target
+* two cases, FEAT_BTI off and on; with BTI on, a `test` on `btiFault` whose branch is the
+branch-target
   exception (which never returns normally, `ae_bte`);
 * `step`, `sat`, `covers`, `reads_ok`.
-A family supplies `ExecSpec` (its execute, as a program, with a read footprint containing `btiReads`).
+A family supplies `ExecSpec` (its execute, as a program, with a read footprint containing
+`btiReads`).
 -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 set_option autoImplicit false
@@ -37,7 +41,8 @@ variable {F : Type}
 def ExecEq (body : F → SailM Unit) (E : ExecSpec F) : Prop :=
   ∀ x (s : State), s.regs.PSTATE.EL = 0#2 → body x s = (E.prog x).run s
 
-/-- A form's decode: through the binding, up to the end-of-decode check, then the family's execute. -/
+/-- A form's decode: through the binding, up to the end-of-decode check, then the family's execute.
+  -/
 @[expose]
 def DecodeEq (enc : F → BitVec 32) (body : F → SailM Unit) (see : Int) (ks : List Nat) : Prop :=
   ∀ (real : Type) [SailReal real] (x : F) (pc : Int) (s : State),
@@ -51,7 +56,8 @@ def DecodeEq (enc : F → BitVec 32) (body : F → SailM Unit) (see : Int) (ks :
 /-- The AArch32 features above EL0, off in every ready state (`UserReady.noAArch32Above`). -/
 @[expose]
 def aa32Above (i : Nat) : Bool :=
-  i = Sail.Int.toNatChecked (num_of_Feature .FEAT_AA32EL1) || i = Sail.Int.toNatChecked (num_of_Feature .FEAT_AA32EL2) ||
+  i = Sail.Int.toNatChecked (num_of_Feature .FEAT_AA32EL1) || i = Sail.Int.toNatChecked
+      (num_of_Feature .FEAT_AA32EL2) ||
     i = Sail.Int.toNatChecked (num_of_Feature .FEAT_AA32EL3)
 
 /-- A feature vector: FEAT_BTI as given, AArch32 above EL0 off, every other feature implemented. -/
@@ -68,12 +74,15 @@ noncomputable def readyRegs (bti : Bool) : Regs :=
       FeatureImpl := featVec bti
       bank_Int := RegMap.set (RegMap.set (RegMap.set (RegMap.set (RegMap.set (RegMap.set
         (RegMap.set d.bank_Int .__max_implemented_sveveclen 128) .__max_implemented_smeveclen 128)
-        .NUM_BREAKPOINTS (-1)) .NUM_WATCHPOINTS (-1)) .__num_ctx_breakpoints (-1)) .__supported_pa_size 48)
+        .NUM_BREAKPOINTS (-1)) .NUM_WATCHPOINTS (-1)) .__num_ctx_breakpoints (-1))
+            .__supported_pa_size 48)
         .NUM_PMU_COUNTERS 0
       -- (v2.4) census readiness: DCZID_EL0.BS = 4 (64-byte blocks), BRBIDR0_EL1.NUMREC = 64
-      bank_BitVec_64 := RegMap.set (RegMap.set d.bank_BitVec_64 .DCZID_EL0 4#64) .BRBIDR0_EL1 0x40#64 }
+      bank_BitVec_64 := RegMap.set (RegMap.set d.bank_BitVec_64 .DCZID_EL0 4#64) .BRBIDR0_EL1
+          0x40#64 }
 
 @[expose]
-noncomputable def readyState (bti : Bool) : State := let d : State := default; { d with regs := readyRegs bti }
+noncomputable def readyState (bti : Bool) : State := let d : State := default;
+    { d with regs := readyRegs bti }
 
 end IsaWitness.Std.BtiStep

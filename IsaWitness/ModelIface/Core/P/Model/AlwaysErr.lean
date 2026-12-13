@@ -12,9 +12,12 @@ public import IsaWitness.ModelIface.Core.P.Model.Run
 /-!
 # Model functions that never return normally
 
-`AlwaysErr m`: every run of `m` ends in an error. `ae_auto [lemmas]` proves it structurally (binds, `if`, `let`/`have`,
-`do` join points, `match`), closing leaves with the given lemmas; it builds the proof term directly, with no
-unification search, so it scales to long model bodies. Exception entry (`AArch64_TakeException` and its debug-state
+`AlwaysErr m`: every run of `m` ends in an error. `ae_auto [lemmas]` proves it structurally (binds,
+`if`, `let`/`have`,
+`do` join points, `match`), closing leaves with the given lemmas; it builds the proof term directly,
+with no
+unification search, so it scales to long model bodies. Exception entry (`AArch64_TakeException` and
+its debug-state
 variant, and the branch-target exception) never returns normally: after entry the model throws
 `Error_ExceptionTaken`.
 -/
@@ -22,7 +25,8 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 set_option autoImplicit false
 namespace IsaWitness.Std
 
-theorem ae_bind {α β : Type} (m : SailM α) (k : α → SailM β) (h : ∀ a, AlwaysErr (k a)) : AlwaysErr (m >>= k) := by
+theorem ae_bind {α β : Type} (m : SailM α) (k : α → SailM β) (h : ∀ a, AlwaysErr (k a)) : AlwaysErr
+    (m >>= k) := by
   constructor
   intro s
   show ∃ e s', EStateM.bind m k s = _
@@ -31,25 +35,33 @@ theorem ae_bind {α β : Type} (m : SailM α) (k : α → SailM β) (h : ∀ a, 
   · exact (h _).err _
   · exact ⟨_, _, rfl⟩
 
-theorem ae_ite {α : Type} (c : Prop) [Decidable c] (a b : SailM α) (ha : AlwaysErr a) (hb : AlwaysErr b) :
+theorem ae_ite {α : Type} (c : Prop) [Decidable c] (a b : SailM α) (ha : AlwaysErr a) (hb :
+    AlwaysErr b) :
     AlwaysErr (if c then a else b) := by
   split <;> assumption
 
-theorem ae_let {α β : Type} (v : β) (f : β → SailM α) (h : AlwaysErr (f v)) : AlwaysErr (let x := v; f x) := h
-theorem ae_have {α β : Type} (v : β) (f : β → SailM α) (h : AlwaysErr (f v)) : AlwaysErr (have x := v; f x) := h
+theorem ae_let {α β : Type} (v : β) (f : β → SailM α) (h : AlwaysErr (f v)) : AlwaysErr
+    (let x := v; f x) := h
+theorem ae_have {α β : Type} (v : β) (f : β → SailM α) (h : AlwaysErr (f v)) : AlwaysErr
+    (have x := v; f x) := h
 
 /-- A `do` join point: prove the continuation once, then use it as a hypothesis (no inlining). -/
-theorem ae_jp {α β : Type} (J : β → SailM α) (body : (β → SailM α) → SailM α) (hJ : ∀ a, AlwaysErr (J a))
-    (hb : ∀ j : β → SailM α, (∀ a, AlwaysErr (j a)) → AlwaysErr (body j)) : AlwaysErr (have j := J; body j) :=
+theorem ae_jp {α β : Type} (J : β → SailM α) (body : (β → SailM α) → SailM α) (hJ : ∀ a, AlwaysErr
+    (J a))
+    (hb : ∀ j : β → SailM α, (∀ a, AlwaysErr (j a)) → AlwaysErr (body j)) : AlwaysErr
+        (have j := J; body j) :=
   hb J hJ
 
 theorem ae_eoi : AlwaysErr (EndOfInstruction ()) := ⟨fun _ => ⟨_, _, rfl⟩⟩
 
 open Lean Meta in
-/-- Structural solver for `AlwaysErr m`: follows binds, `if`s, `let`/`have`, `do` join points, and closes leaves
-with known lemmas (`leaves`: model constant ↦ lemma taking the constant's arguments). Builds the proof term
+/-- Structural solver for `AlwaysErr m`: follows binds, `if`s, `let`/`have`, `do` join points, and
+closes leaves
+with known lemmas (`leaves`: model constant ↦ lemma taking the constant's arguments). Builds the
+proof term
 directly; no unification search. -/
-meta partial def aeSolve (leaves : List (Name × Name)) (g : MVarId) (facts : List (Expr × Expr)) : MetaM Unit := do
+meta partial def aeSolve (leaves : List (Name × Name)) (g : MVarId) (facts : List (Expr × Expr)) :
+    MetaM Unit := do
   let t ← instantiateMVars (← g.getType)
   let t ← whnfR t
   unless t.isAppOfArity ``AlwaysErr 2 do throwError "aeSolve: goal is not AlwaysErr: {t}"
@@ -61,10 +73,12 @@ meta partial def aeSolve (leaves : List (Name × Name)) (g : MVarId) (facts : Li
       if let .forallE _ β _ _ := ty then
         let body := Expr.lam n ty b .default
         let gJ ← mkFreshExprSyntheticOpaqueMVar
-          (← withLocalDeclD `a β fun a => do mkForallFVars #[a] (mkApp2 (.const ``AlwaysErr []) α (mkApp v a)))
+          (← withLocalDeclD `a β fun a =>
+              do mkForallFVars #[a] (mkApp2 (.const ``AlwaysErr []) α (mkApp v a)))
         let gB ← mkFreshExprSyntheticOpaqueMVar
           (← withLocalDeclD n ty fun j => do
-            let hjT ← withLocalDeclD `a β fun a => do mkForallFVars #[a] (mkApp2 (.const ``AlwaysErr []) α (mkApp j a))
+            let hjT ← withLocalDeclD `a β fun a =>
+                do mkForallFVars #[a] (mkApp2 (.const ``AlwaysErr []) α (mkApp j a))
             withLocalDeclD `hj hjT fun hj => do
               mkForallFVars #[j, hj] (mkApp2 (.const ``AlwaysErr []) α (b.instantiate1 j)))
         g.assign (mkAppN (.const ``ae_jp []) #[α, β, v, body, gJ, gB])
@@ -83,7 +97,8 @@ meta partial def aeSolve (leaves : List (Name × Name)) (g : MVarId) (facts : Li
   if m.isAppOfArity ``Bind.bind 6 then
     let β := m.getArg! 2; let x := m.getArg! 4; let k := m.getArg! 5
     let h ← mkFreshExprSyntheticOpaqueMVar
-      (← withLocalDeclD `a β fun a => do mkForallFVars #[a] (mkApp2 (.const ``AlwaysErr []) α (mkApp k a)))
+      (← withLocalDeclD `a β fun a =>
+          do mkForallFVars #[a] (mkApp2 (.const ``AlwaysErr []) α (mkApp k a)))
     g.assign (mkAppN (.const ``ae_bind []) #[β, α, x, k, h])
     let (_, g') ← h.mvarId!.intro1
     return ← aeSolve leaves g' facts
@@ -127,7 +142,8 @@ elab "ae_auto" "[" ls:ident,* "]" : tactic => do
   aeSolve leaves g []
   replaceMainGoal []
 
-theorem ae_debug (t : BitVec 2) (e : ExceptionRecord) : AlwaysErr (AArch64_TakeExceptionInDebugState t e) := by
+theorem ae_debug (t : BitVec 2) (e : ExceptionRecord) : AlwaysErr (AArch64_TakeExceptionInDebugState
+    t e) := by
   delta AArch64_TakeExceptionInDebugState
   ae_auto [ae_eoi]
 

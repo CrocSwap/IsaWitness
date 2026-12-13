@@ -15,9 +15,11 @@ open IsaWitness.Std IsaWitness.Std.SimdAccess
 # Shared PMU query prefix in the MSR wrapper
 
 The model evaluates this query even when the selected register is outside the PMU bank.
-The counter count comes from IMPDEF; the accessible count is bounded even on the constrained draw branch.
+The counter count comes from IMPDEF; the accessible count is bounded even on the constrained draw
+branch.
 -/
--- CORE: preserve the exact occurrence state while proving the range guarantee of the finite oracle draw.
+-- CORE: preserve the exact occurrence state while proving the range guarantee of the finite oracle
+-- draw.
 namespace IsaWitness.Std.SysTable
 noncomputable section
 set_option autoImplicit false

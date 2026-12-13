@@ -16,13 +16,16 @@ public section
 
 /-! # LOAD/STORE kit: single-register transfers
 
-Shared register writes (`setX`, `setSP`), the SPE sample tail every general-purpose load/store ends with
+Shared register writes (`setX`, `setSP`), the SPE sample tail every general-purpose load/store ends
+with
 (`speTail`), the base register with the SP alignment check (`baseProg`), and the family core for
 `execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx`: the execute every general
-unsigned-offset, pre-index and post-index LDR*/STR* decode calls (only PRFM calls the `_unsigned` execute). -/
+unsigned-offset, pre-index and post-index LDR*/STR* decode calls (only PRFM calls the `_unsigned`
+execute). -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem IsaWitness.Std.MemStep
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem
+    IsaWitness.Std.MemStep
 open IsaWitness.Std.Forms.AddSubShift
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
@@ -46,14 +49,17 @@ theorem sp_frames (v : BitVec 64) : spFp.Frames (fun r => { r with SP_EL0 := v }
 
 theorem spe_frames : speFp.Frames speGPR := by
   intro r
-  simp [speFp, Footprint.restore, Loc.copy, speGPR, Register.SPESampleClass, Register.SPESampleSubclass,
-    Register.SPESampleSubclassValid, Regs.ref_BitVec_2, Regs.ref_BitVec_8, Regs.ref_Bool, regmap_set_self]
+  simp [speFp, Footprint.restore, Loc.copy, speGPR, Register.SPESampleClass,
+      Register.SPESampleSubclass,
+    Register.SPESampleSubclassValid, Regs.ref_BitVec_2, Regs.ref_BitVec_8, Regs.ref_Bool,
+        regmap_set_self]
 
 
 theorem speTail_run (s : State) :
     (do
       let w ← readReg Register.SPESampleInFlight
-      if w then SPESampleGeneralPurposeLoadStore () else pure () : SailM Unit) s = speTail.run s := by
+      if w then SPESampleGeneralPurposeLoadStore () else
+          pure () : SailM Unit) s = speTail.run s := by
   simp only [speTail, Prog.run_test]
   cases h : Register.SPESampleInFlight.get s.regs <;>
     change s.regs.bank_Bool Bank_Bool.SPESampleInFlight = _ at h
@@ -76,10 +82,13 @@ def loadUProg (dsz regsize : Nat) (signed : Bool) (Rn Rt : BitVec 5) (offset : B
     setX Rt (loadVal dsz regsize signed (Sail.BitVec.castWidth d)) speTail
 
 
-theorem loadU_run (dsz regsize : Nat) (signed : Bool) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64)
-    (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize) (Rn Rt : BitVec 5) (offset : BitVec 64) (s : State)
+theorem loadU_run (dsz regsize : Nat) (signed : Bool) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz =
+    64)
+    (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize) (Rn Rt : BitVec 5) (offset : BitVec
+        64) (s : State)
     (hm : MemReady s) :
-    execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx dsz .MemOp_LOAD Rn.toNat false offset false
+    execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx dsz .MemOp_LOAD Rn.toNat
+        false offset false
       regsize false signed Rt.toNat (Rn.toNat != 31) false false s =
       (loadUProg dsz regsize signed Rn Rt offset).run s := by
   unfold execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
@@ -92,23 +101,29 @@ theorem loadU_run (dsz regsize : Nat) (signed : Bool) (hd : dsz = 8 ∨ dsz = 16
   · intro _ _; rfl
   refine (bind_okS (x := readReg Register.PSTATE) (a := s.regs.PSTATE)
     (s' := bumpState 4464 (bumpState 4463 s)) rfl).trans ?_
-  refine (bind_okS (createAccDescGPR_run .MemOp_LOAD false (s.regs.PSTATE.EL != EL0) (Rn.toNat != 31)
-    (bumpState 4464 (bumpState 4463 s)) hm.el0 hm.noAArch32Above hm.aa64el0 hm.securityEncoding hm.nRW)).trans ?_
+  refine (bind_okS (createAccDescGPR_run .MemOp_LOAD false (s.regs.PSTATE.EL != EL0) (Rn.toNat !=
+      31)
+    (bumpState 4464 (bumpState 4463 s)) hm.el0 hm.noAArch32Above hm.aa64el0 hm.securityEncoding
+        hm.nRW)).trans ?_
   have hp : (s.regs.PSTATE.EL != EL0) = false := by simp [hm.el0, EL0]
   rw [hp]
-  generalize accGPR0 MemOp.MemOp_LOAD false false (Rn.toNat != 31) (adDraw (bumpState 4464 (bumpState 4463 s)))
+  generalize accGPR0 MemOp.MemOp_LOAD false false (Rn.toNat != 31) (adDraw (bumpState 4464
+      (bumpState 4463 s)))
     (bumpState 4464 (bumpState 4463 s)).regs = acc
   generalize ht : skipState (accSites (bumpState 4464 (bumpState 4463 s)).regs)
     (bumpState 769 (bumpState 4464 (bumpState 4463 s))) = t
   have hrt : t.regs = s.regs := by rw [← ht, skipState_regs]; rfl
   have hRt := Rt.isLt
-  rcases hd with rfl | rfl | rfl | rfl <;> rcases hr with rfl | rfl <;> (try omega) <;> cases signed <;>
+  rcases hd with
+      rfl | rfl | rfl | rfl <;> rcases hr with rfl | rfl <;> (try omega) <;> cases signed <;>
   · by_cases hn : Rn.toNat = 31
     · have hpf : (MemOp.MemOp_LOAD != MemOp.MemOp_PREFETCH) = true := by decide
       simp only [hn, hpf, beq_self_eq_true, ↓reduceIte, baseProg, bind_assoc]
-      refine spCheckProg_run _ _ t (by rw [hrt]; exact hm.el0) (by rw [hrt]; exact hm.noAArch32Above)
+      refine spCheckProg_run _ _ t (by rw [hrt]; exact hm.el0) (by
+          rw [hrt]; exact hm.noAArch32Above)
         (by rw [hrt]; exact hm.aa64el0) ?_
-      have hr : (spCheckState t).regs = s.regs := by simp [spCheckState, skipState_regs, bump_regs, hrt]
+      have hr : (spCheckState t).regs = s.regs := by
+          simp [spCheckState, skipState_regs, bump_regs, hrt]
       rw [Prog.run_peek]
       refine (bind_okS (IsaWitness.Std.Regs.sp_read_el0 _ (by rw [hr]; exact hm.el0))).trans ?_
       ldst_load_tail hRt
@@ -126,12 +141,15 @@ def storeUProg (dsz : Nat) (Rn Rt : BitVec 5) (offset : BitVec 64) : Prog :=
   accGPRProg .MemOp_STORE false false (Rn.toNat != 31) fun acc =>
   baseProg Rn fun base =>
   .peek (storeData dsz Rt) fun d =>
-  .call (fun _ => .mem (.write (base + offset) (dbytes dsz) acc (Sail.BitVec.castWidth d))) fun _ => speTail
+  .call (fun _ => .mem (.write (base + offset) (dbytes dsz) acc (Sail.BitVec.castWidth d))) fun _ =>
+      speTail
 
 
-theorem storeU_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (regsize : Nat) (Rn Rt : BitVec 5)
+theorem storeU_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (regsize : Nat) (Rn
+    Rt : BitVec 5)
     (offset : BitVec 64) (s : State) (hm : MemReady s) :
-    execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx dsz .MemOp_STORE Rn.toNat false offset false
+    execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx dsz .MemOp_STORE Rn.toNat
+        false offset false
       regsize false false Rt.toNat (Rn.toNat != 31) false false s =
       (storeUProg dsz Rn Rt offset).run s := by
   unfold execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
@@ -144,11 +162,14 @@ theorem storeU_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz =
   · intro _ _; rfl
   refine (bind_okS (x := readReg Register.PSTATE) (a := s.regs.PSTATE)
     (s' := bumpState 4464 (bumpState 4463 s)) rfl).trans ?_
-  refine (bind_okS (createAccDescGPR_run .MemOp_STORE false (s.regs.PSTATE.EL != EL0) (Rn.toNat != 31)
-    (bumpState 4464 (bumpState 4463 s)) hm.el0 hm.noAArch32Above hm.aa64el0 hm.securityEncoding hm.nRW)).trans ?_
+  refine (bind_okS (createAccDescGPR_run .MemOp_STORE false (s.regs.PSTATE.EL != EL0) (Rn.toNat !=
+      31)
+    (bumpState 4464 (bumpState 4463 s)) hm.el0 hm.noAArch32Above hm.aa64el0 hm.securityEncoding
+        hm.nRW)).trans ?_
   have hp : (s.regs.PSTATE.EL != EL0) = false := by simp [hm.el0, EL0]
   rw [hp]
-  generalize accGPR0 MemOp.MemOp_STORE false false (Rn.toNat != 31) (adDraw (bumpState 4464 (bumpState 4463 s)))
+  generalize accGPR0 MemOp.MemOp_STORE false false (Rn.toNat != 31) (adDraw (bumpState 4464
+      (bumpState 4463 s)))
     (bumpState 4464 (bumpState 4463 s)).regs = acc
   generalize ht : skipState (accSites (bumpState 4464 (bumpState 4463 s)).regs)
     (bumpState 769 (bumpState 4464 (bumpState 4463 s))) = t
@@ -158,9 +179,11 @@ theorem storeU_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz =
   · by_cases hn : Rn.toNat = 31
     · have hpf : (MemOp.MemOp_STORE != MemOp.MemOp_PREFETCH) = true := by decide
       simp only [hn, hpf, beq_self_eq_true, ↓reduceIte, baseProg, bind_assoc]
-      refine spCheckProg_run _ _ t (by rw [hrt]; exact hm.el0) (by rw [hrt]; exact hm.noAArch32Above)
+      refine spCheckProg_run _ _ t (by rw [hrt]; exact hm.el0) (by
+          rw [hrt]; exact hm.noAArch32Above)
         (by rw [hrt]; exact hm.aa64el0) ?_
-      have hr : (spCheckState t).regs = s.regs := by simp [spCheckState, skipState_regs, bump_regs, hrt]
+      have hr : (spCheckState t).regs = s.regs := by
+          simp [spCheckState, skipState_regs, bump_regs, hrt]
       rw [Prog.run_peek]
       refine (bind_okS (IsaWitness.Std.Regs.sp_read_el0 _ (by rw [hr]; exact hm.el0))).trans ?_
       ldst_store_tail hRt

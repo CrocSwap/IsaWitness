@@ -37,7 +37,8 @@ noncomputable def loadVectorModel (size : VectorTransferSize) (rt : Fin 32) (add
   if active then SPESampleSIMDFPLoadStore () else pure ()
 
 @[expose]
-def ldrVectorUProg (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin 32) (offset : BitVec 64) : Prog :=
+def ldrVectorUProg (size : VectorTransferSize) (rn : BitVec 5) (rt : Fin 32) (offset : BitVec 64) :
+    Prog :=
   vectorUnsignedPrefix .MemOp_LOAD rn (fun acc base => loadVector size rt (base + offset) acc)
 
 end IsaWitness.Std.LdstKit

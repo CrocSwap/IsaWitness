@@ -19,13 +19,15 @@ namespace IsaWitness.Std.LdstKit
 
 
 noncomputable def readVectorPairModel (size : VectorTransferSize) (address : BitVec 64)
-    (acc : AccessDescriptor) (k : BitVec size.bits → BitVec size.bits → SailM Unit) : SailM Unit := do
+    (acc : AccessDescriptor) (k : BitVec size.bits → BitVec size.bits → SailM Unit) : SailM Unit :=
+        do
   let left ← Mem_read (BitVec.addInt address 0) size.bytes acc
   let right ← Mem_read (BitVec.addInt address (size.bytes : Int)) size.bytes acc
   k left right
 
 
-noncomputable def pairUnknownModel (size : VectorTransferSize) (unknown : Bool) (left right : BitVec size.bits)
+noncomputable def pairUnknownModel (size : VectorTransferSize) (unknown : Bool)
+    (left right : BitVec size.bits)
     (k : BitVec size.bits → BitVec size.bits → SailM Unit) : SailM Unit := do
   if unknown then
     let v ← __UNKNOWN_bits size.bits
@@ -34,14 +36,16 @@ noncomputable def pairUnknownModel (size : VectorTransferSize) (unknown : Bool) 
   else k left right
 
 
-noncomputable def writeVectorPairModel (rt rt2 : Fin 32) {bits : Nat} (v w : BitVec bits) (next : SailM Unit) :
+noncomputable def writeVectorPairModel (rt rt2 : Fin 32) {bits : Nat} (v w : BitVec bits) (next :
+    SailM Unit) :
     SailM Unit := do
   V_set rt.val bits v
   V_set rt2.val bits w
   next
 
 
-noncomputable def ldrVectorPairModel (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5)
+noncomputable def ldrVectorPairModel (mode : VectorPairAddressing) (size : VectorPairSize) (rn :
+    BitVec 5)
     (rt rt2 : Fin 32) (offset : BitVec 64) (unknown : Bool) : SailM Unit :=
   pairPrefixModel mode size .MemOp_LOAD rn (fun acc base =>
     readVectorPairModel size.transfer (mode.accessAddress base offset) acc (fun left right =>

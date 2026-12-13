@@ -10,7 +10,8 @@ public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.MemStep
 
 @[expose] public noncomputable section
 
-/-! SIMD&FP descriptor construction, with the kind, streaming bit, and retained fields from the frozen model. -/
+/-! SIMD&FP descriptor construction, with the kind, streaming bit, and retained fields from the
+  frozen model. -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.MemStep
 set_option autoImplicit false
@@ -32,7 +33,8 @@ noncomputable def asimdDescriptorModel (memop : MemOp) (nontemporal tagchecked :
       let tstate ← readReg Register.TSTATE
       pure (tstate.depth >b 0)
     else pure false : SailM Bool)
-  pure (adjust (accASIMD memop nontemporal tagchecked seed pstate.EL security mpam streaming transactional))
+  pure (adjust (accASIMD memop nontemporal tagchecked seed pstate.EL security mpam streaming
+      transactional))
 
 
 

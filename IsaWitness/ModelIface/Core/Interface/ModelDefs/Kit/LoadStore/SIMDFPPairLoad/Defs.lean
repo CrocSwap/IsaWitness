@@ -46,7 +46,8 @@ public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDFPPairLoad.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.SIMDFPPairLoad.Defs`
+that ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.LdstKit
@@ -57,7 +58,8 @@ set_option linter.unusedSimpArgs false
 def readVectorPair (size : VectorTransferSize) (address : BitVec 64) (acc : AccessDescriptor)
     (k : BitVec size.bits → BitVec size.bits → Prog) : Prog :=
   .call (fun _ => .mem (.read (BitVec.addInt address 0) size.bytes acc)) fun left =>
-  .call (fun _ => .mem (.read (BitVec.addInt address (size.bytes : Int)) size.bytes acc)) fun right =>
+  .call (fun _ => .mem (.read (BitVec.addInt address (size.bytes : Int)) size.bytes acc)) fun
+      right =>
     k left right
 
 def pairUnknown (size : VectorTransferSize) (unknown : Bool) (left right : BitVec size.bits)
@@ -69,7 +71,8 @@ def pairUnknown (size : VectorTransferSize) (unknown : Bool) (left right : BitVe
 def writeVectorPair (rt rt2 : Fin 32) {bits : Nat} (v w : BitVec bits) (next : Prog) : Prog :=
   (SimdReg.writeV rt (fun _ => v)).thenProg ((SimdReg.writeV rt2 (fun _ => w)).thenProg next)
 
-def ldrVectorPairProg (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5) (rt rt2 : Fin 32)
+def ldrVectorPairProg (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5) (rt rt2
+    : Fin 32)
     (offset : BitVec 64) (unknown : Bool) : Prog :=
   pairPrefix mode .MemOp_LOAD rn (fun acc base =>
     readVectorPair size.transfer (mode.accessAddress base offset) acc (fun left right =>

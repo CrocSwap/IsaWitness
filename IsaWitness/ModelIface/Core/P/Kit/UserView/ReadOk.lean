@@ -11,32 +11,39 @@ public import IsaWitness.ModelIface.Core.P.Kit.UserView.ReadOk.Part1
 
 @[expose] public noncomputable section
 
-/-! Successful plain and pair reads keep the execution configuration (Kit `source_success_projection_frame`). -/
+/-! Successful plain and pair reads keep the execution configuration (Kit
+  `source_success_projection_frame`). -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 namespace IsaWitness.Std.UserView
 
 
 open IsaWitness.Std IsaWitness.Std.ReadyBtiStep in
 /-- `ExecutionConfig` depends only on `readCfg`. -/
-theorem execConfig_of_readCfg {s t : State} (h : readCfg t = readCfg s) (hc : ExecutionConfig s.regs) :
+theorem execConfig_of_readCfg {s t : State} (h : readCfg t = readCfg s) (hc : ExecutionConfig
+    s.regs) :
     ExecutionConfig t.regs := by
   simp only [readCfg, Prod.mk.injEq] at h
   obtain ⟨he, hn, -, hf, -, hsve, hsme, -, -⟩ := h
   have hfa : ∀ f, featureAt t.regs f = featureAt s.regs f := fun f => by simp only [featureAt, hf]
   obtain ⟨h0, h1, h2, ⟨h3, h4, h5⟩, ⟨hv, hs⟩⟩ := hc
-  refine ⟨he ▸ h0, hn ▸ h1, (hfa _).symm ▸ h2, ⟨(hfa _).symm ▸ h3, (hfa _).symm ▸ h4, (hfa _).symm ▸ h5⟩, ?_, ?_⟩
+  refine ⟨he ▸ h0, hn ▸ h1, (hfa _).symm ▸ h2, ⟨(hfa _).symm ▸ h3, (hfa _).symm ▸ h4, (hfa _).symm ▸
+      h5⟩, ?_, ?_⟩
   · simpa only [maximumNonStreamingVectorLength, hfa, hsve, hsme] using hv
   · intro hsme'; rw [hsme]; exact hs ((hfa _) ▸ hsme')
 
 open IsaWitness.Std IsaWitness.Std.ReadyBtiStep in
-/-- **A successful plain or pair read keeps `ExecutionConfig`** (for `SimdReg.writeV_run` after `Mem_read`). -/
-theorem read_ok_execConfig {α : Type} (c : Call α) (hk : c.kind = .read ∨ c.kind = .readP) (s : State) (v : α)
-    (t : State) (hrun : (c.run : SailM α) s = .ok v t) (hc : ExecutionConfig s.regs) : ExecutionConfig t.regs := by
+/-- **A successful plain or pair read keeps `ExecutionConfig`** (for `SimdReg.writeV_run` after
+  `Mem_read`). -/
+theorem read_ok_execConfig {α : Type} (c : Call α) (hk : c.kind = .read ∨ c.kind = .readP) (s :
+    State) (v : α)
+    (t : State) (hrun : (c.run : SailM α) s = .ok v t) (hc : ExecutionConfig s.regs) :
+        ExecutionConfig t.regs := by
   cases c with
   | mem m =>
     cases m with
     | read va size acc => exact execConfig_of_readCfg (memRead_readCfg va size acc s v t hrun) hc
-    | readP va size acc p => exact execConfig_of_readCfg (memReadP_readCfg va size acc p s v t hrun) hc
+    | readP va size acc p =>
+        exact execConfig_of_readCfg (memReadP_readCfg va size acc p s v t hrun) hc
     | _ => simp [Call.kind, Mem.Call.kind] at hk
   | exc e => cases e <;> simp [Call.kind, Exc.kind] at hk
   | sys op => cases op <;> simp [Call.kind] at hk

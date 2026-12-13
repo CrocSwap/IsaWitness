@@ -30,7 +30,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SysTableCore.De
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SysTableFpGate.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.SysTableFpGate.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.SysTable
@@ -85,7 +86,8 @@ def fpGateRaw (pass : SailM Unit) : SailM Unit := do
                       (do
                         let w__16 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
                         let w__17 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
-                        (pure (((((_get_HCR_EL2_Type_E2H w__16) +++ (_get_HCR_EL2_Type_TGE w__17)) == 0b11#2) : Bool))))
+                        (pure (((((_get_HCR_EL2_Type_E2H w__16) +++ (_get_HCR_EL2_Type_TGE w__17))
+                            == 0b11#2) : Bool))))
                     else (pure false) ) : SailM Bool )
                   (pure (((! w__18) : Bool)))) && ((__CPACR_EL1_FPEN != 0b11#2) : Bool))) ) : SailM
             Bool )
@@ -112,7 +114,8 @@ def fpGateRaw (pass : SailM Unit) : SailM Unit := do
                         (do
                           let w__23 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
                           let w__24 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
-                          (pure (((((_get_HCR_EL2_Type_E2H w__23) +++ (_get_HCR_EL2_Type_TGE w__24)) == 0b11#2) : Bool))))
+                          (pure (((((_get_HCR_EL2_Type_E2H w__23) +++ (_get_HCR_EL2_Type_TGE w__24))
+                              == 0b11#2) : Bool))))
                       else (pure false)) && ((__CPTR_EL2_FPEN != 0b11#2) : Bool))) ) : SailM Bool )
               if (w__26 : Bool)
               then
@@ -123,9 +126,11 @@ def fpGateRaw (pass : SailM Unit) : SailM Unit := do
                   let w__29 ← (( do
                     (pure ((← do
                           (pure ((← do
-                                (EL2Enabled ())) && ((__HCR_EL2_E2H == 1#1) : Bool)))) && (let b__3 :=
+                                (EL2Enabled ())) && ((__HCR_EL2_E2H == 1#1) : Bool)))) &&
+                                    (let b__3 :=
                           __CPTR_EL2_FPEN
-                        (if (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb b__3 0 0)) == (0#1 : (BitVec 1))) : Bool)
+                        (if (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb b__3 0 0)) ==
+                            (0#1 : (BitVec 1))) : Bool)
                         then true
                         else false : Bool)))) ) : SailM Bool )
                   if (w__29 : Bool)
@@ -137,7 +142,8 @@ def fpGateRaw (pass : SailM Unit) : SailM Unit := do
                       let w__32 ← (( do
                         (pure ((← do
                               (pure ((← do
-                                    (EL2Enabled ())) && ((__HCR_EL2_E2H != 1#1) : Bool)))) && ((__CPTR_EL2_TFP == 1#1) : Bool)))
+                                    (EL2Enabled ())) && ((__HCR_EL2_E2H != 1#1) : Bool)))) &&
+                                        ((__CPTR_EL2_TFP == 1#1) : Bool)))
                         ) : SailM Bool )
                       if (w__32 : Bool)
                       then

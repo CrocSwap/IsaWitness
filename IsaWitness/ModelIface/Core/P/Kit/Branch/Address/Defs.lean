@@ -57,7 +57,8 @@ def branchReads : List Loc :=
    .bBitVec_64 .TCR_EL1, .bBitVec_64 .TCR_EL2]
 
 private theorem target_frames (address : BitVec 64) :
-    Footprint.Frames [.field ._PC, .field .__BranchTaken] (fun r => { r with _PC := address, __BranchTaken := true }) := by
+    Footprint.Frames [.field ._PC, .field .__BranchTaken] (fun r =>
+        { r with _PC := address, __BranchTaken := true }) := by
   intro r
   cases r
   rfl
@@ -74,7 +75,8 @@ def writeTarget (address : BitVec 64) : Prog :=
 
 def profileTarget (target address : BitVec 64) (kind : BranchType) (conditional : Bool) : Prog :=
   let next := testRegs (fun r => featureAt r .FEAT_SPE)
-    (.call (fun _ => .profile (.speBranch target kind conditional true)) (fun _ => writeTarget address))
+    (.call (fun _ => .profile (.speBranch target kind conditional true)) (fun _ =>
+        writeTarget address))
     (writeTarget address)
   testRegs (fun r => featureAt r .FEAT_BRBE && recordsBranch kind)
     (.call (fun _ => .profile (.brbeBranch kind conditional address)) (fun _ => next)) next
@@ -82,6 +84,7 @@ def profileTarget (target address : BitVec 64) (kind : BranchType) (conditional 
 def branchProg (target : BitVec 64) (kind : BranchType) (conditional : Bool) : Prog :=
   .setRegs (fun _ => Register.Branchtypetaken.set kind) [.field .Branchtypetaken] <|
     .skip addressSites <|
-      .peek (fun r => normalizedAddress r target) (fun address => profileTarget target address kind conditional)
+      .peek (fun r => normalizedAddress r target) (fun address =>
+          profileTarget target address kind conditional)
 
 end IsaWitness.Std.Forms.Branch

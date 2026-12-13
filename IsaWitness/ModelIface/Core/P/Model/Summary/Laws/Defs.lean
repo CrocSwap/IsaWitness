@@ -15,9 +15,12 @@ import IsaWitness.ModelIface.Core.P.Model.LocFrame.Copy
 /-!
 # Effect summaries (S1): proved laws
 
-The S1 statements of the signed Phase-0 statement file (`docs/armcert/l1-summary-phase0-statements.lean.txt`),
-each with its statement text unchanged and a proof in place of its Phase-0 placeholder. Not yet here:
-the S1.4 bridge `prog_respects`. (`respects_memRead` is the S1.3 statement as amended by Doug on 2026-12-09.)
+The S1 statements of the signed Phase-0 statement file
+(`docs/armcert/l1-summary-phase0-statements.lean.txt`),
+each with its statement text unchanged and a proof in place of its Phase-0 placeholder. Not yet
+here:
+the S1.4 bridge `prog_respects`. (`respects_memRead` is the S1.3 statement as amended by Doug on
+2026-12-09.)
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -45,10 +48,14 @@ open IsaWitness.Std.Kit.Closure.CS (ClosedCS)
 
 /-! ## S1.3 Closure
 
-For a fixed target `τ`, `RespectsP τ` holds for every construct the ArmFull translation emits, given a side
-condition `τ` must satisfy at each effect site. With `τ = σ_f` the generator proves `f`'s lemma by the
-`ClosedCS` head rules plus four site rules (`throw`, `writeReg`, `writeByte`, callee). Each site rule's side
-condition is a `Summary.Le` or a membership, closed by `decide`. A callee `g` is closed by its own lemma
+For a fixed target `τ`, `RespectsP τ` holds for every construct the ArmFull translation emits, given
+a side
+condition `τ` must satisfy at each effect site. With `τ = σ_f` the generator proves `f`'s lemma by
+the
+`ClosedCS` head rules plus four site rules (`throw`, `writeReg`, `writeByte`, callee). Each site
+rule's side
+condition is a `Summary.Le` or a membership, closed by `decide`. A callee `g` is closed by its own
+lemma
 `Respects (g xs) σ_g` and `σ_g.Le σ_f` (`respects_call`). -/
 
 section Closure
@@ -65,11 +72,13 @@ open IsaWitness.Std.UserView.LocAlg
 /-- Unfold the head constant of a `Respects m τ` goal's program (a model draw generator). -/
 local elab "unfold_head" : tactic => Lean.Elab.Tactic.withMainContext do
   let t ← Lean.instantiateMVars (← Lean.Elab.Tactic.getMainTarget)
-  let some m := (if t.isAppOfArity ``Respects 3 then some (t.getArg! 1) else none) | Lean.throwError "not Respects"
+  let some m := (if t.isAppOfArity ``Respects 3 then some (t.getArg! 1) else
+      none) | Lean.throwError "not Respects"
   let some c := m.getAppFn.constName? | Lean.throwError "no head"
   Lean.Elab.Tactic.evalTactic (← `(tactic| unfold $(Lean.mkIdent c)))
 
-/-- Closure steps for draw generators, at reducible transparency (cheap to fail); `unfold_head` exposes the
+/-- Closure steps for draw generators, at reducible transparency (cheap to fail); `unfold_head`
+exposes the
 next generator, draw primitive or `internal_pick_at`. -/
 local macro "draw_close" hf:term : tactic => `(tactic| repeat' first
   | with_reducible exact respects_pure _

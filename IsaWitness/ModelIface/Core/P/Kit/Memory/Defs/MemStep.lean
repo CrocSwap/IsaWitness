@@ -11,10 +11,14 @@ public import IsaWitness.ModelIface.Core.P.Model.Regime
 
 /-! # Step theorems for memory forms
 
-`BtiStep.ExecEq` hands the family's execute only `EL = EL0`. A memory form's execute also builds an access
-descriptor (`Memory.AccDescEL0`), whose run needs AArch64 state, no AArch32 above EL0, AArch64 EL0 and a valid
-security encoding: all in `UserReady`, and all kept by the decode (which sets `SEE` and advances draw sites only).
-`ExecEqM` is `ExecEq` with those facts (`MemReady`); `spec_step` gives the same `BtiStep.spec` its step theorem. -/
+`BtiStep.ExecEq` hands the family's execute only `EL = EL0`. A memory form's execute also builds an
+access
+descriptor (`Memory.AccDescEL0`), whose run needs AArch64 state, no AArch32 above EL0, AArch64 EL0
+and a valid
+security encoding: all in `UserReady`, and all kept by the decode (which sets `SEE` and advances
+draw sites only).
+`ExecEqM` is `ExecEq` with those facts (`MemReady`); `spec_step` gives the same `BtiStep.spec` its
+step theorem. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.BtiStep IsaWitness.Std.Regime

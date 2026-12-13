@@ -34,7 +34,8 @@ noncomputable section
 
 /-! ## 1. `CreateAccDescAcqRel` (`LDAR*`, `STLR*`) -/
 
-def accAcqRel0 (memop : MemOp) (tagchecked : Bool) (D : AccessDescriptor) (r : Regs) : AccessDescriptor :=
+def accAcqRel0 (memop : MemOp) (tagchecked : Bool) (D : AccessDescriptor) (r : Regs) :
+    AccessDescriptor :=
   { newAccDescGPR0 D r with
     acqsc := (memop == .MemOp_LOAD), relsc := (memop == .MemOp_STORE),
     read := (memop == .MemOp_LOAD), write := (memop == .MemOp_STORE),
@@ -45,7 +46,8 @@ def accAcqRelProg (memop : MemOp) (tagchecked : Bool) (k : AccessDescriptor → 
 
 /-! ## 2. `CreateAccDescLOR` (`LDLAR*`, `STLLR*`) -/
 
-def accLOR0 (memop : MemOp) (tagchecked : Bool) (D : AccessDescriptor) (r : Regs) : AccessDescriptor :=
+def accLOR0 (memop : MemOp) (tagchecked : Bool) (D : AccessDescriptor) (r : Regs) : AccessDescriptor
+    :=
   { newAccDescGPR0 D r with
     acqsc := (memop == .MemOp_LOAD), relsc := (memop == .MemOp_STORE),
     limitedordered := true,
@@ -69,7 +71,8 @@ def accLDAcqPCProg (tagchecked : Bool) (k : AccessDescriptor → Prog) : Prog :=
 
 
 
-/-! ## 5. `CreateAccDescExLDST` (`LDXR*`, `LDAXR*`, `STXR*`, `STLXR*`, `LDXP`, `LDAXP`, `STXP`, `STLXP`) -/
+/-! ## 5. `CreateAccDescExLDST` (`LDXR*`, `LDAXR*`, `STXR*`, `STLXR*`, `LDXP`, `LDAXP`, `STXP`,
+  `STLXP`) -/
 
 
 

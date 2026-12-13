@@ -14,14 +14,18 @@ public noncomputable section
 /-!
 # LOAD/STORE kit: shared read footprint (`ldstReads`) and `Prog.Reads` proofs
 
-Provides `ldstReads : List Loc` (containing `btiReads`, all 31 GPRs, `SP_EL0`, `FeatureImpl`, `PSTATE.EL`,
-`TSTATE`, `SPESampleInFlight`, `SCR_EL3`, `SCR`, `HCR_EL2`, `SCTLR_EL1`, `SCTLR_EL2`, and the MPAM control
-registers) and `Prog.Reads ldstReads` lemmas for all Ordered, RCpc, LSE Atomic, and Exclusive single-register
+Provides `ldstReads : List Loc` (containing `btiReads`, all 31 GPRs, `SP_EL0`, `FeatureImpl`,
+`PSTATE.EL`,
+`TSTATE`, `SPESampleInFlight`, `SCR_EL3`, `SCR`, `HCR_EL2`, `SCTLR_EL1`, `SCTLR_EL2`, and the MPAM
+control
+registers) and `Prog.Reads ldstReads` lemmas for all Ordered, RCpc, LSE Atomic, and Exclusive
+single-register
 programs.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.BtiStep IsaWitness.Std.MemStep IsaWitness.Std.Mem
+open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.BtiStep IsaWitness.Std.MemStep
+    IsaWitness.Std.Mem
 open IsaWitness.Std.Forms.AddSubShift IsaWitness.Std.FeatureGate
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
@@ -145,14 +149,16 @@ private theorem agree_mpamGPR0 {r r' : Regs} (h : Agree ldstReads r r') :
   have hup10 : usePrimaryEL10 r = usePrimaryEL10 r' := by
     simp [usePrimaryEL10, hen, hm2, hm3, agree_el2At h]
   have halt : ∀ sec p, altSpace0 r sec p = altSpace0 r' sec p := fun sec p => by
-    simp [altSpace0, altSecure0, altRealm0, hup2, hup10, agree_hostAt h, agree_haveEL h, agree_feat h, agree_el2At h, hm3]
+    simp [altSpace0, altSecure0, altRealm0, hup2, hup10, agree_hostAt h, agree_haveEL h, agree_feat
+        h, agree_el2At h, hm3]
   have hvis : ∀ el, isVirtual el r = isVirtual el r' := fun el => by
     simp [isVirtual, hmidr, hmhcr, hhcr, agree_haveEL h, agree_el2At h, agree_hostAt h]
   have hvirt : ∀ v, virtOf r v = virtOf r' v := fun v => by
     unfold virtOf; rw [hmidr]
   have hvpmw : ∀ vp, vpmwOf r vp = vpmwOf r' vp := fun vp => by
     unfold vpmwOf
-    simp only [Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2,
+    simp only [Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2,
+        Register.MPAMVPM3_EL2,
       Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2,
       Regs.ref_BitVec_64, hv0, hv1, hv2, hv3, hv4, hv5, hv6, hv7]
   have hvbit : ∀ v, vbit r v = vbit r' v := fun v => by
@@ -183,11 +189,13 @@ private theorem agree_mpamGPR0Sites {r r' : Regs} (h : Agree ldstReads r r') :
   have hup10s : usePrimaryEL10Sites r = usePrimaryEL10Sites r' := by
     simp [usePrimaryEL10Sites, hen, hm3, agree_el2Sites h]
   have halts : ∀ sec p, altSpace0Sites r sec p = altSpace0Sites r' sec p := fun sec p => by
-    cases sec <;> simp [altSpace0Sites, altSecure0Sites, altRealm0Sites, hup10s, hen, agree_hostAt h, agree_hostSites h, agree_haveEL h, agree_feat h, agree_el2At h, agree_el2Sites h, hm3]
+    cases sec <;> simp [altSpace0Sites, altSecure0Sites, altRealm0Sites, hup10s, hen, agree_hostAt
+        h, agree_hostSites h, agree_haveEL h, agree_feat h, agree_el2At h, agree_el2Sites h, hm3]
   have hvis : ∀ el, isVirtual el r = isVirtual el r' := fun el => by
     simp [isVirtual, hmidr, hmhcr, hhcr, agree_haveEL h, agree_el2At h, agree_hostAt h]
   have hviss : isVirtualSites r = isVirtualSites r' := by
-    simp [isVirtualSites, agree_haveEL h, agree_el2At h, agree_el2Sites h, agree_hostAt h, agree_hostSites h,
+    simp [isVirtualSites, agree_haveEL h, agree_el2At h, agree_el2Sites h, agree_hostAt h,
+        agree_hostSites h,
       hmidr, hmhcr, hhcr]
   have hmapvs : ∀ v, mapVSites r v = mapVSites r' v := fun v => by
     unfold mapVSites vbit virtOf; rw [hmidr, hvpmv]
@@ -203,7 +211,8 @@ private theorem agree_mpamGPR0Sites {r r' : Regs} (h : Agree ldstReads r r') :
     have hvirt : ∀ v, virtOf r v = virtOf r' v := fun v => by unfold virtOf; rw [hmidr]
     have hvpmw : ∀ vp, vpmwOf r vp = vpmwOf r' vp := fun vp => by
       unfold vpmwOf
-      simp only [Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2, Register.MPAMVPM3_EL2,
+      simp only [Register.MPAMVPM0_EL2, Register.MPAMVPM1_EL2, Register.MPAMVPM2_EL2,
+          Register.MPAMVPM3_EL2,
         Register.MPAMVPM4_EL2, Register.MPAMVPM5_EL2, Register.MPAMVPM6_EL2, Register.MPAMVPM7_EL2,
         Regs.ref_BitVec_64, hv0, hv1, hv2, hv3, hv4, hv5, hv6, hv7]
     have hvbit : ∀ v, vbit r v = vbit r' v := fun v => by unfold vbit; rw [hvpmv, hvirt]
@@ -246,31 +255,36 @@ theorem accAcqRelProg_reads (memop : MemOp) (tagchecked : Bool) {k : AccessDescr
     (hk : ∀ acc, (k acc).Reads ldstReads) :
     (accAcqRelProg memop tagchecked k).Reads ldstReads :=
   accDescProg_reads (fun D _ _ h => by
-    unfold accAcqRel0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h, agree_tmeFlag h]) hk
+    unfold accAcqRel0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h,
+        agree_tmeFlag h]) hk
 
 theorem accLORProg_reads (memop : MemOp) (tagchecked : Bool) {k : AccessDescriptor → Prog}
     (hk : ∀ acc, (k acc).Reads ldstReads) :
     (accLORProg memop tagchecked k).Reads ldstReads :=
   accDescProg_reads (fun D _ _ h => by
-    unfold accLOR0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h, agree_tmeFlag h]) hk
+    unfold accLOR0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h,
+        agree_tmeFlag h]) hk
 
 theorem accLDAcqPCProg_reads (tagchecked : Bool) {k : AccessDescriptor → Prog}
     (hk : ∀ acc, (k acc).Reads ldstReads) :
     (accLDAcqPCProg tagchecked k).Reads ldstReads :=
   accDescProg_reads (fun D _ _ h => by
-    unfold accLDAcqPC0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h, agree_tmeFlag h]) hk
+    unfold accLDAcqPC0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h,
+        agree_tmeFlag h]) hk
 
 theorem accAtomicOpProg_reads (modop : MemAtomicOp) (acquire release tagchecked : Bool)
     {k : AccessDescriptor → Prog} (hk : ∀ acc, (k acc).Reads ldstReads) :
     (accAtomicOpProg modop acquire release tagchecked k).Reads ldstReads :=
   accDescProg_reads (fun D _ _ h => by
-    unfold accAtomicOp0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h, agree_tmeFlag h]) hk
+    unfold accAtomicOp0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h,
+        agree_tmeFlag h]) hk
 
 theorem accExLDSTProg_reads (memop : MemOp) (acqrel tagchecked : Bool)
     {k : AccessDescriptor → Prog} (hk : ∀ acc, (k acc).Reads ldstReads) :
     (accExLDSTProg memop acqrel tagchecked k).Reads ldstReads :=
   accDescProg_reads (fun D _ _ h => by
-    unfold accExLDST0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h, agree_tmeFlag h]) hk
+    unfold accExLDST0 newAccDescGPR0; rw [agree_el h, agree_security0 h, agree_mpamGPR0 h,
+        agree_tmeFlag h]) hk
 
 theorem spCheckProg_reads {k : Prog} (hk : k.Reads ldstReads) :
     (spCheckProg k).Reads ldstReads := by
@@ -280,9 +294,11 @@ theorem spCheckProg_reads {k : Prog} (hk : k.Reads ldstReads) :
   have hs1 := agree_b64 h .SCTLR_EL1 (mem_tail (by decide))
   have hs2 := agree_b64 h .SCTLR_EL2 (mem_tail (by decide))
   have hsp := agree_SP_EL0 h (mem_tail (by decide))
-  simp [spBad, sctlr0, agree_hostAt h, Register.SCTLR_EL1, Register.SCTLR_EL2, Regs.ref_BitVec_64, hs1, hs2, hsp]
+  simp [spBad, sctlr0, agree_hostAt h, Register.SCTLR_EL1, Register.SCTLR_EL2, Regs.ref_BitVec_64,
+      hs1, hs2, hsp]
 
-private theorem agree_gpr_getD {r r' : Regs} (h : Agree ldstReads r r') (R : BitVec 5) (hne : R.toNat ≠ 31) :
+private theorem agree_gpr_getD {r r' : Regs} (h : Agree ldstReads r r') (R : BitVec 5) (hne :
+    R.toNat ≠ 31) :
     (r.gpr[R.toNat]?).getD 0 = (r'.gpr[R.toNat]?).getD 0 := by
   have hlt : R.toNat < 31 := by have := R.isLt; omega
   have hg := agree_gpr h ⟨R.toNat, hlt⟩ (gpr_mem_ldstReads ⟨R.toNat, hlt⟩)
@@ -353,7 +369,8 @@ theorem orderedLoadProg_reads (dsz regsize : Nat) (limitedordered : Bool) (Rn Rt
   · exact accLORProg_reads _ _ fun _ => baseProg_reads Rn fun _ =>
       .call (fun _ _ _ => rfl) fun _ => setX_reads Rt _ (speExtendedTail_reads _ _ _ _)
 
-theorem orderedStoreProg_reads (dsz : Nat) (limitedordered : Bool) (Rn Rt : BitVec 5) (offset : Int) :
+theorem orderedStoreProg_reads (dsz : Nat) (limitedordered : Bool) (Rn Rt : BitVec 5) (offset : Int)
+    :
     (orderedStoreProg dsz limitedordered Rn Rt offset).Reads ldstReads := by
   unfold orderedStoreProg
   refine .bump <| .bump <| .bump ?_
@@ -421,7 +438,8 @@ theorem exclStoreSingleProg_reads (acqrel : Bool) (dsz : Nat) (rn_unknown rt_unk
         else
           speSetDataVATail addr
             (setX Rs (Sail.BitVec.zeroExtend 1#1 64)
-              (speExtendedTail (if acqrel then 1#1 else 0#1) 1#1 0#1 false))).Reads ldstReads := fun _ =>
+              (speExtendedTail (if acqrel then 1#1 else 0#1) 1#1 0#1 false))).Reads ldstReads := fun
+                  _ =>
     .call (fun _ _ _ => rfl) fun pass => by
       cases pass
       · exact speSetDataVATail_reads addr (setX_reads Rs _ (speExtendedTail_reads _ _ _ _))
@@ -454,12 +472,17 @@ theorem int_bne31 (n : Nat) : ((n : Int) != 31) = (n != 31) := by
 
 end IsaWitness.Std.LdstKit.AtomicReads
 
-theorem IsaWitness.Std.LdstKit.AtomicReads.ldstTopOfMask {word mask value : BitVec 32} (h : word &&& mask = value)
-    (hm : mask &&& IsaWitness.ModelIface.Decode.LdstRouting.topMask = IsaWitness.ModelIface.Decode.LdstRouting.topMask)
-    (hv : value &&& IsaWitness.ModelIface.Decode.LdstRouting.topMask = IsaWitness.ModelIface.Decode.LdstRouting.topValue) :
-    word &&& IsaWitness.ModelIface.Decode.LdstRouting.topMask = IsaWitness.ModelIface.Decode.LdstRouting.topValue := by
+theorem IsaWitness.Std.LdstKit.AtomicReads.ldstTopOfMask {word mask value : BitVec 32} (h : word &&&
+    mask = value)
+    (hm : mask &&& IsaWitness.ModelIface.Decode.LdstRouting.topMask =
+        IsaWitness.ModelIface.Decode.LdstRouting.topMask)
+    (hv : value &&& IsaWitness.ModelIface.Decode.LdstRouting.topMask =
+        IsaWitness.ModelIface.Decode.LdstRouting.topValue) :
+    word &&& IsaWitness.ModelIface.Decode.LdstRouting.topMask =
+        IsaWitness.ModelIface.Decode.LdstRouting.topValue := by
   calc word &&& IsaWitness.ModelIface.Decode.LdstRouting.topMask
       = word &&& (mask &&& IsaWitness.ModelIface.Decode.LdstRouting.topMask) := by rw [hm]
-    _ = (word &&& mask) &&& IsaWitness.ModelIface.Decode.LdstRouting.topMask := by rw [BitVec.and_assoc]
+    _ = (word &&& mask) &&& IsaWitness.ModelIface.Decode.LdstRouting.topMask := by
+        rw [BitVec.and_assoc]
     _ = value &&& IsaWitness.ModelIface.Decode.LdstRouting.topMask := by rw [h]
     _ = IsaWitness.ModelIface.Decode.LdstRouting.topValue := hv

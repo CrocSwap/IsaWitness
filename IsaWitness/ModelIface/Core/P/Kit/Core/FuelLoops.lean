@@ -24,23 +24,29 @@ theorem until_eq {ρ α : Type} (fuel : Nat)
   | zero => rfl
   | succ fuel ih =>
     funext state
-    rw [sailUntilFuelM, IsaWitness.Std.Kit.StepRuntime.nativeFuelLoop_succ, IsaWitness.Std.Kit.StepRuntime.exceptUntilIteration_eq]
-    simp only [Bind.bind, Pure.pure, ExceptT.mk, ExceptT.run, ExceptT.bindCont, ExceptT.bind, ExceptT.pure, EStateM.bind, EStateM.pure]
+    rw [sailUntilFuelM, IsaWitness.Std.Kit.StepRuntime.nativeFuelLoop_succ,
+        IsaWitness.Std.Kit.StepRuntime.exceptUntilIteration_eq]
+    simp only [Bind.bind, Pure.pure, ExceptT.mk, ExceptT.run, ExceptT.bindCont, ExceptT.bind,
+        ExceptT.pure, EStateM.bind, EStateM.pure]
     cases bodyResult : body initial state with
-    | error error current => simp [Pure.pure, EStateM.bind, ExceptT.bindCont, EStateM.pure, bodyResult]
+    | error error current =>
+        simp [Pure.pure, EStateM.bind, ExceptT.bindCont, EStateM.pure, bodyResult]
     | ok result current =>
       cases result with
       | error returned => simp [Pure.pure, EStateM.bind, ExceptT.bindCont, EStateM.pure, bodyResult]
       | ok value =>
         simp only [bodyResult]
         cases stopResult : condition value current with
-        | error error final => simp [Pure.pure, EStateM.bind, ExceptT.bindCont, EStateM.pure, stopResult]
+        | error error final =>
+            simp [Pure.pure, EStateM.bind, ExceptT.bindCont, EStateM.pure, stopResult]
         | ok result final =>
           cases result with
-          | error returned => simp [Pure.pure, EStateM.bind, ExceptT.bindCont, EStateM.pure, stopResult]
+          | error returned =>
+              simp [Pure.pure, EStateM.bind, ExceptT.bindCont, EStateM.pure, stopResult]
           | ok finished =>
             cases finished with
-            | false => simpa [Pure.pure, EStateM.bind, ExceptT.bindCont, EStateM.pure, stopResult] using congrFun (ih value) final
+            | false => simpa [Pure.pure, EStateM.bind, ExceptT.bindCont, EStateM.pure, stopResult]
+                         using congrFun (ih value) final
             | true => simp [Pure.pure, EStateM.bind, ExceptT.bindCont, EStateM.pure, stopResult]
 
 theorem until_eq_apply {ρ α : Type} (fuel : Nat)

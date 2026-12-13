@@ -22,7 +22,8 @@ public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Model.SimdAccess.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Model.SimdAccess.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.SimdAccess
@@ -57,7 +58,8 @@ def el2Sites (r : Regs) : List Nat :=
 
 @[expose]
 def hostBits (r : Regs) : Bool :=
-  (_get_HCR_EL2_Type_E2H (Register.HCR_EL2.get r) +++ _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get r)) == 0b11#2
+  (_get_HCR_EL2_Type_E2H (Register.HCR_EL2.get r) +++ _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get
+      r)) == 0b11#2
 
 @[expose]
 def hostAt (r : Regs) : Bool :=

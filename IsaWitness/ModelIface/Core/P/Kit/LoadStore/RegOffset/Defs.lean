@@ -12,12 +12,15 @@ public import IsaWitness.ModelIface.Core.P.Kit.AddSubExtend.Extend.Defs
 
 /-! # LOAD/STORE kit: register offset
 
-`execute_aarch64_instrs_memory_single_general_register` is `ExtendReg m ext shift 64` followed by the shared body
-(`reg_eq`) at draw sites 4546/4547. `ExtendReg` reads `X[m]` (XZR for 31) and draws its two overwritten sites
+`execute_aarch64_instrs_memory_single_general_register` is `ExtendReg m ext shift 64` followed by
+the shared body
+(`reg_eq`) at draw sites 4546/4547. `ExtendReg` reads `X[m]` (XZR for 31) and draws its two
+overwritten sites
 (`AddSubExtend.extendReg_run`); the rest is `loadProg`/`storeProg` with no writeback. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem IsaWitness.Std.MemStep
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem
+    IsaWitness.Std.MemStep
 open IsaWitness.Std.Forms.AddSubShift (rd64)
 open IsaWitness.Std.Forms.AddSubExtend (regValue extendSites extendReg_run)
 set_option autoImplicit false
@@ -27,15 +30,18 @@ noncomputable section
 
 /-- Register-offset load: `X[m]` extended and shifted, then the access at `base + offset`. -/
 @[expose]
-def regLoadProg (dsz regsize : Nat) (signed : Bool) (Rn Rt Rm : BitVec 5) (ext : ExtendType) (sh : Nat) : Prog :=
+def regLoadProg (dsz regsize : Nat) (signed : Bool) (Rn Rt Rm : BitVec 5) (ext : ExtendType) (sh :
+    Nat) : Prog :=
   .peek (rd64 Rm) fun v =>
-    bumps extendSites (loadProg 4546 4547 dsz regsize signed Rn Rt (regValue ext sh v) false false false true)
+    bumps extendSites (loadProg 4546 4547 dsz regsize signed Rn Rt (regValue ext sh v) false false
+        false true)
 
 /-- Register-offset store. -/
 @[expose]
 def regStoreProg (dsz : Nat) (Rn Rt Rm : BitVec 5) (ext : ExtendType) (sh : Nat) : Prog :=
   .peek (rd64 Rm) fun v =>
-    bumps extendSites (storeProg 4546 4547 dsz Rn Rt (regValue ext sh v) false false false false true)
+    bumps extendSites (storeProg 4546 4547 dsz Rn Rt (regValue ext sh v) false false false false
+        true)
 
 /-! ## The decode: UNDEF for `option<1> = 0`, else three draws and the end of decode -/
 

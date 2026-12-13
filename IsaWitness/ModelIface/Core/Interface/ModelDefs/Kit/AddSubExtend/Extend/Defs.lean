@@ -19,7 +19,8 @@ public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.AddSubExtend.Extend.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.AddSubExtend.Extend.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.Forms.AddSubExtend
@@ -48,7 +49,8 @@ def hiIndex (w : Nat) (ext : ExtendType) (amount : Nat) : Int :=
   min (widthOf ext : Int) ((w : Int) - (amount : Int)) - 1
 
 def seed {w : Nat} (ext : ExtendType) (amount : Nat) (v : BitVec w) :
-    BitVec ((Sail.Int.toNatChecked (hiIndex w ext amount) - 0 + 1) + Sail.Int.toNatChecked (amount : Int)) :=
+    BitVec ((Sail.Int.toNatChecked (hiIndex w ext amount) - 0 + 1) + Sail.Int.toNatChecked (amount :
+        Int)) :=
   Sail.BitVec.extractLsb v (Sail.Int.toNatChecked (hiIndex w ext amount)) 0 +++
     Zeros (n := Sail.Int.toNatChecked (amount : Int))
 

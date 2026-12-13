@@ -36,12 +36,14 @@ public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.WbDecode.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.LoadStore.WbDecode.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.LdstKit
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem IsaWitness.Std.MemStep
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem
+    IsaWitness.Std.MemStep
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 /-- `EndOfInstruction` after the end of decode (Constraint_NOP). -/
@@ -63,7 +65,8 @@ def wbOverlapST (b overlap : Bool) (k : Bool → Prog) : Prog :=
 
 /-- The constraint the load overlap pick returns for a drawn rank. -/
 def rankLD (r : Nat) : Constraint :=
-  if r == 0 then .Constraint_NOP else if r == 1 then .Constraint_UNDEF else if r == 2 then .Constraint_UNKNOWN
+  if r == 0 then .Constraint_NOP else
+      if r == 1 then .Constraint_UNDEF else if r == 2 then .Constraint_UNKNOWN
   else .Constraint_WBSUPPRESS
 
 end IsaWitness.Std.LdstKit

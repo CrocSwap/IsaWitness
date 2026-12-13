@@ -69,6 +69,7 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.SIMDStructure.Facts 
       5) (rt : Fin 32) (unused : Int),
       execute_aarch64_instrs_memory_vector_multiple_no_wb sz.bits sz.elements sz.lane.bits unused
         (structureOp load) rn.toNat false shape.repeats shape.registers rt.val (rn.toNat != 31)
-            false =
+            false
+            =
         structureModel sz shape load rn rt
 end IsaWitness.Std.LdstKit

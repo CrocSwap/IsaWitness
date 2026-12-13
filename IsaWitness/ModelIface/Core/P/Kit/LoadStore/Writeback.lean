@@ -15,13 +15,16 @@ public section
 
 /-! # LOAD/STORE kit: writeback
 
-The base-register update of the pre-index and post-index forms (`SP_set` or `X_set n`, the new base UNKNOWN
+The base-register update of the pre-index and post-index forms (`SP_set` or `X_set n`, the new base
+UNKNOWN
 when the decode's writeback-overlap choice says so), and the general family core for
-`execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx` with every decode-time flag symbolic:
+`execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx` with every decode-time flag
+symbolic:
 `postindex`, `wback`, `wb_unknown`, `rt_unknown` and `tagchecked`. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem IsaWitness.Std.MemStep
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem
+    IsaWitness.Std.MemStep
 open IsaWitness.Std.Forms.AddSubShift
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
@@ -32,14 +35,18 @@ noncomputable section
 /-! ## Memory accesses keep EL0 -/
 
 /-- A successful read keeps PSTATE.EL (`UserView.memRead_readCfg`). -/
-theorem read_ok_el0 {va : BitVec 64} {size : Nat} {acc : AccessDescriptor} {s t : State} {v : BitVec (size * 8)}
-    (h : Mem_read va size acc s = .ok v t) (el0 : s.regs.PSTATE.EL = 0#2) : t.regs.PSTATE.EL = 0#2 := by
+theorem read_ok_el0 {va : BitVec 64} {size : Nat} {acc : AccessDescriptor} {s t : State} {v : BitVec
+    (size * 8)}
+    (h : Mem_read va size acc s = .ok v t) (el0 : s.regs.PSTATE.EL = 0#2) : t.regs.PSTATE.EL = 0#2
+        := by
   have := congrArg (fun c => c.1) (IsaWitness.Std.UserView.memRead_readCfg va size acc s v t h)
   simp only [IsaWitness.Std.UserView.readCfg] at this
   rw [this, el0]
 
-theorem setX_run (Rn : BitVec 5) (hn : Rn.toNat ≠ 31) (v : BitVec 64) (k : Prog) (m : SailM Unit) (s : State)
-    (hk : ∀ t, m t = k.run t) : (X_set (Rn.toNat : Int) 64 v >>= fun _ => m) s = (setX Rn v k).run s := by
+theorem setX_run (Rn : BitVec 5) (hn : Rn.toNat ≠ 31) (v : BitVec 64) (k : Prog) (m : SailM Unit) (s
+    : State)
+    (hk : ∀ t, m t = k.run t) : (X_set (Rn.toNat : Int) 64 v >>= fun _ => m) s = (setX Rn v k).run s
+        := by
   simp only [setX, Prog.run_setRegs]
   rw [bind_okS (IsaWitness.Std.Regs.x_write64_total_spec Rn.toNat v s Rn.isLt)]
   simp only [hn, ↓reduceIte]
@@ -47,16 +54,20 @@ theorem setX_run (Rn : BitVec 5) (hn : Rn.toNat ≠ 31) (v : BitVec 64) (k : Pro
   congr 2
   simp (config := { decide := true }) only [writeX64, hn, ↓reduceIte]
 
-theorem setSP_run (v : BitVec 64) (k : Prog) (m : SailM Unit) (s : State) (el0 : s.regs.PSTATE.EL = 0#2)
+theorem setSP_run (v : BitVec 64) (k : Prog) (m : SailM Unit) (s : State) (el0 : s.regs.PSTATE.EL =
+    0#2)
     (hk : ∀ t, m t = k.run t) : (SP_set v >>= fun _ => m) s = (setSP v k).run s := by
   simp only [setSP, Prog.run_setRegs]
   rw [bind_okS (IsaWitness.Std.Regs.sp_set_el0 v s el0)]
   exact hk _
 
 /-- The draw of an UNKNOWN value leaves the state as the label left it. -/
-theorem unknown_run (n : Nat) (f : BitVec n → SailM Unit) (g : BitVec (Sail.Int.toNatChecked (n : Int)) → Prog)
-    (s : State) (hfg : ∀ v, f (Sail.BitVec.castWidth v) (bumpState 6 s) = (g v).run (bumpState 6 s)) :
-    (__UNKNOWN_bits n >>= f) s = (Prog.choose 6 (.bits (Sail.Int.toNatChecked (n : Int))) g).run s := by
+theorem unknown_run (n : Nat) (f : BitVec n → SailM Unit) (g : BitVec (Sail.Int.toNatChecked (n :
+    Int)) → Prog)
+    (s : State) (hfg : ∀ v, f (Sail.BitVec.castWidth v) (bumpState 6 s) = (g v).run (bumpState 6 s))
+        :
+    (__UNKNOWN_bits n >>= f) s = (Prog.choose 6 (.bits (Sail.Int.toNatChecked (n : Int))) g).run s
+        := by
   simp only [__UNKNOWN_bits, Prog.run_choose, Undef.run, map_eq_pure_bind, bind_assoc]
   obtain ⟨v, hv⟩ : ∃ v, undefined_bitvector_at (nextLabel 6 s) (Sail.Int.toNatChecked (n : Int))
       (bumpState 6 s) = .ok v (bumpState 6 s) := ⟨_, rfl⟩
@@ -65,8 +76,10 @@ theorem unknown_run (n : Nat) (f : BitVec n → SailM Unit) (g : BitVec (Sail.In
   exact hfg v
 
 
-/-- The writeback with base `SP`, then the SPE tail (the shape the execute takes once the bind is distributed). -/
-theorem wbTailSP_run (Rn : BitVec 5) (hn : Rn.toNat = 31) (wb wbU : Bool) (a : BitVec 64) (s : State)
+/-- The writeback with base `SP`, then the SPE tail (the shape the execute takes once the bind is
+  distributed). -/
+theorem wbTailSP_run (Rn : BitVec 5) (hn : Rn.toNat = 31) (wb wbU : Bool) (a : BitVec 64) (s :
+    State)
     (el0 : s.regs.PSTATE.EL = 0#2) :
     (if wb = true then
         ((if wbU = true then __UNKNOWN_bits 64 else pure a) >>= fun x =>
@@ -88,7 +101,8 @@ theorem wbTailSP_run (Rn : BitVec 5) (hn : Rn.toNat = 31) (wb wbU : Bool) (a : B
     exact unknown_run 64 _ _ s fun v => setSP_run _ speTail _ _ el0 speTail_run
 
 /-- The writeback with base `X[n]`, then the SPE tail. -/
-theorem wbTailX_run (Rn : BitVec 5) (hn : Rn.toNat ≠ 31) (wb wbU : Bool) (a : BitVec 64) (s : State) :
+theorem wbTailX_run (Rn : BitVec 5) (hn : Rn.toNat ≠ 31) (wb wbU : Bool) (a : BitVec 64) (s : State)
+    :
     (if wb = true then
         ((if wbU = true then __UNKNOWN_bits 64 else pure a) >>= fun x =>
           X_set (Rn.toNat : Int) 64 x >>= fun _ =>
@@ -111,8 +125,10 @@ theorem wbTailX_run (Rn : BitVec 5) (hn : Rn.toNat ≠ 31) (wb wbU : Bool) (a : 
 
 
 
-theorem loadB_run (l1 l2 : Nat) (msgS msgZ : String) (dsz regsize : Nat) (signed : Bool) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64)
-    (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize) (Rn Rt : BitVec 5) (offset : BitVec 64)
+theorem loadB_run (l1 l2 : Nat) (msgS msgZ : String) (dsz regsize : Nat) (signed : Bool) (hd : dsz =
+    8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64)
+    (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize) (Rn Rt : BitVec 5) (offset : BitVec
+        64)
     (post wb wbU tc : Bool) (s : State) (hm : MemReady s) :
     ldstBody l1 l2 msgS msgZ dsz .MemOp_LOAD Rn.toNat false offset post
       regsize false signed Rt.toNat tc wbU wb s =
@@ -128,7 +144,8 @@ theorem loadB_run (l1 l2 : Nat) (msgS msgZ : String) (dsz regsize : Nat) (signed
   refine (bind_okS (x := readReg Register.PSTATE) (a := s.regs.PSTATE)
     (s' := bumpState l2 (bumpState l1 s)) rfl).trans ?_
   refine (bind_okS (createAccDescGPR_run .MemOp_LOAD false (s.regs.PSTATE.EL != EL0) tc
-    (bumpState l2 (bumpState l1 s)) hm.el0 hm.noAArch32Above hm.aa64el0 hm.securityEncoding hm.nRW)).trans ?_
+    (bumpState l2 (bumpState l1 s)) hm.el0 hm.noAArch32Above hm.aa64el0 hm.securityEncoding
+        hm.nRW)).trans ?_
   have hp : (s.regs.PSTATE.EL != EL0) = false := by simp [hm.el0, EL0]
   rw [hp]
   generalize accGPR0 MemOp.MemOp_LOAD false false tc (adDraw (bumpState l2 (bumpState l1 s)))
@@ -137,13 +154,16 @@ theorem loadB_run (l1 l2 : Nat) (msgS msgZ : String) (dsz regsize : Nat) (signed
     (bumpState 769 (bumpState l2 (bumpState l1 s))) = t
   have hrt : t.regs = s.regs := by rw [← ht, skipState_regs]; rfl
   have hRt := Rt.isLt
-  rcases hd with rfl | rfl | rfl | rfl <;> rcases hr with rfl | rfl <;> (try omega) <;> cases signed <;> cases post <;>
+  rcases hd with rfl | rfl | rfl | rfl <;> rcases hr with rfl
+                     | rfl <;> (try omega) <;> cases signed <;> cases post <;>
   · by_cases hn : Rn.toNat = 31
     · have hpf : (MemOp.MemOp_LOAD != MemOp.MemOp_PREFETCH) = true := by decide
       simp only [hn, hpf, beq_self_eq_true, ↓reduceIte, baseProg, bind_assoc]
-      refine spCheckProg_run _ _ t (by rw [hrt]; exact hm.el0) (by rw [hrt]; exact hm.noAArch32Above)
+      refine spCheckProg_run _ _ t (by rw [hrt]; exact hm.el0) (by
+          rw [hrt]; exact hm.noAArch32Above)
         (by rw [hrt]; exact hm.aa64el0) ?_
-      have hr : (spCheckState t).regs = s.regs := by simp [spCheckState, skipState_regs, bump_regs, hrt]
+      have hr : (spCheckState t).regs = s.regs := by
+          simp [spCheckState, skipState_regs, bump_regs, hrt]
       rw [Prog.run_peek]
       refine (bind_okS (IsaWitness.Std.Regs.sp_read_el0 _ (by rw [hr]; exact hm.el0))).trans ?_
       ldst_loadw_tail hRt, hn, (by rw [hr]; exact hm.el0)
@@ -156,7 +176,8 @@ theorem loadB_run (l1 l2 : Nat) (msgS msgZ : String) (dsz regsize : Nat) (signed
 
 
 
-theorem storeB_run (l1 l2 : Nat) (msgS msgZ : String) (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (regsize : Nat) (Rn Rt : BitVec 5)
+theorem storeB_run (l1 l2 : Nat) (msgS msgZ : String) (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz =
+    32 ∨ dsz = 64) (regsize : Nat) (Rn Rt : BitVec 5)
     (offset : BitVec 64) (post wb wbU rtU tc : Bool) (s : State) (hm : MemReady s) :
     ldstBody l1 l2 msgS msgZ dsz .MemOp_STORE Rn.toNat false offset post
       regsize rtU false Rt.toNat tc wbU wb s =
@@ -172,7 +193,8 @@ theorem storeB_run (l1 l2 : Nat) (msgS msgZ : String) (dsz : Nat) (hd : dsz = 8 
   refine (bind_okS (x := readReg Register.PSTATE) (a := s.regs.PSTATE)
     (s' := bumpState l2 (bumpState l1 s)) rfl).trans ?_
   refine (bind_okS (createAccDescGPR_run .MemOp_STORE false (s.regs.PSTATE.EL != EL0) tc
-    (bumpState l2 (bumpState l1 s)) hm.el0 hm.noAArch32Above hm.aa64el0 hm.securityEncoding hm.nRW)).trans ?_
+    (bumpState l2 (bumpState l1 s)) hm.el0 hm.noAArch32Above hm.aa64el0 hm.securityEncoding
+        hm.nRW)).trans ?_
   have hp : (s.regs.PSTATE.EL != EL0) = false := by simp [hm.el0, EL0]
   rw [hp]
   generalize accGPR0 MemOp.MemOp_STORE false false tc (adDraw (bumpState l2 (bumpState l1 s)))
@@ -185,9 +207,11 @@ theorem storeB_run (l1 l2 : Nat) (msgS msgZ : String) (dsz : Nat) (hd : dsz = 8 
   · by_cases hn : Rn.toNat = 31
     · have hpf : (MemOp.MemOp_STORE != MemOp.MemOp_PREFETCH) = true := by decide
       simp only [hn, hpf, beq_self_eq_true, ↓reduceIte, baseProg, bind_assoc]
-      refine spCheckProg_run _ _ t (by rw [hrt]; exact hm.el0) (by rw [hrt]; exact hm.noAArch32Above)
+      refine spCheckProg_run _ _ t (by rw [hrt]; exact hm.el0) (by
+          rw [hrt]; exact hm.noAArch32Above)
         (by rw [hrt]; exact hm.aa64el0) ?_
-      have hr : (spCheckState t).regs = s.regs := by simp [spCheckState, skipState_regs, bump_regs, hrt]
+      have hr : (spCheckState t).regs = s.regs := by
+          simp [spCheckState, skipState_regs, bump_regs, hrt]
       rw [Prog.run_peek]
       refine (bind_okS (IsaWitness.Std.Regs.sp_read_el0 _ (by rw [hr]; exact hm.el0))).trans ?_
       have hel : (spCheckState t).regs.PSTATE.EL = 0#2 := by rw [hr]; exact hm.el0
@@ -200,18 +224,23 @@ theorem storeB_run (l1 l2 : Nat) (msgS msgZ : String) (dsz : Nat) (hd : dsz = 8 
       ldst_storew_tail hRt, hn, hel
 
 /-- The immediate execute (`imm_eq`). -/
-theorem loadW_run (dsz regsize : Nat) (signed : Bool) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64)
-    (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize) (Rn Rt : BitVec 5) (offset : BitVec 64)
+theorem loadW_run (dsz regsize : Nat) (signed : Bool) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz =
+    64)
+    (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize) (Rn Rt : BitVec 5) (offset : BitVec
+        64)
     (post wb wbU tc : Bool) (s : State) (hm : MemReady s) :
-    execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx dsz .MemOp_LOAD Rn.toNat false offset post
+    execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx dsz .MemOp_LOAD Rn.toNat
+        false offset post
       regsize false signed Rt.toNat tc wbU wb s =
       (loadProg 4463 4464 dsz regsize signed Rn Rt offset post wb wbU tc).run s := by
   rw [imm_eq]
   exact loadB_run _ _ _ _ dsz regsize signed hd hr hfit Rn Rt offset post wb wbU tc s hm
 
-theorem storeW_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (regsize : Nat) (Rn Rt : BitVec 5)
+theorem storeW_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (regsize : Nat) (Rn
+    Rt : BitVec 5)
     (offset : BitVec 64) (post wb wbU rtU tc : Bool) (s : State) (hm : MemReady s) :
-    execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx dsz .MemOp_STORE Rn.toNat false offset post
+    execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx dsz .MemOp_STORE Rn.toNat
+        false offset post
       regsize rtU false Rt.toNat tc wbU wb s =
       (storeProg 4463 4464 dsz Rn Rt offset post wb wbU rtU tc).run s := by
   rw [imm_eq]
@@ -220,7 +249,8 @@ theorem storeW_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz =
 
 /-! ## Reads -/
 
-theorem setSP_reads (v : BitVec 64) {k : Prog} (hk : k.Reads ldstReads) : (setSP v k).Reads ldstReads := by
+theorem setSP_reads (v : BitVec 64) {k : Prog} (hk : k.Reads ldstReads) : (setSP v k).Reads
+    ldstReads := by
   refine .setRegs (fun _ _ r r' _ _ => ?_) hk
   intro l hl
   simp only [spFp, List.mem_cons, List.not_mem_nil, or_false] at hl
@@ -234,7 +264,8 @@ theorem setBase_reads (Rn : BitVec 5) (v : BitVec 64) {k : Prog} (hk : k.Reads l
   · exact setSP_reads v hk
   · exact setX_reads Rn v hk
 
-theorem wbTail_reads (Rn : BitVec 5) (wb wbU : Bool) (a : BitVec 64) : (wbTail Rn wb wbU a).Reads ldstReads := by
+theorem wbTail_reads (Rn : BitVec 5) (wb wbU : Bool) (a : BitVec 64) : (wbTail Rn wb wbU a).Reads
+    ldstReads := by
   unfold wbTail
   split
   · split
@@ -242,8 +273,10 @@ theorem wbTail_reads (Rn : BitVec 5) (wb wbU : Bool) (a : BitVec 64) : (wbTail R
     · exact setBase_reads Rn a speTail_reads
   · exact speTail_reads
 
-theorem loadProg_reads (l1 l2 : Nat) (dsz regsize : Nat) (signed : Bool) (Rn Rt : BitVec 5) (offset : BitVec 64)
-    (post wb wbU tc : Bool) : (loadProg l1 l2 dsz regsize signed Rn Rt offset post wb wbU tc).Reads ldstReads :=
+theorem loadProg_reads (l1 l2 : Nat) (dsz regsize : Nat) (signed : Bool) (Rn Rt : BitVec 5) (offset
+    : BitVec 64)
+    (post wb wbU tc : Bool) : (loadProg l1 l2 dsz regsize signed Rn Rt offset post wb wbU tc).Reads
+        ldstReads :=
   .bump <| .bump <| accGPRProg_reads _ _ _ fun _ => baseProg_reads Rn fun _ =>
     .call (fun _ _ _ => rfl) fun _ => setX_reads _ _ (wbTail_reads _ _ _ _)
 
@@ -254,7 +287,8 @@ theorem storeDataProg_reads (dsz : Nat) (Rt : BitVec 5) (rtU : Bool) {k : BitVec
   · exact .choose fun _ => hk _
   · exact .peek (fun _ _ h => storeData_agree dsz Rt h) hk
 
-theorem storeProg_reads (l1 l2 : Nat) (dsz : Nat) (Rn Rt : BitVec 5) (offset : BitVec 64) (post wb wbU rtU tc : Bool) :
+theorem storeProg_reads (l1 l2 : Nat) (dsz : Nat) (Rn Rt : BitVec 5) (offset : BitVec 64) (post wb
+    wbU rtU tc : Bool) :
     (storeProg l1 l2 dsz Rn Rt offset post wb wbU rtU tc).Reads ldstReads :=
   .bump <| .bump <| accGPRProg_reads _ _ _ fun _ => baseProg_reads Rn fun _ =>
     storeDataProg_reads dsz Rt rtU fun _ => .call (fun _ _ _ => rfl) fun _ => wbTail_reads _ _ _ _

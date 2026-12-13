@@ -9,12 +9,16 @@ public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.Effects
 
 /-! # LOAD/STORE kit: PC-relative literal loads
 
-`execute_aarch64_instrs_memory_literal_general` for a general-register load (LDR, LDRSW literal): the address is
-`PC + offset`, one draw (4462), the access descriptor, the read of `n` bytes, the register write (`X_set t 64` of the
-sign-extended value, or `X_set t (8n)`), and the SPE tail. No base register, no alignment check, no writeback. -/
+`execute_aarch64_instrs_memory_literal_general` for a general-register load (LDR, LDRSW literal):
+the address is
+`PC + offset`, one draw (4462), the access descriptor, the read of `n` bytes, the register write
+(`X_set t 64` of the
+sign-extended value, or `X_set t (8n)`), and the SPE tail. No base register, no alignment check, no
+writeback. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem IsaWitness.Std.MemStep
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem
+    IsaWitness.Std.MemStep
 open IsaWitness.Std.Forms.AddSubShift
 set_option autoImplicit false
 

@@ -19,7 +19,8 @@ bumps site `739`, skips `regime0Sites r ++ [667]` via `SCTLR_read__1 ()`, and re
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.BtiStep IsaWitness.Std.MemStep IsaWitness.Std.Mem
+open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.BtiStep IsaWitness.Std.MemStep
+    IsaWitness.Std.Mem
 open IsaWitness.Std.LdstKit IsaWitness.Std.LdstKit.AtomicReads
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false

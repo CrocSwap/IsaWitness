@@ -17,7 +17,8 @@ public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public noncomputable section
 
-/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.AddSubImm.Core.Defs` that ModelFacts statements mention
+/-! Core [F] (D617, H6): the definitions of v10 `IsaWitness.Std.Kit.AddSubImm.Core.Defs` that
+ModelFacts statements mention
 (closure), verbatim; split out by splitDefs.py. The theorems stay in `Core.P` beside them. -/
 
 namespace IsaWitness.Std.Forms.AddSubImm
@@ -32,7 +33,8 @@ structure Fields where
 
 def readsList : List Loc :=
   (List.finRange 31).map Loc.gpr ++
-    [.field .SP_EL0, .bBool .InGuardedPage, .pstate .BTYPE, .field .BTypeCompatible, .bBitVec_32 ._EDSCR,
+    [.field .SP_EL0, .bBool .InGuardedPage, .pstate .BTYPE, .field .BTypeCompatible, .bBitVec_32
+        ._EDSCR,
      .bBitVec_64 .MDCCSR_EL0, .field ._PC]
 
 end IsaWitness.Std.Forms.AddSubImm

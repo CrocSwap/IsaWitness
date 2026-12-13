@@ -60,7 +60,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.Regime.Facts : Prop where
   haveAArch32EL_false : ∀ (r : Regs) (h : noAArch32Above r) (el : BitVec 2) (hne : el ≠ EL0),
       haveAArch32EL r el = false
   haveAArch32EL_run : ∀ (el : BitVec 2) (s : State),
-      HaveAArch32EL el s = .ok (haveAArch32EL s.regs el) s
+      HaveAArch32EL el s = .ok (haveAArch32EL
+        s.regs el) s
   haveAArch64_run : ∀ (s : State),
       HaveAArch64 () s = .ok (haveAArch64 s.regs) s
   haveEL_run : ∀ (el : BitVec 2) (s : State),
@@ -76,7 +77,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Model.Regime.Facts : Prop where
   pure_apply : ∀ {α : Type} (x : α) (s : State),
       (pure x : SailM α) s = .ok x s
   s1Regime0_cases : ∀ (s : State),
-      (s1Regime0 s).1 = EL1 ∨ (s1Regime0 s).1 = EL2 ∨ (s1Regime0 s).1 = EL3
+      (s1Regime0 s).1 = EL1 ∨ (s1Regime0 s).1 = EL2 ∨ (s1Regime0
+        s).1 = EL3
   s1Regime0_ne : ∀ (s : State),
       (s1Regime0 s).1 ≠ EL0
   s1Regime0_regs : ∀ (s : State),

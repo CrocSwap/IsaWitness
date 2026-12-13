@@ -11,10 +11,14 @@ public import IsaWitness.ModelIface.Core.P.Kit.BtiEffects
 
 /-! # LOAD/STORE kit: effects
 
-The `FormEffects` facts of the kit's programs: they write the general registers, `SP_EL0` (writeback) and the SPE
-sample; call the memory read and write and the SP alignment fault (and, with FEAT_BTI, the branch-target exception);
-draw at the access-descriptor site (769), the UNKNOWN site (6) and the writeback-overlap sites (1208, 1209). The
-execute programs never `raise`; the decode's overlap choice does (UNDEF, NOP). `EodEffects.effects` is the
+The `FormEffects` facts of the kit's programs: they write the general registers, `SP_EL0`
+(writeback) and the SPE
+sample; call the memory read and write and the SP alignment fault (and, with FEAT_BTI, the
+branch-target exception);
+draw at the access-descriptor site (769), the UNKNOWN site (6) and the writeback-overlap sites
+(1208, 1209). The
+execute programs never `raise`; the decode's overlap choice does (UNDEF, NOP). `EodEffects.effects`
+is the
 `FormEffects` of an `EodCases` specification. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -36,7 +40,8 @@ namespace EodEffects
 
 variable {F : Type}
 
-/-- The `FormEffects` of an `EodCases` specification whose decode programs satisfy `Fx`. It may raise. -/
+/-- The `FormEffects` of an `EodCases` specification whose decode programs satisfy `Fx`. It may
+  raise. -/
 @[expose]
 noncomputable def effects {f : Form} (D : Bool → F → Prog) (ks : List Nat) (ls : List Loc)
     (hD : ∀ b x, (D b x).Reads ls) (enc : F → BitVec 32) {em ei eo hidx hfl}
@@ -45,7 +50,8 @@ noncomputable def effects {f : Form} (D : Bool → F → Prog) (ks : List Nat) (
   writes := .bInt .SEE :: ldstWrites
   writes_ok := by
     intro c hc real _ x
-    have hx := fun b => writes_mono (fun l hl => List.mem_cons_of_mem (Loc.bInt .SEE) hl) (hfx b x).w
+    have hx := fun b =>
+        writes_mono (fun l hl => List.mem_cons_of_mem (Loc.bInt .SEE) hl) (hfx b x).w
     rcases List.mem_cons.1 hc with rfl | hc
     · exact .setRegs (see_in _) (bumps_writes ks (hx false))
     rcases List.mem_cons.1 hc with rfl | hc

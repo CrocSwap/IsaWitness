@@ -68,7 +68,8 @@ class _root_.IsaWitness.ModelIface.ModelFacts.Kit.Memory.Internal.MpamEL0.Facts 
   security0_ne_root : ∀ (r : Regs),
       security0 r ≠ .SS_Root
   skipState_append : ∀ (a b : List Nat) (s : State),
-      skipState (a ++ b) s = skipState b (skipState a s)
+      skipState (a ++ b) s = skipState b
+        (skipState a s)
   skipState_cons : ∀ (k : Nat) (ks : List Nat) (s : State),
       skipState (k :: ks) s = skipState ks (bumpState k s)
   skipState_nil' : ∀ (s : State),

@@ -13,10 +13,14 @@ public import IsaWitness.ModelIface.Core.P.Kit.Memory.Internal.AccDescAtomicEL0
 # LOAD/STORE kit: Ordered (`LDAR*`, `STLR*`, `LDLAR*`, `STLLR*`) and RCpc (`LDAPR*`)
 
 Provides:
-* `speExtendedTail` / `speExtendedTail_run`: shared SPE profiling tail for Ordered, RCpc, LSE Atomics, and Exclusives.
-* `baseProg_run`: shared base-address (`SP` + `CheckSPAlignment` when `Rn = 31`, else `X[Rn]`) proof helper.
-* `orderedLoadProg` / `orderedLoad_run`: all 6 ordered/LOR load forms (`LDAR`, `LDARB`, `LDARH`, `LDLAR`, `LDLARB`, `LDLARH`).
-* `orderedStoreProg` / `orderedStore_run`: all 6 ordered/LOR store forms (`STLR`, `STLRB`, `STLRH`, `STLLR`, `STLLRB`, `STLLRH`).
+* `speExtendedTail` / `speExtendedTail_run`: shared SPE profiling tail for Ordered, RCpc, LSE
+Atomics, and Exclusives.
+* `baseProg_run`: shared base-address (`SP` + `CheckSPAlignment` when `Rn = 31`, else `X[Rn]`) proof
+helper.
+* `orderedLoadProg` / `orderedLoad_run`: all 6 ordered/LOR load forms (`LDAR`, `LDARB`, `LDARH`,
+`LDLAR`, `LDLARB`, `LDLARH`).
+* `orderedStoreProg` / `orderedStore_run`: all 6 ordered/LOR store forms (`STLR`, `STLRB`, `STLRH`,
+`STLLR`, `STLLRB`, `STLLRH`).
 * `rcpcLoadProg` / `rcpcLoad_run`: all 3 RCpc load forms (`LDAPR`, `LDAPRB`, `LDAPRH`).
 -/
 
@@ -49,7 +53,8 @@ def orderedStoreProg (dsz : Nat) (limitedordered : Bool) (Rn Rt : BitVec 5) (off
    else accAcqRelProg .MemOp_STORE (Rn.toNat != 31)) fun acc =>
   baseProg Rn fun addr =>
   .peek (storeData dsz Rt) fun d =>
-  .call (fun _ => .mem (.write (BitVec.addInt addr offset) (dbytes dsz) acc (Sail.BitVec.castWidth d))) fun _ =>
+  .call (fun _ =>
+      .mem (.write (BitVec.addInt addr offset) (dbytes dsz) acc (Sail.BitVec.castWidth d))) fun _ =>
     speExtendedTail 1#1 0#1 0#1 false
 
 /-! ## RCpc Loads (`LDAPR`, `LDAPRB`, `LDAPRH`) -/

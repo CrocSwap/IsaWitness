@@ -12,10 +12,14 @@ public import IsaWitness.ModelIface.Core.P.Model.Regime
 
 /-! # Step theorems for memory forms
 
-`BtiStep.ExecEq` hands the family's execute only `EL = EL0`. A memory form's execute also builds an access
-descriptor (`Memory.AccDescEL0`), whose run needs AArch64 state, no AArch32 above EL0, AArch64 EL0 and a valid
-security encoding: all in `UserReady`, and all kept by the decode (which sets `SEE` and advances draw sites only).
-`ExecEqM` is `ExecEq` with those facts (`MemReady`); `spec_step` gives the same `BtiStep.spec` its step theorem. -/
+`BtiStep.ExecEq` hands the family's execute only `EL = EL0`. A memory form's execute also builds an
+access
+descriptor (`Memory.AccDescEL0`), whose run needs AArch64 state, no AArch32 above EL0, AArch64 EL0
+and a valid
+security encoding: all in `UserReady`, and all kept by the decode (which sets `SEE` and advances
+draw sites only).
+`ExecEqM` is `ExecEq` with those facts (`MemReady`); `spec_step` gives the same `BtiStep.spec` its
+step theorem. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.BtiStep IsaWitness.Std.Regime
@@ -26,7 +30,8 @@ namespace IsaWitness.Std.MemStep
 variable {F : Type}
 
 theorem memReady_of {f : Form} {s : State} (ready : UserReady f s) : MemReady s :=
-  ⟨ready.el0, ready.aarch64, ready.noAArch32Above, ready.aa64el0, ready.securityEncoding, ready.implementationParameters⟩
+  ⟨ready.el0, ready.aarch64, ready.noAArch32Above, ready.aa64el0, ready.securityEncoding,
+      ready.implementationParameters⟩
 
 /-- The decode keeps `MemReady`: it sets `SEE` and advances draw sites only. -/
 theorem memReady_decode (see : Int) (ks : List Nat) {s : State} (h : MemReady s) :
@@ -40,8 +45,10 @@ theorem memReady_decode (see : Int) (ks : List Nat) {s : State} (h : MemReady s)
   · exact h.securityEncoding
   · exact h.implementationParameters
 
-theorem step_off {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List Nat}
-    (hdec : DecodeEq enc body f.seeIndex ks) (hexec : ExecEqM body E) (real : Type) [SailReal real] (x : F) (pc : Int)
+theorem step_off {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks :
+    List Nat}
+    (hdec : DecodeEq enc body f.seeIndex ks) (hexec : ExecEqM body E) (real : Type) [SailReal real]
+        (x : F) (pc : Int)
     (s : State) (ready : UserReady f s) (h : (caseOff E f.seeIndex ks).ctx.Holds s.regs) :
     __DecodeA64 (real := real) pc (enc x) s = ((caseOff E f.seeIndex ks).prog real x).run s := by
   have hbti : featureAt s.regs .FEAT_BTI = false := by
@@ -54,8 +61,10 @@ theorem step_off {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E
   simp only [EStateM.bind, eod_off s2 hb2]
   exact hexec x _ hm
 
-theorem step_on {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List Nat}
-    (hdec : DecodeEq enc body f.seeIndex ks) (hexec : ExecEqM body E) (real : Type) [SailReal real] (x : F) (pc : Int)
+theorem step_on {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List
+    Nat}
+    (hdec : DecodeEq enc body f.seeIndex ks) (hexec : ExecEqM body E) (real : Type) [SailReal real]
+        (x : F) (pc : Int)
     (s : State) (ready : UserReady f s) (h : (caseOn E f.seeIndex ks).ctx.Holds s.regs) :
     __DecodeA64 (real := real) pc (enc x) s = ((caseOn E f.seeIndex ks).prog real x).run s := by
   have hbti : featureAt s.regs .FEAT_BTI = true := by
@@ -73,10 +82,12 @@ theorem step_on {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E 
     obtain ⟨e, s', he⟩ := (ae_bte (pcBits s2)).err s2
     rw [he]
 
-theorem step {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List Nat}
+theorem step {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List
+    Nat}
     (hdec : DecodeEq enc body f.seeIndex ks) (hexec : ExecEqM body E) :
     ∀ c ∈ cases E f.seeIndex ks, ∀ (real : Type) [SailReal real] (x : F) (pc : Int) (s : State),
-      UserReady f s → c.ctx.Holds s.regs → __DecodeA64 (real := real) pc (enc x) s = (c.prog real x).run s := by
+      UserReady f s → c.ctx.Holds s.regs → __DecodeA64 (real := real) pc (enc x) s = (c.prog real
+          x).run s := by
   intro c hc real _ x pc s ready hctx
   rcases List.mem_cons.1 hc with rfl | hc
   · exact step_off hdec hexec real x pc s ready hctx
@@ -85,7 +96,8 @@ theorem step {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : E
   cases hc
 
 /-- The step theorem of `BtiStep.spec` from a memory-form execute equation. -/
-theorem spec_step {f : Form} {E : ExecSpec F} {ks : List Nat} {enc : F → BitVec 32} {em ei eo hidx hfl}
+theorem spec_step {f : Form} {E : ExecSpec F} {ks : List Nat} {enc : F → BitVec 32} {em ei eo hidx
+    hfl}
     {body : F → SailM Unit} (hdec : DecodeEq enc body f.seeIndex ks) (hexec : ExecEqM body E) :
     StepTheorem (BtiStep.spec (f := f) E ks enc em ei eo hidx hfl) :=
   step hdec hexec

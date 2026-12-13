@@ -8,7 +8,8 @@ import IsaWitness.ModelIface.Core.P.Kit.AddSubShift.Core.Defs
 
 public noncomputable section
 
-/-! ADD/SUB (shifted register) lemmas used by the Kit step kits (`GprResult`, `LoadStore.Single`), moved down from
+/-! ADD/SUB (shifted register) lemmas used by the Kit step kits (`GprResult`, `LoadStore.Single`),
+moved down from
 `Forms.AddSubShift.Core` (port layering fix; names unchanged). -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -35,7 +36,8 @@ theorem set_after (v : Vector (BitVec 64) 31) (i : Nat) (a : BitVec 64) (h : i <
   · subst hij; simp [Vector.getElem_set, Vector.getElem_setIfInBounds]
   · simp [Vector.getElem_set, Vector.getElem_setIfInBounds, hij]
 
-theorem readsList_bti : ∀ l ∈ BtiStep.btiReads, l ∈ readsList := fun _ hl => List.mem_append_right _ hl
+theorem readsList_bti : ∀ l ∈ BtiStep.btiReads, l ∈ readsList := fun _ hl =>
+    List.mem_append_right _ hl
 
 theorem mem_gpr (i : Fin 31) : Loc.gpr i ∈ readsList :=
   List.mem_append_left _ (List.mem_map.2 ⟨i, List.mem_finRange _, rfl⟩)
@@ -46,10 +48,12 @@ theorem gpr_agree {r r' : Regs} (h : Agree readsList r r') (n : Nat) : r.gpr[n]?
     exact congrArg some (agree_gpr h ⟨n, hn⟩ (mem_gpr _))
   · simp [hn]
 
-theorem rd64_agree (n : BitVec 5) {r r' : Regs} (h : Agree readsList r r') : rd64 n r = rd64 n r' := by
+theorem rd64_agree (n : BitVec 5) {r r' : Regs} (h : Agree readsList r r') : rd64 n r = rd64 n r' :=
+    by
   simp only [rd64, gpr_agree h]
 
-theorem rd32_agree (n : BitVec 5) {r r' : Regs} (h : Agree readsList r r') : rd32 n r = rd32 n r' := by
+theorem rd32_agree (n : BitVec 5) {r r' : Regs} (h : Agree readsList r r') : rd32 n r = rd32 n r' :=
+    by
   simp only [rd32, gpr_agree h]
 
 end IsaWitness.Std.Forms.AddSubShift
