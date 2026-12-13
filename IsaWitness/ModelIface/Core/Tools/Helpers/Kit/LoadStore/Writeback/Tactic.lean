@@ -1,6 +1,8 @@
 module
 -- Core.Tools [T] (D665): the tactic syntax of Core.P Kit.LoadStore.Writeback, moved
--- verbatim. Its lemma names resolve where the tactic is used (no Core.P import).
+-- verbatim, but with its Core.P lemma names fully qualified (as resolved at the Core.P site),
+-- so they resolve to the ModelFacts shims where the tactic is used, without opens (no Core.P
+-- import).
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Single.Tactic
 public meta import Lean
 
@@ -10,14 +12,15 @@ namespace IsaWitness.Std.LdstKit
 
 set_option hygiene false in
 macro "wb_spe_close" : tactic => `(tactic| (first | exact speTail_run _
-                                                      | exact fun t => speTail_run t))
+                                                      | exact fun t =>
+                                                            IsaWitness.Std.LdstKit.speTail_run t))
 
 set_option hygiene false in
 /-- The writeback and SPE tail, for either base. -/
 macro "ldst_wb_close" hn:term : tactic => `(tactic|
   first
-    | rw [wbTailSP_run _ $hn]
-    | rw [wbTailX_run _ $hn])
+    | rw [IsaWitness.Std.LdstKit.wbTailSP_run _ $hn]
+    | rw [IsaWitness.Std.LdstKit.wbTailX_run _ $hn])
 
 set_option hygiene false in
 /-- The EL0 side goal of the SP writeback, at the state after the register write. -/
@@ -36,7 +39,7 @@ macro "ldst_loadw_tail" h:term "," hn:term "," hel:term : tactic => `(tactic| (
   simp only [EStateM.bind, dbytes]
   split
   · rename_i v s' hres
-    have hel2 := read_ok_el0 hres $hel
+    have hel2 := IsaWitness.Std.LdstKit.read_ok_el0 hres $hel
     simp (config := { decide := true }) only [hres, setX, Prog.run_setRegs, loadVal, ↓reduceIte,
                                   Bool.false_eq_true,
       reduceCtorEq]
@@ -66,7 +69,7 @@ macro "ldst_storew_after" hn:term "," hel:term : tactic => `(tactic| (
   simp only [EStateM.bind]
   split
   · rename_i v s' hres
-    have hel2 := store_ok_el0 _ _ _ _ _ _ hres $hel
+    have hel2 := IsaWitness.Std.LdstKit.store_ok_el0 _ _ _ _ _ _ hres $hel
     simp only [hres]
     ldst_wb_close $hn
     all_goals ldst_el0_close hel2
@@ -89,7 +92,8 @@ macro "ldst_storew_tail" h:term "," hn:term "," hel:term : tactic => `(tactic| (
          ldst_storew_after $hn, $hel)
     | (refine (bind_okS (IsaWitness.Std.Regs.x_read64_total_spec _ _ $h)).trans ?_;
          ldst_storew_after $hn, $hel)
-    | (refine unknown_run _ _ _ _ (fun v => ?_); ldst_storew_after $hn, $hel)))
+    | (refine IsaWitness.Std.LdstKit.unknown_run _ _ _ _ (fun v => ?_);
+                                                          ldst_storew_after $hn, $hel)))
 
 end IsaWitness.Std.LdstKit
 end

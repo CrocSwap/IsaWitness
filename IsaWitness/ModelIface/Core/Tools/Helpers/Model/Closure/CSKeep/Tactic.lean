@@ -1,6 +1,8 @@
 module
 -- Core.Tools [T] (D665): the tactic syntax of Core.P Model.Closure.CSKeep, moved
--- verbatim. Its lemma names resolve where the tactic is used (no Core.P import).
+-- verbatim, but with its Core.P lemma names fully qualified (as resolved at the Core.P site),
+-- so they resolve to the ModelFacts shims where the tactic is used, without opens (no Core.P
+-- import).
 public import IsaWitness.ModelIface.Core.Interface.S1
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CS.Tactic
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic

@@ -1,6 +1,8 @@
 module
 -- Core.Tools [T] (D665): the tactic syntax of Core.P Kit.LoadStore.Single, moved
--- verbatim. Its lemma names resolve where the tactic is used (no Core.P import).
+-- verbatim, but with its Core.P lemma names fully qualified (as resolved at the Core.P site),
+-- so they resolve to the ModelFacts shims where the tactic is used, without opens (no Core.P
+-- import).
 public meta import Lean
 
 public section
@@ -29,7 +31,7 @@ macro "ldst_load_tail" h:term : tactic => `(tactic| (
       | rw [IsaWitness.Std.Regs.x_write64_total_spec _ _ _ $h]
       | rw [IsaWitness.Std.Regs.x_write32_total_spec _ _ _ $h]
     simp only []
-    rw [speTail_run]
+    rw [IsaWitness.Std.LdstKit.speTail_run]
     congr 1
     split <;> rename_i hz <;> simp (config := { decide := true }) only [writeX64, hz, ↓reduceIte]
                                                             <;> rfl
@@ -54,7 +56,7 @@ macro "ldst_store_tail" h:term : tactic => `(tactic| (
   split
   · rename_i v s' hres
     simp only [hres]
-    exact speTail_run s'
+    exact IsaWitness.Std.LdstKit.speTail_run s'
   · rename_i e s' hres
     simp only [hres]))
 
