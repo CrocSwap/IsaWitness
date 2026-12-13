@@ -8,6 +8,7 @@ public import IsaWitness.Cycle.Interface.S5
 public import IsaWitness.Arch.Interface.Debug
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
