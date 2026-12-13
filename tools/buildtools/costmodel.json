@@ -13,6 +13,34 @@
    "note": "A725-s; per-unit timings examples/gscale-units.tsv, fixed from 117 batches examples/gscale-batches.tsv; 106 X925 rows dropped",
    "q_upper": 1.2480834106778411
   },
+  "G.sig": {
+   "coef": {
+    "basic": 0.0,
+    "closure_k": 0.0,
+    "custom": 0.02600743498676924,
+    "decide": 0.0004842910890740247,
+    "defn": 0.002307469029938629,
+    "first": 0.0,
+    "hashcmd": 0.09671784386779382,
+    "hb": 0.7458843999533218,
+    "imports": 0.004093120150959851,
+    "kchars": 0.0011151095088171245,
+    "kernel": 0.010985069771749897,
+    "lines_k": 0.3166794070475703,
+    "model_kchars": 0.0006955509894931732,
+    "omega": 0.01948138210140044,
+    "one": 0.22923657522321544,
+    "repeat": 0.08205818497604292,
+    "rw": 0.0,
+    "simp": 0.0037808574164529185,
+    "split": 0.0,
+    "thm": 0.002770091079600905,
+    "unfold": 0.08365785682223283
+   },
+   "n": 372,
+   "note": "A725-s (A725); 372 modules under IsaWitness.ModelIface.Summary.Data from ob/times2.tsv",
+   "q_upper": 1.3286044653113112
+  },
   "example.old.ExcInternal": {
    "coef": {
     "basic": 0.0,
