@@ -6,9 +6,10 @@ public import ArmFull
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
 
-/-! `quiet_tac` and the `Quiet` lemmas it applies, as model tooling [T] (C2t), so that model-interface
-namespaces other than Arch (Step) can use them. Verbatim from `Arch.Translate.Internal.Draws`; the lemmas
-live in their own namespace so they never clash with the private Arch copies. -/
+/-! `quiet_tac` and the `Quiet` lemmas it applies, as model tooling [T] (C2t), so that
+model-interface namespaces other than Arch (Step) can use them. Verbatim from
+`Arch.Translate.Internal.Draws`; the lemmas live in their own namespace so they never clash with
+the private Arch copies. -/
 
 @[expose] public noncomputable section
 
