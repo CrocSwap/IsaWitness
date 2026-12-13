@@ -44,7 +44,6 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S7Classify.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.Translate IsaWitness.Std.UserView
-open IsaWitness.Std.Forms.AddSubImm
 open IsaWitness.ModelIface.Model
 
 /-- **S7 decoder agreement.** A word classified as `d` decodes, under `__DecodeA64`, to exactly the

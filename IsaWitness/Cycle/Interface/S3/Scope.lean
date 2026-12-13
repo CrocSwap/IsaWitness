@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Cycle.Interface.S3.Hyp
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Branch.GcsPlan.Defs
 
 @[expose] public section
 
@@ -106,7 +107,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3TakenQ.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
-open IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Mem.ExclusiveMonitor IsaWitness.Std.Forms.Branch
+open IsaWitness.Std.Forms.Branch
 open IsaWitness.ModelIface.Model
 
 /-- The signed IMPDEF scope (`S3HypBase.noImpDefSys`), as a call-argument fact: the encoding is

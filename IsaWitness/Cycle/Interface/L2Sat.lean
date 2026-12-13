@@ -3,7 +3,7 @@ public import IsaWitness.Cycle.Interface.L2
 public import IsaWitness.Cycle.Interface.RefConfigR1
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Chip IsaWitness.Std.Regime IsaWitness.Std.Debug
 open IsaWitness.Std.Cycle.Proof IsaWitness.Std.UserView
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.ModelIface.Model
 set_option autoImplicit false
 
 /-! D601/D604 draft (cycle-design): the L2 satisfiability and negative-control statements, generic

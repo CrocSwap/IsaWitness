@@ -1,6 +1,6 @@
 module
 public import IsaWitness.Cycle.Interface.L2
-open IsaWitness.Chip ArmFull
+open IsaWitness.Chip IsaWitness.ModelIface.Model
 set_option autoImplicit false
 
 /-! NEW (D618): the named satisfiability reference configuration R1 ("Armv9.2 reference
@@ -330,9 +330,6 @@ def RefConfig.Matches (R : RefConfig) (c : CoreProfile) (dflt : Bool) : Prop :=
     R.debugResources ∧
   c.microarchitecture.pmuEventCounterCounts = R.pmuEventCounterCounts ∧
   c.zeroBlockLogWords = R.zeroBlockLogWords
-
-instance (R : RefConfig) (c : CoreProfile) (dflt : Bool) : Decidable (R.Matches c dflt) := by
-  unfold RefConfig.Matches; exact inferInstance
 
 end
 end IsaWitness.Cycle.L2

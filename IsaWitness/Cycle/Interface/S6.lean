@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Cycle.Interface.Outcome
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
 
 @[expose] public section
 
