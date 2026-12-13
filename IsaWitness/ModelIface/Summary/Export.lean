@@ -3,16 +3,11 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Summary.Interface.FrameFacts
-import IsaWitness.ModelIface.Summary.Frame.Link.M0015
-import IsaWitness.ModelIface.Summary.Frame.Link.M0040
-import IsaWitness.ModelIface.Summary.Frame.Link.M0047
-import IsaWitness.ModelIface.Summary.Frame.Link.M0059
-import IsaWitness.ModelIface.Summary.Frame.Link.M0060
-import IsaWitness.ModelIface.Summary.Frame.Link.M0062
-import IsaWitness.ModelIface.Summary.Frame.Link.M0067
-import IsaWitness.ModelIface.Summary.Frame.Link.M0073
-import IsaWitness.ModelIface.Summary.Frame.Link.M0077
-import IsaWitness.ModelIface.Summary.Frame.Link.M0097
+import IsaWitness.ModelIface.Summary.Frame.Link.M0000
+import IsaWitness.ModelIface.Summary.Frame.Link.M0001
+import IsaWitness.ModelIface.Summary.Frame.Link.M0002
+import IsaWitness.ModelIface.Summary.Frame.Link.M0003
+import IsaWitness.ModelIface.Summary.Frame.Link.M0004
 
 public section
 

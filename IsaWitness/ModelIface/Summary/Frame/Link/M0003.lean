@@ -2,8 +2,27 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0001
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0008
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0024
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0035
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -13,9 +32,726 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem HaveAArch32EL (L : FLaws)
-    : g_respF% HaveAArch32EL :=
-  ok.ArmFull.Functions.HaveAArch32EL L ( IsFeatureImplemented L)
+theorem FailTransaction (L : FLaws)
+    : g_respF% FailTransaction :=
+  @ok.ArmFull.Functions.FailTransaction L ( FailTransaction__1 L)
+
+theorem AArch32_BreakpointMatch (L : FLaws)
+    : g_respF% AArch32_BreakpointMatch :=
+  @ok.ArmFull.Functions.AArch32_BreakpointMatch L ( AArch32_StateMatch L) ( S1TranslationRegime__1
+    L) ( ELUsingAArch32 L) ( ConstrainUnpredictableBool L) ( NumBreakpointsImplemented L) (
+    AArch32_BreakpointValueMatch L) ( DBGBCR_read L)
+
+theorem AArch32_WatchpointMatch (L : FLaws)
+    : g_respF% AArch32_WatchpointMatch :=
+  @ok.ArmFull.Functions.AArch32_WatchpointMatch L ( AArch32_StateMatch L) ( S1TranslationRegime__1
+    L) ( ELUsingAArch32 L) ( NumWatchpointsImplemented L) ( AArch32_WatchpointByteMatch L) (
+    DBGWCR_read L)
+
+theorem AArch64_BreakpointMatch (L : FLaws)
+    : g_respF% AArch64_BreakpointMatch :=
+  @ok.ArmFull.Functions.AArch64_BreakpointMatch L ( HaveFeatABLE L) ( IsBreakpointEnabled L) (
+    S1TranslationRegime__1 L) ( ELUsingAArch32 L) ( AArch64_BreakpointValueMatch L) (
+    ConstrainUnpredictableBool L) ( NumBreakpointsImplemented L) ( AArch64_StateMatch L) (
+    Havev8p9Debug L) ( HaveRME L) ( HaveAArch32 L)
+
+theorem AArch64_WatchpointMatch (L : FLaws)
+    : g_respF% AArch64_WatchpointMatch :=
+  @ok.ArmFull.Functions.AArch64_WatchpointMatch L ( S1TranslationRegime__1 L) ( ELUsingAArch32 L) (
+    NumWatchpointsImplemented L) ( AArch64_WatchpointByteMatch L) ( AArch64_StateMatch L) (
+    Havev8p9Debug L) ( HaveRME L) ( IsWatchpointEnabled L) ( PC_read L)
+
+theorem ALUWritePC (L : FLaws)
+    : g_respF% ALUWritePC :=
+  @ok.ArmFull.Functions.ALUWritePC L ( BranchWritePC L) ( BXWritePC L) ( CurrentInstrSet L)
+
+theorem LoadWritePC (L : FLaws)
+    : g_respF% LoadWritePC :=
+  @ok.ArmFull.Functions.LoadWritePC L ( BXWritePC L)
+
+theorem PhysMemRead (L : FLaws)
+    : g_respF% PhysMemRead :=
+  @ok.ArmFull.Functions.PhysMemRead L ( __ReadGIC L)
+
+theorem TakeReset (L : FLaws)
+    : g_respF% TakeReset :=
+  @ok.ArmFull.Functions.TakeReset L ( AArch32_TakeReset L) ( InitVariantImplemented L) (
+    InitFeatureImpl L) ( AArch64_TakeReset L) ( HaveEL L) ( SetResetVector L) ( HighestEL L)
+
+theorem execute_aarch32_instrs_BL_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_BL_i_Op_A_txt :=
+  @ok.ArmFull.Functions.execute_aarch32_instrs_BL_i_Op_A_txt L ( BranchWritePC L) ( LR_write L) (
+    SelectInstrSet L) ( PC_read__1 L) ( CurrentInstrSet L)
+
+theorem execute_aarch32_instrs_BLX_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_BLX_r_Op_A_txt :=
+  @ok.ArmFull.Functions.execute_aarch32_instrs_BLX_r_Op_A_txt L ( BXWritePC L) ( LR_write L) (
+    PC_read__1 L) ( R_read L) ( CurrentInstrSet L)
+
+theorem execute_aarch32_instrs_CBNZ_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_CBNZ_Op_A_txt :=
+  @ok.ArmFull.Functions.execute_aarch32_instrs_CBNZ_Op_A_txt L ( PC_read__1 L) ( R_read L) (
+    CBWritePC L)
+
+theorem execute_aarch32_instrs_BXJ_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_BXJ_Op_A_txt :=
+  @ok.ArmFull.Functions.execute_aarch32_instrs_BXJ_Op_A_txt L ( BXWritePC L) ( R_read L)
+
+theorem execute_aarch32_instrs_BX_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_BX_Op_A_txt :=
+  @ok.ArmFull.Functions.execute_aarch32_instrs_BX_Op_A_txt L ( BXWritePC L) ( R_read L)
+
+theorem execute_aarch32_instrs_B_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_B_Op_A_txt :=
+  @ok.ArmFull.Functions.execute_aarch32_instrs_B_Op_A_txt L ( BranchWritePC L) ( PC_read__1 L)
+
+theorem execute_aarch64_instrs_system_tme_tcancel (L : FLaws)
+    : g_respF% execute_aarch64_instrs_system_tme_tcancel :=
+  @ok.ArmFull.Functions.execute_aarch64_instrs_system_tme_tcancel L ( IsTMEEnabled L) (
+    FailTransaction__1 L)
+
+theorem AArch64_CheckSystemAccess (L : FLaws)
+    : g_respF% AArch64_CheckSystemAccess :=
+  @ok.ArmFull.Functions.AArch64_CheckSystemAccess L ( CheckTransactionalSystemAccess L) ( HaveTME L)
+    ( FailTransaction L)
+
+theorem AArch64_TakeExceptionInDebugState (L : FLaws)
+    : g_respF% AArch64_TakeExceptionInDebugState :=
+  @ok.ArmFull.Functions.AArch64_TakeExceptionInDebugState L ( HaveSME L) ( EDSCR_read L) (
+    HaveBTIExt L) ( HaveDoubleFaultExt L) ( HaveEL L) ( ELUsingAArch32 L) ( SCTLR_read L) (
+    ResetSVEState L) ( HavePANExt L) ( UsingAArch32 L) ( HaveTME L) ( MaybeZeroSVEUppers L) (
+    HaveGCS L) ( ConstrainUnpredictableBool L) ( HaveIESB L) ( FailTransaction L) (
+    undefined_TMFailure L) ( HaveSSBSExt L) ( UpdateEDSCRFields L) ( HaveUAOExt L) ( __UNKNOWN_bit
+    L) ( __UNKNOWN_bits L) ( AArch64_ReportException L) ( HaveMTEExt L) ( SCTLR_read__1 L) (
+    AArch64_MaybeZeroRegisterUppers L) ( EndOfInstruction L) ( ELIsInHost L) ( EDSCR_write L) (
+    SPSR_set L) ( ELR_set__1 L)
+
+theorem GPTWalk (L : FLaws)
+    : g_respF% GPTWalk :=
+  @ok.ArmFull.Functions.GPTWalk L ( DecodeGPTGranules L) ( DecodeGPTBlock L) ( undefined_GPTTable L)
+    ( CreateAccDescGPTW L) ( GPTL0Size L) ( undefined_GPCF L) ( WalkMemAttrs L) ( undefined_GPTEntry
+    L) ( DecodePGS L) ( NoFault__1 L) ( undefined_PhysMemRetStatus L) ( undefined_GPTTLBLine L) (
+    DecodeGPTTable L) ( PhysMemRead L) ( __UNKNOWN_GPTEntry L) ( GPCNoFault L) ( GPTLevel1Index L) (
+    GPTTLBLookup L) ( undefined_AddressDescriptor L) ( GPTLevel0Index L) ( GPIIndex L) (
+    DecodeGPTContiguous L) ( DecodePPS L) ( GPCFault L)
+
+theorem decode_aarch32_instrs_BLX_r_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_BLX_r_T1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_BLX_r_T1enc_A_txt L (
+    execute_aarch32_instrs_BLX_r_Op_A_txt L) ( InITBlock L) ( ConditionPassed L) ( LastInITBlock L)
+
+theorem decode_aarch32_instrs_BL_i_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_BL_i_T1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_BL_i_T1enc_A_txt L ( InITBlock L) (
+    execute_aarch32_instrs_BL_i_Op_A_txt L) ( ConditionPassed L) ( LastInITBlock L)
+
+theorem decode_aarch32_instrs_BL_i_T2enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_BL_i_T2enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_BL_i_T2enc_A_txt L ( InITBlock L) (
+    execute_aarch32_instrs_BL_i_Op_A_txt L) ( ConditionPassed L) ( LastInITBlock L)
+
+theorem decode_aarch32_instrs_BXJ_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_BXJ_T1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_BXJ_T1enc_A_txt L ( InITBlock L) (
+    execute_aarch32_instrs_BXJ_Op_A_txt L) ( ConditionPassed L) ( LastInITBlock L)
+
+theorem decode_aarch32_instrs_BX_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_BX_T1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_BX_T1enc_A_txt L ( execute_aarch32_instrs_BX_Op_A_txt
+    L) ( InITBlock L) ( ConditionPassed L) ( LastInITBlock L)
+
+theorem decode_aarch32_instrs_B_T2enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_B_T2enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_B_T2enc_A_txt L ( InITBlock L) (
+    execute_aarch32_instrs_B_Op_A_txt L) ( ConditionPassed L) ( LastInITBlock L)
+
+theorem decode_aarch32_instrs_B_T4enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_B_T4enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_B_T4enc_A_txt L ( InITBlock L) (
+    execute_aarch32_instrs_B_Op_A_txt L) ( ConditionPassed L) ( LastInITBlock L)
+
+theorem decode_aarch32_instrs_B_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_B_T1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_B_T1enc_A_txt L ( InITBlock L) (
+    execute_aarch32_instrs_B_Op_A_txt L) ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_B_T3enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_B_T3enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_B_T3enc_A_txt L ( InITBlock L) (
+    execute_aarch32_instrs_B_Op_A_txt L) ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_BLX_r_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_BLX_r_A1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_BLX_r_A1enc_A_txt L (
+    execute_aarch32_instrs_BLX_r_Op_A_txt L) ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_BL_i_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_BL_i_A1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_BL_i_A1enc_A_txt L (
+    execute_aarch32_instrs_BL_i_Op_A_txt L) ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_BL_i_A2enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_BL_i_A2enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_BL_i_A2enc_A_txt L (
+    execute_aarch32_instrs_BL_i_Op_A_txt L) ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_BXJ_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_BXJ_A1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_BXJ_A1enc_A_txt L (
+    execute_aarch32_instrs_BXJ_Op_A_txt L) ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_BX_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_BX_A1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_BX_A1enc_A_txt L ( execute_aarch32_instrs_BX_Op_A_txt
+    L) ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_B_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_B_A1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_B_A1enc_A_txt L ( execute_aarch32_instrs_B_Op_A_txt L)
+    ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_CBNZ_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_CBNZ_T1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_CBNZ_T1enc_A_txt L (
+    execute_aarch32_instrs_CBNZ_Op_A_txt L) ( InITBlock L)
+
+theorem execute_aarch32_instrs_ADR_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_ADR_Op_A_txt :=
+  @ok.ArmFull.Functions.execute_aarch32_instrs_ADR_Op_A_txt L ( ALUWritePC L) ( PC_read__1 L) (
+    R_set L)
+
+theorem execute_aarch64_instrs_system_barriers_dsb (L : FLaws)
+    : g_respF% execute_aarch64_instrs_system_barriers_dsb :=
+  @ok.ArmFull.Functions.execute_aarch64_instrs_system_barriers_dsb L ( IsHCRXEL2Enabled L) ( HaveTME
+    L) ( HaveFeatXS L) ( FailTransaction L) ( DataSynchronizationBarrier L) (
+    SpeculativeStoreBypassBarrierToVA L)
+
+theorem Halt__1 (L : FLaws)
+    : g_respF% Halt__1 :=
+  @ok.ArmFull.Functions.Halt__1 L ( CurrentSecurityState L) ( DSPSR2_write L) ( DLR_write L) (
+    DSPSR_write L) ( EDSCR_read L) ( HaveBTIExt L) ( ExternalRootInvasiveDebugEnabled L) (
+    GetPSRFromPSTATE L) ( HaveEL L) ( UsingAArch32 L) ( HaveTME L) ( ConstrainUnpredictableBool L) (
+    FailTransaction L) ( UpdateEDSCRFields L) ( ThisInstrAddr L) (
+    ExternalSecureInvasiveDebugEnabled L) ( __UNKNOWN_bits L) ( Havev8p9Debug L) ( HaveRME L) (
+    EndOfInstruction L) ( EDSCR_write L)
+
+theorem CheckPendingExceptionCatch (L : FLaws)
+    : g_respF% CheckPendingExceptionCatch :=
+  @ok.ArmFull.Functions.CheckPendingExceptionCatch L ( Havev8p8Debug L) ( Halt__1 L) (
+    HaltingAllowed L)
+
+theorem CheckPendingOSUnlockCatch (L : FLaws)
+    : g_respF% CheckPendingOSUnlockCatch :=
+  @ok.ArmFull.Functions.CheckPendingOSUnlockCatch L ( Halt__1 L) ( HaltingAllowed L)
+
+theorem CheckPendingResetCatch (L : FLaws)
+    : g_respF% CheckPendingResetCatch :=
+  @ok.ArmFull.Functions.CheckPendingResetCatch L ( Halt__1 L) ( HaltingAllowed L)
+
+theorem GranuleProtectionCheck (L : FLaws)
+    : g_respF% GranuleProtectionCheck :=
+  @ok.ArmFull.Functions.GranuleProtectionCheck L ( undefined_GPCFRecord L) ( GPTWalk L) ( AbovePPS
+    L) ( undefined_GPTEntry L) ( GPCNoFault L) ( HaveRME L) ( GPCRegistersConsistent L) (
+    TLBIncludesGPT L) ( GPICheck L) ( GPCFault L)
+
+theorem decode_aarch32_instrs_ADR_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ADR_A1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_ADR_A1enc_A_txt L ( ConditionPassed L) ( A32ExpandImm
+    L) ( execute_aarch32_instrs_ADR_Op_A_txt L)
+
+theorem decode_aarch32_instrs_ADR_A2enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ADR_A2enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_ADR_A2enc_A_txt L ( ConditionPassed L) ( A32ExpandImm
+    L) ( execute_aarch32_instrs_ADR_Op_A_txt L)
+
+theorem decode_aarch32_instrs_ADR_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ADR_T1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_ADR_T1enc_A_txt L ( ConditionPassed L) (
+    execute_aarch32_instrs_ADR_Op_A_txt L)
+
+theorem decode_aarch32_instrs_ADR_T2enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ADR_T2enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_ADR_T2enc_A_txt L ( ConditionPassed L) (
+    execute_aarch32_instrs_ADR_Op_A_txt L)
+
+theorem decode_aarch32_instrs_ADR_T3enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ADR_T3enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_ADR_T3enc_A_txt L ( ConditionPassed L) (
+    execute_aarch32_instrs_ADR_Op_A_txt L)
+
+theorem execute_aarch32_instrs_HLT_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_HLT_Op_A_txt :=
+  @ok.ArmFull.Functions.execute_aarch32_instrs_HLT_Op_A_txt L ( Halt__1 L)
+
+theorem execute_aarch64_instrs_system_exceptions_debug_halt (L : FLaws)
+    : g_respF% execute_aarch64_instrs_system_exceptions_debug_halt :=
+  @ok.ArmFull.Functions.execute_aarch64_instrs_system_exceptions_debug_halt L ( Halt__1 L)
+
+theorem Halt (L : FLaws)
+    : g_respF% Halt :=
+  @ok.ArmFull.Functions.Halt L ( Halt__1 L)
+
+theorem AArch32_CheckWatchpoint (L : FLaws)
+    : g_respF% AArch32_CheckWatchpoint :=
+  @ok.ArmFull.Functions.AArch32_CheckWatchpoint L ( Halt L) ( S1TranslationRegime__1 L) (
+    ELUsingAArch32 L) ( NumWatchpointsImplemented L) ( HaltOnBreakpointOrWatchpoint L) (
+    AArch32_WatchpointMatch L) ( __IMPDEF_boolean L)
+
+theorem AArch32_CheckBreakpoint (L : FLaws)
+    : g_respF% AArch32_CheckBreakpoint :=
+  @ok.ArmFull.Functions.AArch32_CheckBreakpoint L ( AArch32_BreakpointMatch L) ( Halt L) (
+    S1TranslationRegime__1 L) ( ELUsingAArch32 L) ( HaltOnBreakpointOrWatchpoint L) (
+    NumBreakpointsImplemented L)
+
+theorem AArch64_CheckBreakpoint (L : FLaws)
+    : g_respF% AArch64_CheckBreakpoint :=
+  @ok.ArmFull.Functions.AArch64_CheckBreakpoint L ( Halt L) ( S1TranslationRegime__1 L) (
+    AArch64_BreakpointMatch L) ( ELUsingAArch32 L) ( UsingAArch32 L) ( HaltOnBreakpointOrWatchpoint
+    L) ( NumBreakpointsImplemented L)
+
+theorem AArch64_MemSwapTableDesc (L : FLaws)
+    : g_respF% AArch64_MemSwapTableDesc :=
+  @ok.ArmFull.Functions.AArch64_MemSwapTableDesc L ( PhysMemWrite L) ( HandleExternalTTWAbort L) (
+    undefined_PhysMemRetStatus L) ( PhysMemRead L) ( __UNKNOWN_bits L) ( HaveRME L) (
+    GranuleProtectionCheck L)
+
+theorem AArch64_CheckWatchpoint (L : FLaws)
+    : g_respF% AArch64_CheckWatchpoint :=
+  @ok.ArmFull.Functions.AArch64_CheckWatchpoint L ( Halt L) ( S1TranslationRegime__1 L) (
+    ELUsingAArch32 L) ( AArch64_WatchpointMatch L) ( NumWatchpointsImplemented L) (
+    HaltOnBreakpointOrWatchpoint L)
+
+theorem CheckForPMUOverflow (L : FLaws)
+    : g_respF% CheckForPMUOverflow :=
+  @ok.ArmFull.Functions.CheckForPMUOverflow L ( SetInterruptRequestLevel L) ( BRBEFreeze L) ( Halt
+    L) ( ShouldBRBEFreeze L) ( HavePMUv3p9 L) ( HaltingAllowed L) ( Havev8p9Debug L) (
+    PMUOverflowCondition L)
+
+theorem CheckResetCatch (L : FLaws)
+    : g_respF% CheckResetCatch :=
+  @ok.ArmFull.Functions.CheckResetCatch L ( HaveDoPD L) ( Halt L) ( HaltingAllowed L)
+
+theorem FetchDescriptor (L : FLaws)
+    : g_respF% FetchDescriptor :=
+  @ok.ArmFull.Functions.FetchDescriptor L ( HandleExternalTTWAbort L) ( undefined_PhysMemRetStatus
+    L) ( PhysMemRead L) ( __UNKNOWN_bits L) ( HaveRME L) ( GranuleProtectionCheck L)
+
+theorem decode_aarch32_instrs_HLT_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_HLT_A1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_HLT_A1enc_A_txt L ( EDSCR_read L) ( HaltingAllowed L)
+    ( execute_aarch32_instrs_HLT_Op_A_txt L)
+
+theorem decode_aarch32_instrs_HLT_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_HLT_T1enc_A_txt :=
+  @ok.ArmFull.Functions.decode_aarch32_instrs_HLT_T1enc_A_txt L ( EDSCR_read L) ( HaltingAllowed L)
+    ( execute_aarch32_instrs_HLT_Op_A_txt L)
+
+theorem CheckExceptionCatch (L : FLaws)
+    : g_respF% CheckExceptionCatch :=
+  @ok.ArmFull.Functions.CheckExceptionCatch L ( Havev8p8Debug L) ( Halt L) ( EDECCR_read L) (
+    HaltingAllowed L) ( SecurityStateAtEL L) ( HaveExtendedECDebugEvents L)
+
+theorem AArch32_CheckDebug (L : FLaws)
+    : g_respF% AArch32_CheckDebug :=
+  @ok.ArmFull.Functions.AArch32_CheckDebug L ( AArch32_CheckBreakpoint L) ( AArch32_CheckVectorCatch
+    L) ( AArch32_CheckWatchpoint L) ( HaltOnBreakpointOrWatchpoint L) ( NoFault__1 L) (
+    AArch32_GenerateDebugExceptions L) ( ConstrainUnpredictableBool L) ( DBGDSCRext_read L)
+
+theorem AArch32_ExceptionReturn (L : FLaws)
+    : g_respF% AArch32_ExceptionReturn :=
+  @ok.ArmFull.Functions.AArch32_ExceptionReturn L ( BranchTo L) ( AArch32_CurrentCond L) (
+    __UNKNOWN_bits L) ( SetPSTATEFromPSR L) ( SendEventLocal L) ( CheckExceptionCatch L)
+
+theorem AArch32_S2Walk (L : FLaws)
+    : g_respF% AArch32_S2Walk :=
+  @ok.ArmFull.Functions.AArch32_S2Walk L ( HCR2_read L) ( AArch32_GetS2TLBContext L) (
+    CreateAccDescS2TTW L) ( undefined_FullAddress L) ( S2DecodeMemAttrs L) ( __UNKNOWN_TTWState L) (
+    undefined_DescriptorType L) ( WalkMemAttrs L) ( HaveExtendedExecuteNeverExt L) ( S2TLBLookup L)
+    ( undefined_TLBContext L) ( FetchDescriptor L) ( ContiguousSize L) ( undefined_AddressDescriptor
+    L) ( NormalNCMemAttr L) ( undefined_TTWState L) ( undefined_TLBRecord L)
+
+theorem AArch64_CheckDebug (L : FLaws)
+    : g_respF% AArch64_CheckDebug :=
+  @ok.ArmFull.Functions.AArch64_CheckDebug L ( CurrentSecurityState L) ( AArch64_CheckBreakpoint L)
+    ( AArch64_GenerateDebugExceptionsFrom L) ( HaltOnBreakpointOrWatchpoint L) ( NoFault__1 L) (
+    AArch64_CheckWatchpoint L) ( undefined_SecurityState L) ( AArch64_GenerateDebugExceptions L)
+
+theorem AArch64_ExceptionReturn (L : FLaws)
+    : g_respF% AArch64_ExceptionReturn :=
+  @ok.ArmFull.Functions.AArch64_ExceptionReturn L ( BRBEExceptionReturn L) ( BranchTo L) (
+    TakeUnmaskedPhysicalSErrorInterrupts L) ( HaveSME L) ( HaveBRBExt L) ( HaveDoubleFaultExt L) (
+    ResetSVEState L) ( UsingAArch32 L) ( HaveTME L) ( HaveIESB L) ( FailTransaction L) (
+    SetPSTATEFromPSR__1 L) ( IllegalExceptionReturn L) ( AArch64_BranchAddr L) ( __UNKNOWN_bits L) (
+    SCTLR_read__1 L) ( BranchToAddr L) ( SendEventLocal L) ( CheckExceptionCatch L)
+
+theorem AArch64_PMUCycle (L : FLaws)
+    : g_respF% AArch64_PMUCycle :=
+  @ok.ArmFull.Functions.AArch64_PMUCycle L ( PMUEvent L) ( BRBEFreeze L) ( HavePMUv3 L) (
+    CountPMUEvents L) ( AArch64_IncrementEventCounter L) ( ShouldBRBEFreeze L) ( CheckForPMUOverflow
+    L) ( GetNumEventCounters L) ( AArch64_IncrementCycleCounter L)
+
+theorem AArch64_S2Walk (L : FLaws)
+    : g_respF% AArch64_S2Walk :=
+  @ok.ArmFull.Functions.AArch64_S2Walk L ( AArch64_S2InitialTTWState L) ( StageOA L) (
+    AArch64_TTEntryAddress L) ( AArch64_OAOutOfRange L) ( CreateAccDescS2TTW L) (
+    __UNKNOWN_AddressDescriptor L) ( AArch64_ContiguousBitFaults L) ( __UNKNOWN_TTWState L) (
+    AArch64_TTWalkMECID L) ( undefined_DescriptorType L) ( AArch64_S2NextWalkStateTable L) (
+    AArch64_GetS2TLBContext L) ( AArch64_S2SLTTEntryAddress L) ( AArch64_MemSwapTableDesc L) (
+    AArch64_BlocknTFaults L) ( AArch64_DecodeDescriptorType L) ( S2TLBLookup L) (
+    AArch64_S2ApplyFWBMemAttrs L) ( undefined_TLBContext L) ( FetchDescriptor L) ( VMID_read L) (
+    __UNKNOWN_bits L) ( AArch64_S2NextWalkStateLeaf L) ( ContiguousSize L) (
+    undefined_AddressDescriptor L) ( CreateAccDescTTEUpdate L) ( NormalNCMemAttr L) (
+    undefined_TTWState L) ( undefined_TLBRecord L) ( AArch64_SS2InitialTTWState L) (
+    __IMPDEF_boolean L)
+
+theorem AArch32_EnterMonitorMode (L : FLaws)
+    : g_respF% AArch32_EnterMonitorMode :=
+  @ok.ArmFull.Functions.AArch32_EnterMonitorMode L ( BranchTo L) ( CurrentSecurityState L) (
+    AArch32_WriteMode L) ( SCTLR_read__2 L) ( GetPSRFromPSTATE L) ( HaveEL L) ( ELUsingAArch32 L) (
+    HavePANExt L) ( HaveSSBSExt L) ( R_set L) ( Halted L) ( EndOfInstruction L) (
+    CheckExceptionCatch L) ( SPSR_set L) ( AArch32_EnterMonitorModeInDebugState L)
+
+theorem AArch32_EnterHypMode (L : FLaws)
+    : g_respF% AArch32_EnterHypMode :=
+  @ok.ArmFull.Functions.AArch32_EnterHypMode L ( AArch32_ReportHypEntry L) ( BranchTo L) (
+    CurrentSecurityState L) ( HSCTLR_read L) ( HVBAR_read L) ( AArch32_WriteMode L) (
+    GetPSRFromPSTATE L) ( HaveEL L) ( ELUsingAArch32 L) ( SCR_GEN_read L) ( HaveSSBSExt L) (
+    ELR_hyp_write L) ( Halted L) ( EndOfInstruction L) ( CheckExceptionCatch L) ( SPSR_set L) (
+    AArch32_EnterHypModeInDebugState L)
+
+theorem AArch32_EnterMode (L : FLaws)
+    : g_respF% AArch32_EnterMode :=
+  @ok.ArmFull.Functions.AArch32_EnterMode L ( AArch32_EnterModeInDebugState L) ( BranchTo L) (
+    AArch32_WriteMode L) ( SCTLR_read__2 L) ( ExcVectorBase L) ( GetPSRFromPSTATE L) (
+    ELUsingAArch32 L) ( HavePANExt L) ( HaveSSBSExt L) ( R_set L) ( Halted L) ( EndOfInstruction L)
+    ( CheckExceptionCatch L) ( SPSR_set L)
+
+theorem AArch64_TakeException (L : FLaws)
+    : g_respF% AArch64_TakeException :=
+  @ok.ArmFull.Functions.AArch64_TakeException L ( BranchTo L) ( HaveNV2Ext L) (
+    TakeUnmaskedPhysicalSErrorInterrupts L) ( HaveSME L) ( HaveBRBExt L) ( VBAR_read__1 L) (
+    HaveBTIExt L) ( HaveDoubleFaultExt L) ( InsertIESBBeforeException L) ( GetPSRFromPSTATE L) (
+    VBAR_read L) ( HaveEL L) ( AArch64_TakeExceptionInDebugState L) ( ELUsingAArch32 L) ( SCTLR_read
+    L) ( ResetSVEState L) ( HavePANExt L) ( UsingAArch32 L) ( GetCurrentEXLOCKEN L) ( IsInHost L) (
+    HaveTME L) ( MaybeZeroSVEUppers L) ( EL2Enabled L) ( BRBEException L) ( HaveGCS L) (
+    ConstrainUnpredictableBool L) ( HaveIESB L) ( FailTransaction L) ( undefined_TMFailure L) (
+    HaveSSBSExt L) ( HaveUAOExt L) ( AArch64_ReportException L) ( HaveMTEExt L) ( SCTLR_read__1 L) (
+    HaveFeatNMI L) ( AArch64_MaybeZeroRegisterUppers L) ( Halted L) ( EndOfInstruction L) (
+    ELIsInHost L) ( CheckExceptionCatch L) ( HaveNVExt L) ( SPSR_set L) ( ELR_set__1 L)
+
+theorem AArch64_VectorCatchException (L : FLaws)
+    : g_respF% AArch64_VectorCatchException :=
+  @ok.ArmFull.Functions.AArch64_VectorCatchException L ( EL2Enabled L) ( ThisInstrAddr L) (
+    __UNKNOWN_bits L) ( AArch64_AbortSyndrome L) ( AArch64_TakeException L)
+
+theorem AArch32_TakePrefetchAbortException (L : FLaws)
+    : g_respF% AArch32_TakePrefetchAbortException :=
+  @ok.ArmFull.Functions.AArch32_TakePrefetchAbortException L ( HCR2_read L) ( AArch32_AbortSyndrome
+    L) ( AArch32_ReportPrefetchAbort L) ( AArch32_EnterMode L) ( AArch32_EnterHypMode L) (
+    ExceptionSyndrome L) ( IsDebugException L) ( IsExternalAbort__1 L) ( HCR_read L) ( HaveEL L) (
+    AArch32_EnterMonitorMode L) ( EL2Enabled L) ( ThisInstrAddr L) ( HDCR_read L) ( HaveRASExt L) (
+    undefined_ExceptionRecord L) ( IsSecondStage L) ( EffectiveEA L) ( DBGDSCRext_write L) (
+    DBGDSCRext_read L)
+
+theorem AArch64_WatchpointException (L : FLaws)
+    : g_respF% AArch64_WatchpointException :=
+  @ok.ArmFull.Functions.AArch64_WatchpointException L ( HaveNV2Ext L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_AbortSyndrome L) ( undefined_ExceptionRecord L) (
+    AArch64_TakeException L)
+
+theorem AArch64_InstructionAbort (L : FLaws)
+    : g_respF% AArch64_InstructionAbort :=
+  @ok.ArmFull.Functions.AArch64_InstructionAbort L ( AArch64_SyncExternalAbortTarget L) (
+    IsExternalAbort__1 L) ( HaveDoubleFaultExt L) ( EL2Enabled L) ( AArch64_RouteToSErrorOffset L) (
+    ThisInstrAddr L) ( AArch64_AbortSyndrome L) ( IsSecondStage L) ( HaveRME L) ( take_exception L)
+    ( AArch64_TakeException L)
+
+theorem TakeGPCException (L : FLaws)
+    : g_respF% TakeGPCException :=
+  @ok.ArmFull.Functions.TakeGPCException L ( HaveNV2Ext L) ( HaveAccessFlagUpdateExt L) (
+    EncodeGPCSC L) ( IsExternalAbort__1 L) ( HaveAtomicExt L) ( HaveDoubleFaultExt L) ( EncodeLDFSC
+    L) ( HaveDirtyBitModifierExt L) ( __UNKNOWN_bit L) ( AArch64_RouteToSErrorOffset L) (
+    ThisInstrAddr L) ( undefined_ExceptionRecord L) ( HaveRME L) ( IPAValid L) (
+    AArch64_TakeException L)
+
+theorem AArch64_BreakpointException (L : FLaws)
+    : g_respF% AArch64_BreakpointException :=
+  @ok.ArmFull.Functions.AArch64_BreakpointException L ( EL2Enabled L) ( ThisInstrAddr L) (
+    __UNKNOWN_bits L) ( AArch64_AbortSyndrome L) ( AArch64_TakeException L)
+
+theorem AArch64_DataAbort (L : FLaws)
+    : g_respF% AArch64_DataAbort :=
+  @ok.ArmFull.Functions.AArch64_DataAbort L ( HaveNV2Ext L) ( AArch64_SyncExternalAbortTarget L) (
+    IsExternalAbort__1 L) ( EL2Enabled L) ( AArch64_RouteToSErrorOffset L) ( ThisInstrAddr L) (
+    AArch64_AbortSyndrome L) ( undefined_ExceptionRecord L) ( IsSecondStage L) ( HaveRME L) (
+    take_exception L) ( AArch64_TakeException L)
+
+theorem AArch32_TakeDataAbortException (L : FLaws)
+    : g_respF% AArch32_TakeDataAbortException :=
+  @ok.ArmFull.Functions.AArch32_TakeDataAbortException L ( HCR2_read L) ( AArch32_AbortSyndrome L) (
+    AArch32_EnterMode L) ( AArch32_EnterHypMode L) ( IsDebugException L) ( IsExternalAbort__1 L) (
+    HCR_read L) ( HaveEL L) ( AArch32_EnterMonitorMode L) ( EL2Enabled L) ( ThisInstrAddr L) (
+    HDCR_read L) ( HaveRASExt L) ( undefined_ExceptionRecord L) ( IsSecondStage L) ( EffectiveEA L)
+    ( AArch32_ReportDataAbort L) ( DBGDSCRext_write L) ( DBGDSCRext_read L)
+
+theorem AArch32_CheckForSVCTrap (L : FLaws)
+    : g_respF% AArch32_CheckForSVCTrap :=
+  @ok.ArmFull.Functions.AArch32_CheckForSVCTrap L ( ExceptionSyndrome L) ( HaveFGTExt L) ( HaveEL L)
+    ( ELUsingAArch32 L) ( EL2Enabled L) ( ThisInstrAddr L) ( undefined_ExceptionRecord L) (
+    AArch64_TakeException L)
+
+theorem AArch32_TakeHVCException (L : FLaws)
+    : g_respF% AArch32_TakeHVCException :=
+  @ok.ArmFull.Functions.AArch32_TakeHVCException L ( SSAdvance L) ( AArch32_EnterHypMode L) (
+    ExceptionSyndrome L) ( NextInstrAddr L) ( HaveEL L) ( ELUsingAArch32 L) ( AArch32_ITAdvance L)
+
+theorem AArch32_TakeSMCException (L : FLaws)
+    : g_respF% AArch32_TakeSMCException :=
+  @ok.ArmFull.Functions.AArch32_TakeSMCException L ( SSAdvance L) ( NextInstrAddr L) ( HaveEL L) (
+    ELUsingAArch32 L) ( AArch32_EnterMonitorMode L) ( AArch32_ITAdvance L)
+
+theorem AArch32_TakeSVCException (L : FLaws)
+    : g_respF% AArch32_TakeSVCException :=
+  @ok.ArmFull.Functions.AArch32_TakeSVCException L ( SSAdvance L) ( AArch32_EnterMode L) (
+    AArch32_EnterHypMode L) ( ExceptionSyndrome L) ( NextInstrAddr L) ( HCR_read L) ( EL2Enabled L)
+    ( AArch32_ITAdvance L) ( undefined_ExceptionRecord L)
+
+theorem AArch32_PMUCycle (L : FLaws)
+    : g_respF% AArch32_PMUCycle :=
+  @ok.ArmFull.Functions.AArch32_PMUCycle L ( PMUEvent L) ( BRBEFreeze L) ( HavePMUv3 L) (
+    CountPMUEvents L) ( ShouldBRBEFreeze L) ( AArch32_IncrementEventCounter L) ( HDCR_read L) (
+    CheckForPMUOverflow L) ( PMCR_read L) ( GetNumEventCounters L) ( HaveAArch64 L) (
+    AArch64_PMUCycle L) ( AArch32_IncrementCycleCounter L)
+
+theorem AArch64_AArch32SystemAccessTrap (L : FLaws)
+    : g_respF% AArch64_AArch32SystemAccessTrap :=
+  @ok.ArmFull.Functions.AArch64_AArch32SystemAccessTrap L ( ThisInstr L) ( HaveEL L) (
+    AArch64_AArch32SystemAccessTrapSyndrome L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch32_TakeUndefInstrException__1 (L : FLaws)
+    : g_respF% AArch32_TakeUndefInstrException__1 :=
+  @ok.ArmFull.Functions.AArch32_TakeUndefInstrException__1 L ( AArch32_EnterMode L) (
+    AArch32_EnterHypMode L) ( HCR_read L) ( EL2Enabled L) ( ThisInstrAddr L) ( CurrentInstrSet L)
+
+theorem AArch32_TakeHypTrapException__1 (L : FLaws)
+    : g_respF% AArch32_TakeHypTrapException__1 :=
+  @ok.ArmFull.Functions.AArch32_TakeHypTrapException__1 L ( CurrentSecurityState L) (
+    AArch32_EnterHypMode L) ( HaveEL L) ( ELUsingAArch32 L) ( ThisInstrAddr L)
+
+theorem AArch32_TakeMonitorTrapException (L : FLaws)
+    : g_respF% AArch32_TakeMonitorTrapException :=
+  @ok.ArmFull.Functions.AArch32_TakeMonitorTrapException L ( HaveEL L) ( ELUsingAArch32 L) (
+    AArch32_EnterMonitorMode L) ( ThisInstrAddr L) ( CurrentInstrSet L)
+
+theorem AArch64_AdvSIMDFPAccessTrap (L : FLaws)
+    : g_respF% AArch64_AdvSIMDFPAccessTrap :=
+  @ok.ArmFull.Functions.AArch64_AdvSIMDFPAccessTrap L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( undefined_ExceptionRecord L) ( ConditionSyndrome L) ( AArch64_TakeException
+    L)
+
+theorem AArch64_CallSecureMonitor (L : FLaws)
+    : g_respF% AArch64_CallSecureMonitor :=
+  @ok.ArmFull.Functions.AArch64_CallSecureMonitor L ( SSAdvance L) ( ExceptionSyndrome L) (
+    NextInstrAddr L) ( HaveEL L) ( ELUsingAArch32 L) ( UsingAArch32 L) ( AArch32_ITAdvance L) (
+    AArch64_TakeException L)
+
+theorem AArch64_CallHypervisor (L : FLaws)
+    : g_respF% AArch64_CallHypervisor :=
+  @ok.ArmFull.Functions.AArch64_CallHypervisor L ( SSAdvance L) ( ExceptionSyndrome L) (
+    NextInstrAddr L) ( HaveEL L) ( UsingAArch32 L) ( AArch32_ITAdvance L) ( AArch64_TakeException L)
+
+theorem AArch64_CallSupervisor (L : FLaws)
+    : g_respF% AArch64_CallSupervisor :=
+  @ok.ArmFull.Functions.AArch64_CallSupervisor L ( SSAdvance L) ( ExceptionSyndrome L) (
+    NextInstrAddr L) ( UsingAArch32 L) ( EL2Enabled L) ( AArch32_ITAdvance L) (
+    AArch64_TakeException L)
+
+theorem AArch64_BranchTargetException (L : FLaws)
+    : g_respF% AArch64_BranchTargetException :=
+  @ok.ArmFull.Functions.AArch64_BranchTargetException L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_FPTrappedException (L : FLaws)
+    : g_respF% AArch64_FPTrappedException :=
+  @ok.ArmFull.Functions.AArch64_FPTrappedException L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( __UNKNOWN_bits L) ( AArch64_TakeException L) ( __IMPDEF_boolean L)
+
+theorem AArch64_CheckForSVCTrap (L : FLaws)
+    : g_respF% AArch64_CheckForSVCTrap :=
+  @ok.ArmFull.Functions.AArch64_CheckForSVCTrap L ( ExceptionSyndrome L) ( HaveFGTExt L) ( HaveEL L)
+    ( ELUsingAArch32 L) ( UsingAArch32 L) ( EL2Enabled L) ( ThisInstrAddr L) (
+    undefined_ExceptionRecord L) ( AArch64_TakeException L)
+
+theorem AArch64_CheckForSMCUndefOrTrap (L : FLaws)
+    : g_respF% AArch64_CheckForSMCUndefOrTrap :=
+  @ok.ArmFull.Functions.AArch64_CheckForSMCUndefOrTrap L ( ExceptionSyndrome L) ( HaveEL L) (
+    EL2Enabled L) ( ThisInstrAddr L) ( undefined_ExceptionRecord L) ( HaveNVExt L) (
+    AArch64_TakeException L)
+
+theorem AArch64_CheckForERetTrap (L : FLaws)
+    : g_respF% AArch64_CheckForERetTrap :=
+  @ok.ArmFull.Functions.AArch64_CheckForERetTrap L ( ExceptionSyndrome L) ( HaveFGTExt L) ( HaveEL
+    L) ( EL2Enabled L) ( ThisInstrAddr L) ( HaveNVExt L) ( AArch64_TakeException L)
+
+theorem AArch64_CheckIllegalState (L : FLaws)
+    : g_respF% AArch64_CheckIllegalState :=
+  @ok.ArmFull.Functions.AArch64_CheckIllegalState L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( undefined_ExceptionRecord L) ( AArch64_TakeException L)
+
+theorem AArch64_MonitorModeTrap (L : FLaws)
+    : g_respF% AArch64_MonitorModeTrap :=
+  @ok.ArmFull.Functions.AArch64_MonitorModeTrap L ( ExceptionSyndrome L) ( ThisInstrAddr L) (
+    IsSecureEL2Enabled L) ( AArch64_TakeException L)
+
+theorem AArch64_RaiseTagCheckFault (L : FLaws)
+    : g_respF% AArch64_RaiseTagCheckFault :=
+  @ok.ArmFull.Functions.AArch64_RaiseTagCheckFault L ( EL2Enabled L) ( ThisInstrAddr L) (
+    AArch64_AbortSyndrome L) ( AArch64_TakeException L)
+
+theorem AArch64_PACFailException (L : FLaws)
+    : g_respF% AArch64_PACFailException :=
+  @ok.ArmFull.Functions.AArch64_PACFailException L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_PCAlignmentFault (L : FLaws)
+    : g_respF% AArch64_PCAlignmentFault :=
+  @ok.ArmFull.Functions.AArch64_PCAlignmentFault L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_S2Translate (L : FLaws)
+    : g_respF% AArch64_S2Translate :=
+  @ok.ArmFull.Functions.AArch64_S2Translate L ( StageOA L) ( S2CombineS1MemAttrs L) (
+    AArch64_S2HasAlignmentFault L) ( AArch64_S2TxSZFaults L) ( AArch64_GetS2TTWParams L) (
+    __UNKNOWN_AddressDescriptor L) ( undefined_MemoryAttributes L) ( CreateAddressDescriptor L) (
+    AArch64_S2InvalidSL L) ( AArch64_S2MinTxSZ L) ( AArch64_SettingAccessFlagPermitted L) (
+    AArch64_S2InconsistentSL L) ( AArch64_MemSwapTableDesc L) ( AArch64_S2Walk L) (
+    AArch64_SettingDirtyStatePermitted L) ( S2TLBLookup L) ( VMID_read L) ( ContiguousSize L) (
+    undefined_AddressDescriptor L) ( AArch64_MaxTxSZ L) ( CreateAccDescTTEUpdate L) (
+    AArch64_S2OutputMECID L) ( NormalNCMemAttr L) ( undefined_TTWState L) ( undefined_TLBRecord L) (
+    AArch64_S2CheckPermissions L)
+
+theorem ALUExceptionReturn (L : FLaws)
+    : g_respF% ALUExceptionReturn :=
+  @ok.ArmFull.Functions.ALUExceptionReturn L ( SPSR_read L) ( AArch32_ExceptionReturn L) (
+    ConstrainUnpredictable L) ( EndOfInstruction L)
+
+theorem AArch64_SystemAccessTrap (L : FLaws)
+    : g_respF% AArch64_SystemAccessTrap :=
+  @ok.ArmFull.Functions.AArch64_SystemAccessTrap L ( ThisInstr L) ( HaveEL L) (
+    AArch64_SystemAccessTrapSyndrome L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_WFxTrap (L : FLaws)
+    : g_respF% AArch64_WFxTrap :=
+  @ok.ArmFull.Functions.AArch64_WFxTrap L ( ExceptionSyndrome L) ( ThisInstr L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( ConditionSyndrome L) ( AArch64_TakeException L)
+
+theorem AArch64_TakeVirtualSErrorException (L : FLaws)
+    : g_respF% AArch64_TakeVirtualSErrorException :=
+  @ok.ArmFull.Functions.AArch64_TakeVirtualSErrorException L ( ClearPendingVirtualSError L) (
+    ExceptionSyndrome L) ( __IMPDEF_bits L) ( EL2Enabled L) ( ThisInstrAddr L) ( HaveRASExt L) (
+    AArch64_TakeException L)
+
+theorem AArch64_SoftwareStepException (L : FLaws)
+    : g_respF% AArch64_SoftwareStepException :=
+  @ok.ArmFull.Functions.AArch64_SoftwareStepException L ( SoftwareStep_SteppedEX L) (
+    SoftwareStep_DidNotStep L) ( ExceptionSyndrome L) ( EL2Enabled L) ( ThisInstrAddr L) (
+    AArch64_TakeException L)
+
+theorem AArch64_TakePhysicalSErrorException (L : FLaws)
+    : g_respF% AArch64_TakePhysicalSErrorException :=
+  @ok.ArmFull.Functions.AArch64_TakePhysicalSErrorException L ( IsSErrorEdgeTriggered L) (
+    ExceptionSyndrome L) ( HaveEL L) ( IsInHost L) ( EL2Enabled L) ( AArch64_PhysicalSErrorSyndrome
+    L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_TakePhysicalFIQException (L : FLaws)
+    : g_respF% AArch64_TakePhysicalFIQException :=
+  @ok.ArmFull.Functions.AArch64_TakePhysicalFIQException L ( ExceptionSyndrome L) ( HaveEL L) (
+    EL2Enabled L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_TakePhysicalIRQException (L : FLaws)
+    : g_respF% AArch64_TakePhysicalIRQException :=
+  @ok.ArmFull.Functions.AArch64_TakePhysicalIRQException L ( ExceptionSyndrome L) ( HaveEL L) (
+    EL2Enabled L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_SPAlignmentFault (L : FLaws)
+    : g_respF% AArch64_SPAlignmentFault :=
+  @ok.ArmFull.Functions.AArch64_SPAlignmentFault L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_SoftwareBreakpoint (L : FLaws)
+    : g_respF% AArch64_SoftwareBreakpoint :=
+  @ok.ArmFull.Functions.AArch64_SoftwareBreakpoint L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_TakeVirtualFIQException (L : FLaws)
+    : g_respF% AArch64_TakeVirtualFIQException :=
+  @ok.ArmFull.Functions.AArch64_TakeVirtualFIQException L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_TakeVirtualIRQException (L : FLaws)
+    : g_respF% AArch64_TakeVirtualIRQException :=
+  @ok.ArmFull.Functions.AArch64_TakeVirtualIRQException L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem AArch64_UndefinedFault (L : FLaws)
+    : g_respF% AArch64_UndefinedFault :=
+  @ok.ArmFull.Functions.AArch64_UndefinedFault L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem GCSDataCheckException (L : FLaws)
+    : g_respF% GCSDataCheckException :=
+  @ok.ArmFull.Functions.GCSDataCheckException L ( ExceptionSyndrome L) ( ThisInstr L) (
+    ThisInstrAddr L) ( __UNKNOWN_bits L) ( AArch64_TakeException L)
+
+theorem GCSSTRTrapException (L : FLaws)
+    : g_respF% GCSSTRTrapException :=
+  @ok.ArmFull.Functions.GCSSTRTrapException L ( ExceptionSyndrome L) ( ThisInstr L) ( ThisInstrAddr
+    L) ( AArch64_TakeException L)
+
+theorem EXLOCKException (L : FLaws)
+    : g_respF% EXLOCKException :=
+  @ok.ArmFull.Functions.EXLOCKException L ( ExceptionSyndrome L) ( ThisInstrAddr L) (
+    AArch64_TakeException L)
+
+theorem LDST64BTrap (L : FLaws)
+    : g_respF% LDST64BTrap :=
+  @ok.ArmFull.Functions.LDST64BTrap L ( ExceptionSyndrome L) ( ThisInstrAddr L) (
+    AArch64_TakeException L)
+
+theorem MismatchedMemCpyException (L : FLaws)
+    : g_respF% MismatchedMemCpyException :=
+  @ok.ArmFull.Functions.MismatchedMemCpyException L ( MismatchedCpySetTargetEL L) (
+    ExceptionSyndrome L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem MismatchedMemSetException (L : FLaws)
+    : g_respF% MismatchedMemSetException :=
+  @ok.ArmFull.Functions.MismatchedMemSetException L ( MismatchedCpySetTargetEL L) (
+    ExceptionSyndrome L) ( ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem SMEAccessTrap (L : FLaws)
+    : g_respF% SMEAccessTrap :=
+  @ok.ArmFull.Functions.SMEAccessTrap L ( ExceptionSyndrome L) ( EL2Enabled L) ( ThisInstrAddr L) (
+    AArch64_TakeException L)
+
+theorem SVEAccessTrap (L : FLaws)
+    : g_respF% SVEAccessTrap :=
+  @ok.ArmFull.Functions.SVEAccessTrap L ( ExceptionSyndrome L) ( HaveEL L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem TrapPACUse (L : FLaws)
+    : g_respF% TrapPACUse :=
+  @ok.ArmFull.Functions.TrapPACUse L ( ExceptionSyndrome L) ( HaveEL L) ( ThisInstrAddr L) (
+    AArch64_TakeException L)
+
+theorem TransactionStartTrap (L : FLaws)
+    : g_respF% TransactionStartTrap :=
+  @ok.ArmFull.Functions.TransactionStartTrap L ( ExceptionSyndrome L) ( EL2Enabled L) (
+    ThisInstrAddr L) ( AArch64_TakeException L)
+
+theorem execute_aarch32_instrs_ERET_Op_AS_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_ERET_Op_AS_txt :=
+  @ok.ArmFull.Functions.execute_aarch32_instrs_ERET_Op_AS_txt L ( SPSR_read L) (
+    AArch32_ExceptionReturn L) ( ELR_hyp_read L) ( R_read L) ( DebugRestorePSR L) ( Halted L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

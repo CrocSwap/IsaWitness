@@ -117,7 +117,12 @@ def ok_lines(f, cs, ks):
 def link_lines(f, cs):
     out = fit(["theorem", short(f), "(L : FLaws)"], 0, 4)
     out += fit([":", "g_respF%", short(f), ":="], 4, 8)
-    toks = ["ok." + f, "L"]
+    # @-form head: the same term; plain application elaboration of the head was slow for some
+    # functions. Callee arguments stay plain, so a long name can sit alone on a line (C6).
+    head = "@ok." + f
+    if len(head) + 4 > 100:   # a head that cannot fit stays plain: a lone identifier line (C6)
+        head = "ok." + f
+    toks = [head, "L"]
     for c in cs:
         toks += ["(", short(c), "L)"]
     out += fit(toks, 2, 4)
