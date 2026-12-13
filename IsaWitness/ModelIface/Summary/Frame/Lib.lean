@@ -290,20 +290,50 @@ meta def alts : TacticM (Array Syntax) := do
     ← `(tactic| ((ev_unfold_head))),
     ← `(tactic| ((subst_vars; dsimp -zeta only [Eq.ndrec_symm])))]
 
+/-- Fast path for the bind rule: the rule lemma's binders as fresh metavariables, solved by unifying
+its conclusion with the goal as `refine` does, without elaborating syntax. Produces the goals of
+`ev_head Bind.bind; refine rule g_L% _ _ ?_ (fun _ => ?_)`, in the same order, for a rule
+`rule (L) {σ} {α β} (p) (f) (hp) (hf)` over the predicate `pred σ m`; `none` when the goal has
+another shape (the caller then runs the tactic). -/
+meta def fastBind (rule pred : Name) (g : MVarId) : MetaM (Option (List MVarId)) := g.withContext do
+  let t ← instantiateMVars (← g.getType)
+  unless t.isAppOfArity pred 3 do return none
+  unless (t.getArg! 2).isAppOfArity ``Bind.bind 6 do return none
+  let L ← lawsHyp
+  let (xs, _, concl) ← forallMetaTelescope (← inferType (mkApp (mkConst rule) L))
+  unless xs.size == 7 do return none
+  unless ← isDefEq concl t do return none
+  let hp := xs[5]!
+  let hf := xs[6]!
+  let hpG ← mkFreshExprSyntheticOpaqueMVar (← instantiateMVars (← inferType hp))
+  let hfT ← instantiateMVars (← inferType hf)
+  let hfT ← forallBoundedTelescope hfT (some 1) fun ys b => do mkForallFVars ys b.headBeta
+  let hfG ← mkFreshExprSyntheticOpaqueMVar hfT
+  hp.mvarId!.assign hpG
+  hf.mvarId!.assign hfG
+  g.assign (← instantiateMVars (mkAppN (mkConst rule) (#[L] ++ xs)))
+  let (_, hf1) ← hfG.mvarId!.intro1
+  return some [hpG.mvarId!, hf1]
+
 /-- Depth-first walk, the shape of `repeat'`. Record (`replay := none`): the first succeeding
 alternative per
 goal is appended to `rec`. Replay: the next recorded index is applied, never a search. -/
 meta partial def walk (as : Array Syntax) (g : MVarId) (rec : IO.Ref (Array Nat))
-    (replay : Option (IO.Ref (List Nat))) : TacticM (List MVarId) := do
+    (replay : Option (IO.Ref (List Nat))) (fast : Option (Nat × Name × Name) := none) :
+    TacticM (List MVarId) := do
   if ← g.isAssigned then return []
   match replay with
   | some r =>
     let k :: rest := (← r.get) | throwError "g_replay: script exhausted"
     r.set rest
-    setGoals [g]
-    withoutRecover (evalTactic as[k]!)
+    let fastGs ← match fast with
+      | some (i, rule, pred) => if i == k then fastBind rule pred g else pure none
+      | none => pure none
+    let gs ← match fastGs with
+      | some gs => pure gs
+      | none => do setGoals [g]; withoutRecover (evalTactic as[k]!); getUnsolvedGoals
     let mut out := []
-    for g' in ← getUnsolvedGoals do out := out ++ (← walk as g' rec replay)
+    for g' in gs do out := out ++ (← walk as g' rec replay fast)
     return out
   | none =>
     for i in [0:as.size] do
@@ -349,7 +379,7 @@ elab "g_unfoldF " f:ident : tactic => do
 elab "g_replay " "#[" ks:num,* "]" : tactic => do
   let r ← IO.mkRef (ks.getElems.toList.map (·.getNat))
   let rec ← IO.mkRef (#[] : Array Nat)
-  let gs ← walk (← alts) (← getMainGoal) rec (some r)
+  let gs ← walk (← alts) (← getMainGoal) rec (some r) (some (6, ``bindG, ``Respects))
   unless (← r.get).isEmpty do throwError "g_replay: script longer than the proof"
   setGoals gs
 

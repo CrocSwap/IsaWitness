@@ -255,6 +255,7 @@ elab "g_rreplay " "#[" ks:num,* "]" : tactic => do
   let rec ← IO.mkRef (#[] : Array Nat)
   -- as the recorder runs: without error recovery, so a failing `first` branch is a failure
   let gs ← withoutRecover <| walk (← relAlts) (← getMainGoal) rec (some r)
+    (some (7, ``bindRel, ``RespectsRel))
   unless (← r.get).isEmpty do throwError "g_rreplay: script longer than the proof"
   setGoals gs
 
