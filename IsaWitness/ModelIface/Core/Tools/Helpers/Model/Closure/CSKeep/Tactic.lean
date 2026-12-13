@@ -1,0 +1,46 @@
+module
+-- Core.Tools [T] (D665): the tactic syntax of Core.P Model.Closure.CSKeep, moved
+-- verbatim. Its lemma names resolve where the tactic is used (no Core.P import).
+public import IsaWitness.ModelIface.Core.Interface.S1
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CS.Tactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
+public meta import Lean
+
+public section
+
+namespace IsaWitness.Std.Kit.Closure.CS
+
+set_option hygiene false in
+/-- Close a `CsKeep` goal over the ArmFull constructs, primitives (no `choose`) and generated callee
+lemmas. -/
+macro "cs_free" : tactic => `(tactic| repeat' (first
+  | cs_heads IsaWitness.Std.Kit.Closure.CS.csClosed
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; exact
+       IsaWitness.Std.Kit.Closure.CS.writeRegK _ _)
+  | (ev_head ArmFull.writeReg; exact IsaWitness.Std.Kit.Closure.CS.writeRegK _ _)
+  | ev_known IsaWitness.Std.Kit.Closure.CS.CsAuto
+  | cs_prims IsaWitness.Std.Kit.Closure.CS.csClosed
+  | (ev_unfold_head)
+  | (subst_vars; dsimp -zeta only [Eq.ndrec_symm])))
+
+set_option hygiene false in
+/-- `CsAuto.f : ∀ xs, CsKeep (f xs)` for every monadic Sail function reachable from `root`. -/
+macro "#cs_gen " root:ident : command =>
+  `(#prop_gen $root IsaWitness.Std.Kit.Closure.CS.CsKeep IsaWitness.Std.Kit.Closure.CS.CsAuto
+      by cs_free)
+
+set_option hygiene false in
+/-- `#cs_gen` over positions `[lo, hi)` of the callee-first order. -/
+macro "#cs_gen_slice " root:ident lo:num hi:num : command =>
+  `(#prop_gen_slice $root IsaWitness.Std.Kit.Closure.CS.CsKeep IsaWitness.Std.Kit.Closure.CS.CsAuto
+      $lo $hi by cs_free)
+
+set_option hygiene false in
+/-- Part `part` of stage `stage` of `#prop_gen_plan root small big` for `CsKeep` (parallel
+generation). -/
+macro "#cs_gen_stage " root:ident small:num big:num stage:num part:num : command =>
+  `(#prop_gen_stage $root IsaWitness.Std.Kit.Closure.CS.CsKeep IsaWitness.Std.Kit.Closure.CS.CsAuto
+      $small $big $stage $part by cs_free)
+
+end IsaWitness.Std.Kit.Closure.CS
+end

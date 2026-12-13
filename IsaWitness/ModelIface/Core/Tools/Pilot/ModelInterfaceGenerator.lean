@@ -40,7 +40,7 @@ private def runCommandText (source : String) : CommandElabM Unit := do
   runCommandText s!"#print axioms {stemText}_spec"
 
 syntax (name := deriveModelView) "derive_model_view " ident " as " ident
-  " abstracting " "[" ident,* "]" : command
+  &" abstracting " "[" ident,* "]" : command
 
 /-- Abstract actual source operands using explicit equality evidence. No profile is constructed
 here. -/

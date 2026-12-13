@@ -736,7 +736,7 @@ macro "source_no_user " name:ident " : " input:term : command => `(exception_no_
 every `.User`
 exception a run ends in satisfies `P` (each allowed throw is checked by evaluating `P` at its
 exception). -/
-macro "source_no_user " name:ident " : " input:term " allowing " p:term : command =>
+macro "source_no_user " name:ident " : " input:term &" allowing " p:term : command =>
   `(exception_no_user $name : $input allowing $p)
 
 end IsaWitness.Std.Kit.Tools.NoUser

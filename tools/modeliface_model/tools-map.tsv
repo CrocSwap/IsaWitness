@@ -37,3 +37,4 @@ IsaWitness.ModelIface.Core.P.Kit.Core.SuccessFrame.Defs	IsaWitness.ModelIface.Co
 IsaWitness.ModelIface.Core.P.Model.Choice.Defs.DeadDraw	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Choice.Defs.DeadDraw
 IsaWitness.ModelIface.Core.P.Model.Tools.ReadCongr.Defs	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Tools.ReadCongr.Defs
 IsaWitness.ModelIface.Core.P.Model.UserView.LocAlg	IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
+IsaWitness.ModelIface.Core.P.Model.Closure.Core.Defs	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs

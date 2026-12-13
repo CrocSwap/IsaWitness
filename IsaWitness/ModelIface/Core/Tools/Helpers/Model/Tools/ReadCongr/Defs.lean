@@ -159,6 +159,6 @@ meta def isOracleChain (s c : Expr) : Bool :=
     (e.isAppOf ``Sail.ConcurrencyInterfaceV1.SequentialState.choiceState ||
       e.isAppOf ``Sail.ConcurrencyInterfaceV1.SequentialState.choiceOcc) && e.appArg! == s).isSome
 
-syntax (name := readCongrCmd) "read_congr " ident " : " ident (" writes " term)?
+syntax (name := readCongrCmd) "read_congr " ident " : " ident (&" writes " term)?
                   (&" dropping" &" choice")? : command
 end IsaWitness.Std.Kit.Tools.ReadCongr
