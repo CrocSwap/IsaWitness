@@ -151,6 +151,8 @@ CALLS_EXT = ["IsaWitness.Base.Interface.Features", "IsaWitness.Base.Interface.Me
              MD + "Kit.LoadStore.LS64V0.Defs", MD + "Kit.Memory.Defs.Security", MD + "Kit.Memory.Defs.AccDescEL0",
              MD + "Kit.Branch.GcsPlan.Defs", MD + "Arch.Exception.Defs.EntryLiveness",
              MD + "Arch.Memory.Defs.MemPlanStmt", MD + "Arch.SysTableFpModel.Defs"]
+D623E = {"Vocab": [("  | G, .setRegs g _ _ k =>", "  | G, .setRegs g _ k =>")],
+         "S3.Calls": [("  | .setRegs _ fp _ k =>", "  | .setRegs _ fp k =>")]}
 EXT = {"Vocab": [BASE_CLASSIFY], "S7": [DECODE_NONINV], "S3.Calls": CALLS_EXT}
 CHECK_SHIM = {DECODE_NONINV: "DecodeShim.NonInventory", BASE_CLASSIFY: "BaseShim.Classify",
               **{e: None for e in CALLS_EXT}}
@@ -222,6 +224,12 @@ for mod in ORDER:
            f"module\n{imps}\n{PRE.get(mod, '')}\n@[expose] public section\n\n/-! # Cycle.{mod}: foundational (statements only; text verbatim from the\n"
            f"signed-statement reference set, theorems restated as `Prop`s). -/\n\nset_option autoImplicit false\n\n"
            + "\n".join(parts))
+    # NEW (D651, D623 option e): Prog is data-only, so setRegs loses its `frames` argument (g fp k). Tree mode
+    # only: the check build against v10cold still has the 4-argument constructor. Each rewrite must hit.
+    if PREFIX == TREE:
+        for a, b in D623E.get(mod, []):
+            assert txt.count(a) == 1, (mod, a)
+            txt = txt.replace(a, b)
     p = os.path.join(OUT, *PREFIX.split("."), *mod.split(".")) + ".lean"
     if mod == "NonInventory": p = os.path.join(OUT, "DecodeShim", "NonInventory.lean")
     os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "w").write(txt)

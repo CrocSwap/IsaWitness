@@ -71,8 +71,8 @@ open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.
 `Term` call is never mid-program). -/
 def Prog.ViewQuietTS (R : List Loc) (Term : ∀ {α : Type}, Call α → Prop) : Prog → Prop
   | .done => True
-  | .setRegs _ fp _ k => ((∀ r ∈ R, ∀ l ∈ fp, UserView.LocAlg.overlap r l = false) ∧
-      Prog.ViewQuietTS R Term k) ∨ k.Late
+  | .setRegs _ fp k => ((∀ r ∈ R, ∀ l ∈ fp, UserView.LocAlg.overlap r l = false) ∧ Prog.ViewQuietTS
+      R Term k) ∨ k.Late
   | .bump _ k => Prog.ViewQuietTS R Term k
   | .skip _ k => Prog.ViewQuietTS R Term k
   | .peek _ k => ∀ v, Prog.ViewQuietTS R Term (k v)

@@ -416,7 +416,7 @@ the exact post-state of a run of the call returning `v` from a guarded state (so
 always-erroring call it is `False`). Draw steps keep it (they keep the registers). -/
 @[expose] def Prog.CallArgs (Q : ∀ {α : Type}, State → Call α → Prop) : (Regs → Prop) → Prog → Prop
   | _, .done => True
-  | G, .setRegs g _ _ k => Prog.CallArgs Q (fun r => ∃ s : State, G s.regs ∧ r = g s s.regs) k
+  | G, .setRegs g _ k => Prog.CallArgs Q (fun r => ∃ s : State, G s.regs ∧ r = g s s.regs) k
   | G, .bump _ k => Prog.CallArgs Q G k
   | G, .skip _ k => Prog.CallArgs Q G k
   | G, .peek f k => ∀ v, Prog.CallArgs Q (fun r => G r ∧ f r = v) (k v)
