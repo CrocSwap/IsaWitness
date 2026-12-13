@@ -1,0 +1,1 @@
+Signed by Doug, 2026-12-13 (boss D836, 19:55Z): S4 amendment H5, docs/statements/s4-H5/s4-H5.diff sha256 89ec03dd204aeb0a0ff04ae0175039146f900051cbd7c053ce3a632054d7ad6d.

@@ -21,7 +21,6 @@ docs/statements/archfacts-c1-c3.lean.txt	4207a0e2fe631a2f8eef1c5809fc1ee66dfde0e
 docs/statements/l2-gb10.lean.txt	75e426e0d7bb0bfa7c3167ed2b857ab9f26272f0784a4e673e14863a848e63be	
 docs/statements/new-card/CardV2.lean.txt	6faead7b3a14a8626322a37952e4ca9419a9a2ed6ddfb4f6c707635385d6d93a	
 docs/statements/new-card/S3ThinV2.lean.txt	649be1ebc6beb5f306b89ccb7ec1a4df82ce8f886fb58465ef9dce9ae27afadf	
-docs/statements/s4-D808/amended/SignedProps.lean.txt	4c36b7965f19898e21e700b540f492ffc21bfdbed23a3841904c778cf5334c06	
 docs/statements/l2/D601-L2-generic.lean.txt	48df871fdc46b77ce5c3bfc165b997380b2f0959de8de7bd390ee70535256ea4	
 docs/statements/l2/D601-L2Sat-generic.lean.txt	c671c4e4508b7e816f6f4544d43b5514d3c068ae32bad844cc9c6b14c113ec8c	
 docs/statements/l2-D618/D601-L2Sat-generic-amend.lean.txt	e80555b583b94cce6651d4d13425da31331d7109c01fd33b213533c4f38e4f75	
@@ -38,3 +37,6 @@ docs/statements/s7c-amendB-D806/s7c-amendB.diff	6e89a0bf638021df7fe8e6231d18c515
 docs/statements/s4-D808/s4-D808.diff	22224caa112f56c5d9f0bc1ae5d1f6a8a1db569534595bb27d6cacef62ee0b0b	
 # S7c amendment C (Doug D836, 2026-12-13 ~19:58Z): docs/statements/s7c-amendC-D836/ (one diff: Cycle/Interface/S7.lean, the D804 disjunct's u may also differ in the SEE latch).
 docs/statements/s7c-amendC-D836/s7c-amendC.diff	8a2bfb3eb10ace8b4af8558fce93a406fa68d2d69908158844b19e842cdd2df7	
+docs/statements/s4-H5/amended/SignedProps.lean.txt	7e60f137414da71504e2f467438901a0078785348644fbf1e8abcbed2e47d1a8	
+# S4 amendment H5 (hnoRes = S3 noResidual; on D808; signed by Doug, D836): docs/statements/s4-H5/.
+docs/statements/s4-H5/s4-H5.diff	89ec03dd204aeb0a0ff04ae0175039146f900051cbd7c053ce3a632054d7ad6d	

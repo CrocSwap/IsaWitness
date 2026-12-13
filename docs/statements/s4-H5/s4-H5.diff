@@ -1,0 +1,32 @@
+diff --git a/IsaWitness/Cycle/Interface/S4.lean b/IsaWitness/Cycle/Interface/S4.lean
+index 65938cf22d..cad854ea65 100644
+--- a/IsaWitness/Cycle/Interface/S4.lean
++++ b/IsaWitness/Cycle/Interface/S4.lean
+@@ -55,7 +55,10 @@ def s4_fetchInstr_stmt : Prop :=
+     (hacc : ifetchAcc s = some acc)
+     (htr : FetchTranslationOutcome s s.regs._PC c acc)
+     -- AMENDMENT D808 (Doug-approved 2026-12-13), as signed S3 Hyp hnoIllegal:
+-    (hil : s.regs.PSTATE.IL = 0#1),
++    (hil : s.regs.PSTATE.IL = 0#1)
++    -- AMENDMENT S4-H5, as signed S3 Hyp noResidual (a faulting walk may set AF: oracle choice):
++    (hnoRes : (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true)
++      s.regs._PC).residuals = []),
+     FetchOutcome s s.regs._PC c acc ∧
+     ((∃ k lvl, ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true)
+         s.regs._PC).alts,
+diff --git a/docs/statements/s4-D808/amended/SignedProps.lean.txt b/docs/statements/s4-D808/amended/SignedProps.lean.txt
+index c3f534ada5..c0bdf4888c 100644
+--- a/docs/statements/s4-D808/amended/SignedProps.lean.txt
++++ b/docs/statements/s4-D808/amended/SignedProps.lean.txt
+@@ -85,7 +85,10 @@ def s4_fetchInstr_stmt : Prop :=
+     (hacc : ifetchAcc s = some acc)
+     (htr : FetchTranslationOutcome s s.regs._PC c acc)
+     -- AMENDMENT D808 (Doug-approved 2026-12-13), as signed S3 Hyp hnoIllegal:
+-    (hil : s.regs.PSTATE.IL = 0#1),
++    (hil : s.regs.PSTATE.IL = 0#1)
++    -- AMENDMENT S4-H5, as signed S3 Hyp noResidual (a faulting walk may set AF: oracle choice):
++    (hnoRes : (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true)
++      s.regs._PC).residuals = []),
+     FetchOutcome s s.regs._PC c acc ∧
+     ((∃ k lvl, ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+         alt.outcome = .fault k lvl) →
