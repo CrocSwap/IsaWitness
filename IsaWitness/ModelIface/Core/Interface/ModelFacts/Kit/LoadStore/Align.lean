@@ -28,6 +28,8 @@ open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.BtiStep
 set_option autoImplicit false in
 /-- Facts restated from `Core.P.Kit.LoadStore.Align` (verbatim statements). -/
 class _root_.IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Align.Facts : Prop where
+  ae_spAlign :
+      AlwaysErr (AArch64_SPAlignmentFault ())
   s1Regime0_run' : ∀ (s : State) (h32 : noAArch32Above s.regs) (h64 : featureAt s.regs
       .FEAT_AA64EL0 = true),
       S1TranslationRegime EL0 s = .ok (regime0 s.regs) (skipState (regime0Sites s.regs) s)

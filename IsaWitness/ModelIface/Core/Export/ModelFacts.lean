@@ -210,6 +210,7 @@ instance : IsaWitness.ModelIface.ModelFacts.Kit.GprResult.Facts where
   write_agree := @IsaWitness.Std.GprResult.write_agree
 
 instance : IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Align.Facts where
+  ae_spAlign := @IsaWitness.Std.LdstKit.ae_spAlign
   s1Regime0_run' := @IsaWitness.Std.LdstKit.s1Regime0_run'
   sctlr1_run := @IsaWitness.Std.LdstKit.sctlr1_run
   sctlrRead_run := @IsaWitness.Std.LdstKit.sctlrRead_run
@@ -448,6 +449,7 @@ instance : IsaWitness.ModelIface.ModelFacts.Model.Agree.Facts where
   agree_gpr := @IsaWitness.Std.agree_gpr
 
 instance : IsaWitness.ModelIface.ModelFacts.Model.AlwaysErr.Facts where
+  ae_bte := @IsaWitness.Std.ae_bte
   ae_take := @IsaWitness.Std.ae_take
 
 instance : IsaWitness.ModelIface.ModelFacts.Model.BtiStep.Facts where

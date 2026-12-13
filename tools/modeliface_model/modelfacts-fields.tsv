@@ -26,6 +26,7 @@ IsaWitness.Std.EodCases.eod_bind	IsaWitness.ModelIface.ModelFacts.Kit.EodCases.F
 IsaWitness.Std.GprResult.frames	IsaWitness.ModelIface.ModelFacts.Kit.GprResult.Facts	frames
 IsaWitness.Std.GprResult.run	IsaWitness.ModelIface.ModelFacts.Kit.GprResult.Facts	run
 IsaWitness.Std.GprResult.write_agree	IsaWitness.ModelIface.ModelFacts.Kit.GprResult.Facts	write_agree
+IsaWitness.Std.LdstKit.ae_spAlign	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Align.Facts	ae_spAlign
 IsaWitness.Std.LdstKit.s1Regime0_run'	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Align.Facts	s1Regime0_run'
 IsaWitness.Std.LdstKit.sctlr1_run	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Align.Facts	sctlr1_run
 IsaWitness.Std.LdstKit.sctlrRead_run	IsaWitness.ModelIface.ModelFacts.Kit.LoadStore.Align.Facts	sctlrRead_run
@@ -176,6 +177,7 @@ IsaWitness.Std.agree_b32	IsaWitness.ModelIface.ModelFacts.Model.Agree.Facts	agre
 IsaWitness.Std.agree_b64	IsaWitness.ModelIface.ModelFacts.Model.Agree.Facts	agree_b64
 IsaWitness.Std.agree_bBool	IsaWitness.ModelIface.ModelFacts.Model.Agree.Facts	agree_bBool
 IsaWitness.Std.agree_gpr	IsaWitness.ModelIface.ModelFacts.Model.Agree.Facts	agree_gpr
+IsaWitness.Std.ae_bte	IsaWitness.ModelIface.ModelFacts.Model.AlwaysErr.Facts	ae_bte
 IsaWitness.Std.ae_take	IsaWitness.ModelIface.ModelFacts.Model.AlwaysErr.Facts	ae_take
 IsaWitness.Std.BtiStep.bumpsState_regs	IsaWitness.ModelIface.ModelFacts.Model.BtiStep.Facts	bumpsState_regs
 IsaWitness.Std.BtiStep.ready_see	IsaWitness.ModelIface.ModelFacts.Model.BtiStep.Facts	ready_see

@@ -17,6 +17,8 @@ open ArmFull.Functions
 set_option autoImplicit false in
 /-- Facts restated from `Core.P.Model.AlwaysErr` (verbatim statements). -/
 class _root_.IsaWitness.ModelIface.ModelFacts.Model.AlwaysErr.Facts : Prop where
+  ae_bte : ∀ (va : BitVec 52),
+      AlwaysErr (AArch64_BranchTargetException va)
   ae_take : ∀ (t : BitVec 2) (e : ExceptionRecord) (r : BitVec 64) (o : Int),
       AlwaysErr (AArch64_TakeException t e r o)
 end IsaWitness.Std
