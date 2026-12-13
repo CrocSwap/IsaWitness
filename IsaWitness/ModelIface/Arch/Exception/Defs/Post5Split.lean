@@ -100,7 +100,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-/- Literal suffix of `AArch64_TakeException`, from `SynchronizeContext` to `EndOfInstruction`. -/
+/-- Literal suffix of `AArch64_TakeException`, from `SynchronizeContext` to `EndOfInstruction`. -/
 
 noncomputable def post5r (target_el : BitVec 2) (except : ExceptionRecord)
     (preferred_exception_return : BitVec 64) (vect_offset_in : Int) (sync_errors : Bool) (from_32 :
@@ -175,11 +175,6 @@ noncomputable def post5r (target_el : BitVec 2) (except : ExceptionRecord)
   let w__100 ← (( do (VBAR_read__1 ()) ) : SailM (BitVec 64) )
   (BranchTo ((Sail.BitVec.extractLsb w__100 63 11) +++ (integer_subrange vect_offset 10 0))
     BranchType_EXCEPTION branch_conditional)
-
-
-
-
-
 
 end
 
