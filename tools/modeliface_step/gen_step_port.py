@@ -6,14 +6,20 @@ Inputs (all checked in under tools/modeliface_step/):
   importmap.tsv    v10_module, replacement modules (comma separated; '-' = drop the import)
   shims.tsv        v10_name, class_field                                   (ModelFacts + ArchFacts rows)
   classes.tsv      class, module: the umbrella fact classes StepFacts holds
+  omit.tsv         step_module, line: theorems that cite no fact (recorded, see --record)
 Source: the v10 tree given by --v10 (read-only).
 
 Per ported module (owner l6-2 by default; --owner to select):
   - imports: port modules -> Step names (modifiers kept); others via importmap.tsv; every module also imports
     Step.Shims; an import with no mapping is an error (listed, nothing written, exit 1) unless --report.
-  - after the imports: `variable [StepFacts]`: a theorem whose proof cites a shim takes StepFacts as an instance
-    argument (Step.Export supplies it); defs and fact-free theorems are unchanged.
-  - body unchanged.
+  - after the imports: `variable [StepFacts]`. Lean adds an instance variable to EVERY theorem, so each theorem
+    listed in omit.tsv gets `omit [StepFacts] in` (above its doc comment / attributes): statements of fact-free
+    theorems stay exactly v10's; a theorem citing a shim takes StepFacts (Step.Export supplies it). Defs never do.
+  - body otherwise unchanged.
+omit.tsv is recorded: compile the generated modules, then `--record LOG..` turns Lean's "automatically included
+section variable(s) unused in theorem" warnings (file:line) into rows; regenerate and repeat until no warning is
+left (omitting a lemma can make its users fact-free). As with
+#replay_table, the check is that regenerating from the checked-in table is byte-identical and compiles warning-free.
 Generated besides: Step/Shims.lean (class StepFacts holding the umbrella classes; one `shim_fact` per shims.tsv row).
 Deterministic: modules in PORTMAP order, files written only when content changes.
 """
@@ -21,6 +27,35 @@ import argparse, os, re, sys
 
 IMPORT = re.compile(r"^(public\s+)?(meta\s+)?import\s+(all\s+)?([\w.«»]+)\s*$")
 SHIMS = "IsaWitness.ModelIface.Step.Shims"
+FACTS = "IsaWitness.ModelIface.Step.StepFacts"
+UNUSED = re.compile(r"^(.*\.lean):(\d+):\d+: warning: automatically included section variable\(s\) unused in theorem")
+
+def decl_start(lines, i):
+    """Index of the first line of the declaration whose keyword line is lines[i]: walk back over an attached
+    doc comment and attribute lines."""
+    j = i
+    while j > 0:
+        prev = lines[j - 1].strip()
+        if prev.startswith("@[") or prev.startswith("attribute"):
+            j -= 1
+        elif prev.endswith("-/"):
+            k = j - 1
+            while k >= 0 and "/--" not in lines[k] and "/-!" not in lines[k] and not lines[k].lstrip().startswith("/-"):
+                k -= 1
+            if k < 0 or "/--" not in lines[k]:
+                break                     # a plain comment, not attached
+            j = k
+        else:
+            break
+    return j
+
+def apply_omits(text, rows):
+    lines = text.split("\n")
+    for ln in sorted({int(l) for l in rows}, reverse=True):
+        j = decl_start(lines, ln - 1)
+        ind = lines[j][: len(lines[j]) - len(lines[j].lstrip())]
+        lines.insert(j, f"{ind}omit [{FACTS}] in")
+    return "\n".join(lines)
 
 def tsv(path, skip_header=True):
     rows = [l.rstrip("\n").split("\t") for l in open(path) if l.strip() and not l.startswith("#")]
@@ -54,7 +89,7 @@ def port_module(src, step_of, imap, unmapped, me):
             in_header = False
             out.append(f"public import {SHIMS}")
             out.append("")
-            out.append("variable [IsaWitness.ModelIface.Step.StepFacts]")
+            out.append(f"variable [{FACTS}]")
         body.append(line)
     # header comment block lines that open a doc comment are kept above; body verbatim
     seen, ded = set(), []
@@ -94,17 +129,45 @@ def main():
     ap.add_argument("--owner", default="l6-2")
     ap.add_argument("--only", help="file with v10 module names to port (subset)")
     ap.add_argument("--report", action="store_true", help="list unmapped imports, write nothing")
+    ap.add_argument("--record", nargs="+", metavar="LOG",
+                    help="Lean logs of the modules generated WITHOUT omits: add their unused-StepFacts rows to omit.tsv")
     a = ap.parse_args()
     cfg = os.path.join(a.repo, "tools/modeliface_step")
     pm = tsv(os.path.join(a.repo, "IsaWitness/ModelIface/Step/PORTMAP.tsv"))
     step_of = {r[0]: r[1] for r in pm}
     imap = {r[0]: ([] if r[1] == "-" else r[1].split(",")) for r in tsv(os.path.join(cfg, "importmap.tsv"))}
     only = set(open(a.only).read().split()) if a.only else None
+    omit_path = os.path.join(cfg, "omit.tsv")
+    omits = {}
+    for r in (tsv(omit_path) if os.path.exists(omit_path) else []):
+        omits.setdefault(r[0], []).append(r[1])
+    if a.record:
+        root = os.path.abspath(a.repo) + os.sep
+        new = set()
+        for log in a.record:
+            for l in open(log):
+                m = UNUSED.match(l)
+                if m:
+                    f = os.path.abspath(m.group(1))
+                    mod = f[len(root):-len(".lean")].replace(os.sep, ".") if f.startswith(root) else None
+                    if mod is None: sys.exit(f"--record: {f} is not under --repo")
+                    new.add((mod, int(m.group(2))))
+        # logs may come from a run WITH earlier omits (fixpoint: omitting a lemma can make its users fact-free);
+        # map each warning line back to the pre-omit text by discounting the omit lines inserted above it
+        for mod, ln in sorted(new):
+            gen = open(mod_path(a.repo, mod)).read().split("\n")
+            above = sum(1 for l in gen[: ln - 1] if l.strip() == f"omit [{FACTS}] in")
+            omits.setdefault(mod, []).append(str(ln - above))
+        rows = sorted((m, int(l)) for m in omits for l in omits[m])
+        open(omit_path, "w").write("step_module\tline\n" + "".join(f"{m}\t{l}\n" for m, l in rows))
+        print(f"recorded {len(new)} omit rows ({len(rows)} total)", file=sys.stderr)
+        sys.exit(0)
     todo = [r for r in pm if r[2] == a.owner and (only is None or r[0] in only)]
     unmapped, outs = {}, []
     for r in todo:
         src = open(mod_path(a.v10, r[0])).read()
-        outs.append((mod_path(a.repo, r[1]), port_module(src, step_of, imap, unmapped, r[0])))
+        txt = port_module(src, step_of, imap, unmapped, r[0])
+        outs.append((mod_path(a.repo, r[1]), apply_omits(txt, omits.get(r[1], []))))
     if unmapped or a.report:
         for t in sorted(unmapped, key=lambda t: -len(unmapped[t])):
             print(f"{t}\t{len(unmapped[t])}")
