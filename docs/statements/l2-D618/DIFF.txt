@@ -1,0 +1,40 @@
+--- l2-resign/D601-L2Sat-generic.lean	2026-12-13 13:11:07.741168944 +0900
++++ D601-L2Sat-generic-amend.lean	2026-12-13 13:42:04.993536968 +0900
+@@ -1,5 +1,6 @@
+ module
+ public import CycleDraft.L2
++public import CycleDraft.RefConfigR1
+ open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Chip IsaWitness.Std.Regime IsaWitness.Std.Debug
+ open IsaWitness.Std.Cycle.Proof IsaWitness.Std.UserView
+ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+@@ -171,16 +172,25 @@
+   idUnmeasured : BitVec 64
+   unmeasuredFeature : Bool
+ 
+-/-- NEW (D601): decidable, data-only consistency of the choices with the profile. PLACEHOLDER: the
+-fields below are the ones known now; the port may add data-only fields (no model evaluation;
+-C12). A weaker `SatValid` only makes the generic theorems stronger. -/
++/-- CHANGED (D618; re-sign of `SatValid` only): decidable, data-only consistency of the choices with
++the profile. New field `refR1`: the witness PE agrees with the reference configuration
++`RefConfig.R1` on every feature (completed with `ch.unmeasuredFeature`), every ID row other than
++MIDR/REVIDR, the microarchitecture census fields, the DCZID block size and the firmware SCR_EL3
++bits. FLAG FOR DOUG: the generic sat/negctl theorems hold for any profile whose witness PE
++matches R1; their generality covers ID values (MIDR/REVIDR), caches, memory map and the other
++PEs. A chip that does not match R1 needs a new reference configuration (data plus re-sign). Also
++CHANGED: field `pmu` compares `Option Bool` (explicit `decide`); as signed it compared `Option
++Prop`, which is not decidable, so an instance could not close it by `decide` (C12). -/
+ structure SatValid (chip : ChipProfile) (ch : SatChoices) : Prop where
+   valid : CycleChipValid chip
+   pe : ch.witnessPe < chip.peCount
+   pmu : ∀ h : ch.witnessPe < chip.peCount,
+-    ((chip.core ⟨ch.witnessPe, h⟩).microarchitecture.pmuEventCounterCounts.map (ch.pmuCounterCount ∈
+-        ·)) = some true
++    ((chip.core ⟨ch.witnessPe, h⟩).microarchitecture.pmuEventCounterCounts.map
++      (fun cs => decide (ch.pmuCounterCount ∈ cs))) = some true
+   edscr : ch.edscrWord = 1#32 ∨ ch.edscrWord = 2#32
++  refR1 : ∀ h : ch.witnessPe < chip.peCount,
++    RefConfig.R1.Matches (chip.core ⟨ch.witnessPe, h⟩) ch.unmeasuredFeature ∧
++    chip.firmware.scrEl3 = RefConfig.R1.scrEl3
+ 
+ /-- CHANGED (signed `gb10_cycle_satisfiable`, fault path): generic in `chip`/`ch`; V2 hypotheses,
+ now with `S3RunScope` at scope `S` (signed: `@LandScopeQ357S`). On the fault path no word is

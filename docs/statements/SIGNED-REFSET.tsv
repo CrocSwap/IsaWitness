@@ -7,7 +7,8 @@
 # docs/statements/check-signed.sh verifies the whole set against SHA256SUMS.
 # Re-rooting, renaming and re-wrapping of signed text: only through docs/statements/NAMEMAP.tsv (D591, D592).
 # The L2 re-sign (Doug D613, 2026-12-13 04:16Z): docs/statements/l2/, manifest l2/SHA256SUMS (sha256 61bf9cfb...).
-# Finding D616: 3 of its statements are false as signed (l2/FINDING-D616.md); a SatValid amendment goes to Doug.
+# Finding D616 (l2/FINDING-D616.md) RESOLVED by the SatValid re-sign D618 (Doug D651, 2026-12-13 08:12Z):
+# docs/statements/l2-D618/ (SatValid + RefConfig R1). Base C7 edits D643 signed (D651): docs/statements/base-D643/.
 # Not yet signed: S7c (an open obligation).
 docs/statements/s1-summary.lean.txt	c092ec5c00355d8f1e7e8a37b9ced85379348596cfccdfdbb218d4e100909fa6	
 docs/statements/cycle-s3-s7.lean.txt	1c7cafd436ea0e5d483033b0e73165fd3b484f821e63a2d46d90690acc6bb955	
@@ -21,3 +22,5 @@ docs/statements/new-card/S3ThinV2.lean.txt	649be1ebc6beb5f306b89ccb7ec1a4df82ce8
 docs/statements/new-card/SignedProps.lean.txt	6ae04ee160b05a4c8bcc62bdbc99939c892a296638f7705736244a61e2f79f95	
 docs/statements/l2/D601-L2-generic.lean.txt	48df871fdc46b77ce5c3bfc165b997380b2f0959de8de7bd390ee70535256ea4	
 docs/statements/l2/D601-L2Sat-generic.lean.txt	c671c4e4508b7e816f6f4544d43b5514d3c068ae32bad844cc9c6b14c113ec8c	
+docs/statements/l2-D618/D601-L2Sat-generic-amend.lean.txt	e80555b583b94cce6651d4d13425da31331d7109c01fd33b213533c4f38e4f75	
+docs/statements/l2-D618/D601-RefConfigR1.lean.txt	6286fd571256e364d7cc2e4e97ddff13d8e6d5cf9a25d5bc7da6e58cb1e310eb	
