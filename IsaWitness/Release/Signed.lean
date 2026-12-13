@@ -3,6 +3,7 @@ public import IsaWitness.Release.Interface.Card
 public import IsaWitness.ModelIface.Core.Export.S1
 public import IsaWitness.ModelIface.Arch.Export.C3
 public import IsaWitness.Cycle.Export.S7
+public import IsaWitness.ModelIface.Arch.Export.S6
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 
 /-! # Release.Signed (sink): the L1 card from the namespaces' exports
@@ -42,13 +43,17 @@ theorem s1ProgRespects : S1ProgRespects := @IsaWitness.Export.S1.prog_respects
 /-- The L1 card from the exports; each remaining hypothesis is an open obligation
 (no export yet). -/
 theorem card_of_exports
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntrySecurityState.Facts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.S6Frames.Facts]
     (s3 : S3CardV2 @LandScopeQ357S)
-    (s4 : s4_fetchInstr_stmt) (s5 : s5_endOfInstruction_stmt) (s6 : s6_exceptionEntry_stmt)
+    (s4 : s4_fetchInstr_stmt) (s5 : s5_endOfInstruction_stmt)
     (s7c : s7_decoder_coverage_stmt)
     (c1 : ArchFacts.IdRegMrsTrap) (c2a : ArchFacts.CfgAtControlLocal)
     (c2b : ArchFacts.TranslationStable)
     (c3d : ArchFacts.WalkUpdatePreservesEl0Read) : L1Card :=
-  ⟨s1Lattice, s1Rules, s1ProgRespects, s3, s4, s5, s6,
+  ⟨s1Lattice, s1Rules, s1ProgRespects, s3, s4, s5,
+    IsaWitness.Export.S6.s6_exceptionEntry,
     IsaWitness.Export.S7.classifySound, IsaWitness.Export.S7.classifyComplete,
     IsaWitness.Export.S7.classifyDecodeAgrees, s7c, c1, c2a, c2b,
     IsaWitness.Export.C3.walkUpdateIsFlags, IsaWitness.Export.C3.updateBytesFrame,
