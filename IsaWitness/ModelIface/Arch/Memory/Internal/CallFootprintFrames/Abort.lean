@@ -5,6 +5,7 @@ module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Defs.CallFootprintFrames.Shared
+public import IsaWitness.ModelIface.Arch.Memory.Internal.CallFootprintExtraFrames.TakeException
 
 @[expose] public noncomputable section
 variable [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
@@ -37,7 +38,7 @@ set_option isawitness.sourceFrame.projectionFacts
     s.Std.Mem.CallFootprintCore.writeReg_SP_EL3,IsaWitness.Std.Mem.CallFootprintCore.writeReg_TSTA\
     TE,IsaWitness.Std.Mem.CallFootprintCore.writeReg_FFR,IsaWitness.Std.Mem.CallFootprintCore.writ\
     eReg_PC,IsaWitness.Std.Mem.CallFootprintCore.writeReg_ZA,IsaWitness.Std.Mem.CallFootprintCore.\
-    writeReg_BranchTaken" in
+    writeReg_BranchTaken,IsaWitness.Std.Mem.CallFootprintExtraFrames.takeException_outside" in
 source_projection_frame abort_outside :
   (fun (va : BitVec 64) (fault : FaultRecord) => AArch64_Abort va fault) using memOutside
 

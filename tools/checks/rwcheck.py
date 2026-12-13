@@ -1083,6 +1083,7 @@ def land_build(worktree, sha, v):
     parts = core_parts()
     LAND_LOGS.mkdir(parents=True, exist_ok=True)
     log = LAND_LOGS / f"{sha}-{int(time.time())}.log"
+    LAND_RUN["log"], LAND_RUN["parts"], LAND_RUN["placed"] = log, parts, {}
     times_now, keys = stored_times(worktree)
     # A module built earlier but with no valid stored time for its current key (untagged, discarded, or built
     # outside land) must be rebuilt so land times it: delete its trace file, which makes Lake rebuild it and its
@@ -1094,7 +1095,7 @@ def land_build(worktree, sha, v):
             trace = lake / "build/lib/lean" / (m.replace(".", "/") + ".trace")
             if trace.is_file():
                 trace.unlink()
-    t0, placed = time.monotonic(), {}
+    t0, placed = time.monotonic(), LAND_RUN["placed"]
     with log.open("w") as w:
         for cmd in (["lake", "-d", "model", "build"], ["lake", "build"]):
             w.write(f"$ {' '.join(cmd)}\n")
@@ -1110,6 +1111,8 @@ def land_build(worktree, sha, v):
         retimed = retime_converted(worktree, log, parts, placed)
     keys, times = trace_keys(worktree), log_times([log])
     on_a725 = 0
+    if v["C4 module-time"]:                # D794: a failed or killed build stores nothing (no D740 re-time ran, and a
+        times = {}                         # kill can leave partial or skewed times); the next land re-measures
     with TIMES.open("a") as w:
         for module, t in sorted(times.items()):
             if module in keys:
@@ -1123,29 +1126,88 @@ def land_build(worktree, sha, v):
             "re-timed on A725 (D740)": ", ".join(retimed) if retimed else "none needed"}
 
 
+LAND_RUN = {}
+
+
+def land_repair(worktree, tree):
+    """D791 race repair: after the land's build, a module of the candidate with no Lake trace, or with no valid stored
+    time for its current build key (its trace or outputs were changed by something else while the land ran, or its
+    first build left no Built line), is rebuilt once inside the land, pinned like the build, and timed from that
+    rebuild; the log gains the rebuild and the store rows cite it. A module still missing afterwards fails C4 as
+    before. Returns the repaired modules."""
+    log, parts, placed = LAND_RUN["log"], LAND_RUN["parts"], LAND_RUN["placed"]
+    times, keys = stored_times(worktree)
+    miss = sorted(m for m in tree.modules if m not in keys or m not in times)
+    if not miss or len(miss) > 200:
+        return []
+    for lake in [Path(worktree) / ".lake"] + [p / ".lake" for p in Path(worktree).iterdir() if p.is_dir()]:
+        for m in miss:
+            trace = lake / "build/lib/lean" / (m.replace(".", "/") + ".trace")
+            if trace.is_file():
+                trace.unlink()
+    with log.open("a") as w:
+        w.write(f"$ lake build {' '.join(miss)}   # D791 repair: no trace or no valid time after the build\n")
+        w.flush()
+        env = {k: x for k, x in os.environ.items() if k != "LEAN_NUM_THREADS"}
+        proc = subprocess.Popen(["lake", "build", *miss], cwd=worktree, stdout=w, stderr=subprocess.STDOUT, env=env)
+        pin_and_watch(proc, parts, placed, os.path.realpath(worktree))
+    keys, built = trace_keys(worktree), log_times([log])
+    with TIMES.open("a") as w:
+        for m in miss:
+            if m in keys and m in built:
+                core = placed.get(m, -1)
+                w.write(f"{m}\t{keys[m]}\t{a725_seconds(built[m], parts.get(core) == A725_PART):.3f}\t{CORE_TAG}\t"
+                        f"{log.name}\t{core}\n")
+    return miss
+
+
+RETIME_CORES = (0, 1)        # D797 (boss): A725 cores 0-1 are reserved for the land's solo re-time
+
+
+def idle_a725_core(parts, sample=1.0):
+    """Of the reserved A725 re-time cores (D797), the one least busy over `sample` seconds (from /proc/stat)."""
+    def busy():
+        out = {}
+        for line in Path("/proc/stat").read_text().splitlines():
+            f = line.split()
+            if f[0].startswith("cpu") and f[0][3:].isdigit():
+                v = list(map(int, f[1:]))
+                out[int(f[0][3:])] = (sum(v) - v[3] - v[4], sum(v))
+        return out
+    a, _ = busy(), time.sleep(sample)
+    b = busy()
+    load = {c: (b[c][0] - a[c][0]) / max(b[c][1] - a[c][1], 1) for c in RETIME_CORES if parts.get(c) == A725_PART and c in a}
+    return min(load, key=lambda c: (round(load[c], 2), c)), load
+
+
 def retime_converted(worktree, log, parts, placed):
-    """D740: a module built on an X925 core whose converted time exceeds the C4 cap is rebuilt alone on a free A725
-    core inside the land, and that measurement is its C4 value. The rebuild appends to the same land log (a later
-    Built line for a module is its later build), so the stored row cites the A725 run."""
-    a725 = {c: p for c, p in parts.items() if p == A725_PART}
+    """D740 + D796: a module whose land time exceeds the C4 cap (converted from X925, or measured on an A725 core
+    under the full land load) is rebuilt alone, after the build, on the idler of the reserved A725 cores 0-1 (D797),
+    and that measurement is its C4 value. The rebuild appends to the same land log (a later Built line for a
+    module is its later build), so the stored row cites the solo run."""
     out = []
     for module, t in sorted(log_times([log]).items()):
-        if parts.get(placed.get(module, -1)) == A725_PART or a725_seconds(t, False) <= MODULE_MAX_S:
+        if a725_seconds(t, parts.get(placed.get(module, -1)) == A725_PART) <= MODULE_MAX_S:
             continue
         for lake in [Path(worktree) / ".lake"] + [p / ".lake" for p in Path(worktree).iterdir() if p.is_dir()]:
             trace = lake / "build/lib/lean" / (module.replace(".", "/") + ".trace")
             if trace.is_file():
                 trace.unlink()
-        t0 = time.monotonic()
+        for _ in range(30):                     # wait up to ~30 s for an A725 core under 20% busy
+            core, load = idle_a725_core(parts)
+            if load[core] < 0.2:
+                break
+        t0, was = time.monotonic(), placed.get(module)
         with log.open("a") as w:
-            w.write(f"$ lake build {module}   # D740 re-time on A725 (was {t:.1f} s on core {placed.get(module)})\n")
+            w.write(f"$ lake build {module}   # D740/D796 solo re-time on idle A725 core {core} (busy {load[core]:.0%};"
+                    f" was {t:.1f} s on core {was})\n")
             w.flush()
             env = {k: x for k, x in os.environ.items() if k != "LEAN_NUM_THREADS"}
             proc = subprocess.Popen(["lake", "build", module], cwd=worktree, stdout=w, stderr=subprocess.STDOUT, env=env)
-            pin_and_watch(proc, a725, placed, os.path.realpath(worktree))
+            pin_and_watch(proc, {core: A725_PART}, placed, os.path.realpath(worktree))
         new = log_times([log]).get(module)
-        out.append(f"{module} {a725_seconds(t, False):.1f} -> "
-                   f"{new if new is None else f'{new:.1f}'} A725-s ({time.monotonic() - t0:.1f} s)")
+        out.append(f"{module} {a725_seconds(t, parts.get(was) == A725_PART):.1f} -> "
+                   f"{new if new is None else f'{new:.1f}'} A725-s on core {core} ({time.monotonic() - t0:.1f} s)")
     return out
 
 
@@ -1307,6 +1369,9 @@ def main():
     facts["static checks"] = f"{t1 - t0:.2f} s; generators {time.monotonic() - t1:.2f} s ({runs} distinct command(s))"
     sha = git(a.worktree, "rev-parse", "--short", "HEAD").strip()
     facts.update(land_build(a.worktree, sha, v))
+    if not v["C4 module-time"]:
+        fixed = land_repair(a.worktree, tree)
+        facts["re-built in land (D791 repair)"] = ", ".join(fixed) if fixed else "none needed"
     instance_values(a.worktree, tree, v, facts)
     times, keys = stored_times(a.worktree)
     v["C4 module-time"] += [f"{m}: not built (no Lake trace)" for m in sorted(tree.modules) if m not in keys][:50]
