@@ -2,7 +2,8 @@ module
 public import IsaWitness.Forms.Kit.Writes.Rules
 
 /-!
-# Write-footprint rules for the kit program heads (`SimdReg`, `VectorResult`, `GprResult`, `BtiStep`)
+# Write-footprint rules for the kit program heads (`SimdReg`, `VectorResult`, `GprResult`,
+`BtiStep`)
 -/
 
 open IsaWitness.ModelIface IsaWitness.Std IsaWitness.Forms.Impl

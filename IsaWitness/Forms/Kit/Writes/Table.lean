@@ -3,7 +3,8 @@ public import IsaWitness.Forms.Kit.Writes.Heads
 public import IsaWitness.Forms.Kit.Writes.Walk
 public import IsaWitness.Forms.Kit.Writes.Fp
 
-/-! The write-footprint table: the raise-kind table's rows (`IsaWitness.Forms.Kit.Raises.Table`) with
+/-! The write-footprint table: the raise-kind table's rows (`IsaWitness.Forms.Kit.Raises.Table`)
+with
 each rule lemma replaced by its `Prog.Writes` counterpart (mkdstable.py). FP: `Effects.lower`
 and `processException` (`Kit.Draws.Fp`); the `SafeRaises` delegate is not needed. -/
 
