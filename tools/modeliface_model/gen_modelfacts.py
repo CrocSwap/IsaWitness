@@ -1,0 +1,469 @@
+#!/usr/bin/env python3
+"""Generate ModelIface.Core [F] ModelFacts (D617): one Prop-valued class per Core.P defining module, whose
+fields restate verbatim the Core.P theorems that Arch and Step cite, plus the [X] instances.
+
+Inputs (tree only, so C11 can regenerate):
+  tools/modeliface_model/modelfacts.tsv  name<TAB>defining_module (v10 IsaWitness.Std.* path)
+  IsaWitness/ModelIface/Core/P/**        the theorem sources (Core.P.X = v10 IsaWitness.Std.X)
+Outputs ($RW_GEN_OUT or the tree):
+  IsaWitness/ModelIface/Core/Interface/ModelFacts/<X>.lean   class ModelFacts.<X> : Prop
+  IsaWitness/ModelIface/Core/Export/ModelFacts.lean          instance per class, from Core.P
+  tools/modeliface_model/modelfacts-fields.tsv               v10 name -> class, field (for consumer shims)
+Each field keeps the theorem's file context: its namespace, the file's `open`s, and the section variables
+its statement mentions (as Lean includes them). Field name = v10 short name with '.' -> '_'.
+Usage: gen_modelfacts.py <repo>
+"""
+import os, re, sys
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+OUT = Path(os.environ.get("RW_GEN_OUT") or repo)
+P = repo / "IsaWitness/ModelIface/Core/P"
+IFACE = "IsaWitness/ModelIface/Core/Interface/ModelFacts"
+TOK = re.compile(r"[^\W\d][\w'!?]*")
+
+
+def strip_comments(s):
+    s = re.sub(r"/-.*?-/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), s, flags=re.S)
+    return re.sub(r"--[^\n]*", "", s)
+
+
+def split_header(text):
+    """text starts right after the theorem name. Return the header up to the top-level ':=' / 'where' / '|'."""
+    depth, i = 0, 0
+    while i < len(text):
+        c = text[i]
+        if c in "([{⟨":
+            depth += 1
+        elif c in ")]}⟩":
+            depth -= 1
+        elif depth == 0:
+            if text.startswith(":=", i):
+                return text[:i]
+            if (re.match(r"\n\s*\|", text[i:]) and not re.search(r"\b(match|fun)\b", text[:i])) \
+                    or re.match(r"\swhere\b", text[i:]):
+                return text[:i]
+        i += 1
+    raise ValueError("no ':=' after theorem header")
+
+
+def binders_of(var_text):
+    """`{a b : T} (C : X)` -> [(name, open, close, type)] in order."""
+    out, i = [], 0
+    pairs = {"(": ")", "{": "}", "[": "]", "⦃": "⦄"}
+    while i < len(var_text):
+        c = var_text[i]
+        if c in pairs:
+            depth, j = 1, i + 1
+            while depth:
+                if var_text[j] in pairs:
+                    depth += 1
+                elif var_text[j] in pairs.values():
+                    depth -= 1
+                j += 1
+            inner = var_text[i + 1:j - 1]
+            if ":" in inner and c != "[":
+                names, ty = inner.split(":", 1)
+                for n in names.split():
+                    out.append((n, c, pairs[c], ty.strip()))
+            else:                                   # instance binder, possibly anonymous
+                nm = inner.split(":", 1)[0].strip() if ":" in inner else ""
+                out.append((nm, c, pairs[c], inner.split(":", 1)[1].strip() if ":" in inner else inner.strip()))
+            i = j
+        else:
+            i += 1
+    return out
+
+
+def parse_module(path):
+    """Theorems of a file: short name -> (namespace, header, used variables)."""
+    src = strip_comments(path.read_text())
+    ns, opens, variables, thms = [], [], [], {}
+    forced, pending, local_opens, scopes = set(), set(), [], []
+    universes = sorted(set(re.findall(r"^\s*universe\s+([^\n]*?)(?:\s+in)?\s*$", src, re.M)))
+    auto_false = bool(re.search(r"set_option autoImplicit false", src))
+    lines = src.split("\n")
+    k = 0
+    while k < len(lines):
+        line = lines[k]
+        m = re.match(r"^namespace\s+(\S+)", line)
+        if m:                                       # variables/opens are scoped to namespace/section
+            scopes.append(("ns", len(variables), len(opens)))
+            ns.append(m.group(1)); k += 1; continue
+        m = re.match(r"^(?:noncomputable\s+)?section\b(\s+\S+)?\s*$", line)
+        if m:
+            scopes.append(("sec", len(variables), len(opens))); k += 1; continue
+        m = re.match(r"^end\b(\s+\S+)?\s*$", line)
+        if m and scopes:
+            kind, nv, no = scopes.pop()
+            del variables[nv:]; del opens[no:]
+            if kind == "ns" and ns:
+                ns.pop()
+            k += 1; continue
+        m = re.match(r"^\s*open\s+(.*?)\s+in\s*$", line)
+        if m:                                       # `open X in` scopes over the next declaration only
+            local_opens.append(m.group(1).strip()); k += 1; continue
+        m = re.match(r"^(\s*)open\s+(.*)$", line)
+        if m and not line.rstrip().endswith(" in"):
+            text = m.group(2).strip()
+            while k + 1 < len(lines) and re.match(r"^\s{2,}\S", lines[k + 1]) and not text.endswith(")"):
+                k += 1; text += " " + lines[k].strip()
+            opens.append(text); k += 1; continue
+        m = re.match(r"^\s*include\s+(.*?)(\s+in)?\s*$", line)
+        if m:
+            (pending if m.group(2) else forced).update(m.group(1).split()); k += 1; continue
+        m = re.match(r"^\s*variable\s+(.*)$", line)
+        if m:
+            text = m.group(1)
+            while k + 1 < len(lines) and lines[k + 1].startswith("    "):
+                k += 1; text += " " + lines[k].strip()
+            variables += binders_of(text); k += 1; continue
+        if re.match(r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*(def|abbrev|lemma|instance)\b",
+                    line):
+            pending.clear()
+        m = re.match(r"^(?:@\[[^\]]*\]\s*)*(?:(?:protected|nonrec)\s+)*theorem\s+(\S+)", line)
+        if m:
+            name = m.group(1)
+            rest = line[m.end():] + "\n" + "\n".join(lines[k + 1:k + 200])
+            raw = split_header(rest)
+            hdr = (raw, m.end())
+            used = set(TOK.findall(raw)) | forced | pending
+            # A section variable the theorem rebinds in its own leading binders is not free in the
+            # statement, so Lean does not include it (MpamEL0 `effEL_cases (r : Regs)` under `variable (r)`).
+            used -= leading_binder_names(raw) - forced - pending
+            pending.clear()
+            inc, changed = [], True
+            names = {v[0] for v in variables}
+            while changed:                          # close over variables mentioned in included types
+                changed = False
+                for v in variables:
+                    if v not in inc and (v[0] in used or (v[1] == "[" and set(TOK.findall(v[3])) & names
+                                                          and set(TOK.findall(v[3])) & names <= used)):
+                        inc.append(v); used |= set(TOK.findall(v[3])); changed = True
+            inc = [v for v in variables if v in inc]
+            thms[name] = (".".join(ns), hdr, inc, list(opens) + local_opens, universes, auto_false)
+            local_opens = []
+        k += 1
+    return thms
+
+
+def leading_binder_names(raw):
+    """Names bound by the bracketed binders before a theorem's main colon."""
+    out, i, pairs = set(), 0, {"(": ")", "{": "}", "[": "]", "⦃": "⦄"}
+    while True:
+        while i < len(raw) and raw[i].isspace():
+            i += 1
+        if i >= len(raw) or raw[i] not in pairs:
+            return out
+        op, depth, j = raw[i], 0, i
+        while j < len(raw):
+            if raw[j] in pairs: depth += 1
+            elif raw[j] in pairs.values(): depth -= 1
+            if depth == 0: break
+            j += 1
+        grp = raw[i + 1:j]
+        if op != "[" and ":" in grp:
+            out |= set(TOK.findall(grp.split(":", 1)[0]))
+        i = j + 1
+
+
+def field_lines(fname, hdr, inc):
+    """The field, keeping the statement's original line layout (do/match/structure instances are
+    layout-sensitive): binders on the first line(s), the type re-indented relative to its own lines."""
+    raw, col0 = hdr
+    pre = " ".join(f"{o}{n + ' : ' if n else ''}{t}{c}" for n, o, c, t in inc)
+    depth, i = 0, 0
+    while i < len(raw):
+        if raw[i] in "([{⦃⟨":
+            depth += 1
+        elif raw[i] in ")]}⦄⟩":
+            depth -= 1
+        elif depth == 0 and raw[i] == ":" and not raw.startswith(":=", i):
+            break
+        i += 1
+    binders = " ".join(raw[:i].split())
+    allb = " ".join(x for x in (pre, binders) if x)
+    tlines, pos = [], i + 1
+    first = True
+    for n, ln in enumerate(raw[pos:].split("\n")):
+        if n == 0:
+            line_start = raw.rfind("\n", 0, pos) + 1
+            col = (col0 if line_start == 0 else 0) + (pos - line_start)
+            txt = ln.lstrip(); col += len(ln) - len(txt)
+        else:
+            txt = ln.lstrip(); col = len(ln) - len(txt)
+        if txt.strip():
+            tlines.append((col, txt.rstrip()))
+    base = min(c for c, _ in tlines)
+    out = wrap(f"{fname} : ∀ {allb}," if allb else f"{fname} :", "  ")
+    for c, t in tlines:
+        ind = " " * (6 + c - base)
+        out += [ind + t] if len(ind + t) <= 100 else wrap(t, ind)
+    return out
+
+
+def wrap(text, indent):
+    """Break a long field line at spaces (outside nothing smart: continuation lines get deeper indent)."""
+    out, cur = [], indent
+    for w in text.split(" "):
+        if len(cur) + len(w) + 1 > 100 and cur.strip():
+            out.append(cur.rstrip()); cur = indent + "    "
+        cur += w + " "
+    out.append(cur.rstrip())
+    return out
+
+
+F_NS = set()
+_ns_dirs = [repo / "IsaWitness/ModelIface/Core/Interface", repo / "IsaWitness/Base"]
+if os.environ.get("MF_TOOLS_SRC"):
+    _ns_dirs.append(Path(os.environ["MF_TOOLS_SRC"]))   # Core.Tools ([T]) namespaces may be opened too
+for d in _ns_dirs:
+    for f in d.rglob("*.lean") if d.is_dir() else []:
+        t = strip_comments(f.read_text())
+        stack = []
+        for line in t.split("\n"):
+            m = re.match(r"^namespace\s+(\S+)", line)
+            if m:
+                stack.append(m.group(1)); full = ".".join(stack); parts = full.split(".")
+                F_NS.update(".".join(parts[:i]) for i in range(1, len(parts) + 1)); continue
+            m = re.match(r"^end\s+(\S+)", line)
+            if m and stack:
+                stack.pop(); continue
+            m = re.match(r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*"
+                         r"(?:def|abbrev|structure|class|inductive)\s+([\w.]+)", line)
+            if m and "." in m.group(1):
+                full = ".".join(stack + m.group(1).split(".")[:-1]); parts = full.split(".")
+                F_NS.update(".".join(parts[:i]) for i in range(1, len(parts) + 1))
+rows = [l.split("\t") for l in (repo / "tools/modeliface_model/modelfacts.tsv").read_text().splitlines()[1:]
+        if l.strip()]
+want, citers, UNIV = {}, {}, {}
+for r in rows:
+    if r[1].startswith("IsaWitness.Std."):
+        want.setdefault(r[1], []).append(r[0])
+        citers[r[0]] = {c.strip() for c in re.split(r"[,+ ]", r[2]) if c.strip()} if len(r) > 2 else set()
+fields_tsv, classes, missing = ["v10_name\tclass\tfield"], [], []
+# DEV-ONLY (D623): Core.P modules whose defs are held out of ModelDefs; a class whose import closure reaches
+# one cannot be [F] yet, so it is listed in modelfacts-pending.tsv instead of generated.
+PENDING = {l.strip() for l in os.environ.get("MF_PENDING", "").split(",") if l.strip()}
+pending_rows = ["class\tblocked_by\tfields"]
+_held = {}
+
+
+def held_defs(r):
+    """Short names of the defs declared in Core.P module r (and r.Defs): held out of ModelDefs (D623)."""
+    if r not in _held:
+        out = set()
+        for f in (P / (r.replace(".", "/") + ".lean"), P / (r.replace(".", "/") + "/Defs.lean")):
+            if f.is_file():
+                out |= {m.split(".")[-1] for m in re.findall(
+                    r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*"
+                    r"(?:def|abbrev|structure|inductive|class)\s+([\w.']+)", f.read_text(), re.M)}
+        _held[r] = out
+    return _held[r]
+# D651: facts proved in Core.Tools helpers ([T], model tooling) are cited from Tools by ModelIface
+# consumers directly, not through a ModelFacts class (tools/modeliface_model/tools-map.tsv).
+TOOLS_RELS, in_tools = {}, []
+_tm = repo / "tools/modeliface_model/tools-map.tsv"
+if _tm.is_file():
+    for _ln in _tm.read_text().splitlines()[1:]:
+        _old, _new = _ln.split("\t")
+        if ".Core.P." in _old:
+            TOOLS_RELS[_old.split(".Core.P.", 1)[1]] = _new
+# Single theorems the D665 tactic split moved from Core.P into Core.Tools.Helpers with their macros
+# (tactic_split.py SPLIT_EXTRA, e.g. jpG): env MF_TOOLS_NAMES="<v10 name>=<Tools module>,...".
+TOOLS_NAMES = dict(x.split("=", 1) for x in os.environ.get("MF_TOOLS_NAMES", "").split(",") if "=" in x)
+for mod in sorted(want):
+    n_cls, n_fld = len(classes), len(fields_tsv)
+    rel = mod[len("IsaWitness.Std."):]
+    src = P / (rel.replace(".", "/") + ".lean")
+    if not src.is_file() and rel in TOOLS_RELS:
+        in_tools += [(n, TOOLS_RELS[rel]) for n in want[mod]]; continue
+    if not src.is_file():
+        missing += [(n, "no source " + str(src.relative_to(repo))) for n in want[mod]]; continue
+    thms = parse_module(src)
+    cls = "IsaWitness.ModelIface.ModelFacts." + rel + ".Facts"   # not the bare short name: it would shadow
+    body, by_ns = [], {}
+    for full in sorted(want[mod]):
+        hit = [(s, t) for s, t in thms.items() if (t[0] + "." + s if t[0] else s) == full]
+        if not hit and full in TOOLS_NAMES:
+            in_tools.append((full, TOOLS_NAMES[full])); continue
+        if not hit:
+            missing.append((full, "not a theorem in " + str(src.relative_to(repo)))); continue
+        s, (nsx, hdr, inc, opens, univs, auto_false) = hit[0]
+        by_ns.setdefault((nsx, tuple(opens), tuple(univs), auto_false), []).append((s.replace(".", "_"), (hdr, inc), full))
+    if not by_ns:
+        continue
+    ctxs = sorted(by_ns)
+    for idx, (nsx, opens, univs, auto_false) in enumerate(ctxs):
+        key = (nsx, opens, univs, auto_false)
+        toks = set()
+        for _, (hdr, inc), _ in by_ns[key]:
+            toks |= set(TOK.findall(hdr[0])) | {t for v in inc for t in TOK.findall(v[3])}
+        cname = cls if len(ctxs) == 1 else f"{cls}.Part{idx}"
+        classes.append((cname, rel, [(f, full) for f, _, full in by_ns[key]]))
+        if nsx:
+            body.append(f"namespace {nsx}")
+        for o in opens:
+            m2 = re.match(r"^(\S+)\s*\(([^)]*)\)\s*$", o)
+            if m2:                                  # selective open: keep only names the fields use
+                keep = [x for x in m2.group(2).split() if x in toks]
+                if keep:
+                    body.append(f"open {m2.group(1)} ({' '.join(keep)})")
+                continue
+            if "(" in o or "hiding" in o or "renaming" in o:
+                body.append(f"open {o}"); continue
+            pre = nsx.split(".") if nsx else []
+            nss = [x for x in o.split() if x.split(".")[0] in ("Sail", "ArmFull") or x in F_NS
+                   or any(".".join(pre[:i] + [x]) in F_NS for i in range(1, len(pre) + 1))]
+            for i in range(0, len(nss), 3):
+                body.append("open " + " ".join(nss[i:i + 3]))
+        for u in univs:
+            body.append(f"universe {u}")
+        body.append(f"set_option autoImplicit {'false' if auto_false else 'true'} in")
+        body.append(f"/-- Facts restated from `Core.P.{rel}` (verbatim statements). -/")
+        body.append(f"class _root_.{cname} : Prop where")
+        fl, nu = [], [0]
+        def fresh(m):                               # a Prop class field cannot have `Sort _`: name it
+            nu[0] += 1
+            return f"{m.group(1)} u_mf{nu[0]}"
+        for f, (hdr, inc), full in by_ns[key]:
+            fl += [re.sub(r"\b(Sort|Type) _", fresh, x) for x in field_lines(f, hdr, inc)]
+            fields_tsv.append(f"{full}\t{cname}\t{f}")
+        UNIV[cname] = nu[0]
+        if nu[0]:
+            body.insert(len(body) - 2, "universe " + " ".join(f"u_mf{i}" for i in range(1, nu[0] + 1)))
+        body += fl
+        if nsx:
+            body.append(f"end {nsx}")
+        body.append("")
+    def defs_of(r):
+        return (repo / f"IsaWitness/ModelIface/Core/Interface/ModelDefs/{r.replace('.', '/')}.lean").is_file()
+    imports, seen, todo = ["IsaWitness.ModelIface.Core.Interface.S1"], set(), [rel]
+    while todo:                                 # [F] closure of the source's imports, through Core.P
+        r = todo.pop()
+        if r in seen:
+            continue
+        seen.add(r)
+        if defs_of(r):
+            imports.append(f"IsaWitness.ModelIface.Core.Interface.ModelDefs.{r}")
+        f2 = P / (r.replace(".", "/") + ".lean")
+        if not f2.is_file():
+            continue
+        for m in re.findall(r"^(?:public )?(?:meta )?import\s+(\S+)", f2.read_text(), re.M):
+            if m.startswith("IsaWitness.ModelIface.Core.P."):
+                todo.append(m[len("IsaWitness.ModelIface.Core.P."):])
+            elif not m.startswith(("Lean", "Init")):
+                imports.append(m)
+    ftoks = set(TOK.findall(" ".join(body)))
+    hit = sorted(r for r in seen & PENDING if ftoks & held_defs(r))
+    if hit:
+        for cname, _, fs in classes[n_cls:]:
+            pending_rows.append(f"{cname}\t{','.join(hit)}\t{len(fs)}")
+        del classes[n_cls:]; del fields_tsv[n_fld:]
+        continue
+    imports = [m for m in imports if not any(m.endswith("ModelDefs." + r) for r in PENDING)]
+    head = ["module"] + [f"public import {m}" for m in dict.fromkeys(imports)] + [
+        "@[expose] public section", "/-!", f"# IsaWitness.ModelIface.Core.Interface.ModelFacts.{rel}", "",
+        "[F], D617; GENERATED by `tools/modeliface_model/gen_modelfacts.py`. Do not edit.", "-/",
+        ""]
+    out = OUT / IFACE / (rel.replace(".", "/") + ".lean")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(head + body))
+exp = ["module"] + sorted({f"public import IsaWitness.ModelIface.Core.P.{rel}" for _, rel, _ in classes}) + \
+    sorted({f"public import IsaWitness.ModelIface.Core.Interface.ModelFacts.{rel}" for _, rel, _ in classes}) + [
+    "public section", "/-!", "# IsaWitness.ModelIface.Core.Export.ModelFacts", "",
+    "[X], D617; GENERATED by `tools/modeliface_model/gen_modelfacts.py`. Release uses these instances to",
+    "discharge the `ModelFacts.*` hypotheses of Arch and Step.", "-/", ""]
+for cname, rel, fs in classes:
+    n = UNIV.get(cname, 0)
+    if n:
+        us = [f"u_mf{i}" for i in range(1, n + 1)]
+        exp += ["universe " + " ".join(us), f"instance : {cname}.{{{','.join(us)}}} where"]
+    else:
+        exp.append(f"instance : {cname} where")
+    for f, full in fs:
+        exp += wrap(f"{f} := @{full}", "  ")
+    exp.append("")
+# Consumer umbrellas (runtime-arch): one class per citing sibling, one instance-implicit field per fact class;
+# its projections are instances, so `variable [ModelFacts.ForArch]` makes every cited fact class available.
+umbrellas = {}
+for cname, rel, fs in classes:
+    for who in sorted({c for _, full in fs for c in citers.get(full, set())}):
+        umbrellas.setdefault(who, []).append((cname, rel))
+# Extra generated classes for an umbrella, beyond its citers (runtime-arch 11:05Z: classes whose fields
+# Arch-used Core.Tools.Helpers tactics quote). Env MF_UMB_ADD="Arch:Model.Closure.CS,Model.Closure.RL".
+for _spec in [x for x in os.environ.get("MF_UMB_ADD", "").split(";") if x.strip()]:
+    _who, _rels = _spec.split(":", 1)
+    for _rel in [r.strip() for r in _rels.split(",") if r.strip()]:
+        _hit = [(c, r) for c, r, _ in classes if r == _rel]
+        if not _hit:
+            sys.exit(f"MF_UMB_ADD: no generated class for {_rel}")
+        if _hit[0] not in umbrellas.setdefault(_who, []):
+            umbrellas[_who].append(_hit[0])
+def ufields(cname):
+    """Umbrella fields for one fact class: (field name, class term). A universe-polymorphic class (a
+    `Sort _` fact such as `jpG`) cannot sit in a Prop field unapplied, so it is bundled at levels 0 and 1."""
+    base = cname[len("IsaWitness.ModelIface.ModelFacts."):].removesuffix(".Facts").replace(".", "_")
+    n = UNIV.get(cname, 0)
+    if not n:
+        return [(base, cname)]
+    return [(f"{base}_u{L}", f"{cname}.{{{','.join([str(L)] * n)}}}") for L in (0, 1)]
+
+
+# Hand-listed extra umbrella fields (D661): Prop classes declared beside data-only builders in ModelDefs,
+# whose instances Core.P proves. tools/modeliface_model/umbrella-extra.tsv:
+# umbrella <TAB> field <TAB> class <TAB> [F] module declaring it <TAB> Core.P module with the instance.
+EXTRA = {}
+_ue = repo / "tools/modeliface_model/umbrella-extra.tsv"
+if _ue.is_file():
+    for _ln in _ue.read_text().splitlines():
+        if _ln.strip() and not _ln.startswith("#"):
+            _w, _f, _c, _m, _p = _ln.split("\t")
+            EXTRA.setdefault(_w, []).append((_f, _c, _m, _p))
+for who, cls in sorted(umbrellas.items()):
+    uname = f"IsaWitness.ModelIface.ModelFacts.For{who}"
+    fs = [x for cname, _ in cls for x in ufields(cname)] + [(f, c) for f, c, _, _ in EXTRA.get(who, [])]
+    lines = ["module"] + sorted({f"public import IsaWitness.ModelIface.Core.Interface.ModelFacts.{rel}"
+                                  for _, rel in cls} | {f"public import {m}" for _, _, m, _ in EXTRA.get(who, [])}) + [
+        "@[expose] public section", "/-!", f"# {uname} ([F], D617; GENERATED by gen_modelfacts.py)", "",
+        f"Every ModelFacts class that {who} cites, bundled: `variable [{uname}]` brings them all into scope.",
+        "-/", "", f"class {uname} : Prop where"]
+    lines += [f"  {f} : {t}" for f, t in fs] + [""]
+    lines += [f"attribute [instance] {uname}.{f}" for f, _ in fs]
+    o2 = OUT / IFACE / f"For{who}.lean"
+    o2.parent.mkdir(parents=True, exist_ok=True)
+    o2.write_text("\n".join(lines) + "\n")
+    exp[1:1] = [f"public import IsaWitness.ModelIface.Core.Interface.ModelFacts.For{who}"] + sorted(
+        {f"import {pm}" for _, _, _, pm in EXTRA.get(who, [])})
+    exp.append(f"instance : {uname} where")
+    exp += [f"  {f} := inferInstance" for f, _ in fs] + [""]
+print("umbrellas", {w: len(c) for w, c in umbrellas.items()})
+(OUT / "IsaWitness/ModelIface/Core/Export").mkdir(parents=True, exist_ok=True)
+(OUT / "IsaWitness/ModelIface/Core/Export/ModelFacts.lean").write_text("\n".join(exp))
+(OUT / "tools/modeliface_model").mkdir(parents=True, exist_ok=True)
+(OUT / "tools/modeliface_model/modelfacts-fields.tsv").write_text("\n".join(fields_tsv) + "\n")
+(OUT / "tools/modeliface_model/modelfacts-pending.tsv").write_text("\n".join(pending_rows) + "\n")
+print("pending (D623)", len(pending_rows) - 1)
+# The declaring module of each in-tools fact: a helper may have been split (e.g. LocAlg.Copy),
+# so look the short name up in the Tools sources (MF_TOOLS_SRC) when they are at hand.
+_tsrc = Path(os.environ.get("MF_TOOLS_SRC", str(repo / "IsaWitness/ModelIface/Core/Tools")))
+if _tsrc.is_dir():
+    _decl = {}
+    for _f in sorted(_tsrc.rglob("*.lean")):
+        _mod = ".".join(_f.relative_to(_tsrc.parents[3]).with_suffix("").parts)
+        for _m in re.finditer(r"^(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?theorem\s+(\S+)",
+                              _f.read_text(), re.M):
+            _decl.setdefault((_mod.rsplit(".", 1)[0], _m.group(1)), _mod)
+            _decl.setdefault(("*", _m.group(1)), _mod)
+    def _where(n, m):
+        short = n.rsplit(".", 1)[1]
+        for (base, nm), mod in _decl.items():
+            if nm == short and (mod == m or mod.startswith(m + ".")):
+                return mod
+        return m
+    in_tools = [(n, _where(n, m)) for n, m in in_tools]
+(OUT / "tools/modeliface_model/modelfacts-in-tools.tsv").write_text(
+    "fact\ttools module\n" + "".join(f"{n}\t{m}\n" for n, m in sorted(in_tools)))
+print(f"classes {len(classes)} fields {len(fields_tsv) - 1} missing {len(missing)} in-tools {len(in_tools)}")
+for n, why in missing[:40]:
+    print("  missing", n, "--", why)
