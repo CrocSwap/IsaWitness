@@ -32,7 +32,7 @@ def Forms.LogicalImm.Eor.data : FormData Forms.LogicalImm.Eor.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LogicalImm.And.data : FormData Forms.LogicalImm.And.form where
@@ -46,7 +46,7 @@ def Forms.LogicalImm.And.data : FormData Forms.LogicalImm.And.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LogicalImm.Orr.data : FormData Forms.LogicalImm.Orr.form where
@@ -60,7 +60,7 @@ def Forms.LogicalImm.Orr.data : FormData Forms.LogicalImm.Orr.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LogicalImm.Ands.data : FormData Forms.LogicalImm.Ands.form where
@@ -74,7 +74,7 @@ def Forms.LogicalImm.Ands.data : FormData Forms.LogicalImm.Ands.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

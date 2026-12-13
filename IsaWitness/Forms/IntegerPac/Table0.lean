@@ -32,7 +32,7 @@ def Forms.IntegerPac.Pacga.data : FormData Forms.IntegerPac.Pacga.form where
   calls := Forms.System.PacHint.calls
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.IntegerPac.Pacib.data : FormData Forms.IntegerPac.Pacib.form where
@@ -45,7 +45,7 @@ def Forms.IntegerPac.Pacib.data : FormData Forms.IntegerPac.Pacib.form where
   calls := Forms.System.PacHint.calls
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.IntegerPac.Xpac.data : FormData Forms.IntegerPac.Xpac.form where
@@ -58,7 +58,7 @@ def Forms.IntegerPac.Xpac.data : FormData Forms.IntegerPac.Xpac.form where
   calls := Forms.System.PacHint.calls
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.IntegerPac.Autia.data : FormData Forms.IntegerPac.Autia.form where
@@ -71,7 +71,7 @@ def Forms.IntegerPac.Autia.data : FormData Forms.IntegerPac.Autia.form where
   calls := Forms.System.PacHint.calls
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.IntegerPac.Pacda.data : FormData Forms.IntegerPac.Pacda.form where
@@ -84,7 +84,7 @@ def Forms.IntegerPac.Pacda.data : FormData Forms.IntegerPac.Pacda.form where
   calls := Forms.System.PacHint.calls
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.IntegerPac.Autda.data : FormData Forms.IntegerPac.Autda.form where
@@ -97,7 +97,7 @@ def Forms.IntegerPac.Autda.data : FormData Forms.IntegerPac.Autda.form where
   calls := Forms.System.PacHint.calls
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.IntegerPac.Autdb.data : FormData Forms.IntegerPac.Autdb.form where
@@ -110,7 +110,7 @@ def Forms.IntegerPac.Autdb.data : FormData Forms.IntegerPac.Autdb.form where
   calls := Forms.System.PacHint.calls
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.IntegerPac.Pacia.data : FormData Forms.IntegerPac.Pacia.form where
@@ -123,7 +123,7 @@ def Forms.IntegerPac.Pacia.data : FormData Forms.IntegerPac.Pacia.form where
   calls := Forms.System.PacHint.calls
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.IntegerPac.Pacdb.data : FormData Forms.IntegerPac.Pacdb.form where
@@ -136,7 +136,7 @@ def Forms.IntegerPac.Pacdb.data : FormData Forms.IntegerPac.Pacdb.form where
   calls := Forms.System.PacHint.calls
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.IntegerPac.Autib.data : FormData Forms.IntegerPac.Autib.form where
@@ -149,7 +149,7 @@ def Forms.IntegerPac.Autib.data : FormData Forms.IntegerPac.Autib.form where
   calls := Forms.System.PacHint.calls
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

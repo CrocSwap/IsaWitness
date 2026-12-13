@@ -32,7 +32,7 @@ def Forms.Reversal.Rev32.data : FormData Forms.Reversal.Rev32.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Reversal.Rev16.data : FormData Forms.Reversal.Rev16.form where
@@ -46,7 +46,7 @@ def Forms.Reversal.Rev16.data : FormData Forms.Reversal.Rev16.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Reversal.Rbit.data : FormData Forms.Reversal.Rbit.form where
@@ -60,7 +60,7 @@ def Forms.Reversal.Rbit.data : FormData Forms.Reversal.Rbit.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Reversal.Rev.data : FormData Forms.Reversal.Rev.form where
@@ -74,7 +74,7 @@ def Forms.Reversal.Rev.data : FormData Forms.Reversal.Rev.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

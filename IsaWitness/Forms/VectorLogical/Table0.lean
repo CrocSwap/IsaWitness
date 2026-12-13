@@ -35,7 +35,7 @@ def Forms.VectorLogical.BicImm.data : FormData Forms.VectorLogical.BicImm.form w
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.Movi.data : FormData Forms.VectorLogical.Movi.form where
@@ -49,7 +49,7 @@ def Forms.VectorLogical.Movi.data : FormData Forms.VectorLogical.Movi.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.Bsl.data : FormData Forms.VectorLogical.Bsl.form where
@@ -65,7 +65,7 @@ def Forms.VectorLogical.Bsl.data : FormData Forms.VectorLogical.Bsl.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.Not.data : FormData Forms.VectorLogical.Not.form where
@@ -81,7 +81,7 @@ def Forms.VectorLogical.Not.data : FormData Forms.VectorLogical.Not.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.Eor.data : FormData Forms.VectorLogical.Eor.form where
@@ -97,7 +97,7 @@ def Forms.VectorLogical.Eor.data : FormData Forms.VectorLogical.Eor.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.Mvni.data : FormData Forms.VectorLogical.Mvni.form where
@@ -111,7 +111,7 @@ def Forms.VectorLogical.Mvni.data : FormData Forms.VectorLogical.Mvni.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.BicReg.data : FormData Forms.VectorLogical.BicReg.form where
@@ -128,7 +128,7 @@ def Forms.VectorLogical.BicReg.data : FormData Forms.VectorLogical.BicReg.form w
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.Orn.data : FormData Forms.VectorLogical.Orn.form where
@@ -144,7 +144,7 @@ def Forms.VectorLogical.Orn.data : FormData Forms.VectorLogical.Orn.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.Bif.data : FormData Forms.VectorLogical.Bif.form where
@@ -160,7 +160,7 @@ def Forms.VectorLogical.Bif.data : FormData Forms.VectorLogical.Bif.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.Bit.data : FormData Forms.VectorLogical.Bit.form where
@@ -176,7 +176,7 @@ def Forms.VectorLogical.Bit.data : FormData Forms.VectorLogical.Bit.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.OrrReg.data : FormData Forms.VectorLogical.OrrReg.form where
@@ -193,7 +193,7 @@ def Forms.VectorLogical.OrrReg.data : FormData Forms.VectorLogical.OrrReg.form w
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.And.data : FormData Forms.VectorLogical.And.form where
@@ -209,7 +209,7 @@ def Forms.VectorLogical.And.data : FormData Forms.VectorLogical.And.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.FmovImmediate.data : FormData Forms.VectorLogical.FmovImmediate.form where
@@ -223,7 +223,7 @@ def Forms.VectorLogical.FmovImmediate.data : FormData Forms.VectorLogical.FmovIm
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.FmovHalfImmediate.data : FormData
@@ -238,7 +238,7 @@ def Forms.VectorLogical.FmovHalfImmediate.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorLogical.OrrImm.data : FormData Forms.VectorLogical.OrrImm.form where
@@ -252,7 +252,7 @@ def Forms.VectorLogical.OrrImm.data : FormData Forms.VectorLogical.OrrImm.form w
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

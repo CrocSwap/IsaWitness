@@ -31,7 +31,7 @@ def Forms.FlagManipulate.Cfinv.data : FormData Forms.FlagManipulate.Cfinv.form w
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.FlagManipulate.Setf.data : FormData Forms.FlagManipulate.Setf.form where
@@ -46,7 +46,7 @@ def Forms.FlagManipulate.Setf.data : FormData Forms.FlagManipulate.Setf.form whe
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.FlagManipulate.Xaflag.data : FormData Forms.FlagManipulate.Xaflag.form where
@@ -60,7 +60,7 @@ def Forms.FlagManipulate.Xaflag.data : FormData Forms.FlagManipulate.Xaflag.form
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.FlagManipulate.Axflag.data : FormData Forms.FlagManipulate.Axflag.form where
@@ -74,7 +74,7 @@ def Forms.FlagManipulate.Axflag.data : FormData Forms.FlagManipulate.Axflag.form
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.FlagManipulate.Rmif.data : FormData Forms.FlagManipulate.Rmif.form where
@@ -89,7 +89,7 @@ def Forms.FlagManipulate.Rmif.data : FormData Forms.FlagManipulate.Rmif.form whe
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

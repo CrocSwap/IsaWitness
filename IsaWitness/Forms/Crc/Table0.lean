@@ -32,7 +32,7 @@ def Forms.Crc.Crc32c.data : FormData Forms.Crc.Crc32c.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crc.Crc32.data : FormData Forms.Crc.Crc32.form where
@@ -46,7 +46,7 @@ def Forms.Crc.Crc32.data : FormData Forms.Crc.Crc32.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

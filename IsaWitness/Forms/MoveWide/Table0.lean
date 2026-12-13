@@ -32,7 +32,7 @@ def Forms.MoveWide.Movz.data : FormData Forms.MoveWide.Movz.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.MoveWide.Movk.data : FormData Forms.MoveWide.Movk.form where
@@ -46,7 +46,7 @@ def Forms.MoveWide.Movk.data : FormData Forms.MoveWide.Movk.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.MoveWide.Movn.data : FormData Forms.MoveWide.Movn.form where
@@ -60,7 +60,7 @@ def Forms.MoveWide.Movn.data : FormData Forms.MoveWide.Movn.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

@@ -32,7 +32,7 @@ def Forms.SimdFpLiteral.data : FormData Forms.SimdFpLiteral.form where
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls true
   choices := LdstKit.vectorChoices true
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

@@ -32,7 +32,7 @@ def Forms.Extract.Extr.data : FormData Forms.Extract.Extr.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

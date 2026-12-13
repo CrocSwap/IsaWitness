@@ -32,7 +32,7 @@ def Forms.VectorTransfer.InsGeneral.data : FormData Forms.VectorTransfer.InsGene
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorTransfer.Umov.data : FormData Forms.VectorTransfer.Umov.form where
@@ -45,7 +45,7 @@ def Forms.VectorTransfer.Umov.data : FormData Forms.VectorTransfer.Umov.form whe
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorTransfer.Tbl.data : FormData Forms.VectorTransfer.Tbl.form where
@@ -58,7 +58,7 @@ def Forms.VectorTransfer.Tbl.data : FormData Forms.VectorTransfer.Tbl.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorTransfer.Smov.data : FormData Forms.VectorTransfer.Smov.form where
@@ -71,7 +71,7 @@ def Forms.VectorTransfer.Smov.data : FormData Forms.VectorTransfer.Smov.form whe
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorTransfer.InsVector.data : FormData Forms.VectorTransfer.InsVector.form where
@@ -85,7 +85,7 @@ def Forms.VectorTransfer.InsVector.data : FormData Forms.VectorTransfer.InsVecto
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorTransfer.DupGeneral.data : FormData Forms.VectorTransfer.DupGeneral.form where
@@ -99,7 +99,7 @@ def Forms.VectorTransfer.DupGeneral.data : FormData Forms.VectorTransfer.DupGene
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorTransfer.DupScalar.data : FormData Forms.VectorTransfer.DupScalar.form where
@@ -113,7 +113,7 @@ def Forms.VectorTransfer.DupScalar.data : FormData Forms.VectorTransfer.DupScala
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorTransfer.Tbx.data : FormData Forms.VectorTransfer.Tbx.form where
@@ -126,7 +126,7 @@ def Forms.VectorTransfer.Tbx.data : FormData Forms.VectorTransfer.Tbx.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorTransfer.DupVector.data : FormData Forms.VectorTransfer.DupVector.form where
@@ -140,7 +140,7 @@ def Forms.VectorTransfer.DupVector.data : FormData Forms.VectorTransfer.DupVecto
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

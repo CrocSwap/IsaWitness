@@ -32,7 +32,7 @@ def Forms.LeadingCount.Clz.data : FormData Forms.LeadingCount.Clz.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LeadingCount.Cls.data : FormData Forms.LeadingCount.Cls.form where
@@ -46,7 +46,7 @@ def Forms.LeadingCount.Cls.data : FormData Forms.LeadingCount.Cls.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 end IsaWitness.Forms.Impl

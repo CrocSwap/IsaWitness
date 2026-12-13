@@ -39,7 +39,7 @@ def Forms.ScalarFP.Fmadd.data : FormData Forms.ScalarFP.Fmadd.form where
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdRoundIntegral.FrintPHalf.data : FormData
@@ -55,7 +55,7 @@ def Forms.ScalarFP.SimdRoundIntegral.FrintPHalf.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.SimdRoundIntegral.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.ScalarRoundIntegral.FrintN.data : FormData
@@ -70,7 +70,7 @@ def Forms.ScalarFP.ScalarRoundIntegral.FrintN.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.ScalarRoundIntegralN.Frint64z.data : FormData
@@ -86,7 +86,7 @@ def Forms.ScalarFP.ScalarRoundIntegralN.Frint64z.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdRoundIntegral.FrintIHalf.data : FormData
@@ -102,7 +102,7 @@ def Forms.ScalarFP.SimdRoundIntegral.FrintIHalf.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.SimdRoundIntegral.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.Fccmpe.data : FormData Forms.ScalarFP.Fccmpe.form where
@@ -116,7 +116,7 @@ def Forms.ScalarFP.Fccmpe.data : FormData Forms.ScalarFP.Fccmpe.form where
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdScaledToFixed.FcvtzsVector.data : FormData
@@ -132,7 +132,7 @@ def Forms.ScalarFP.SimdScaledToFixed.FcvtzsVector.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.see, RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.Ucvtf.data : FormData Forms.ScalarFP.Ucvtf.form where
@@ -146,7 +146,7 @@ def Forms.ScalarFP.Ucvtf.data : FormData Forms.ScalarFP.Ucvtf.form where
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.ScalarRoundIntegral.FrintX.data : FormData
@@ -161,7 +161,7 @@ def Forms.ScalarFP.ScalarRoundIntegral.FrintX.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.MinMax.Fmax.data : FormData Forms.ScalarFP.MinMax.Fmax.form where
@@ -175,7 +175,7 @@ def Forms.ScalarFP.MinMax.Fmax.data : FormData Forms.ScalarFP.MinMax.Fmax.form w
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.FcvtauHalfVector.data : FormData Forms.ScalarFP.FcvtauHalfVector.form where
@@ -189,7 +189,7 @@ def Forms.ScalarFP.FcvtauHalfVector.data : FormData Forms.ScalarFP.FcvtauHalfVec
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.Fsub.data : FormData Forms.ScalarFP.Fsub.form where
@@ -202,7 +202,7 @@ def Forms.ScalarFP.Fsub.data : FormData Forms.ScalarFP.Fsub.form where
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.FcvtzsFullVector.data : FormData Forms.ScalarFP.FcvtzsFullVector.form where
@@ -216,7 +216,7 @@ def Forms.ScalarFP.FcvtzsFullVector.data : FormData Forms.ScalarFP.FcvtzsFullVec
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.Fcmpe.data : FormData Forms.ScalarFP.Fcmpe.form where
@@ -230,7 +230,7 @@ def Forms.ScalarFP.Fcmpe.data : FormData Forms.ScalarFP.Fcmpe.form where
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.FcvtmsFullVector.data : FormData Forms.ScalarFP.FcvtmsFullVector.form where
@@ -244,7 +244,7 @@ def Forms.ScalarFP.FcvtmsFullVector.data : FormData Forms.ScalarFP.FcvtmsFullVec
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.FmovImm.data : FormData Forms.ScalarFP.FmovImm.form where
@@ -257,7 +257,7 @@ def Forms.ScalarFP.FmovImm.data : FormData Forms.ScalarFP.FmovImm.form where
   calls := [CallKind.branchTargetException, CallKind.fpAccessTrap]
   choices := [514]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfVectorFloat.data : FormData
@@ -273,7 +273,7 @@ def Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfVectorFloat.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfVectorFloat.data : FormData
@@ -289,7 +289,7 @@ def Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfVectorFloat.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdRoundIntegral.FrintIVector.data : FormData
@@ -305,7 +305,7 @@ def Forms.ScalarFP.SimdRoundIntegral.FrintIVector.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.SimdRoundIntegral.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfScalarHalf.data : FormData
@@ -321,7 +321,7 @@ def Forms.ScalarFP.SimdUnscaledFromFixed.UcvtfScalarHalf.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.FcvtnuHalfVector.data : FormData Forms.ScalarFP.FcvtnuHalfVector.form where
@@ -335,7 +335,7 @@ def Forms.ScalarFP.FcvtnuHalfVector.data : FormData Forms.ScalarFP.FcvtnuHalfVec
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfScalarFloat.data : FormData
@@ -351,7 +351,7 @@ def Forms.ScalarFP.SimdUnscaledFromFixed.ScvtfScalarFloat.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.ScalarRoundIntegral.FrintZ.data : FormData
@@ -366,7 +366,7 @@ def Forms.ScalarFP.ScalarRoundIntegral.FrintZ.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.FcvtzuFullScalar.data : FormData Forms.ScalarFP.FcvtzuFullScalar.form where
@@ -380,7 +380,7 @@ def Forms.ScalarFP.FcvtzuFullScalar.data : FormData Forms.ScalarFP.FcvtzuFullSca
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.FcvtasFullScalar.data : FormData Forms.ScalarFP.FcvtasFullScalar.form where
@@ -394,7 +394,7 @@ def Forms.ScalarFP.FcvtasFullScalar.data : FormData Forms.ScalarFP.FcvtasFullSca
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.FcvtnuFullVector.data : FormData Forms.ScalarFP.FcvtnuFullVector.form where
@@ -408,7 +408,7 @@ def Forms.ScalarFP.FcvtnuFullVector.data : FormData Forms.ScalarFP.FcvtnuFullVec
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.FcvtpsFullScalar.data : FormData Forms.ScalarFP.FcvtpsFullScalar.form where
@@ -422,7 +422,7 @@ def Forms.ScalarFP.FcvtpsFullScalar.data : FormData Forms.ScalarFP.FcvtpsFullSca
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.FcvtnuHalfScalar.data : FormData Forms.ScalarFP.FcvtnuHalfScalar.form where
@@ -436,7 +436,7 @@ def Forms.ScalarFP.FcvtnuHalfScalar.data : FormData Forms.ScalarFP.FcvtnuHalfSca
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.ScalarRoundIntegral.FrintA.data : FormData
@@ -451,7 +451,7 @@ def Forms.ScalarFP.ScalarRoundIntegral.FrintA.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.Fadd.data : FormData Forms.ScalarFP.Fadd.form where
@@ -464,7 +464,7 @@ def Forms.ScalarFP.Fadd.data : FormData Forms.ScalarFP.Fadd.form where
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdRoundIntegral.FrintAHalf.data : FormData
@@ -480,7 +480,7 @@ def Forms.ScalarFP.SimdRoundIntegral.FrintAHalf.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.SimdRoundIntegral.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.FcvtmuFullScalar.data : FormData Forms.ScalarFP.FcvtmuFullScalar.form where
@@ -494,7 +494,7 @@ def Forms.ScalarFP.FcvtmuFullScalar.data : FormData Forms.ScalarFP.FcvtmuFullSca
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdRoundIntegral.FrintZVector.data : FormData
@@ -510,7 +510,7 @@ def Forms.ScalarFP.SimdRoundIntegral.FrintZVector.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.SimdRoundIntegral.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdScaledToFixed.FcvtzuScalar.data : FormData
@@ -526,7 +526,7 @@ def Forms.ScalarFP.SimdScaledToFixed.FcvtzuScalar.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.see, RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.NegatedArithmetic.Fnmul.data : FormData
@@ -541,7 +541,7 @@ def Forms.ScalarFP.NegatedArithmetic.Fnmul.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.Fmov.data : FormData Forms.ScalarFP.Fmov.form where
@@ -554,7 +554,7 @@ def Forms.ScalarFP.Fmov.data : FormData Forms.ScalarFP.Fmov.form where
   calls := [CallKind.branchTargetException, CallKind.fpAccessTrap]
   choices := [514]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.ScalarFP.SimdRoundIntegralN.Frint64z.data : FormData
@@ -570,7 +570,7 @@ def Forms.ScalarFP.SimdRoundIntegralN.Frint64z.data : FormData
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.SimdRoundIntegralN.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

@@ -33,7 +33,7 @@ def Forms.SimdFpPair.StpPost.data : FormData Forms.SimdFpPair.StpPost.form where
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls false
   choices := LdstKit.pairChoices false
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpPair.LdpPost.data : FormData Forms.SimdFpPair.LdpPost.form where
@@ -47,7 +47,7 @@ def Forms.SimdFpPair.LdpPost.data : FormData Forms.SimdFpPair.LdpPost.form where
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls true
   choices := LdstKit.pairChoices true
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpPair.LdpOffset.data : FormData Forms.SimdFpPair.LdpOffset.form where
@@ -62,7 +62,7 @@ def Forms.SimdFpPair.LdpOffset.data : FormData Forms.SimdFpPair.LdpOffset.form w
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls true
   choices := LdstKit.pairChoices true
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpPair.StpPre.data : FormData Forms.SimdFpPair.StpPre.form where
@@ -76,7 +76,7 @@ def Forms.SimdFpPair.StpPre.data : FormData Forms.SimdFpPair.StpPre.form where
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls false
   choices := LdstKit.pairChoices false
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpPair.LdpPre.data : FormData Forms.SimdFpPair.LdpPre.form where
@@ -90,7 +90,7 @@ def Forms.SimdFpPair.LdpPre.data : FormData Forms.SimdFpPair.LdpPre.form where
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls true
   choices := LdstKit.pairChoices true
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpPair.Stnp.data : FormData Forms.SimdFpPair.Stnp.form where
@@ -104,7 +104,7 @@ def Forms.SimdFpPair.Stnp.data : FormData Forms.SimdFpPair.Stnp.form where
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls false
   choices := LdstKit.pairChoices false
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpPair.StpOffset.data : FormData Forms.SimdFpPair.StpOffset.form where
@@ -118,7 +118,7 @@ def Forms.SimdFpPair.StpOffset.data : FormData Forms.SimdFpPair.StpOffset.form w
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls false
   choices := LdstKit.pairChoices false
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpPair.Ldnp.data : FormData Forms.SimdFpPair.Ldnp.form where
@@ -132,7 +132,7 @@ def Forms.SimdFpPair.Ldnp.data : FormData Forms.SimdFpPair.Ldnp.form where
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls true
   choices := LdstKit.pairChoices true
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

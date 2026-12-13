@@ -39,7 +39,7 @@ def Forms.LoadStore.Ordered.STLLRH.data : FormData Forms.LoadStore.Ordered.STLLR
   CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.Ordered.LDAPURSB.data : FormData Forms.LoadStore.Ordered.LDAPURSB.form where
@@ -56,7 +56,7 @@ def Forms.LoadStore.Ordered.LDAPURSB.data : FormData Forms.LoadStore.Ordered.LDA
   calls := [CallKind.spAlignmentFault, CallKind.read, CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.Atomic.LDSMAXB.data : FormData Forms.LoadStore.Atomic.LDSMAXB.form where
@@ -71,7 +71,7 @@ def Forms.LoadStore.Atomic.LDSMAXB.data : FormData Forms.LoadStore.Atomic.LDSMAX
   CallKind.profile]
   choices := [769, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.LdrsbImmPre.data : FormData Forms.LoadStore.LdrsbImmPre.form where
@@ -85,7 +85,7 @@ def Forms.LoadStore.LdrsbImmPre.data : FormData Forms.LoadStore.LdrsbImmPre.form
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Atomic.LDCLRB.data : FormData Forms.LoadStore.Atomic.LDCLRB.form where
@@ -100,7 +100,7 @@ def Forms.LoadStore.Atomic.LDCLRB.data : FormData Forms.LoadStore.Atomic.LDCLRB.
   CallKind.profile]
   choices := [769, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Sttrh.data : FormData Forms.LoadStore.Sttrh.form where
@@ -114,7 +114,7 @@ def Forms.LoadStore.Sttrh.data : FormData Forms.LoadStore.Sttrh.form where
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.StrhReg.data : FormData Forms.LoadStore.StrhReg.form where
@@ -127,7 +127,7 @@ def Forms.LoadStore.StrhReg.data : FormData Forms.LoadStore.StrhReg.form where
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.LdrbImmPost.data : FormData Forms.LoadStore.LdrbImmPost.form where
@@ -141,7 +141,7 @@ def Forms.LoadStore.LdrbImmPost.data : FormData Forms.LoadStore.LdrbImmPost.form
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Exclusive.LDAXRB.data : FormData Forms.LoadStore.Exclusive.LDAXRB.form where
@@ -156,7 +156,7 @@ def Forms.LoadStore.Exclusive.LDAXRB.data : FormData Forms.LoadStore.Exclusive.L
   CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.StrbReg.data : FormData Forms.LoadStore.StrbReg.form where
@@ -169,7 +169,7 @@ def Forms.LoadStore.StrbReg.data : FormData Forms.LoadStore.StrbReg.form where
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Atomic.LDCLR.data : FormData Forms.LoadStore.Atomic.LDCLR.form where
@@ -184,7 +184,7 @@ def Forms.LoadStore.Atomic.LDCLR.data : FormData Forms.LoadStore.Atomic.LDCLR.fo
   CallKind.profile]
   choices := [769, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Ordered.STLLR.data : FormData Forms.LoadStore.Ordered.STLLR.form where
@@ -199,7 +199,7 @@ def Forms.LoadStore.Ordered.STLLR.data : FormData Forms.LoadStore.Ordered.STLLR.
   CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.Rprfm.data : FormData Forms.LoadStore.Rprfm.form where
@@ -212,7 +212,7 @@ def Forms.LoadStore.Rprfm.data : FormData Forms.LoadStore.Rprfm.form where
   calls := CallKind.branchTargetException :: LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.Atomic.LDEORB.data : FormData Forms.LoadStore.Atomic.LDEORB.form where
@@ -227,7 +227,7 @@ def Forms.LoadStore.Atomic.LDEORB.data : FormData Forms.LoadStore.Atomic.LDEORB.
   CallKind.profile]
   choices := [769, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.StrhImmPost.data : FormData Forms.LoadStore.StrhImmPost.form where
@@ -241,7 +241,7 @@ def Forms.LoadStore.StrhImmPost.data : FormData Forms.LoadStore.StrhImmPost.form
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.LdrshImmPost.data : FormData Forms.LoadStore.LdrshImmPost.form where
@@ -255,7 +255,7 @@ def Forms.LoadStore.LdrshImmPost.data : FormData Forms.LoadStore.LdrshImmPost.fo
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.LdpPre.data : FormData Forms.LoadStore.LdpPre.form where
@@ -268,7 +268,7 @@ def Forms.LoadStore.LdpPre.data : FormData Forms.LoadStore.LdpPre.form where
   calls := LdstKit.gprPairCalls
   choices := LdstKit.gprPairChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Exclusive.STLXP.data : FormData Forms.LoadStore.Exclusive.STLXP.form where
@@ -283,7 +283,7 @@ def Forms.LoadStore.Exclusive.STLXP.data : FormData Forms.LoadStore.Exclusive.ST
   CallKind.write, CallKind.profile]
   choices := [1193, 1190, 769, 6, 2887]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Atomic.LDSMAXH.data : FormData Forms.LoadStore.Atomic.LDSMAXH.form where
@@ -298,7 +298,7 @@ def Forms.LoadStore.Atomic.LDSMAXH.data : FormData Forms.LoadStore.Atomic.LDSMAX
   CallKind.profile]
   choices := [769, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Atomic.LDUMINB.data : FormData Forms.LoadStore.Atomic.LDUMINB.form where
@@ -313,7 +313,7 @@ def Forms.LoadStore.Atomic.LDUMINB.data : FormData Forms.LoadStore.Atomic.LDUMIN
   CallKind.profile]
   choices := [769, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Ordered.LDLARB.data : FormData Forms.LoadStore.Ordered.LDLARB.form where
@@ -328,7 +328,7 @@ def Forms.LoadStore.Ordered.LDLARB.data : FormData Forms.LoadStore.Ordered.LDLAR
   CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.Atomic.SWPB.data : FormData Forms.LoadStore.Atomic.SWPB.form where
@@ -343,7 +343,7 @@ def Forms.LoadStore.Atomic.SWPB.data : FormData Forms.LoadStore.Atomic.SWPB.form
   CallKind.branchTargetException]
   choices := [769, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Ordered.STLURB.data : FormData Forms.LoadStore.Ordered.STLURB.form where
@@ -360,7 +360,7 @@ def Forms.LoadStore.Ordered.STLURB.data : FormData Forms.LoadStore.Ordered.STLUR
   calls := [CallKind.spAlignmentFault, CallKind.write, CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.LdrhImmU.data : FormData Forms.LoadStore.LdrhImmU.form where
@@ -374,7 +374,7 @@ def Forms.LoadStore.LdrhImmU.data : FormData Forms.LoadStore.LdrhImmU.form where
   calls := CallKind.branchTargetException :: LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.Stur.data : FormData Forms.LoadStore.Stur.form where
@@ -388,7 +388,7 @@ def Forms.LoadStore.Stur.data : FormData Forms.LoadStore.Stur.form where
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Ldur.data : FormData Forms.LoadStore.Ldur.form where
@@ -402,7 +402,7 @@ def Forms.LoadStore.Ldur.data : FormData Forms.LoadStore.Ldur.form where
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Atomic.LDSETB.data : FormData Forms.LoadStore.Atomic.LDSETB.form where
@@ -417,7 +417,7 @@ def Forms.LoadStore.Atomic.LDSETB.data : FormData Forms.LoadStore.Atomic.LDSETB.
   CallKind.profile]
   choices := [769, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Ldtr.data : FormData Forms.LoadStore.Ldtr.form where
@@ -431,7 +431,7 @@ def Forms.LoadStore.Ldtr.data : FormData Forms.LoadStore.Ldtr.form where
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Ordered.LDAPURB.data : FormData Forms.LoadStore.Ordered.LDAPURB.form where
@@ -448,7 +448,7 @@ def Forms.LoadStore.Ordered.LDAPURB.data : FormData Forms.LoadStore.Ordered.LDAP
   calls := [CallKind.spAlignmentFault, CallKind.read, CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.LdpPost.data : FormData Forms.LoadStore.LdpPost.form where
@@ -461,7 +461,7 @@ def Forms.LoadStore.LdpPost.data : FormData Forms.LoadStore.LdpPost.form where
   calls := LdstKit.gprPairCalls
   choices := LdstKit.gprPairChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.LdrbImmPre.data : FormData Forms.LoadStore.LdrbImmPre.form where
@@ -475,7 +475,7 @@ def Forms.LoadStore.LdrbImmPre.data : FormData Forms.LoadStore.LdrbImmPre.form w
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Ordered.STLR.data : FormData Forms.LoadStore.Ordered.STLR.form where
@@ -490,7 +490,7 @@ def Forms.LoadStore.Ordered.STLR.data : FormData Forms.LoadStore.Ordered.STLR.fo
   CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.LdrswImmU.data : FormData Forms.LoadStore.LdrswImmU.form where
@@ -504,7 +504,7 @@ def Forms.LoadStore.LdrswImmU.data : FormData Forms.LoadStore.LdrswImmU.form whe
   calls := CallKind.branchTargetException :: LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.Ordered.LDAPRB.data : FormData Forms.LoadStore.Ordered.LDAPRB.form where
@@ -519,7 +519,7 @@ def Forms.LoadStore.Ordered.LDAPRB.data : FormData Forms.LoadStore.Ordered.LDAPR
   CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.LdrswImmPre.data : FormData Forms.LoadStore.LdrswImmPre.form where
@@ -533,7 +533,7 @@ def Forms.LoadStore.LdrswImmPre.data : FormData Forms.LoadStore.LdrswImmPre.form
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.StrReg.data : FormData Forms.LoadStore.StrReg.form where
@@ -546,7 +546,7 @@ def Forms.LoadStore.StrReg.data : FormData Forms.LoadStore.StrReg.form where
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Atomic.LDSETP.data : FormData Forms.LoadStore.Atomic.LDSETP.form where
@@ -560,7 +560,7 @@ def Forms.LoadStore.Atomic.LDSETP.data : FormData Forms.LoadStore.Atomic.LDSETP.
   calls := [CallKind.branchTargetException, CallKind.spAlignmentFault, CallKind.atomic]
   choices := [769, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Ld64b.data : FormData Forms.LoadStore.Ld64b.form where
@@ -573,7 +573,7 @@ def Forms.LoadStore.Ld64b.data : FormData Forms.LoadStore.Ld64b.form where
   calls := LdstKit.ls64Calls
   choices := LdstKit.ls64Choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.LdrhImmPre.data : FormData Forms.LoadStore.LdrhImmPre.form where
@@ -587,7 +587,7 @@ def Forms.LoadStore.LdrhImmPre.data : FormData Forms.LoadStore.LdrhImmPre.form w
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.LdrImmU.data : FormData Forms.LoadStore.LdrImmU.form where
@@ -601,7 +601,7 @@ def Forms.LoadStore.LdrImmU.data : FormData Forms.LoadStore.LdrImmU.form where
   calls := CallKind.branchTargetException :: LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.Ordered.LDAPURH.data : FormData Forms.LoadStore.Ordered.LDAPURH.form where
@@ -618,7 +618,7 @@ def Forms.LoadStore.Ordered.LDAPURH.data : FormData Forms.LoadStore.Ordered.LDAP
   calls := [CallKind.spAlignmentFault, CallKind.read, CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.Atomic.CASB.data : FormData Forms.LoadStore.Atomic.CASB.form where
@@ -633,7 +633,7 @@ def Forms.LoadStore.Atomic.CASB.data : FormData Forms.LoadStore.Atomic.CASB.form
   CallKind.branchTargetException]
   choices := [769]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.StrhImmPre.data : FormData Forms.LoadStore.StrhImmPre.form where
@@ -647,7 +647,7 @@ def Forms.LoadStore.StrhImmPre.data : FormData Forms.LoadStore.StrhImmPre.form w
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.St64bv0.data : FormData Forms.LoadStore.St64bv0.form where
@@ -660,7 +660,7 @@ def Forms.LoadStore.St64bv0.data : FormData Forms.LoadStore.St64bv0.form where
   calls := LdstKit.ls64Calls
   choices := LdstKit.ls64Choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Atomic.LDCLRP.data : FormData Forms.LoadStore.Atomic.LDCLRP.form where
@@ -674,7 +674,7 @@ def Forms.LoadStore.Atomic.LDCLRP.data : FormData Forms.LoadStore.Atomic.LDCLRP.
   calls := [CallKind.branchTargetException, CallKind.spAlignmentFault, CallKind.atomic]
   choices := [769, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.LdpswPost.data : FormData Forms.LoadStore.LdpswPost.form where
@@ -687,7 +687,7 @@ def Forms.LoadStore.LdpswPost.data : FormData Forms.LoadStore.LdpswPost.form whe
   calls := LdstKit.gprPairCalls
   choices := LdstKit.gprPairChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Ordered.STLUR.data : FormData Forms.LoadStore.Ordered.STLUR.form where
@@ -704,7 +704,7 @@ def Forms.LoadStore.Ordered.STLUR.data : FormData Forms.LoadStore.Ordered.STLUR.
   calls := [CallKind.spAlignmentFault, CallKind.write, CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.Ordered.STLLRB.data : FormData Forms.LoadStore.Ordered.STLLRB.form where
@@ -719,7 +719,7 @@ def Forms.LoadStore.Ordered.STLLRB.data : FormData Forms.LoadStore.Ordered.STLLR
   CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.Ldursh.data : FormData Forms.LoadStore.Ldursh.form where
@@ -733,7 +733,7 @@ def Forms.LoadStore.Ldursh.data : FormData Forms.LoadStore.Ldursh.form where
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Sttrb.data : FormData Forms.LoadStore.Sttrb.form where
@@ -747,7 +747,7 @@ def Forms.LoadStore.Sttrb.data : FormData Forms.LoadStore.Sttrb.form where
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.PrfmReg.data : FormData Forms.LoadStore.PrfmReg.form where
@@ -760,8 +760,8 @@ def Forms.LoadStore.PrfmReg.data : FormData Forms.LoadStore.PrfmReg.form where
   writes := Loc.bInt Model.Bank_Int.SEE :: LdstKit.ldstWrites
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
-  raises := true
-  raiseKinds := RaiseKind.all
+  raises := false
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.StrImmPre.data : FormData Forms.LoadStore.StrImmPre.form where
@@ -775,7 +775,7 @@ def Forms.LoadStore.StrImmPre.data : FormData Forms.LoadStore.StrImmPre.form whe
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.LdpswPre.data : FormData Forms.LoadStore.LdpswPre.form where
@@ -788,7 +788,7 @@ def Forms.LoadStore.LdpswPre.data : FormData Forms.LoadStore.LdpswPre.form where
   calls := LdstKit.gprPairCalls
   choices := LdstKit.gprPairChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.LdrswImmPost.data : FormData Forms.LoadStore.LdrswImmPost.form where
@@ -802,7 +802,7 @@ def Forms.LoadStore.LdrswImmPost.data : FormData Forms.LoadStore.LdrswImmPost.fo
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Ldtrsw.data : FormData Forms.LoadStore.Ldtrsw.form where
@@ -816,7 +816,7 @@ def Forms.LoadStore.Ldtrsw.data : FormData Forms.LoadStore.Ldtrsw.form where
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken, RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.St64b.data : FormData Forms.LoadStore.St64b.form where
@@ -829,7 +829,7 @@ def Forms.LoadStore.St64b.data : FormData Forms.LoadStore.St64b.form where
   calls := LdstKit.ls64Calls
   choices := LdstKit.ls64Choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Atomic.LDADD.data : FormData Forms.LoadStore.Atomic.LDADD.form where
@@ -844,7 +844,7 @@ def Forms.LoadStore.Atomic.LDADD.data : FormData Forms.LoadStore.Atomic.LDADD.fo
   CallKind.profile]
   choices := [769, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LoadStore.Ordered.STLRH.data : FormData Forms.LoadStore.Ordered.STLRH.form where
@@ -859,7 +859,7 @@ def Forms.LoadStore.Ordered.STLRH.data : FormData Forms.LoadStore.Ordered.STLRH.
   CallKind.branchTargetException]
   choices := [769]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.LoadStore.LdrhReg.data : FormData Forms.LoadStore.LdrhReg.form where
@@ -872,7 +872,7 @@ def Forms.LoadStore.LdrhReg.data : FormData Forms.LoadStore.LdrhReg.form where
   calls := LdstKit.ldstCalls
   choices := LdstKit.ldstChoices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

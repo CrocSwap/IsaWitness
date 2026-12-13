@@ -32,7 +32,7 @@ def Forms.SimdFpUnsigned.Ldr.data : FormData Forms.SimdFpUnsigned.Ldr.form where
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls true
   choices := LdstKit.vectorChoices true
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpUnsigned.Str.data : FormData Forms.SimdFpUnsigned.Str.form where
@@ -45,7 +45,7 @@ def Forms.SimdFpUnsigned.Str.data : FormData Forms.SimdFpUnsigned.Str.form where
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls false
   choices := LdstKit.vectorChoices false
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

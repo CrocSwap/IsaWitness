@@ -33,7 +33,7 @@ def Forms.LogicalShift.Orn.data : FormData Forms.LogicalShift.Orn.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LogicalShift.Eon.data : FormData Forms.LogicalShift.Eon.form where
@@ -48,7 +48,7 @@ def Forms.LogicalShift.Eon.data : FormData Forms.LogicalShift.Eon.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LogicalShift.Ands.data : FormData Forms.LogicalShift.Ands.form where
@@ -63,7 +63,7 @@ def Forms.LogicalShift.Ands.data : FormData Forms.LogicalShift.Ands.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LogicalShift.Bics.data : FormData Forms.LogicalShift.Bics.form where
@@ -78,7 +78,7 @@ def Forms.LogicalShift.Bics.data : FormData Forms.LogicalShift.Bics.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LogicalShift.Bic.data : FormData Forms.LogicalShift.Bic.form where
@@ -93,7 +93,7 @@ def Forms.LogicalShift.Bic.data : FormData Forms.LogicalShift.Bic.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LogicalShift.And.data : FormData Forms.LogicalShift.And.form where
@@ -108,7 +108,7 @@ def Forms.LogicalShift.And.data : FormData Forms.LogicalShift.And.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LogicalShift.Eor.data : FormData Forms.LogicalShift.Eor.form where
@@ -123,7 +123,7 @@ def Forms.LogicalShift.Eor.data : FormData Forms.LogicalShift.Eor.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.LogicalShift.Orr.data : FormData Forms.LogicalShift.Orr.form where
@@ -138,7 +138,7 @@ def Forms.LogicalShift.Orr.data : FormData Forms.LogicalShift.Orr.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

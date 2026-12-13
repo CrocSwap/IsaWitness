@@ -37,7 +37,7 @@ def Forms.Crypto.SM3PARTW2.data : FormData Forms.Crypto.SM3PARTW2.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SM4EKEY.data : FormData Forms.Crypto.SM4EKEY.form where
@@ -54,7 +54,7 @@ def Forms.Crypto.SM4EKEY.data : FormData Forms.Crypto.SM4EKEY.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.AESMC.data : FormData Forms.Crypto.AESMC.form where
@@ -70,7 +70,7 @@ def Forms.Crypto.AESMC.data : FormData Forms.Crypto.AESMC.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA256SU1.data : FormData Forms.Crypto.SHA256SU1.form where
@@ -87,7 +87,7 @@ def Forms.Crypto.SHA256SU1.data : FormData Forms.Crypto.SHA256SU1.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA256H.data : FormData Forms.Crypto.SHA256H.form where
@@ -104,7 +104,7 @@ def Forms.Crypto.SHA256H.data : FormData Forms.Crypto.SHA256H.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA1H.data : FormData Forms.Crypto.SHA1H.form where
@@ -121,7 +121,7 @@ def Forms.Crypto.SHA1H.data : FormData Forms.Crypto.SHA1H.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA512H2.data : FormData Forms.Crypto.SHA512H2.form where
@@ -138,7 +138,7 @@ def Forms.Crypto.SHA512H2.data : FormData Forms.Crypto.SHA512H2.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.XAR.data : FormData Forms.Crypto.XAR.form where
@@ -155,7 +155,7 @@ def Forms.Crypto.XAR.data : FormData Forms.Crypto.XAR.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.AESD.data : FormData Forms.Crypto.AESD.form where
@@ -171,7 +171,7 @@ def Forms.Crypto.AESD.data : FormData Forms.Crypto.AESD.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SM3TT1B.data : FormData Forms.Crypto.SM3TT1B.form where
@@ -188,7 +188,7 @@ def Forms.Crypto.SM3TT1B.data : FormData Forms.Crypto.SM3TT1B.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SM3TT2B.data : FormData Forms.Crypto.SM3TT2B.form where
@@ -205,7 +205,7 @@ def Forms.Crypto.SM3TT2B.data : FormData Forms.Crypto.SM3TT2B.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA256SU0.data : FormData Forms.Crypto.SHA256SU0.form where
@@ -222,7 +222,7 @@ def Forms.Crypto.SHA256SU0.data : FormData Forms.Crypto.SHA256SU0.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA512SU0.data : FormData Forms.Crypto.SHA512SU0.form where
@@ -239,7 +239,7 @@ def Forms.Crypto.SHA512SU0.data : FormData Forms.Crypto.SHA512SU0.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SM3SS1.data : FormData Forms.Crypto.SM3SS1.form where
@@ -256,7 +256,7 @@ def Forms.Crypto.SM3SS1.data : FormData Forms.Crypto.SM3SS1.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.AESE.data : FormData Forms.Crypto.AESE.form where
@@ -272,7 +272,7 @@ def Forms.Crypto.AESE.data : FormData Forms.Crypto.AESE.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.AESIMC.data : FormData Forms.Crypto.AESIMC.form where
@@ -288,7 +288,7 @@ def Forms.Crypto.AESIMC.data : FormData Forms.Crypto.AESIMC.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA256H2.data : FormData Forms.Crypto.SHA256H2.form where
@@ -305,7 +305,7 @@ def Forms.Crypto.SHA256H2.data : FormData Forms.Crypto.SHA256H2.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA1P.data : FormData Forms.Crypto.SHA1P.form where
@@ -322,7 +322,7 @@ def Forms.Crypto.SHA1P.data : FormData Forms.Crypto.SHA1P.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA512SU1.data : FormData Forms.Crypto.SHA512SU1.form where
@@ -339,7 +339,7 @@ def Forms.Crypto.SHA512SU1.data : FormData Forms.Crypto.SHA512SU1.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.EOR3.data : FormData Forms.Crypto.EOR3.form where
@@ -356,7 +356,7 @@ def Forms.Crypto.EOR3.data : FormData Forms.Crypto.EOR3.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SM3TT1A.data : FormData Forms.Crypto.SM3TT1A.form where
@@ -373,7 +373,7 @@ def Forms.Crypto.SM3TT1A.data : FormData Forms.Crypto.SM3TT1A.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA1SU0.data : FormData Forms.Crypto.SHA1SU0.form where
@@ -390,7 +390,7 @@ def Forms.Crypto.SHA1SU0.data : FormData Forms.Crypto.SHA1SU0.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.BCAX.data : FormData Forms.Crypto.BCAX.form where
@@ -407,7 +407,7 @@ def Forms.Crypto.BCAX.data : FormData Forms.Crypto.BCAX.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.RAX1.data : FormData Forms.Crypto.RAX1.form where
@@ -424,7 +424,7 @@ def Forms.Crypto.RAX1.data : FormData Forms.Crypto.RAX1.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA1M.data : FormData Forms.Crypto.SHA1M.form where
@@ -441,7 +441,7 @@ def Forms.Crypto.SHA1M.data : FormData Forms.Crypto.SHA1M.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.PMULL.data : FormData Forms.Crypto.PMULL.form where
@@ -454,7 +454,7 @@ def Forms.Crypto.PMULL.data : FormData Forms.Crypto.PMULL.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SM3TT2A.data : FormData Forms.Crypto.SM3TT2A.form where
@@ -471,7 +471,7 @@ def Forms.Crypto.SM3TT2A.data : FormData Forms.Crypto.SM3TT2A.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SM4E.data : FormData Forms.Crypto.SM4E.form where
@@ -488,7 +488,7 @@ def Forms.Crypto.SM4E.data : FormData Forms.Crypto.SM4E.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA512H.data : FormData Forms.Crypto.SHA512H.form where
@@ -505,7 +505,7 @@ def Forms.Crypto.SHA512H.data : FormData Forms.Crypto.SHA512H.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SM3PARTW1.data : FormData Forms.Crypto.SM3PARTW1.form where
@@ -522,7 +522,7 @@ def Forms.Crypto.SM3PARTW1.data : FormData Forms.Crypto.SM3PARTW1.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA1C.data : FormData Forms.Crypto.SHA1C.form where
@@ -539,7 +539,7 @@ def Forms.Crypto.SHA1C.data : FormData Forms.Crypto.SHA1C.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Crypto.SHA1SU1.data : FormData Forms.Crypto.SHA1SU1.form where
@@ -556,7 +556,7 @@ def Forms.Crypto.SHA1SU1.data : FormData Forms.Crypto.SHA1SU1.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

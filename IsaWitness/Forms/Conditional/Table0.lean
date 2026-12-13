@@ -37,7 +37,7 @@ def Forms.Conditional.CcmpReg.data : FormData Forms.Conditional.CcmpReg.form whe
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Conditional.CcmnImm.data : FormData Forms.Conditional.CcmnImm.form where
@@ -56,7 +56,7 @@ def Forms.Conditional.CcmnImm.data : FormData Forms.Conditional.CcmnImm.form whe
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Conditional.Csinv.data : FormData Forms.Conditional.Csinv.form where
@@ -75,7 +75,7 @@ def Forms.Conditional.Csinv.data : FormData Forms.Conditional.Csinv.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Conditional.Csneg.data : FormData Forms.Conditional.Csneg.form where
@@ -94,7 +94,7 @@ def Forms.Conditional.Csneg.data : FormData Forms.Conditional.Csneg.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Conditional.Csinc.data : FormData Forms.Conditional.Csinc.form where
@@ -113,7 +113,7 @@ def Forms.Conditional.Csinc.data : FormData Forms.Conditional.Csinc.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Conditional.Csel.data : FormData Forms.Conditional.Csel.form where
@@ -132,7 +132,7 @@ def Forms.Conditional.Csel.data : FormData Forms.Conditional.Csel.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Conditional.CcmpImm.data : FormData Forms.Conditional.CcmpImm.form where
@@ -151,7 +151,7 @@ def Forms.Conditional.CcmpImm.data : FormData Forms.Conditional.CcmpImm.form whe
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Conditional.CcmnReg.data : FormData Forms.Conditional.CcmnReg.form where
@@ -170,7 +170,7 @@ def Forms.Conditional.CcmnReg.data : FormData Forms.Conditional.CcmnReg.form whe
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 end IsaWitness.Forms.Impl

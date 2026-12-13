@@ -32,7 +32,7 @@ def Forms.Cssc.Umin.data : FormData Forms.Cssc.Umin.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Cssc.Smax.data : FormData Forms.Cssc.Smax.form where
@@ -46,7 +46,7 @@ def Forms.Cssc.Smax.data : FormData Forms.Cssc.Smax.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Cssc.Smin.data : FormData Forms.Cssc.Smin.form where
@@ -60,7 +60,7 @@ def Forms.Cssc.Smin.data : FormData Forms.Cssc.Smin.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Cssc.Abs.data : FormData Forms.Cssc.Abs.form where
@@ -74,7 +74,7 @@ def Forms.Cssc.Abs.data : FormData Forms.Cssc.Abs.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Cssc.Cnt.data : FormData Forms.Cssc.Cnt.form where
@@ -88,7 +88,7 @@ def Forms.Cssc.Cnt.data : FormData Forms.Cssc.Cnt.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Cssc.Ctz.data : FormData Forms.Cssc.Ctz.form where
@@ -102,7 +102,7 @@ def Forms.Cssc.Ctz.data : FormData Forms.Cssc.Ctz.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Cssc.Umax.data : FormData Forms.Cssc.Umax.form where
@@ -116,7 +116,7 @@ def Forms.Cssc.Umax.data : FormData Forms.Cssc.Umax.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

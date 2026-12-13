@@ -32,7 +32,7 @@ def Forms.SubtractPointer.Subps.data : FormData Forms.SubtractPointer.Subps.form
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SubtractPointer.Subp.data : FormData Forms.SubtractPointer.Subp.form where
@@ -46,7 +46,7 @@ def Forms.SubtractPointer.Subp.data : FormData Forms.SubtractPointer.Subp.form w
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

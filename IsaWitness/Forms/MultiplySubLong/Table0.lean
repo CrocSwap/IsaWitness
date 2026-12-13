@@ -32,7 +32,7 @@ def Forms.MultiplySubLong.Umsubl.data : FormData Forms.MultiplySubLong.Umsubl.fo
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.MultiplySubLong.Smsubl.data : FormData Forms.MultiplySubLong.Smsubl.form where
@@ -46,7 +46,7 @@ def Forms.MultiplySubLong.Smsubl.data : FormData Forms.MultiplySubLong.Smsubl.fo
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 end IsaWitness.Forms.Impl

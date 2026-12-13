@@ -32,7 +32,7 @@ def Forms.Branch.B.data : FormData Forms.Branch.B.form where
   calls := [CallKind.profile, CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Branch.ERETA.data : FormData Forms.Branch.ERETA.form where
@@ -45,7 +45,7 @@ def Forms.Branch.ERETA.data : FormData Forms.Branch.ERETA.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Branch.RETA.data : FormData Forms.Branch.RETA.form where
@@ -62,7 +62,7 @@ def Forms.Branch.RETA.data : FormData Forms.Branch.RETA.form where
   calls := [CallKind.branchTargetException, CallKind.pac, CallKind.gcsPop, CallKind.profile]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Branch.BL.data : FormData Forms.Branch.BL.form where
@@ -76,7 +76,7 @@ def Forms.Branch.BL.data : FormData Forms.Branch.BL.form where
   calls := [CallKind.gcsPush, CallKind.profile, CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Branch.BLRA.data : FormData Forms.Branch.BLRA.form where
@@ -92,7 +92,7 @@ def Forms.Branch.BLRA.data : FormData Forms.Branch.BLRA.form where
   calls := [CallKind.branchTargetException, CallKind.pac, CallKind.gcsPush, CallKind.profile]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Branch.TBNZ.data : FormData Forms.Branch.TBNZ.form where
@@ -106,7 +106,7 @@ def Forms.Branch.TBNZ.data : FormData Forms.Branch.TBNZ.form where
   calls := [CallKind.profile, CallKind.branchTargetException]
   choices := [6]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Branch.CBNZ.data : FormData Forms.Branch.CBNZ.form where
@@ -120,7 +120,7 @@ def Forms.Branch.CBNZ.data : FormData Forms.Branch.CBNZ.form where
   calls := [CallKind.profile, CallKind.branchTargetException]
   choices := [6]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Branch.ERET.data : FormData Forms.Branch.ERET.form where
@@ -133,7 +133,7 @@ def Forms.Branch.ERET.data : FormData Forms.Branch.ERET.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Branch.BR.data : FormData Forms.Branch.BR.form where
@@ -148,7 +148,7 @@ def Forms.Branch.BR.data : FormData Forms.Branch.BR.form where
   calls := [CallKind.profile, CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Branch.CBZ.data : FormData Forms.Branch.CBZ.form where
@@ -162,7 +162,7 @@ def Forms.Branch.CBZ.data : FormData Forms.Branch.CBZ.form where
   calls := [CallKind.profile, CallKind.branchTargetException]
   choices := [6]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Branch.BCond.data : FormData Forms.Branch.BCond.form where
@@ -176,7 +176,7 @@ def Forms.Branch.BCond.data : FormData Forms.Branch.BCond.form where
   calls := [CallKind.profile, CallKind.branchTargetException]
   choices := [6]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Branch.RET.data : FormData Forms.Branch.RET.form where
@@ -192,7 +192,7 @@ def Forms.Branch.RET.data : FormData Forms.Branch.RET.form where
   calls := [CallKind.gcsPop, CallKind.profile, CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Branch.TBZ.data : FormData Forms.Branch.TBZ.form where
@@ -206,7 +206,7 @@ def Forms.Branch.TBZ.data : FormData Forms.Branch.TBZ.form where
   calls := [CallKind.profile, CallKind.branchTargetException]
   choices := [6]
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Branch.GCSB.data : FormData Forms.Branch.GCSB.form where
@@ -219,7 +219,7 @@ def Forms.Branch.GCSB.data : FormData Forms.Branch.GCSB.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.exceptionTaken]
   invisible := []
 
 def Forms.Branch.BRA.data : FormData Forms.Branch.BRA.form where
@@ -235,7 +235,7 @@ def Forms.Branch.BRA.data : FormData Forms.Branch.BRA.form where
   calls := [CallKind.branchTargetException, CallKind.pac, CallKind.profile]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Branch.BTI.data : FormData Forms.Branch.BTI.form where
@@ -249,7 +249,7 @@ def Forms.Branch.BTI.data : FormData Forms.Branch.BTI.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Branch.BCCond.data : FormData Forms.Branch.BCCond.form where
@@ -263,7 +263,7 @@ def Forms.Branch.BCCond.data : FormData Forms.Branch.BCCond.form where
   calls := [CallKind.branchTargetException, CallKind.profile]
   choices := [6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Branch.DRPS.data : FormData Forms.Branch.DRPS.form where
@@ -276,7 +276,7 @@ def Forms.Branch.DRPS.data : FormData Forms.Branch.DRPS.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Branch.BLR.data : FormData Forms.Branch.BLR.form where
@@ -291,7 +291,7 @@ def Forms.Branch.BLR.data : FormData Forms.Branch.BLR.form where
   calls := [CallKind.gcsPush, CallKind.profile, CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 end IsaWitness.Forms.Impl

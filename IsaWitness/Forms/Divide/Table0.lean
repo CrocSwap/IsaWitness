@@ -32,7 +32,7 @@ def Forms.Divide.Udiv.data : FormData Forms.Divide.Udiv.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Divide.Sdiv.data : FormData Forms.Divide.Sdiv.form where
@@ -46,7 +46,7 @@ def Forms.Divide.Sdiv.data : FormData Forms.Divide.Sdiv.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 end IsaWitness.Forms.Impl

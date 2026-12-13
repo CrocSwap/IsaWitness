@@ -33,7 +33,7 @@ def Forms.SimdFpImmediate.Ldur.data : FormData Forms.SimdFpImmediate.Ldur.form w
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls true
   choices := LdstKit.vectorChoices true
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpImmediate.StrPre.data : FormData Forms.SimdFpImmediate.StrPre.form where
@@ -48,7 +48,7 @@ def Forms.SimdFpImmediate.StrPre.data : FormData Forms.SimdFpImmediate.StrPre.fo
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls false
   choices := LdstKit.vectorChoices false
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpImmediate.LdrPre.data : FormData Forms.SimdFpImmediate.LdrPre.form where
@@ -63,7 +63,7 @@ def Forms.SimdFpImmediate.LdrPre.data : FormData Forms.SimdFpImmediate.LdrPre.fo
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls true
   choices := LdstKit.vectorChoices true
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpImmediate.LdrPost.data : FormData Forms.SimdFpImmediate.LdrPost.form where
@@ -78,7 +78,7 @@ def Forms.SimdFpImmediate.LdrPost.data : FormData Forms.SimdFpImmediate.LdrPost.
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls true
   choices := LdstKit.vectorChoices true
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpImmediate.StrPost.data : FormData Forms.SimdFpImmediate.StrPost.form where
@@ -93,7 +93,7 @@ def Forms.SimdFpImmediate.StrPost.data : FormData Forms.SimdFpImmediate.StrPost.
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls false
   choices := LdstKit.vectorChoices false
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpImmediate.Stur.data : FormData Forms.SimdFpImmediate.Stur.form where
@@ -107,7 +107,7 @@ def Forms.SimdFpImmediate.Stur.data : FormData Forms.SimdFpImmediate.Stur.form w
   calls := CallKind.branchTargetException :: LdstKit.vectorCalls false
   choices := LdstKit.vectorChoices false
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

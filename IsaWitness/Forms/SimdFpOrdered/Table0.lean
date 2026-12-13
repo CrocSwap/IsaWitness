@@ -31,7 +31,7 @@ def Forms.SimdFpOrdered.Stlur.data : FormData Forms.SimdFpOrdered.Stlur.form whe
   calls := CallKind.branchTargetException :: LdstKit.structureCalls false
   choices := LdstKit.structureChoices false
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.SimdFpOrdered.Ldapur.data : FormData Forms.SimdFpOrdered.Ldapur.form where
@@ -44,7 +44,7 @@ def Forms.SimdFpOrdered.Ldapur.data : FormData Forms.SimdFpOrdered.Ldapur.form w
   calls := CallKind.branchTargetException :: LdstKit.structureCalls true
   choices := LdstKit.structureChoices true
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

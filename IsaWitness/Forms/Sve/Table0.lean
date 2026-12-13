@@ -31,7 +31,7 @@ def Forms.Sve.Cntd.data : FormData Forms.Sve.Cntd.form where
   calls := [CallKind.branchTargetException, CallKind.fpAccessTrap, CallKind.takeException]
   choices := [721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

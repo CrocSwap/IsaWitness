@@ -32,7 +32,7 @@ def Forms.Multiply.Madd.data : FormData Forms.Multiply.Madd.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Multiply.Umaddl.data : FormData Forms.Multiply.Umaddl.form where
@@ -46,7 +46,7 @@ def Forms.Multiply.Umaddl.data : FormData Forms.Multiply.Umaddl.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Multiply.Smaddl.data : FormData Forms.Multiply.Smaddl.form where
@@ -60,7 +60,7 @@ def Forms.Multiply.Smaddl.data : FormData Forms.Multiply.Smaddl.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Multiply.Umulh.data : FormData Forms.Multiply.Umulh.form where
@@ -74,7 +74,7 @@ def Forms.Multiply.Umulh.data : FormData Forms.Multiply.Umulh.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Multiply.Smulh.data : FormData Forms.Multiply.Smulh.form where
@@ -88,7 +88,7 @@ def Forms.Multiply.Smulh.data : FormData Forms.Multiply.Smulh.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.Multiply.Msub.data : FormData Forms.Multiply.Msub.form where
@@ -102,7 +102,7 @@ def Forms.Multiply.Msub.data : FormData Forms.Multiply.Msub.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 end IsaWitness.Forms.Impl

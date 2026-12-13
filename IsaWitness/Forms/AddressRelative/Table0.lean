@@ -32,7 +32,7 @@ def Forms.AddressRelative.Adrp.data : FormData Forms.AddressRelative.Adrp.form w
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.AddressRelative.Adr.data : FormData Forms.AddressRelative.Adr.form where
@@ -46,7 +46,7 @@ def Forms.AddressRelative.Adr.data : FormData Forms.AddressRelative.Adr.form whe
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 end IsaWitness.Forms.Impl

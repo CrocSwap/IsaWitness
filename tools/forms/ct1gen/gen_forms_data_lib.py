@@ -644,10 +644,27 @@ def wrap(text, width=100):
         out.append(ln)
     return "\n".join(out)
 
-def data_text(a, e):
+_KINDS = None
+def precise_kinds(form):
+    """D706: raiseKinds exactly as burn-5's rk_walk dump (KINDS.tsv: form TAB comma-separated RaiseKind
+    constructors); the same walk then checks them. A form missing from the dump fails generation."""
+    global _KINDS
+    if _KINDS is None:
+        _KINDS = {}
+        for ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "KINDS.tsv")):
+            f, _, ks = ln.rstrip("\n").partition("\t")
+            if f and f != "form": _KINDS[f] = [k for k in ks.split(",") if k]
+    k = form[len("IsaWitness.Std."):] if form.startswith("IsaWitness.Std.") else form
+    if k not in _KINDS: raise SystemExit(f"D706: no rk_walk kinds for {form}")
+    return _KINDS[k]
+
+def data_text(a, e, form):
     a = [" ".join(x.split()) if isinstance(x, str) else x for x in a]
     _, Fl, enc, _, _, _, cs, _, _, rd, _, law = a[:12]
     _, _, wr, _, ca, _, ch, _, ra, _, rk, _, iv, _ = e[:14]
+    ks = precise_kinds(form)
+    rk = "[" + ", ".join(f"RaiseKind.{k}" for k in ks) + "]"
+    if not ks: ra = "false"   # no raising head reached: raises_ok is then NoRaise (burn-5's 11 + the 95)
     return (f"  Fields := {model(Fl)}\n  encode := {model(enc)}\n  cases := {model(cs)}\n  reads := {model(rd)}\n"
             f"  lawful := {law}\n  writes := {model(wr)}\n  calls := {model(ca)}\n  choices := {model(ch)}\n"
             f"  raises := {ra}\n  raiseKinds := {model(rk)}\n  invisible := {model(iv)}\n")
@@ -695,7 +712,7 @@ def emit(D, I, F, names, forms, module, imports):
     for s, a in forms:
         form = s.rsplit(".", 1)[0]; e = F.get(form)
         if not e or len(a) < 12: continue
-        body = data_text(a, e)
+        body = data_text(a, e, form)
         lines.append(f"def {rel(form)}.data : FormData {model(a[0])} where\n" + body)
     if any("IsaWitness.Forms.Impl.npow_spec" in l for l in lines):
         i = lines.index("namespace IsaWitness.Forms.Impl")

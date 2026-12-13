@@ -33,7 +33,7 @@ def Forms.VariableShift.Asrv.data : FormData Forms.VariableShift.Asrv.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.VariableShift.Lsrv.data : FormData Forms.VariableShift.Lsrv.form where
@@ -48,7 +48,7 @@ def Forms.VariableShift.Lsrv.data : FormData Forms.VariableShift.Lsrv.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.VariableShift.Lslv.data : FormData Forms.VariableShift.Lslv.form where
@@ -63,7 +63,7 @@ def Forms.VariableShift.Lslv.data : FormData Forms.VariableShift.Lslv.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.VariableShift.Rorv.data : FormData Forms.VariableShift.Rorv.form where
@@ -78,7 +78,7 @@ def Forms.VariableShift.Rorv.data : FormData Forms.VariableShift.Rorv.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 end IsaWitness.Forms.Impl

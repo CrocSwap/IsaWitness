@@ -32,7 +32,7 @@ def Forms.AddSubImm.Sub.data : FormData Forms.AddSubImm.Sub.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.AddSubImm.Add.data : FormData Forms.AddSubImm.Add.form where
@@ -46,7 +46,7 @@ def Forms.AddSubImm.Add.data : FormData Forms.AddSubImm.Add.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.AddSubImm.Adds.data : FormData Forms.AddSubImm.Adds.form where
@@ -60,7 +60,7 @@ def Forms.AddSubImm.Adds.data : FormData Forms.AddSubImm.Adds.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 def Forms.AddSubImm.Subs.data : FormData Forms.AddSubImm.Subs.form where
@@ -74,7 +74,7 @@ def Forms.AddSubImm.Subs.data : FormData Forms.AddSubImm.Subs.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := false
-  raiseKinds := RaiseKind.all
+  raiseKinds := []
   invisible := []
 
 end IsaWitness.Forms.Impl

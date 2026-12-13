@@ -31,7 +31,7 @@ def Forms.VectorPermute.Zip1.data : FormData Forms.VectorPermute.Zip1.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorPermute.Trn2.data : FormData Forms.VectorPermute.Trn2.form where
@@ -44,7 +44,7 @@ def Forms.VectorPermute.Trn2.data : FormData Forms.VectorPermute.Trn2.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorPermute.Trn1.data : FormData Forms.VectorPermute.Trn1.form where
@@ -57,7 +57,7 @@ def Forms.VectorPermute.Trn1.data : FormData Forms.VectorPermute.Trn1.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorPermute.Uzp1.data : FormData Forms.VectorPermute.Uzp1.form where
@@ -70,7 +70,7 @@ def Forms.VectorPermute.Uzp1.data : FormData Forms.VectorPermute.Uzp1.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorPermute.Zip2.data : FormData Forms.VectorPermute.Zip2.form where
@@ -83,7 +83,7 @@ def Forms.VectorPermute.Zip2.data : FormData Forms.VectorPermute.Zip2.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorPermute.Ext.data : FormData Forms.VectorPermute.Ext.form where
@@ -96,7 +96,7 @@ def Forms.VectorPermute.Ext.data : FormData Forms.VectorPermute.Ext.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorPermute.Uzp2.data : FormData Forms.VectorPermute.Uzp2.form where
@@ -109,7 +109,7 @@ def Forms.VectorPermute.Uzp2.data : FormData Forms.VectorPermute.Uzp2.form where
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

@@ -32,7 +32,7 @@ def Forms.Bitfield.Bfm.data : FormData Forms.Bitfield.Bfm.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Bitfield.Sbfm.data : FormData Forms.Bitfield.Sbfm.form where
@@ -46,7 +46,7 @@ def Forms.Bitfield.Sbfm.data : FormData Forms.Bitfield.Sbfm.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.Bitfield.Ubfm.data : FormData Forms.Bitfield.Ubfm.form where
@@ -60,7 +60,7 @@ def Forms.Bitfield.Ubfm.data : FormData Forms.Bitfield.Ubfm.form where
   calls := [CallKind.branchTargetException]
   choices := []
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl

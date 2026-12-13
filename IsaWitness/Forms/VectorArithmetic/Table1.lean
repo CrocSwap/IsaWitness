@@ -44,7 +44,7 @@ def Forms.VectorArithmetic.SmlalVector.data : FormData Forms.VectorArithmetic.Sm
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqaddScalar.data : FormData Forms.VectorArithmetic.SqaddScalar.form where
@@ -58,7 +58,7 @@ def Forms.VectorArithmetic.SqaddScalar.data : FormData Forms.VectorArithmetic.Sq
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SmullVector.data : FormData Forms.VectorArithmetic.SmullVector.form where
@@ -72,7 +72,7 @@ def Forms.VectorArithmetic.SmullVector.data : FormData Forms.VectorArithmetic.Sm
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqabsScalar.data : FormData Forms.VectorArithmetic.SqabsScalar.form where
@@ -86,7 +86,7 @@ def Forms.VectorArithmetic.SqabsScalar.data : FormData Forms.VectorArithmetic.Sq
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqshrnScalar.data : FormData Forms.VectorArithmetic.SqshrnScalar.form
@@ -101,7 +101,7 @@ def Forms.VectorArithmetic.SqshrnScalar.data : FormData Forms.VectorArithmetic.S
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqshrunScalar.data : FormData Forms.VectorArithmetic.SqshrunScalar.form
@@ -116,7 +116,7 @@ def Forms.VectorArithmetic.SqshrunScalar.data : FormData Forms.VectorArithmetic.
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UqrshlVector.data : FormData Forms.VectorArithmetic.UqrshlVector.form
@@ -131,7 +131,7 @@ def Forms.VectorArithmetic.UqrshlVector.data : FormData Forms.VectorArithmetic.U
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.AddpScalar.data : FormData Forms.VectorArithmetic.AddpScalar.form where
@@ -145,7 +145,7 @@ def Forms.VectorArithmetic.AddpScalar.data : FormData Forms.VectorArithmetic.Add
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Usubw.data : FormData Forms.VectorArithmetic.Usubw.form where
@@ -159,7 +159,7 @@ def Forms.VectorArithmetic.Usubw.data : FormData Forms.VectorArithmetic.Usubw.fo
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UhsubVector.data : FormData Forms.VectorArithmetic.UhsubVector.form where
@@ -173,7 +173,7 @@ def Forms.VectorArithmetic.UhsubVector.data : FormData Forms.VectorArithmetic.Uh
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SudotElement.data : FormData Forms.VectorArithmetic.SudotElement.form
@@ -188,7 +188,7 @@ def Forms.VectorArithmetic.SudotElement.data : FormData Forms.VectorArithmetic.S
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqrdmlshElementScalar.data : FormData
@@ -203,7 +203,7 @@ def Forms.VectorArithmetic.SqrdmlshElementScalar.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqshlImmediateVector.data : FormData
@@ -218,7 +218,7 @@ def Forms.VectorArithmetic.SqshlImmediateVector.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Ursqrte.data : FormData Forms.VectorArithmetic.Ursqrte.form where
@@ -232,7 +232,7 @@ def Forms.VectorArithmetic.Ursqrte.data : FormData Forms.VectorArithmetic.Ursqrt
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [5026, 514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.ShsubVector.data : FormData Forms.VectorArithmetic.ShsubVector.form where
@@ -246,7 +246,7 @@ def Forms.VectorArithmetic.ShsubVector.data : FormData Forms.VectorArithmetic.Sh
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.CmgeRegScalar.data : FormData Forms.VectorArithmetic.CmgeRegScalar.form
@@ -262,7 +262,7 @@ def Forms.VectorArithmetic.CmgeRegScalar.data : FormData Forms.VectorArithmetic.
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SuqaddVector.data : FormData Forms.VectorArithmetic.SuqaddVector.form
@@ -277,7 +277,7 @@ def Forms.VectorArithmetic.SuqaddVector.data : FormData Forms.VectorArithmetic.S
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Xtn.data : FormData Forms.VectorArithmetic.Xtn.form where
@@ -290,7 +290,7 @@ def Forms.VectorArithmetic.Xtn.data : FormData Forms.VectorArithmetic.Xtn.form w
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqdmlslVector.data : FormData Forms.VectorArithmetic.SqdmlslVector.form
@@ -305,7 +305,7 @@ def Forms.VectorArithmetic.SqdmlslVector.data : FormData Forms.VectorArithmetic.
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Uaddw.data : FormData Forms.VectorArithmetic.Uaddw.form where
@@ -319,7 +319,7 @@ def Forms.VectorArithmetic.Uaddw.data : FormData Forms.VectorArithmetic.Uaddw.fo
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Usmmla.data : FormData Forms.VectorArithmetic.Usmmla.form where
@@ -333,7 +333,7 @@ def Forms.VectorArithmetic.Usmmla.data : FormData Forms.VectorArithmetic.Usmmla.
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UhaddVector.data : FormData Forms.VectorArithmetic.UhaddVector.form where
@@ -347,7 +347,7 @@ def Forms.VectorArithmetic.UhaddVector.data : FormData Forms.VectorArithmetic.Uh
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UshrVector.data : FormData Forms.VectorArithmetic.UshrVector.form where
@@ -361,7 +361,7 @@ def Forms.VectorArithmetic.UshrVector.data : FormData Forms.VectorArithmetic.Ush
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.NegScalar.data : FormData Forms.VectorArithmetic.NegScalar.form where
@@ -375,7 +375,7 @@ def Forms.VectorArithmetic.NegScalar.data : FormData Forms.VectorArithmetic.NegS
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SuqaddScalar.data : FormData Forms.VectorArithmetic.SuqaddScalar.form
@@ -390,7 +390,7 @@ def Forms.VectorArithmetic.SuqaddScalar.data : FormData Forms.VectorArithmetic.S
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.MlsVector.data : FormData Forms.VectorArithmetic.MlsVector.form where
@@ -404,7 +404,7 @@ def Forms.VectorArithmetic.MlsVector.data : FormData Forms.VectorArithmetic.MlsV
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqxtnScalar.data : FormData Forms.VectorArithmetic.SqxtnScalar.form where
@@ -418,7 +418,7 @@ def Forms.VectorArithmetic.SqxtnScalar.data : FormData Forms.VectorArithmetic.Sq
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Sminv.data : FormData Forms.VectorArithmetic.Sminv.form where
@@ -432,7 +432,7 @@ def Forms.VectorArithmetic.Sminv.data : FormData Forms.VectorArithmetic.Sminv.fo
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UdotElement.data : FormData Forms.VectorArithmetic.UdotElement.form where
@@ -446,7 +446,7 @@ def Forms.VectorArithmetic.UdotElement.data : FormData Forms.VectorArithmetic.Ud
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SshlVector.data : FormData Forms.VectorArithmetic.SshlVector.form where
@@ -460,7 +460,7 @@ def Forms.VectorArithmetic.SshlVector.data : FormData Forms.VectorArithmetic.Ssh
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqrshrunVector.data : FormData
@@ -475,7 +475,7 @@ def Forms.VectorArithmetic.SqrshrunVector.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.see, RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.CmeqZeroScalar.data : FormData
@@ -491,7 +491,7 @@ def Forms.VectorArithmetic.CmeqZeroScalar.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Saddlv.data : FormData Forms.VectorArithmetic.Saddlv.form where
@@ -505,7 +505,7 @@ def Forms.VectorArithmetic.Saddlv.data : FormData Forms.VectorArithmetic.Saddlv.
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqrdmulhVector.data : FormData
@@ -520,7 +520,7 @@ def Forms.VectorArithmetic.SqrdmulhVector.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Rev32.data : FormData Forms.VectorArithmetic.Rev32.form where
@@ -534,7 +534,7 @@ def Forms.VectorArithmetic.Rev32.data : FormData Forms.VectorArithmetic.Rev32.fo
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UrshrVector.data : FormData Forms.VectorArithmetic.UrshrVector.form where
@@ -548,7 +548,7 @@ def Forms.VectorArithmetic.UrshrVector.data : FormData Forms.VectorArithmetic.Ur
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SmullElement.data : FormData Forms.VectorArithmetic.SmullElement.form
@@ -563,7 +563,7 @@ def Forms.VectorArithmetic.SmullElement.data : FormData Forms.VectorArithmetic.S
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqdmlslScalar.data : FormData Forms.VectorArithmetic.SqdmlslScalar.form
@@ -578,7 +578,7 @@ def Forms.VectorArithmetic.SqdmlslScalar.data : FormData Forms.VectorArithmetic.
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UrhaddVector.data : FormData Forms.VectorArithmetic.UrhaddVector.form
@@ -593,7 +593,7 @@ def Forms.VectorArithmetic.UrhaddVector.data : FormData Forms.VectorArithmetic.U
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.CmgtRegScalar.data : FormData Forms.VectorArithmetic.CmgtRegScalar.form
@@ -609,7 +609,7 @@ def Forms.VectorArithmetic.CmgtRegScalar.data : FormData Forms.VectorArithmetic.
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.MulVector.data : FormData Forms.VectorArithmetic.MulVector.form where
@@ -623,7 +623,7 @@ def Forms.VectorArithmetic.MulVector.data : FormData Forms.VectorArithmetic.MulV
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.ShaddVector.data : FormData Forms.VectorArithmetic.ShaddVector.form where
@@ -637,7 +637,7 @@ def Forms.VectorArithmetic.ShaddVector.data : FormData Forms.VectorArithmetic.Sh
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.ShlScalar.data : FormData Forms.VectorArithmetic.ShlScalar.form where
@@ -651,7 +651,7 @@ def Forms.VectorArithmetic.ShlScalar.data : FormData Forms.VectorArithmetic.ShlS
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SabaVector.data : FormData Forms.VectorArithmetic.SabaVector.form where
@@ -665,7 +665,7 @@ def Forms.VectorArithmetic.SabaVector.data : FormData Forms.VectorArithmetic.Sab
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.MulElement.data : FormData Forms.VectorArithmetic.MulElement.form where
@@ -679,7 +679,7 @@ def Forms.VectorArithmetic.MulElement.data : FormData Forms.VectorArithmetic.Mul
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UmaxVector.data : FormData Forms.VectorArithmetic.UmaxVector.form where
@@ -693,7 +693,7 @@ def Forms.VectorArithmetic.UmaxVector.data : FormData Forms.VectorArithmetic.Uma
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.CmleZero.data : FormData Forms.VectorArithmetic.CmleZero.form where
@@ -707,7 +707,7 @@ def Forms.VectorArithmetic.CmleZero.data : FormData Forms.VectorArithmetic.CmleZ
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UrsraVector.data : FormData Forms.VectorArithmetic.UrsraVector.form where
@@ -721,7 +721,7 @@ def Forms.VectorArithmetic.UrsraVector.data : FormData Forms.VectorArithmetic.Ur
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqrdmlshElementVector.data : FormData
@@ -736,7 +736,7 @@ def Forms.VectorArithmetic.SqrdmlshElementVector.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqrshrunScalar.data : FormData
@@ -751,7 +751,7 @@ def Forms.VectorArithmetic.SqrshrunScalar.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Smaxp.data : FormData Forms.VectorArithmetic.Smaxp.form where
@@ -765,7 +765,7 @@ def Forms.VectorArithmetic.Smaxp.data : FormData Forms.VectorArithmetic.Smaxp.fo
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Shll.data : FormData Forms.VectorArithmetic.Shll.form where
@@ -779,7 +779,7 @@ def Forms.VectorArithmetic.Shll.data : FormData Forms.VectorArithmetic.Shll.form
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UrshlVector.data : FormData Forms.VectorArithmetic.UrshlVector.form where
@@ -793,7 +793,7 @@ def Forms.VectorArithmetic.UrshlVector.data : FormData Forms.VectorArithmetic.Ur
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UqaddVector.data : FormData Forms.VectorArithmetic.UqaddVector.form where
@@ -807,7 +807,7 @@ def Forms.VectorArithmetic.UqaddVector.data : FormData Forms.VectorArithmetic.Uq
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UshlScalar.data : FormData Forms.VectorArithmetic.UshlScalar.form where
@@ -821,7 +821,7 @@ def Forms.VectorArithmetic.UshlScalar.data : FormData Forms.VectorArithmetic.Ush
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Uaddlp.data : FormData Forms.VectorArithmetic.Uaddlp.form where
@@ -835,7 +835,7 @@ def Forms.VectorArithmetic.Uaddlp.data : FormData Forms.VectorArithmetic.Uaddlp.
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Addv.data : FormData Forms.VectorArithmetic.Addv.form where
@@ -849,7 +849,7 @@ def Forms.VectorArithmetic.Addv.data : FormData Forms.VectorArithmetic.Addv.form
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Usubl.data : FormData Forms.VectorArithmetic.Usubl.form where
@@ -863,7 +863,7 @@ def Forms.VectorArithmetic.Usubl.data : FormData Forms.VectorArithmetic.Usubl.fo
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Cmhs.data : FormData Forms.VectorArithmetic.Cmhs.form where
@@ -877,7 +877,7 @@ def Forms.VectorArithmetic.Cmhs.data : FormData Forms.VectorArithmetic.Cmhs.form
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UabalVector.data : FormData Forms.VectorArithmetic.UabalVector.form where
@@ -891,7 +891,7 @@ def Forms.VectorArithmetic.UabalVector.data : FormData Forms.VectorArithmetic.Ua
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UdotVector.data : FormData Forms.VectorArithmetic.UdotVector.form where
@@ -905,7 +905,7 @@ def Forms.VectorArithmetic.UdotVector.data : FormData Forms.VectorArithmetic.Udo
   calls := Forms.ScalarFP.calls
   choices := Forms.ScalarFP.choices
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqdmlalIndexedScalar.data : FormData
@@ -920,7 +920,7 @@ def Forms.VectorArithmetic.SqdmlalIndexedScalar.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.PmulVector.data : FormData Forms.VectorArithmetic.PmulVector.form where
@@ -934,7 +934,7 @@ def Forms.VectorArithmetic.PmulVector.data : FormData Forms.VectorArithmetic.Pmu
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqrdmlshVector.data : FormData
@@ -949,7 +949,7 @@ def Forms.VectorArithmetic.SqrdmlshVector.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.CmgeZeroScalar.data : FormData
@@ -965,7 +965,7 @@ def Forms.VectorArithmetic.CmgeZeroScalar.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqshlVector.data : FormData Forms.VectorArithmetic.SqshlVector.form where
@@ -979,7 +979,7 @@ def Forms.VectorArithmetic.SqshlVector.data : FormData Forms.VectorArithmetic.Sq
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Cmhi.data : FormData Forms.VectorArithmetic.Cmhi.form where
@@ -993,7 +993,7 @@ def Forms.VectorArithmetic.Cmhi.data : FormData Forms.VectorArithmetic.Cmhi.form
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqxtunVector.data : FormData Forms.VectorArithmetic.SqxtunVector.form
@@ -1008,7 +1008,7 @@ def Forms.VectorArithmetic.SqxtunVector.data : FormData Forms.VectorArithmetic.S
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.AddVector.data : FormData Forms.VectorArithmetic.AddVector.form where
@@ -1022,7 +1022,7 @@ def Forms.VectorArithmetic.AddVector.data : FormData Forms.VectorArithmetic.AddV
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SabdlVector.data : FormData Forms.VectorArithmetic.SabdlVector.form where
@@ -1036,7 +1036,7 @@ def Forms.VectorArithmetic.SabdlVector.data : FormData Forms.VectorArithmetic.Sa
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UmlslVector.data : FormData Forms.VectorArithmetic.UmlslVector.form where
@@ -1050,7 +1050,7 @@ def Forms.VectorArithmetic.UmlslVector.data : FormData Forms.VectorArithmetic.Um
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqrdmulhElementScalar.data : FormData
@@ -1065,7 +1065,7 @@ def Forms.VectorArithmetic.SqrdmulhElementScalar.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Uminv.data : FormData Forms.VectorArithmetic.Uminv.form where
@@ -1079,7 +1079,7 @@ def Forms.VectorArithmetic.Uminv.data : FormData Forms.VectorArithmetic.Uminv.fo
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Cmtst.data : FormData Forms.VectorArithmetic.Cmtst.form where
@@ -1093,7 +1093,7 @@ def Forms.VectorArithmetic.Cmtst.data : FormData Forms.VectorArithmetic.Cmtst.fo
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqshlImmediateScalar.data : FormData
@@ -1108,7 +1108,7 @@ def Forms.VectorArithmetic.SqshlImmediateScalar.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SubVector.data : FormData Forms.VectorArithmetic.SubVector.form where
@@ -1122,7 +1122,7 @@ def Forms.VectorArithmetic.SubVector.data : FormData Forms.VectorArithmetic.SubV
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.AbsScalar.data : FormData Forms.VectorArithmetic.AbsScalar.form where
@@ -1136,7 +1136,7 @@ def Forms.VectorArithmetic.AbsScalar.data : FormData Forms.VectorArithmetic.AbsS
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UrshlScalar.data : FormData Forms.VectorArithmetic.UrshlScalar.form where
@@ -1150,7 +1150,7 @@ def Forms.VectorArithmetic.UrshlScalar.data : FormData Forms.VectorArithmetic.Ur
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Uminp.data : FormData Forms.VectorArithmetic.Uminp.form where
@@ -1164,7 +1164,7 @@ def Forms.VectorArithmetic.Uminp.data : FormData Forms.VectorArithmetic.Uminp.fo
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SrshlVector.data : FormData Forms.VectorArithmetic.SrshlVector.form where
@@ -1178,7 +1178,7 @@ def Forms.VectorArithmetic.SrshlVector.data : FormData Forms.VectorArithmetic.Sr
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UqshlImmediateVector.data : FormData
@@ -1193,7 +1193,7 @@ def Forms.VectorArithmetic.UqshlImmediateVector.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UsraScalar.data : FormData Forms.VectorArithmetic.UsraScalar.form where
@@ -1207,7 +1207,7 @@ def Forms.VectorArithmetic.UsraScalar.data : FormData Forms.VectorArithmetic.Usr
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.CmhiScalar.data : FormData Forms.VectorArithmetic.CmhiScalar.form where
@@ -1221,7 +1221,7 @@ def Forms.VectorArithmetic.CmhiScalar.data : FormData Forms.VectorArithmetic.Cmh
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.CmgtReg.data : FormData Forms.VectorArithmetic.CmgtReg.form where
@@ -1235,7 +1235,7 @@ def Forms.VectorArithmetic.CmgtReg.data : FormData Forms.VectorArithmetic.CmgtRe
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.MlaVector.data : FormData Forms.VectorArithmetic.MlaVector.form where
@@ -1249,7 +1249,7 @@ def Forms.VectorArithmetic.MlaVector.data : FormData Forms.VectorArithmetic.MlaV
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Raddhn.data : FormData Forms.VectorArithmetic.Raddhn.form where
@@ -1263,7 +1263,7 @@ def Forms.VectorArithmetic.Raddhn.data : FormData Forms.VectorArithmetic.Raddhn.
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.UqrshlScalar.data : FormData Forms.VectorArithmetic.UqrshlScalar.form
@@ -1278,7 +1278,7 @@ def Forms.VectorArithmetic.UqrshlScalar.data : FormData Forms.VectorArithmetic.U
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SliScalar.data : FormData Forms.VectorArithmetic.SliScalar.form where
@@ -1292,7 +1292,7 @@ def Forms.VectorArithmetic.SliScalar.data : FormData Forms.VectorArithmetic.SliS
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Ssubl.data : FormData Forms.VectorArithmetic.Ssubl.form where
@@ -1306,7 +1306,7 @@ def Forms.VectorArithmetic.Ssubl.data : FormData Forms.VectorArithmetic.Ssubl.fo
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Smmla.data : FormData Forms.VectorArithmetic.Smmla.form where
@@ -1320,7 +1320,7 @@ def Forms.VectorArithmetic.Smmla.data : FormData Forms.VectorArithmetic.Smmla.fo
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.Saddlp.data : FormData Forms.VectorArithmetic.Saddlp.form where
@@ -1334,7 +1334,7 @@ def Forms.VectorArithmetic.Saddlp.data : FormData Forms.VectorArithmetic.Saddlp.
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.CmltZero.data : FormData Forms.VectorArithmetic.CmltZero.form where
@@ -1348,7 +1348,7 @@ def Forms.VectorArithmetic.CmltZero.data : FormData Forms.VectorArithmetic.CmltZ
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 def Forms.VectorArithmetic.SqdmulhElementVector.data : FormData
@@ -1363,7 +1363,7 @@ def Forms.VectorArithmetic.SqdmulhElementVector.data : FormData
   calls := [CallKind.fpAccessTrap, CallKind.takeException, CallKind.branchTargetException]
   choices := [514, 721, 137, 6]
   raises := true
-  raiseKinds := RaiseKind.all
+  raiseKinds := [RaiseKind.undefined]
   invisible := []
 
 end IsaWitness.Forms.Impl
