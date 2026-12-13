@@ -46,7 +46,6 @@ theorem s1ProgRespects : S1ProgRespects := @IsaWitness.Export.S1.prog_respects
 theorem card_of_exports
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntrySecurityState.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.S6Frames.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part0]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryAbortRoute.Facts]
