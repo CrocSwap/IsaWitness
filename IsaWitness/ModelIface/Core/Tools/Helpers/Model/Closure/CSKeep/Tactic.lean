@@ -12,6 +12,21 @@ public section
 
 namespace IsaWitness.Std.Kit.Closure.CS
 
+open Lean Elab Tactic Meta in
+/-- Like `ev_known`, but synthesizes implicit/instance arguments (e.g. `[ForArch]`) via `mkAppM`. -/
+elab "ev_known_cs_inst " pfx:ident : tactic => withMainContext do
+  let g ← getMainGoal
+  let t ← instantiateMVars (← g.getType)
+  let (_, p, _) ← IsaWitness.Std.Kit.Closure.goalProgram t
+  let f := p.getAppFn
+  let some n := f.constName? | throwError "no head"
+  let lem := pfx.getId.eraseMacroScopes ++ n
+  unless (← getEnv).contains lem do throwError "no lemma for {n}"
+  let pf ← mkAppM lem p.getAppArgs
+  unless ← isDefEq (← inferType pf) t do throwError "lemma type mismatch for {n}"
+  g.assign pf
+  replaceMainGoal []
+
 set_option hygiene false in
 /-- Close a `CsKeep` goal over the ArmFull constructs, primitives (no `choose`) and generated callee
 lemmas. -/
@@ -20,7 +35,7 @@ macro "cs_free" : tactic => `(tactic| repeat' (first
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; exact
        IsaWitness.Std.Kit.Closure.CS.writeRegK _ _)
   | (ev_head ArmFull.writeReg; exact IsaWitness.Std.Kit.Closure.CS.writeRegK _ _)
-  | ev_known IsaWitness.Std.Kit.Closure.CS.CsAuto
+  | ev_known_cs_inst IsaWitness.Std.Kit.Closure.CS.CsAuto
   | cs_prims IsaWitness.Std.Kit.Closure.CS.csClosed
   | (ev_unfold_head)
   | (subst_vars; dsimp -zeta only [Eq.ndrec_symm])))
