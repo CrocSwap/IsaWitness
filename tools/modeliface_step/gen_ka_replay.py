@@ -434,7 +434,9 @@ def src_of(mod):
 
 
 # held (l6-2, 14:31Z): its per-form theorems are D706 Forms-private facts; split with ct-1 pending
-HOLD = {"IsaWitness.Std.UserView.Decode.Forms.Internal.SeeRetryProofs"}
+# FetchCongr held (l6-2, 15:02Z): cites Arch-private IgpCongr; waits for its ArchFacts row (runtime-arch)
+HOLD = {"IsaWitness.Std.UserView.Decode.Forms.Internal.SeeRetryProofs",
+        "IsaWitness.Std.UserView.Fetch.Internal.FetchCongr"}
 
 
 def emit(repo, logdir, only=None, has=None, conv=None, ents=None, imp=None, label="KA"):
