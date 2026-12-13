@@ -20,7 +20,8 @@ set_option autoImplicit false
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1000000 in
-set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Memory.config_occ" in
+set_option isawitness.sourceFrame.projectionFacts
+  "IsaWitness.Shim.IsaWitness.Std.Memory.config_occ" in
 source_success_projection_frame loadGcsConfigFrame :
   (fun (v : BitVec 64) (kind : GCSInstruction) => LoadCheckGCSRecord v kind) using callConfig
 

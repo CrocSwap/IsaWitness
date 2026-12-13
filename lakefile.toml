@@ -5,7 +5,7 @@ name = "IsaWitness"
 version = "0.1.0"
 enableArtifactCache = false
 restoreAllArtifacts = false
-defaultTargets = ["IsaWitness.ModelIface", "IsaWitness.Base", "IsaWitness.Forms", "IsaWitness.Arch", "IsaWitness.Cycle", "IsaWitness.UserView", "IsaWitness.Chip", "IsaWitness.Tactics", "IsaWitness.Release"]
+defaultTargets = ["IsaWitness.ModelIface", "IsaWitness.Base", "IsaWitness.Forms", "IsaWitness.Arch", "IsaWitness.Cycle", "IsaWitness.UserView", "IsaWitness.Chip", "IsaWitness.Tactics", "IsaWitness.Release", "IsaWitness.Shim"]
 moreLeanArgs = ["-j1", "-M12288"]
 
 [[require]]
@@ -56,3 +56,8 @@ globs = ["IsaWitness.Tactics.+"]
 name = "IsaWitness.Release"
 roots = []
 globs = ["IsaWitness.Release.+"]
+
+[[lean_lib]]
+name = "IsaWitness.Shim"
+roots = []
+globs = ["IsaWitness.Shim.*"]
