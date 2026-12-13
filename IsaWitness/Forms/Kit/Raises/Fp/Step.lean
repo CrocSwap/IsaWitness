@@ -71,8 +71,4 @@ elab "rk_fp_lib_step" : tactic => withMainContext do
   evalTactic (← `(tactic| rk_fp_step))
 
 end
--- rk_walk goals downstream treat SafeRaises as opaque, as before the kit exposed its body
--- (C1: @[expose] replaced import all). Unfolding it makes whnf blow up on ScalarFP forms.
-attribute [irreducible] IsaWitness.Forms.Kit.Raises.Fp.Safety.SafeRaises
-
 end IsaWitness.Forms.Kit.Raises.Fp.Step
