@@ -96,9 +96,8 @@ def render(w):
         last = parts[-1]
         if last.startswith("«") or re.match(r"^inst[A-Z]", last):
             continue
-        if len(last) > 97:                       # cannot appear on a <= 100-column line (C6) anywhere
+        if len(last) > 97:                       # C6 (R3.12): alone on its own line, indent 2
             TOO_LONG.append(n)
-            continue
         dst = dict(TARGETS)[src] + "".join("." + p for p in parts[:-1])
         groups.setdefault(dst, {}).setdefault(".".join([src] + parts[:-1]), set()).add(last)
     lines = ["module", "public import IsaWitness.ModelIface.Core.Interface.Roots", "public section", "/-!",
@@ -116,6 +115,12 @@ def render(w):
         for src in sorted(groups[dst]):
             cur = f"export {src} ("
             for k in sorted(groups[dst][src]):
+                if len(k) > 97:
+                    if cur.strip():
+                        lines.append(cur.rstrip())
+                    lines.append("  " + k)
+                    cur = "  "
+                    continue
                 if len(cur) + len(k) + 2 > 100:
                     lines.append(cur.rstrip())
                     cur = "  "
@@ -138,5 +143,5 @@ if __name__ == "__main__":
     w |= {n for n in extra if n in names}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(w))
-    print("too long for C6 (not exported):", TOO_LONG)
+    print("long names on their own line (C6 R3.12):", len(TOO_LONG))
     print("exported", len(w), "model names", len(names), "missing from model", [n for n in extra if n not in names][:5])
