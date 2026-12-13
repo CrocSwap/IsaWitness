@@ -10,7 +10,7 @@ then cite the v10 name unchanged and receive the class as an instance argument. 
 taken from the class, never retyped, so a generator can emit one line per row of
 `modelfacts-fields.tsv`. Imports Lean only.
 -/
-namespace IsaWitness.ModelIface.Core.Tools.ShimFact
+namespace IsaWitness.ShimFact
 open Lean Elab Command
 
 /-- `shim_fact v10Name := Class.field`: theorem `v10Name` := the projection `Class.field`. -/
@@ -28,4 +28,4 @@ syntax (name := shimFact) "shim_fact " ident " := " ident : command
   liftCoreM <| addDecl (.thmDecl { name := target, levelParams := lps, type := info.type,
                                    value := mkConst field (lps.map mkLevelParam) })
 
-end IsaWitness.ModelIface.Core.Tools.ShimFact
+end IsaWitness.ShimFact

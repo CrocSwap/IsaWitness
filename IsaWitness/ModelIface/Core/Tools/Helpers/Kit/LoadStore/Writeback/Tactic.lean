@@ -4,6 +4,7 @@ module
 -- so they resolve to the ModelFacts shims where the tactic is used, without opens (no Core.P
 -- import).
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Single.Tactic
+public import IsaWitness.ModelIface.Core.Interface.S1
 public meta import Lean
 
 public section
