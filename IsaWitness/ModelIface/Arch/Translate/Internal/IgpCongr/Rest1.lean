@@ -41,7 +41,8 @@ variable [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.Ig
 include hIgp
 #prop_gen ArmFull.Functions.AArch64_S1Enabled IgpKeep IgpKeepAuto by
     write_keep_inst_tac IgpKeep IgpKeepAuto
-#prop_gen ArmFull.Functions.EL2Enabled IgpKeep IgpKeepAuto by write_keep_inst_tac IgpKeep IgpKeepAuto
+#prop_gen ArmFull.Functions.EL2Enabled IgpKeep IgpKeepAuto by
+    write_keep_inst_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.HaveRME IgpKeep IgpKeepAuto by write_keep_inst_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.AArch64_GetS1TTWParams IgpKeep IgpKeepAuto by
     write_keep_inst_tac IgpKeep IgpKeepAuto
@@ -55,5 +56,6 @@ include hIgp
     write_keep_inst_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.S1ConstrainUnpredictableRESMAIR IgpKeep IgpKeepAuto by
     write_keep_inst_tac IgpKeep IgpKeepAuto
-#prop_gen ArmFull.Functions.AArch64_S1EPD IgpKeep IgpKeepAuto by write_keep_inst_tac IgpKeep IgpKeepAuto
+#prop_gen ArmFull.Functions.AArch64_S1EPD IgpKeep IgpKeepAuto by
+    write_keep_inst_tac IgpKeep IgpKeepAuto
 end IsaWitness.Std.Translate.IgpCongr
