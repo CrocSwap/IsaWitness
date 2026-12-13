@@ -349,7 +349,8 @@ theorem okResult_update_leaf (c : Cfg) (m : PhysMem) (acc : Access) (va : BitVec
     exact ⟨r, lv, d, t, hw⟩
   · cases hu
 
-theorem applyUpdate_get?_congr' (ee : Bool) (a b : Std.ExtHashMap Nat (BitVec 8))
+-- private: Step.Supply.Arch.Memory.Internal.StoreLocal declares the same name (C13); used only here
+private theorem applyUpdate_get?_congr' (ee : Bool) (a b : Std.ExtHashMap Nat (BitVec 8))
     (update : Option LeafUpdate) (pa : Nat) (agree : a[pa]? = b[pa]?) :
     (applyUpdate ee a update)[pa]? = (applyUpdate ee b update)[pa]? := by
   cases update with
