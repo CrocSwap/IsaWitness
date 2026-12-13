@@ -79,1260 +79,994 @@ open IsaWitness.ModelIface IsaWitness.ModelIface.Summary.Rel IsaWitness.Std
 
 theorem relL.ArmFull.Functions.IsFeatureImplemented (L : FLaws) :
     g_rrel% ArmFull.Functions.IsFeatureImplemented :=
-  rel.ArmFull.Functions.IsFeatureImplemented L
-
-theorem relL.ArmFull.Functions.HaveBTIExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveBTIExt :=
-  rel.ArmFull.Functions.HaveBTIExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveAArch64 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveAArch64 :=
-  rel.ArmFull.Functions.HaveAArch64 L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveAArch32 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveAArch32 :=
-  rel.ArmFull.Functions.HaveAArch32 L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.UsingAArch32 (L : FLaws) :
-    g_rrel% ArmFull.Functions.UsingAArch32 :=
-  rel.ArmFull.Functions.UsingAArch32 L (relL.ArmFull.Functions.HaveAArch64 L)
-    (relL.ArmFull.Functions.HaveAArch32 L)
+  @rel.ArmFull.Functions.IsFeatureImplemented L
 
 theorem relL.ArmFull.Functions.undefined_PASpace (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_PASpace :=
-  rel.ArmFull.Functions.undefined_PASpace L
-
-theorem relL.ArmFull.Functions.__UNKNOWN_PASpace (L : FLaws) :
-    g_rrel% ArmFull.Functions.__UNKNOWN_PASpace :=
-  rel.ArmFull.Functions.__UNKNOWN_PASpace L (relL.ArmFull.Functions.undefined_PASpace L)
+  @rel.ArmFull.Functions.undefined_PASpace L
 
 theorem relL.ArmFull.Functions.__UNKNOWN_bits (L : FLaws) :
     g_rrel% ArmFull.Functions.__UNKNOWN_bits :=
-  rel.ArmFull.Functions.__UNKNOWN_bits L
-
-theorem relL.ArmFull.Functions.undefined_FullAddress (L : FLaws) :
-    g_rrel% ArmFull.Functions.undefined_FullAddress :=
-  rel.ArmFull.Functions.undefined_FullAddress L (relL.ArmFull.Functions.undefined_PASpace L)
+  @rel.ArmFull.Functions.__UNKNOWN_bits L
 
 theorem relL.ArmFull.Functions.undefined_Exception (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_Exception :=
-  rel.ArmFull.Functions.undefined_Exception L
-
-theorem relL.ArmFull.Functions.undefined_ExceptionRecord (L : FLaws) :
-    g_rrel% ArmFull.Functions.undefined_ExceptionRecord :=
-  rel.ArmFull.Functions.undefined_ExceptionRecord L (relL.ArmFull.Functions.undefined_FullAddress L)
-    (relL.ArmFull.Functions.undefined_Exception L)
-
-theorem relL.ArmFull.Functions.ExceptionSyndrome (L : FLaws) :
-    g_rrel% ArmFull.Functions.ExceptionSyndrome :=
-  rel.ArmFull.Functions.ExceptionSyndrome L (relL.ArmFull.Functions.__UNKNOWN_PASpace L)
-    (relL.ArmFull.Functions.__UNKNOWN_bits L) (relL.ArmFull.Functions.undefined_ExceptionRecord L)
-
-theorem relL.ArmFull.Functions.HaveEL (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveEL :=
-  rel.ArmFull.Functions.HaveEL L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.SCR_GEN_read (L : FLaws) :
-    g_rrel% ArmFull.Functions.SCR_GEN_read :=
-  rel.ArmFull.Functions.SCR_GEN_read L (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.HaveAArch64 L)
-
-theorem relL.ArmFull.Functions.HaveStatisticalProfilingv1p2 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveStatisticalProfilingv1p2 :=
-  rel.ArmFull.Functions.HaveStatisticalProfilingv1p2 L
-    (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.undefined_Exception L
 
 theorem relL.ArmFull.Functions.HasArchVersion (L : FLaws) :
     g_rrel% ArmFull.Functions.HasArchVersion :=
-  rel.ArmFull.Functions.HasArchVersion L
-
-theorem relL.ArmFull.Functions.HighestEL (L : FLaws) :
-    g_rrel% ArmFull.Functions.HighestEL :=
-  rel.ArmFull.Functions.HighestEL L (relL.ArmFull.Functions.HaveEL L)
-
-theorem relL.ArmFull.Functions.ImpDefBool (L : FLaws) :
-    g_rrel% ArmFull.Functions.ImpDefBool :=
-  rel.ArmFull.Functions.ImpDefBool L (relL.ArmFull.Functions.HaveStatisticalProfilingv1p2 L)
-    (relL.ArmFull.Functions.HasArchVersion L) (relL.ArmFull.Functions.HighestEL L)
-
-theorem relL.ArmFull.Functions.__IMPDEF_boolean (L : FLaws) :
-    g_rrel% ArmFull.Functions.__IMPDEF_boolean :=
-  rel.ArmFull.Functions.__IMPDEF_boolean L (relL.ArmFull.Functions.ImpDefBool L)
-
-theorem relL.ArmFull.Functions.SecureOnlyImplementation (L : FLaws) :
-    g_rrel% ArmFull.Functions.SecureOnlyImplementation :=
-  rel.ArmFull.Functions.SecureOnlyImplementation L (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.HaveSecureEL2Ext (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveSecureEL2Ext :=
-  rel.ArmFull.Functions.HaveSecureEL2Ext L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveAArch32EL (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveAArch32EL :=
-  rel.ArmFull.Functions.HaveAArch32EL L (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.HasArchVersion L
 
 theorem relL.ArmFull.Functions.__UNKNOWN_boolean (L : FLaws) :
     g_rrel% ArmFull.Functions.__UNKNOWN_boolean :=
-  rel.ArmFull.Functions.__UNKNOWN_boolean L
-
-theorem relL.ArmFull.Functions.HaveVirtHostExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveVirtHostExt :=
-  rel.ArmFull.Functions.HaveVirtHostExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.ELStateUsingAArch32K (L : FLaws) :
-    g_rrel% ArmFull.Functions.ELStateUsingAArch32K :=
-  rel.ArmFull.Functions.ELStateUsingAArch32K L (relL.ArmFull.Functions.HaveAArch32EL L)
-    (relL.ArmFull.Functions.HaveSecureEL2Ext L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.__UNKNOWN_boolean L) (relL.ArmFull.Functions.HaveAArch64 L)
-    (relL.ArmFull.Functions.HaveVirtHostExt L)
-
-theorem relL.ArmFull.Functions.ELStateUsingAArch32 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ELStateUsingAArch32 :=
-  rel.ArmFull.Functions.ELStateUsingAArch32 L (relL.ArmFull.Functions.ELStateUsingAArch32K L)
-
-theorem relL.ArmFull.Functions.IsSecureBelowEL3 (L : FLaws) :
-    g_rrel% ArmFull.Functions.IsSecureBelowEL3 :=
-  rel.ArmFull.Functions.IsSecureBelowEL3 L (relL.ArmFull.Functions.HaveSecureEL2Ext L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.SCR_GEN_read L)
-    (relL.ArmFull.Functions.HaveAArch64 L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.ELUsingAArch32 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ELUsingAArch32 :=
-  rel.ArmFull.Functions.ELUsingAArch32 L (relL.ArmFull.Functions.ELStateUsingAArch32 L)
-    (relL.ArmFull.Functions.IsSecureBelowEL3 L)
-
-theorem relL.ArmFull.Functions.IsSecureEL2Enabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.IsSecureEL2Enabled :=
-  rel.ArmFull.Functions.IsSecureEL2Enabled L (relL.ArmFull.Functions.SecureOnlyImplementation L)
-    (relL.ArmFull.Functions.HaveSecureEL2Ext L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L)
-
-theorem relL.ArmFull.Functions.EL2Enabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.EL2Enabled :=
-  rel.ArmFull.Functions.EL2Enabled L (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.SCR_GEN_read L) (relL.ArmFull.Functions.IsSecureEL2Enabled L)
-
-theorem relL.ArmFull.Functions.ThisInstrAddr (L : FLaws) :
-    g_rrel% ArmFull.Functions.ThisInstrAddr :=
-  rel.ArmFull.Functions.ThisInstrAddr L (relL.ArmFull.Functions.UsingAArch32 L)
-
-theorem relL.ArmFull.Functions.HaveBRBExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveBRBExt :=
-  rel.ArmFull.Functions.HaveBRBExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveRME (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveRME :=
-  rel.ArmFull.Functions.HaveRME L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveSecureState (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveSecureState :=
-  rel.ArmFull.Functions.HaveSecureState L (relL.ArmFull.Functions.SecureOnlyImplementation L)
-    (relL.ArmFull.Functions.HaveSecureEL2Ext L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.HaveRME L)
-
-theorem relL.ArmFull.Functions.EffectiveSCR_EL3_NS (L : FLaws) :
-    g_rrel% ArmFull.Functions.EffectiveSCR_EL3_NS :=
-  rel.ArmFull.Functions.EffectiveSCR_EL3_NS L (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.HaveSecureState L)
+  @rel.ArmFull.Functions.__UNKNOWN_boolean L
 
 theorem relL.ArmFull.Functions.Unreachable (L : FLaws) :
     g_rrel% ArmFull.Functions.Unreachable :=
-  rel.ArmFull.Functions.Unreachable L
-
-theorem relL.ArmFull.Functions.SecurityStateAtEL (L : FLaws) :
-    g_rrel% ArmFull.Functions.SecurityStateAtEL :=
-  rel.ArmFull.Functions.SecurityStateAtEL L (relL.ArmFull.Functions.EffectiveSCR_EL3_NS L)
-    (relL.ArmFull.Functions.SecureOnlyImplementation L) (relL.ArmFull.Functions.HaveSecureEL2Ext L)
-    (relL.ArmFull.Functions.Unreachable L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.HaveRME L)
-
-theorem relL.ArmFull.Functions.CurrentSecurityState (L : FLaws) :
-    g_rrel% ArmFull.Functions.CurrentSecurityState :=
-  rel.ArmFull.Functions.CurrentSecurityState L (relL.ArmFull.Functions.SecurityStateAtEL L)
-
-theorem relL.ArmFull.Functions.HaveBRBEv1p1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveBRBEv1p1 :=
-  rel.ArmFull.Functions.HaveBRBEv1p1 L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.BranchRecordAllowed (L : FLaws) :
-    g_rrel% ArmFull.Functions.BranchRecordAllowed :=
-  rel.ArmFull.Functions.BranchRecordAllowed L (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaveBRBEv1p1 L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.Unreachable L
 
 theorem relL.ArmFull.Functions.PMCNTENSET_read (L : FLaws) :
     g_rrel% ArmFull.Functions.PMCNTENSET_read :=
-  rel.ArmFull.Functions.PMCNTENSET_read L
-
-theorem relL.ArmFull.Functions.HavePMUv3ICNTR (L : FLaws) :
-    g_rrel% ArmFull.Functions.HavePMUv3ICNTR :=
-  rel.ArmFull.Functions.HavePMUv3ICNTR L (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.PMCNTENSET_read L
 
 theorem relL.ArmFull.Functions.PMOVSR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.PMOVSR_read :=
-  rel.ArmFull.Functions.PMOVSR_read L
-
-theorem relL.ArmFull.Functions.HaveFeatHPMN0 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveFeatHPMN0 :=
-  rel.ArmFull.Functions.HaveFeatHPMN0 L (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.PMOVSR_read L
 
 theorem relL.ArmFull.Functions.ConstrainUnpredictableBool (L : FLaws) :
     g_rrel% ArmFull.Functions.ConstrainUnpredictableBool :=
-  rel.ArmFull.Functions.ConstrainUnpredictableBool L
+  @rel.ArmFull.Functions.ConstrainUnpredictableBool L
 
 theorem relL.ArmFull.Functions.HDCR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.HDCR_read :=
-  rel.ArmFull.Functions.HDCR_read L
-
-theorem relL.ArmFull.Functions.Havev8p9Debug (L : FLaws) :
-    g_rrel% ArmFull.Functions.Havev8p9Debug :=
-  rel.ArmFull.Functions.Havev8p9Debug L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.C27cEnsureDebugConfig (L : FLaws) :
-    g_rrel% ArmFull.Functions.C27cEnsureDebugConfig :=
-  rel.ArmFull.Functions.C27cEnsureDebugConfig L (relL.ArmFull.Functions.HaveAArch32EL L)
-    (relL.ArmFull.Functions.Havev8p9Debug L)
-
-theorem relL.ArmFull.Functions.getNumWatchpoints (L : FLaws) :
-    g_rrel% ArmFull.Functions.getNumWatchpoints :=
-  rel.ArmFull.Functions.getNumWatchpoints L (relL.ArmFull.Functions.C27cEnsureDebugConfig L)
-
-theorem relL.ArmFull.Functions.getNumCtxBreakpoints (L : FLaws) :
-    g_rrel% ArmFull.Functions.getNumCtxBreakpoints :=
-  rel.ArmFull.Functions.getNumCtxBreakpoints L (relL.ArmFull.Functions.C27cEnsureDebugConfig L)
-
-theorem relL.ArmFull.Functions.getNumBreakpoints (L : FLaws) :
-    g_rrel% ArmFull.Functions.getNumBreakpoints :=
-  rel.ArmFull.Functions.getNumBreakpoints L (relL.ArmFull.Functions.C27cEnsureDebugConfig L)
-
-theorem relL.ArmFull.Functions.ImpDefInt (L : FLaws) :
-    g_rrel% ArmFull.Functions.ImpDefInt :=
-  rel.ArmFull.Functions.ImpDefInt L (relL.ArmFull.Functions.getNumWatchpoints L)
-    (relL.ArmFull.Functions.getNumCtxBreakpoints L) (relL.ArmFull.Functions.getNumBreakpoints L)
-
-theorem relL.ArmFull.Functions.__IMPDEF_integer (L : FLaws) :
-    g_rrel% ArmFull.Functions.__IMPDEF_integer :=
-  rel.ArmFull.Functions.__IMPDEF_integer L (relL.ArmFull.Functions.ImpDefInt L)
-
-theorem relL.ArmFull.Functions.GetNumEventCounters (L : FLaws) :
-    g_rrel% ArmFull.Functions.GetNumEventCounters :=
-  rel.ArmFull.Functions.GetNumEventCounters L (relL.ArmFull.Functions.__IMPDEF_integer L)
-
-theorem relL.ArmFull.Functions.PMUCounterIsHyp (L : FLaws) :
-    g_rrel% ArmFull.Functions.PMUCounterIsHyp :=
-  rel.ArmFull.Functions.PMUCounterIsHyp L (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.HaveFeatHPMN0 L) (relL.ArmFull.Functions.ConstrainUnpredictableBool L)
-    (relL.ArmFull.Functions.HDCR_read L) (relL.ArmFull.Functions.GetNumEventCounters L)
-    (relL.ArmFull.Functions.HaveAArch64 L)
+  @rel.ArmFull.Functions.HDCR_read L
 
 theorem relL.ArmFull.Functions.PMCR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.PMCR_read :=
-  rel.ArmFull.Functions.PMCR_read L
+  @rel.ArmFull.Functions.PMCR_read L
 
 theorem relL.ArmFull.Functions.PMCNTENCLR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.PMCNTENCLR_read :=
-  rel.ArmFull.Functions.PMCNTENCLR_read L
+  @rel.ArmFull.Functions.PMCNTENCLR_read L
 
 theorem relL.ArmFull.Functions.PMINTENCLR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.PMINTENCLR_read :=
-  rel.ArmFull.Functions.PMINTENCLR_read L
-
-theorem relL.ArmFull.Functions.PMUOverflowCondition (L : FLaws) :
-    g_rrel% ArmFull.Functions.PMUOverflowCondition :=
-  rel.ArmFull.Functions.PMUOverflowCondition L (relL.ArmFull.Functions.HavePMUv3ICNTR L)
-    (relL.ArmFull.Functions.PMOVSR_read L) (relL.ArmFull.Functions.PMUCounterIsHyp L)
-    (relL.ArmFull.Functions.HDCR_read L) (relL.ArmFull.Functions.PMCR_read L)
-    (relL.ArmFull.Functions.PMCNTENCLR_read L) (relL.ArmFull.Functions.GetNumEventCounters L)
-    (relL.ArmFull.Functions.HaveAArch64 L) (relL.ArmFull.Functions.PMINTENCLR_read L)
-
-theorem relL.ArmFull.Functions.HiLoPMUOverflow (L : FLaws) :
-    g_rrel% ArmFull.Functions.HiLoPMUOverflow :=
-  rel.ArmFull.Functions.HiLoPMUOverflow L (relL.ArmFull.Functions.PMUOverflowCondition L)
+  @rel.ArmFull.Functions.PMINTENCLR_read L
 
 theorem relL.ArmFull.Functions.PMCCFILTR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.PMCCFILTR_read :=
-  rel.ArmFull.Functions.PMCCFILTR_read L
-
-theorem relL.ArmFull.Functions.HavePMUv3p5 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HavePMUv3p5 :=
-  rel.ArmFull.Functions.HavePMUv3p5 L (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.PMCCFILTR_read L
 
 theorem relL.ArmFull.Functions.PMEVTYPER_read (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVTYPER_read :=
-  rel.ArmFull.Functions.PMEVTYPER_read L
-
-theorem relL.ArmFull.Functions.HavePMUv3p7 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HavePMUv3p7 :=
-  rel.ArmFull.Functions.HavePMUv3p7 L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveNoSecurePMUDisableOverride (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveNoSecurePMUDisableOverride :=
-  rel.ArmFull.Functions.HaveNoSecurePMUDisableOverride L
-    (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveHPMDExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveHPMDExt :=
-  rel.ArmFull.Functions.HaveHPMDExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.PMEVTYPER_read L
 
 theorem relL.ArmFull.Functions.SDER32_EL3_read (L : FLaws) :
     g_rrel% ArmFull.Functions.SDER32_EL3_read :=
-  rel.ArmFull.Functions.SDER32_EL3_read L
-
-theorem relL.ArmFull.Functions.SDER_read (L : FLaws) :
-    g_rrel% ArmFull.Functions.SDER_read :=
-  rel.ArmFull.Functions.SDER_read L (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.SDER32_EL3_read L)
+  @rel.ArmFull.Functions.SDER32_EL3_read L
 
 theorem relL.ArmFull.Functions.EDSCR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.EDSCR_read :=
-  rel.ArmFull.Functions.EDSCR_read L
-
-theorem relL.ArmFull.Functions.Halted (L : FLaws) :
-    g_rrel% ArmFull.Functions.Halted :=
-  rel.ArmFull.Functions.Halted L (relL.ArmFull.Functions.EDSCR_read L)
-
-theorem relL.ArmFull.Functions.HaveNoninvasiveDebugAuth (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveNoninvasiveDebugAuth :=
-  rel.ArmFull.Functions.HaveNoninvasiveDebugAuth L (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.EDSCR_read L
 
 theorem relL.ArmFull.Functions.ExternalInvasiveDebugEnabled (L : FLaws) :
     g_rrel% ArmFull.Functions.ExternalInvasiveDebugEnabled :=
-  rel.ArmFull.Functions.ExternalInvasiveDebugEnabled L
-
-theorem relL.ArmFull.Functions.ExternalNoninvasiveDebugEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.ExternalNoninvasiveDebugEnabled :=
-  rel.ArmFull.Functions.ExternalNoninvasiveDebugEnabled L
-    (relL.ArmFull.Functions.HaveNoninvasiveDebugAuth L)
-    (relL.ArmFull.Functions.ExternalInvasiveDebugEnabled L)
-
-theorem relL.ArmFull.Functions.ExternalSecureInvasiveDebugEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.ExternalSecureInvasiveDebugEnabled :=
-  rel.ArmFull.Functions.ExternalSecureInvasiveDebugEnabled L
-    (relL.ArmFull.Functions.SecureOnlyImplementation L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ExternalInvasiveDebugEnabled L)
-
-theorem relL.ArmFull.Functions.ExternalSecureNoninvasiveDebugEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.ExternalSecureNoninvasiveDebugEnabled :=
-  rel.ArmFull.Functions.ExternalSecureNoninvasiveDebugEnabled L
-    (relL.ArmFull.Functions.ExternalNoninvasiveDebugEnabled L)
-    (relL.ArmFull.Functions.SecureOnlyImplementation L)
-    (relL.ArmFull.Functions.HaveNoninvasiveDebugAuth L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ExternalSecureInvasiveDebugEnabled L)
-
-theorem relL.ArmFull.Functions.CountPMUEvents (L : FLaws) :
-    g_rrel% ArmFull.Functions.CountPMUEvents :=
-  rel.ArmFull.Functions.CountPMUEvents L (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.PMCNTENSET_read L) (relL.ArmFull.Functions.HavePMUv3ICNTR L)
-    (relL.ArmFull.Functions.HiLoPMUOverflow L) (relL.ArmFull.Functions.HaveSecureEL2Ext L)
-    (relL.ArmFull.Functions.PMCCFILTR_read L) (relL.ArmFull.Functions.HavePMUv3p5 L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.PMEVTYPER_read L) (relL.ArmFull.Functions.HavePMUv3p7 L)
-    (relL.ArmFull.Functions.PMUCounterIsHyp L) (relL.ArmFull.Functions.HDCR_read L)
-    (relL.ArmFull.Functions.HaveNoSecurePMUDisableOverride L) (relL.ArmFull.Functions.PMCR_read L)
-    (relL.ArmFull.Functions.HaveHPMDExt L) (relL.ArmFull.Functions.HaveRME L)
-    (relL.ArmFull.Functions.GetNumEventCounters L) (relL.ArmFull.Functions.HaveAArch64 L)
-    (relL.ArmFull.Functions.SDER_read L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.SDER32_EL3_read L)
-    (relL.ArmFull.Functions.ExternalSecureNoninvasiveDebugEnabled L)
-
-theorem relL.ArmFull.Functions.IncrementInstructionCounter (L : FLaws) :
-    g_rrel% ArmFull.Functions.IncrementInstructionCounter :=
-  rel.ArmFull.Functions.IncrementInstructionCounter L (relL.ArmFull.Functions.CountPMUEvents L)
-
-theorem relL.ArmFull.Functions.HavePMUv3 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HavePMUv3 :=
-  rel.ArmFull.Functions.HavePMUv3 L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.PMUEvent__2 (L : FLaws) :
-    g_rrel% ArmFull.Functions.PMUEvent__2 :=
-  rel.ArmFull.Functions.PMUEvent__2 L (relL.ArmFull.Functions.HavePMUv3 L)
-    (relL.ArmFull.Functions.UsingAArch32 L) (relL.ArmFull.Functions.PMEVTYPER_read L)
-
-theorem relL.ArmFull.Functions.HaveStatisticalProfilingv1p1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveStatisticalProfilingv1p1 :=
-  rel.ArmFull.Functions.HaveStatisticalProfilingv1p1 L
-    (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveStatisticalProfilingv1p4 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveStatisticalProfilingv1p4 :=
-  rel.ArmFull.Functions.HaveStatisticalProfilingv1p4 L
-    (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.SPEEvent (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPEEvent :=
-  rel.ArmFull.Functions.SPEEvent L (relL.ArmFull.Functions.HaveStatisticalProfilingv1p1 L)
-    (relL.ArmFull.Functions.HaveStatisticalProfilingv1p4 L)
-
-theorem relL.ArmFull.Functions.PMUEvent__1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.PMUEvent__1 :=
-  rel.ArmFull.Functions.PMUEvent__1 L (relL.ArmFull.Functions.IncrementInstructionCounter L)
-    (relL.ArmFull.Functions.HavePMUv3ICNTR L) (relL.ArmFull.Functions.PMUEvent__2 L)
-    (relL.ArmFull.Functions.SPEEvent L) (relL.ArmFull.Functions.GetNumEventCounters L)
-    (relL.ArmFull.Functions.HaveAArch64 L)
-
-theorem relL.ArmFull.Functions.PMUEvent (L : FLaws) :
-    g_rrel% ArmFull.Functions.PMUEvent :=
-  rel.ArmFull.Functions.PMUEvent L (relL.ArmFull.Functions.PMUEvent__1 L)
-
-theorem relL.ArmFull.Functions.BRBEMispredictAllowed (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBEMispredictAllowed :=
-  rel.ArmFull.Functions.BRBEMispredictAllowed L (relL.ArmFull.Functions.HaveEL L)
-
-theorem relL.ArmFull.Functions.FilterBranchRecord (L : FLaws) :
-    g_rrel% ArmFull.Functions.FilterBranchRecord :=
-  rel.ArmFull.Functions.FilterBranchRecord L (relL.ArmFull.Functions.Unreachable L)
-
-theorem relL.ArmFull.Functions.GetBRBENumRecords (L : FLaws) :
-    g_rrel% ArmFull.Functions.GetBRBENumRecords :=
-  rel.ArmFull.Functions.GetBRBENumRecords L (relL.ArmFull.Functions.__IMPDEF_integer L)
-
-theorem relL.ArmFull.Functions.UpdateBranchRecordBuffer (L : FLaws) :
-    g_rrel% ArmFull.Functions.UpdateBranchRecordBuffer :=
-  rel.ArmFull.Functions.UpdateBranchRecordBuffer L (relL.ArmFull.Functions.GetBRBENumRecords L)
-
-theorem relL.ArmFull.Functions.BRBCycleCountingEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBCycleCountingEnabled :=
-  rel.ArmFull.Functions.BRBCycleCountingEnabled L (relL.ArmFull.Functions.HaveEL L)
+  @rel.ArmFull.Functions.ExternalInvasiveDebugEnabled L
 
 theorem relL.ArmFull.Functions.BranchRawCycleCount (L : FLaws) :
     g_rrel% ArmFull.Functions.BranchRawCycleCount :=
-  rel.ArmFull.Functions.BranchRawCycleCount L
+  @rel.ArmFull.Functions.BranchRawCycleCount L
 
 theorem relL.ArmFull.Functions.FirstBranchAfterProhibited (L : FLaws) :
     g_rrel% ArmFull.Functions.FirstBranchAfterProhibited :=
-  rel.ArmFull.Functions.FirstBranchAfterProhibited L
-
-theorem relL.ArmFull.Functions.BranchEncCycleCount (L : FLaws) :
-    g_rrel% ArmFull.Functions.BranchEncCycleCount :=
-  rel.ArmFull.Functions.BranchEncCycleCount L (relL.ArmFull.Functions.BRBCycleCountingEnabled L)
-    (relL.ArmFull.Functions.BranchRawCycleCount L)
-    (relL.ArmFull.Functions.FirstBranchAfterProhibited L)
-
-theorem relL.ArmFull.Functions.HaveTME (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveTME :=
-  rel.ArmFull.Functions.HaveTME L (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.FirstBranchAfterProhibited L
 
 theorem relL.ArmFull.Functions.PC_read (L : FLaws) :
     g_rrel% ArmFull.Functions.PC_read :=
-  rel.ArmFull.Functions.PC_read L
-
-theorem relL.ArmFull.Functions.BRBEBranch (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBEBranch :=
-  rel.ArmFull.Functions.BRBEBranch L (relL.ArmFull.Functions.BranchRecordAllowed L)
-    (relL.ArmFull.Functions.PMUEvent L) (relL.ArmFull.Functions.BRBEMispredictAllowed L)
-    (relL.ArmFull.Functions.FilterBranchRecord L)
-    (relL.ArmFull.Functions.UpdateBranchRecordBuffer L)
-    (relL.ArmFull.Functions.BranchEncCycleCount L) (relL.ArmFull.Functions.Unreachable L)
-    (relL.ArmFull.Functions.HaveTME L) (relL.ArmFull.Functions.PC_read L)
+  @rel.ArmFull.Functions.PC_read L
 
 theorem relL.ArmFull.Functions.Hint_Branch (L : FLaws) :
     g_rrel% ArmFull.Functions.Hint_Branch :=
-  rel.ArmFull.Functions.Hint_Branch L
-
-theorem relL.ArmFull.Functions.ELIsInHost (L : FLaws) :
-    g_rrel% ArmFull.Functions.ELIsInHost :=
-  rel.ArmFull.Functions.ELIsInHost L (relL.ArmFull.Functions.Unreachable L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.HaveVirtHostExt L)
-
-theorem relL.ArmFull.Functions.IsInHost (L : FLaws) :
-    g_rrel% ArmFull.Functions.IsInHost :=
-  rel.ArmFull.Functions.IsInHost L (relL.ArmFull.Functions.ELIsInHost L)
-
-theorem relL.ArmFull.Functions.S1TranslationRegime (L : FLaws) :
-    g_rrel% ArmFull.Functions.S1TranslationRegime :=
-  rel.ArmFull.Functions.S1TranslationRegime L (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.HaveVirtHostExt L)
-    (relL.ArmFull.Functions.ELIsInHost L)
-
-theorem relL.ArmFull.Functions.HavePACExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HavePACExt :=
-  rel.ArmFull.Functions.HavePACExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.EffectiveTBI (L : FLaws) :
-    g_rrel% ArmFull.Functions.EffectiveTBI :=
-  rel.ArmFull.Functions.EffectiveTBI L (relL.ArmFull.Functions.HavePACExt L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.S1TranslationRegime L) (relL.ArmFull.Functions.HaveVirtHostExt L)
-    (relL.ArmFull.Functions.ELIsInHost L)
-
-theorem relL.ArmFull.Functions.AddrTop (L : FLaws) :
-    g_rrel% ArmFull.Functions.AddrTop :=
-  rel.ArmFull.Functions.AddrTop L (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.S1TranslationRegime L)
-    (relL.ArmFull.Functions.EffectiveTBI L)
-
-theorem relL.ArmFull.Functions.AArch64_BranchAddr (L : FLaws) :
-    g_rrel% ArmFull.Functions.AArch64_BranchAddr :=
-  rel.ArmFull.Functions.AArch64_BranchAddr L (relL.ArmFull.Functions.UsingAArch32 L)
-    (relL.ArmFull.Functions.IsInHost L) (relL.ArmFull.Functions.AddrTop L)
-
-theorem relL.ArmFull.Functions.HaveStatisticalProfiling (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveStatisticalProfiling :=
-  rel.ArmFull.Functions.HaveStatisticalProfiling L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.C27bSelect (L : FLaws) :
-    g_rrel% ArmFull.Functions.C27bSelect :=
-  rel.ArmFull.Functions.C27bSelect L (relL.ArmFull.Functions.Unreachable L)
-
-theorem relL.ArmFull.Functions.HaveECVExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveECVExt :=
-  rel.ArmFull.Functions.HaveECVExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveMTEAsymFaultExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveMTEAsymFaultExt :=
-  rel.ArmFull.Functions.HaveMTEAsymFaultExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.C27bSimpleAllowed (L : FLaws) :
-    g_rrel% ArmFull.Functions.C27bSimpleAllowed :=
-  rel.ArmFull.Functions.C27bSimpleAllowed L (relL.ArmFull.Functions.HaveSecureEL2Ext L)
-    (relL.ArmFull.Functions.HaveECVExt L) (relL.ArmFull.Functions.HaveMTEAsymFaultExt L)
+  @rel.ArmFull.Functions.Hint_Branch L
 
 theorem relL.ArmFull.Functions.undefined_Constraint (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_Constraint :=
-  rel.ArmFull.Functions.undefined_Constraint L
-
-theorem relL.ArmFull.Functions.ConstrainUnpredictableBits (L : FLaws) :
-    g_rrel% ArmFull.Functions.ConstrainUnpredictableBits :=
-  rel.ArmFull.Functions.ConstrainUnpredictableBits L (relL.ArmFull.Functions.C27bSelect L)
-    (relL.ArmFull.Functions.C27bSimpleAllowed L) (relL.ArmFull.Functions.undefined_Constraint L)
+  @rel.ArmFull.Functions.undefined_Constraint L
 
 theorem relL.ArmFull.Functions.undefined_SecurityState (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_SecurityState :=
-  rel.ArmFull.Functions.undefined_SecurityState L
-
-theorem relL.ArmFull.Functions.ProfilingBufferOwner (L : FLaws) :
-    g_rrel% ArmFull.Functions.ProfilingBufferOwner :=
-  rel.ArmFull.Functions.ProfilingBufferOwner L (relL.ArmFull.Functions.SecureOnlyImplementation L)
-    (relL.ArmFull.Functions.HaveSecureEL2Ext L)
-    (relL.ArmFull.Functions.ConstrainUnpredictableBits L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.undefined_SecurityState L) (relL.ArmFull.Functions.IsSecureEL2Enabled L)
-    (relL.ArmFull.Functions.HaveRME L)
-
-theorem relL.ArmFull.Functions.ProfilingBufferEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.ProfilingBufferEnabled :=
-  rel.ArmFull.Functions.ProfilingBufferEnabled L (relL.ArmFull.Functions.EffectiveSCR_EL3_NS L)
-    (relL.ArmFull.Functions.ProfilingBufferOwner L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.undefined_SecurityState L) (relL.ArmFull.Functions.HaveRME L)
-    (relL.ArmFull.Functions.HaveStatisticalProfiling L)
-
-theorem relL.ArmFull.Functions.StatisticalProfilingEnabled__1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.StatisticalProfilingEnabled__1 :=
-  rel.ArmFull.Functions.StatisticalProfilingEnabled__1 L
-    (relL.ArmFull.Functions.ProfilingBufferOwner L) (relL.ArmFull.Functions.Unreachable L)
-    (relL.ArmFull.Functions.ProfilingBufferEnabled L) (relL.ArmFull.Functions.UsingAArch32 L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.undefined_SecurityState L)
-    (relL.ArmFull.Functions.SecurityStateAtEL L) (relL.ArmFull.Functions.HaveStatisticalProfiling L)
-
-theorem relL.ArmFull.Functions.StatisticalProfilingEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.StatisticalProfilingEnabled :=
-  rel.ArmFull.Functions.StatisticalProfilingEnabled L
-    (relL.ArmFull.Functions.StatisticalProfilingEnabled__1 L)
-
-theorem relL.ArmFull.Functions.SPEBranch__1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPEBranch__1 :=
-  rel.ArmFull.Functions.SPEBranch__1 L (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.StatisticalProfilingEnabled L) (relL.ArmFull.Functions.Unreachable L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.SPEBranch (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPEBranch :=
-  rel.ArmFull.Functions.SPEBranch L (relL.ArmFull.Functions.SPEBranch__1 L)
-
-theorem relL.ArmFull.Functions.BranchTo (L : FLaws) :
-    g_rrel% ArmFull.Functions.BranchTo :=
-  rel.ArmFull.Functions.BranchTo L (relL.ArmFull.Functions.HaveBRBExt L)
-    (relL.ArmFull.Functions.BRBEBranch L) (relL.ArmFull.Functions.Hint_Branch L)
-    (relL.ArmFull.Functions.UsingAArch32 L) (relL.ArmFull.Functions.AArch64_BranchAddr L)
-    (relL.ArmFull.Functions.HaveStatisticalProfiling L) (relL.ArmFull.Functions.SPEBranch L)
-
-theorem relL.ArmFull.Functions.HaveNV2Ext (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveNV2Ext :=
-  rel.ArmFull.Functions.HaveNV2Ext L (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.undefined_SecurityState L
 
 theorem relL.ArmFull.Functions.__GIC_InterruptPending (L : FLaws) :
     g_rrel% ArmFull.Functions.__GIC_InterruptPending :=
-  rel.ArmFull.Functions.__GIC_InterruptPending L
-
-theorem relL.ArmFull.Functions.IRQPending (L : FLaws) :
-    g_rrel% ArmFull.Functions.IRQPending :=
-  rel.ArmFull.Functions.IRQPending L (relL.ArmFull.Functions.__GIC_InterruptPending L)
-
-theorem relL.ArmFull.Functions.S1TranslationRegime__1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.S1TranslationRegime__1 :=
-  rel.ArmFull.Functions.S1TranslationRegime__1 L (relL.ArmFull.Functions.S1TranslationRegime L)
-
-theorem relL.ArmFull.Functions.SCTLR_read (L : FLaws) :
-    g_rrel% ArmFull.Functions.SCTLR_read :=
-  rel.ArmFull.Functions.SCTLR_read L (relL.ArmFull.Functions.Unreachable L)
-
-theorem relL.ArmFull.Functions.SCTLR_read__1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.SCTLR_read__1 :=
-  rel.ArmFull.Functions.SCTLR_read__1 L (relL.ArmFull.Functions.S1TranslationRegime__1 L)
-    (relL.ArmFull.Functions.SCTLR_read L)
-
-theorem relL.ArmFull.Functions.HaveFeatNMI (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveFeatNMI :=
-  rel.ArmFull.Functions.HaveFeatNMI L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.AArch64_PendingUnmaskedPhysicalInterrupts (L : FLaws) :
-    g_rrel% ArmFull.Functions.AArch64_PendingUnmaskedPhysicalInterrupts :=
-  rel.ArmFull.Functions.AArch64_PendingUnmaskedPhysicalInterrupts L
-    (relL.ArmFull.Functions.IRQPending L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.HaveVirtHostExt L) (relL.ArmFull.Functions.SCTLR_read__1 L)
-    (relL.ArmFull.Functions.HaveFeatNMI L)
+  @rel.ArmFull.Functions.__GIC_InterruptPending L
 
 theorem relL.ArmFull.Functions.ThrowSError (L : FLaws) :
     g_rrel% ArmFull.Functions.ThrowSError :=
-  rel.ArmFull.Functions.ThrowSError L
+  @rel.ArmFull.Functions.ThrowSError L
 
 theorem relL.ArmFull.Functions.HCR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.HCR_read :=
-  rel.ArmFull.Functions.HCR_read L
-
-theorem relL.ArmFull.Functions.EffectiveEA (L : FLaws) :
-    g_rrel% ArmFull.Functions.EffectiveEA :=
-  rel.ArmFull.Functions.EffectiveEA L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.HaveAArch64 L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.AArch32_PendingUnmaskedPhysicalInterrupts (L : FLaws) :
-    g_rrel% ArmFull.Functions.AArch32_PendingUnmaskedPhysicalInterrupts :=
-  rel.ArmFull.Functions.AArch32_PendingUnmaskedPhysicalInterrupts L
-    (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.AArch64_PendingUnmaskedPhysicalInterrupts L)
-    (relL.ArmFull.Functions.IRQPending L) (relL.ArmFull.Functions.HCR_read L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.EffectiveEA L)
-
-theorem relL.ArmFull.Functions.TakeUnmaskedPhysicalSErrorInterrupts (L : FLaws) :
-    g_rrel% ArmFull.Functions.TakeUnmaskedPhysicalSErrorInterrupts :=
-  rel.ArmFull.Functions.TakeUnmaskedPhysicalSErrorInterrupts L
-    (relL.ArmFull.Functions.AArch64_PendingUnmaskedPhysicalInterrupts L)
-    (relL.ArmFull.Functions.UsingAArch32 L) (relL.ArmFull.Functions.ThrowSError L)
-    (relL.ArmFull.Functions.AArch32_PendingUnmaskedPhysicalInterrupts L)
-
-theorem relL.ArmFull.Functions.HaveSME (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveSME :=
-  rel.ArmFull.Functions.HaveSME L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.VBAR_read (L : FLaws) :
-    g_rrel% ArmFull.Functions.VBAR_read :=
-  rel.ArmFull.Functions.VBAR_read L (relL.ArmFull.Functions.Unreachable L)
-
-theorem relL.ArmFull.Functions.VBAR_read__1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.VBAR_read__1 :=
-  rel.ArmFull.Functions.VBAR_read__1 L (relL.ArmFull.Functions.S1TranslationRegime__1 L)
-    (relL.ArmFull.Functions.VBAR_read L)
-
-theorem relL.ArmFull.Functions.HaveDoubleFaultExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveDoubleFaultExt :=
-  rel.ArmFull.Functions.HaveDoubleFaultExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveIESB (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveIESB :=
-  rel.ArmFull.Functions.HaveIESB L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.InsertIESBBeforeException (L : FLaws) :
-    g_rrel% ArmFull.Functions.InsertIESBBeforeException :=
-  rel.ArmFull.Functions.InsertIESBBeforeException L (relL.ArmFull.Functions.HaveIESB L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.HaveDITExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveDITExt :=
-  rel.ArmFull.Functions.HaveDITExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HavePANExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HavePANExt :=
-  rel.ArmFull.Functions.HavePANExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveGCS (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveGCS :=
-  rel.ArmFull.Functions.HaveGCS L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveSSBSExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveSSBSExt :=
-  rel.ArmFull.Functions.HaveSSBSExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveUAOExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveUAOExt :=
-  rel.ArmFull.Functions.HaveUAOExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveMTEExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveMTEExt :=
-  rel.ArmFull.Functions.HaveMTEExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.GetPSRFromPSTATE (L : FLaws) :
-    g_rrel% ArmFull.Functions.GetPSRFromPSTATE :=
-  rel.ArmFull.Functions.GetPSRFromPSTATE L (relL.ArmFull.Functions.HaveBTIExt L)
-    (relL.ArmFull.Functions.HaveDITExt L) (relL.ArmFull.Functions.HavePANExt L)
-    (relL.ArmFull.Functions.UsingAArch32 L) (relL.ArmFull.Functions.HaveGCS L)
-    (relL.ArmFull.Functions.HaveSSBSExt L) (relL.ArmFull.Functions.HaveUAOExt L)
-    (relL.ArmFull.Functions.HaveMTEExt L) (relL.ArmFull.Functions.HaveFeatNMI L)
+  @rel.ArmFull.Functions.HCR_read L
 
 theorem relL.ArmFull.Functions.ResetSVEState (L : FLaws) :
     g_rrel% ArmFull.Functions.ResetSVEState :=
-  rel.ArmFull.Functions.ResetSVEState L
+  @rel.ArmFull.Functions.ResetSVEState L
 
 theorem relL.ArmFull.Functions.MaxImplementedSVL (L : FLaws) :
     g_rrel% ArmFull.Functions.MaxImplementedSVL :=
-  rel.ArmFull.Functions.MaxImplementedSVL L
+  @rel.ArmFull.Functions.MaxImplementedSVL L
 
 theorem relL.ArmFull.Functions.__ArmCertRequireVectorLength (L : FLaws) :
     g_rrel% ArmFull.Functions.__ArmCertRequireVectorLength :=
-  rel.ArmFull.Functions.__ArmCertRequireVectorLength L
+  @rel.ArmFull.Functions.__ArmCertRequireVectorLength L
 
 theorem relL.ArmFull.Functions.FloorPow2 (L : FLaws) :
     g_rrel% ArmFull.Functions.FloorPow2 :=
-  rel.ArmFull.Functions.FloorPow2 L
-
-theorem relL.ArmFull.Functions.CeilPow2 (L : FLaws) :
-    g_rrel% ArmFull.Functions.CeilPow2 :=
-  rel.ArmFull.Functions.CeilPow2 L (relL.ArmFull.Functions.FloorPow2 L)
-
-theorem relL.ArmFull.Functions.IsPow2 (L : FLaws) :
-    g_rrel% ArmFull.Functions.IsPow2 :=
-  rel.ArmFull.Functions.IsPow2 L (relL.ArmFull.Functions.CeilPow2 L)
-    (relL.ArmFull.Functions.FloorPow2 L)
-
-theorem relL.ArmFull.Functions.MaxImplementedVL (L : FLaws) :
-    g_rrel% ArmFull.Functions.MaxImplementedVL :=
-  rel.ArmFull.Functions.MaxImplementedVL L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.ImplementedSVEVectorLength (L : FLaws) :
-    g_rrel% ArmFull.Functions.ImplementedSVEVectorLength :=
-  rel.ArmFull.Functions.ImplementedSVEVectorLength L (relL.ArmFull.Functions.IsPow2 L)
-    (relL.ArmFull.Functions.MaxImplementedVL L)
-
-theorem relL.ArmFull.Functions.CurrentNSVL_read (L : FLaws) :
-    g_rrel% ArmFull.Functions.CurrentNSVL_read :=
-  rel.ArmFull.Functions.CurrentNSVL_read L (relL.ArmFull.Functions.__ArmCertRequireVectorLength L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.IsInHost L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.ImplementedSVEVectorLength L)
-
-theorem relL.ArmFull.Functions.ImplementedSMEVectorLength (L : FLaws) :
-    g_rrel% ArmFull.Functions.ImplementedSMEVectorLength :=
-  rel.ArmFull.Functions.ImplementedSMEVectorLength L (relL.ArmFull.Functions.MaxImplementedSVL L)
-    (relL.ArmFull.Functions.IsPow2 L)
-
-theorem relL.ArmFull.Functions.CurrentSVL_read (L : FLaws) :
-    g_rrel% ArmFull.Functions.CurrentSVL_read :=
-  rel.ArmFull.Functions.CurrentSVL_read L (relL.ArmFull.Functions.__ArmCertRequireVectorLength L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.IsInHost L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.ImplementedSMEVectorLength L)
-
-theorem relL.ArmFull.Functions.CurrentVL_read (L : FLaws) :
-    g_rrel% ArmFull.Functions.CurrentVL_read :=
-  rel.ArmFull.Functions.CurrentVL_read L (relL.ArmFull.Functions.CurrentNSVL_read L)
-    (relL.ArmFull.Functions.HaveSME L) (relL.ArmFull.Functions.__ArmCertRequireVectorLength L)
-    (relL.ArmFull.Functions.CurrentSVL_read L)
+  @rel.ArmFull.Functions.FloorPow2 L
 
 theorem relL.ArmFull.Functions.CPACR_read__1 (L : FLaws) :
     g_rrel% ArmFull.Functions.CPACR_read__1 :=
-  rel.ArmFull.Functions.CPACR_read__1 L
+  @rel.ArmFull.Functions.CPACR_read__1 L
 
 theorem relL.ArmFull.Functions.HCPTR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.HCPTR_read :=
-  rel.ArmFull.Functions.HCPTR_read L
-
-theorem relL.ArmFull.Functions.AArch64_IsFPEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.AArch64_IsFPEnabled :=
-  rel.ArmFull.Functions.AArch64_IsFPEnabled L (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.IsInHost L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.HaveVirtHostExt L)
-
-theorem relL.ArmFull.Functions.AArch32_IsFPEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.AArch32_IsFPEnabled :=
-  rel.ArmFull.Functions.AArch32_IsFPEnabled L (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.CPACR_read__1 L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.HCPTR_read L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.ConstrainUnpredictableBool L)
-    (relL.ArmFull.Functions.AArch64_IsFPEnabled L)
-
-theorem relL.ArmFull.Functions.IsFPEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.IsFPEnabled :=
-  rel.ArmFull.Functions.IsFPEnabled L (relL.ArmFull.Functions.AArch32_IsFPEnabled L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.AArch64_IsFPEnabled L)
-
-theorem relL.ArmFull.Functions.HaveSVE (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveSVE :=
-  rel.ArmFull.Functions.HaveSVE L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.IsSMEEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.IsSMEEnabled :=
-  rel.ArmFull.Functions.IsSMEEnabled L (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.IsInHost L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.HaveVirtHostExt L)
-
-theorem relL.ArmFull.Functions.IsOriginalSVEEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.IsOriginalSVEEnabled :=
-  rel.ArmFull.Functions.IsOriginalSVEEnabled L (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.IsInHost L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.HaveVirtHostExt L)
-
-theorem relL.ArmFull.Functions.IsSVEEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.IsSVEEnabled :=
-  rel.ArmFull.Functions.IsSVEEnabled L (relL.ArmFull.Functions.HaveSME L)
-    (relL.ArmFull.Functions.HaveSVE L) (relL.ArmFull.Functions.IsSMEEnabled L)
-    (relL.ArmFull.Functions.IsOriginalSVEEnabled L)
-
-theorem relL.ArmFull.Functions.MaybeZeroSVEUppers (L : FLaws) :
-    g_rrel% ArmFull.Functions.MaybeZeroSVEUppers :=
-  rel.ArmFull.Functions.MaybeZeroSVEUppers L (relL.ArmFull.Functions.HaveSME L)
-    (relL.ArmFull.Functions.MaxImplementedSVL L) (relL.ArmFull.Functions.CurrentVL_read L)
-    (relL.ArmFull.Functions.CurrentSVL_read L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.IsFPEnabled L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.ConstrainUnpredictableBool L) (relL.ArmFull.Functions.IsSVEEnabled L)
+  @rel.ArmFull.Functions.HCPTR_read L
 
 theorem relL.ArmFull.Functions.write_gpr (L : FLaws) :
     g_rrel% ArmFull.Functions.write_gpr :=
-  rel.ArmFull.Functions.write_gpr L
-
-theorem relL.ArmFull.Functions.set_R (L : FLaws) :
-    g_rrel% ArmFull.Functions.set_R :=
-  rel.ArmFull.Functions.set_R L (relL.ArmFull.Functions.write_gpr L)
-
-theorem relL.ArmFull.Functions.X_set (L : FLaws) :
-    g_rrel% ArmFull.Functions.X_set :=
-  rel.ArmFull.Functions.X_set L (relL.ArmFull.Functions.set_R L)
-
-theorem relL.ArmFull.Functions.V_set (L : FLaws) :
-    g_rrel% ArmFull.Functions.V_set :=
-  rel.ArmFull.Functions.V_set L (relL.ArmFull.Functions.CurrentVL_read L)
-    (relL.ArmFull.Functions.ConstrainUnpredictableBool L) (relL.ArmFull.Functions.IsSVEEnabled L)
-
-theorem relL.ArmFull.Functions.Z_set (L : FLaws) :
-    g_rrel% ArmFull.Functions.Z_set :=
-  rel.ArmFull.Functions.Z_set L (relL.ArmFull.Functions.CurrentVL_read L)
-    (relL.ArmFull.Functions.ConstrainUnpredictableBool L)
+  @rel.ArmFull.Functions.write_gpr L
 
 theorem relL.ArmFull.Functions.SP_set (L : FLaws) :
     g_rrel% ArmFull.Functions.SP_set :=
-  rel.ArmFull.Functions.SP_set L
-
-theorem relL.ArmFull.Functions.FFR_set (L : FLaws) :
-    g_rrel% ArmFull.Functions.FFR_set :=
-  rel.ArmFull.Functions.FFR_set L (relL.ArmFull.Functions.CurrentVL_read L)
-    (relL.ArmFull.Functions.ConstrainUnpredictableBool L)
-
-theorem relL.ArmFull.Functions.P_set (L : FLaws) :
-    g_rrel% ArmFull.Functions.P_set :=
-  rel.ArmFull.Functions.P_set L (relL.ArmFull.Functions.CurrentVL_read L)
-    (relL.ArmFull.Functions.ConstrainUnpredictableBool L)
-
-theorem relL.ArmFull.Functions.RestoreTransactionCheckpointParameterised (L : FLaws) :
-    g_rrel% ArmFull.Functions.RestoreTransactionCheckpointParameterised :=
-  rel.ArmFull.Functions.RestoreTransactionCheckpointParameterised L (relL.ArmFull.Functions.V_set L)
-    (relL.ArmFull.Functions.Z_set L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.IsFPEnabled L) (relL.ArmFull.Functions.HaveGCS L)
-    (relL.ArmFull.Functions.SP_set L) (relL.ArmFull.Functions.FFR_set L)
-    (relL.ArmFull.Functions.IsSVEEnabled L) (relL.ArmFull.Functions.P_set L)
-
-theorem relL.ArmFull.Functions.RestoreTransactionCheckpoint (L : FLaws) :
-    g_rrel% ArmFull.Functions.RestoreTransactionCheckpoint :=
-  rel.ArmFull.Functions.RestoreTransactionCheckpoint L (relL.ArmFull.Functions.CurrentVL_read L)
-    (relL.ArmFull.Functions.RestoreTransactionCheckpointParameterised L)
+  @rel.ArmFull.Functions.SP_set L
 
 theorem relL.ArmFull.Functions.EndOfInstruction (L : FLaws) :
     g_rrel% ArmFull.Functions.EndOfInstruction :=
-  rel.ArmFull.Functions.EndOfInstruction L
-
-theorem relL.ArmFull.Functions.FailTransaction__1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.FailTransaction__1 :=
-  rel.ArmFull.Functions.FailTransaction__1 L (relL.ArmFull.Functions.BranchTo L)
-    (relL.ArmFull.Functions.BranchRecordAllowed L) (relL.ArmFull.Functions.HaveBRBExt L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.RestoreTransactionCheckpoint L)
-    (relL.ArmFull.Functions.EndOfInstruction L)
-
-theorem relL.ArmFull.Functions.FailTransaction (L : FLaws) :
-    g_rrel% ArmFull.Functions.FailTransaction :=
-  rel.ArmFull.Functions.FailTransaction L (relL.ArmFull.Functions.FailTransaction__1 L)
+  @rel.ArmFull.Functions.EndOfInstruction L
 
 theorem relL.ArmFull.Functions.undefined_TMFailure (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_TMFailure :=
-  rel.ArmFull.Functions.undefined_TMFailure L
-
-theorem relL.ArmFull.Functions.ExternalRealmInvasiveDebugEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.ExternalRealmInvasiveDebugEnabled :=
-  rel.ArmFull.Functions.ExternalRealmInvasiveDebugEnabled L (relL.ArmFull.Functions.HaveRME L)
-    (relL.ArmFull.Functions.ExternalInvasiveDebugEnabled L)
-
-theorem relL.ArmFull.Functions.ExternalRootInvasiveDebugEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.ExternalRootInvasiveDebugEnabled :=
-  rel.ArmFull.Functions.ExternalRootInvasiveDebugEnabled L
-    (relL.ArmFull.Functions.ExternalRealmInvasiveDebugEnabled L)
-    (relL.ArmFull.Functions.HaveSecureEL2Ext L)
-    (relL.ArmFull.Functions.ExternalSecureInvasiveDebugEnabled L) (relL.ArmFull.Functions.HaveRME L)
-    (relL.ArmFull.Functions.ExternalInvasiveDebugEnabled L)
+  @rel.ArmFull.Functions.undefined_TMFailure L
 
 theorem relL.ArmFull.Functions.__UNKNOWN_bit (L : FLaws) :
     g_rrel% ArmFull.Functions.__UNKNOWN_bit :=
-  rel.ArmFull.Functions.__UNKNOWN_bit L
+  @rel.ArmFull.Functions.__UNKNOWN_bit L
 
 theorem relL.ArmFull.Functions.EDSCR_write (L : FLaws) :
     g_rrel% ArmFull.Functions.EDSCR_write :=
-  rel.ArmFull.Functions.EDSCR_write L
-
-theorem relL.ArmFull.Functions.UpdateEDSCRFields (L : FLaws) :
-    g_rrel% ArmFull.Functions.UpdateEDSCRFields :=
-  rel.ArmFull.Functions.UpdateEDSCRFields L (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.ExternalRootInvasiveDebugEnabled L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.UsingAArch32 L)
-    (relL.ArmFull.Functions.SCR_GEN_read L) (relL.ArmFull.Functions.undefined_SecurityState L)
-    (relL.ArmFull.Functions.__UNKNOWN_bit L)
-    (relL.ArmFull.Functions.ExternalSecureInvasiveDebugEnabled L)
-    (relL.ArmFull.Functions.__UNKNOWN_bits L) (relL.ArmFull.Functions.IsSecureEL2Enabled L)
-    (relL.ArmFull.Functions.HaveRME L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.EDSCR_write L)
+  @rel.ArmFull.Functions.EDSCR_write L
 
 theorem relL.ArmFull.Functions.ThisInstrLength (L : FLaws) :
     g_rrel% ArmFull.Functions.ThisInstrLength :=
-  rel.ArmFull.Functions.ThisInstrLength L
-
-theorem relL.ArmFull.Functions.AArch64_ExceptionClass (L : FLaws) :
-    g_rrel% ArmFull.Functions.AArch64_ExceptionClass :=
-  rel.ArmFull.Functions.AArch64_ExceptionClass L (relL.ArmFull.Functions.ThisInstrLength L)
-    (relL.ArmFull.Functions.Unreachable L) (relL.ArmFull.Functions.UsingAArch32 L)
-
-theorem relL.ArmFull.Functions.ESR_set (L : FLaws) :
-    g_rrel% ArmFull.Functions.ESR_set :=
-  rel.ArmFull.Functions.ESR_set L (relL.ArmFull.Functions.Unreachable L)
-
-theorem relL.ArmFull.Functions.HavePFAR (L : FLaws) :
-    g_rrel% ArmFull.Functions.HavePFAR :=
-  rel.ArmFull.Functions.HavePFAR L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.PFAR_set (L : FLaws) :
-    g_rrel% ArmFull.Functions.PFAR_set :=
-  rel.ArmFull.Functions.PFAR_set L (relL.ArmFull.Functions.Unreachable L)
-    (relL.ArmFull.Functions.HaveRME L) (relL.ArmFull.Functions.HavePFAR L)
-
-theorem relL.ArmFull.Functions.FAR_set (L : FLaws) :
-    g_rrel% ArmFull.Functions.FAR_set :=
-  rel.ArmFull.Functions.FAR_set L (relL.ArmFull.Functions.Unreachable L)
-
-theorem relL.ArmFull.Functions.AArch64_ReportException (L : FLaws) :
-    g_rrel% ArmFull.Functions.AArch64_ReportException :=
-  rel.ArmFull.Functions.AArch64_ReportException L (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.AArch64_ExceptionClass L) (relL.ArmFull.Functions.ESR_set L)
-    (relL.ArmFull.Functions.PFAR_set L) (relL.ArmFull.Functions.FAR_set L)
-    (relL.ArmFull.Functions.__UNKNOWN_bits L) (relL.ArmFull.Functions.IsSecureEL2Enabled L)
-    (relL.ArmFull.Functions.HaveRME L) (relL.ArmFull.Functions.HavePFAR L)
+  @rel.ArmFull.Functions.ThisInstrLength L
 
 theorem relL.ArmFull.Functions.write_gpr_bits (L : FLaws) :
     g_rrel% ArmFull.Functions.write_gpr_bits :=
-  rel.ArmFull.Functions.write_gpr_bits L
-
-theorem relL.ArmFull.Functions.set_R_bits (L : FLaws) :
-    g_rrel% ArmFull.Functions.set_R_bits :=
-  rel.ArmFull.Functions.set_R_bits L (relL.ArmFull.Functions.write_gpr_bits L)
-
-theorem relL.ArmFull.Functions.AArch64_MaybeZeroRegisterUppers (L : FLaws) :
-    g_rrel% ArmFull.Functions.AArch64_MaybeZeroRegisterUppers :=
-  rel.ArmFull.Functions.AArch64_MaybeZeroRegisterUppers L (relL.ArmFull.Functions.set_R_bits L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.UsingAArch32 L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.ConstrainUnpredictableBool L)
+  @rel.ArmFull.Functions.write_gpr_bits L
 
 theorem relL.ArmFull.Functions.SPSR_svc_write (L : FLaws) :
     g_rrel% ArmFull.Functions.SPSR_svc_write :=
-  rel.ArmFull.Functions.SPSR_svc_write L
+  @rel.ArmFull.Functions.SPSR_svc_write L
 
 theorem relL.ArmFull.Functions.SPSR_hyp_write (L : FLaws) :
     g_rrel% ArmFull.Functions.SPSR_hyp_write :=
-  rel.ArmFull.Functions.SPSR_hyp_write L
+  @rel.ArmFull.Functions.SPSR_hyp_write L
 
 theorem relL.ArmFull.Functions.SPSR_svc_read (L : FLaws) :
     g_rrel% ArmFull.Functions.SPSR_svc_read :=
-  rel.ArmFull.Functions.SPSR_svc_read L
+  @rel.ArmFull.Functions.SPSR_svc_read L
 
 theorem relL.ArmFull.Functions.SPSR_hyp_read (L : FLaws) :
     g_rrel% ArmFull.Functions.SPSR_hyp_read :=
-  rel.ArmFull.Functions.SPSR_hyp_read L
-
-theorem relL.ArmFull.Functions.SPSR_set (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPSR_set :=
-  rel.ArmFull.Functions.SPSR_set L (relL.ArmFull.Functions.SPSR_svc_write L)
-    (relL.ArmFull.Functions.Unreachable L) (relL.ArmFull.Functions.SPSR_hyp_write L)
-    (relL.ArmFull.Functions.UsingAArch32 L) (relL.ArmFull.Functions.SPSR_svc_read L)
-    (relL.ArmFull.Functions.SPSR_hyp_read L)
-
-theorem relL.ArmFull.Functions.ELR_set (L : FLaws) :
-    g_rrel% ArmFull.Functions.ELR_set :=
-  rel.ArmFull.Functions.ELR_set L (relL.ArmFull.Functions.Unreachable L)
-
-theorem relL.ArmFull.Functions.ELR_set__1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ELR_set__1 :=
-  rel.ArmFull.Functions.ELR_set__1 L (relL.ArmFull.Functions.ELR_set L)
-
-theorem relL.ArmFull.Functions.AArch64_TakeExceptionInDebugState (L : FLaws) :
-    g_rrel% ArmFull.Functions.AArch64_TakeExceptionInDebugState :=
-  rel.ArmFull.Functions.AArch64_TakeExceptionInDebugState L (relL.ArmFull.Functions.HaveSME L)
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.HaveBTIExt L)
-    (relL.ArmFull.Functions.HaveDoubleFaultExt L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.SCTLR_read L)
-    (relL.ArmFull.Functions.ResetSVEState L) (relL.ArmFull.Functions.HavePANExt L)
-    (relL.ArmFull.Functions.UsingAArch32 L) (relL.ArmFull.Functions.HaveTME L)
-    (relL.ArmFull.Functions.MaybeZeroSVEUppers L) (relL.ArmFull.Functions.HaveGCS L)
-    (relL.ArmFull.Functions.ConstrainUnpredictableBool L) (relL.ArmFull.Functions.HaveIESB L)
-    (relL.ArmFull.Functions.FailTransaction L) (relL.ArmFull.Functions.undefined_TMFailure L)
-    (relL.ArmFull.Functions.HaveSSBSExt L) (relL.ArmFull.Functions.UpdateEDSCRFields L)
-    (relL.ArmFull.Functions.HaveUAOExt L) (relL.ArmFull.Functions.__UNKNOWN_bit L)
-    (relL.ArmFull.Functions.__UNKNOWN_bits L) (relL.ArmFull.Functions.AArch64_ReportException L)
-    (relL.ArmFull.Functions.HaveMTEExt L) (relL.ArmFull.Functions.SCTLR_read__1 L)
-    (relL.ArmFull.Functions.AArch64_MaybeZeroRegisterUppers L)
-    (relL.ArmFull.Functions.EndOfInstruction L) (relL.ArmFull.Functions.ELIsInHost L)
-    (relL.ArmFull.Functions.EDSCR_write L) (relL.ArmFull.Functions.SPSR_set L)
-    (relL.ArmFull.Functions.ELR_set__1 L)
-
-theorem relL.ArmFull.Functions.GetCurrentEXLOCKEN (L : FLaws) :
-    g_rrel% ArmFull.Functions.GetCurrentEXLOCKEN :=
-  rel.ArmFull.Functions.GetCurrentEXLOCKEN L (relL.ArmFull.Functions.Unreachable L)
-
-theorem relL.ArmFull.Functions.BRBEException (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBEException :=
-  rel.ArmFull.Functions.BRBEException L (relL.ArmFull.Functions.BranchRecordAllowed L)
-    (relL.ArmFull.Functions.PMUEvent L) (relL.ArmFull.Functions.UpdateBranchRecordBuffer L)
-    (relL.ArmFull.Functions.BranchEncCycleCount L) (relL.ArmFull.Functions.Unreachable L)
-    (relL.ArmFull.Functions.HaveBRBEv1p1 L) (relL.ArmFull.Functions.HaveTME L)
-    (relL.ArmFull.Functions.AArch64_BranchAddr L)
-
-theorem relL.ArmFull.Functions.Havev8p8Debug (L : FLaws) :
-    g_rrel% ArmFull.Functions.Havev8p8Debug :=
-  rel.ArmFull.Functions.Havev8p8Debug L (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.SPSR_hyp_read L
 
 theorem relL.ArmFull.Functions.DSPSR2_write (L : FLaws) :
     g_rrel% ArmFull.Functions.DSPSR2_write :=
-  rel.ArmFull.Functions.DSPSR2_write L
+  @rel.ArmFull.Functions.DSPSR2_write L
 
 theorem relL.ArmFull.Functions.DLR_write (L : FLaws) :
     g_rrel% ArmFull.Functions.DLR_write :=
-  rel.ArmFull.Functions.DLR_write L
+  @rel.ArmFull.Functions.DLR_write L
 
 theorem relL.ArmFull.Functions.DSPSR_write (L : FLaws) :
     g_rrel% ArmFull.Functions.DSPSR_write :=
-  rel.ArmFull.Functions.DSPSR_write L
-
-theorem relL.ArmFull.Functions.Halt__1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.Halt__1 :=
-  rel.ArmFull.Functions.Halt__1 L (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.DSPSR2_write L) (relL.ArmFull.Functions.DLR_write L)
-    (relL.ArmFull.Functions.DSPSR_write L) (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.HaveBTIExt L)
-    (relL.ArmFull.Functions.ExternalRootInvasiveDebugEnabled L)
-    (relL.ArmFull.Functions.GetPSRFromPSTATE L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.UsingAArch32 L) (relL.ArmFull.Functions.HaveTME L)
-    (relL.ArmFull.Functions.ConstrainUnpredictableBool L) (relL.ArmFull.Functions.FailTransaction L)
-    (relL.ArmFull.Functions.UpdateEDSCRFields L) (relL.ArmFull.Functions.ThisInstrAddr L)
-    (relL.ArmFull.Functions.ExternalSecureInvasiveDebugEnabled L)
-    (relL.ArmFull.Functions.__UNKNOWN_bits L) (relL.ArmFull.Functions.Havev8p9Debug L)
-    (relL.ArmFull.Functions.HaveRME L) (relL.ArmFull.Functions.EndOfInstruction L)
-    (relL.ArmFull.Functions.EDSCR_write L)
-
-theorem relL.ArmFull.Functions.Halt (L : FLaws) :
-    g_rrel% ArmFull.Functions.Halt :=
-  rel.ArmFull.Functions.Halt L (relL.ArmFull.Functions.Halt__1 L)
+  @rel.ArmFull.Functions.DSPSR_write L
 
 theorem relL.ArmFull.Functions.EDECCR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.EDECCR_read :=
-  rel.ArmFull.Functions.EDECCR_read L
-
-theorem relL.ArmFull.Functions.HaveDoubleLock (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveDoubleLock :=
-  rel.ArmFull.Functions.HaveDoubleLock L (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.EDECCR_read L
 
 theorem relL.ArmFull.Functions.DBGPRCR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.DBGPRCR_read :=
-  rel.ArmFull.Functions.DBGPRCR_read L
+  @rel.ArmFull.Functions.DBGPRCR_read L
 
 theorem relL.ArmFull.Functions.DBGOSDLR_read (L : FLaws) :
     g_rrel% ArmFull.Functions.DBGOSDLR_read :=
-  rel.ArmFull.Functions.DBGOSDLR_read L
-
-theorem relL.ArmFull.Functions.DoubleLockStatus (L : FLaws) :
-    g_rrel% ArmFull.Functions.DoubleLockStatus :=
-  rel.ArmFull.Functions.DoubleLockStatus L (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.HaveDoubleLock L) (relL.ArmFull.Functions.DBGPRCR_read L)
-    (relL.ArmFull.Functions.DBGOSDLR_read L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.HaltingAllowed (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaltingAllowed :=
-  rel.ArmFull.Functions.HaltingAllowed L (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.ExternalRealmInvasiveDebugEnabled L)
-    (relL.ArmFull.Functions.ExternalRootInvasiveDebugEnabled L)
-    (relL.ArmFull.Functions.DoubleLockStatus L)
-    (relL.ArmFull.Functions.ExternalSecureInvasiveDebugEnabled L)
-    (relL.ArmFull.Functions.ExternalInvasiveDebugEnabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.HaveExtendedECDebugEvents (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveExtendedECDebugEvents :=
-  rel.ArmFull.Functions.HaveExtendedECDebugEvents L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.CheckExceptionCatch (L : FLaws) :
-    g_rrel% ArmFull.Functions.CheckExceptionCatch :=
-  rel.ArmFull.Functions.CheckExceptionCatch L (relL.ArmFull.Functions.Havev8p8Debug L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.EDECCR_read L)
-    (relL.ArmFull.Functions.HaltingAllowed L) (relL.ArmFull.Functions.SecurityStateAtEL L)
-    (relL.ArmFull.Functions.HaveExtendedECDebugEvents L)
-
-theorem relL.ArmFull.Functions.HaveNVExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveNVExt :=
-  rel.ArmFull.Functions.HaveNVExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.AArch64_TakeException (L : FLaws) :
-    g_rrel% ArmFull.Functions.AArch64_TakeException :=
-  rel.ArmFull.Functions.AArch64_TakeException L (relL.ArmFull.Functions.BranchTo L)
-    (relL.ArmFull.Functions.HaveNV2Ext L)
-    (relL.ArmFull.Functions.TakeUnmaskedPhysicalSErrorInterrupts L)
-    (relL.ArmFull.Functions.HaveSME L) (relL.ArmFull.Functions.HaveBRBExt L)
-    (relL.ArmFull.Functions.VBAR_read__1 L) (relL.ArmFull.Functions.HaveBTIExt L)
-    (relL.ArmFull.Functions.HaveDoubleFaultExt L)
-    (relL.ArmFull.Functions.InsertIESBBeforeException L) (relL.ArmFull.Functions.GetPSRFromPSTATE L)
-    (relL.ArmFull.Functions.VBAR_read L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_TakeExceptionInDebugState L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.SCTLR_read L)
-    (relL.ArmFull.Functions.ResetSVEState L) (relL.ArmFull.Functions.HavePANExt L)
-    (relL.ArmFull.Functions.UsingAArch32 L) (relL.ArmFull.Functions.GetCurrentEXLOCKEN L)
-    (relL.ArmFull.Functions.IsInHost L) (relL.ArmFull.Functions.HaveTME L)
-    (relL.ArmFull.Functions.MaybeZeroSVEUppers L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.BRBEException L) (relL.ArmFull.Functions.HaveGCS L)
-    (relL.ArmFull.Functions.ConstrainUnpredictableBool L) (relL.ArmFull.Functions.HaveIESB L)
-    (relL.ArmFull.Functions.FailTransaction L) (relL.ArmFull.Functions.undefined_TMFailure L)
-    (relL.ArmFull.Functions.HaveSSBSExt L) (relL.ArmFull.Functions.HaveUAOExt L)
-    (relL.ArmFull.Functions.AArch64_ReportException L) (relL.ArmFull.Functions.HaveMTEExt L)
-    (relL.ArmFull.Functions.SCTLR_read__1 L) (relL.ArmFull.Functions.HaveFeatNMI L)
-    (relL.ArmFull.Functions.AArch64_MaybeZeroRegisterUppers L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.EndOfInstruction L) (relL.ArmFull.Functions.ELIsInHost L)
-    (relL.ArmFull.Functions.CheckExceptionCatch L) (relL.ArmFull.Functions.HaveNVExt L)
-    (relL.ArmFull.Functions.SPSR_set L) (relL.ArmFull.Functions.ELR_set__1 L)
-
-theorem relL.ArmFull.Functions.HaveRASExt (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveRASExt :=
-  rel.ArmFull.Functions.HaveRASExt L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.HaveFeatHCX (L : FLaws) :
-    g_rrel% ArmFull.Functions.HaveFeatHCX :=
-  rel.ArmFull.Functions.HaveFeatHCX L (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.IsHCRXEL2Enabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.IsHCRXEL2Enabled :=
-  rel.ArmFull.Functions.IsHCRXEL2Enabled L (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.HaveFeatHCX L)
-
-theorem relL.ArmFull.Functions.GCSPCRSelected (L : FLaws) :
-    g_rrel% ArmFull.Functions.GCSPCRSelected :=
-  rel.ArmFull.Functions.GCSPCRSelected L (relL.ArmFull.Functions.Unreachable L)
-
-theorem relL.ArmFull.Functions.GCSEnabled (L : FLaws) :
-    g_rrel% ArmFull.Functions.GCSEnabled :=
-  rel.ArmFull.Functions.GCSEnabled L (relL.ArmFull.Functions.IsHCRXEL2Enabled L)
-    (relL.ArmFull.Functions.GCSPCRSelected L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.UsingAArch32 L) (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.DBGOSDLR_read L
 
 theorem relL.ArmFull.Functions.undefined_TTBCR_Type (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_TTBCR_Type :=
-  rel.ArmFull.Functions.undefined_TTBCR_Type L
+  @rel.ArmFull.Functions.undefined_TTBCR_Type L
 
 theorem relL.ArmFull.Functions.TTBCR_NS_read (L : FLaws) :
     g_rrel% ArmFull.Functions.TTBCR_NS_read :=
-  rel.ArmFull.Functions.TTBCR_NS_read L
-
-theorem relL.ArmFull.Functions.TTBCR_read (L : FLaws) :
-    g_rrel% ArmFull.Functions.TTBCR_read :=
-  rel.ArmFull.Functions.TTBCR_read L (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.undefined_TTBCR_Type L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.TTBCR_NS_read L)
+  @rel.ArmFull.Functions.TTBCR_NS_read L
 
 theorem relL.ArmFull.Functions.undefined_AccessType (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_AccessType :=
-  rel.ArmFull.Functions.undefined_AccessType L
+  @rel.ArmFull.Functions.undefined_AccessType L
 
 theorem relL.ArmFull.Functions.undefined_MemAtomicOp (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_MemAtomicOp :=
-  rel.ArmFull.Functions.undefined_MemAtomicOp L
+  @rel.ArmFull.Functions.undefined_MemAtomicOp L
 
 theorem relL.ArmFull.Functions.undefined_CacheOpScope (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_CacheOpScope :=
-  rel.ArmFull.Functions.undefined_CacheOpScope L
+  @rel.ArmFull.Functions.undefined_CacheOpScope L
 
 theorem relL.ArmFull.Functions.undefined_VARange (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_VARange :=
-  rel.ArmFull.Functions.undefined_VARange L
+  @rel.ArmFull.Functions.undefined_VARange L
 
 theorem relL.ArmFull.Functions.undefined_CacheOp (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_CacheOp :=
-  rel.ArmFull.Functions.undefined_CacheOp L
+  @rel.ArmFull.Functions.undefined_CacheOp L
 
 theorem relL.ArmFull.Functions.undefined_CacheType (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_CacheType :=
-  rel.ArmFull.Functions.undefined_CacheType L
+  @rel.ArmFull.Functions.undefined_CacheType L
 
 theorem relL.ArmFull.Functions.undefined_PARTIDspaceType (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_PARTIDspaceType :=
-  rel.ArmFull.Functions.undefined_PARTIDspaceType L
-
-theorem relL.ArmFull.Functions.undefined_MPAMinfo (L : FLaws) :
-    g_rrel% ArmFull.Functions.undefined_MPAMinfo :=
-  rel.ArmFull.Functions.undefined_MPAMinfo L (relL.ArmFull.Functions.undefined_PARTIDspaceType L)
-
-theorem relL.ArmFull.Functions.undefined_AccessDescriptor (L : FLaws) :
-    g_rrel% ArmFull.Functions.undefined_AccessDescriptor :=
-  rel.ArmFull.Functions.undefined_AccessDescriptor L (relL.ArmFull.Functions.undefined_AccessType L)
-    (relL.ArmFull.Functions.undefined_MemAtomicOp L)
-    (relL.ArmFull.Functions.undefined_CacheOpScope L) (relL.ArmFull.Functions.undefined_VARange L)
-    (relL.ArmFull.Functions.undefined_SecurityState L) (relL.ArmFull.Functions.undefined_CacheOp L)
-    (relL.ArmFull.Functions.undefined_CacheType L) (relL.ArmFull.Functions.undefined_MPAMinfo L)
+  @rel.ArmFull.Functions.undefined_PARTIDspaceType L
 
 theorem relL.ArmFull.Functions.undefined_GPCF (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_GPCF :=
-  rel.ArmFull.Functions.undefined_GPCF L
-
-theorem relL.ArmFull.Functions.undefined_GPCFRecord (L : FLaws) :
-    g_rrel% ArmFull.Functions.undefined_GPCFRecord :=
-  rel.ArmFull.Functions.undefined_GPCFRecord L (relL.ArmFull.Functions.undefined_GPCF L)
+  @rel.ArmFull.Functions.undefined_GPCF L
 
 theorem relL.ArmFull.Functions.undefined_ErrorState (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_ErrorState :=
-  rel.ArmFull.Functions.undefined_ErrorState L
+  @rel.ArmFull.Functions.undefined_ErrorState L
 
 theorem relL.ArmFull.Functions.undefined_Fault (L : FLaws) :
     g_rrel% ArmFull.Functions.undefined_Fault :=
-  rel.ArmFull.Functions.undefined_Fault L
+  @rel.ArmFull.Functions.undefined_Fault L
 
-theorem relL.ArmFull.Functions.undefined_FaultRecord (L : FLaws) :
-    g_rrel% ArmFull.Functions.undefined_FaultRecord :=
-  rel.ArmFull.Functions.undefined_FaultRecord L
-    (relL.ArmFull.Functions.undefined_AccessDescriptor L)
-    (relL.ArmFull.Functions.undefined_GPCFRecord L) (relL.ArmFull.Functions.undefined_FullAddress L)
-    (relL.ArmFull.Functions.undefined_ErrorState L) (relL.ArmFull.Functions.undefined_Fault L)
+theorem relL.ArmFull.Functions.IsAsyncAbort (L : FLaws) :
+    g_rrel% ArmFull.Functions.IsAsyncAbort :=
+  @rel.ArmFull.Functions.IsAsyncAbort L
 
-theorem relL.ArmFull.Functions.GPCNoFault (L : FLaws) :
-    g_rrel% ArmFull.Functions.GPCNoFault :=
-  rel.ArmFull.Functions.GPCNoFault L (relL.ArmFull.Functions.undefined_GPCFRecord L)
+theorem relL.ArmFull.Functions.IsExternalAbort (L : FLaws) :
+    g_rrel% ArmFull.Functions.IsExternalAbort :=
+  @rel.ArmFull.Functions.IsExternalAbort L
 
-theorem relL.ArmFull.Functions.ReportErrorAsUC (L : FLaws) :
-    g_rrel% ArmFull.Functions.ReportErrorAsUC :=
-  rel.ArmFull.Functions.ReportErrorAsUC L (relL.ArmFull.Functions.__UNKNOWN_boolean L)
+theorem relL.ArmFull.Functions.IsExternalSyncAbort (L : FLaws) :
+    g_rrel% ArmFull.Functions.IsExternalSyncAbort :=
+  @rel.ArmFull.Functions.IsExternalSyncAbort L
 
-theorem relL.ArmFull.Functions.StateIsRecoverable (L : FLaws) :
-    g_rrel% ArmFull.Functions.StateIsRecoverable :=
-  rel.ArmFull.Functions.StateIsRecoverable L (relL.ArmFull.Functions.__UNKNOWN_boolean L)
+theorem relL.ArmFull.Functions.IsDebugException (L : FLaws) :
+    g_rrel% ArmFull.Functions.IsDebugException :=
+  @rel.ArmFull.Functions.IsDebugException L
 
-theorem relL.ArmFull.Functions.ErrorIsSynchronized (L : FLaws) :
-    g_rrel% ArmFull.Functions.ErrorIsSynchronized :=
-  rel.ArmFull.Functions.ErrorIsSynchronized L (relL.ArmFull.Functions.__UNKNOWN_boolean L)
+theorem relL.ArmFull.Functions.IsSecondStage (L : FLaws) :
+    g_rrel% ArmFull.Functions.IsSecondStage :=
+  @rel.ArmFull.Functions.IsSecondStage L
 
-theorem relL.ArmFull.Functions.ErrorIsContained (L : FLaws) :
-    g_rrel% ArmFull.Functions.ErrorIsContained :=
-  rel.ArmFull.Functions.ErrorIsContained L (relL.ArmFull.Functions.__UNKNOWN_boolean L)
+theorem relL.ArmFull.Functions.PhysicalCountInt (L : FLaws) :
+    g_rrel% ArmFull.Functions.PhysicalCountInt :=
+  @rel.ArmFull.Functions.PhysicalCountInt L
 
-theorem relL.ArmFull.Functions.ReportErrorAsUEU (L : FLaws) :
-    g_rrel% ArmFull.Functions.ReportErrorAsUEU :=
-  rel.ArmFull.Functions.ReportErrorAsUEU L (relL.ArmFull.Functions.__UNKNOWN_boolean L)
+theorem relL.ArmFull.Functions.ThisInstr (L : FLaws) :
+    g_rrel% ArmFull.Functions.ThisInstr :=
+  @rel.ArmFull.Functions.ThisInstr L
 
-theorem relL.ArmFull.Functions.ReportErrorAsUER (L : FLaws) :
-    g_rrel% ArmFull.Functions.ReportErrorAsUER :=
-  rel.ArmFull.Functions.ReportErrorAsUER L (relL.ArmFull.Functions.__UNKNOWN_boolean L)
+theorem relL.ArmFull.Functions.AArch32_CurrentCond (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch32_CurrentCond :=
+  @rel.ArmFull.Functions.AArch32_CurrentCond L
+
+theorem relL.ArmFull.Functions.ConditionHolds (L : FLaws) :
+    g_rrel% ArmFull.Functions.ConditionHolds :=
+  @rel.ArmFull.Functions.ConditionHolds L
+
+theorem relL.ArmFull.Functions.read_gpr (L : FLaws) :
+    g_rrel% ArmFull.Functions.read_gpr :=
+  @rel.ArmFull.Functions.read_gpr L
+
+theorem relL.ArmFull.Functions.IPAValid (L : FLaws) :
+    g_rrel% ArmFull.Functions.IPAValid :=
+  @rel.ArmFull.Functions.IPAValid L
+
+theorem relL.ArmFull.Functions.SCTLR_NS_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.SCTLR_NS_read :=
+  @rel.ArmFull.Functions.SCTLR_NS_read L
+
+theorem relL.ArmFull.Functions.undefined_SCTLR_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_SCTLR_Type :=
+  @rel.ArmFull.Functions.undefined_SCTLR_Type L
+
+theorem relL.ArmFull.Functions.RBankSelect (L : FLaws) :
+    g_rrel% ArmFull.Functions.RBankSelect :=
+  @rel.ArmFull.Functions.RBankSelect L
+
+theorem relL.ArmFull.Functions.VBAR_NS_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.VBAR_NS_read :=
+  @rel.ArmFull.Functions.VBAR_NS_read L
+
+theorem relL.ArmFull.Functions.HSR_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.HSR_write :=
+  @rel.ArmFull.Functions.HSR_write L
+
+theorem relL.ArmFull.Functions.HPFAR_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.HPFAR_write :=
+  @rel.ArmFull.Functions.HPFAR_write L
+
+theorem relL.ArmFull.Functions.HIFAR_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.HIFAR_write :=
+  @rel.ArmFull.Functions.HIFAR_write L
+
+theorem relL.ArmFull.Functions.HPFAR_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.HPFAR_read :=
+  @rel.ArmFull.Functions.HPFAR_read L
+
+theorem relL.ArmFull.Functions.HDFAR_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.HDFAR_write :=
+  @rel.ArmFull.Functions.HDFAR_write L
+
+theorem relL.ArmFull.Functions.HSCTLR_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.HSCTLR_read :=
+  @rel.ArmFull.Functions.HSCTLR_read L
+
+theorem relL.ArmFull.Functions.HVBAR_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.HVBAR_read :=
+  @rel.ArmFull.Functions.HVBAR_read L
+
+theorem relL.ArmFull.Functions.ELR_hyp_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.ELR_hyp_write :=
+  @rel.ArmFull.Functions.ELR_hyp_write L
+
+theorem relL.ArmFull.Functions.IFSR_NS_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.IFSR_NS_write :=
+  @rel.ArmFull.Functions.IFSR_NS_write L
+
+theorem relL.ArmFull.Functions.HDFAR_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.HDFAR_read :=
+  @rel.ArmFull.Functions.HDFAR_read L
+
+theorem relL.ArmFull.Functions.DFSR_NS_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.DFSR_NS_write :=
+  @rel.ArmFull.Functions.DFSR_NS_write L
+
+theorem relL.ArmFull.Functions.DFAR_NS_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.DFAR_NS_write :=
+  @rel.ArmFull.Functions.DFAR_NS_write L
+
+theorem relL.ArmFull.Functions.__UNKNOWN_integer (L : FLaws) :
+    g_rrel% ArmFull.Functions.__UNKNOWN_integer :=
+  @rel.ArmFull.Functions.__UNKNOWN_integer L
+
+theorem relL.ArmFull.Functions.undefined_Regime (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_Regime :=
+  @rel.ArmFull.Functions.undefined_Regime L
+
+theorem relL.ArmFull.Functions.AllInAlignedQuantity (L : FLaws) :
+    g_rrel% ArmFull.Functions.AllInAlignedQuantity :=
+  @rel.ArmFull.Functions.AllInAlignedQuantity L
+
+theorem relL.ArmFull.Functions.EncodeGPCSC (L : FLaws) :
+    g_rrel% ArmFull.Functions.EncodeGPCSC :=
+  @rel.ArmFull.Functions.EncodeGPCSC L
+
+theorem relL.ArmFull.Functions.LS64InstructionSyndrome (L : FLaws) :
+    g_rrel% ArmFull.Functions.LS64InstructionSyndrome :=
+  @rel.ArmFull.Functions.LS64InstructionSyndrome L
+
+theorem relL.ArmFull.Functions.take_exception (L : FLaws) :
+    g_rrel% ArmFull.Functions.take_exception :=
+  @rel.ArmFull.Functions.take_exception L
+
+theorem relL.ArmFull.Functions.AArch64_ReportTagCheckFault (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_ReportTagCheckFault :=
+  @rel.ArmFull.Functions.AArch64_ReportTagCheckFault L
+
+theorem relL.ArmFull.Functions.__GIC_ClearActiveInterrupt (L : FLaws) :
+    g_rrel% ArmFull.Functions.__GIC_ClearActiveInterrupt :=
+  @rel.ArmFull.Functions.__GIC_ClearActiveInterrupt L
+
+theorem relL.ArmFull.Functions.HCR2_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.HCR2_read :=
+  @rel.ArmFull.Functions.HCR2_read L
+
+theorem relL.ArmFull.Functions.DBGDSCRint_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.DBGDSCRint_read :=
+  @rel.ArmFull.Functions.DBGDSCRint_read L
+
+theorem relL.ArmFull.Functions.DBGDSCRint_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.DBGDSCRint_write :=
+  @rel.ArmFull.Functions.DBGDSCRint_write L
+
+theorem relL.ArmFull.Functions.HIFAR_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.HIFAR_read :=
+  @rel.ArmFull.Functions.HIFAR_read L
+
+theorem relL.ArmFull.Functions.IFAR_NS_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.IFAR_NS_write :=
+  @rel.ArmFull.Functions.IFAR_NS_write L
+
+theorem relL.ArmFull.Functions.start_translation (L : FLaws) :
+    g_rrel% ArmFull.Functions.start_translation :=
+  @rel.ArmFull.Functions.start_translation L
+
+theorem relL.ArmFull.Functions.SPEStopCounter (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPEStopCounter :=
+  @rel.ArmFull.Functions.SPEStopCounter L
+
+theorem relL.ArmFull.Functions.ContiguousSize (L : FLaws) :
+    g_rrel% ArmFull.Functions.ContiguousSize :=
+  @rel.ArmFull.Functions.ContiguousSize L
+
+theorem relL.ArmFull.Functions.undefined_DeviceType (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_DeviceType :=
+  @rel.ArmFull.Functions.undefined_DeviceType L
+
+theorem relL.ArmFull.Functions.undefined_Shareability (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_Shareability :=
+  @rel.ArmFull.Functions.undefined_Shareability L
+
+theorem relL.ArmFull.Functions.undefined_MemTagType (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_MemTagType :=
+  @rel.ArmFull.Functions.undefined_MemTagType L
+
+theorem relL.ArmFull.Functions.undefined_MemType (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_MemType :=
+  @rel.ArmFull.Functions.undefined_MemType L
+
+theorem relL.ArmFull.Functions.undefined_MemAttrHints (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_MemAttrHints :=
+  @rel.ArmFull.Functions.undefined_MemAttrHints L
+
+theorem relL.ArmFull.Functions.undefined_TGx (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_TGx :=
+  @rel.ArmFull.Functions.undefined_TGx L
+
+theorem relL.ArmFull.Functions.undefined_S1PORType (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_S1PORType :=
+  @rel.ArmFull.Functions.undefined_S1PORType L
+
+theorem relL.ArmFull.Functions.undefined_S1AccessControls (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_S1AccessControls :=
+  @rel.ArmFull.Functions.undefined_S1AccessControls L
+
+theorem relL.ArmFull.Functions.C47PickLS64UNSUPPORTED (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickLS64UNSUPPORTED :=
+  @rel.ArmFull.Functions.C47PickLS64UNSUPPORTED L
+
+theorem relL.ArmFull.Functions.C47PickBPNOTCTXCMP (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickBPNOTCTXCMP :=
+  @rel.ArmFull.Functions.C47PickBPNOTCTXCMP L
+
+theorem relL.ArmFull.Functions.C47PickALUEXCEPTIONRETURN (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickALUEXCEPTIONRETURN :=
+  @rel.ArmFull.Functions.C47PickALUEXCEPTIONRETURN L
+
+theorem relL.ArmFull.Functions.C47PickLDPOVERLAP (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickLDPOVERLAP :=
+  @rel.ArmFull.Functions.C47PickLDPOVERLAP L
+
+theorem relL.ArmFull.Functions.C47PickRESBPMASK (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickRESBPMASK :=
+  @rel.ArmFull.Functions.C47PickRESBPMASK L
+
+theorem relL.ArmFull.Functions.C47PickVMSR (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickVMSR :=
+  @rel.ArmFull.Functions.C47PickVMSR L
+
+theorem relL.ArmFull.Functions.C47PickShareability (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickShareability :=
+  @rel.ArmFull.Functions.C47PickShareability L
+
+theorem relL.ArmFull.Functions.C47PickSMD (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickSMD :=
+  @rel.ArmFull.Functions.C47PickSMD L
+
+theorem relL.ArmFull.Functions.C47PickMOPSOVERLAP31 (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickMOPSOVERLAP31 :=
+  @rel.ArmFull.Functions.C47PickMOPSOVERLAP31 L
+
+theorem relL.ArmFull.Functions.C47PickDEVICETAGSTORE (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickDEVICETAGSTORE :=
+  @rel.ArmFull.Functions.C47PickDEVICETAGSTORE L
+
+theorem relL.ArmFull.Functions.C47PickNVNV1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickNVNV1 :=
+  @rel.ArmFull.Functions.C47PickNVNV1 L
+
+theorem relL.ArmFull.Functions.C47PickWBOVERLAPLD (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickWBOVERLAPLD :=
+  @rel.ArmFull.Functions.C47PickWBOVERLAPLD L
+
+theorem relL.ArmFull.Functions.C47PickDATAOVERLAP (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickDATAOVERLAP :=
+  @rel.ArmFull.Functions.C47PickDATAOVERLAP L
+
+theorem relL.ArmFull.Functions.C47PickS2RESMEMATTR (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickS2RESMEMATTR :=
+  @rel.ArmFull.Functions.C47PickS2RESMEMATTR L
+
+theorem relL.ArmFull.Functions.C47PickBPNOTIMPL (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickBPNOTIMPL :=
+  @rel.ArmFull.Functions.C47PickBPNOTIMPL L
+
+theorem relL.ArmFull.Functions.C47PickDEVPAGE2 (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickDEVPAGE2 :=
+  @rel.ArmFull.Functions.C47PickDEVPAGE2 L
+
+theorem relL.ArmFull.Functions.C47PickRESTnSZ (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickRESTnSZ :=
+  @rel.ArmFull.Functions.C47PickRESTnSZ L
+
+theorem relL.ArmFull.Functions.C47PickWBOVERLAPST (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickWBOVERLAPST :=
+  @rel.ArmFull.Functions.C47PickWBOVERLAPST L
+
+theorem relL.ArmFull.Functions.C47PickBASEOVERLAP (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickBASEOVERLAP :=
+  @rel.ArmFull.Functions.C47PickBASEOVERLAP L
+
+theorem relL.ArmFull.Functions.C47PickINSTRDEVICE (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickINSTRDEVICE :=
+  @rel.ArmFull.Functions.C47PickINSTRDEVICE L
+
+theorem relL.ArmFull.Functions.C47PickRESWPMASK (L : FLaws) :
+    g_rrel% ArmFull.Functions.C47PickRESWPMASK :=
+  @rel.ArmFull.Functions.C47PickRESWPMASK L
+
+theorem relL.ArmFull.Functions.AArch64_S1OutputMECID (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_S1OutputMECID :=
+  @rel.ArmFull.Functions.AArch64_S1OutputMECID L
+
+theorem relL.ArmFull.Functions.SetInGuardedPage (L : FLaws) :
+    g_rrel% ArmFull.Functions.SetInGuardedPage :=
+  @rel.ArmFull.Functions.SetInGuardedPage L
+
+theorem relL.ArmFull.Functions.TTBR0_EL2_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.TTBR0_EL2_read :=
+  @rel.ArmFull.Functions.TTBR0_EL2_read L
+
+theorem relL.ArmFull.Functions.undefined_MAIRType (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_MAIRType :=
+  @rel.ArmFull.Functions.undefined_MAIRType L
+
+theorem relL.ArmFull.Functions.undefined_S1PIRType (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_S1PIRType :=
+  @rel.ArmFull.Functions.undefined_S1PIRType L
+
+theorem relL.ArmFull.Functions.undefined_TTBR0_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_TTBR0_Type :=
+  @rel.ArmFull.Functions.undefined_TTBR0_Type L
+
+theorem relL.ArmFull.Functions.undefined_TTBR1_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_TTBR1_Type :=
+  @rel.ArmFull.Functions.undefined_TTBR1_Type L
+
+theorem relL.ArmFull.Functions.undefined_SDFType (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_SDFType :=
+  @rel.ArmFull.Functions.undefined_SDFType L
+
+theorem relL.ArmFull.Functions.undefined_Permissions (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_Permissions :=
+  @rel.ArmFull.Functions.undefined_Permissions L
+
+theorem relL.ArmFull.Functions.AArch64_S1ICacheEnabled (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_S1ICacheEnabled :=
+  @rel.ArmFull.Functions.AArch64_S1ICacheEnabled L
+
+theorem relL.ArmFull.Functions.AArch64_S1EPD (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_S1EPD :=
+  @rel.ArmFull.Functions.AArch64_S1EPD L
+
+theorem relL.ArmFull.Functions.VTTBR_EL2_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.VTTBR_EL2_read :=
+  @rel.ArmFull.Functions.VTTBR_EL2_read L
+
+theorem relL.ArmFull.Functions.AArch64_ContiguousBit (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_ContiguousBit :=
+  @rel.ArmFull.Functions.AArch64_ContiguousBit L
+
+theorem relL.ArmFull.Functions.undefined_DescriptorType (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_DescriptorType :=
+  @rel.ArmFull.Functions.undefined_DescriptorType L
+
+theorem relL.ArmFull.Functions.MPAM3_EL3_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.MPAM3_EL3_read :=
+  @rel.ArmFull.Functions.MPAM3_EL3_read L
+
+theorem relL.ArmFull.Functions.__UNKNOWN_PARTIDtype (L : FLaws) :
+    g_rrel% ArmFull.Functions.__UNKNOWN_PARTIDtype :=
+  @rel.ArmFull.Functions.__UNKNOWN_PARTIDtype L
+
+theorem relL.ArmFull.Functions.mapvpmw (L : FLaws) :
+    g_rrel% ArmFull.Functions.mapvpmw :=
+  @rel.ArmFull.Functions.mapvpmw L
+
+theorem relL.ArmFull.Functions.__UNKNOWN_PMGtype (L : FLaws) :
+    g_rrel% ArmFull.Functions.__UNKNOWN_PMGtype :=
+  @rel.ArmFull.Functions.__UNKNOWN_PMGtype L
+
+theorem relL.ArmFull.Functions.__GIC_AcknowledgeInterrupt (L : FLaws) :
+    g_rrel% ArmFull.Functions.__GIC_AcknowledgeInterrupt :=
+  @rel.ArmFull.Functions.__GIC_AcknowledgeInterrupt L
+
+theorem relL.ArmFull.Functions.undefined_GPTEntry (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_GPTEntry :=
+  @rel.ArmFull.Functions.undefined_GPTEntry L
+
+theorem relL.ArmFull.Functions.undefined_GPTTable (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_GPTTable :=
+  @rel.ArmFull.Functions.undefined_GPTTable L
+
+theorem relL.ArmFull.Functions.undefined_PGSe (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_PGSe :=
+  @rel.ArmFull.Functions.undefined_PGSe L
+
+theorem relL.ArmFull.Functions.AArch64_S1DCacheEnabled (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_S1DCacheEnabled :=
+  @rel.ArmFull.Functions.AArch64_S1DCacheEnabled L
+
+theorem relL.ArmFull.Functions.undefined_S2PIRType (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_S2PIRType :=
+  @rel.ArmFull.Functions.undefined_S2PIRType L
+
+theorem relL.ArmFull.Functions.AArch64_S2StartLevel (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_S2StartLevel :=
+  @rel.ArmFull.Functions.AArch64_S2StartLevel L
+
+theorem relL.ArmFull.Functions.AArch64_S2OutputMECID (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_S2OutputMECID :=
+  @rel.ArmFull.Functions.AArch64_S2OutputMECID L
+
+theorem relL.ArmFull.Functions.undefined_S2AccessControls (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_S2AccessControls :=
+  @rel.ArmFull.Functions.undefined_S2AccessControls L
+
+theorem relL.ArmFull.Functions.AArch64_S1AMECFault (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_S1AMECFault :=
+  @rel.ArmFull.Functions.AArch64_S1AMECFault L
+
+theorem relL.ArmFull.Functions.AArch64_S1DisabledOutputMECID (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_S1DisabledOutputMECID :=
+  @rel.ArmFull.Functions.AArch64_S1DisabledOutputMECID L
+
+theorem relL.ArmFull.Functions.end_translation (L : FLaws) :
+    g_rrel% ArmFull.Functions.end_translation :=
+  @rel.ArmFull.Functions.end_translation L
+
+theorem relL.ArmFull.Functions.SPEStartCounter (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPEStartCounter :=
+  @rel.ArmFull.Functions.SPEStartCounter L
+
+theorem relL.ArmFull.Functions.EDSCR2_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.EDSCR2_read :=
+  @rel.ArmFull.Functions.EDSCR2_read L
+
+theorem relL.ArmFull.Functions.GetCurrentGCSPointer (L : FLaws) :
+    g_rrel% ArmFull.Functions.GetCurrentGCSPointer :=
+  @rel.ArmFull.Functions.GetCurrentGCSPointer L
+
+theorem relL.ArmFull.Functions.SetCurrentGCSPointer (L : FLaws) :
+    g_rrel% ArmFull.Functions.SetCurrentGCSPointer :=
+  @rel.ArmFull.Functions.SetCurrentGCSPointer L
+
+theorem relL.ArmFull.Functions.report_tlbi (L : FLaws) :
+    g_rrel% ArmFull.Functions.report_tlbi :=
+  @rel.ArmFull.Functions.report_tlbi L
+
+theorem relL.ArmFull.Functions.undefined_TLBIOp (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_TLBIOp :=
+  @rel.ArmFull.Functions.undefined_TLBIOp L
+
+theorem relL.ArmFull.Functions.undefined_TLBILevel (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_TLBILevel :=
+  @rel.ArmFull.Functions.undefined_TLBILevel L
+
+theorem relL.ArmFull.Functions.undefined_TLBIMemAttr (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_TLBIMemAttr :=
+  @rel.ArmFull.Functions.undefined_TLBIMemAttr L
+
+theorem relL.ArmFull.Functions.undefined_PAR_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_PAR_Type :=
+  @rel.ArmFull.Functions.undefined_PAR_Type L
+
+theorem relL.ArmFull.Functions.CONTEXTIDR_NS_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.CONTEXTIDR_NS_read :=
+  @rel.ArmFull.Functions.CONTEXTIDR_NS_read L
+
+theorem relL.ArmFull.Functions.undefined_CONTEXTIDR_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_CONTEXTIDR_Type :=
+  @rel.ArmFull.Functions.undefined_CONTEXTIDR_Type L
+
+theorem relL.ArmFull.Functions.MAIR0_S_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.MAIR0_S_read :=
+  @rel.ArmFull.Functions.MAIR0_S_read L
+
+theorem relL.ArmFull.Functions.MAIR1_S_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.MAIR1_S_read :=
+  @rel.ArmFull.Functions.MAIR1_S_read L
+
+theorem relL.ArmFull.Functions.HTCR_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.HTCR_read :=
+  @rel.ArmFull.Functions.HTCR_read L
+
+theorem relL.ArmFull.Functions.HMAIR1_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.HMAIR1_read :=
+  @rel.ArmFull.Functions.HMAIR1_read L
+
+theorem relL.ArmFull.Functions.HMAIR0_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.HMAIR0_read :=
+  @rel.ArmFull.Functions.HMAIR0_read L
+
+theorem relL.ArmFull.Functions.undefined_MAIR0_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_MAIR0_Type :=
+  @rel.ArmFull.Functions.undefined_MAIR0_Type L
+
+theorem relL.ArmFull.Functions.PRRR_NS_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.PRRR_NS_read :=
+  @rel.ArmFull.Functions.PRRR_NS_read L
+
+theorem relL.ArmFull.Functions.undefined_PRRR_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_PRRR_Type :=
+  @rel.ArmFull.Functions.undefined_PRRR_Type L
+
+theorem relL.ArmFull.Functions.undefined_TTBCR2_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_TTBCR2_Type :=
+  @rel.ArmFull.Functions.undefined_TTBCR2_Type L
+
+theorem relL.ArmFull.Functions.TTBCR2_NS_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.TTBCR2_NS_read :=
+  @rel.ArmFull.Functions.TTBCR2_NS_read L
+
+theorem relL.ArmFull.Functions.NMRR_NS_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.NMRR_NS_read :=
+  @rel.ArmFull.Functions.NMRR_NS_read L
+
+theorem relL.ArmFull.Functions.undefined_NMRR_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_NMRR_Type :=
+  @rel.ArmFull.Functions.undefined_NMRR_Type L
+
+theorem relL.ArmFull.Functions.undefined_MAIR1_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_MAIR1_Type :=
+  @rel.ArmFull.Functions.undefined_MAIR1_Type L
+
+theorem relL.ArmFull.Functions.AArch32_VAIsOutOfRange (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch32_VAIsOutOfRange :=
+  @rel.ArmFull.Functions.AArch32_VAIsOutOfRange L
+
+theorem relL.ArmFull.Functions.AArch32_MAIRAttr (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch32_MAIRAttr :=
+  @rel.ArmFull.Functions.AArch32_MAIRAttr L
+
+theorem relL.ArmFull.Functions.VTCR_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.VTCR_read :=
+  @rel.ArmFull.Functions.VTCR_read L
+
+theorem relL.ArmFull.Functions.DACR_NS_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.DACR_NS_read :=
+  @rel.ArmFull.Functions.DACR_NS_read L
+
+theorem relL.ArmFull.Functions.undefined_DACR_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_DACR_Type :=
+  @rel.ArmFull.Functions.undefined_DACR_Type L
+
+theorem relL.ArmFull.Functions.undefined_CachePASpace (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_CachePASpace :=
+  @rel.ArmFull.Functions.undefined_CachePASpace L
+
+theorem relL.ArmFull.Functions.CACHE_OP (L : FLaws) :
+    g_rrel% ArmFull.Functions.CACHE_OP :=
+  @rel.ArmFull.Functions.CACHE_OP L
+
+theorem relL.ArmFull.Functions.GetCacheInfo (L : FLaws) :
+    g_rrel% ArmFull.Functions.GetCacheInfo :=
+  @rel.ArmFull.Functions.GetCacheInfo L
+
+theorem relL.ArmFull.Functions.undefined_RestrictType (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_RestrictType :=
+  @rel.ArmFull.Functions.undefined_RestrictType L
+
+theorem relL.ArmFull.Functions.ResetSMEState (L : FLaws) :
+    g_rrel% ArmFull.Functions.ResetSMEState :=
+  @rel.ArmFull.Functions.ResetSMEState L
+
+theorem relL.ArmFull.Functions.Split (L : FLaws) :
+    g_rrel% ArmFull.Functions.Split :=
+  @rel.ArmFull.Functions.Split L
+
+theorem relL.ArmFull.Functions.AArch64_ImpDefSysRegRead128 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_ImpDefSysRegRead128 :=
+  @rel.ArmFull.Functions.AArch64_ImpDefSysRegRead128 L
+
+theorem relL.ArmFull.Functions.AArch64_ImpDefSysRegWrite128 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_ImpDefSysRegWrite128 :=
+  @rel.ArmFull.Functions.AArch64_ImpDefSysRegWrite128 L
+
+theorem relL.ArmFull.Functions.VTTBR_EL2_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.VTTBR_EL2_write :=
+  @rel.ArmFull.Functions.VTTBR_EL2_write L
+
+theorem relL.ArmFull.Functions.TTBR0_EL2_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.TTBR0_EL2_write :=
+  @rel.ArmFull.Functions.TTBR0_EL2_write L
+
+theorem relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field (L : FLaws) :
+    g_rrel% ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field :=
+  @rel.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L
+
+theorem relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field (L : FLaws) :
+    g_rrel% ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field :=
+  @rel.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L
+
+theorem relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field (L : FLaws) :
+    g_rrel% ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field :=
+  @rel.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L
+
+theorem relL.ArmFull.Functions.IsG1ActivityMonitorImplemented (L : FLaws) :
+    g_rrel% ArmFull.Functions.IsG1ActivityMonitorImplemented :=
+  @rel.ArmFull.Functions.IsG1ActivityMonitorImplemented L
+
+theorem relL.ArmFull.Functions.IsG1ActivityMonitorOffsetImplemented (L : FLaws) :
+    g_rrel% ArmFull.Functions.IsG1ActivityMonitorOffsetImplemented :=
+  @rel.ArmFull.Functions.IsG1ActivityMonitorOffsetImplemented L
+
+theorem relL.ArmFull.Functions.AMEVCNTR0_EL0_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR0_EL0_read :=
+  @rel.ArmFull.Functions.AMEVCNTR0_EL0_read L
+
+theorem relL.ArmFull.Functions.CNTVOFF_read (L : FLaws) :
+    g_rrel% ArmFull.Functions.CNTVOFF_read :=
+  @rel.ArmFull.Functions.CNTVOFF_read L
+
+theorem relL.ArmFull.Functions.undefined_ICC_SRE_EL1_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_ICC_SRE_EL1_Type :=
+  @rel.ArmFull.Functions.undefined_ICC_SRE_EL1_Type L
+
+theorem relL.ArmFull.Functions.undefined_ICC_BPR1_EL1_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_ICC_BPR1_EL1_Type :=
+  @rel.ArmFull.Functions.undefined_ICC_BPR1_EL1_Type L
+
+theorem relL.ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_e9c19cba17805bc5 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_e9c19cba17805bc5 :=
+  @rel.ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_e9c19cba17805bc5 L
+
+theorem relL.ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_59f0de8946000971 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_59f0de8946000971 :=
+  @rel.ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_59f0de8946000971 L
+
+theorem relL.ArmFull.Functions.undefined_ICC_CTLR_EL1_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_ICC_CTLR_EL1_Type :=
+  @rel.ArmFull.Functions.undefined_ICC_CTLR_EL1_Type L
+
+theorem relL.ArmFull.Functions.undefined_ICC_AP1R_EL1_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_ICC_AP1R_EL1_Type :=
+  @rel.ArmFull.Functions.undefined_ICC_AP1R_EL1_Type L
+
+theorem relL.ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_52a53932b4c339f0 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_52a53932b4c339f0 :=
+  @rel.ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_52a53932b4c339f0 L
+
+theorem relL.ArmFull.Functions.AArch64_ImpDefSysRegRead (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_ImpDefSysRegRead :=
+  @rel.ArmFull.Functions.AArch64_ImpDefSysRegRead L
+
+theorem relL.ArmFull.Functions.__get_MPAMIDR_EL1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__get_MPAMIDR_EL1 :=
+  @rel.ArmFull.Functions.__get_MPAMIDR_EL1 L
+
+theorem relL.ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_6e9c00e7ee655a1c (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_6e9c00e7ee655a1c :=
+  @rel.ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_6e9c00e7ee655a1c L
+
+theorem relL.ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_7e396ec20ce46cc8 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_7e396ec20ce46cc8 :=
+  @rel.ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_7e396ec20ce46cc8 L
+
+theorem relL.ArmFull.Functions.undefined_ICC_IGRPEN1_EL1_Type (L : FLaws) :
+    g_rrel% ArmFull.Functions.undefined_ICC_IGRPEN1_EL1_Type :=
+  @rel.ArmFull.Functions.undefined_ICC_IGRPEN1_EL1_Type L
+
+theorem relL.ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_30ea39c810423a08 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_30ea39c810423a08 :=
+  @rel.ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_30ea39c810423a08 L
+
+theorem relL.ArmFull.Functions.SDER32_EL3_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.SDER32_EL3_write :=
+  @rel.ArmFull.Functions.SDER32_EL3_write L
+
+theorem relL.ArmFull.Functions.__set_MDSELR_EL1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_MDSELR_EL1 :=
+  @rel.ArmFull.Functions.__set_MDSELR_EL1 L
+
+theorem relL.ArmFull.Functions.__set_MDSCR_EL1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_MDSCR_EL1 :=
+  @rel.ArmFull.Functions.__set_MDSCR_EL1 L
+
+theorem relL.ArmFull.Functions.__set_GPCCR_EL3 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_GPCCR_EL3 :=
+  @rel.ArmFull.Functions.__set_GPCCR_EL3 L
+
+theorem relL.ArmFull.Functions.__set_CNTHP_CTL_EL2 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_CNTHP_CTL_EL2 :=
+  @rel.ArmFull.Functions.__set_CNTHP_CTL_EL2 L
+
+theorem relL.ArmFull.Functions.AArch64_ImpDefSysRegWrite (L : FLaws) :
+    g_rrel% ArmFull.Functions.AArch64_ImpDefSysRegWrite :=
+  @rel.ArmFull.Functions.AArch64_ImpDefSysRegWrite L
+
+theorem relL.ArmFull.Functions.AMEVCNTR0_EL0_set (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR0_EL0_set :=
+  @rel.ArmFull.Functions.AMEVCNTR0_EL0_set L
+
+theorem relL.ArmFull.Functions.__set_BRBTGTINJ_EL1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_BRBTGTINJ_EL1 :=
+  @rel.ArmFull.Functions.__set_BRBTGTINJ_EL1 L
+
+theorem relL.ArmFull.Functions.__set_BRBSRCINJ_EL1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_BRBSRCINJ_EL1 :=
+  @rel.ArmFull.Functions.__set_BRBSRCINJ_EL1 L
+
+theorem relL.ArmFull.Functions.__set_BRBINFINJ_EL1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_BRBINFINJ_EL1 :=
+  @rel.ArmFull.Functions.__set_BRBINFINJ_EL1 L
+
+theorem relL.ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_9327d1291a4f4958 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_9327d1291a4f4958 :=
+  @rel.ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_9327d1291a4f4958 L
+
+theorem relL.ArmFull.Functions.__set_CNTHPS_CTL_EL2 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_CNTHPS_CTL_EL2 :=
+  @rel.ArmFull.Functions.__set_CNTHPS_CTL_EL2 L
+
+theorem relL.ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_b4a60e153456008a (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_b4a60e153456008a :=
+  @rel.ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_b4a60e153456008a L
+
+theorem relL.ArmFull.Functions.__set_CNTP_CTL_EL0 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_CNTP_CTL_EL0 :=
+  @rel.ArmFull.Functions.__set_CNTP_CTL_EL0 L
+
+theorem relL.ArmFull.Functions.__set_CNTHVS_CTL_EL2 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_CNTHVS_CTL_EL2 :=
+  @rel.ArmFull.Functions.__set_CNTHVS_CTL_EL2 L
+
+theorem relL.ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_20248cc458e10785 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_20248cc458e10785 :=
+  @rel.ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_20248cc458e10785 L
+
+theorem relL.ArmFull.Functions.__set_CNTV_CTL_EL0 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_CNTV_CTL_EL0 :=
+  @rel.ArmFull.Functions.__set_CNTV_CTL_EL0 L
+
+theorem relL.ArmFull.Functions.__set_CNTHV_CTL_EL2 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_CNTHV_CTL_EL2 :=
+  @rel.ArmFull.Functions.__set_CNTHV_CTL_EL2 L
+
+theorem relL.ArmFull.Functions.MPAM3_EL3_write (L : FLaws) :
+    g_rrel% ArmFull.Functions.MPAM3_EL3_write :=
+  @rel.ArmFull.Functions.MPAM3_EL3_write L
+
+theorem relL.ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_1b21d2434fab897a (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_1b21d2434fab897a :=
+  @rel.ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_1b21d2434fab897a L
+
+theorem relL.ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_ed1ffcaf90ab8639 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_ed1ffcaf90ab8639 :=
+  @rel.ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_ed1ffcaf90ab8639 L
+
+theorem relL.ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_be89bf34888417e0 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_be89bf34888417e0 :=
+  @rel.ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_be89bf34888417e0 L
+
+theorem relL.ArmFull.Functions.__set_CNTPS_CTL_EL1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.__set_CNTPS_CTL_EL1 :=
+  @rel.ArmFull.Functions.__set_CNTPS_CTL_EL1 L
 
 end IsaWitness.ModelIface.Summary

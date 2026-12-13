@@ -70,7 +70,11 @@ public import IsaWitness.ModelIface.Summary.Rel.Ok65
 public import IsaWitness.ModelIface.Summary.Rel.Ok66
 public import IsaWitness.ModelIface.Summary.Rel.Ok67
 public import IsaWitness.ModelIface.Summary.Rel.Ok68
-public import IsaWitness.ModelIface.Summary.Rel.Link05
+public import IsaWitness.ModelIface.Summary.Rel.Link
+public import IsaWitness.ModelIface.Summary.Rel.Link01
+public import IsaWitness.ModelIface.Summary.Rel.Link02
+public import IsaWitness.ModelIface.Summary.Rel.Link03
+public import IsaWitness.ModelIface.Summary.Rel.Link04
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -78,2026 +82,1997 @@ set_option maxHeartbeats 4000000
 namespace IsaWitness.ModelIface.Summary
 open IsaWitness.ModelIface IsaWitness.ModelIface.Summary.Rel IsaWitness.Std
 
+theorem relL.ArmFull.Functions.AMCNTENCLR0_EL0_SysRegRead_21074600beb00df2 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMCNTENCLR0_EL0_SysRegRead_21074600beb00df2 :=
+  @rel.ArmFull.Functions.AMCNTENCLR0_EL0_SysRegRead_21074600beb00df2 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_d036784f50549cc8 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_d036784f50549cc8 :=
+  @rel.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_d036784f50549cc8 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.AMEVCNTR0_EL0_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_f7357452cbdf2767 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_f7357452cbdf2767 :=
+  @rel.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_f7357452cbdf2767 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.AMEVCNTR0_EL0_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_9fc9c2c315f2eddc (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_9fc9c2c315f2eddc :=
+  @rel.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_9fc9c2c315f2eddc L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_bf47e913d26baa8e (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_bf47e913d26baa8e :=
+  @rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_bf47e913d26baa8e L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsHighestEL L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_4784c0c277b5428d (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_4784c0c277b5428d :=
+  @rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_4784c0c277b5428d L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsHighestEL L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_50f740f5417b3e8c (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_50f740f5417b3e8c :=
+  @rel.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_50f740f5417b3e8c L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMSIDR_EL1_SysRegRead_51ea9fe85c485c1f (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMSIDR_EL1_SysRegRead_51ea9fe85c485c1f :=
+  @rel.ArmFull.Functions.PMSIDR_EL1_SysRegRead_51ea9fe85c485c1f L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_cc9416b67c23e421 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_cc9416b67c23e421 :=
+  @rel.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_cc9416b67c23e421 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.AMEVCNTR0_EL0_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMUSERENR_EL0_SysRegRead_72607d8d9c634200 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMUSERENR_EL0_SysRegRead_72607d8d9c634200 :=
+  @rel.ArmFull.Functions.AMUSERENR_EL0_SysRegRead_72607d8d9c634200 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_8db93fe7c2515bf5 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_8db93fe7c2515bf5 :=
+  @rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_8db93fe7c2515bf5 L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsHighestEL L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_4a0a6a309cab0296 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_4a0a6a309cab0296 :=
+  @rel.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_4a0a6a309cab0296 L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_b19d7fec0ca1e05a (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_b19d7fec0ca1e05a :=
+  @rel.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_b19d7fec0ca1e05a L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMCR_EL0_SysRegRead_fe2573ba12b8cf16 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMCR_EL0_SysRegRead_fe2573ba12b8cf16 :=
+  @rel.ArmFull.Functions.AMCR_EL0_SysRegRead_fe2573ba12b8cf16 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_a4167a2ccc34a8ca (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_a4167a2ccc34a8ca :=
+  @rel.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_a4167a2ccc34a8ca L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.AMEVCNTR0_EL0_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_ace2a16645ca5a01 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_ace2a16645ca5a01 :=
+  @rel.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_ace2a16645ca5a01 L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_a53d76115c4ce8dd (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_a53d76115c4ce8dd :=
+  @rel.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_a53d76115c4ce8dd L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_130fc21a65e30919 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_130fc21a65e30919 :=
+  @rel.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_130fc21a65e30919 L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_109f5242c6f95a4b (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_109f5242c6f95a4b :=
+  @rel.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_109f5242c6f95a4b L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMCG1IDR_EL0_SysRegRead_0dbcfa52be452f1c (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMCG1IDR_EL0_SysRegRead_0dbcfa52be452f1c :=
+  @rel.ArmFull.Functions.AMCG1IDR_EL0_SysRegRead_0dbcfa52be452f1c L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_ca529b74c1d7516d (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_ca529b74c1d7516d :=
+  @rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_ca529b74c1d7516d L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsHighestEL L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMSCR_EL2_SysRegRead_7e9c76511198b62b (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMSCR_EL2_SysRegRead_7e9c76511198b62b :=
+  @rel.ArmFull.Functions.PMSCR_EL2_SysRegRead_7e9c76511198b62b L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMCGCR_EL0_SysRegRead_06267c37ea5fd2cb (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMCGCR_EL0_SysRegRead_06267c37ea5fd2cb :=
+  @rel.ArmFull.Functions.AMCGCR_EL0_SysRegRead_06267c37ea5fd2cb L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_0ca7d1c44e1352f0 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_0ca7d1c44e1352f0 :=
+  @rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_0ca7d1c44e1352f0 L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsHighestEL L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_c8256ab91500d7f3 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_c8256ab91500d7f3 :=
+  @rel.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_c8256ab91500d7f3 L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_141bbfd1d5e601d1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_141bbfd1d5e601d1 :=
+  @rel.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_141bbfd1d5e601d1 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_11d34f68d6780256 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_11d34f68d6780256 :=
+  @rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_11d34f68d6780256 L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsHighestEL L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_55e8473fc6bbc0d9 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_55e8473fc6bbc0d9 :=
+  @rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_55e8473fc6bbc0d9 L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsHighestEL L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_34297951a57ea0ef (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_34297951a57ea0ef :=
+  @rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_34297951a57ea0ef L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsHighestEL L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_04bf025f6505940b (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_04bf025f6505940b :=
+  @rel.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_04bf025f6505940b L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMCFGR_EL0_SysRegRead_ec6dd3c706fcda64 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMCFGR_EL0_SysRegRead_ec6dd3c706fcda64 :=
+  @rel.ArmFull.Functions.AMCFGR_EL0_SysRegRead_ec6dd3c706fcda64 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMCNTENSET0_EL0_SysRegRead_df359e5215fe4ea4 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMCNTENSET0_EL0_SysRegRead_df359e5215fe4ea4 :=
+  @rel.ArmFull.Functions.AMCNTENSET0_EL0_SysRegRead_df359e5215fe4ea4 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMBIDR_EL1_SysRegRead_48dfa0662916d0ce (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMBIDR_EL1_SysRegRead_48dfa0662916d0ce :=
+  @rel.ArmFull.Functions.PMBIDR_EL1_SysRegRead_48dfa0662916d0ce L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_b184c6ea62674df7 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_b184c6ea62674df7 :=
+  @rel.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_b184c6ea62674df7 L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_c06031c8baa68012 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_c06031c8baa68012 :=
+  @rel.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_c06031c8baa68012 L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_bad34f14bd2fb39c (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_bad34f14bd2fb39c :=
+  @rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_bad34f14bd2fb39c L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsHighestEL L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_e352be1aa751f006 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_e352be1aa751f006 :=
+  @rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_e352be1aa751f006 L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsHighestEL L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_fb04d104547be6cf (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_fb04d104547be6cf :=
+  @rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_fb04d104547be6cf L
+    (@relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L)
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsHighestEL L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.AMCNTENSET1_EL0_SysRegRead_d259e0efa9006177 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AMCNTENSET1_EL0_SysRegRead_d259e0efa9006177 :=
+  @rel.ArmFull.Functions.AMCNTENSET1_EL0_SysRegRead_d259e0efa9006177 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.OSDLR_EL1_SysRegRead_b4a733586ba54671 (L : FLaws) :
+    g_rrel% ArmFull.Functions.OSDLR_EL1_SysRegRead_b4a733586ba54671 :=
+  @rel.ArmFull.Functions.OSDLR_EL1_SysRegRead_b4a733586ba54671 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.__get_OSDLR_EL1 L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.POR_EL2_SysRegRead_b9e6082fd3098e22 (L : FLaws) :
+    g_rrel% ArmFull.Functions.POR_EL2_SysRegRead_b9e6082fd3098e22 :=
+  @rel.ArmFull.Functions.POR_EL2_SysRegRead_b9e6082fd3098e22 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.REVIDR_EL1_SysRegRead_ec0a78562653e4de (L : FLaws) :
+    g_rrel% ArmFull.Functions.REVIDR_EL1_SysRegRead_ec0a78562653e4de :=
+  @rel.ArmFull.Functions.REVIDR_EL1_SysRegRead_ec0a78562653e4de L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.ID_AA64DFR0_EL1_SysRegRead_2534c3350994a417 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_AA64DFR0_EL1_SysRegRead_2534c3350994a417 :=
+  @rel.ArmFull.Functions.ID_AA64DFR0_EL1_SysRegRead_2534c3350994a417 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.ICV_NMIAR1_EL1_SysRegRead_fc1b7cc86475bbcb (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICV_NMIAR1_EL1_SysRegRead_fc1b7cc86475bbcb :=
+  @rel.ArmFull.Functions.ICV_NMIAR1_EL1_SysRegRead_fc1b7cc86475bbcb L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMCFGR_EL1_SysRegRead_3bbfca307eea028a (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMCFGR_EL1_SysRegRead_3bbfca307eea028a :=
+  @rel.ArmFull.Functions.SPMCFGR_EL1_SysRegRead_3bbfca307eea028a L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.AIDR_EL1_SysRegRead_3367279f59657745 (L : FLaws) :
+    g_rrel% ArmFull.Functions.AIDR_EL1_SysRegRead_3367279f59657745 :=
+  @rel.ArmFull.Functions.AIDR_EL1_SysRegRead_3367279f59657745 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.TCR2_EL2_SysRegRead_5dd157d2d7e53a90 (L : FLaws) :
+    g_rrel% ArmFull.Functions.TCR2_EL2_SysRegRead_5dd157d2d7e53a90 :=
+  @rel.ArmFull.Functions.TCR2_EL2_SysRegRead_5dd157d2d7e53a90 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ID_MMFR2_EL1_SysRegRead_8d15523f6def058f (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_MMFR2_EL1_SysRegRead_8d15523f6def058f :=
+  @rel.ArmFull.Functions.ID_MMFR2_EL1_SysRegRead_8d15523f6def058f L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.APIBKeyHi_EL1_SysRegRead_8d14ffa361259fa2 (L : FLaws) :
+    g_rrel% ArmFull.Functions.APIBKeyHi_EL1_SysRegRead_8d14ffa361259fa2 :=
+  @rel.ArmFull.Functions.APIBKeyHi_EL1_SysRegRead_8d14ffa361259fa2 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ACTLR_EL2_SysRegRead_949275ba7f389456 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ACTLR_EL2_SysRegRead_949275ba7f389456 :=
+  @rel.ArmFull.Functions.ACTLR_EL2_SysRegRead_949275ba7f389456 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+
+theorem relL.ArmFull.Functions.PMOVSCLR_EL0_SysRegRead_c99057064f1c4d43 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMOVSCLR_EL0_SysRegRead_c99057064f1c4d43 :=
+  @rel.ArmFull.Functions.PMOVSCLR_EL0_SysRegRead_c99057064f1c4d43 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ICH_EISR_EL2_SysRegRead_b94071bbed7793e6 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_EISR_EL2_SysRegRead_b94071bbed7793e6 :=
+  @rel.ArmFull.Functions.ICH_EISR_EL2_SysRegRead_b94071bbed7793e6 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L)
+
+theorem relL.ArmFull.Functions.ID_ISAR2_EL1_SysRegRead_b7383eed8683183b (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_ISAR2_EL1_SysRegRead_b7383eed8683183b :=
+  @rel.ArmFull.Functions.ID_ISAR2_EL1_SysRegRead_b7383eed8683183b L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.ID_MMFR4_EL1_SysRegRead_f8caea53c1015428 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_MMFR4_EL1_SysRegRead_f8caea53c1015428 :=
+  @rel.ArmFull.Functions.ID_MMFR4_EL1_SysRegRead_f8caea53c1015428 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMICNTR_EL0_SysRegRead_468ebcab1dcb0580 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMICNTR_EL0_SysRegRead_468ebcab1dcb0580 :=
+  @rel.ArmFull.Functions.PMICNTR_EL0_SysRegRead_468ebcab1dcb0580 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.MVFR0_EL1_SysRegRead_dd15ac4d4e4917f3 (L : FLaws) :
+    g_rrel% ArmFull.Functions.MVFR0_EL1_SysRegRead_dd15ac4d4e4917f3 :=
+  @rel.ArmFull.Functions.MVFR0_EL1_SysRegRead_dd15ac4d4e4917f3 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.ESR_EL1_SysRegRead_0503f2c5949dd1a4 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ESR_EL1_SysRegRead_0503f2c5949dd1a4 :=
+  @rel.ArmFull.Functions.ESR_EL1_SysRegRead_0503f2c5949dd1a4 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+
+theorem relL.ArmFull.Functions.ICC_RPR_EL1_SysRegRead_ed1234736c835707 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICC_RPR_EL1_SysRegRead_ed1234736c835707 :=
+  @rel.ArmFull.Functions.ICC_RPR_EL1_SysRegRead_ed1234736c835707 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.CNTHPS_CTL_EL2_SysRegRead_9ed12a041f4d5569 (L : FLaws) :
+    g_rrel% ArmFull.Functions.CNTHPS_CTL_EL2_SysRegRead_9ed12a041f4d5569 :=
+  @rel.ArmFull.Functions.CNTHPS_CTL_EL2_SysRegRead_9ed12a041f4d5569 L
+    (@relL.ArmFull.Functions.IsCurrentSecurityState L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+
+theorem relL.ArmFull.Functions.ICC_HPPIR1_EL1_SysRegRead_49e183ca83eb8361 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICC_HPPIR1_EL1_SysRegRead_49e183ca83eb8361 :=
+  @rel.ArmFull.Functions.ICC_HPPIR1_EL1_SysRegRead_49e183ca83eb8361 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ICC_HPPIR0_EL1_SysRegRead_03eb902d5ba703ac (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICC_HPPIR0_EL1_SysRegRead_03eb902d5ba703ac :=
+  @rel.ArmFull.Functions.ICC_HPPIR0_EL1_SysRegRead_03eb902d5ba703ac L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ACCDATA_EL1_SysRegRead_6deec7bc548bcc31 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ACCDATA_EL1_SysRegRead_6deec7bc548bcc31 :=
+  @rel.ArmFull.Functions.ACCDATA_EL1_SysRegRead_6deec7bc548bcc31 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ID_AA64MMFR4_EL1_SysRegRead_3578f169e732088b (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_AA64MMFR4_EL1_SysRegRead_3578f169e732088b :=
+  @rel.ArmFull.Functions.ID_AA64MMFR4_EL1_SysRegRead_3578f169e732088b L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMSSCR_EL1_SysRegRead_a6c1e79f31190a60 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMSSCR_EL1_SysRegRead_a6c1e79f31190a60 :=
+  @rel.ArmFull.Functions.PMSSCR_EL1_SysRegRead_a6c1e79f31190a60 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPSR_abt_SysRegRead_ced162955bfdf7d0 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPSR_abt_SysRegRead_ced162955bfdf7d0 :=
+  @rel.ArmFull.Functions.SPSR_abt_SysRegRead_ced162955bfdf7d0 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+
+theorem relL.ArmFull.Functions.ICC_AP0R_EL1_SysRegRead_c5e122be1753fb85 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICC_AP0R_EL1_SysRegRead_c5e122be1753fb85 :=
+  @rel.ArmFull.Functions.ICC_AP0R_EL1_SysRegRead_c5e122be1753fb85 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMSCR_EL1_SysRegRead_2d556bc720f0d5f6 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMSCR_EL1_SysRegRead_2d556bc720f0d5f6 :=
+  @rel.ArmFull.Functions.SPMSCR_EL1_SysRegRead_2d556bc720f0d5f6 L
+    (@relL.ArmFull.Functions.IsCurrentSecurityState L) (@relL.ArmFull.Functions.EDSCR_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.RVBAR_EL2_SysRegRead_4cac2371e78214e1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.RVBAR_EL2_SysRegRead_4cac2371e78214e1 :=
+  @rel.ArmFull.Functions.RVBAR_EL2_SysRegRead_4cac2371e78214e1 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsHighestEL L)
+
+theorem relL.ArmFull.Functions.ICV_BPR1_EL1_SysRegRead_3b949083543338aa (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICV_BPR1_EL1_SysRegRead_3b949083543338aa :=
+  @rel.ArmFull.Functions.ICV_BPR1_EL1_SysRegRead_3b949083543338aa L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.ICC_BPR1_EL1_read L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.VMECID_A_EL2_SysRegRead_aa29d8316696b535 (L : FLaws) :
+    g_rrel% ArmFull.Functions.VMECID_A_EL2_SysRegRead_aa29d8316696b535 :=
+  @rel.ArmFull.Functions.VMECID_A_EL2_SysRegRead_aa29d8316696b535 L
+    (@relL.ArmFull.Functions.IsCurrentSecurityState L) (@relL.ArmFull.Functions.EDSCR_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.LORID_EL1_SysRegRead_3eb3572baf1f9d7d (L : FLaws) :
+    g_rrel% ArmFull.Functions.LORID_EL1_SysRegRead_3eb3572baf1f9d7d :=
+  @rel.ArmFull.Functions.LORID_EL1_SysRegRead_3eb3572baf1f9d7d L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.CONTEXTIDR_EL2_SysRegRead_dc0e6b987e373678 (L : FLaws) :
+    g_rrel% ArmFull.Functions.CONTEXTIDR_EL2_SysRegRead_dc0e6b987e373678 :=
+  @rel.ArmFull.Functions.CONTEXTIDR_EL2_SysRegRead_dc0e6b987e373678 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L)
+
+theorem relL.ArmFull.Functions.MIDR_EL1_SysRegRead_5aac357d91bc3b98 (L : FLaws) :
+    g_rrel% ArmFull.Functions.MIDR_EL1_SysRegRead_5aac357d91bc3b98 :=
+  @rel.ArmFull.Functions.MIDR_EL1_SysRegRead_5aac357d91bc3b98 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.ID_AA64DFR1_EL1_SysRegRead_efaff2fa63cea9e4 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_AA64DFR1_EL1_SysRegRead_efaff2fa63cea9e4 :=
+  @rel.ArmFull.Functions.ID_AA64DFR1_EL1_SysRegRead_efaff2fa63cea9e4 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.PMECR_EL1_SysRegRead_701363aef834edcc (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMECR_EL1_SysRegRead_701363aef834edcc :=
+  @rel.ArmFull.Functions.PMECR_EL1_SysRegRead_701363aef834edcc L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.CNTP_TVAL_EL0_SysRegRead_aa86b862886b57ac (L : FLaws) :
+    g_rrel% ArmFull.Functions.CNTP_TVAL_EL0_SysRegRead_aa86b862886b57ac :=
+  @rel.ArmFull.Functions.CNTP_TVAL_EL0_SysRegRead_aa86b862886b57ac L
+    (@relL.ArmFull.Functions.PhysicalCountInt L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.__UNKNOWN_bits L)
+
+theorem relL.ArmFull.Functions.FPSR_SysRegRead_f0c8f9b942affbc0 (L : FLaws) :
+    g_rrel% ArmFull.Functions.FPSR_SysRegRead_f0c8f9b942affbc0 :=
+  @rel.ArmFull.Functions.FPSR_SysRegRead_f0c8f9b942affbc0 L (@relL.ArmFull.Functions.EDSCR_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ID_AA64ISAR1_EL1_SysRegRead_5f004fea0c608df9 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_AA64ISAR1_EL1_SysRegRead_5f004fea0c608df9 :=
+  @rel.ArmFull.Functions.ID_AA64ISAR1_EL1_SysRegRead_5f004fea0c608df9 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.ICC_PMR_EL1_SysRegRead_538510958f22076c (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICC_PMR_EL1_SysRegRead_538510958f22076c :=
+  @rel.ArmFull.Functions.ICC_PMR_EL1_SysRegRead_538510958f22076c L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ICC_BPR0_EL1_SysRegRead_b8c7d452ff7b9c66 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICC_BPR0_EL1_SysRegRead_b8c7d452ff7b9c66 :=
+  @rel.ArmFull.Functions.ICC_BPR0_EL1_SysRegRead_b8c7d452ff7b9c66 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.MDCCINT_EL1_SysRegRead_8ab11d15362084e3 (L : FLaws) :
+    g_rrel% ArmFull.Functions.MDCCINT_EL1_SysRegRead_8ab11d15362084e3 :=
+  @rel.ArmFull.Functions.MDCCINT_EL1_SysRegRead_8ab11d15362084e3 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.ConstrainUnpredictableBool L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ELR_EL2_SysRegRead_98b7799847de6b3f (L : FLaws) :
+    g_rrel% ArmFull.Functions.ELR_EL2_SysRegRead_98b7799847de6b3f :=
+  @rel.ArmFull.Functions.ELR_EL2_SysRegRead_98b7799847de6b3f L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+
+theorem relL.ArmFull.Functions.SPMCNTENSET_EL0_SysRegRead_d76b56a27ec0166e (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMCNTENSET_EL0_SysRegRead_d76b56a27ec0166e :=
+  @rel.ArmFull.Functions.SPMCNTENSET_EL0_SysRegRead_d76b56a27ec0166e L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.PMICFILTR_EL0_SysRegRead_b736a151969b8c3c (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMICFILTR_EL0_SysRegRead_b736a151969b8c3c :=
+  @rel.ArmFull.Functions.PMICFILTR_EL0_SysRegRead_b736a151969b8c3c L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.CNTP_TVAL_EL0_SysRegRead_65dd187dcad1babf (L : FLaws) :
+    g_rrel% ArmFull.Functions.CNTP_TVAL_EL0_SysRegRead_65dd187dcad1babf :=
+  @rel.ArmFull.Functions.CNTP_TVAL_EL0_SysRegRead_65dd187dcad1babf L
+    (@relL.ArmFull.Functions.PhysicalCountInt L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.ELUsingAArch32 L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.__UNKNOWN_bits L)
+
+theorem relL.ArmFull.Functions.ID_AFR0_EL1_SysRegRead_8cb989b34cb8a122 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_AFR0_EL1_SysRegRead_8cb989b34cb8a122 :=
+  @rel.ArmFull.Functions.ID_AFR0_EL1_SysRegRead_8cb989b34cb8a122 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.LORN_EL1_SysRegRead_f1da155c7f7014b9 (L : FLaws) :
+    g_rrel% ArmFull.Functions.LORN_EL1_SysRegRead_f1da155c7f7014b9 :=
+  @rel.ArmFull.Functions.LORN_EL1_SysRegRead_f1da155c7f7014b9 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMINTENSET_EL1_SysRegRead_93608e9ab6758704 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMINTENSET_EL1_SysRegRead_93608e9ab6758704 :=
+  @rel.ArmFull.Functions.SPMINTENSET_EL1_SysRegRead_93608e9ab6758704 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.APGAKeyHi_EL1_SysRegRead_0a5b468704a60aab (L : FLaws) :
+    g_rrel% ArmFull.Functions.APGAKeyHi_EL1_SysRegRead_0a5b468704a60aab :=
+  @rel.ArmFull.Functions.APGAKeyHi_EL1_SysRegRead_0a5b468704a60aab L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.RNDRRS_SysRegRead_8cd65845e0b85be3 (L : FLaws) :
+    g_rrel% ArmFull.Functions.RNDRRS_SysRegRead_8cd65845e0b85be3 :=
+  @rel.ArmFull.Functions.RNDRRS_SysRegRead_8cd65845e0b85be3 L (@relL.ArmFull.Functions.EDSCR_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+
+theorem relL.ArmFull.Functions.ID_PFR1_EL1_SysRegRead_0333fe2887e1adfd (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_PFR1_EL1_SysRegRead_0333fe2887e1adfd :=
+  @rel.ArmFull.Functions.ID_PFR1_EL1_SysRegRead_0333fe2887e1adfd L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.CNTHPS_TVAL_EL2_SysRegRead_893c5b3a9908faeb (L : FLaws) :
+    g_rrel% ArmFull.Functions.CNTHPS_TVAL_EL2_SysRegRead_893c5b3a9908faeb :=
+  @rel.ArmFull.Functions.CNTHPS_TVAL_EL2_SysRegRead_893c5b3a9908faeb L
+    (@relL.ArmFull.Functions.PhysicalCountInt L) (@relL.ArmFull.Functions.IsCurrentSecurityState L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.__UNKNOWN_bits L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_47746fabe04a4008 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_47746fabe04a4008 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_47746fabe04a4008 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.TPIDR_EL0_SysRegRead_512297cd575d98fa (L : FLaws) :
+    g_rrel% ArmFull.Functions.TPIDR_EL0_SysRegRead_512297cd575d98fa :=
+  @rel.ArmFull.Functions.TPIDR_EL0_SysRegRead_512297cd575d98fa L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.CCSIDR_EL1_SysRegRead_5f1582fb2f446af0 (L : FLaws) :
+    g_rrel% ArmFull.Functions.CCSIDR_EL1_SysRegRead_5f1582fb2f446af0 :=
+  @rel.ArmFull.Functions.CCSIDR_EL1_SysRegRead_5f1582fb2f446af0 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.SPMSELR_EL0_SysRegRead_423f70f41ec02ca1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMSELR_EL0_SysRegRead_423f70f41ec02ca1 :=
+  @rel.ArmFull.Functions.SPMSELR_EL0_SysRegRead_423f70f41ec02ca1 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.TPIDRRO_EL0_SysRegRead_914a0b925fac624e (L : FLaws) :
+    g_rrel% ArmFull.Functions.TPIDRRO_EL0_SysRegRead_914a0b925fac624e :=
+  @rel.ArmFull.Functions.TPIDRRO_EL0_SysRegRead_914a0b925fac624e L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.PIR_EL2_SysRegRead_e7b38688c081b516 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PIR_EL2_SysRegRead_e7b38688c081b516 :=
+  @rel.ArmFull.Functions.PIR_EL2_SysRegRead_e7b38688c081b516 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.MDCR_EL2_SysRegRead_b8f16b372834c035 (L : FLaws) :
+    g_rrel% ArmFull.Functions.MDCR_EL2_SysRegRead_b8f16b372834c035 :=
+  @rel.ArmFull.Functions.MDCR_EL2_SysRegRead_b8f16b372834c035 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.DBGVCR32_EL2_SysRegRead_6fe9bc763220955c (L : FLaws) :
+    g_rrel% ArmFull.Functions.DBGVCR32_EL2_SysRegRead_6fe9bc763220955c :=
+  @rel.ArmFull.Functions.DBGVCR32_EL2_SysRegRead_6fe9bc763220955c L
+    (@relL.ArmFull.Functions.HaveAArch32EL L) (@relL.ArmFull.Functions.EDSCR_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_9efab29059e715cc (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_9efab29059e715cc :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_9efab29059e715cc L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.OSECCR_EL1_SysRegRead_2b476cb67a617cfe (L : FLaws) :
+    g_rrel% ArmFull.Functions.OSECCR_EL1_SysRegRead_2b476cb67a617cfe :=
+  @rel.ArmFull.Functions.OSECCR_EL1_SysRegRead_2b476cb67a617cfe L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.__UNKNOWN_bits L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_2a6f6484aeebace8 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_2a6f6484aeebace8 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_2a6f6484aeebace8 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.ID_ISAR5_EL1_SysRegRead_7b34ff950445f0bc (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_ISAR5_EL1_SysRegRead_7b34ff950445f0bc :=
+  @rel.ArmFull.Functions.ID_ISAR5_EL1_SysRegRead_7b34ff950445f0bc L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.ICC_IGRPEN0_EL1_SysRegRead_5872e0ee48947240 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICC_IGRPEN0_EL1_SysRegRead_5872e0ee48947240 :=
+  @rel.ArmFull.Functions.ICC_IGRPEN0_EL1_SysRegRead_5872e0ee48947240 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_678889e62977a375 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_678889e62977a375 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_678889e62977a375 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.MVFR2_EL1_SysRegRead_56cfaa06768c8d8a (L : FLaws) :
+    g_rrel% ArmFull.Functions.MVFR2_EL1_SysRegRead_56cfaa06768c8d8a :=
+  @rel.ArmFull.Functions.MVFR2_EL1_SysRegRead_56cfaa06768c8d8a L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.APIBKeyLo_EL1_SysRegRead_c29446436810902b (L : FLaws) :
+    g_rrel% ArmFull.Functions.APIBKeyLo_EL1_SysRegRead_c29446436810902b :=
+  @rel.ArmFull.Functions.APIBKeyLo_EL1_SysRegRead_c29446436810902b L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_21440ea7cf979c85 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_21440ea7cf979c85 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_21440ea7cf979c85 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.MECID_A1_EL2_SysRegRead_c4456c8d850c3339 (L : FLaws) :
+    g_rrel% ArmFull.Functions.MECID_A1_EL2_SysRegRead_c4456c8d850c3339 :=
+  @rel.ArmFull.Functions.MECID_A1_EL2_SysRegRead_c4456c8d850c3339 L
+    (@relL.ArmFull.Functions.IsCurrentSecurityState L) (@relL.ArmFull.Functions.EDSCR_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ID_AA64MMFR0_EL1_SysRegRead_52d0be9703325603 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_AA64MMFR0_EL1_SysRegRead_52d0be9703325603 :=
+  @rel.ArmFull.Functions.ID_AA64MMFR0_EL1_SysRegRead_52d0be9703325603 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_2a5f7477440a0d8c (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_2a5f7477440a0d8c :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_2a5f7477440a0d8c L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.ID_DFR1_EL1_SysRegRead_de4a2c9fc10617db (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_DFR1_EL1_SysRegRead_de4a2c9fc10617db :=
+  @rel.ArmFull.Functions.ID_DFR1_EL1_SysRegRead_de4a2c9fc10617db L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_6629043b009838f2 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_6629043b009838f2 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_6629043b009838f2 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_dd0fbaf64169b322 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_dd0fbaf64169b322 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_dd0fbaf64169b322 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_ab17ee4b9b9152f9 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_ab17ee4b9b9152f9 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_ab17ee4b9b9152f9 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.TPIDR2_EL0_SysRegRead_71cf61d7c1b2b93d (L : FLaws) :
+    g_rrel% ArmFull.Functions.TPIDR2_EL0_SysRegRead_71cf61d7c1b2b93d :=
+  @rel.ArmFull.Functions.TPIDR2_EL0_SysRegRead_71cf61d7c1b2b93d L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_d23e4db3dd4c8878 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_d23e4db3dd4c8878 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_d23e4db3dd4c8878 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.VMPIDR_EL2_SysRegRead_6d0c680fdfd4837e (L : FLaws) :
+    g_rrel% ArmFull.Functions.VMPIDR_EL2_SysRegRead_6d0c680fdfd4837e :=
+  @rel.ArmFull.Functions.VMPIDR_EL2_SysRegRead_6d0c680fdfd4837e L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.ICH_VTR_EL2_SysRegRead_35151b955e524a69 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICH_VTR_EL2_SysRegRead_35151b955e524a69 :=
+  @rel.ArmFull.Functions.ICH_VTR_EL2_SysRegRead_35151b955e524a69 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_17c3b03e92e863c8 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_17c3b03e92e863c8 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_17c3b03e92e863c8 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.RNDR_SysRegRead_cb03dcf786233956 (L : FLaws) :
+    g_rrel% ArmFull.Functions.RNDR_SysRegRead_cb03dcf786233956 :=
+  @rel.ArmFull.Functions.RNDR_SysRegRead_cb03dcf786233956 L (@relL.ArmFull.Functions.EDSCR_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+
+theorem relL.ArmFull.Functions.APIAKeyHi_EL1_SysRegRead_369091161dd81da7 (L : FLaws) :
+    g_rrel% ArmFull.Functions.APIAKeyHi_EL1_SysRegRead_369091161dd81da7 :=
+  @rel.ArmFull.Functions.APIAKeyHi_EL1_SysRegRead_369091161dd81da7 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.VMECID_P_EL2_SysRegRead_85067caadb2f69e9 (L : FLaws) :
+    g_rrel% ArmFull.Functions.VMECID_P_EL2_SysRegRead_85067caadb2f69e9 :=
+  @rel.ArmFull.Functions.VMECID_P_EL2_SysRegRead_85067caadb2f69e9 L
+    (@relL.ArmFull.Functions.IsCurrentSecurityState L) (@relL.ArmFull.Functions.EDSCR_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.CLIDR_EL1_SysRegRead_e5c2643fd321419d (L : FLaws) :
+    g_rrel% ArmFull.Functions.CLIDR_EL1_SysRegRead_e5c2643fd321419d :=
+  @rel.ArmFull.Functions.CLIDR_EL1_SysRegRead_e5c2643fd321419d L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.HPFAR_EL2_SysRegRead_9238fb9a3f4fb1bb (L : FLaws) :
+    g_rrel% ArmFull.Functions.HPFAR_EL2_SysRegRead_9238fb9a3f4fb1bb :=
+  @rel.ArmFull.Functions.HPFAR_EL2_SysRegRead_9238fb9a3f4fb1bb L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+
+theorem relL.ArmFull.Functions.ID_MMFR3_EL1_SysRegRead_a9cd04d27834c148 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_MMFR3_EL1_SysRegRead_a9cd04d27834c148 :=
+  @rel.ArmFull.Functions.ID_MMFR3_EL1_SysRegRead_a9cd04d27834c148 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_3bbdde355e317836 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_3bbdde355e317836 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_3bbdde355e317836 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.ID_DFR0_EL1_SysRegRead_fd3ff6eac0bbb4f5 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_DFR0_EL1_SysRegRead_fd3ff6eac0bbb4f5 :=
+  @rel.ArmFull.Functions.ID_DFR0_EL1_SysRegRead_fd3ff6eac0bbb4f5 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_3e60f4578776ee77 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_3e60f4578776ee77 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_3e60f4578776ee77 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.PMXEVCNTR_EL0_SysRegRead_52bf82e65ceb6b97 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMXEVCNTR_EL0_SysRegRead_52bf82e65ceb6b97 :=
+  @rel.ArmFull.Functions.PMXEVCNTR_EL0_SysRegRead_52bf82e65ceb6b97 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.DBGPRCR_EL1_SysRegRead_cbb37eb996d3a77c (L : FLaws) :
+    g_rrel% ArmFull.Functions.DBGPRCR_EL1_SysRegRead_cbb37eb996d3a77c :=
+  @rel.ArmFull.Functions.DBGPRCR_EL1_SysRegRead_cbb37eb996d3a77c L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMDEVAFF_EL1_SysRegRead_14639bbf25c1b503 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMDEVAFF_EL1_SysRegRead_14639bbf25c1b503 :=
+  @rel.ArmFull.Functions.SPMDEVAFF_EL1_SysRegRead_14639bbf25c1b503 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.MECID_P1_EL2_SysRegRead_7875ab7fe28cd25b (L : FLaws) :
+    g_rrel% ArmFull.Functions.MECID_P1_EL2_SysRegRead_7875ab7fe28cd25b :=
+  @rel.ArmFull.Functions.MECID_P1_EL2_SysRegRead_7875ab7fe28cd25b L
+    (@relL.ArmFull.Functions.IsCurrentSecurityState L) (@relL.ArmFull.Functions.EDSCR_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_7ed464eec50f477f (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_7ed464eec50f477f :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_7ed464eec50f477f L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.APDBKeyHi_EL1_SysRegRead_e38d9de67a6082a7 (L : FLaws) :
+    g_rrel% ArmFull.Functions.APDBKeyHi_EL1_SysRegRead_e38d9de67a6082a7 :=
+  @rel.ArmFull.Functions.APDBKeyHi_EL1_SysRegRead_e38d9de67a6082a7 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.POR_EL0_SysRegRead_b50bc065c1491be2 (L : FLaws) :
+    g_rrel% ArmFull.Functions.POR_EL0_SysRegRead_b50bc065c1491be2 :=
+  @rel.ArmFull.Functions.POR_EL0_SysRegRead_b50bc065c1491be2 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMCR_EL0_SysRegRead_e26571c3d63ff1ee (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMCR_EL0_SysRegRead_e26571c3d63ff1ee :=
+  @rel.ArmFull.Functions.PMCR_EL0_SysRegRead_e26571c3d63ff1ee L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.__get_PMCR_EL0 L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.DBGAUTHSTATUS_EL1_SysRegRead_d85001e86a493d96 (L : FLaws) :
+    g_rrel% ArmFull.Functions.DBGAUTHSTATUS_EL1_SysRegRead_d85001e86a493d96 :=
+  @rel.ArmFull.Functions.DBGAUTHSTATUS_EL1_SysRegRead_d85001e86a493d96 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_ab354cbb8f86428d (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_ab354cbb8f86428d :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_ab354cbb8f86428d L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.CPTR_EL2_SysRegRead_70f3036b7ed095c4 (L : FLaws) :
+    g_rrel% ArmFull.Functions.CPTR_EL2_SysRegRead_70f3036b7ed095c4 :=
+  @rel.ArmFull.Functions.CPTR_EL2_SysRegRead_70f3036b7ed095c4 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_bcfc64cd2c6760f8 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_bcfc64cd2c6760f8 :=
+  @rel.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_bcfc64cd2c6760f8 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.SCXTNUM_EL0_SysRegRead_73b90ab9431e2a86 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SCXTNUM_EL0_SysRegRead_73b90ab9431e2a86 :=
+  @rel.ArmFull.Functions.SCXTNUM_EL0_SysRegRead_73b90ab9431e2a86 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMCNTENCLR_EL0_SysRegRead_9c63b37a1be89728 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMCNTENCLR_EL0_SysRegRead_9c63b37a1be89728 :=
+  @rel.ArmFull.Functions.PMCNTENCLR_EL0_SysRegRead_9c63b37a1be89728 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.HACR_EL2_SysRegRead_d6fb34f6f0d841c4 (L : FLaws) :
+    g_rrel% ArmFull.Functions.HACR_EL2_SysRegRead_d6fb34f6f0d841c4 :=
+  @rel.ArmFull.Functions.HACR_EL2_SysRegRead_d6fb34f6f0d841c4 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+
+theorem relL.ArmFull.Functions.MDSELR_EL1_SysRegRead_793ed69a5a9eaab3 (L : FLaws) :
+    g_rrel% ArmFull.Functions.MDSELR_EL1_SysRegRead_793ed69a5a9eaab3 :=
+  @rel.ArmFull.Functions.MDSELR_EL1_SysRegRead_793ed69a5a9eaab3 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.CNTKCTL_EL1_SysRegRead_dfa3587117fd7e6d (L : FLaws) :
+    g_rrel% ArmFull.Functions.CNTKCTL_EL1_SysRegRead_dfa3587117fd7e6d :=
+  @rel.ArmFull.Functions.CNTKCTL_EL1_SysRegRead_dfa3587117fd7e6d L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.ELUsingAArch32 L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L)
+
+theorem relL.ArmFull.Functions.ID_ISAR1_EL1_SysRegRead_659998c6404a0adc (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_ISAR1_EL1_SysRegRead_659998c6404a0adc :=
+  @rel.ArmFull.Functions.ID_ISAR1_EL1_SysRegRead_659998c6404a0adc L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.SPMCGCR_EL1_SysRegRead_529e10a6261e7d96 (L : FLaws) :
+    g_rrel% ArmFull.Functions.SPMCGCR_EL1_SysRegRead_529e10a6261e7d96 :=
+  @rel.ArmFull.Functions.SPMCGCR_EL1_SysRegRead_529e10a6261e7d96 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_2f26e246b6e98799 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_2f26e246b6e98799 :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_2f26e246b6e98799 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_3fd74d86919a41a5 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_3fd74d86919a41a5 :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_3fd74d86919a41a5 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_6d59e307d3cd7a1c (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_6d59e307d3cd7a1c :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_6d59e307d3cd7a1c L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_53822901bce95688 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_53822901bce95688 :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_53822901bce95688 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_0593376102dfa06d (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_0593376102dfa06d :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_0593376102dfa06d L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ICC_SRE_EL1_SysRegRead_66e16dcbec736265 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ICC_SRE_EL1_SysRegRead_66e16dcbec736265 :=
+  @rel.ArmFull.Functions.ICC_SRE_EL1_SysRegRead_66e16dcbec736265 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.ID_ISAR4_EL1_SysRegRead_b41d0fd5cce0f813 (L : FLaws) :
+    g_rrel% ArmFull.Functions.ID_ISAR4_EL1_SysRegRead_b41d0fd5cce0f813 :=
+  @rel.ArmFull.Functions.ID_ISAR4_EL1_SysRegRead_b41d0fd5cce0f813 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.CSSELR_EL1_SysRegRead_5913225fc951e4d2 (L : FLaws) :
+    g_rrel% ArmFull.Functions.CSSELR_EL1_SysRegRead_5913225fc951e4d2 :=
+  @rel.ArmFull.Functions.CSSELR_EL1_SysRegRead_5913225fc951e4d2 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_748d6e2e7bd869de (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_748d6e2e7bd869de :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_748d6e2e7bd869de L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ca58b1e5989f1015 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ca58b1e5989f1015 :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ca58b1e5989f1015 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMINTENCLR_EL1_SysRegRead_fb98bdd5aa053775 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMINTENCLR_EL1_SysRegRead_fb98bdd5aa053775 :=
+  @rel.ArmFull.Functions.PMINTENCLR_EL1_SysRegRead_fb98bdd5aa053775 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_776dc50ca01e0285 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_776dc50ca01e0285 :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_776dc50ca01e0285 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_fccbe0710386c98a (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_fccbe0710386c98a :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_fccbe0710386c98a L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_32b4fcb392e5c312 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_32b4fcb392e5c312 :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_32b4fcb392e5c312 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.TPIDR_EL1_SysRegRead_cb207f415778832f (L : FLaws) :
+    g_rrel% ArmFull.Functions.TPIDR_EL1_SysRegRead_cb207f415778832f :=
+  @rel.ArmFull.Functions.TPIDR_EL1_SysRegRead_cb207f415778832f L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_6eef6c9d0ea660a1 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_6eef6c9d0ea660a1 :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_6eef6c9d0ea660a1 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
+theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e23b48b5ac325a95 (L : FLaws) :
+    g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e23b48b5ac325a95 :=
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e23b48b5ac325a95 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_10f19f05478e0298 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_10f19f05478e0298 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_10f19f05478e0298 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_10f19f05478e0298 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_811ad3f997f59858 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_811ad3f997f59858 :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_811ad3f997f59858 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_811ad3f997f59858 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.ID_ISAR6_EL1_SysRegRead_c5d967e39ea7cb96 (L : FLaws) :
     g_rrel% ArmFull.Functions.ID_ISAR6_EL1_SysRegRead_c5d967e39ea7cb96 :=
-  rel.ArmFull.Functions.ID_ISAR6_EL1_SysRegRead_c5d967e39ea7cb96 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.MFAR_EL3_SysRegRead_6520d659502d749b (L : FLaws) :
-    g_rrel% ArmFull.Functions.MFAR_EL3_SysRegRead_6520d659502d749b :=
-  rel.ArmFull.Functions.MFAR_EL3_SysRegRead_6520d659502d749b L (relL.ArmFull.Functions.X_set L)
+  @rel.ArmFull.Functions.ID_ISAR6_EL1_SysRegRead_c5d967e39ea7cb96 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_b92ce31d6b189d89 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_b92ce31d6b189d89 :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_b92ce31d6b189d89 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_b92ce31d6b189d89 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_d0361acb26713433 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_d0361acb26713433 :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_d0361acb26713433 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.undefined_ICC_CTLR_EL1_Type (L : FLaws) :
-    g_rrel% ArmFull.Functions.undefined_ICC_CTLR_EL1_Type :=
-  rel.ArmFull.Functions.undefined_ICC_CTLR_EL1_Type L
-
-theorem relL.ArmFull.Functions.ICC_CTLR_EL1_read (L : FLaws) :
-    g_rrel% ArmFull.Functions.ICC_CTLR_EL1_read :=
-  rel.ArmFull.Functions.ICC_CTLR_EL1_read L (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.undefined_ICC_CTLR_EL1_Type L) (relL.ArmFull.Functions.ELUsingAArch32 L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_d0361acb26713433 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.ICC_CTLR_EL1_SysRegRead_eb1de12df33d5c37 (L : FLaws) :
     g_rrel% ArmFull.Functions.ICC_CTLR_EL1_SysRegRead_eb1de12df33d5c37 :=
-  rel.ArmFull.Functions.ICC_CTLR_EL1_SysRegRead_eb1de12df33d5c37 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.ICC_SRE_EL1_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.ICC_CTLR_EL1_read L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.ICC_CTLR_EL1_SysRegRead_eb1de12df33d5c37 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.ICC_CTLR_EL1_read L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_1ab539f73d82d8d9 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_1ab539f73d82d8d9 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_1ab539f73d82d8d9 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.TCR_EL1_SysRegRead_906af64cf526e3f6 (L : FLaws) :
-    g_rrel% ArmFull.Functions.TCR_EL1_SysRegRead_906af64cf526e3f6 :=
-  rel.ArmFull.Functions.TCR_EL1_SysRegRead_906af64cf526e3f6 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_1ab539f73d82d8d9 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.RMR_EL2_SysRegRead_0cc9a425a7ab6f44 (L : FLaws) :
     g_rrel% ArmFull.Functions.RMR_EL2_SysRegRead_0cc9a425a7ab6f44 :=
-  rel.ArmFull.Functions.RMR_EL2_SysRegRead_0cc9a425a7ab6f44 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsHighestEL L)
+  @rel.ArmFull.Functions.RMR_EL2_SysRegRead_0cc9a425a7ab6f44 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsHighestEL L)
 
 theorem relL.ArmFull.Functions.DAIF_SysRegRead_102c97f1f2780854 (L : FLaws) :
     g_rrel% ArmFull.Functions.DAIF_SysRegRead_102c97f1f2780854 :=
-  rel.ArmFull.Functions.DAIF_SysRegRead_102c97f1f2780854 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.DAIF_SysRegRead_102c97f1f2780854 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_0d3db5f733fce750 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_0d3db5f733fce750 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_0d3db5f733fce750 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_0d3db5f733fce750 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_5f57fc70d1c81668 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_5f57fc70d1c81668 :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_5f57fc70d1c81668 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.CNTP_CTL_EL0_SysRegRead_15357e2547a6f65f (L : FLaws) :
-    g_rrel% ArmFull.Functions.CNTP_CTL_EL0_SysRegRead_15357e2547a6f65f :=
-  rel.ArmFull.Functions.CNTP_CTL_EL0_SysRegRead_15357e2547a6f65f L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_5f57fc70d1c81668 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_0f60cc3cb4a8e9b3 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_0f60cc3cb4a8e9b3 :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_0f60cc3cb4a8e9b3 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.ICC_AP1R_EL1_SysRegRead_5a702399a390f8ec (L : FLaws) :
-    g_rrel% ArmFull.Functions.ICC_AP1R_EL1_SysRegRead_5a702399a390f8ec :=
-  rel.ArmFull.Functions.ICC_AP1R_EL1_SysRegRead_5a702399a390f8ec L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_0f60cc3cb4a8e9b3 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_6b9b795fff65a19d (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_6b9b795fff65a19d :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_6b9b795fff65a19d L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_6b9b795fff65a19d L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.SPMOVSSET_EL0_SysRegRead_5f97da0caf1e7976 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMOVSSET_EL0_SysRegRead_5f97da0caf1e7976 :=
-  rel.ArmFull.Functions.SPMOVSSET_EL0_SysRegRead_5f97da0caf1e7976 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMOVSSET_EL0_SysRegRead_5f97da0caf1e7976 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_3cf749b2a6f0d8e8 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_3cf749b2a6f0d8e8 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_3cf749b2a6f0d8e8 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_3cf749b2a6f0d8e8 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_693e4ccc8252a9a7 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_693e4ccc8252a9a7 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_693e4ccc8252a9a7 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.CONTEXTIDR_EL1_SysRegRead_c6da578db1984530 (L : FLaws) :
-    g_rrel% ArmFull.Functions.CONTEXTIDR_EL1_SysRegRead_c6da578db1984530 :=
-  rel.ArmFull.Functions.CONTEXTIDR_EL1_SysRegRead_c6da578db1984530 L
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_693e4ccc8252a9a7 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_2a52665b668ba6a3 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_2a52665b668ba6a3 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_2a52665b668ba6a3 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DSPSR_EL0_SysRegRead_e92e924519c42368 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DSPSR_EL0_SysRegRead_e92e924519c42368 :=
-  rel.ArmFull.Functions.DSPSR_EL0_SysRegRead_e92e924519c42368 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.Halted L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_2a52665b668ba6a3 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_51af2efaff004e74 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_51af2efaff004e74 :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_51af2efaff004e74 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_51af2efaff004e74 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 (L : FLaws) :
     g_rrel% ArmFull.Functions.DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 :=
-  rel.ArmFull.Functions.DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ed4b4b8084b6d41d (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ed4b4b8084b6d41d :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ed4b4b8084b6d41d L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ed4b4b8084b6d41d L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_53e34bafcb1745bf (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_53e34bafcb1745bf :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_53e34bafcb1745bf L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_53e34bafcb1745bf L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_81c5bd2bbc23b640 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_81c5bd2bbc23b640 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_81c5bd2bbc23b640 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_81c5bd2bbc23b640 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_c3ba32793ae88442 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_c3ba32793ae88442 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_c3ba32793ae88442 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_c3ba32793ae88442 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_4309271c5c3f50c2 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_4309271c5c3f50c2 :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_4309271c5c3f50c2 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_4309271c5c3f50c2 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_1182d540f254acac (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_1182d540f254acac :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_1182d540f254acac L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.ACTLR_EL1_SysRegRead_cc5a0755f0205a72 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ACTLR_EL1_SysRegRead_cc5a0755f0205a72 :=
-  rel.ArmFull.Functions.ACTLR_EL1_SysRegRead_cc5a0755f0205a72 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_1182d540f254acac L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e5a283ed2b79bd84 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e5a283ed2b79bd84 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e5a283ed2b79bd84 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.ICC_AP1R_EL1_SysRegRead_39371d4468952849 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ICC_AP1R_EL1_SysRegRead_39371d4468952849 :=
-  rel.ArmFull.Functions.ICC_AP1R_EL1_SysRegRead_39371d4468952849 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.ICC_SRE_EL1_read L)
-
-theorem relL.ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_5c5dde09d918dae7 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_5c5dde09d918dae7 :=
-  rel.ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_5c5dde09d918dae7 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e5a283ed2b79bd84 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.PMUACR_EL1_SysRegRead_ce94146f70da9e11 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMUACR_EL1_SysRegRead_ce94146f70da9e11 :=
-  rel.ArmFull.Functions.PMUACR_EL1_SysRegRead_ce94146f70da9e11 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMUACR_EL1_SysRegRead_ce94146f70da9e11 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.SPSR_EL2_SysRegRead_f8dd5a5a3ce06a92 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPSR_EL2_SysRegRead_f8dd5a5a3ce06a92 :=
-  rel.ArmFull.Functions.SPSR_EL2_SysRegRead_f8dd5a5a3ce06a92 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.SPSR_EL2_SysRegRead_f8dd5a5a3ce06a92 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_d72b4e2f828258be (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_d72b4e2f828258be :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_d72b4e2f828258be L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_d72b4e2f828258be L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.PFAR_EL2_SysRegRead_b491a80fcabf31ea (L : FLaws) :
     g_rrel% ArmFull.Functions.PFAR_EL2_SysRegRead_b491a80fcabf31ea :=
-  rel.ArmFull.Functions.PFAR_EL2_SysRegRead_b491a80fcabf31ea L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.PFAR_EL2_SysRegRead_b491a80fcabf31ea L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_3152dcccddae7402 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_3152dcccddae7402 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_3152dcccddae7402 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_3152dcccddae7402 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.CNTHV_TVAL_EL2_SysRegRead_131a29f8b5d31ce1 (L : FLaws) :
     g_rrel% ArmFull.Functions.CNTHV_TVAL_EL2_SysRegRead_131a29f8b5d31ce1 :=
-  rel.ArmFull.Functions.CNTHV_TVAL_EL2_SysRegRead_131a29f8b5d31ce1 L
-    (relL.ArmFull.Functions.PhysicalCountInt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.__UNKNOWN_bits L)
-    (relL.ArmFull.Functions.CNTVOFF_read L)
+  @rel.ArmFull.Functions.CNTHV_TVAL_EL2_SysRegRead_131a29f8b5d31ce1 L
+    (@relL.ArmFull.Functions.PhysicalCountInt L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.ELUsingAArch32 L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.__UNKNOWN_bits L)
+    (@relL.ArmFull.Functions.CNTVOFF_read L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_c26a621e717d6ec0 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_c26a621e717d6ec0 :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_c26a621e717d6ec0 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_c26a621e717d6ec0 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ef3a8d2a7921c11c (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ef3a8d2a7921c11c :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ef3a8d2a7921c11c L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ef3a8d2a7921c11c L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_0fa6d9f54f3566c9 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_0fa6d9f54f3566c9 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_0fa6d9f54f3566c9 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.undefined_ICC_AP1R_EL1_Type (L : FLaws) :
-    g_rrel% ArmFull.Functions.undefined_ICC_AP1R_EL1_Type :=
-  rel.ArmFull.Functions.undefined_ICC_AP1R_EL1_Type L
-
-theorem relL.ArmFull.Functions.ICC_AP1R_EL1_read (L : FLaws) :
-    g_rrel% ArmFull.Functions.ICC_AP1R_EL1_read :=
-  rel.ArmFull.Functions.ICC_AP1R_EL1_read L (relL.ArmFull.Functions.CurrentSecurityState L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.undefined_ICC_AP1R_EL1_Type L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_0fa6d9f54f3566c9 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.ICC_AP1R_EL1_SysRegRead_a0d3f3e1a65fa7f7 (L : FLaws) :
     g_rrel% ArmFull.Functions.ICC_AP1R_EL1_SysRegRead_a0d3f3e1a65fa7f7 :=
-  rel.ArmFull.Functions.ICC_AP1R_EL1_SysRegRead_a0d3f3e1a65fa7f7 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.ICC_SRE_EL1_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ICC_AP1R_EL1_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.ICC_AP1R_EL1_SysRegRead_a0d3f3e1a65fa7f7 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.ICC_SRE_EL1_read L)
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.ICC_AP1R_EL1_read L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.PMSELR_EL0_SysRegRead_597778422a5e1e61 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMSELR_EL0_SysRegRead_597778422a5e1e61 :=
-  rel.ArmFull.Functions.PMSELR_EL0_SysRegRead_597778422a5e1e61 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMSELR_EL0_SysRegRead_597778422a5e1e61 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.ICH_MISR_EL2_SysRegRead_c4aa5214cb9e1506 (L : FLaws) :
     g_rrel% ArmFull.Functions.ICH_MISR_EL2_SysRegRead_c4aa5214cb9e1506 :=
-  rel.ArmFull.Functions.ICH_MISR_EL2_SysRegRead_c4aa5214cb9e1506 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.ICH_MISR_EL2_SysRegRead_c4aa5214cb9e1506 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_a360f253ceba1de0 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_a360f253ceba1de0 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_a360f253ceba1de0 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_a360f253ceba1de0 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_bddfd936634ddadc (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_bddfd936634ddadc :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_bddfd936634ddadc L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_bddfd936634ddadc L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.SPSR_irq_SysRegRead_3f8614ad01700094 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPSR_irq_SysRegRead_3f8614ad01700094 :=
-  rel.ArmFull.Functions.SPSR_irq_SysRegRead_3f8614ad01700094 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.SPSR_irq_SysRegRead_3f8614ad01700094 L (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_becf2c3488c0840f (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_becf2c3488c0840f :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_becf2c3488c0840f L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_becf2c3488c0840f L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_3c202af9a88305f9 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_3c202af9a88305f9 :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_3c202af9a88305f9 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_3c202af9a88305f9 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_a505a5c15b00753c (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_a505a5c15b00753c :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_a505a5c15b00753c L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_a505a5c15b00753c L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.CNTHV_TVAL_EL2_SysRegRead_42829873ebd7042d (L : FLaws) :
     g_rrel% ArmFull.Functions.CNTHV_TVAL_EL2_SysRegRead_42829873ebd7042d :=
-  rel.ArmFull.Functions.CNTHV_TVAL_EL2_SysRegRead_42829873ebd7042d L
-    (relL.ArmFull.Functions.PhysicalCountInt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.__UNKNOWN_bits L)
-
-theorem relL.ArmFull.Functions.HFGITR2_EL2_SysRegRead_9589905774d1f5d8 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HFGITR2_EL2_SysRegRead_9589905774d1f5d8 :=
-  rel.ArmFull.Functions.HFGITR2_EL2_SysRegRead_9589905774d1f5d8 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.CNTHV_TVAL_EL2_SysRegRead_42829873ebd7042d L
+    (@relL.ArmFull.Functions.PhysicalCountInt L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.__UNKNOWN_bits L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_dc68673c986189cc (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_dc68673c986189cc :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_dc68673c986189cc L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.PM_SysRegRead_801ea1615b4051f7 (L : FLaws) :
-    g_rrel% ArmFull.Functions.PM_SysRegRead_801ea1615b4051f7 :=
-  rel.ArmFull.Functions.PM_SysRegRead_801ea1615b4051f7 L (relL.ArmFull.Functions.X_set L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_dc68673c986189cc L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.PMCCFILTR_EL0_SysRegRead_5ac92cf4fcc5c832 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMCCFILTR_EL0_SysRegRead_5ac92cf4fcc5c832 :=
-  rel.ArmFull.Functions.PMCCFILTR_EL0_SysRegRead_5ac92cf4fcc5c832 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.VNCR_EL2_SysRegRead_fd49e25478d53eb1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.VNCR_EL2_SysRegRead_fd49e25478d53eb1 :=
-  rel.ArmFull.Functions.VNCR_EL2_SysRegRead_fd49e25478d53eb1 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L)
-
-theorem relL.ArmFull.Functions.CNTVOFF_EL2_SysRegRead_f84a995c7f5f427c (L : FLaws) :
-    g_rrel% ArmFull.Functions.CNTVOFF_EL2_SysRegRead_f84a995c7f5f427c :=
-  rel.ArmFull.Functions.CNTVOFF_EL2_SysRegRead_f84a995c7f5f427c L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.PMCCFILTR_EL0_SysRegRead_5ac92cf4fcc5c832 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_593e15d8d87f3370 (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_593e15d8d87f3370 :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_593e15d8d87f3370 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_593e15d8d87f3370 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_310eb78ca3ffcdd5 (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_310eb78ca3ffcdd5 :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_310eb78ca3ffcdd5 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_52a53932b4c339f0 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_52a53932b4c339f0 :=
-  rel.ArmFull.Functions.ICH_AP0R_EL2_SysRegRead_52a53932b4c339f0 L
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_310eb78ca3ffcdd5 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_433638c7dd5d7f8c (L : FLaws) :
     g_rrel% ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_433638c7dd5d7f8c :=
-  rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_433638c7dd5d7f8c L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
+  @rel.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_433638c7dd5d7f8c L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
+    (@relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
 
 theorem relL.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_73ed225f0812fbfc (L : FLaws) :
     g_rrel% ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_73ed225f0812fbfc :=
-  rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_73ed225f0812fbfc L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_73ed225f0812fbfc L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L)
+    (@relL.ArmFull.Functions.AArch64_GetNumEventCountersAccessible L)
+    (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (@relL.ArmFull.Functions.EL2Enabled L)
+    (@relL.ArmFull.Functions.IsFeatureImplemented L) (@relL.ArmFull.Functions.Halted L)
+    (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.CNTHP_CVAL_EL2_SysRegRead_5a841847b0720163 (L : FLaws) :
     g_rrel% ArmFull.Functions.CNTHP_CVAL_EL2_SysRegRead_5a841847b0720163 :=
-  rel.ArmFull.Functions.CNTHP_CVAL_EL2_SysRegRead_5a841847b0720163 L
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L)
+  @rel.ArmFull.Functions.CNTHP_CVAL_EL2_SysRegRead_5a841847b0720163 L
+    (@relL.ArmFull.Functions.X_set L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L)
 
 theorem relL.ArmFull.Functions.GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 (L : FLaws) :
     g_rrel% ArmFull.Functions.GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 :=
-  rel.ArmFull.Functions.GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 (L : FLaws) :
     g_rrel% ArmFull.Functions.GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 :=
-  rel.ArmFull.Functions.GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.BRBSRCINJ_EL1_SysRegRead_f235ffd98eed1805 (L : FLaws) :
     g_rrel% ArmFull.Functions.BRBSRCINJ_EL1_SysRegRead_f235ffd98eed1805 :=
-  rel.ArmFull.Functions.BRBSRCINJ_EL1_SysRegRead_f235ffd98eed1805 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.BRBSRCINJ_EL1_SysRegRead_f235ffd98eed1805 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_54e43d4416534fcb (L : FLaws) :
     g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_54e43d4416534fcb :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_54e43d4416534fcb L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_54e43d4416534fcb L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_442e3527ac440384 (L : FLaws) :
     g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_442e3527ac440384 :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_442e3527ac440384 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.GCSCR_EL1_SysRegRead_c10918a3ea4a2f5c (L : FLaws) :
-    g_rrel% ArmFull.Functions.GCSCR_EL1_SysRegRead_c10918a3ea4a2f5c :=
-  rel.ArmFull.Functions.GCSCR_EL1_SysRegRead_c10918a3ea4a2f5c L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_442e3527ac440384 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_867cb054c07cff2f (L : FLaws) :
     g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_867cb054c07cff2f :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_867cb054c07cff2f L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_867cb054c07cff2f L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_1c94f14d1fd6245f (L : FLaws) :
     g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_1c94f14d1fd6245f :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_1c94f14d1fd6245f L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_1c94f14d1fd6245f L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_5b4b28442256ea43 (L : FLaws) :
     g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_5b4b28442256ea43 :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_5b4b28442256ea43 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_5b4b28442256ea43 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_843d617412783cba (L : FLaws) :
     g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_843d617412783cba :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_843d617412783cba L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.TTBR0_EL2_SysRegRead_213283d6df4659a2 (L : FLaws) :
-    g_rrel% ArmFull.Functions.TTBR0_EL2_SysRegRead_213283d6df4659a2 :=
-  rel.ArmFull.Functions.TTBR0_EL2_SysRegRead_213283d6df4659a2 L
-    (relL.ArmFull.Functions.TTBR0_EL2_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.TTBR0_EL1_read L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
+  @rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_843d617412783cba L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_a985e159abb6644f (L : FLaws) :
     g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_a985e159abb6644f :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_a985e159abb6644f L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBCR_EL1_SysRegRead_e8e220b931609fe8 (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBCR_EL1_SysRegRead_e8e220b931609fe8 :=
-  rel.ArmFull.Functions.BRBCR_EL1_SysRegRead_e8e220b931609fe8 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_a985e159abb6644f L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_995cc54bcb3d899c (L : FLaws) :
     g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_995cc54bcb3d899c :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_995cc54bcb3d899c L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_995cc54bcb3d899c L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_612f81995305025e (L : FLaws) :
     g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_612f81995305025e :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_612f81995305025e L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_612f81995305025e L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 theorem relL.ArmFull.Functions.BRBIDR0_EL1_SysRegRead_4134441fa4c3f5c2 (L : FLaws) :
     g_rrel% ArmFull.Functions.BRBIDR0_EL1_SysRegRead_4134441fa4c3f5c2 :=
-  rel.ArmFull.Functions.BRBIDR0_EL1_SysRegRead_4134441fa4c3f5c2 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_e1966593749d3d3f (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_e1966593749d3d3f :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_e1966593749d3d3f L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.GCSPR_EL3_SysRegRead_3f6b8f8e31fb3882 (L : FLaws) :
-    g_rrel% ArmFull.Functions.GCSPR_EL3_SysRegRead_3f6b8f8e31fb3882 :=
-  rel.ArmFull.Functions.GCSPR_EL3_SysRegRead_3f6b8f8e31fb3882 L (relL.ArmFull.Functions.X_set L)
-
-theorem relL.ArmFull.Functions.BRBINFINJ_EL1_SysRegRead_7c147e54f4ecbf52 (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBINFINJ_EL1_SysRegRead_7c147e54f4ecbf52 :=
-  rel.ArmFull.Functions.BRBINFINJ_EL1_SysRegRead_7c147e54f4ecbf52 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_5dedf70f29c9772d (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_5dedf70f29c9772d :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_5dedf70f29c9772d L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.TTBR1_EL1_SysRegRead_b7baefd515331ebe (L : FLaws) :
-    g_rrel% ArmFull.Functions.TTBR1_EL1_SysRegRead_b7baefd515331ebe :=
-  rel.ArmFull.Functions.TTBR1_EL1_SysRegRead_b7baefd515331ebe L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.TTBR1_EL1_read L)
-
-theorem relL.ArmFull.Functions.RCWSMASK_EL1_SysRegRead_431036cb88e83e2a (L : FLaws) :
-    g_rrel% ArmFull.Functions.RCWSMASK_EL1_SysRegRead_431036cb88e83e2a :=
-  rel.ArmFull.Functions.RCWSMASK_EL1_SysRegRead_431036cb88e83e2a L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_4a79da6f3039aa0b (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_4a79da6f3039aa0b :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_4a79da6f3039aa0b L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.GCSPR_EL1_SysRegRead_474789c62224c972 (L : FLaws) :
-    g_rrel% ArmFull.Functions.GCSPR_EL1_SysRegRead_474789c62224c972 :=
-  rel.ArmFull.Functions.GCSPR_EL1_SysRegRead_474789c62224c972 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_cf9b7af02d181adc (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_cf9b7af02d181adc :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_cf9b7af02d181adc L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.PAR_EL1_SysRegRead_8d8d0b85bc9f516c (L : FLaws) :
-    g_rrel% ArmFull.Functions.PAR_EL1_SysRegRead_8d8d0b85bc9f516c :=
-  rel.ArmFull.Functions.PAR_EL1_SysRegRead_8d8d0b85bc9f516c L
-    (relL.ArmFull.Functions.PAR_EL1_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.BRBFCR_EL1_SysRegRead_6dce71f1750cf1d1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBFCR_EL1_SysRegRead_6dce71f1750cf1d1 :=
-  rel.ArmFull.Functions.BRBFCR_EL1_SysRegRead_6dce71f1750cf1d1 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBTGTINJ_EL1_SysRegRead_0e58e4379b298df5 (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBTGTINJ_EL1_SysRegRead_0e58e4379b298df5 :=
-  rel.ArmFull.Functions.BRBTGTINJ_EL1_SysRegRead_0e58e4379b298df5 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.TTBR0_EL1_SysRegRead_ea81bf619338bdf3 (L : FLaws) :
-    g_rrel% ArmFull.Functions.TTBR0_EL1_SysRegRead_ea81bf619338bdf3 :=
-  rel.ArmFull.Functions.TTBR0_EL1_SysRegRead_ea81bf619338bdf3 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.TTBR0_EL1_read L)
-    (relL.ArmFull.Functions.EL2Enabled L)
-
-theorem relL.ArmFull.Functions.VTTBR_EL2_SysRegRead_1816600c5e2db377 (L : FLaws) :
-    g_rrel% ArmFull.Functions.VTTBR_EL2_SysRegRead_1816600c5e2db377 :=
-  rel.ArmFull.Functions.VTTBR_EL2_SysRegRead_1816600c5e2db377 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.VTTBR_EL2_read L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_0b650e0ab6d1b44c (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_0b650e0ab6d1b44c :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_0b650e0ab6d1b44c L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.AArch64_ImpDefSysRegRead (L : FLaws) :
-    g_rrel% ArmFull.Functions.AArch64_ImpDefSysRegRead :=
-  rel.ArmFull.Functions.AArch64_ImpDefSysRegRead L
-
-theorem relL.ArmFull.Functions.S3_op1_Cn_Cm_op2_SysRegRead_9e206a297d1c5480 (L : FLaws) :
-    g_rrel% ArmFull.Functions.S3_op1_Cn_Cm_op2_SysRegRead_9e206a297d1c5480 :=
-  rel.ArmFull.Functions.S3_op1_Cn_Cm_op2_SysRegRead_9e206a297d1c5480 L
-    (relL.ArmFull.Functions.AArch64_ImpDefSysRegRead L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_42de11a512022e40 (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_42de11a512022e40 :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_42de11a512022e40 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_1ffd06111e3a6e95 (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_1ffd06111e3a6e95 :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_1ffd06111e3a6e95 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_0343a6528d6efd4c (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_0343a6528d6efd4c :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_0343a6528d6efd4c L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.GCSCR_EL1_SysRegRead_a1c1abc2b55fb304 (L : FLaws) :
-    g_rrel% ArmFull.Functions.GCSCR_EL1_SysRegRead_a1c1abc2b55fb304 :=
-  rel.ArmFull.Functions.GCSCR_EL1_SysRegRead_a1c1abc2b55fb304 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.GCSPR_EL2_SysRegRead_9daadab9c1c453f3 (L : FLaws) :
-    g_rrel% ArmFull.Functions.GCSPR_EL2_SysRegRead_9daadab9c1c453f3 :=
-  rel.ArmFull.Functions.GCSPR_EL2_SysRegRead_9daadab9c1c453f3 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_97cc6af3e6810121 (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_97cc6af3e6810121 :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_97cc6af3e6810121 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.GCSCR_EL3_SysRegRead_f722c361b12a49bd (L : FLaws) :
-    g_rrel% ArmFull.Functions.GCSCR_EL3_SysRegRead_f722c361b12a49bd :=
-  rel.ArmFull.Functions.GCSCR_EL3_SysRegRead_f722c361b12a49bd L (relL.ArmFull.Functions.X_set L)
-
-theorem relL.ArmFull.Functions.BRBTS_EL1_SysRegRead_a92810602a111e63 (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBTS_EL1_SysRegRead_a92810602a111e63 :=
-  rel.ArmFull.Functions.BRBTS_EL1_SysRegRead_a92810602a111e63 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.TTBR1_EL1_SysRegRead_004ea76932891707 (L : FLaws) :
-    g_rrel% ArmFull.Functions.TTBR1_EL1_SysRegRead_004ea76932891707 :=
-  rel.ArmFull.Functions.TTBR1_EL1_SysRegRead_004ea76932891707 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.TTBR1_EL1_read L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_52d32e2fdd778cdd (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_52d32e2fdd778cdd :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_52d32e2fdd778cdd L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_3ce62e599c7c836c (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_3ce62e599c7c836c :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_3ce62e599c7c836c L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_6c5c1f71c6436b80 (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_6c5c1f71c6436b80 :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_6c5c1f71c6436b80 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.TTBR1_EL2_SysRegRead_0c064c5f1843df74 (L : FLaws) :
-    g_rrel% ArmFull.Functions.TTBR1_EL2_SysRegRead_0c064c5f1843df74 :=
-  rel.ArmFull.Functions.TTBR1_EL2_SysRegRead_0c064c5f1843df74 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-
-theorem relL.ArmFull.Functions.GCSCR_EL2_SysRegRead_cc7b26a3631eab6f (L : FLaws) :
-    g_rrel% ArmFull.Functions.GCSCR_EL2_SysRegRead_cc7b26a3631eab6f :=
-  rel.ArmFull.Functions.GCSCR_EL2_SysRegRead_cc7b26a3631eab6f L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_7c36b32dfd995b27 (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_7c36b32dfd995b27 :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_7c36b32dfd995b27 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.GCSPR_EL1_SysRegRead_efbe68095a628d64 (L : FLaws) :
-    g_rrel% ArmFull.Functions.GCSPR_EL1_SysRegRead_efbe68095a628d64 :=
-  rel.ArmFull.Functions.GCSPR_EL1_SysRegRead_efbe68095a628d64 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.RCWMASK_EL1_SysRegRead_5e28ff06021a9b89 (L : FLaws) :
-    g_rrel% ArmFull.Functions.RCWMASK_EL1_SysRegRead_5e28ff06021a9b89 :=
-  rel.ArmFull.Functions.RCWMASK_EL1_SysRegRead_5e28ff06021a9b89 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.BRBSRC_EL1_SysRegRead_6a646a8b097b9662 (L : FLaws) :
-    g_rrel% ArmFull.Functions.BRBSRC_EL1_SysRegRead_6a646a8b097b9662 :=
-  rel.ArmFull.Functions.BRBSRC_EL1_SysRegRead_6a646a8b097b9662 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.TTBR0_EL2_SysRegRead_46a02b83889584ea (L : FLaws) :
-    g_rrel% ArmFull.Functions.TTBR0_EL2_SysRegRead_46a02b83889584ea :=
-  rel.ArmFull.Functions.TTBR0_EL2_SysRegRead_46a02b83889584ea L
-    (relL.ArmFull.Functions.TTBR0_EL2_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-
-theorem relL.ArmFull.Functions.MPAMVPMV_EL2_SysRegRead_3717c7fd58152b67 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMVPMV_EL2_SysRegRead_3717c7fd58152b67 :=
-  rel.ArmFull.Functions.MPAMVPMV_EL2_SysRegRead_3717c7fd58152b67 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.MPAM2_EL2_SysRegRead_f89d395320b0f023 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAM2_EL2_SysRegRead_f89d395320b0f023 :=
-  rel.ArmFull.Functions.MPAM2_EL2_SysRegRead_f89d395320b0f023 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_8a3cda8f4660427a (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_8a3cda8f4660427a :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_8a3cda8f4660427a L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_25b8861425ee4c26 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_25b8861425ee4c26 :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_25b8861425ee4c26 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.ID_AA64AFR1_EL1_SysRegRead_1072eb4f153853b5 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ID_AA64AFR1_EL1_SysRegRead_1072eb4f153853b5 :=
-  rel.ArmFull.Functions.ID_AA64AFR1_EL1_SysRegRead_1072eb4f153853b5 L
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.APGAKeyLo_EL1_SysRegRead_b90c447e3bdb3387 (L : FLaws) :
-    g_rrel% ArmFull.Functions.APGAKeyLo_EL1_SysRegRead_b90c447e3bdb3387 :=
-  rel.ArmFull.Functions.APGAKeyLo_EL1_SysRegRead_b90c447e3bdb3387 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_395e92ea6cb1cbd3 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_395e92ea6cb1cbd3 :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_395e92ea6cb1cbd3 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_c7849b6a9ce28268 (L : FLaws) :
-    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_c7849b6a9ce28268 :=
-  rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_c7849b6a9ce28268 L
-    (relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L) (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsHighestEL L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.ID_PFR2_EL1_SysRegRead_d9584bfc0ea04005 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ID_PFR2_EL1_SysRegRead_d9584bfc0ea04005 :=
-  rel.ArmFull.Functions.ID_PFR2_EL1_SysRegRead_d9584bfc0ea04005 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_695a90ac9c89a050 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_695a90ac9c89a050 :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_695a90ac9c89a050 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.MPAM1_EL1_SysRegRead_85039c69dab4c388 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAM1_EL1_SysRegRead_85039c69dab4c388 :=
-  rel.ArmFull.Functions.MPAM1_EL1_SysRegRead_85039c69dab4c388 L
-    (relL.ArmFull.Functions.MPAM1_EL1_read L) (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.MPAM3_EL3_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.MPAM2_EL2_SysRegRead_8458d45c0c29ff85 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAM2_EL2_SysRegRead_8458d45c0c29ff85 :=
-  rel.ArmFull.Functions.MPAM2_EL2_SysRegRead_8458d45c0c29ff85 L
-    (relL.ArmFull.Functions.MPAM1_EL1_read L) (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.MPAM3_EL3_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_c3ec1516735db5f7 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_c3ec1516735db5f7 :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_c3ec1516735db5f7 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.SMCR_EL1_SysRegRead_ea88aa9e02fbf3b4 (L : FLaws) :
-    g_rrel% ArmFull.Functions.SMCR_EL1_SysRegRead_ea88aa9e02fbf3b4 :=
-  rel.ArmFull.Functions.SMCR_EL1_SysRegRead_ea88aa9e02fbf3b4 L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.TFSR_EL3_SysRegRead_8cd0ca2e5d9daf2c (L : FLaws) :
-    g_rrel% ArmFull.Functions.TFSR_EL3_SysRegRead_8cd0ca2e5d9daf2c :=
-  rel.ArmFull.Functions.TFSR_EL3_SysRegRead_8cd0ca2e5d9daf2c L (relL.ArmFull.Functions.X_set L)
-
-theorem relL.ArmFull.Functions.GMID_EL1_SysRegRead_df65333e6c977d08 (L : FLaws) :
-    g_rrel% ArmFull.Functions.GMID_EL1_SysRegRead_df65333e6c977d08 :=
-  rel.ArmFull.Functions.GMID_EL1_SysRegRead_df65333e6c977d08 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_419765ae001a7669 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_419765ae001a7669 :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_419765ae001a7669 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.SMCR_EL3_SysRegRead_131f4d5255bb9624 (L : FLaws) :
-    g_rrel% ArmFull.Functions.SMCR_EL3_SysRegRead_131f4d5255bb9624 :=
-  rel.ArmFull.Functions.SMCR_EL3_SysRegRead_131f4d5255bb9624 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-
-theorem relL.ArmFull.Functions.PIRE0_EL1_SysRegRead_1431908c1f187dd9 (L : FLaws) :
-    g_rrel% ArmFull.Functions.PIRE0_EL1_SysRegRead_1431908c1f187dd9 :=
-  rel.ArmFull.Functions.PIRE0_EL1_SysRegRead_1431908c1f187dd9 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.SMCR_EL1_SysRegRead_924df8670c1f630f (L : FLaws) :
-    g_rrel% ArmFull.Functions.SMCR_EL1_SysRegRead_924df8670c1f630f :=
-  rel.ArmFull.Functions.SMCR_EL1_SysRegRead_924df8670c1f630f L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_27540f902a0177f1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_27540f902a0177f1 :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_27540f902a0177f1 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_a6904466fe9c7a54 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_a6904466fe9c7a54 :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_a6904466fe9c7a54 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.MPAMSM_EL1_SysRegRead_8b218aacc540b1cb (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMSM_EL1_SysRegRead_8b218aacc540b1cb :=
-  rel.ArmFull.Functions.MPAMSM_EL1_SysRegRead_8b218aacc540b1cb L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_bfffa222b59a2eac (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_bfffa222b59a2eac :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_bfffa222b59a2eac L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_08fe9aa719e4e44c (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_08fe9aa719e4e44c :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_08fe9aa719e4e44c L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_ab88cca85ec0eca9 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_ab88cca85ec0eca9 :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_ab88cca85ec0eca9 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.MPAMVPM1_EL2_SysRegRead_d5133d205dd80497 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMVPM1_EL2_SysRegRead_d5133d205dd80497 :=
-  rel.ArmFull.Functions.MPAMVPM1_EL2_SysRegRead_d5133d205dd80497 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.GCR_EL1_SysRegRead_62bd5315db9a2829 (L : FLaws) :
-    g_rrel% ArmFull.Functions.GCR_EL1_SysRegRead_62bd5315db9a2829 :=
-  rel.ArmFull.Functions.GCR_EL1_SysRegRead_62bd5315db9a2829 L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_9deb23233bdb8631 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_9deb23233bdb8631 :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_9deb23233bdb8631 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.ZCR_EL1_SysRegRead_f79acfc1d948e192 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ZCR_EL1_SysRegRead_f79acfc1d948e192 :=
-  rel.ArmFull.Functions.ZCR_EL1_SysRegRead_f79acfc1d948e192 L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_19cc269e021d29f0 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_19cc269e021d29f0 :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_19cc269e021d29f0 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_d8b7590f7c00d19c (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_d8b7590f7c00d19c :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_d8b7590f7c00d19c L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_5ed77d081c253be3 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_5ed77d081c253be3 :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_5ed77d081c253be3 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_351ab37f466f6889 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_351ab37f466f6889 :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_351ab37f466f6889 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.ZCR_EL2_SysRegRead_e12f14b3f5451ee5 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ZCR_EL2_SysRegRead_e12f14b3f5451ee5 :=
-  rel.ArmFull.Functions.ZCR_EL2_SysRegRead_e12f14b3f5451ee5 L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.TFSR_EL2_SysRegRead_c301d170f18e0e34 (L : FLaws) :
-    g_rrel% ArmFull.Functions.TFSR_EL2_SysRegRead_c301d170f18e0e34 :=
-  rel.ArmFull.Functions.TFSR_EL2_SysRegRead_c301d170f18e0e34 L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.PMCEID0_EL0_SysRegRead_f2e86782f8f3f9b7 (L : FLaws) :
-    g_rrel% ArmFull.Functions.PMCEID0_EL0_SysRegRead_f2e86782f8f3f9b7 :=
-  rel.ArmFull.Functions.PMCEID0_EL0_SysRegRead_f2e86782f8f3f9b7 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_6c69a5a56e08fe81 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_6c69a5a56e08fe81 :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_6c69a5a56e08fe81 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.CNTV_TVAL_EL0_SysRegRead_f682815b8c52312a (L : FLaws) :
-    g_rrel% ArmFull.Functions.CNTV_TVAL_EL0_SysRegRead_f682815b8c52312a :=
-  rel.ArmFull.Functions.CNTV_TVAL_EL0_SysRegRead_f682815b8c52312a L
-    (relL.ArmFull.Functions.PhysicalCountInt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.__UNKNOWN_bits L)
-
-theorem relL.ArmFull.Functions.MPAMVPM5_EL2_SysRegRead_b3b860d951143744 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMVPM5_EL2_SysRegRead_b3b860d951143744 :=
-  rel.ArmFull.Functions.MPAMVPM5_EL2_SysRegRead_b3b860d951143744 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_270554ed1cad7329 (L : FLaws) :
-    g_rrel% ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_270554ed1cad7329 :=
-  rel.ArmFull.Functions.AMEVCNTR1_EL0_SysRegRead_270554ed1cad7329 L
-    (relL.ArmFull.Functions.IsG1ActivityMonitorImplemented L) (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsHighestEL L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_5cfc3b8e8ae8a2a4 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_5cfc3b8e8ae8a2a4 :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_5cfc3b8e8ae8a2a4 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.TCO_SysRegRead_fec6636824256193 (L : FLaws) :
-    g_rrel% ArmFull.Functions.TCO_SysRegRead_fec6636824256193 :=
-  rel.ArmFull.Functions.TCO_SysRegRead_fec6636824256193 L (relL.ArmFull.Functions.X_set L)
-
-theorem relL.ArmFull.Functions.DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a :=
-  rel.ArmFull.Functions.DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_a18f410293f246c4 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_a18f410293f246c4 :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_a18f410293f246c4 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.TFSRE0_EL1_SysRegRead_e7166fad237839bf (L : FLaws) :
-    g_rrel% ArmFull.Functions.TFSRE0_EL1_SysRegRead_e7166fad237839bf :=
-  rel.ArmFull.Functions.TFSRE0_EL1_SysRegRead_e7166fad237839bf L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_7e4c0d4f3367d780 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_7e4c0d4f3367d780 :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_7e4c0d4f3367d780 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.CurrentEL_SysRegRead_94be544516d41cc8 (L : FLaws) :
-    g_rrel% ArmFull.Functions.CurrentEL_SysRegRead_94be544516d41cc8 :=
-  rel.ArmFull.Functions.CurrentEL_SysRegRead_94be544516d41cc8 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.EL2Enabled L)
-
-theorem relL.ArmFull.Functions.ID_AA64ZFR0_EL1_SysRegRead_dd573310e3efc3be (L : FLaws) :
-    g_rrel% ArmFull.Functions.ID_AA64ZFR0_EL1_SysRegRead_dd573310e3efc3be :=
-  rel.ArmFull.Functions.ID_AA64ZFR0_EL1_SysRegRead_dd573310e3efc3be L
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.MPAMVPM4_EL2_SysRegRead_2c47261ee8f811ec (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMVPM4_EL2_SysRegRead_2c47261ee8f811ec :=
-  rel.ArmFull.Functions.MPAMVPM4_EL2_SysRegRead_2c47261ee8f811ec L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.MPAMVPM3_EL2_SysRegRead_3655c8ba5ed54616 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMVPM3_EL2_SysRegRead_3655c8ba5ed54616 :=
-  rel.ArmFull.Functions.MPAMVPM3_EL2_SysRegRead_3655c8ba5ed54616 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.PMCEID1_EL0_SysRegRead_88fe472f132d5d45 (L : FLaws) :
-    g_rrel% ArmFull.Functions.PMCEID1_EL0_SysRegRead_88fe472f132d5d45 :=
-  rel.ArmFull.Functions.PMCEID1_EL0_SysRegRead_88fe472f132d5d45 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.ZCR_EL3_SysRegRead_db53f2dcbaed5b3a (L : FLaws) :
-    g_rrel% ArmFull.Functions.ZCR_EL3_SysRegRead_db53f2dcbaed5b3a :=
-  rel.ArmFull.Functions.ZCR_EL3_SysRegRead_db53f2dcbaed5b3a L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-
-theorem relL.ArmFull.Functions.SPMDEVARCH_EL1_SysRegRead_f379f5d64ab8b025 (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPMDEVARCH_EL1_SysRegRead_f379f5d64ab8b025 :=
-  rel.ArmFull.Functions.SPMDEVARCH_EL1_SysRegRead_f379f5d64ab8b025 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.ZCR_EL1_SysRegRead_ae33ffd6ee977eba (L : FLaws) :
-    g_rrel% ArmFull.Functions.ZCR_EL1_SysRegRead_ae33ffd6ee977eba :=
-  rel.ArmFull.Functions.ZCR_EL1_SysRegRead_ae33ffd6ee977eba L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.CNTPS_TVAL_EL1_SysRegRead_748a1753bd033377 (L : FLaws) :
-    g_rrel% ArmFull.Functions.CNTPS_TVAL_EL1_SysRegRead_748a1753bd033377 :=
-  rel.ArmFull.Functions.CNTPS_TVAL_EL1_SysRegRead_748a1753bd033377 L
-    (relL.ArmFull.Functions.PhysicalCountInt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.__UNKNOWN_bits L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_469f2550ef085d68 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_469f2550ef085d68 :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_469f2550ef085d68 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.SPMACCESSR_EL3_SysRegRead_04a853a73f22109c (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPMACCESSR_EL3_SysRegRead_04a853a73f22109c :=
-  rel.ArmFull.Functions.SPMACCESSR_EL3_SysRegRead_04a853a73f22109c L
-    (relL.ArmFull.Functions.X_set L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_06f47f0db897fdec (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_06f47f0db897fdec :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_06f47f0db897fdec L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_3ea4dd4eabbc6db1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_3ea4dd4eabbc6db1 :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_3ea4dd4eabbc6db1 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.MPAMHCR_EL2_SysRegRead_29e51a9bb9c934dc (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMHCR_EL2_SysRegRead_29e51a9bb9c934dc :=
-  rel.ArmFull.Functions.MPAMHCR_EL2_SysRegRead_29e51a9bb9c934dc L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.SMCR_EL2_SysRegRead_c0f6766b3afb8b13 (L : FLaws) :
-    g_rrel% ArmFull.Functions.SMCR_EL2_SysRegRead_c0f6766b3afb8b13 :=
-  rel.ArmFull.Functions.SMCR_EL2_SysRegRead_c0f6766b3afb8b13 L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.MPAMVPM6_EL2_SysRegRead_a456f2178fffbd2a (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMVPM6_EL2_SysRegRead_a456f2178fffbd2a :=
-  rel.ArmFull.Functions.MPAMVPM6_EL2_SysRegRead_a456f2178fffbd2a L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.ID_AA64SMFR0_EL1_SysRegRead_8f4054d57f9da064 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ID_AA64SMFR0_EL1_SysRegRead_8f4054d57f9da064 :=
-  rel.ArmFull.Functions.ID_AA64SMFR0_EL1_SysRegRead_8f4054d57f9da064 L
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.RGSR_EL1_SysRegRead_64fa1a7b4e06fd7e (L : FLaws) :
-    g_rrel% ArmFull.Functions.RGSR_EL1_SysRegRead_64fa1a7b4e06fd7e :=
-  rel.ArmFull.Functions.RGSR_EL1_SysRegRead_64fa1a7b4e06fd7e L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.MPAM3_EL3_SysRegRead_2770962b9f8f46c1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAM3_EL3_SysRegRead_2770962b9f8f46c1 :=
-  rel.ArmFull.Functions.MPAM3_EL3_SysRegRead_2770962b9f8f46c1 L
-    (relL.ArmFull.Functions.MPAM3_EL3_read L) (relL.ArmFull.Functions.X_set L)
-
-theorem relL.ArmFull.Functions.MAIR2_EL3_SysRegRead_06e8ce86a19999af (L : FLaws) :
-    g_rrel% ArmFull.Functions.MAIR2_EL3_SysRegRead_06e8ce86a19999af :=
-  rel.ArmFull.Functions.MAIR2_EL3_SysRegRead_06e8ce86a19999af L (relL.ArmFull.Functions.X_set L)
-
-theorem relL.ArmFull.Functions.TFSR_EL1_SysRegRead_629d1d7950939eef (L : FLaws) :
-    g_rrel% ArmFull.Functions.TFSR_EL1_SysRegRead_629d1d7950939eef :=
-  rel.ArmFull.Functions.TFSR_EL1_SysRegRead_629d1d7950939eef L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.APDBKeyLo_EL1_SysRegRead_d57fe909b886c0fe (L : FLaws) :
-    g_rrel% ArmFull.Functions.APDBKeyLo_EL1_SysRegRead_d57fe909b886c0fe :=
-  rel.ArmFull.Functions.APDBKeyLo_EL1_SysRegRead_d57fe909b886c0fe L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.LOREA_EL1_SysRegRead_c69af0a70feec9d7 (L : FLaws) :
-    g_rrel% ArmFull.Functions.LOREA_EL1_SysRegRead_c69af0a70feec9d7 :=
-  rel.ArmFull.Functions.LOREA_EL1_SysRegRead_c69af0a70feec9d7 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.MPAMVPM2_EL2_SysRegRead_cd39f13f6feef099 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMVPM2_EL2_SysRegRead_cd39f13f6feef099 :=
-  rel.ArmFull.Functions.MPAMVPM2_EL2_SysRegRead_cd39f13f6feef099 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.MPAM0_EL1_SysRegRead_26602bb382f28735 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAM0_EL1_SysRegRead_26602bb382f28735 :=
-  rel.ArmFull.Functions.MPAM0_EL1_SysRegRead_26602bb382f28735 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_c5088163afaa4276 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_c5088163afaa4276 :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_c5088163afaa4276 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_fae261a7c3341309 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_fae261a7c3341309 :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_fae261a7c3341309 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_8c3e53570d26ce7a (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_8c3e53570d26ce7a :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_8c3e53570d26ce7a L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.HDFGWTR_EL2_SysRegRead_c6796c2a296d66f8 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HDFGWTR_EL2_SysRegRead_c6796c2a296d66f8 :=
-  rel.ArmFull.Functions.HDFGWTR_EL2_SysRegRead_c6796c2a296d66f8 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_dd3a55e2d9bbec8f (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_dd3a55e2d9bbec8f :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_dd3a55e2d9bbec8f L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.MPAMVPM0_EL2_SysRegRead_0960f12de90321b6 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMVPM0_EL2_SysRegRead_0960f12de90321b6 :=
-  rel.ArmFull.Functions.MPAMVPM0_EL2_SysRegRead_0960f12de90321b6 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_9cebffd3d1c8ceeb (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_9cebffd3d1c8ceeb :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_9cebffd3d1c8ceeb L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.AMAIR2_EL1_SysRegRead_961066b22ab5b10e (L : FLaws) :
-    g_rrel% ArmFull.Functions.AMAIR2_EL1_SysRegRead_961066b22ab5b10e :=
-  rel.ArmFull.Functions.AMAIR2_EL1_SysRegRead_961066b22ab5b10e L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_755afa7df870d9ab (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_755afa7df870d9ab :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_755afa7df870d9ab L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_e481fcd4bbdbbbdd (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_e481fcd4bbdbbbdd :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_e481fcd4bbdbbbdd L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.__get_MPAMIDR_EL1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.__get_MPAMIDR_EL1 :=
-  rel.ArmFull.Functions.__get_MPAMIDR_EL1 L
-
-theorem relL.ArmFull.Functions.MPAMIDR_EL1_SysRegRead_e782b807b20cd739 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMIDR_EL1_SysRegRead_e782b807b20cd739 :=
-  rel.ArmFull.Functions.MPAMIDR_EL1_SysRegRead_e782b807b20cd739 L
-    (relL.ArmFull.Functions.__get_MPAMIDR_EL1 L) (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.MPAM3_EL3_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.CNTPS_CVAL_EL1_SysRegRead_21e9c10a0f76a1d1 (L : FLaws) :
-    g_rrel% ArmFull.Functions.CNTPS_CVAL_EL1_SysRegRead_21e9c10a0f76a1d1 :=
-  rel.ArmFull.Functions.CNTPS_CVAL_EL1_SysRegRead_21e9c10a0f76a1d1 L
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-
-theorem relL.ArmFull.Functions.TFSR_EL2_SysRegRead_5ac7c240abc0c535 (L : FLaws) :
-    g_rrel% ArmFull.Functions.TFSR_EL2_SysRegRead_5ac7c240abc0c535 :=
-  rel.ArmFull.Functions.TFSR_EL2_SysRegRead_5ac7c240abc0c535 L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.ID_AA64AFR0_EL1_SysRegRead_d690252709f00b61 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ID_AA64AFR0_EL1_SysRegRead_d690252709f00b61 :=
-  rel.ArmFull.Functions.ID_AA64AFR0_EL1_SysRegRead_d690252709f00b61 L
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.DBGWVR_EL1_SysRegRead_3ad260c7658f264f (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGWVR_EL1_SysRegRead_3ad260c7658f264f :=
-  rel.ArmFull.Functions.DBGWVR_EL1_SysRegRead_3ad260c7658f264f L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.CNTHV_CTL_EL2_SysRegRead_fe7c25cca2e88b3f (L : FLaws) :
-    g_rrel% ArmFull.Functions.CNTHV_CTL_EL2_SysRegRead_fe7c25cca2e88b3f :=
-  rel.ArmFull.Functions.CNTHV_CTL_EL2_SysRegRead_fe7c25cca2e88b3f L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-
-theorem relL.ArmFull.Functions.MPAMVPM7_EL2_SysRegRead_7f9fcda98e26326e (L : FLaws) :
-    g_rrel% ArmFull.Functions.MPAMVPM7_EL2_SysRegRead_7f9fcda98e26326e :=
-  rel.ArmFull.Functions.MPAMVPM7_EL2_SysRegRead_7f9fcda98e26326e L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.MPAM3_EL3_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.AFSR0_EL2_SysRegRead_acffc015481d1ac8 (L : FLaws) :
-    g_rrel% ArmFull.Functions.AFSR0_EL2_SysRegRead_acffc015481d1ac8 :=
-  rel.ArmFull.Functions.AFSR0_EL2_SysRegRead_acffc015481d1ac8 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-
-theorem relL.ArmFull.Functions.APDAKeyHi_EL1_SysRegRead_6f8bf97afb0e465f (L : FLaws) :
-    g_rrel% ArmFull.Functions.APDAKeyHi_EL1_SysRegRead_6f8bf97afb0e465f :=
-  rel.ArmFull.Functions.APDAKeyHi_EL1_SysRegRead_6f8bf97afb0e465f L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGBVR_EL1_SysRegRead_d4c2dcc933af38a7 (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGBVR_EL1_SysRegRead_d4c2dcc933af38a7 :=
-  rel.ArmFull.Functions.DBGBVR_EL1_SysRegRead_d4c2dcc933af38a7 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.EffectiveMDSELR_EL1_BANK L)
-    (relL.ArmFull.Functions.Halt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.HaltingAllowed L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.AFSR0_EL1_SysRegRead_859cbb0383226d9f (L : FLaws) :
-    g_rrel% ArmFull.Functions.AFSR0_EL1_SysRegRead_859cbb0383226d9f :=
-  rel.ArmFull.Functions.AFSR0_EL1_SysRegRead_859cbb0383226d9f L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.MECID_A0_EL2_SysRegRead_d1ae9fcf467da39c (L : FLaws) :
-    g_rrel% ArmFull.Functions.MECID_A0_EL2_SysRegRead_d1ae9fcf467da39c :=
-  rel.ArmFull.Functions.MECID_A0_EL2_SysRegRead_d1ae9fcf467da39c L
-    (relL.ArmFull.Functions.IsCurrentSecurityState L) (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_eff783e04019e7d0 (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_eff783e04019e7d0 :=
-  rel.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_eff783e04019e7d0 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.VSTTBR_EL2_SysRegRead_5dcb8c3ead41869d (L : FLaws) :
-    g_rrel% ArmFull.Functions.VSTTBR_EL2_SysRegRead_5dcb8c3ead41869d :=
-  rel.ArmFull.Functions.VSTTBR_EL2_SysRegRead_5dcb8c3ead41869d L
-    (relL.ArmFull.Functions.IsCurrentSecurityState L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L)
-
-theorem relL.ArmFull.Functions.TCR2_EL1_SysRegRead_c832348f3796463e (L : FLaws) :
-    g_rrel% ArmFull.Functions.TCR2_EL1_SysRegRead_c832348f3796463e :=
-  rel.ArmFull.Functions.TCR2_EL1_SysRegRead_c832348f3796463e L (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.ELUsingAArch32 L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.SPMCR_EL0_SysRegRead_8d094d8673390ddf (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPMCR_EL0_SysRegRead_8d094d8673390ddf :=
-  rel.ArmFull.Functions.SPMCR_EL0_SysRegRead_8d094d8673390ddf L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.PMCCNTR_EL0_SysRegRead_ec496c5d54ab7b85 (L : FLaws) :
-    g_rrel% ArmFull.Functions.PMCCNTR_EL0_SysRegRead_ec496c5d54ab7b85 :=
-  rel.ArmFull.Functions.PMCCNTR_EL0_SysRegRead_ec496c5d54ab7b85 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_63f86d87692f2f5f (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_63f86d87692f2f5f :=
-  rel.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_63f86d87692f2f5f L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.PMICNTSVR_EL1_SysRegRead_1ebf8763b2140fc4 (L : FLaws) :
-    g_rrel% ArmFull.Functions.PMICNTSVR_EL1_SysRegRead_1ebf8763b2140fc4 :=
-  rel.ArmFull.Functions.PMICNTSVR_EL1_SysRegRead_1ebf8763b2140fc4 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.IsFeatureImplemented L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_4176d7bf912de1b6 (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_4176d7bf912de1b6 :=
-  rel.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_4176d7bf912de1b6 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.CNTHP_TVAL_EL2_SysRegRead_ddcf2e9dd3ff2611 (L : FLaws) :
-    g_rrel% ArmFull.Functions.CNTHP_TVAL_EL2_SysRegRead_ddcf2e9dd3ff2611 :=
-  rel.ArmFull.Functions.CNTHP_TVAL_EL2_SysRegRead_ddcf2e9dd3ff2611 L
-    (relL.ArmFull.Functions.PhysicalCountInt L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.__UNKNOWN_bits L)
-
-theorem relL.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_c0cff22e18b46a65 (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_c0cff22e18b46a65 :=
-  rel.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_c0cff22e18b46a65 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.__get_FPEXC32_EL2 (L : FLaws) :
-    g_rrel% ArmFull.Functions.__get_FPEXC32_EL2 :=
-  rel.ArmFull.Functions.__get_FPEXC32_EL2 L (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.FPEXC32_EL2_SysRegRead_0bed2a86b1b2240d (L : FLaws) :
-    g_rrel% ArmFull.Functions.FPEXC32_EL2_SysRegRead_0bed2a86b1b2240d :=
-  rel.ArmFull.Functions.FPEXC32_EL2_SysRegRead_0bed2a86b1b2240d L
-    (relL.ArmFull.Functions.HaveAArch32EL L) (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.__get_FPEXC32_EL2 L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.OSDTRRX_EL1_SysRegRead_ed7388c985c3d430 (L : FLaws) :
-    g_rrel% ArmFull.Functions.OSDTRRX_EL1_SysRegRead_ed7388c985c3d430 :=
-  rel.ArmFull.Functions.OSDTRRX_EL1_SysRegRead_ed7388c985c3d430 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.ConstrainUnpredictableBool L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_957f0f2e2a9b82fd (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_957f0f2e2a9b82fd :=
-  rel.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_957f0f2e2a9b82fd L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.ICC_IGRPEN1_EL3_SysRegRead_36d699c35dbd8f69 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ICC_IGRPEN1_EL3_SysRegRead_36d699c35dbd8f69 :=
-  rel.ArmFull.Functions.ICC_IGRPEN1_EL3_SysRegRead_36d699c35dbd8f69 L
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-
-theorem relL.ArmFull.Functions.TRFCR_EL2_SysRegRead_adc3a07d7fc07643 (L : FLaws) :
-    g_rrel% ArmFull.Functions.TRFCR_EL2_SysRegRead_adc3a07d7fc07643 :=
-  rel.ArmFull.Functions.TRFCR_EL2_SysRegRead_adc3a07d7fc07643 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.AMAIR2_EL2_SysRegRead_0f9ce6311b1205f6 (L : FLaws) :
-    g_rrel% ArmFull.Functions.AMAIR2_EL2_SysRegRead_0f9ce6311b1205f6 :=
-  rel.ArmFull.Functions.AMAIR2_EL2_SysRegRead_0f9ce6311b1205f6 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.SCTLR2_EL2_SysRegRead_4e11a5aa656bf495 (L : FLaws) :
-    g_rrel% ArmFull.Functions.SCTLR2_EL2_SysRegRead_4e11a5aa656bf495 :=
-  rel.ArmFull.Functions.SCTLR2_EL2_SysRegRead_4e11a5aa656bf495 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf (L : FLaws) :
-    g_rrel% ArmFull.Functions.DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf :=
-  rel.ArmFull.Functions.DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-
-theorem relL.ArmFull.Functions.CNTHVS_CVAL_EL2_SysRegRead_e87d470dc26af07a (L : FLaws) :
-    g_rrel% ArmFull.Functions.CNTHVS_CVAL_EL2_SysRegRead_e87d470dc26af07a :=
-  rel.ArmFull.Functions.CNTHVS_CVAL_EL2_SysRegRead_e87d470dc26af07a L
-    (relL.ArmFull.Functions.IsCurrentSecurityState L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-
-theorem relL.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_fa3705a120ccce47 (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_fa3705a120ccce47 :=
-  rel.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_fa3705a120ccce47 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.HDFGWTR2_EL2_SysRegRead_5781127e61739817 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HDFGWTR2_EL2_SysRegRead_5781127e61739817 :=
-  rel.ArmFull.Functions.HDFGWTR2_EL2_SysRegRead_5781127e61739817 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.ID_ISAR0_EL1_SysRegRead_24c5894e067c2865 (L : FLaws) :
-    g_rrel% ArmFull.Functions.ID_ISAR0_EL1_SysRegRead_24c5894e067c2865 :=
-  rel.ArmFull.Functions.ID_ISAR0_EL1_SysRegRead_24c5894e067c2865 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_6b1045c77e27556f (L : FLaws) :
-    g_rrel% ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_6b1045c77e27556f :=
-  rel.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_6b1045c77e27556f L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-    (relL.ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field L)
-
-theorem relL.ArmFull.Functions.CPACR_EL1_SysRegRead_00e702278c481e13 (L : FLaws) :
-    g_rrel% ArmFull.Functions.CPACR_EL1_SysRegRead_00e702278c481e13 :=
-  rel.ArmFull.Functions.CPACR_EL1_SysRegRead_00e702278c481e13 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.ELUsingAArch32 L)
-    (relL.ArmFull.Functions.NVMem_read L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.CNTHCTL_EL2_SysRegRead_c39dc9ffb55dc488 (L : FLaws) :
-    g_rrel% ArmFull.Functions.CNTHCTL_EL2_SysRegRead_c39dc9ffb55dc488 :=
-  rel.ArmFull.Functions.CNTHCTL_EL2_SysRegRead_c39dc9ffb55dc488 L (relL.ArmFull.Functions.X_set L)
-
-theorem relL.ArmFull.Functions.HFGWTR_EL2_SysRegRead_efd0bbb67b091b14 (L : FLaws) :
-    g_rrel% ArmFull.Functions.HFGWTR_EL2_SysRegRead_efd0bbb67b091b14 :=
-  rel.ArmFull.Functions.HFGWTR_EL2_SysRegRead_efd0bbb67b091b14 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.MAIR2_EL2_SysRegRead_64c24db4df3eb258 (L : FLaws) :
-    g_rrel% ArmFull.Functions.MAIR2_EL2_SysRegRead_64c24db4df3eb258 :=
-  rel.ArmFull.Functions.MAIR2_EL2_SysRegRead_64c24db4df3eb258 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.AFSR1_EL1_SysRegRead_3cf8f86fbb276328 (L : FLaws) :
-    g_rrel% ArmFull.Functions.AFSR1_EL1_SysRegRead_3cf8f86fbb276328 :=
-  rel.ArmFull.Functions.AFSR1_EL1_SysRegRead_3cf8f86fbb276328 L (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.IsFeatureImplemented L)
-
-theorem relL.ArmFull.Functions.MECIDR_EL2_SysRegRead_22d6791638dc141a (L : FLaws) :
-    g_rrel% ArmFull.Functions.MECIDR_EL2_SysRegRead_22d6791638dc141a :=
-  rel.ArmFull.Functions.MECIDR_EL2_SysRegRead_22d6791638dc141a L (relL.ArmFull.Functions.X_set L)
-
-theorem relL.ArmFull.Functions.CNTHVS_TVAL_EL2_SysRegRead_7b30facaa926411e (L : FLaws) :
-    g_rrel% ArmFull.Functions.CNTHVS_TVAL_EL2_SysRegRead_7b30facaa926411e :=
-  rel.ArmFull.Functions.CNTHVS_TVAL_EL2_SysRegRead_7b30facaa926411e L
-    (relL.ArmFull.Functions.PhysicalCountInt L) (relL.ArmFull.Functions.IsCurrentSecurityState L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
-    (relL.ArmFull.Functions.EL2Enabled L) (relL.ArmFull.Functions.__UNKNOWN_bits L)
-
-theorem relL.ArmFull.Functions.MECID_P0_EL2_SysRegRead_63d80c0de4f28c1a (L : FLaws) :
-    g_rrel% ArmFull.Functions.MECID_P0_EL2_SysRegRead_63d80c0de4f28c1a :=
-  rel.ArmFull.Functions.MECID_P0_EL2_SysRegRead_63d80c0de4f28c1a L
-    (relL.ArmFull.Functions.IsCurrentSecurityState L) (relL.ArmFull.Functions.EDSCR_read L)
-    (relL.ArmFull.Functions.X_set L) (relL.ArmFull.Functions.HaveEL L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.Halted L)
-    (relL.ArmFull.Functions.__IMPDEF_boolean L)
-
-theorem relL.ArmFull.Functions.CNTPOFF_EL2_SysRegRead_bfece51207f46d78 (L : FLaws) :
-    g_rrel% ArmFull.Functions.CNTPOFF_EL2_SysRegRead_bfece51207f46d78 :=
-  rel.ArmFull.Functions.CNTPOFF_EL2_SysRegRead_bfece51207f46d78 L
-    (relL.ArmFull.Functions.EDSCR_read L) (relL.ArmFull.Functions.X_set L)
-    (relL.ArmFull.Functions.HaveEL L) (relL.ArmFull.Functions.NVMem_read L)
-    (relL.ArmFull.Functions.AArch64_SystemAccessTrap L) (relL.ArmFull.Functions.EL2Enabled L)
-    (relL.ArmFull.Functions.Halted L) (relL.ArmFull.Functions.__IMPDEF_boolean L)
+  @rel.ArmFull.Functions.BRBIDR0_EL1_SysRegRead_4134441fa4c3f5c2 L
+    (@relL.ArmFull.Functions.EDSCR_read L) (@relL.ArmFull.Functions.X_set L)
+    (@relL.ArmFull.Functions.HaveEL L) (@relL.ArmFull.Functions.AArch64_SystemAccessTrap L)
+    (@relL.ArmFull.Functions.EL2Enabled L) (@relL.ArmFull.Functions.IsFeatureImplemented L)
+    (@relL.ArmFull.Functions.Halted L) (@relL.ArmFull.Functions.__IMPDEF_boolean L)
 
 end IsaWitness.ModelIface.Summary
