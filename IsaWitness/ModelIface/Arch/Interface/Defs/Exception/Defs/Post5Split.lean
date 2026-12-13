@@ -147,4 +147,50 @@ noncomputable def p5M (from_32 : Bool) : SailM Unit := do
       writeReg PSTATE { w__80 with T := 0#1 })
   else (pure (()))
 
+noncomputable def p5P (w__89 : Bool) : SailM Unit := do
+  if (w__89 : Bool)
+  then
+    (do
+      let w__90 ← (( do readReg PSTATE ) : SailM ProcState )
+      writeReg PSTATE { w__90 with PAN := 1#1 })
+  else (pure (()))
+
+noncomputable def p5R (target_el : BitVec 2) (except : ExceptionRecord) (preferred_exception_return
+    : BitVec 64) (vect_offset_in : Int) (sync_errors : Bool) (from_32 : Bool) (vect_offset : Int)
+    (spsr : BitVec 64) : SailM Unit := do
+  let w__91 ← (( do (HaveUAOExt ()) ) : SailM Bool )
+  if (w__91 : Bool)
+  then
+    (do
+      let w__92 ← (( do readReg PSTATE ) : SailM ProcState )
+      writeReg PSTATE { w__92 with UAO := 0#1 })
+  else (pure (()))
+  let w__93 ← (( do (HaveBTIExt ()) ) : SailM Bool )
+  if (w__93 : Bool)
+  then
+    (do
+      let w__94 ← (( do readReg PSTATE ) : SailM ProcState )
+      writeReg PSTATE { w__94 with BTYPE := 0b00#2 }
+      writeReg BTypeNext 0b00#2)
+  else (pure (()))
+  let w__95 ← (( do (HaveSSBSExt ()) ) : SailM Bool )
+  if (w__95 : Bool)
+  then
+    (do
+      let w__96 ← (( do readReg PSTATE ) : SailM ProcState )
+      let w__97 ← (( do (SCTLR_read__1 ()) ) : SailM (BitVec 64) )
+      writeReg PSTATE { w__96 with SSBS := (_get_SCTLRType_DSSBS w__97) })
+  else (pure (()))
+  let w__98 ← (( do (HaveMTEExt ()) ) : SailM Bool )
+  if (w__98 : Bool)
+  then
+    (do
+      let w__99 ← (( do readReg PSTATE ) : SailM ProcState )
+      writeReg PSTATE { w__99 with TCO := 1#1 })
+  else (pure (()))
+  let branch_conditional : Bool := false
+  let w__100 ← (( do (VBAR_read__1 ()) ) : SailM (BitVec 64) )
+  (BranchTo ((Sail.BitVec.extractLsb w__100 63 11) +++ (integer_subrange vect_offset 10 0))
+    BranchType_EXCEPTION branch_conditional)
+
 end IsaWitness.Std.Exception

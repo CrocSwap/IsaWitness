@@ -56,4 +56,15 @@ noncomputable def fetchWord? (s : State) (va : BitVec 64) : Option (BitVec 32) :
   let v := BitVec.append (BitVec.append (BitVec.append b3 b2) b1) b0
   pure (v.cast (of_decide_eq_true rfl))
 
+/-- The guarded-page bit (GP) of the leaf an EL0 instruction fetch of `va` reaches; `none`: no
+  claim. -/
+noncomputable def el0FetchGuarded? (s : State) (va : BitVec 64) : Option Bool := do
+  let c ← cfgAt s va
+  okGuarded (translate c (memOf s) fetchAccess va)
+
+/-- The guarded bit of the fetched leaf (`false` where the view makes no claim). -/
+noncomputable def fetchGuarded (s : State) (va : BitVec 64) : Bool := (el0FetchGuarded? s va).getD
+    false
+
+
 end IsaWitness.Std.UserView

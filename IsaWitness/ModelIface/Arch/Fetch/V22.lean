@@ -53,12 +53,6 @@ set_option autoImplicit false
 
 
 
-omit hMF in
-/-- The guarded-page bit (GP) of the leaf an EL0 instruction fetch of `va` reaches; `none`: no
-  claim. -/
-noncomputable def el0FetchGuarded? (s : State) (va : BitVec 64) : Option Bool := do
-  let c ← cfgAt s va
-  okGuarded (translate c (memOf s) fetchAccess va)
 
 omit hMF in
 /-- `PSTATE.BTYPE` at EL0; `SPSR_ELx[11:10]` at a handling level. -/
@@ -114,10 +108,6 @@ theorem okGuarded_leaf (c : Cfg) (m : PhysMem) (a : Access) (va : BitVec 64) (g 
 /-! ## The fetch word and the open obligations -/
 
 
-omit hMF in
-/-- The guarded bit of the fetched leaf (`false` where the view makes no claim). -/
-noncomputable def fetchGuarded (s : State) (va : BitVec 64) : Bool := (el0FetchGuarded? s va).getD
-    false
 
 
 open ArmFull.Functions Sail in
