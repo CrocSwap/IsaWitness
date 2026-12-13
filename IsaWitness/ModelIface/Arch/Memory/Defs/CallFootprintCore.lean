@@ -1,7 +1,6 @@
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.CallFootprintCore
-public import IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
@@ -21,6 +20,15 @@ set_option linter.unusedSimpArgs false
 namespace IsaWitness.Std.Mem.CallFootprintCore
 
 
+/-- All `PField` locations plus `.nzcv` (the full `PSTATE` register). -/
+def allPStateLocs : List Loc :=
+  .nzcv :: [
+    .pstate .D, .pstate .A, .pstate .I, .pstate .F, .pstate .EXLOCK, .pstate .PAN, .pstate .UAO,
+    .pstate .DIT, .pstate .TCO, .pstate .PM, .pstate .PPEND, .pstate .BTYPE, .pstate .ZA, .pstate
+        .SM,
+    .pstate .ALLINT, .pstate .SS, .pstate .IL, .pstate .EL, .pstate .nRW, .pstate .SP, .pstate .Q,
+    .pstate .GE, .pstate .SSBS, .pstate .IT, .pstate .J, .pstate .T, .pstate .E, .pstate .M
+  ]
 
 def allPStateIn (ws : List Loc) : Bool := allPStateLocs.all (fun l => ws.contains l)
 

@@ -4,7 +4,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Arch.Interface.Defs.LoadStore.Pair.Defs
-public import IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Exception.Feat
 
@@ -40,6 +39,9 @@ namespace IsaWitness.Std.LdstKit
 noncomputable section
 
 
+omit hMF in
+def bigEndState (s : State) : State := bumpState 667 (skipState (regime0Sites s.regs) (bumpState 739
+    s))
 
 omit hMF in
 /-- `BigEndian` as a program: its draw, the EL0 regime's draws, then `bigEnd`. -/

@@ -19,16 +19,17 @@ open IsaWitness.Std.LdstKit
 open IsaWitness.Std.Mem
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
+open IsaWitness.Std.LdstKit IsaWitness.Std.Mem.CallFootprintCore IsaWitness.Std.Mem.Store
 
-namespace IsaWitness.Std.LdstKit
+namespace IsaWitness.Std.ArchExport.LdstKit
 
 def bigEndState (s : State) : State := bumpState 667 (skipState (regime0Sites s.regs) (bumpState 739
     s))
 
 
-end IsaWitness.Std.LdstKit
+end IsaWitness.Std.ArchExport.LdstKit
 
-namespace IsaWitness.Std.Mem.CallFootprintCore
+namespace IsaWitness.Std.ArchExport.Mem.CallFootprintCore
 
 /-- All `PField` locations plus `.nzcv` (the full `PSTATE` register). -/
 def allPStateLocs : List Loc :=
@@ -41,9 +42,9 @@ def allPStateLocs : List Loc :=
   ]
 
 
-end IsaWitness.Std.Mem.CallFootprintCore
+end IsaWitness.Std.ArchExport.Mem.CallFootprintCore
 
-namespace IsaWitness.Std.Mem.Store
+namespace IsaWitness.Std.ArchExport.Mem.Store
 
 /-- Byte `i` a load returns: memory at its PA after the updates of bytes `0..i`. -/
 noncomputable def planByte (ee : Bool) (plan : List (Nat × Option LeafUpdate)) (m : Std.ExtHashMap
@@ -63,9 +64,9 @@ def PlanOk (s : State) (va : BitVec 64) (acc : AccessDescriptor) (n : Nat) (plan
       ∀ p ∈ plan, p.1 ≠ a + j)
 
 
-end IsaWitness.Std.Mem.Store
+end IsaWitness.Std.ArchExport.Mem.Store
 
-namespace IsaWitness.Std.Mem.Store
+namespace IsaWitness.Std.ArchExport.Mem.Store
 
 /-- The normal-WB case is atomic. Otherwise an ordered access requires alignment,
 and the model's plain unaligned case uses its fixed LSE2 choice. -/
@@ -87,4 +88,4 @@ def transferAtomic (address : BitVec 64) (ad : AddressDescriptor) (acc : AccessD
   else __IMPDEF_boolean "FEAT_LSE2: access is atomic"
 
 
-end IsaWitness.Std.Mem.Store
+end IsaWitness.Std.ArchExport.Mem.Store
