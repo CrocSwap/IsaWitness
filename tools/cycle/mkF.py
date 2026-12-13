@@ -151,6 +151,20 @@ CALLS_EXT = ["IsaWitness.Base.Interface.Features", "IsaWitness.Base.Interface.Me
              MD + "Kit.LoadStore.LS64V0.Defs", MD + "Kit.Memory.Defs.Security", MD + "Kit.Memory.Defs.AccDescEL0",
              MD + "Kit.Branch.GcsPlan.Defs", MD + "Arch.Exception.Defs.EntryLiveness",
              MD + "Arch.Memory.Defs.MemPlanStmt", MD + "Arch.SysTableFpModel.Defs"]
+# NEW (D682): PartTakenQ's single-write clause admits the SIMD store-release descriptor (STL1/STLUR SIMD,
+# markASIMDAcqRel), as v10's final S3 gate did (Cycle/Proof/S3WriteV2: SimdRelease, WriteFlagsV2). The other
+# clauses are unchanged. Unsigned D582 vocabulary (no signed text names PartTakenQ or ExcArgsOK).
+SIMD_REL = """/-- NEW (D682): the SIMD store-release access descriptor: ASIMD, release only (no acquire), not
+exclusive, not limited-ordered, not non-temporal (v10 `Cycle/Proof/S3WriteV2.SimdRelease`). -/
+def SimdRelease (a : AccessDescriptor) : Prop :=
+  a.acctype = .AccessType_ASIMD \u2227 a.relsc = true \u2227 a.acqsc = false \u2227
+  a.acqpc = false \u2227 a.exclusive = false \u2227 a.limitedordered = false \u2227 a.nontemporal = false
+
+/-- Canonical pure Q-side"""
+AMEND = {"S3.Calls": [
+    ("/-- Canonical pure Q-side", SIMD_REL),
+    ("((acc.acqsc || acc.acqpc || acc.relsc) = true \u2192 acc.acctype = .AccessType_GPR)\n",
+     "((acc.acqsc || acc.acqpc || acc.relsc) = true \u2192 acc.acctype = .AccessType_GPR \u2228 SimdRelease acc)\n")]}
 D623E = {"Vocab": [("  | G, .setRegs g _ _ k =>", "  | G, .setRegs g _ k =>")],
          "S3.Calls": [("  | .setRegs _ fp _ k =>", "  | .setRegs _ fp k =>")]}
 # NEW (in-tree trial vs rewrite 5f405c8): the Base [F] modules Vocab names, plus the model re-export (D592), which
@@ -235,6 +249,9 @@ for mod in ORDER:
            + "\n".join(parts))
     # NEW (D651, D623 option e): Prog is data-only, so setRegs loses its `frames` argument (g fp k). Tree mode
     # only: the check build against v10cold still has the 4-argument constructor. Each rewrite must hit.
+    for a, b in AMEND.get(mod, []):            # both modes; each rewrite must hit exactly once
+        assert txt.count(a) == 1, (mod, a)
+        txt = txt.replace(a, b)
     if PREFIX == TREE:
         for a, b in D623E.get(mod, []):
             assert txt.count(a) == 1, (mod, a)

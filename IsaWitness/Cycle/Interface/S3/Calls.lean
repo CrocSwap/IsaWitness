@@ -239,6 +239,12 @@ def SysScope : SysOp → Prop
   | .write _ _ _ _ _ t => 0 ≤ t ∧ t ≤ 31
   | _ => True
 
+/-- NEW (D682): the SIMD store-release access descriptor: ASIMD, release only (no acquire), not
+exclusive, not limited-ordered, not non-temporal (v10 `Cycle/Proof/S3WriteV2.SimdRelease`). -/
+def SimdRelease (a : AccessDescriptor) : Prop :=
+  a.acctype = .AccessType_ASIMD ∧ a.relsc = true ∧ a.acqsc = false ∧
+  a.acqpc = false ∧ a.exclusive = false ∧ a.limitedordered = false ∧ a.nontemporal = false
+
 /-- Canonical pure Q-side call-argument predicate for `PartTaken` (targeted by `ct-1` `S3Census`
 field 6: `CallArgs PartTakenQ (fun _ => True)`). Contains only pure Q-side shape/guard facts (no
 state invariants such as `InScope`, `MemPremises`, `BigEndian`, or backing). Every clause is
@@ -276,7 +282,7 @@ discharged inside L1 by the census (decisions 106, 109, 112, 115); none is a hyp
     acc.ls64 = false ∧ acc.tagaccess = false ∧ acc.a32lsmd = false ∧
     acc.write = true ∧ acc.read = false ∧ acc.atomicop = false ∧ acc.rcw = false ∧
     (acc.exclusive = true → acc.acctype = .AccessType_GPR) ∧
-    ((acc.acqsc || acc.acqpc || acc.relsc) = true → acc.acctype = .AccessType_GPR)
+    ((acc.acqsc || acc.acqpc || acc.relsc) = true → acc.acctype = .AccessType_GPR ∨ SimdRelease acc)
   | _, u, .mem (.writeP _ n acc pair _) =>
     (n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) ∧
     (acc.el = u.regs.PSTATE.EL ∨ acc.el = EL0) ∧ (acc.ss = Mem.security0 u.regs ∨ acc.ss =
