@@ -1425,11 +1425,12 @@ def instance_values(worktree, tree, v, facts):
                                        f"{time.monotonic() - t0:.1f} s")
 
 
-# D814 (Doug, rule 4 yes): C5 calibrated to measured wall. Source: the D777 cold re-measure of rewrite 290218e1f0
-# (18:35Z 2026-12-13, land log 290218e1f0-1797186928.log, rows in land-store/times-cold-w7.tsv): lake build wall
-# 800.9 s minus 203.0 s of solo re-times after the build = 597.9 s, against this simulator's 619.19 s on the same
-# cold times (model included) -> factor 597.9 / 619.19 = 0.9656. Re-calibrate after every cold re-measure.
-COLD_WALL_S, COLD_SIM_S = 597.9, 619.19
+# D814 / D870 (Doug, rule 4 yes): C5 calibrated to measured wall. Source: the D870 cold re-measure of rewrite
+# 22ebdc6334 (23:08Z 2026-12-13, land log 22ebdc6334-1797203363.log, rows in land-store/times-cold-d870.tsv):
+# lake build wall 604.2 s minus 63.3 s (24.4 + 38.9 s) of solo re-times after the build = 540.9 s, against this
+# simulator's 503.75 s on the same cold times (model included) -> factor 540.9 / 503.75 = 1.0737. Re-calibrate
+# after every cold re-measure.
+COLD_WALL_S, COLD_SIM_S = 540.9, 503.75
 COLD_CAL = COLD_WALL_S / COLD_SIM_S
 
 

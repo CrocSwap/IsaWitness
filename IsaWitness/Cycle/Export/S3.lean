@@ -11,6 +11,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
 import IsaWitness.Cycle.Proof.S3V2.Card
 import IsaWitness.Cycle.Proof.S3V2.FormsBridge
+import IsaWitness.Cycle.Proof.S3WitnessedFull
 
 public section
 
@@ -57,5 +58,13 @@ theorem census_of_instance
         k ∈ d.calls → f ∈ ls64Forms) :
     S3PartTakenCensusV2.S3V2F.census_enc_v2 I.inventory :=
   IsaWitness.Std.Cycle.Proof.S3V2.census_of_instance I hFp hRk hLs64
+
+/-- **D886 (`s3Retry`)**: every existing retry target has a witness in any total inventory
+(port of v10 `S3WitnessedFull.witnessedRetry_full`). -/
+theorem witnessedRetry (canon : InventoryWitnesses)
+    (htot : ∀ g, g ∉ excludedForms → (canon g).isSome)
+    (s : State) (c : Translate.Cfg) (acc : IsaWitness.ModelIface.Model.AccessDescriptor) :
+    WitnessedRetry canon s c acc :=
+  witnessedRetry_full canon htot s c acc
 
 end IsaWitness.Export.S3
