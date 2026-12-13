@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Raises.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.AddressRelative.Adrp.raiseKinds_ok :
     Forms.AddressRelative.Adrp.data.AllProgs
@@ -29,4 +30,5 @@ theorem Forms.AddressRelative.Adr.raises_ok :
       Forms.AddressRelative.Adr.data.AllProgs (·.NoRaise) := by
   rk_walk
 
+end
 end IsaWitness.Forms.Impl

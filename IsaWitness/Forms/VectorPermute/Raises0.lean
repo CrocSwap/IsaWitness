@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Raises.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.VectorPermute.Zip1.raiseKinds_ok :
     Forms.VectorPermute.Zip1.data.AllProgs
@@ -44,4 +45,5 @@ theorem Forms.VectorPermute.Uzp2.raiseKinds_ok :
       (·.Raises Forms.VectorPermute.Uzp2.data.raiseKinds) := by
   rk_walk
 
+end
 end IsaWitness.Forms.Impl

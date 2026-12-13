@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Draws.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.FlagManipulate.Cfinv.drawsSafe_ok :
     Forms.FlagManipulate.Cfinv.data.AllProgs (·.DrawsSafe) := by
@@ -29,4 +30,5 @@ theorem Forms.FlagManipulate.Rmif.drawsSafe_ok :
     Forms.FlagManipulate.Rmif.data.AllProgs (·.DrawsSafe) := by
   ds_walk
 
+end
 end IsaWitness.Forms.Impl

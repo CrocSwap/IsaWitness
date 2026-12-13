@@ -12,6 +12,12 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.
 public import IsaWitness.ModelIface.Arch.Exception.Internal.S6Frames
 import IsaWitness.ModelIface.Arch.Exception.Internal.S6Exception
 import IsaWitness.ModelIface.Arch.Debug.Internal.Off.SpePostOfPre
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbSuffix
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCuts
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySaveFrame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryPostFrame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryBrbeFrame
+import IsaWitness.ModelIface.Arch.Exception.Internal.EntryBranchReads
 
 public section
 
@@ -26,6 +32,17 @@ set_option autoImplicit false
 
 namespace IsaWitness.Export.S6
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
+
+/-- D847: `S6Frames.Facts` from the landed Arch entry modules (EntryIesbSuffix, EntryCuts,
+EntrySaveFrame, EntryPostFrame, EntryBrbeFrame, EntryBranchReads). -/
+instance s6FramesFacts :
+    IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.S6Frames.Facts where
+  takeException_segment := @IsaWitness.Std.Exception.Iesb.takeException_segment _
+  takeException_cuts_of_segment := @IsaWitness.Std.Exception.takeException_cuts_of_segment _
+  head5_save := @IsaWitness.Std.Exception.head5_save _
+  post5_post := @IsaWitness.Std.Exception.Iesb.post5_post _
+  brbeEntry_frame := @IsaWitness.Std.Exception.Iesb.brbeEntry_frame _
+  vbar_regs := @IsaWitness.Std.Exception.Iesb.vbar_regs _
 
 theorem s6_exceptionEntry [IsaWitness.ModelIface.ModelFacts.Model.Regime.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts]

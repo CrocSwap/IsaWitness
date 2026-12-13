@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Draws.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.SimdFpRegister.Ldr.drawsSafe_ok :
     Forms.SimdFpRegister.Ldr.data.AllProgs (·.DrawsSafe) := by
@@ -17,4 +18,5 @@ theorem Forms.SimdFpRegister.Str.drawsSafe_ok :
     Forms.SimdFpRegister.Str.data.AllProgs (·.DrawsSafe) := by
   ds_walk
 
+end
 end IsaWitness.Forms.Impl

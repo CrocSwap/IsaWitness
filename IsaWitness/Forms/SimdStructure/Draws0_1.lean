@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Draws.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.SimdStructure.St2LanePost.drawsSafe_ok :
     Forms.SimdStructure.St2LanePost.data.AllProgs (·.DrawsSafe) := by
@@ -57,4 +58,5 @@ theorem Forms.SimdStructure.St4MultiplePost.drawsSafe_ok :
     Forms.SimdStructure.St4MultiplePost.data.AllProgs (·.DrawsSafe) := by
   ds_walk
 
+end
 end IsaWitness.Forms.Impl

@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Raises.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Divide.Udiv.raiseKinds_ok :
     Forms.Divide.Udiv.data.AllProgs
@@ -29,4 +30,5 @@ theorem Forms.Divide.Sdiv.raises_ok :
       Forms.Divide.Sdiv.data.AllProgs (·.NoRaise) := by
   rk_walk
 
+end
 end IsaWitness.Forms.Impl

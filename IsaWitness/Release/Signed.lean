@@ -5,6 +5,8 @@ public import IsaWitness.ModelIface.Arch.Export.C3
 public import IsaWitness.Cycle.Export.S7
 public import IsaWitness.ModelIface.Arch.Export.S6
 public import IsaWitness.ModelIface.Arch.Export.S4
+public import IsaWitness.ModelIface.Arch.Export.ArchFacts
+public import IsaWitness.ModelIface.Step.Export.S5
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 
 /-! # Release.Signed (sink): the L1 card from the namespaces' exports
@@ -44,30 +46,18 @@ theorem s1ProgRespects : S1ProgRespects := @IsaWitness.Export.S1.prog_respects
 /-- The L1 card from the exports; each remaining hypothesis is an open obligation
 (no export yet). -/
 theorem card_of_exports
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntrySecurityState.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.S6Frames.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part0]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryAbortRoute.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryLiveness.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryReportRuns.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortTarget.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.TopAddr.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchControl.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchWord.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchTransport.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.TranslateFault.Facts]
-    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Facts]
-    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Facts]
+    [IsaWitness.ModelIface.Step.StepFacts]
+    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Open]
+    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Open]
+    [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
     (s3 : S3CardV2 @LandScopeQ357S)
-    (s5 : s5_endOfInstruction_stmt)
     (s7c : s7_decoder_coverage_stmt)
     (c1 : ArchFacts.IdRegMrsTrap) (c2a : ArchFacts.CfgAtControlLocal)
     (c2b : ArchFacts.TranslationStable)
     (c3d : ArchFacts.WalkUpdatePreservesEl0Read) : L1Card :=
-  ⟨s1Lattice, s1Rules, s1ProgRespects, s3, IsaWitness.Export.S4.s4_fetchInstr, s5,
+  ⟨s1Lattice, s1Rules, s1ProgRespects, s3, IsaWitness.Export.S4.s4_fetchInstr,
+    (by haveI := IsaWitness.Export.S6.spePostFacts; exact IsaWitness.Export.S5.s5_endOfInstruction),
     IsaWitness.Export.S6.s6_exceptionEntry,
     IsaWitness.Export.S7.classifySound, IsaWitness.Export.S7.classifyComplete,
     IsaWitness.Export.S7.classifyDecodeAgrees, s7c, c1, c2a, c2b,

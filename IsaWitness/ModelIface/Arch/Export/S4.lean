@@ -7,6 +7,14 @@ public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Exc
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Bridge
 
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.HaltedOff
+import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Transport
+public import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryFrames
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.AbortRoute
+public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames
+public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames
+
 public section
 
 /-! [X] (D836, Release input) The signed S4 statement (D808 + H5), proved by
@@ -17,6 +25,42 @@ layer below; Release keeps the non-closed ones as named hypotheses). `S4Frames`,
 set_option autoImplicit false
 
 namespace IsaWitness.Export.S4
+
+section
+variable [IsaWitness.ModelIface.ModelFacts.ForArch]
+open IsaWitness.ModelIface.Arch.Fetch.Internal IsaWitness.ModelIface.Arch.ArchFacts
+open IsaWitness.Std.UserView.S4Proofs
+
+/-- D847: `S4Frames.Facts` from its OPEN part plus the proved fields. -/
+instance s4FramesFacts [Exception.EntryAbortRoute.Facts]
+    [S4Frames.Open] :
+    S4Frames.Facts where
+  takeException_el0_taken_fetchKind := S4Frames.Open.takeException_el0_taken_fetchKind
+  exceptionEntry_ctx_of_halted := S4Frames.Open.exceptionEntry_ctx_of_halted
+  actualFetchAbortCut := S4Frames.Open.actualFetchAbortCut
+  checkIllegalState_route := S4Frames.Open.checkIllegalState_route
+  fetchInstr_illegal_cut := S4Frames.Open.fetchInstr_illegal_cut
+  fetchInstr_pcAlignment_cut := S4Frames.Open.fetchInstr_pcAlignment_cut
+  userCtx_cutRegs := S4Frames.Open.userCtx_cutRegs
+  fetchAbortRoute_agrees := AbortRoute.fetchAbortRoute_agrees
+  fetchProducer := S4Frames.Open.fetchProducer
+  fetch_word_and_guarded := S4Frames.Open.fetch_word_and_guarded
+  haltedAt_of_off := HaltedOff.haltedAt_of_off
+
+/-- D847: `S4ExcFrames.Facts` from its OPEN part plus the proved fields. -/
+instance s4ExcFramesFacts [Receipt.Lo32.Open] [S4ExcFrames.Open] :
+    S4ExcFrames.Facts where
+  receipt_transport := IsaWitness.Std.Exception.Iesb.receipt_transport
+  entryInertLocs_eq := IsaWitness.Std.Exception.Iesb.entryInertLocs_eq
+  fetchEntryFp_restore_cut := EntryFrames.fetchEntryFp_restore_cut
+  fetchEntryFp_restore_igp := EntryFrames.fetchEntryFp_restore_igp
+  fetchInstr_abort_of_parts := S4ExcFrames.Open.fetchInstr_abort_of_parts
+  fetchMemory_abort_of_translate := S4ExcFrames.Open.fetchMemory_abort_of_translate
+  ifetchKind := S4ExcFrames.Open.ifetchKind
+  leafBase_abort_inputs := S4ExcFrames.Open.leafBase_abort_inputs
+  scope_cut := S4ExcFrames.Open.scope_cut
+
+end
 open IsaWitness.ModelIface.Arch.ArchFacts
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [Exception.Internal.AbortHandoff.Facts.Part0] [Exception.Internal.AbortHandoff.Facts.Part1]

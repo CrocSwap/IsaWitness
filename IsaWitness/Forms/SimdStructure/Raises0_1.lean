@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Raises.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.SimdStructure.St2LanePost.raiseKinds_ok :
     Forms.SimdStructure.St2LanePost.data.AllProgs
@@ -69,4 +70,5 @@ theorem Forms.SimdStructure.St4MultiplePost.raiseKinds_ok :
       (·.Raises Forms.SimdStructure.St4MultiplePost.data.raiseKinds) := by
   rk_walk
 
+end
 end IsaWitness.Forms.Impl
