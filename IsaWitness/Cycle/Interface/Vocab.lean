@@ -25,14 +25,6 @@ set, theorems restated as `Prop`s). -/
 
 set_option autoImplicit false
 
--- source: IsaWitness/Std/Cycle/AllForms/Defs.lean
-namespace IsaWitness.Std.Cycle
-open Lean Elab Term Meta
-
-
-
-end IsaWitness.Std.Cycle
-
 -- source: IsaWitness/Std/Cycle/Defs/Defs.lean
 namespace IsaWitness.Std.Cycle
 open IsaWitness.Std
