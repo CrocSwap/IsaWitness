@@ -493,136 +493,136 @@ noncomputable def num_of_Signal (arg_ : Signal) : Int :=
   | .Signal_High => 1
 
 
-noncomputable def CYCLE_COUNTER_ID : Nat := 31
+def CYCLE_COUNTER_ID : Nat := 31
 
 
-noncomputable def INSTRUCTION_COUNTER_ID : Nat := 32
+def INSTRUCTION_COUNTER_ID : Nat := 32
 
 
-noncomputable def PMU_EVENT_SW_INCR : (BitVec 16) := 0x0000#16
+def PMU_EVENT_SW_INCR : (BitVec 16) := 0x0000#16
 
 
-noncomputable def PMU_EVENT_L1D_CACHE_REFILL : (BitVec 16) := 0x0003#16
+def PMU_EVENT_L1D_CACHE_REFILL : (BitVec 16) := 0x0003#16
 
 
-noncomputable def PMU_EVENT_L1D_CACHE : (BitVec 16) := 0x0004#16
+def PMU_EVENT_L1D_CACHE : (BitVec 16) := 0x0004#16
 
 
-noncomputable def PMU_EVENT_INST_RETIRED : (BitVec 16) := 0x0008#16
+def PMU_EVENT_INST_RETIRED : (BitVec 16) := 0x0008#16
 
 
-noncomputable def PMU_EVENT_EXC_TAKEN : (BitVec 16) := 0x0009#16
+def PMU_EVENT_EXC_TAKEN : (BitVec 16) := 0x0009#16
 
 
-noncomputable def PMU_EVENT_BR_MIS_PRED : (BitVec 16) := 0x0010#16
+def PMU_EVENT_BR_MIS_PRED : (BitVec 16) := 0x0010#16
 
 
-noncomputable def PMU_EVENT_CPU_CYCLES : (BitVec 16) := 0x0011#16
+def PMU_EVENT_CPU_CYCLES : (BitVec 16) := 0x0011#16
 
 
-noncomputable def PMU_EVENT_INST_SPEC : (BitVec 16) := 0x001B#16
+def PMU_EVENT_INST_SPEC : (BitVec 16) := 0x001B#16
 
 
-noncomputable def PMU_EVENT_CHAIN : (BitVec 16) := 0x001E#16
+def PMU_EVENT_CHAIN : (BitVec 16) := 0x001E#16
 
 
-noncomputable def PMU_EVENT_BR_MIS_PRED_RETIRED : (BitVec 16) := 0x0022#16
+def PMU_EVENT_BR_MIS_PRED_RETIRED : (BitVec 16) := 0x0022#16
 
 
-noncomputable def PMU_EVENT_L1D_TLB : (BitVec 16) := 0x0025#16
+def PMU_EVENT_L1D_TLB : (BitVec 16) := 0x0025#16
 
 
-noncomputable def PMU_EVENT_REMOTE_ACCESS : (BitVec 16) := 0x0031#16
+def PMU_EVENT_REMOTE_ACCESS : (BitVec 16) := 0x0031#16
 
 
-noncomputable def PMU_EVENT_LL_CACHE : (BitVec 16) := 0x0032#16
+def PMU_EVENT_LL_CACHE : (BitVec 16) := 0x0032#16
 
 
-noncomputable def PMU_EVENT_LL_CACHE_MISS : (BitVec 16) := 0x0033#16
+def PMU_EVENT_LL_CACHE_MISS : (BitVec 16) := 0x0033#16
 
 
-noncomputable def PMU_EVENT_DTLB_WALK : (BitVec 16) := 0x0034#16
+def PMU_EVENT_DTLB_WALK : (BitVec 16) := 0x0034#16
 
 
-noncomputable def PMU_EVENT_L1D_CACHE_LMISS_RD : (BitVec 16) := 0x0039#16
+def PMU_EVENT_L1D_CACHE_LMISS_RD : (BitVec 16) := 0x0039#16
 
 
-noncomputable def PMU_EVENT_L2D_CACHE_RD : (BitVec 16) := 0x0050#16
+def PMU_EVENT_L2D_CACHE_RD : (BitVec 16) := 0x0050#16
 
 
-noncomputable def PMU_EVENT_SAMPLE_POP : (BitVec 16) := 0x4000#16
+def PMU_EVENT_SAMPLE_POP : (BitVec 16) := 0x4000#16
 
 
-noncomputable def PMU_EVENT_SAMPLE_FEED : (BitVec 16) := 0x4001#16
+def PMU_EVENT_SAMPLE_FEED : (BitVec 16) := 0x4001#16
 
 
-noncomputable def PMU_EVENT_SAMPLE_FILTRATE : (BitVec 16) := 0x4002#16
+def PMU_EVENT_SAMPLE_FILTRATE : (BitVec 16) := 0x4002#16
 
 
-noncomputable def PMU_EVENT_SAMPLE_COLLISION : (BitVec 16) := 0x4003#16
+def PMU_EVENT_SAMPLE_COLLISION : (BitVec 16) := 0x4003#16
 
 
-noncomputable def PMU_EVENT_L2D_CACHE_LMISS_RD : (BitVec 16) := 0x4009#16
+def PMU_EVENT_L2D_CACHE_LMISS_RD : (BitVec 16) := 0x4009#16
 
 
-noncomputable def PMU_EVENT_LDST_ALIGN_LAT : (BitVec 16) := 0x4020#16
+def PMU_EVENT_LDST_ALIGN_LAT : (BitVec 16) := 0x4020#16
 
 
-noncomputable def PMU_EVENT_SVE_PRED_EMPTY_SPEC : (BitVec 16) := 0x8075#16
+def PMU_EVENT_SVE_PRED_EMPTY_SPEC : (BitVec 16) := 0x8075#16
 
 
-noncomputable def PMU_EVENT_SVE_PRED_PARTIAL_SPEC : (BitVec 16) := 0x8077#16
+def PMU_EVENT_SVE_PRED_PARTIAL_SPEC : (BitVec 16) := 0x8077#16
 
 
-noncomputable def PMU_EVENT_BRB_FILTRATE : (BitVec 16) := 0x811F#16
+def PMU_EVENT_BRB_FILTRATE : (BitVec 16) := 0x811F#16
 
 
-noncomputable def PMU_EVENT_SAMPLE_WRAP : (BitVec 16) := 0x8123#16
+def PMU_EVENT_SAMPLE_WRAP : (BitVec 16) := 0x8123#16
 
 
-noncomputable def PMU_EVENT_SAMPLE_FEED_BR : (BitVec 16) := 0x812A#16
+def PMU_EVENT_SAMPLE_FEED_BR : (BitVec 16) := 0x812A#16
 
 
-noncomputable def PMU_EVENT_SAMPLE_FEED_LD : (BitVec 16) := 0x812B#16
+def PMU_EVENT_SAMPLE_FEED_LD : (BitVec 16) := 0x812B#16
 
 
-noncomputable def PMU_EVENT_SAMPLE_FEED_ST : (BitVec 16) := 0x812C#16
+def PMU_EVENT_SAMPLE_FEED_ST : (BitVec 16) := 0x812C#16
 
 
-noncomputable def PMU_EVENT_SAMPLE_FEED_OP : (BitVec 16) := 0x812D#16
+def PMU_EVENT_SAMPLE_FEED_OP : (BitVec 16) := 0x812D#16
 
 
-noncomputable def PMU_EVENT_SAMPLE_FEED_EVENT : (BitVec 16) := 0x812E#16
+def PMU_EVENT_SAMPLE_FEED_EVENT : (BitVec 16) := 0x812E#16
 
 
-noncomputable def PMU_EVENT_SAMPLE_FEED_LAT : (BitVec 16) := 0x812F#16
+def PMU_EVENT_SAMPLE_FEED_LAT : (BitVec 16) := 0x812F#16
 
 
-noncomputable def PMU_EVENT_DSNP_HIT_RD : (BitVec 16) := 0x8194#16
+def PMU_EVENT_DSNP_HIT_RD : (BitVec 16) := 0x8194#16
 
 
-noncomputable def PMU_EVENT_L1D_CACHE_HITM_RD : (BitVec 16) := 0x8214#16
+def PMU_EVENT_L1D_CACHE_HITM_RD : (BitVec 16) := 0x8214#16
 
 
-noncomputable def PMU_EVENT_L2D_CACHE_HITM_RD : (BitVec 16) := 0x8215#16
+def PMU_EVENT_L2D_CACHE_HITM_RD : (BitVec 16) := 0x8215#16
 
 
-noncomputable def PMU_EVENT_L3D_CACHE_HITM_RD : (BitVec 16) := 0x8216#16
+def PMU_EVENT_L3D_CACHE_HITM_RD : (BitVec 16) := 0x8216#16
 
 
-noncomputable def PMU_EVENT_LL_CACHE_HITM_RD : (BitVec 16) := 0x8217#16
+def PMU_EVENT_LL_CACHE_HITM_RD : (BitVec 16) := 0x8217#16
 
 
-noncomputable def PMU_EVENT_L1D_LFB_HIT_RD : (BitVec 16) := 0x8244#16
+def PMU_EVENT_L1D_LFB_HIT_RD : (BitVec 16) := 0x8244#16
 
 
-noncomputable def PMU_EVENT_L2D_LFB_HIT_RD : (BitVec 16) := 0x8245#16
+def PMU_EVENT_L2D_LFB_HIT_RD : (BitVec 16) := 0x8245#16
 
 
-noncomputable def PMU_EVENT_L3D_LFB_HIT_RD : (BitVec 16) := 0x8246#16
+def PMU_EVENT_L3D_LFB_HIT_RD : (BitVec 16) := 0x8246#16
 
 
-noncomputable def PMU_EVENT_LL_LFB_HIT_RD : (BitVec 16) := 0x8247#16
+def PMU_EVENT_LL_LFB_HIT_RD : (BitVec 16) := 0x8247#16
 
 
 noncomputable def undefined_SecurityState (ℓ : ChoiceLabel) (_ : Unit) : SailM SecurityState := do
@@ -646,34 +646,34 @@ noncomputable def num_of_SecurityState (arg_ : SecurityState) : Int :=
   | .SS_Secure => 3
 
 
-noncomputable def M32_User : (BitVec 5) := 0b10000#5
+def M32_User : (BitVec 5) := 0b10000#5
 
 
-noncomputable def M32_FIQ : (BitVec 5) := 0b10001#5
+def M32_FIQ : (BitVec 5) := 0b10001#5
 
 
-noncomputable def M32_IRQ : (BitVec 5) := 0b10010#5
+def M32_IRQ : (BitVec 5) := 0b10010#5
 
 
-noncomputable def M32_Svc : (BitVec 5) := 0b10011#5
+def M32_Svc : (BitVec 5) := 0b10011#5
 
 
-noncomputable def M32_Monitor : (BitVec 5) := 0b10110#5
+def M32_Monitor : (BitVec 5) := 0b10110#5
 
 
-noncomputable def M32_Abort : (BitVec 5) := 0b10111#5
+def M32_Abort : (BitVec 5) := 0b10111#5
 
 
-noncomputable def M32_Hyp : (BitVec 5) := 0b11010#5
+def M32_Hyp : (BitVec 5) := 0b11010#5
 
 
-noncomputable def M32_Undef : (BitVec 5) := 0b11011#5
+def M32_Undef : (BitVec 5) := 0b11011#5
 
 
-noncomputable def M32_System : (BitVec 5) := 0b11111#5
+def M32_System : (BitVec 5) := 0b11111#5
 
 
-noncomputable def EL3 : (BitVec 2) := 0b11#2
+def EL3 : (BitVec 2) := 0b11#2
 
 
 noncomputable def undefined_ProcState (ℓ : ChoiceLabel) (_ : Unit) : SailM ProcState := do

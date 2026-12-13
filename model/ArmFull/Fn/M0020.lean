@@ -529,61 +529,61 @@ noncomputable def num_of_PGSe (arg_ : PGSe) : Int :=
   | .PGS_64KB => 2
 
 
-noncomputable def GPT_NoAccess : (BitVec 4) := 0b0000#4
+def GPT_NoAccess : (BitVec 4) := 0b0000#4
 
 
-noncomputable def GPT_Table : (BitVec 4) := 0b0011#4
+def GPT_Table : (BitVec 4) := 0b0011#4
 
 
-noncomputable def GPT_Block : (BitVec 4) := 0b0001#4
+def GPT_Block : (BitVec 4) := 0b0001#4
 
 
-noncomputable def GPT_Contig : (BitVec 4) := 0b0001#4
+def GPT_Contig : (BitVec 4) := 0b0001#4
 
 
-noncomputable def GPT_Secure : (BitVec 4) := 0b1000#4
+def GPT_Secure : (BitVec 4) := 0b1000#4
 
 
-noncomputable def GPT_NonSecure : (BitVec 4) := 0b1001#4
+def GPT_NonSecure : (BitVec 4) := 0b1001#4
 
 
-noncomputable def GPT_Root : (BitVec 4) := 0b1010#4
+def GPT_Root : (BitVec 4) := 0b1010#4
 
 
-noncomputable def GPT_Realm : (BitVec 4) := 0b1011#4
+def GPT_Realm : (BitVec 4) := 0b1011#4
 
 
-noncomputable def GPT_Any : (BitVec 4) := 0b1111#4
+def GPT_Any : (BitVec 4) := 0b1111#4
 
 
-noncomputable def GPTRange_4KB : Nat := 12
+def GPTRange_4KB : Nat := 12
 
 
-noncomputable def GPTRange_16KB : Nat := 14
+def GPTRange_16KB : Nat := 14
 
 
-noncomputable def GPTRange_64KB : Nat := 16
+def GPTRange_64KB : Nat := 16
 
 
-noncomputable def GPTRange_2MB : Nat := 21
+def GPTRange_2MB : Nat := 21
 
 
-noncomputable def GPTRange_32MB : Nat := 25
+def GPTRange_32MB : Nat := 25
 
 
-noncomputable def GPTRange_512MB : Nat := 29
+def GPTRange_512MB : Nat := 29
 
 
-noncomputable def GPTRange_1GB : Nat := 30
+def GPTRange_1GB : Nat := 30
 
 
-noncomputable def GPTRange_16GB : Nat := 34
+def GPTRange_16GB : Nat := 34
 
 
-noncomputable def GPTRange_64GB : Nat := 36
+def GPTRange_64GB : Nat := 36
 
 
-noncomputable def GPTRange_512GB : Nat := 39
+def GPTRange_512GB : Nat := 39
 
 
 noncomputable def undefined_GPTTable (ℓ : ChoiceLabel) (_ : Unit) : SailM GPTTable := do
@@ -604,13 +604,13 @@ noncomputable def undefined_GPTEntry (ℓ : ChoiceLabel) (_ : Unit) : SailM GPTE
            pa := w__4 }))
 
 
-noncomputable def SPEMaxAddrs : Nat := 32
+def SPEMaxAddrs : Nat := 32
 
 
-noncomputable def SPEMaxCounters : Nat := 32
+def SPEMaxCounters : Nat := 32
 
 
-noncomputable def SPEMaxRecordSize : Nat := 64
+def SPEMaxRecordSize : Nat := 64
 
 
 noncomputable def undefined_TimeStamp (ℓ : ChoiceLabel) (_ : Unit) : SailM TimeStamp := do
@@ -661,28 +661,28 @@ noncomputable def num_of_OpType (arg_ : OpType) : Int :=
   | .OpType_Other => 4
 
 
-noncomputable def SPEAddrPosPCVirtual : Nat := 0
+def SPEAddrPosPCVirtual : Nat := 0
 
 
-noncomputable def SPEAddrPosBranchTarget : Nat := 1
+def SPEAddrPosBranchTarget : Nat := 1
 
 
-noncomputable def SPEAddrPosDataVirtual : Nat := 2
+def SPEAddrPosDataVirtual : Nat := 2
 
 
-noncomputable def SPEAddrPosDataPhysical : Nat := 3
+def SPEAddrPosDataPhysical : Nat := 3
 
 
-noncomputable def SPEAddrPosPrevBranchTarget : Nat := 4
+def SPEAddrPosPrevBranchTarget : Nat := 4
 
 
-noncomputable def SPECounterPosTotalLatency : Nat := 0
+def SPECounterPosTotalLatency : Nat := 0
 
 
-noncomputable def SPECounterPosIssueLatency : Nat := 1
+def SPECounterPosIssueLatency : Nat := 1
 
 
-noncomputable def SPECounterPosTranslationLatency : Nat := 2
+def SPECounterPosTranslationLatency : Nat := 2
 
 
 noncomputable def undefined_CountOp (ℓ : ChoiceLabel) (_ : Unit) : SailM CountOp := do

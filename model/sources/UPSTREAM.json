@@ -53,7 +53,7 @@
     {"order": 1, "program": "postpass/packed_module_postpass.py", "sha256": "2933023bb15a513e4d7ee4236e1537ac31fb8e69e8c4cf28ade9363a06c380bc",
      "args": "--meta-import ArmFull/Defs.lean=ArmCert.BuildTools.ExposedRepr --meta-import Sail/Common.lean=ArmCert.BuildTools.ExposedRepr --meta-import Sail/ConcurrencyInterfaceV1.lean=ArmCert.BuildTools.ExposedRepr --meta-import Sail/ConcurrencyInterfaceV1.lean=ArmCert.BuildTools.ExposedHashable"},
     {"order": 2, "program": "postpass/expose_syntax_postpass.py", "sha256": "3a2beba5163798e8598779c6fb70828fa8ef7fc10d6804fcd91392586e126dc6", "args": ""},
-    {"order": 3, "program": "postpass/perf_postpass.py", "sha256": "59292c377bec9f557c9ed72efa2f5e42aee2f074abd9321a968a1c9f53d8310d", "args": "", "decision": "D553: L1-L3 + L5, L4 dropped"}
+    {"order": 3, "program": "postpass/perf_postpass.py", "sha256": "6f40c03cb04ce41dd12d615e2df70ed1c3ba59398f67a7ec93e103cc12587df9", "args": "", "decision": "D553: L1-L3 + L5, L4 dropped"}
   ],
   "history": {
     "v9_producer": "native-1, 2026-11-16, /home/doug/boss-scratch/armcert-native-1/model-revision-v9 (lost); raw output preserved at commit c0615b9e",

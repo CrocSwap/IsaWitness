@@ -288,7 +288,7 @@ noncomputable def num_of_TLBIMemAttr (arg_ : TLBIMemAttr) : Int :=
   | .TLBI_ExcludeXS => 1
 
 
-noncomputable def MAX_ZERO_BLOCK_SIZE : Nat := 2048
+def MAX_ZERO_BLOCK_SIZE : Nat := 2048
 
 
 noncomputable def undefined_VBitOp (ℓ : ChoiceLabel) (_ : Unit) : SailM VBitOp := do
@@ -414,43 +414,43 @@ noncomputable def num_of_CrossTriggerIn (arg_ : CrossTriggerIn) : Int :=
   | .CrossTriggerIn_TraceExtOut3 => 7
 
 
-noncomputable def DebugHalt_Breakpoint : (BitVec 6) := 0b000111#6
+def DebugHalt_Breakpoint : (BitVec 6) := 0b000111#6
 
 
-noncomputable def DebugHalt_EDBGRQ : (BitVec 6) := 0b010011#6
+def DebugHalt_EDBGRQ : (BitVec 6) := 0b010011#6
 
 
-noncomputable def DebugHalt_Step_Normal : (BitVec 6) := 0b011011#6
+def DebugHalt_Step_Normal : (BitVec 6) := 0b011011#6
 
 
-noncomputable def DebugHalt_Step_Exclusive : (BitVec 6) := 0b011111#6
+def DebugHalt_Step_Exclusive : (BitVec 6) := 0b011111#6
 
 
-noncomputable def DebugHalt_OSUnlockCatch : (BitVec 6) := 0b100011#6
+def DebugHalt_OSUnlockCatch : (BitVec 6) := 0b100011#6
 
 
-noncomputable def DebugHalt_ResetCatch : (BitVec 6) := 0b100111#6
+def DebugHalt_ResetCatch : (BitVec 6) := 0b100111#6
 
 
-noncomputable def DebugHalt_Watchpoint : (BitVec 6) := 0b101011#6
+def DebugHalt_Watchpoint : (BitVec 6) := 0b101011#6
 
 
-noncomputable def DebugHalt_HaltInstruction : (BitVec 6) := 0b101111#6
+def DebugHalt_HaltInstruction : (BitVec 6) := 0b101111#6
 
 
-noncomputable def DebugHalt_SoftwareAccess : (BitVec 6) := 0b110011#6
+def DebugHalt_SoftwareAccess : (BitVec 6) := 0b110011#6
 
 
-noncomputable def DebugHalt_ExceptionCatch : (BitVec 6) := 0b110111#6
+def DebugHalt_ExceptionCatch : (BitVec 6) := 0b110111#6
 
 
-noncomputable def DebugHalt_Step_NoSyndrome : (BitVec 6) := 0b111011#6
+def DebugHalt_Step_NoSyndrome : (BitVec 6) := 0b111011#6
 
 
-noncomputable def RCW64_PROTECTED_BIT : Nat := 52
+def RCW64_PROTECTED_BIT : Nat := 52
 
 
-noncomputable def RCW128_PROTECTED_BIT : Nat := 114
+def RCW128_PROTECTED_BIT : Nat := 114
 
 
 noncomputable def undefined_InterruptReq (ℓ : ChoiceLabel) (_ : Unit) : SailM InterruptReq := do
@@ -491,46 +491,46 @@ noncomputable def num_of___InstrEnc (arg_ : __InstrEnc) : Int :=
   | .__T32 => 3
 
 
-noncomputable def lst_64bv : (BitVec 2) := 0b01#2
+def lst_64bv : (BitVec 2) := 0b01#2
 
 
-noncomputable def lst_64b : (BitVec 2) := 0b10#2
+def lst_64b : (BitVec 2) := 0b10#2
 
 
-noncomputable def lst_64bv0 : (BitVec 2) := 0b11#2
+def lst_64bv0 : (BitVec 2) := 0b11#2
 
 
-noncomputable def CFG_ID_AA64PFR0_EL1_EL0 : (BitVec 4) := 0b0010#4
+def CFG_ID_AA64PFR0_EL1_EL0 : (BitVec 4) := 0b0010#4
 
 
-noncomputable def CFG_ID_AA64PFR0_EL1_EL1 : (BitVec 4) := 0b0001#4
+def CFG_ID_AA64PFR0_EL1_EL1 : (BitVec 4) := 0b0001#4
 
 
-noncomputable def CFG_ID_AA64PFR0_EL1_EL2 : (BitVec 4) := 0b0001#4
+def CFG_ID_AA64PFR0_EL1_EL2 : (BitVec 4) := 0b0001#4
 
 
-noncomputable def CFG_ID_AA64PFR0_EL1_EL3 : (BitVec 4) := 0b0001#4
+def CFG_ID_AA64PFR0_EL1_EL3 : (BitVec 4) := 0b0001#4
 
 
-noncomputable def CFG_PMCR_IDCODE : (BitVec 8) := 0b00000000#8
+def CFG_PMCR_IDCODE : (BitVec 8) := 0b00000000#8
 
 
-noncomputable def CFG_MPAM_none : (BitVec 4) := 0b0000#4
+def CFG_MPAM_none : (BitVec 4) := 0b0000#4
 
 
-noncomputable def CFG_MPAM_v0p1 : (BitVec 4) := 0b0000#4
+def CFG_MPAM_v0p1 : (BitVec 4) := 0b0000#4
 
 
-noncomputable def CFG_MPAM_v1p1 : (BitVec 4) := 0b0001#4
+def CFG_MPAM_v1p1 : (BitVec 4) := 0b0001#4
 
 
-noncomputable def CFG_MPAM_frac_none : (BitVec 4) := 0b0000#4
+def CFG_MPAM_frac_none : (BitVec 4) := 0b0000#4
 
 
-noncomputable def CFG_MPAM_frac_v0p1 : (BitVec 4) := 0b0001#4
+def CFG_MPAM_frac_v0p1 : (BitVec 4) := 0b0001#4
 
 
-noncomputable def CFG_MPAM_frac_v1p1 : (BitVec 4) := 0b0001#4
+def CFG_MPAM_frac_v1p1 : (BitVec 4) := 0b0001#4
 
 
 noncomputable def undefined_SRType (ℓ : ChoiceLabel) (_ : Unit) : SailM SRType := do
@@ -632,16 +632,16 @@ noncomputable def num_of_VBitOps (arg_ : VBitOps) : Int :=
   | .VBitOps_VBSL => 2
 
 
-noncomputable def DebugException_Breakpoint : (BitVec 4) := 0b0001#4
+def DebugException_Breakpoint : (BitVec 4) := 0b0001#4
 
 
-noncomputable def DebugException_BKPT : (BitVec 4) := 0b0011#4
+def DebugException_BKPT : (BitVec 4) := 0b0011#4
 
 
-noncomputable def DebugException_VectorCatch : (BitVec 4) := 0b0101#4
+def DebugException_VectorCatch : (BitVec 4) := 0b0101#4
 
 
-noncomputable def DebugException_Watchpoint : (BitVec 4) := 0b1010#4
+def DebugException_Watchpoint : (BitVec 4) := 0b1010#4
 
 
 noncomputable def undefined_HCR_EL2_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
