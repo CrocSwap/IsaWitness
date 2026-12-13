@@ -16,6 +16,14 @@ writing module files. pack.py decides the modules:
      set stays <= max_s, and the merge is accepted only if the plan's critical path (with the given ready times of
      external imports) does not grow. Modules on the critical path are never merged.
      A merged module is costed by Registry.pack: max(additive estimate, 0.93 x sum of members) (L4 lesson).
+  3. band (optional, manifest "band_levels": K > 1): a thin, deep dependency chain of cheap modules (each below
+     band_small_s, default small_s) pays one module's fixed cost (import loading) per level. Banding groups the cheap modules of K
+     consecutive module levels, splits each band into its connected components (modules of one unit group only),
+     and makes each component one module, so a chain pays the fixed cost once per K levels. A component is CONVEX (no path leaves it and comes
+     back), checked explicitly, so no cycle can form; a component above max_s is cut into consecutive-level
+     slices that fit. Band modules are costed additively (one fixed part plus the members' variable parts:
+     measured on Frame.Link, 0.77 s load per module plus 1.5 ms per theorem). Banding is kept only if the plan's
+     critical path (median) does not grow.
 
     pack.py MANIFEST.json [--out-dir DIR] [--plan PLAN.json] [--tree ROOT ...]
 
@@ -25,6 +33,8 @@ Manifest (JSON):
    "header": "module\\n",                    text placed before the imports of every module (optional)
    "preamble": "",                          text placed after the imports (optional; e.g. open/namespace)
    "max_s": 30, "small_s": 5, "cores": 20,  optional
+   "band_levels": 6,                        optional: band cheap modules of K consecutive levels (step 3; default off)
+   "band_small_s": 10,                      optional: "cheap" for banding means upper below this (default small_s)
    "ready": {"ArmModelIface.F": 45.0},      optional: predicted finish time of external imports (place.py gives it)
    "units": [{"id": "f1", "text": "theorem ...", "imports": ["ArmModelIface.F"], "deps": ["f0"],
               "group": "depth3", "extra": {"nodes": 812}, "hint_s": 0.4}]}
@@ -46,6 +56,8 @@ class Packer:
         self.max_s = float(manifest.get("max_s", 30))
         self.small_s = float(manifest.get("small_s", 5))
         self.cores = int(manifest.get("cores", 20))
+        self.band_levels = int(manifest.get("band_levels", 0))
+        self.band_small_s = float(manifest.get("band_small_s", self.small_s))
         self.ready = manifest.get("ready", {})
         self.units = {u["id"]: u for u in manifest["units"]}
         if len(self.units) != len(manifest["units"]):
@@ -278,6 +290,89 @@ class Packer:
                 bins.append({"members": [n], "anc": anc[n], "desc": desc[n], "bits": 1 << idx[n]})
         return mods, merges, tried, cp0
 
+    def band(self, mods):
+        """Step 3: one module per connected component of the cheap modules of K consecutive module levels.
+        Returns (mods, number of band modules made, modules absorbed)."""
+        K = self.band_levels
+        deps = self.graph_after(mods)
+        byid = {m["id"]: m for m in mods}
+        order, seen = [], set()
+        for r in byid:
+            st = [(r, iter(deps[r]))]
+            while st:
+                n, it = st[-1]
+                if n in seen:
+                    st.pop(); continue
+                for d in it:
+                    if d not in seen:
+                        st.append((d, iter(deps[d]))); break
+                else:
+                    seen.add(n); order.append(n); st.pop()
+        lv = {}
+        for n in order:
+            lv[n] = 1 + max((lv[d] for d in deps[n]), default=-1)
+        idx = {n: i for i, n in enumerate(order)}
+        anc = {}
+        for n in order:
+            b = 0
+            for d in deps[n]:
+                b |= anc[d] | (1 << idx[d])
+            anc[n] = b
+        desc = {n: 0 for n in order}
+        for n in reversed(order):
+            for d in deps[n]:
+                desc[d] |= desc[n] | (1 << idx[n])
+        cheap = {n for n in byid if byid[n]["upper"] < self.band_small_s}
+        par = {n: n for n in cheap}
+        def find(x):
+            while par[x] != x:
+                par[x] = par[par[x]]; x = par[x]
+            return x
+        grp = {n: frozenset(str(self.units[u].get("group", "")) for u in byid[n]["units"]) for n in cheap}
+        for n in cheap:
+            for d in deps[n]:
+                if d in cheap and lv[d] // K == lv[n] // K and grp[d] == grp[n]:
+                    par[find(d)] = find(n)
+        comps = collections.defaultdict(list)
+        for n in cheap:
+            comps[find(n)].append(n)
+        groups = []
+        for members in comps.values():
+            if len(members) < 2:
+                continue
+            members.sort(key=lambda n: (lv[n], n))
+            bits = 0
+            for n in members:
+                bits |= 1 << idx[n]
+            # convex: no outside module has an ancestor and a descendant in the component
+            if any(anc[x] & bits and desc[x] & bits for x in byid if not bits >> idx[x] & 1):
+                continue
+            # cut into consecutive-level slices that fit max_s (a level slice of a convex component is convex)
+            cur = []
+            for n in members:
+                trial = cur + [n]
+                if len(cur) and self.make([u for k in trial for u in byid[k]["units"]])["upper"] > self.max_s:
+                    groups.append(cur); cur = [n]
+                else:
+                    cur = trial
+            groups.append(cur)
+        groups = [g for g in groups if len(g) > 1]
+        if not groups:
+            return mods, 0, 0
+        gone = {n for g in groups for n in g}
+        out = [m for m in mods if m["id"] not in gone]
+        for g in groups:
+            units = [u for k in g for u in byid[k]["units"]]
+            c = self.make(units)
+            out.append({"id": min(g), "from": [f for k in g for f in byid[k].get("from", [k])], "units": units,
+                        "imports": c["imports"], "median": c["median"], "upper": c["upper"],
+                        "level": min(byid[k]["level"] for k in g), "band": True})
+        _, cp_before, _ = self.schedule(mods, deps, "median")
+        _, cp_after, _ = self.schedule(out, self.graph_after(out), "median")
+        if cp_after > cp_before + 1e-6:
+            return mods, 0, 0
+        return out, len(groups), len(gone)
+
     def mod_features(self, m):
         return cm.add([self.uf[u] for u in m["units"]], self.closure_of(m))
 
@@ -303,6 +398,9 @@ class Packer:
         self.orig = {m["id"]: m for m in mods}
         n_split = len(mods)
         merged, merges, tried, cp0 = self.merge(mods)
+        bands = absorbed = 0
+        if self.band_levels > 1:
+            merged, bands, absorbed = self.band(merged)
         merged.sort(key=lambda m: (m["level"], m["id"]))
         prefix = self.m["prefix"]
         width = max(4, len(str(len(merged))))
@@ -319,6 +417,7 @@ class Packer:
         summary = {"family": self.family, "calibrated": self.calibrated, "units": len(self.units),
                    "critical units (own module)": len(self.critical_units),
                    "modules after split": n_split, "modules": len(out), "merges": merges, "merge trials": tried,
+                   "band modules (modules absorbed)": [bands, absorbed],
                    "total median s": round(sum(m["median"] for m in merged), 1),
                    "total upper s": round(sum(m["upper"] for m in merged), 1),
                    "max module upper s": round(max(m["upper"] for m in merged), 1),
