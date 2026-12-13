@@ -9,7 +9,8 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 
 @[expose] public noncomputable section
 
-/-! # Location algebra: laws of `Loc.copy` (C4 split: PSTATE copies commute; public for the split) -/
+/-! # Location algebra: laws of `Loc.copy` (C4 split: PSTATE copies commute; public for the split)
+-/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 namespace IsaWitness.Std.UserView.LocAlg

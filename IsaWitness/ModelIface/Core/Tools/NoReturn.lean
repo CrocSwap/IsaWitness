@@ -3,9 +3,10 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
--- CORE: Generic no-return interface producer. Continuation sharing and constructor-case substitutions
--- require proof-aware composition; each emitted result is checked against the actual requested action by the kernel.
--- Named facts are explicit theorem inputs, not model authentication or permission to assume new premises.
+-- CORE: Generic no-return interface producer. Continuation sharing and constructor-case
+-- substitutions require proof-aware composition; each emitted result is checked against the actual
+-- requested action by the kernel. Named facts are explicit theorem inputs, not model authentication
+-- or permission to assume new premises.
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame
 public import ArmFull
 public meta import Lean
@@ -13,7 +14,9 @@ public meta import Lean
 meta section
 register_option isawitness.sourceFrame.noReturnFacts : String := {
   defValue := ""
-  descr := "Comma-separated fully qualified theorem names with a direct SuccessFrame.NeverReturns conclusion. Applying a fact must leave no proof goals or metavariables; full compiled axiom closure and model-origin checks remain separate."
+  descr := "Comma-separated fully qualified theorem names with a direct SuccessFrame.NeverReturns \
+      conclusion. Applying a fact must leave no proof goals or metavariables; full compiled axiom \
+          closure and model-origin checks remain separate."
 }
 end
 
@@ -31,7 +34,8 @@ theorem never_ite {ε σ α : Type} (p : Prop) (dec : Decidable p)
 
 meta section
 open Lean Meta Elab Command Term
-/-- Fully explicit global theorem facts only. Names select proof search; they never authenticate the model. -/
+/-- Fully explicit global theorem facts only. Names select proof search; they never authenticate the
+model. -/
 def checkedFacts : MetaM (Array (Name × Name)) := do
   let raw : String := (← getOptions).get `isawitness.sourceFrame.noReturnFacts ""
   let mut result := #[]
@@ -97,7 +101,8 @@ partial def proveCore (action : Expr) (known : Array (Expr × Expr))
       if head == jp then
         return mkAppN evidence args
     if head.isConstOf `EStateM.throw then
-      let .forallE _ _ result _ ← whnf (← inferType action) | throwError "throw: state binder missing"
+      let .forallE _ _ result _ ← whnf (← inferType action)
+                                            | throwError "throw: state binder missing"
       let result ← whnf result
       let parameters := result.getAppArgs
       unless result.isAppOfArity `EStateM.Result 3 do throwError "throw: unexpected result"
@@ -121,7 +126,8 @@ partial def proveCore (action : Expr) (known : Array (Expr × Expr))
         let reduced ← whnfCore action
         if reduced != action then return ← proveCore reduced known facts (depth+1)
         let some major := args[info.getMajorIdx]? | throwError "case: missing major"
-        unless major.isFVar do throwError "case: major is not a variable: {recursor}, {← ppExpr major}"
+        unless major.isFVar
+            do throwError "case: major is not a variable: {recursor}, {← ppExpr major}"
         let majorType ← whnf (← inferType major)
         let .const typeName _ := majorType.getAppFn | throwError "case: unknown data type"
         let .inductInfo data ← getConstInfo typeName | throwError "case: not data"
@@ -134,7 +140,8 @@ partial def proveCore (action : Expr) (known : Array (Expr × Expr))
             let target ← instantiateMVars (← branch.mvarId.getType)
             unless target.isAppOf `IsaWitness.Std.Kit.Core.SuccessFrame.NeverReturns do
               throwError "case: target changed"
-            let mapped := known.map fun (jp,proof) => (branch.subst.apply jp,branch.subst.apply proof)
+            let mapped := known.map fun (jp,proof) => (branch.subst.apply jp,branch.subst.apply
+                                                         proof)
             let proof ← proveCore target.getAppArgs.back! mapped facts (depth+1)
             branch.mvarId.assign proof
         let result ← instantiateMVars goal

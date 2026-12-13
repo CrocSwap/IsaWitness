@@ -20,33 +20,47 @@ public meta import Lean
 
 public section
 meta section
--- CORE: IsaWitness.Std.Kit.Pilot.Driver is meta-level tool code (drive_spec / drive_interface symbolic evaluator and emitters), not a proof about ArmFull; every emitted declaration is kernel-checked. Mechanism role.
-open Lean Meta Elab Command Term private def pilotLogWrite (path : System.FilePath) (s : String) : IO Unit := do IsaWitness.Std.Kit.Pilot.Log.writeFile path s
--- D4 (env prototype): build-tool-independent replacements for the per-file EVAL_* environment variables.
+-- CORE: IsaWitness.Std.Kit.Pilot.Driver is meta-level tool code (drive_spec / drive_interface
+-- symbolic evaluator and emitters), not a proof about ArmFull; every emitted declaration is
+-- kernel-checked. Mechanism role.
+open Lean Meta Elab Command Term private def pilotLogWrite (path : System.FilePath) (s : String) :
+                                           IO Unit := do IsaWitness.Std.Kit.Pilot.Log.writeFile path
+                                                           s
+-- D4 (env prototype): build-tool-independent replacements for the per-file EVAL_* environment
+-- variables.
 register_option pilot.emitWitness : Bool := {
   defValue := true
-  descr := "emit the generic choose-free witness companion; false requires an independently kernel-proved canonical public contract" }
+  descr := "emit the generic choose-free witness companion; false requires an independently \
+      kernel-proved canonical public contract" }
 register_option pilot.evalOpaqueCallees : String := {
   defValue := ""
-  descr := "comma-separated callee names drive_spec keeps opaque (replaces env EVAL_OPAQUE_CALLEES; env still honoured if unset)" }
+  descr := "comma-separated callee names drive_spec keeps opaque (replaces env \
+      EVAL_OPAQUE_CALLEES; env still honoured if unset)" }
 register_option pilot.contractArgs : String := {
   defValue := ""
-  descr := "explicit contract-argument map (dfc1 709e): 'C := (b := term) (b2 := term); C2 := ...'; terms elaborated in the consumer spec's binder scope" }
+  descr := "explicit contract-argument map (dfc1 709e): 'C := (b := term) (b2 := term); C2 := \
+      ...'; terms elaborated in the consumer spec's binder scope" }
 register_option pilot.keepEvalFacts : Bool := {
   defValue := false
-  descr := "fam-heaprows patch: keep spec facts that guided evaluation but are absent from the final proof term (as premises of the emitted theorem; sound: extra premises weaken the statement) instead of refusing (premise_min)" }
+  descr := "fam-heaprows patch: keep spec facts that guided evaluation but are absent from the \
+      final proof term (as premises of the emitted theorem; sound: extra premises weaken the \
+          statement) instead of refusing (premise_min)" }
 register_option pilot.emitTacticHeartbeats : Nat := {
   defValue := 4000
-  descr := "v21: heartbeat budget (thousands) for each optional emit tactic (main split/rfl attempt, _frame / _ok corollaries); exhausting it skips that output" }
-/-- v21: run an optional tactic under the emit heartbeat budget; any exception (incl. heartbeat exhaustion) = false. -/
+  descr := "v21: heartbeat budget (thousands) for each optional emit tactic (main split/rfl \
+      attempt, _frame / _ok corollaries); exhausting it skips that output" }
+/-- v21: run an optional tactic under the emit heartbeat budget; any exception (incl. heartbeat
+exhaustion) = false. -/
 def pilotBudgeted (act : TermElabM Unit) : TermElabM Bool := do
   let hb := pilot.emitTacticHeartbeats.get (← getOptions)
   tryCatchRuntimeEx
-    (do Core.withCurrHeartbeats <| withTheReader Core.Context (fun c => { c with maxHeartbeats := hb * 1000 }) act; pure true)
+    (do Core.withCurrHeartbeats <| withTheReader Core.Context
+          (fun c => { c with maxHeartbeats := hb * 1000 }) act; pure true)
     (fun _ => pure false)
 register_option pilot.emitSplitMax : Nat := {
   defValue := 32
-  descr := "v18: if the evaluated native decision tree has more leaves than this, skip the split-and-rfl emit tactic and state the decision tree directly (still kernel-checked)" }
+  descr := "v18: if the evaluated native decision tree has more leaves than this, skip the \
+      split-and-rfl emit tactic and state the decision tree directly (still kernel-checked)" }
 /-- v18: leaves of an ite/dite/casesOn decision tree (saturating at 100000). -/
 partial def nativeLeafCount (e : Expr) : Nat :=
   let f := e.getAppFn
@@ -56,16 +70,21 @@ partial def nativeLeafCount (e : Expr) : Nat :=
   else 1
 register_option pilot.emitCaseEqualities : Bool := {
   defValue := false
-  descr := "emit source-to-leaf equalities for each ite/dite native result path, preserving original premises and adding only actual branch guards" }
+  descr := "emit source-to-leaf equalities for each ite/dite native result path, preserving \
+      original premises and adding only actual branch guards" }
 register_option pilot.rhsLemmas : String := {
   defValue := ""
-  descr := "comma-separated definitions (unfolded) / theorems (rewritten) for a post-evaluation simp pass over the emitted RHS, with default simprocs (ground arithmetic), beta and zeta" }
+  descr := "comma-separated definitions (unfolded) / theorems (rewritten) for a post-evaluation \
+      simp pass over the emitted RHS, with default simprocs (ground arithmetic), beta and zeta" }
 register_option pilot.contracts : String := {
   defValue := ""
-  descr := "comma-separated interface-contract theorems (∀ args s premises, f args s = .ok v T); their callee heads are opaque and each call is rewritten by its contract, premises discharged from the fact set (undischarged = refusal)" }
+  descr := "comma-separated interface-contract theorems (∀ args s premises, f args s = .ok v T); \
+      their callee heads are opaque and each call is rewritten by its contract, premises \
+          discharged from the fact set (undischarged = refusal)" }
 register_option pilot.evalCompositionalNative : Bool := {
   defValue := false
-  descr := "compositional native evaluation (replaces env EVAL_COMPOSITIONAL_NATIVE=1; env still honoured)" }
+  descr := "compositional native evaluation (replaces env EVAL_COMPOSITIONAL_NATIVE=1; env still \
+      honoured)" }
 
 end
 @[expose] public section
@@ -86,7 +105,8 @@ def FrameOK {Regs : Type} {c : ChoiceSource} [Arch] {ε α : Type} (s : Sequenti
 def ResultOK {ε σ α : Type} (r : EStateM.Result ε σ α) : Prop := ∃ v t, r = .ok v t
 open Sail.ConcurrencyInterfaceV1 in
 /-- fam-crypto (Driver v12-val): decision-tree corollary with the common ok value exposed. -/
-def ValueOK {Regs : Type} {c : ChoiceSource} [Arch] {ε α : Type} (s : SequentialState Regs c) (V : α)
+def ValueOK {Regs : Type} {c : ChoiceSource} [Arch] {ε α : Type} (s : SequentialState Regs c)
+    (V : α)
     (r : EStateM.Result ε (SequentialState Regs c) α) : Prop :=
   ∃ t, r = .ok V t ∧ t.regs = s.regs ∧ t.mem = s.mem ∧ t.events = s.events
 end IsaWitness.Std.Kit.Pilot.Contract
@@ -95,7 +115,8 @@ meta section
 open Lean Meta Elab Command Term
 
 open Lean Meta in
-/-- fam-crypto (Driver v12-val): ok-leaf values of a canonical decision tree (ite / dite / ok / error);
+/-- fam-crypto (Driver v12-val): ok-leaf values of a canonical decision tree (ite / dite / ok /
+error);
 none if some leaf is of another shape or a value mentions a dite-bound hypothesis. -/
 partial def pilotTreeOkVals (e0 : Expr) : MetaM (Option (Array Expr)) := do
   let e := (← instantiateMVars e0).headBeta
@@ -109,7 +130,8 @@ partial def pilotTreeOkVals (e0 : Expr) : MetaM (Option (Array Expr)) := do
       match f with
       | .lam n ty body bi => withLocalDecl n bi ty fun h => do
           match (← pilotTreeOkVals (body.instantiate1 h)) with
-          | some vs => if vs.any (fun v => v.containsFVar h.fvarId!) then return none else return some vs
+          | some vs => if vs.any (fun v => v.containsFVar h.fvarId!)
+                                             then return none else return some vs
           | none => return none
       | _ => return none
     match (← br args[3]!), (← br args[4]!) with
@@ -146,7 +168,8 @@ abbrev EvalM := ReaderT Context (StateRefT Stats MetaM)
 
 def chain (p q : Expr) : MetaM Expr := do
   if (← IO.getEnv "EVAL_TRACE").isSome then
-    pilotLogWrite "logs/driver-chain.txt" s!"enter left={p.getAppFn.constName?} right={q.getAppFn.constName?}"
+    pilotLogWrite "logs/driver-chain.txt"
+        s!"enter left={p.getAppFn.constName?} right={q.getAppFn.constName?}"
   let result ← Lean.Meta.mkEqTrans p q
   if (← IO.getEnv "EVAL_TRACE").isSome then
     pilotLogWrite "logs/driver-chain.txt" "returned"
@@ -218,11 +241,16 @@ def normalizeState (e : Expr) : EvalM EvalResult := do
   let pf ← mkExpectedTypeHint (← mkEqRefl e) (← mkEq e out)
   certified e out pf
 
-/-- Resolve register-field projections through register writes in one structural pass, each step definitional:
-`Regs.f (R.set v regs)` is `Regs.f regs` when the register `R` leaves field `f`, and is `v` when `R` writes exactly
-field `f`; a projection of a constructor (e.g. `SequentialState.regs (SequentialState.mk ..)`) is its field. Each
-register is probed once per field on a fresh `Regs` (and value). A bounded simp pass peels one layer at a time and grows
-the bound proof of a lookup such as `FeatureImpl[i]!` as it goes, so long chains never reach a fixed point. -/
+/-- Resolve register-field projections through register writes in one structural pass, each step
+definitional:
+`Regs.f (R.set v regs)` is `Regs.f regs` when the register `R` leaves field `f`, and is `v` when `R`
+writes exactly
+field `f`; a projection of a constructor (e.g. `SequentialState.regs (SequentialState.mk ..)`) is
+its field. Each
+register is probed once per field on a fresh `Regs` (and value). A bounded simp pass peels one layer
+at a time and grows
+the bound proof of a lookup such as `FeatureImpl[i]!` as it goes, so long chains never reach a fixed
+point. -/
 def peelRegisterWrites (e : Expr) : MetaM Expr := do
   let skips ← IO.mkRef ({} : Std.HashMap (Name × Expr) Bool)
   let hits ← IO.mkRef ({} : Std.HashMap (Name × Expr) Bool)
@@ -234,7 +262,8 @@ def peelRegisterWrites (e : Expr) : MetaM Expr := do
     let mut changed := false
     for _ in [0:100000] do
       r := r.consumeMData
-      -- a projection of a constructor (e.g. `SequentialState.regs (SequentialState.mk ..)`): take the field
+      -- a projection of a constructor (e.g. `SequentialState.regs (SequentialState.mk ..)`): take
+      -- the field
       if let .const pf _ := r.getAppFn then
         if let some info ← getProjectionFnInfo? pf then
           if r.getAppNumArgs == info.numParams + 1 then
@@ -244,15 +273,18 @@ def peelRegisterWrites (e : Expr) : MetaM Expr := do
                 r := field
                 changed := true
                 continue
-      unless r.isAppOf ``Sail.ConcurrencyInterfaceV1.RegisterRef.set && r.getAppNumArgs == 5 do break
+      unless r.isAppOf ``Sail.ConcurrencyInterfaceV1.RegisterRef.set && r.getAppNumArgs == 5
+          do break
       let args := r.getAppArgs
       let key := (fn, args[2]!)
       let skip ← match (← skips.get)[key]? with
         | some b => pure b
         | none =>
           let b ← tryCatchRuntimeEx
-            (withLocalDeclD `probeRegs (← inferType args[4]!) fun fresh => withTransparency .default do
-              isDefEq (mkApp x.getAppFn (mkAppN r.getAppFn (args.set! 4 fresh))) (mkApp x.getAppFn fresh))
+            (withLocalDeclD `probeRegs (← inferType args[4]!)
+                                            fun fresh => withTransparency .default do
+              isDefEq (mkApp x.getAppFn (mkAppN r.getAppFn (args.set! 4 fresh)))
+                  (mkApp x.getAppFn fresh))
             (fun _ => pure false)
           skips.modify (·.insert key b)
           pure b
@@ -264,7 +296,8 @@ def peelRegisterWrites (e : Expr) : MetaM Expr := do
             let b ← tryCatchRuntimeEx
               (withLocalDeclD `probeRegs (← inferType args[4]!) fun fresh =>
                 withLocalDeclD `probeValue args[1]! fun value => withTransparency .default do
-                  isDefEq (mkApp x.getAppFn (mkAppN r.getAppFn ((args.set! 4 fresh).set! 3 value))) value)
+                  isDefEq (mkApp x.getAppFn (mkAppN r.getAppFn ((args.set! 4 fresh).set! 3 value)))
+                      value)
               (fun _ => pure false)
             hits.modify (·.insert key b)
             pure b
@@ -282,18 +315,22 @@ partial def normalizeValue (e : Expr) : EvalM EvalResult := do
   unless ty.isAppOf ``BitVec do
     let reducedTy ← whnf ty
     if let .const n _ := reducedTy.getAppFn then
-      let dataType : Bool ← if n == ``Nat || n == ``Int || n == ``Bool || n == ``Fin then pure false else do
+      let dataType : Bool ← if n == ``Nat || n == ``Int || n == ``Bool || n == ``Fin
+                              then pure false else do
         if (getStructureInfo? (← getEnv) n).isSome then pure true
         else
           match ← getConstInfo n with
-          | .inductInfo info => info.ctors.anyM fun ctor => return (← getConstInfoCtor ctor).numFields > 0
+          | .inductInfo info => info.ctors.anyM
+                                  fun ctor => return (← getConstInfoCtor ctor).numFields > 0
           | _ => pure false
       if dataType then
         -- Returned records are data. Normalize the fields a caller demands,
         -- rather than spending one paused simp pass on every unused field.
-        pilotLogWrite "logs/driver-value-phase.txt" s!"record projection enter type={n} head={e.getAppFn.constName?}"
+        pilotLogWrite "logs/driver-value-phase.txt"
+            s!"record projection enter type={n} head={e.getAppFn.constName?}"
         let r ← IsaWitness.Std.Kit.StepEval.recordProjectionSteps e
-        pilotLogWrite "logs/driver-value-phase.txt" s!"record projection returned type={n} head={r.expr.getAppFn.constName?}"
+        pilotLogWrite "logs/driver-value-phase.txt"
+            s!"record projection returned type={n} head={r.expr.getAppFn.constName?}"
         let mut cur := r.expr
         let mut pf := r.proof?.getD (← mkEqRefl e)
         let thms := c.simp.simpTheorems[0]!
@@ -340,9 +377,11 @@ partial def normalizeValue (e : Expr) : EvalM EvalResult := do
         throwError "record root normalization did not reach a fixpoint"
   let peeled ← peelRegisterWrites e
   let mut cur := peeled
-  let mut pf ← if peeled == e then mkEqRefl e else mkExpectedTypeHint (← mkEqRefl peeled) (← mkEq e peeled)
-  -- Each bounded simp pass may rewrite only part of the term (e.g. one `xs[i]!` of many feature lookups), so
-  -- iterate while the term changes; a term seen before is a real cycle and fails at once.
+  let mut pf ← if peeled == e then mkEqRefl e else mkExpectedTypeHint
+                                                     (← mkEqRefl peeled) (← mkEq e peeled)
+  -- Each bounded simp pass may rewrite only part of the term (e.g. one `xs[i]!` of many feature
+  -- lookups), so iterate while the term changes; a term seen before is a real cycle and fails at
+  -- once.
   let mut seen : Std.HashSet Expr := {}
   for _ in [0:512] do
     -- Keep symbolic joins available for projection and continuation sharing.
@@ -352,8 +391,10 @@ partial def normalizeValue (e : Expr) : EvalM EvalResult := do
         (as[1]!.hasFVar || as[1]!.hasLooseBVars) then
       return ← certified e cur pf
     pilotLogWrite "logs/driver-value-phase.txt" s!"scalar simp enter head={cur.getAppFn.constName?}"
-    let (r, _) ← IsaWitness.Std.Kit.StepEval.simpSteps cur c.simp c.procs none (some IsaWitness.Std.Kit.StepEval.DemandedProjection.normalize?)
-    pilotLogWrite "logs/driver-value-phase.txt" s!"scalar simp returned head={r.expr.getAppFn.constName?}"
+    let (r, _) ← IsaWitness.Std.Kit.StepEval.simpSteps cur c.simp c.procs none
+                   (some IsaWitness.Std.Kit.StepEval.DemandedProjection.normalize?)
+    pilotLogWrite "logs/driver-value-phase.txt"
+        s!"scalar simp returned head={r.expr.getAppFn.constName?}"
     let p ← match r.proof? with
       | some p => pure p
       | none => mkExpectedTypeHint (← mkEqRefl cur) (← mkEq cur r.expr)
@@ -361,11 +402,13 @@ partial def normalizeValue (e : Expr) : EvalM EvalResult := do
     pilotLogWrite "logs/driver-value-phase.txt" "scalar proof chain returned"
     if cur == r.expr then return ← certified e cur pf
     if seen.contains r.expr then
-      throwError "value normalization cycles (type {← ppExpr ty}, head {r.expr.getAppFn.constName?})"
+      throwError "value normalization cycles (type {← ppExpr ty}, head \
+          {r.expr.getAppFn.constName?})"
     seen := seen.insert cur
     cur := r.expr
   pilotLogWrite "logs/value-fixpoint-type.txt"
-    s!"type={← ppExpr ty} originalHead={e.getAppFn.constName?} finalHead={cur.getAppFn.constName?}\n"
+    s!"type={← ppExpr ty} originalHead={e.getAppFn.constName?} \
+        finalHead={cur.getAppFn.constName?}\n"
   throwError "value normalization did not reach a fixpoint"
 
 def scalarType (ty : Expr) : MetaM Bool := do
@@ -396,7 +439,8 @@ def prepareInputs (e : Expr) : EvalM (Option EvalResult) := do
   return none
 
 def align (e pf : Expr) : MetaM (Expr × Expr) := do
-  pilotLogWrite "logs/driver-align.txt" s!"infer enter {e.getAppFn.constName?} proof={pf.getAppFn.constName?}"
+  pilotLogWrite "logs/driver-align.txt"
+      s!"infer enter {e.getAppFn.constName?} proof={pf.getAppFn.constName?}"
   let some (_, lhs, rhs) := (← inferType pf).consumeMData.eq? | throwError "expected an equation"
   pilotLogWrite "logs/driver-align.txt" s!"defeq enter {e.getAppFn.constName?}"
   unless ← isDefEq lhs e do throwError "driver equation does not start at input"
@@ -434,9 +478,9 @@ def delta (e : Expr) : EvalM EvalResult := do
   if let some r := r? then
     let some pf := r.proof? | throwError "delta missing proof"
     return ⟨r.expr, pf⟩
-  -- A driven callee's native result (e.g. the right side of a `pilot.contracts` equation `f args s = f_native s args`
-  -- produced by `drive_interface`) is a definition whose body is a decision tree of results: unfold it in place
-  -- (definitional) and let the consuming bind continue on the tree.
+  -- A driven callee's native result (e.g. the right side of a `pilot.contracts` equation `f args s
+  -- = f_native s args` produced by `drive_interface`) is a definition whose body is a decision tree
+  -- of results: unfold it in place (definitional) and let the consuming bind continue on the tree.
   if let some u ← unfoldDefinition? e then
     let u := u.headBeta
     if isNativeResultTree u then
@@ -478,7 +522,8 @@ def arithmeticDecision (p : Expr) : MetaM (Option (Bool × Expr)) := do
     if seen.contains value then continue
     seen := seen.insert value
     if seen.size > 512 then
-      pilotLogWrite "logs/driver-arith-budget.txt" "skip: condition exceeds 512 distinct syntax nodes"
+      pilotLogWrite "logs/driver-arith-budget.txt"
+          "skip: condition exceeds 512 distinct syntax nodes"
       return none
     match value with
     | .app f a => pending := pending.push f |>.push a
@@ -494,7 +539,8 @@ def arithmeticDecision (p : Expr) : MetaM (Option (Bool × Expr)) := do
         unless decl.isImplementationDetail do
           if ← isProp decl.type then
             facts := decl.toExpr :: facts
-            for proj in ← IsaWitness.Std.Kit.StepEval.propFieldProjections decl.toExpr (instFin := false) do facts := proj :: facts
+            for proj in ← IsaWitness.Std.Kit.StepEval.propFieldProjections decl.toExpr
+                            (instFin := false) do facts := proj :: facts
       let goal ← mkFreshExprSyntheticOpaqueMVar (mkConst ``False)
       Lean.Elab.Tactic.Omega.omega facts goal.mvarId! {}
       let prf ← instantiateMVars goal
@@ -502,19 +548,22 @@ def arithmeticDecision (p : Expr) : MetaM (Option (Bool × Expr)) := do
       let prf ← mkLambdaFVars #[h] prf
       if negative then pure prf else mkAppM ``Classical.byContradiction #[prf]
   for negative in [false, true] do
-    pilotLogWrite "logs/driver-arith.txt" s!"enter negative={negative} outerHB={← Lean.getMaxHeartbeats}"
+    pilotLogWrite "logs/driver-arith.txt"
+        s!"enter negative={negative} outerHB={← Lean.getMaxHeartbeats}"
     let result? ← tryCatchRuntimeEx (do
       let prf ← withCurrHeartbeats <|
         withTheReader Core.Context (fun c => {c with maxHeartbeats := 1000000}) <|
           prove negative
       pure (some prf))
       (fun _ => pure none)
-    pilotLogWrite "logs/driver-arith.txt" s!"returned negative={negative} success={result?.isSome} outerHB={← Lean.getMaxHeartbeats}"
+    pilotLogWrite "logs/driver-arith.txt"
+        s!"returned negative={negative} success={result?.isSome} outerHB={← Lean.getMaxHeartbeats}"
     if let some prf := result? then
       recordExtraModUse (isMeta := false) `Init.Omega
       let decisionType := if negative then mkNot p else p
       let eqProof ← mkAppM ``eq_true #[prf]
-      let r ← IsaWitness.Std.Kit.StepEval.certify decisionType {expr := mkConst ``True, proof? := some eqProof}
+      let r ← IsaWitness.Std.Kit.StepEval.certify decisionType
+                {expr := mkConst ``True, proof? := some eqProof}
       let prf ← mkOfEqTrue r.proof?.get!
       return some (!negative, prf)
   return none
@@ -533,7 +582,8 @@ def conditional (e : Expr) : EvalM (Option EvalResult) := do
     let level ← getLevel args[0]!
     let pf := mkAppN (mkConst lemma [level])
       #[args[1]!,args[2]!,conditionProof,args[0]!,args[3]!,args[4]!]
-    let some (_, _, out) := (← inferType pf).consumeMData.eq? | throwError "conditional arithmetic proof malformed"
+    let some (_, _, out) := (← inferType pf).consumeMData.eq?
+                                 | throwError "conditional arithmetic proof malformed"
     let mut pf := pf
     let mut out := out
     for a in args.extract 5 args.size do
@@ -542,7 +592,8 @@ def conditional (e : Expr) : EvalM (Option EvalResult) := do
     return some ⟨out, pf⟩
   let c ← read
   let yesTy ← if e.getAppFn.isConstOf ``dite then mkArrow args[1]! args[0]! else pure args[0]!
-  let noTy ← if e.getAppFn.isConstOf ``dite then mkArrow (mkNot args[1]!) args[0]! else pure args[0]!
+  let noTy ← if e.getAppFn.isConstOf ``dite then mkArrow (mkNot args[1]!) args[0]!
+                                                   else pure args[0]!
   let result? ← tryCatchRuntimeEx (do
     pure (some (← withLocalDeclD `yesBranch yesTy fun y => do
     withLocalDeclD `noBranch noTy fun n => do
@@ -578,7 +629,8 @@ def conditional (e : Expr) : EvalM (Option EvalResult) := do
     (fun ex => do
       unless ex.isMaxHeartbeat do throw ex
       IsaWitness.Std.Kit.Pilot.Log.append "logs/driver-fallback.txt" fun h =>
-        h.putStrLn "Conditional simplification budget exhausted; retaining original condition for exhaustive split."
+        h.putStrLn "Conditional simplification budget exhausted; retaining original condition for \
+            exhaustive split."
       pure none)
   let some (out, pf) := result? | return none
   let mut out := out
@@ -734,7 +786,8 @@ def frameLocalEq? (left right : Expr) : MetaM (Option Expr) := do
             if pn != proj then thms ← thms.add (.other (← mkFreshUserName `frameCtxLookup)) #[] pn
     let context ← Simp.mkContext {maxSteps := 2000, dsimp := true, decide := false}
       #[thms] (← getSimpCongrTheorems)
-    let (reduced, _) ← IsaWitness.Std.Kit.StepEval.simpSteps target context #[← Simp.getSimprocs] none
+    let (reduced, _) ← IsaWitness.Std.Kit.StepEval.simpSteps target context
+                         #[← Simp.getSimprocs] none
     if reduced.expr.isConstOf ``True then
       if let some proof := reduced.proof? then return some (← mkOfEqTrue proof)
     return none) (fun _ => pure none)
@@ -862,8 +915,10 @@ partial def valueFrameEq? (lhs rhs : Expr) (depth : Nat := 0) : MetaM (Option Ex
         return some (← mkLambdaFVars #[h] proof)
       let some proof := proof? | return none
       proofs := proofs.push proof
-    let lemma := if f.isConstOf ``dite then ``IsaWitness.Std.Kit.StepRuntime.value_dite_eq else ``IsaWitness.Std.Kit.StepRuntime.value_ite_eq
-    let proof := mkAppN (mkConst lemma) #[coreType, ← inferType rhs, project, rhs, args[1]!, args[2]!,
+    let lemma := if f.isConstOf ``dite then ``IsaWitness.Std.Kit.StepRuntime.value_dite_eq
+                                              else ``IsaWitness.Std.Kit.StepRuntime.value_ite_eq
+    let proof := mkAppN (mkConst lemma) #[coreType, ← inferType rhs, project, rhs, args[1]!,
+                                                        args[2]!,
       args[3]!, args[4]!, proofs[0]!, proofs[1]!]
     return some (← hint proof)
   if let .const recName _ := f then
@@ -902,7 +957,8 @@ partial def projectedFrameEq? (project initial current : Expr)
       proofs := proofs.push proof
     let lemma := if f.isConstOf ``dite then ``IsaWitness.Std.Kit.StepRuntime.projected_dite_eq
       else ``IsaWitness.Std.Kit.StepRuntime.projected_ite_eq
-    return some (← mkAppM lemma #[project, initial, args[1]!, args[3]!, args[4]!, proofs[0]!, proofs[1]!])
+    return some (← mkAppM lemma #[project, initial, args[1]!, args[3]!, args[4]!, proofs[0]!,
+                            proofs[1]!])
   if let some proof ← valueFrameEq? actual expected (depth+1) then
     return some (← mkExpectedTypeHint proof (← mkEq actual expected))
   let projected ← withTransparency .all <| whnf actual
@@ -916,8 +972,10 @@ partial def projectedFrameEq? (project initial current : Expr)
   let path : System.FilePath := "logs/driver-projection-unknown.txt"
   let size : UInt64 ← if ← path.pathExists then do pure (← path.metadata).byteSize else pure 0
   if size < 12000 then
-    let text ← withOptions (fun options => options.set `pp.maxDepth (4 : Nat) |>.set `pp.maxSteps (200 : Nat)) do
-      pure s!"depth={depth} project={← ppExpr project} expected={← ppExpr expected} actual={← ppExpr actual}\n"
+    let text ← withOptions (fun options => options.set `pp.maxDepth (4 : Nat) |>.set `pp.maxSteps
+                                             (200 : Nat)) do
+      pure s!"depth={depth} project={← ppExpr project} expected={← ppExpr expected} \
+          actual={← ppExpr actual}\n"
     IsaWitness.Std.Kit.Pilot.Log.append path fun out => out.putStr text
   return none
 
@@ -944,7 +1002,8 @@ partial def nativeSuccessFrame? (project initial result : Expr)
       proofs := proofs.push proof
     let lemma := if f.isConstOf ``dite then ``IsaWitness.Std.Kit.StepRuntime.successFrame_dite
       else ``IsaWitness.Std.Kit.StepRuntime.successFrame_ite
-    return some (← mkAppM lemma #[project, initial, args[1]!, args[3]!, args[4]!, proofs[0]!, proofs[1]!])
+    return some (← mkAppM lemma #[project, initial, args[1]!, args[3]!, args[4]!, proofs[0]!,
+                            proofs[1]!])
   if f.isConstOf ``IsaWitness.Std.Kit.StepRuntime.nativeIntRangeLoop && args.size == 7 then
     let body := args[5]!
     let bodyFrame? ← forallTelescopeReducing (← inferType body) fun inputs _ => do
@@ -1053,7 +1112,8 @@ partial def nativeSuccessFrame? (project initial result : Expr)
           if !info.isRec && info.numIndices == 0 && info.ctors.length <= 16 then
             let saved ← saveState
             let proof? ← tryCatchRuntimeEx (do
-              let target ← mkAppM ``IsaWitness.Std.Kit.StepRuntime.SuccessFrame #[project, initial, result]
+              let target ← mkAppM ``IsaWitness.Std.Kit.StepRuntime.SuccessFrame
+                             #[project, initial, result]
               let goal ← mkFreshExprSyntheticOpaqueMVar target
               let (major, splitGoal) ← if discriminator.isFVar then
                   pure (discriminator.fvarId!, goal.mvarId!)
@@ -1113,20 +1173,23 @@ def reduceRestored (e : Expr) : MetaM Expr :=
             let inner := e.appArg!.headBeta
             if let some ctor ← isConstructorApp? inner then
               if let some field := inner.getAppArgs[ctor.numParams + info.i]? then
-                return .done (mkAppN field (e.getAppArgs.extract (info.numParams + 1) e.getAppNumArgs))
+                return .done (mkAppN field (e.getAppArgs.extract (info.numParams + 1)
+                    e.getAppNumArgs))
       return .done e)
 
 /-- Register-file field indices (constructor argument positions) that `result` may write:
 arguments of register-file constructor applications that are not the same field projection,
 and targets of `RegisterRef.set`. Over-approximation only guides lens choice. -/
-def writtenRegFields? (registerCtor : ConstructorVal) (result : Expr) : MetaM (Option (Array Nat)) := do
+def writtenRegFields? (registerCtor : ConstructorVal) (result : Expr) : MetaM
+    (Option (Array Nat)) := do
   let mut written : Std.HashSet Nat := {}
   let mut todo : Array Expr := #[result]
   let mut seen : Std.HashSet Expr := {}
   let regsTy := Lean.mkConst registerCtor.induct (registerCtor.levelParams.map mkLevelParam)
   let isSameField (i : Nat) (arg : Expr) : MetaM Bool := do
     match arg.consumeMData with
-    | .proj typeName idx _ => pure (typeName == registerCtor.induct && idx + registerCtor.numParams == i)
+    | .proj typeName idx _ => pure (typeName == registerCtor.induct && idx + registerCtor.numParams
+                                == i)
     | e =>
       if let .const name _ := e.getAppFn then
         if let some info ← getProjectionFnInfo? name then
@@ -1138,7 +1201,8 @@ def writtenRegFields? (registerCtor : ConstructorVal) (result : Expr) : MetaM (O
     if seen.contains e then continue
     seen := seen.insert e
     if seen.size > 400000 then return none
-    if e.isAppOf registerCtor.name && e.getAppNumArgs == registerCtor.numParams + registerCtor.numFields then
+    if e.isAppOf registerCtor.name && e.getAppNumArgs == registerCtor.numParams +
+        registerCtor.numFields then
       let args := e.getAppArgs
       for i in [registerCtor.numParams:args.size] do
         unless ← isSameField i args[i]! do written := written.insert i
@@ -1195,7 +1259,8 @@ def maskedRegsLens? (state result : Expr) : MetaM (Option (FrameLens × Expr)) :
     let selfProof ← mkLambdaFVars #[current]
       (← mkExpectedTypeHint (← mkEqRefl current) (← mkEq restored current))
     let some frame ← nativeSuccessFrame? project state result | return none
-    pilotLogWrite "logs/driver-masked-frame.txt" s!"PROVED_MASKED_REGISTER_FRAME written={written.toList}\n"
+    pilotLogWrite "logs/driver-masked-frame.txt"
+        s!"PROVED_MASKED_REGISTER_FRAME written={written.toList}\n"
     return some (⟨project, restore, selfProof⟩, frame)
 
 /-- Preserve the maximal set of independently proved record fields. Combining
@@ -1299,7 +1364,8 @@ def contractLhs? (body : Expr) : MetaM (Option (Expr × Nat)) := do
       unless b2.isAppOfArity ``And 2 do return none
       let some (_, l, r) := b2.appFn!.appArg!.eq? | return none
       unless r.isAppOfArity ``EStateM.Result.ok 5 && l.getAppFn.isConst do return none
-      unless b2.appArg!.isAppOfArity ``And 2 && b2.appArg!.appArg!.isAppOfArity ``And 2 && !b2.appArg!.appArg!.appArg!.isAppOfArity ``And 2 do return none
+      unless b2.appArg!.isAppOfArity ``And 2 && b2.appArg!.appArg!.isAppOfArity ``And 2 &&
+          !b2.appArg!.appArg!.appArg!.isAppOfArity ``And 2 do return none
       return some (l, 2)
 partial def peelExists {α} (b : Expr) (k : Expr → MetaM α) : MetaM α :=
   if b.isAppOfArity ``Exists 2 then lambdaTelescope b.appArg! fun _ b' => peelExists b' k else k b
@@ -1330,7 +1396,8 @@ def proveClosedNativeGuard (closed : Expr) : MetaM Bool := do
   let fail (reason : String) : MetaM Bool := do
     if closed.isAppOf ``Eq && closed.approxDepth < 40 then
       try
-        IsaWitness.Std.Kit.Pilot.Log.writeFile "logs/driver-guard-failure.txt" s!"reason={reason}\ngoal={closed}\n"
+        IsaWitness.Std.Kit.Pilot.Log.writeFile "logs/driver-guard-failure.txt"
+            s!"reason={reason}\ngoal={closed}\n"
       catch _ => pure ()
     return false
   let mv ← withLCtx {} {} <| mkFreshExprSyntheticOpaqueMVar closed
@@ -1349,8 +1416,9 @@ def proveClosedNativeGuard (closed : Expr) : MetaM Bool := do
       (solve | apply Int.mul_nonneg <;> first | decide | (solve | simp_all) | omega) |
       (split <;> first | decide | omega))))
   let messages ← Core.getMessageLog
-  -- The guard's own heartbeat budget covers the tactic AND the proof re-check (`check`, final `isDefEq`); the
-  -- re-check otherwise runs under the enclosing command's budget, which a long `drive_interface` can exhaust.
+  -- The guard's own heartbeat budget covers the tactic AND the proof re-check (`check`, final
+  -- `isDefEq`); the re-check otherwise runs under the enclosing command's budget, which a long
+  -- `drive_interface` can exhaust.
   let result ← tryCatchRuntimeEx (withCurrHeartbeats <| withTheReader Core.Context
       (fun c => {c with maxHeartbeats := 20000 * 1000}) <| do
     let remaining ← withTransparency .all <| withLCtx {} {} <| (Lean.Elab.Term.withoutErrToSorry <|
@@ -1359,16 +1427,20 @@ def proveClosedNativeGuard (closed : Expr) : MetaM Bool := do
     let proof ← instantiateMVars mv
     if proof.hasMVar || proof.hasSorry then return ← fail "proof has mvar or sorry"
     withLCtx {} {} <| check proof
-    unless ← isDefEq (← inferType proof) closed do return ← fail "proof type mismatch under caller transparency"
+    unless ← isDefEq (← inferType proof) closed
+                          do return ← fail "proof type mismatch under caller transparency"
     pure true) (fun ex => do
       let message ← ex.toMessageData.toString
       fail message)
   Core.setMessageLog messages
   return result
 
-/-- Definitional width normalization of a guard: beta-reduce, and replace `Sail.BitVec.length (e : BitVec w)` by its
-index `w` whenever `w` is closed (`length` is an `abbrev` for exactly that index). The result is definitionally equal to
-the input, so a proof of it is a proof of the guard; symbolic (non-closed) widths are left untouched. This removes
+/-- Definitional width normalization of a guard: beta-reduce, and replace `Sail.BitVec.length (e :
+BitVec w)` by its
+index `w` whenever `w` is closed (`length` is an `abbrev` for exactly that index). The result is
+definitionally equal to
+the input, so a proof of it is a proof of the guard; symbolic (non-closed) widths are left
+untouched. This removes
 dependence on a large operand `e` (e.g. a 31-way register read) that only occurs under `length`. -/
 def normalizeGuardWidths (e : Expr) : MetaM Expr := do
   let e ← Core.betaReduce e
@@ -1441,7 +1513,8 @@ partial def inspectNativePanic (term : Expr) (scope : Array Expr)
       else mkEq (term.getArg! 0) (term.getArg! 1)
     unless ← dischargeNativeGuard guard scope do
       unless ← dischargeNativeGuard (mkConst ``False) scope do
-        throwError "panic guard: checked conversion guard not proved on this path: {guard} (raw fvars={guard.hasFVar}, raw mvars={guard.hasMVar})"
+        throwError "panic guard: checked conversion guard not proved on this path: {guard} (raw \
+            fvars={guard.hasFVar}, raw mvars={guard.hasMVar})"
   if (fn.isConstOf ``ite || fn.isConstOf ``dite) && args.size >= 5 then
     let condition := args[1]!
     inspectNativePanic condition scope seen steps
@@ -1468,7 +1541,8 @@ partial def inspectNativePanic (term : Expr) (scope : Array Expr)
             let ty ← whnf (← inferType major)
             let levels := ty.getAppFn.constLevels!
             let params := ty.getAppArgs.extract 0 np
-            let minors := if isCases then args.extract (np+2) (np+2+nc) else args.extract (np+1) (np+1+nc)
+            let minors := if isCases then args.extract (np+2) (np+2+nc)
+                                            else args.extract (np+1) (np+1+nc)
             let extra := args.extract (np+2+nc) args.size
             for i in [0:nc] do
               let fields := (← getConstInfoCtor info.ctors[i]!).numFields
@@ -1477,7 +1551,8 @@ partial def inspectNativePanic (term : Expr) (scope : Array Expr)
                 let ctor := mkAppN (mkConst info.ctors[i]! levels) (params ++ values)
                 withLocalDeclD `panicConstructor (← mkEq major ctor) fun hypothesis => do
                   let nextScope := scope ++ values ++ #[hypothesis]
-                  inspectNativePanic (mkAppN (mkAppN minor values) extra).headBeta nextScope seen steps
+                  inspectNativePanic (mkAppN (mkAppN minor values) extra).headBeta nextScope seen
+                      steps
             return
   match term with
   | .lam name type body bi | .forallE name type body bi =>
@@ -1528,7 +1603,9 @@ partial def emitNativeCaseEqualities (base : Name) (source current proof : Expr)
           leaf := mkApp leaf extra
         let mut rules : SimpTheorems := {}
         rules ← rules.add (.other (← mkFreshUserName `caseEdge)) #[] edge
-        let context ← Simp.mkContext {maxSteps := 20000, beta := true, zeta := true, decide := false} #[rules] (← getSimpCongrTheorems)
+        let context ← Simp.mkContext
+                        {maxSteps := 20000, beta := true, zeta := true,
+                          decide := false} #[rules] (← getSimpCongrTheorems)
         let (next, _) ← Lean.Meta.simp current context
         if next.expr == current then
           throwError "case equation: dependent conditional could not be projected"
@@ -1545,14 +1622,17 @@ partial def emitNativeCaseEqualities (base : Name) (source current proof : Expr)
 
 register_option pilot.refusePanic : Bool := {
   defValue := true
-  descr := "refuse a native whose evaluated result still contains a panic leaf (panic! is default in proofs; dfc1 F1)"
+  descr := "refuse a native whose evaluated result still contains a panic leaf (panic! is default \
+      in proofs; dfc1 F1)"
 }
 register_option pilot.refuseSealed : Bool := {
   defValue := false
-  descr := "refuse a drive_spec whose native still contains model matcher / model function constants" }
+  descr := "refuse a drive_spec whose native still contains model matcher / model function \
+      constants" }
 
 syntax (name := driveCmd) "drive_spec " ident ", " ident " : " term : command
-syntax (name := driveInterfaceCmd) "drive_interface " ident ", " ident ", " ident " : " term : command
+syntax (name := driveInterfaceCmd) "drive_interface " ident ", " ident ", " ident " : " term :
+                  command
 end IsaWitness.Std.Kit.Stepping
 
 end

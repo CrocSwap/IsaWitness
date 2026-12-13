@@ -3,7 +3,8 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
--- CORE: MetaM finite-control search constructs kernel-checked coverage and branch-congruence certificates for bounded scalar alternatives; no architecture-specific proof is assumed.
+-- CORE: MetaM finite-control search constructs kernel-checked coverage and branch-congruence
+-- certificates for bounded scalar alternatives; no architecture-specific proof is assumed.
 public import Lean
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
 public import Lean.Util.ShareCommon
@@ -32,7 +33,8 @@ def cover (width : Nat) : MetaM (Array Expr × Expr × Expr) := do
   return (values, proposition, ← mkDecideProof proposition)
 
 /-- Select only small controls actually used by the normalized frontier. -/
-def choose (frontier : Expr) (maxWidth : Nat := 4) (excluded : Array Expr := #[]) : MetaM (Option (Expr × Nat)) := do
+def choose (frontier : Expr) (maxWidth : Nat := 4) (excluded : Array
+                                                  Expr := #[]) : MetaM (Option (Expr × Nat)) := do
   let mut chosen : Option (Expr × Nat) := none
   for id in (collectFVars {} frontier).fvarSet.toList do
     let value := mkFVar id
@@ -70,7 +72,8 @@ partial def branches {σ : Type}
     proofs := proofs.push proof
   let proof ← mkAppM ``IsaWitness.Std.Kit.StepRuntime.split_control
     #[condition,e,natives[0]!,natives[1]!,proofs[0]!,proofs[1]!]
-  let some (_,lhs,out) := (← inferType proof).consumeMData.eq? | throwError "finite split is not an equation"
+  let some (_,lhs,out) := (← inferType proof).consumeMData.eq?
+                               | throwError "finite split is not an equation"
   unless ← isDefEq lhs e do throwError "finite split does not start at its input"
   let left := natives[0]!.bindingBody!
   let right := natives[1]!.bindingBody!

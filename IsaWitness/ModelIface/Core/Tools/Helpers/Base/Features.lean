@@ -10,7 +10,8 @@ public import Sail.ConcurrencyInterfaceV1
 
 public noncomputable section
 
-/-! Feature lookup. `featureAt r f` is the frozen model's Boolean answer for feature `f`: the `FeatureImpl` slot that
+/-! Feature lookup. `featureAt r f` is the frozen model's Boolean answer for feature `f`: the
+`FeatureImpl` slot that
 `IsFeatureImplemented` reads, addressed by the typed `Feature` enum. -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 namespace IsaWitness.Std

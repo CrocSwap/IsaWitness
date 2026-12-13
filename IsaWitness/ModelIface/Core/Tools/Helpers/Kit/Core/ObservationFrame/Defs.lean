@@ -6,7 +6,8 @@ module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.ObservationFrame.Defs
 -- CORE: Generic projection-preservation algebra for every result of a state/error monad.
--- No source operation, machine configuration, success, termination or deployment witness is assumed.
+-- No source operation, machine configuration, success, termination or deployment witness is
+-- assumed.
 public import Sail
 
 @[expose] public noncomputable section

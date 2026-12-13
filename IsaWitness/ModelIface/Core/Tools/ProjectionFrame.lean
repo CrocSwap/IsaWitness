@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 -- CORE: Bounded proof-producing source adapter for projection preservation.
--- Every result is kernel checked. Unknown source forms and recursion refuse; actual until loops use symbolic induction.
+-- Every result is kernel checked. Unknown source forms and recursion refuse; actual until loops use
+-- symbolic induction.
 public import IsaWitness.ModelIface.Core.Tools.NoReturn
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.RmwFrame
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrameLeaves
@@ -19,7 +20,8 @@ meta section
 open Lean Meta Elab Command Term
 namespace IsaWitness.Std.Kit.Tools.ProjectionFrame
 
-/-- Step-by-step progress of `source_projection_frame` (`set_option trace.Kit.projectionFrame true`). -/
+/-- Step-by-step progress of `source_projection_frame` (`set_option trace.Kit.projectionFrame
+true`). -/
 initialize registerTraceClass `Kit.projectionFrame
 private inductive FrameMode where
   | allResults
@@ -36,11 +38,15 @@ private def frameType (mode : FrameMode) (project action : Expr) : MetaM Expr :=
 
 register_option isawitness.sourceFrame.writeTactic : String := {
   defValue := ""
-  descr := "Tactic (source text) for a write premise `project (stateOf (write s)) = project s` that definitional     unfolding and value framing leave open; set by `source_footprint_frame` (Kit.Tools.FootprintProjection)"
+  descr := "Tactic (source text) for a write premise `project (stateOf (write s)) = project s` \
+      that definitional     unfolding and value framing leave open; set by \
+          `source_footprint_frame` (Kit.Tools.FootprintProjection)"
 }
 
-/-- Opt-in write-premise fallback (`isawitness.sourceFrame.writeTactic`): unfold the projection's head definition
-and every `Footprint` constant, then run the configured tactic on `lhs = rhs`. `none` unless it closes the goal
+/-- Opt-in write-premise fallback (`isawitness.sourceFrame.writeTactic`): unfold the projection's
+head definition
+and every `Footprint` constant, then run the configured tactic on `lhs = rhs`. `none` unless it
+closes the goal
 without holes; the proof is kernel-checked with the rest. -/
 private def writeTacticEq? (project lhs rhs : Expr) : MetaM (Option Expr) := do
   let raw := isawitness.sourceFrame.writeTactic.get (← getOptions)
@@ -58,13 +64,15 @@ private def writeTacticEq? (project lhs rhs : Expr) : MetaM (Option Expr) := do
     | .error e => throwError "projection frame: writeTactic does not parse: {e}"
   -- a failed attempt may log (e.g. unsolved goals); keep the message log as it was
   let messages := (← getThe Core.State).messages
-  -- `.inl msgs`: the tactic recovered from errors (its proof contains `sorry`, or it logged an error);
-  -- `.inr r`: the ordinary outcome (`some` proof, or `none` when not closed)
+  -- `.inl msgs`: the tactic recovered from errors (its proof contains `sorry`, or it logged an
+  -- error); `.inr r`: the ordinary outcome (`some` proof, or `none` when not closed)
   let outcome : Sum (List String) (Option Expr) ← try
     let goal ← mkFreshExprSyntheticOpaqueMVar (← mkEq lhs' rhs')
     let rest ← Lean.Elab.Term.TermElabM.run' <| Lean.Elab.Term.withoutErrToSorry <|
-      Lean.Elab.Tactic.run goal.mvarId! (Lean.Elab.Tactic.withoutRecover (Lean.Elab.Tactic.evalTactic stx))
-    -- errors the tactic run logged (a nested elaboration can log an error and leave a synthetic `sorry`)
+      Lean.Elab.Tactic.run goal.mvarId! (Lean.Elab.Tactic.withoutRecover
+          (Lean.Elab.Tactic.evalTactic stx))
+    -- errors the tactic run logged (a nested elaboration can log an error and leave a synthetic
+    -- `sorry`)
     let added := (← getThe Core.State).messages.toList.drop messages.toList.length
     let errs := added.filter (·.severity == .error)
     let texts ← errs.mapM (·.toString)
@@ -72,23 +80,27 @@ private def writeTacticEq? (project lhs rhs : Expr) : MetaM (Option Expr) := do
     let proof ← instantiateMVars goal
     if proof.hasSorry || !errs.isEmpty then pure (.inl texts) else
     if !rest.isEmpty || proof.hasMVar then
-      trace[Kit.projectionFrame] m!"writeTactic did not close the premise ({rest.length} goals left, or an incomplete proof)"
+      trace[Kit.projectionFrame]
+          m!"writeTactic did not close the premise ({rest.length} goals left, or an incomplete \
+              proof)"
       pure (.inr none)
     else
       let lctx ← getLCtx
       let stray := (collectFVars {} proof).fvarIds.filter (!lctx.contains ·)
       if !stray.isEmpty then
-        trace[Kit.projectionFrame] m!"writeTactic proof has {stray.size} variables outside the context"
+        trace[Kit.projectionFrame]
+            m!"writeTactic proof has {stray.size} variables outside the context"
         pure (.inr none)
       else pure (.inr (some (← mkExpectedTypeHint proof (← mkEq lhs rhs))))
   catch e =>
     modifyThe Core.State fun st => { st with messages }
     trace[Kit.projectionFrame] m!"writeTactic failed on {lhs'} = {rhs'}: {e.toMessageData}"
     pure (.inr none)
-  -- Last gate before the term enters the summary: a tactic that recovered from errors fails loudly, with the errors
-  -- (e.g. a write outside the footprint), instead of being a silent "not closed".
+  -- Last gate before the term enters the summary: a tactic that recovered from errors fails loudly,
+  -- with the errors (e.g. a write outside the footprint), instead of being a silent "not closed".
   match outcome with
-  | .inl msgs => throwError "projection frame: writeTactic `{raw}` recovered from errors on {lhs'} = {rhs'}: {msgs}"
+  | .inl msgs => throwError "projection frame: writeTactic `{raw}` recovered from errors on {lhs'} \
+      = {rhs'}: {msgs}"
   | .inr r => return r
 
 -- Close each conversion at the kernel boundary instead of unfolding arbitrary
@@ -130,7 +142,8 @@ private def splitRecursor? (target : Expr) (recursor : Name) (args : Array Expr)
     for branch in ← splitGoal.cases majorVar do
       branch.mvarId.withContext do
         let expected ← instantiateMVars (← branch.mvarId.getType)
-        let some proof ← close expected | throwError "projection frame: constructor branch remains open"
+        let some proof ← close expected
+                           | throwError "projection frame: constructor branch remains open"
         unless ← isDefEq (← inferType proof) expected do
           throwError "projection frame: constructor branch changed its target"
         branch.mvarId.assign proof
@@ -192,7 +205,8 @@ private partial def proveNever (action : Expr) (depth : Nat := 0) : MetaM Expr :
         mkLambdaFVars #[value] (← proveNever (mkApp next value) (depth+1))
       let ordinary? ← tryCatchRuntimeEx (do
         let proof ← checkRequested
-          (← mkAppM `IsaWitness.Std.Kit.Core.SuccessFrame.never_bind_right #[first,next,tailProof]) target
+          (← mkAppM `IsaWitness.Std.Kit.Core.SuccessFrame.never_bind_right #[first,next,tailProof])
+               target
         pure (some proof)) (fun _ => pure none)
       if let some proof := ordinary? then return some proof
       let firstHead := first.getAppFn
@@ -233,11 +247,14 @@ private partial def proveNever (action : Expr) (depth : Nat := 0) : MetaM Expr :
     let firstProof ← proveNever first (depth+1)
     try
       return ← checkRequested
-        (← mkAppM `IsaWitness.Std.Kit.Core.SuccessFrame.never_bind_left #[first,next,firstProof]) target
+        (← mkAppM `IsaWitness.Std.Kit.Core.SuccessFrame.never_bind_left #[first,next,firstProof])
+             target
     catch _ =>
       return ← checkRequested
-        (← mkAppM `IsaWitness.Std.Kit.Core.SuccessFrame.never_except_bind_left #[first,next,firstProof]) target
-  if head.isConstOf `liftM || head.isConstOf `MonadLiftT.monadLift || head.isConstOf `MonadLift.monadLift ||
+        (← mkAppM `IsaWitness.Std.Kit.Core.SuccessFrame.never_except_bind_left
+             #[first,next,firstProof]) target
+  if head.isConstOf `liftM || head.isConstOf `MonadLiftT.monadLift || head.isConstOf
+      `MonadLift.monadLift ||
       head.isConstOf `ExceptT.lift then
     let source := args.back!
     let never ← proveNever source (depth+1)
@@ -259,7 +276,8 @@ private partial def proveNever (action : Expr) (depth : Nat := 0) : MetaM Expr :
         (← mkAppM `IsaWitness.Std.Kit.Core.SuccessFrame.never_map #[source,mapping,never]) target
     catch _ =>
       return ← checkRequested
-        (← mkAppM `IsaWitness.Std.Kit.Core.SuccessFrame.never_except_map #[source,mapping,never]) target
+        (← mkAppM `IsaWitness.Std.Kit.Core.SuccessFrame.never_except_map #[source,mapping,never])
+             target
   if action.isLambda then
     let .forallE name stateType _ info ← whnf (← inferType action) |
       throwError "projection frame: no-return primitive has no state binder"
@@ -311,8 +329,8 @@ private partial def proveNever (action : Expr) (depth : Nat := 0) : MetaM Expr :
 mutual
   private partial def prove (cache : Cache) (project action : Expr) (depth : Nat) : MetaM Expr := do
     let key := action.consumeMData.headBeta
-    -- The caches are IO refs and survive `saveState`/`restore`: an entry whose callee summaries were rolled back
-    -- with a failed attempt is dropped, not reused.
+    -- The caches are IO refs and survive `saveState`/`restore`: an entry whose callee summaries
+    -- were rolled back with a failed attempt is dropped, not reused.
     let env ← getEnv
     if let some cached := (← cache.actions.get)[key]? then
       unless cached.getUsedConstants.all env.contains do
@@ -336,10 +354,12 @@ mutual
       if (`ArmFull.Functions).isPrefixOf root && !project.hasFVar &&
           !segment.startsWith "match_" && !segment.startsWith "_sparseCasesOn" then
         let useSummary (name : Name) : MetaM Expr := do
-          if segment == "DecodePGS" then trace[Kit.projectionFrame] m!"DecodePGS summary application"
+          if segment == "DecodePGS" then trace[Kit.projectionFrame]
+                                           m!"DecodePGS summary application"
           let proof := mkAppN (mkConst name) args
           let expected ← frameType cache.mode project action
-          if segment == "DecodePGS" then trace[Kit.projectionFrame] m!"DecodePGS expected type built"
+          if segment == "DecodePGS" then trace[Kit.projectionFrame]
+                                           m!"DecodePGS expected type built"
           let actual ← inferType proof
           if segment == "DecodePGS" then
             trace[Kit.projectionFrame] m!"DecodePGS summary type inferred"
@@ -347,7 +367,8 @@ mutual
             trace[Kit.projectionFrame] m!"summary statement: {← ppExpr actual}"
           unless ← isDefEq actual expected do
             throwError "projection frame: callee summary changed the requested action"
-          if segment == "DecodePGS" then trace[Kit.projectionFrame] m!"DecodePGS summary statement verified"
+          if segment == "DecodePGS" then trace[Kit.projectionFrame]
+                                           m!"DecodePGS summary statement verified"
           mkExpectedTypeHint proof expected
         if let some name := (← cache.summaries.get).find? root then
           if env.contains name then return ← useSummary name
@@ -357,7 +378,8 @@ mutual
         let info ← getConstInfo root
         let buildSummary : MetaM (Option Name) := withLCtx {} {} do
           forallTelescope info.type fun parameters _ => do
-            if parameters.size != args.size || !info.levelParams.isEmpty || !levels.isEmpty then return none
+            if parameters.size != args.size || !info.levelParams.isEmpty || !levels.isEmpty
+                then return none
             for parameter in parameters do
               let type ← inferType parameter
               if type.isForall || type.getUsedConstants.any (fun n =>
@@ -371,10 +393,12 @@ mutual
               let proof ← checkRequested proof expected
               let type ← mkForallFVars parameters expected
               let value ← mkLambdaFVars parameters proof
-              if value.hasMVar || value.hasSorry then throwError "projection frame: incomplete universal summary"
+              if value.hasMVar || value.hasSorry
+                  then throwError "projection frame: incomplete universal summary"
               let name ← mkFreshUserName (cache.stem.str "_callee")
               if value.hasFVar then
-                throwError "projection frame: callee summary for {root} keeps free variables (prover bug)"
+                throwError "projection frame: callee summary for {root} keeps free variables \
+                    (prover bug)"
               addDecl (.thmDecl {name,levelParams := [],type,value})
               trace[Kit.projectionFrame] m!"checked universal source frame {root}"
               return some name
@@ -392,8 +416,10 @@ mutual
     if !proof.hasMVar then cache.actions.modify (·.insert key proof)
     return proof
 
-  private partial def proveCore (cache : Cache) (project action : Expr) (depth : Nat) : MetaM Expr := do
-    if depth > 512 then throwError "projection frame: structural budget exhausted at {action.getAppFn.constName?}"
+  private partial def proveCore (cache : Cache) (project action : Expr) (depth : Nat) : MetaM
+                    Expr := do
+    if depth > 512 then throwError "projection frame: structural budget exhausted at \
+        {action.getAppFn.constName?}"
     let action := action.consumeMData.headBeta
     if let .letE _ _ value body _ := action then
       return ← prove cache project (body.instantiate1 value) (depth+1)
@@ -453,7 +479,8 @@ mutual
         `Sail.ConcurrencyInterfaceV1.PreSail.readBytes_state else
         `Sail.ConcurrencyInterfaceV1.PreSail.readByte_state
       let identity := mkAppN (mkConst identityTheorem) args
-      let proof ← mkAppM (frameLaw cache.mode `IsaWitness.Std.Kit.Core.ObservationFrame.state_identity_preserves)
+      let proof ← mkAppM (frameLaw cache.mode
+                    `IsaWitness.Std.Kit.Core.ObservationFrame.state_identity_preserves)
         #[project,action,identity]
       return proof
     if head.isConstOf `Functor.map || head.isConstOf `EStateM.map then
@@ -462,7 +489,8 @@ mutual
       let frame ← prove cache project source (depth+1)
       let target ← frameType cache.mode project action
       let proof ← try
-        let proof ← mkAppM (frameLaw cache.mode `IsaWitness.Std.Kit.Core.ObservationFrame.map_preserves)
+        let proof ← mkAppM (frameLaw cache.mode
+                      `IsaWitness.Std.Kit.Core.ObservationFrame.map_preserves)
           #[project,source,mapping,frame]
         unless ← isDefEq (← inferType proof) target do throwError "transformer map"
         pure proof
@@ -476,12 +504,14 @@ mutual
         head.isConstOf `Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.run then
       let source := args.back!
       let frame ← prove cache project source (depth+1)
-      let proof ← mkAppM (frameLaw cache.mode `IsaWitness.Std.Kit.Core.SourceLoopFrames.early_return_run_preserves)
+      let proof ← mkAppM (frameLaw cache.mode
+                    `IsaWitness.Std.Kit.Core.SourceLoopFrames.early_return_run_preserves)
         #[project,source,frame]
       unless ← isDefEq (← inferType proof) (← frameType cache.mode project action) do
         throwError "projection frame: early-return law does not match source"
       return proof
-    if head.isConstOf `liftM || head.isConstOf `MonadLiftT.monadLift || head.isConstOf `MonadLift.monadLift ||
+    if head.isConstOf `liftM || head.isConstOf `MonadLiftT.monadLift || head.isConstOf
+        `MonadLift.monadLift ||
         head.isConstOf `ExceptT.lift then
       let source := args.back!
       let frame ← prove cache project source (depth+1)
@@ -493,7 +523,8 @@ mutual
       let output ← whnf result.getAppArgs.back!
       unless output.isAppOfArity `Except 2 do
         throwError "projection frame: lift is neither identity nor an exception transformer"
-      let proof ← mkAppOptM (frameLaw cache.mode `IsaWitness.Std.Kit.Core.ObservationFrame.except_lift_preserves)
+      let proof ← mkAppOptM (frameLaw cache.mode
+                    `IsaWitness.Std.Kit.Core.ObservationFrame.except_lift_preserves)
         #[none,some output.getAppArgs[0]!,none,none,none,some project,some source,some frame]
       unless ← isDefEq (← inferType proof) target do
         throwError "projection frame: lift law does not match source"
@@ -505,7 +536,8 @@ mutual
         throwError "projection frame: list body has unexpected type"
       let bodyFrame ← withLocalDecl name info domain fun value => do
         mkLambdaFVars #[value] (← prove cache project (mkApp body value) (depth+1))
-      let proof ← mkAppM (frameLaw cache.mode `IsaWitness.Std.Kit.Core.SourceLoopFrames.list_forM_preserves)
+      let proof ← mkAppM (frameLaw cache.mode
+                    `IsaWitness.Std.Kit.Core.SourceLoopFrames.list_forM_preserves)
         #[project,values,body,bodyFrame]
       return proof
     if head.isConstOf `IntRange.forIn'.loop && args.size >= 5 then
@@ -520,17 +552,20 @@ mutual
         mkLambdaFVars parameters (← prove cache project (mkAppN body parameters) (depth+1))
       let target ← frameType cache.mode project action
       let proof ← try
-        let proof ← mkAppM (frameLaw cache.mode `IsaWitness.Std.Kit.Core.SourceLoopFrames.int_range_loop_preserves)
+        let proof ← mkAppM (frameLaw cache.mode
+                      `IsaWitness.Std.Kit.Core.SourceLoopFrames.int_range_loop_preserves)
           #[project,range,body,bodyFrame,value,index,aligned]
         unless ← isDefEq (← inferType proof) target do throwError "transformer range"
         pure proof
       catch _ =>
-        mkAppM (frameLaw cache.mode `IsaWitness.Std.Kit.Core.SourceLoopFrames.int_range_loop_except_preserves)
+        mkAppM (frameLaw cache.mode
+            `IsaWitness.Std.Kit.Core.SourceLoopFrames.int_range_loop_except_preserves)
           #[project,range,body,bodyFrame,value,index,aligned]
       unless ← isDefEq (← inferType proof) target do
         throwError "projection frame: integer range law changed the source loop"
       return proof
-    if (head.isConstOf `ArmFull.sailUntilFuelM || head.isConstOf `ArmFull.sailWhileFuelM) && args.size >= 4 then
+    if (head.isConstOf `ArmFull.sailUntilFuelM || head.isConstOf `ArmFull.sailWhileFuelM) &&
+        args.size >= 4 then
       let fuel := args[args.size-4]!
       let condition := args[args.size-3]!
       let initial := args[args.size-2]!
@@ -547,32 +582,37 @@ mutual
         let law := if head.isConstOf `ArmFull.sailUntilFuelM then
           `IsaWitness.Std.Kit.Core.SourceLoopFrames.until_preserves else
           `IsaWitness.Std.Kit.Core.SourceLoopFrames.while_preserves
-        let proof ← mkAppM (frameLaw cache.mode law) #[project,fuel,condition,initial,body,conditionProof,bodyProof]
+        let proof ← mkAppM (frameLaw cache.mode law)
+                      #[project,fuel,condition,initial,body,conditionProof,bodyProof]
         unless ← isDefEq (← inferType proof) target do throwError "except loop"
         pure proof
       catch _ =>
         let law := if head.isConstOf `ArmFull.sailUntilFuelM then
           `IsaWitness.Std.Kit.Core.SourceLoopFrames.until_except_preserves else
           `IsaWitness.Std.Kit.Core.SourceLoopFrames.while_except_preserves
-        mkAppM (frameLaw cache.mode law) #[project,fuel,condition,initial,body,conditionProof,bodyProof]
+        mkAppM (frameLaw cache.mode law)
+            #[project,fuel,condition,initial,body,conditionProof,bodyProof]
       unless ← isDefEq (← inferType proof) target do
         throwError "projection frame: loop law does not match actual source"
       return proof
     if head.isConstOf `ArmFull.sailWhileFuelM then
       throwError "projection frame: while law required; refusing concrete fuel unfolding" 
-    -- Read-modify-write of one register: `readReg R >>= fun w => [m >>= fun x =>] writeReg R (g w x) [>>= k]`.
-    -- The written value is tied to the value read: the middle action `m` (which must not use `w`) is framed
-    -- for the projection AND for `R` itself (by this walker, with `R` as the projection), then the write is
-    -- checked on states. The continuation `k` must use neither `w` nor `x`. Every law is a kernel-checked
-    -- lemma (`rmw_preserves`) and the reassociation is checked against the requested action.
+    -- Read-modify-write of one register: `readReg R >>= fun w => [m >>= fun x =>] writeReg R (g w
+    -- x) [>>= k]`. The written value is tied to the value read: the middle action `m` (which must
+    -- not use `w`) is framed for the projection AND for `R` itself (by this walker, with `R` as the
+    -- projection), then the write is checked on states. The continuation `k` must use neither `w`
+    -- nor `x`. Every law is a kernel-checked lemma (`rmw_preserves`) and the reassociation is
+    -- checked against the requested action.
     if (head.isConstOf `Bind.bind || head.isConstOf `EStateM.bind) && args.size >= 2 then
       let first := args[args.size-2]!.consumeMData
       let next := args.back!.consumeMData
       let isBind (e : Expr) : Bool :=
-        (e.getAppFn.isConstOf `Bind.bind || e.getAppFn.isConstOf `EStateM.bind) && e.getAppNumArgs >= 2
+        (e.getAppFn.isConstOf `Bind.bind || e.getAppFn.isConstOf `EStateM.bind) && e.getAppNumArgs
+            >= 2
       let isWrite (e : Expr) : Bool :=
         (e.getAppFn.isConstOf `ArmFull.writeReg ||
-          e.getAppFn.isConstOf `Sail.ConcurrencyInterfaceV1.PreSail.writeReg) && e.getAppNumArgs >= 2
+          e.getAppFn.isConstOf `Sail.ConcurrencyInterfaceV1.PreSail.writeReg) && e.getAppNumArgs >=
+              2
       let isRead := first.getAppFn.isConstOf `ArmFull.readReg ||
         first.getAppFn.isConstOf `Sail.ConcurrencyInterfaceV1.PreSail.readReg
       if isRead && first.getAppNumArgs >= 1 then
@@ -613,25 +653,33 @@ mutual
               let v := wr.getAppArgs.back!
               return some (some m, ← mkLambdaFVars #[w, x] v, k?)
           let stateType := (← whnf (← inferType project)).bindingDomain!
-          -- Only when the projection observes `R`: if writing an arbitrary value keeps the projection
-          -- definitionally, the generic bind rule already handles the block and this rule steps aside.
+          -- Only when the projection observes `R`: if writing an arbitrary value keeps the
+          -- projection definitionally, the generic bind rule already handles the block and this
+          -- rule steps aside.
           let observes ← if shape?.isNone then pure false else
-            withLocalDecl `s .default stateType fun state => withLocalDecl `v .default wty fun v => do
+            withLocalDecl `s .default stateType fun state => withLocalDecl `v .default wty
+                                                               fun v => do
               let write ← mkAppM `ArmFull.writeReg #[reg, v]
-              let lhs := mkApp project (← mkAppM `IsaWitness.Std.Kit.Core.ObservationFrame.stateOf #[mkApp write state])
+              let lhs := mkApp project (← mkAppM `IsaWitness.Std.Kit.Core.ObservationFrame.stateOf
+                                            #[mkApp write state])
               let same ← try isDefEq lhs (mkApp project state) catch _ => pure false
               let same ← if same || cache.checkedLeaves.isEmpty then pure same else do
                 let wTarget ← frameType cache.mode project write
-                return (← ProjectionFrameLeaves.checkedFact? wTarget write cache.checkedLeaves).isSome
+                return (← ProjectionFrameLeaves.checkedFact? wTarget write
+                            cache.checkedLeaves).isSome
               pure !same
           if let some (m?, g, k?) := shape?.filter (fun _ => observes) then
             let target ← frameType cache.mode project action
-            let law (n : String) := frameLaw cache.mode (Name.str `IsaWitness.Std.Kit.Core.ObservationFrame n)
-            -- the write premise, on states: `project (stateOf (writeReg R (g (R.get s.regs) [x]) s)) = project s`
+            let law (n : String) := frameLaw cache.mode
+                                      (Name.str `IsaWitness.Std.Kit.Core.ObservationFrame n)
+            -- the write premise, on states: `project (stateOf (writeReg R (g (R.get s.regs) [x])
+            -- s)) = project s`
             let writeKeeps (xs : Array Expr) (state : Expr) : MetaM Expr := do
-              let read ← mkAppM `Sail.ConcurrencyInterfaceV1.RegisterRef.get #[reg, ← mkProjection state `regs]
+              let read ← mkAppM `Sail.ConcurrencyInterfaceV1.RegisterRef.get
+                           #[reg, ← mkProjection state `regs]
               let write ← mkAppM `ArmFull.writeReg #[reg, g.beta (#[read] ++ xs)]
-              let lhs := mkApp project (← mkAppM `IsaWitness.Std.Kit.Core.ObservationFrame.stateOf #[mkApp write state])
+              let lhs := mkApp project (← mkAppM `IsaWitness.Std.Kit.Core.ObservationFrame.stateOf
+                                            #[mkApp write state])
               let rhs := mkApp project state
               -- default transparency: `.all` can unfold irreducible bit-vector operations
               if ← (try isDefEq lhs rhs catch _ => pure false) then
@@ -641,14 +689,16 @@ mutual
                 | none => match ← writeTacticEq? project lhs rhs with
                   | some proof => pure proof
                   | none => throwError "projection frame: read-modify-write changes the projection"
-            -- Seal a write premise as its own theorem, closed over the local context it uses: checked
-            -- here at default transparency and by the kernel, so the final `.all` check sees a constant.
+            -- Seal a write premise as its own theorem, closed over the local context it uses:
+            -- checked here at default transparency and by the kernel, so the final `.all` check
+            -- sees a constant.
             let sealPremise (hg : Expr) : MetaM Expr := do
               let hg ← instantiateMVars hg
               let lctx ← getLCtx
               let mut used : Array Expr := #[]
               for decl in lctx.getFVars.reverse do
-                if hg.containsFVar decl.fvarId! || used.any (fun u => (lctx.get! u.fvarId!).type.containsFVar decl.fvarId!) then
+                if hg.containsFVar decl.fvarId! || used.any
+                    (fun u => (lctx.get! u.fvarId!).type.containsFVar decl.fvarId!) then
                   used := used.push decl
               let ordered := used.reverse
               let value ← mkLambdaFVars ordered hg
@@ -667,7 +717,8 @@ mutual
                   mkLambdaFVars #[state] (← writeKeeps #[] state))
                 match k? with
                 | none => mkAppM (law "rmw0_preserves") #[project, reg, g, hg]
-                | some k => mkAppM (law "rmw0_bind_preserves") #[project, reg, g, k, hg, ← contFrame k]
+                | some k => mkAppM (law "rmw0_bind_preserves")
+                              #[project, reg, g, k, hg, ← contFrame k]
               | some m =>
                 let regProj ← withLocalDecl `s .default stateType fun state => do
                   mkLambdaFVars #[state] (← mkAppM `Sail.ConcurrencyInterfaceV1.RegisterRef.get
@@ -682,10 +733,12 @@ mutual
                     mkLambdaFVars #[state, x] (← writeKeeps #[x] state))
                 match k? with
                 | none => mkAppM (law "rmw_preserves") #[project, reg, m, g, hmR, hmP, hg]
-                | some k => mkAppM (law "rmw_bind_preserves") #[project, reg, m, g, k, hmR, hmP, hg, ← contFrame k]
+                | some k => mkAppM (law "rmw_bind_preserves")
+                              #[project, reg, m, g, k, hmR, hmP, hg, ← contFrame k]
             -- the lemma states the source's own shape, so this check is structural
             unless ← isDefEq (← inferType proof) target do
-              throwError "projection frame: read-modify-write lemma does not match the requested action"
+              throwError "projection frame: read-modify-write lemma does not match the requested \
+                  action"
             return ← mkExpectedTypeHint proof target
     if (head.isConstOf `Bind.bind || head.isConstOf `EStateM.bind) && args.size >= 2 then
       let first := args[args.size-2]!
@@ -699,7 +752,8 @@ mutual
       if depth < 35 then trace[Kit.projectionFrame] m!"bind parts complete depth={depth}"
       let target ← frameType cache.mode project action
       let proof ← try
-        let proof ← mkAppM (frameLaw cache.mode `IsaWitness.Std.Kit.Core.ObservationFrame.bind_preserves)
+        let proof ← mkAppM (frameLaw cache.mode
+                      `IsaWitness.Std.Kit.Core.ObservationFrame.bind_preserves)
           #[project,first,next,firstProof,restProof]
         unless ← isDefEq (← inferType proof) target do throwError "transformer"
         pure proof
@@ -733,14 +787,16 @@ mutual
       let lemma := if dependent then
         `IsaWitness.Std.Kit.Core.ObservationFrame.dite_preserves else
         `IsaWitness.Std.Kit.Core.ObservationFrame.ite_preserves
-      return ← mkAppM (frameLaw cache.mode lemma) #[project,args[1]!,args[3]!,args[4]!,proofs[0]!,proofs[1]!]
+      return ← mkAppM (frameLaw cache.mode lemma)
+                 #[project,args[1]!,args[3]!,args[4]!,proofs[0]!,proofs[1]!]
     -- Only direct result-producing lambdas may close by projection reduction.
     -- Named model calls are explicitly unfolded one head at a time below.
     if action.isLambda then
       let .forallE name stateType _ info ← whnf (← inferType action) |
         throwError "projection frame: missing state"
       let proof ← withLocalDecl name info stateType fun state => do
-        let observed ← mkAppM `IsaWitness.Std.Kit.Core.ObservationFrame.stateOf #[mkApp action state]
+        let observed ← mkAppM `IsaWitness.Std.Kit.Core.ObservationFrame.stateOf
+                         #[mkApp action state]
         let lhs := mkApp project observed
         let rhs := mkApp project state
         let proof ← if ← withTransparency .all (isDefEq lhs rhs) then
@@ -750,8 +806,10 @@ mutual
             | none => match ← writeTacticEq? project lhs rhs with
             | some proof => pure proof
             | none => do
-              let detail ← withOptions (fun o => o.set `pp.maxDepth (8 : Nat) |>.set `pp.maxSteps (600 : Nat)) (ppExpr action)
-              throwError "projection frame: source changes or does not expose projection; action={detail}" 
+              let detail ← withOptions (fun o => o.set `pp.maxDepth (8 : Nat) |>.set `pp.maxSteps
+                                                   (600 : Nat)) (ppExpr action)
+              throwError "projection frame: source changes or does not expose projection; \
+                  action={detail}" 
         mkLambdaFVars #[state] proof
       let proof ← if cache.mode == .successfulReturns then
         mkAppM `IsaWitness.Std.Kit.Core.SuccessFrame.from_all #[project,action,proof]
@@ -773,7 +831,8 @@ mutual
           let equationName ← mkFreshUserName `source_frame_match_equation
           -- addDecl invokes the kernel on the actual rfl source equation.
           -- No Meta defeq search substitutes for this checked bridge.
-          addDecl (.thmDecl { name := equationName, levelParams := [], type := equationType, value := equationProof })
+          addDecl (.thmDecl { name := equationName,
+                              levelParams := [], type := equationType, value := equationProof })
           let equation := mkAppN (mkConst equationName) parameters
           let predicate ← withLocalDeclD `sourceAction (← inferType action) fun value => do
             mkLambdaFVars #[value] (← frameType cache.mode project value)
@@ -810,7 +869,8 @@ mutual
     throwError "projection frame: unsupported action head={head.constName?} {← ppExpr action}"
 end
 
-private def elaborateInput (mode : FrameMode) (name input projection : Syntax) : CommandElabM Unit := do
+private def elaborateInput (mode : FrameMode) (name input projection : Syntax) : CommandElabM
+          Unit := do
   let name := (← getCurrNamespace) ++ name.getId
   liftTermElabM do
     let input ← elabTerm input none
@@ -825,13 +885,15 @@ private def elaborateInput (mode : FrameMode) (name input projection : Syntax) :
       let environment ← getEnv
       let some index := environment.getModuleIdxFor? root |
         throwError "projection frame: root is not imported from frozen source"
-      -- The root is an imported frozen model function, or an imported standard-library definition (for
-      -- example a literal suffix of a model function, whose equality to the model is its own theorem).
-      -- Either way the generated proof is about the requested action itself and is kernel checked.
+      -- The root is an imported frozen model function, or an imported standard-library definition
+      -- (for example a literal suffix of a model function, whose equality to the model is its own
+      -- theorem). Either way the generated proof is about the requested action itself and is kernel
+      -- checked.
       let rootModule := environment.header.moduleNames[index.toNat]!
       unless ((`ArmFull.Functions).isPrefixOf root && (`ArmFull.Fn).isPrefixOf rootModule) ||
           ((`IsaWitness.Std).isPrefixOf root && (`IsaWitness.Std).isPrefixOf rootModule) do
-        throwError "projection frame: expected an imported frozen model action or standard-library suffix" 
+        throwError "projection frame: expected an imported frozen model action or standard-library \
+            suffix" 
       let actions ← IO.mkRef ({} : Std.HashMap Expr Expr)
       let summaries ← IO.mkRef ({} : NameMap Name)
       let pending ← IO.mkRef ({} : NameSet)
@@ -847,7 +909,9 @@ private def elaborateInput (mode : FrameMode) (name input projection : Syntax) :
       withTransparency .all (check proof)
       if proof.hasMVar || proof.hasSorry then throwError "projection frame: incomplete proof"
       addDecl (.thmDecl {name,levelParams := [],type,value := proof})
-      logInfo m!"source projection frame {name}: checked actual source; mode={if mode == .allResults then "all results" else "successful returns"}; no frame premise supplied"
+      logInfo m!"source projection frame {name}: checked actual source; \
+          mode={if mode == .allResults then "all results" else "successful
+              returns"}; no frame premise supplied"
 
 syntax (name := sourceProjectionFrameCmd)
   "source_projection_frame " ident " : " term " using " term : command
@@ -868,7 +932,8 @@ def elaborateSuccess : CommandElab := fun stx => do
 macro "exception_tail_frame " name:ident " : " input:term " using " projection:term : command =>
   `(source_projection_frame $name : $input using $projection)
 /-- Alias of `source_success_projection_frame`, kept for exception-entry suffix users. -/
-macro "exception_tail_success_frame " name:ident " : " input:term " using " projection:term : command =>
+macro "exception_tail_success_frame " name:ident " : " input:term " using " projection:term :
+    command =>
   `(source_success_projection_frame $name : $input using $projection)
 end IsaWitness.Std.Kit.Tools.ProjectionFrame
 end

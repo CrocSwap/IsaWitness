@@ -8,10 +8,11 @@ public meta import Lean
 
 @[expose] public section
 
--- CORE: proof-producing search for "this action never ends in an architectural (`.User`) exception".
--- Shape follows IsaWitness.Std.Kit.Tools.NoReturn (join points, constructor cases, model unfolding); the
--- bind rule needs both sides, throws must be non-`.User`, and primitive leaves close by a fixed tactic.
--- Every emitted theorem is checked by the kernel; unknown forms refuse.
+-- CORE: proof-producing search for "this action never ends in an architectural (`.User`)
+-- exception". Shape follows IsaWitness.Std.Kit.Tools.NoReturn (join points, constructor cases,
+-- model unfolding); the bind rule needs both sides, throws must be non-`.User`, and primitive
+-- leaves close by a fixed tactic. Every emitted theorem is checked by the kernel; unknown forms
+-- refuse.
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull
 
@@ -20,27 +21,33 @@ set_option autoImplicit false
 
 /-- Every architectural (`.User`) exception `action` ends in satisfies `P`, from any state. -/
 @[expose]
-def NoUserBut {σ α : Type} (P : ArmFull.exception → Prop) (action : EStateM (Sail.Error ArmFull.exception) σ α) :
+def NoUserBut {σ α : Type} (P : ArmFull.exception → Prop)
+    (action : EStateM (Sail.Error ArmFull.exception) σ α) :
     Prop :=
   ∀ before e after, action before = .error (.User e) after → P e
 
 /-- `action` never ends in an architectural (`.User`) exception, from any state. -/
-@[expose, reducible] def NoUser {σ α : Type} (action : EStateM (Sail.Error ArmFull.exception) σ α) : Prop :=
+@[expose, reducible] def NoUser {σ α : Type} (action : EStateM (Sail.Error ArmFull.exception) σ α) :
+                       Prop :=
   NoUserBut (fun _ => False) action
 
-/-! ## Early-return blocks (`SailME`): no `.User` error, and no `.User` error carried in the early-return channel -/
+/-! ## Early-return blocks (`SailME`): no `.User` error, and no `.User` error carried in the
+early-return channel -/
 
 abbrev EM (σ : Type) := EStateM (Sail.Error ArmFull.exception) σ
 abbrev EE (γ : Type) := Sail.Error ArmFull.exception ⊕ γ
 
-/-- An early-return block never ends in a `.User` error and never returns `.inl (.User _)` (which `run`
+/-- An early-return block never ends in a `.User` error and never returns `.inl (.User _)` (which
+`run`
 re-raises). -/
 @[expose]
 def NoUserEBut {σ γ β : Type} (P : ArmFull.exception → Prop) (x : ExceptT (EE γ) (EM σ) β) : Prop :=
-  NoUserBut (σ := σ) (α := Except (EE γ) β) P x ∧ ∀ s e t, x s = .ok (.error (.inl (.User e))) t → P e
+  NoUserBut (σ := σ) (α := Except (EE γ) β) P x ∧ ∀ s e t, x s = .ok (.error (.inl (.User e))) t → P
+                             e
 
 /-- `NoUserEBut` with no `.User` exception allowed. -/
-@[expose, reducible] def NoUserE {σ γ β : Type} (x : ExceptT (EE γ) (EM σ) β) : Prop := NoUserEBut (fun _ => False) x
+@[expose, reducible] def NoUserE {σ γ β : Type} (x : ExceptT (EE γ) (EM σ) β) :
+                       Prop := NoUserEBut (fun _ => False) x
 
 open Lean Meta Elab Term Command
 
@@ -55,7 +62,8 @@ meta def judgeType (pred action : Expr) : MetaM Expr := do
   if ← isE action then mkAppM ``NoUserEBut #[pred, action] else mkAppM ``NoUserBut #[pred, action]
 
 meta def checkLaw (pred proof action : Expr) (what : String) : TermElabM Expr := do
-  -- The conversion from the law's statement to the requested action is left to the kernel (final `check`).
+  -- The conversion from the law's statement to the requested action is left to the kernel (final
+  -- `check`).
   let _ := what
   mkExpectedTypeHint proof (← judgeType pred action)
 

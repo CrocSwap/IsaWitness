@@ -3,7 +3,8 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
--- CORE: Generic success-only projection-frame algebra for EStateM and IntRange loops; induction/restoration compose preserved fields without asserting frames on error results.
+-- CORE: Generic success-only projection-frame algebra for EStateM and IntRange loops;
+-- induction/restoration compose preserved fields without asserting frames on error results.
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
 
 @[expose] public section

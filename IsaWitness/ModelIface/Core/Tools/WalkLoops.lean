@@ -3,8 +3,9 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
--- CORE: privileged source reflection factors actual frozen walk loop lambdas into public definitions.
--- Kernel-checked definitional equations link every replacement to the original model source.
+-- CORE: privileged source reflection factors actual frozen walk loop lambdas into public
+-- definitions. Kernel-checked definitional equations link every replacement to the original model
+-- source.
 public import ArmFull
 public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
 public meta import Lean
@@ -38,10 +39,13 @@ private def capture (value : Expr) : MetaM (Expr × Array Expr) := do
 private def publish (name : Name) (value : Expr) : MetaM Expr := do
   let (closed,arguments) ← capture value
   let type ← inferType closed
-  addDecl (.defnDecl {name,levelParams := [],type,value := closed,hints := .abbrev,safety := .safe}) (forceExpose := true)
+  addDecl (.defnDecl
+      {name,levelParams := [],type,value := closed,hints := .abbrev,
+        safety := .safe}) (forceExpose := true)
   logInfo m!"source loop export {name}: {type}"
   return mkAppN (mkConst name) arguments
-private partial def factor (stem : Name) (arity : Nat) (count : IO.Ref Nat) (term : Expr) : MetaM Expr := do
+private partial def factor (stem : Name) (arity : Nat) (count : IO.Ref Nat) (term : Expr) : MetaM
+                  Expr := do
   unless term.getUsedConstants.contains loopName do return term
   match term with
   | .lam name type body bi =>
@@ -78,8 +82,11 @@ private partial def factor (stem : Name) (arity : Nat) (count : IO.Ref Nat) (ter
   let stemName := (← getCurrNamespace) ++ stem.getId
   liftTermElabM do
     let rootName ← realizeGlobalConstNoOverloadWithInfo root
-    unless #[`ArmFull.Functions.AArch64_S1Walk,`ArmFull.Functions.AArch64_S2Walk,`ArmFull.Functions.AArch64_S1Translate,`ArmFull.Functions.AArch64_S2Translate].contains rootName do
-      throwError "source-loop extraction requires an actual frozen S1/S2 walk or translation-stage root"
+    unless #[`ArmFull.Functions.AArch64_S1Walk, `ArmFull.Functions.AArch64_S2Walk,
+        `ArmFull.Functions.AArch64_S1Translate,
+        `ArmFull.Functions.AArch64_S2Translate].contains rootName do
+      throwError "source-loop extraction requires an actual frozen S1/S2 walk or translation-stage \
+          root"
     let info ← getConstInfo rootName
     unless info.levelParams.isEmpty do throwError "unsupported polymorphic walk root"
     let loop ← getConstInfo loopName

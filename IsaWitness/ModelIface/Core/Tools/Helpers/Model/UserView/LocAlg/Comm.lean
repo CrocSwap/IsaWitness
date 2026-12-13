@@ -52,7 +52,8 @@ theorem copy_comm (l l' : Loc) (h : overlap l l' = false) (a b r : Regs) :
          first
          | exact regmap_set_comm _ h _ _
          | exact regmap_set_comm _ (Ne.symm h) _ _
-         | (try simp only [Vector.getElem_set_ne, ne_eq, Fin.val_inj, h, Ne.symm h, not_false_eq_true]
+         | (try simp only [Vector.getElem_set_ne, ne_eq, Fin.val_inj, h, Ne.symm h,
+              not_false_eq_true]
             first
             | exact Vector.set_comm _ _ (Fin.val_ne_of_ne h)
             | exact Vector.set_comm _ _ (Fin.val_ne_of_ne (Ne.symm h))))

@@ -12,11 +12,12 @@ public meta import Lean
 
 @[expose] public noncomputable section
 
--- CORE: read congruence of a driven decision tree. `read_congr name : spec` takes a `drive_interface` spec
--- `∀ .. s .., f .. s = T s` and proves that a successful value of `f .. a` is a successful value of `f .. b`
--- whenever `a` and `b` agree on the state fields the tree reads (outside result states). The read set is
--- collected from the tree; the proof rewrites the read fields and walks both trees in lockstep with the
--- lemmas below (`ite` / `dite` / recursor splits / leaves). Every emitted theorem is checked by the kernel.
+-- CORE: read congruence of a driven decision tree. `read_congr name : spec` takes a
+-- `drive_interface` spec `∀ .. s .., f .. s = T s` and proves that a successful value of `f .. a`
+-- is a successful value of `f .. b` whenever `a` and `b` agree on the state fields the tree reads
+-- (outside result states). The read set is collected from the tree; the proof rewrites the read
+-- fields and walks both trees in lockstep with the lemmas below (`ite` / `dite` / recursor splits /
+-- leaves). Every emitted theorem is checked by the kernel.
 
 open Lean Meta Elab Command
 
@@ -25,11 +26,27 @@ set_option autoImplicit false
 
 
 
-/-- Read fields of a state after one register write: projections through the written structure and bank maps. -/
-macro "reg_read_eq" : tactic => `(tactic| first | rfl | simp [Sail.ConcurrencyInterfaceV1.RegisterRef.set,
-  Sail.ConcurrencyInterfaceV1.RegisterRef.get, ArmFull.Regs.ref_BitVec_1, ArmFull.Regs.ref_BitVec_128, ArmFull.Regs.ref_BitVec_16, ArmFull.Regs.ref_BitVec_2, ArmFull.Regs.ref_BitVec_32, ArmFull.Regs.ref_BitVec_4, ArmFull.Regs.ref_BitVec_56, ArmFull.Regs.ref_BitVec_64, ArmFull.Regs.ref_BitVec_8, ArmFull.Regs.ref_Bool, ArmFull.Regs.ref_gpr, ArmFull.Regs.ref_Int, ArmFull.Regs.ref_Option_InterruptID, ArmFull.Regs.ref_Signal, ArmFull.Regs.ref_Vector_BitVec_32_16, ArmFull.Regs.ref_Vector_BitVec_32_31, ArmFull.Regs.ref_Vector_BitVec_32_4, ArmFull.Regs.ref_Vector_BitVec_64_16, ArmFull.Regs.ref_Vector_BitVec_64_32, ArmFull.Regs.ref_Vector_BitVec_64_4, ArmFull.Regs.ref_Vector_BitVec_64_64, ArmFull.Regs.ref_Vector_BitVec_64_7, ArmFull.Regs.ref_Vector_Bool_32, Sail.ConcurrencyInterfaceV1.RegMap.set])
+/-- Read fields of a state after one register write: projections through the written structure and
+bank maps. -/
+macro "reg_read_eq" : tactic
+    => `(tactic| first | rfl | simp [Sail.ConcurrencyInterfaceV1.RegisterRef.set,
+  Sail.ConcurrencyInterfaceV1.RegisterRef.get, ArmFull.Regs.ref_BitVec_1,
+      ArmFull.Regs.ref_BitVec_128, ArmFull.Regs.ref_BitVec_16, ArmFull.Regs.ref_BitVec_2,
+          ArmFull.Regs.ref_BitVec_32, ArmFull.Regs.ref_BitVec_4, ArmFull.Regs.ref_BitVec_56,
+              ArmFull.Regs.ref_BitVec_64, ArmFull.Regs.ref_BitVec_8, ArmFull.Regs.ref_Bool,
+                  ArmFull.Regs.ref_gpr, ArmFull.Regs.ref_Int, ArmFull.Regs.ref_Option_InterruptID,
+                      ArmFull.Regs.ref_Signal, ArmFull.Regs.ref_Vector_BitVec_32_16,
+                          ArmFull.Regs.ref_Vector_BitVec_32_31, ArmFull.Regs.ref_Vector_BitVec_32_4,
+                              ArmFull.Regs.ref_Vector_BitVec_64_16,
+                                  ArmFull.Regs.ref_Vector_BitVec_64_32,
+                                      ArmFull.Regs.ref_Vector_BitVec_64_4,
+                                          ArmFull.Regs.ref_Vector_BitVec_64_64,
+                                              ArmFull.Regs.ref_Vector_BitVec_64_7,
+                                                  ArmFull.Regs.ref_Vector_Bool_32,
+                                                      Sail.ConcurrencyInterfaceV1.RegMap.set])
 
-/-- `e` is a projection chain rooted at `s` (structure projections, register reads, bank lookups). -/
+/-- `e` is a projection chain rooted at `s` (structure projections, register reads, bank lookups).
+-/
 meta partial def chainRoot? (e : Expr) : MetaM (Option Expr) := do
   let e := e.consumeMData
   if e.isFVar then return some e
@@ -76,12 +93,14 @@ meta partial def splitOrs (g : MVarId) (h : FVarId) : MetaM (Array (MVarId × FV
     out := out ++ (← splitOrs sub.mvarId f.fvarId!)
   return out
 
-/-- Rewrite `g` with the case hypothesis `h` only (and `if` / `dite` reduction): the branches `h` decides go, the
+/-- Rewrite `g` with the case hypothesis `h` only (and `if` / `dite` reduction): the branches `h`
+decides go, the
 rest of the tree keeps its shape. `none` when that closes the goal. -/
 meta def prune (g : MVarId) (h : FVarId) : MetaM (Option MVarId) := g.withContext do
   try
     let mut thms : SimpTheorems := {}
-    for n in [``ite_true, ``ite_false, ``dite_true, ``dite_false, ``not_true_eq_false, ``not_false_eq_true] do
+    for n in [``ite_true, ``ite_false, ``dite_true, ``dite_false, ``not_true_eq_false,
+        ``not_false_eq_true] do
       thms ← thms.addConst n
     thms ← thms.add (.fvar h) #[] (mkFVar h)
     let ctx ← Simp.mkContext (simpTheorems := #[thms]) (congrTheorems := ← getSimpCongrTheorems)
@@ -94,8 +113,10 @@ meta def mentionsOracle (e : Expr) : Bool :=
   (e.find? fun e => e.isAppOf ``Sail.ConcurrencyInterfaceV1.SequentialState.choiceState ||
     e.isAppOf ``Sail.ConcurrencyInterfaceV1.SequentialState.choiceOcc).isSome
 
-/-- Reduce projections of structure literals (`{ regs := r, .. }.choiceState` to its field): a draw reads only the
-choice fields of the state literal it is given; without this the literal's `regs` looks like a whole-state read. -/
+/-- Reduce projections of structure literals (`{ regs := r, .. }.choiceState` to its field): a draw
+reads only the
+choice fields of the state literal it is given; without this the literal's `regs` looks like a
+whole-state read. -/
 meta def reduceProjCtor (e : Expr) : MetaM Expr :=
   Meta.transform e (post := fun e => do
     let .const f _ := e.getAppFn | return .continue
@@ -124,7 +145,8 @@ meta def readEq? (src dst : Expr) : TermElabM (Option Expr) := do
   let goal ← mkFreshExprSyntheticOpaqueMVar (← mkEq src dst)
   let tac ← `(tactic| reg_read_eq)
   try
-    let rem ← Term.withoutErrToSorry (Lean.Elab.Tactic.run goal.mvarId! (Lean.Elab.Tactic.evalTactic tac))
+    let rem ← Term.withoutErrToSorry (Lean.Elab.Tactic.run goal.mvarId!
+                (Lean.Elab.Tactic.evalTactic tac))
     unless rem.isEmpty do return none
     let p ← instantiateMVars goal
     if p.hasSorry || p.hasMVar then return none
@@ -137,5 +159,6 @@ meta def isOracleChain (s c : Expr) : Bool :=
     (e.isAppOf ``Sail.ConcurrencyInterfaceV1.SequentialState.choiceState ||
       e.isAppOf ``Sail.ConcurrencyInterfaceV1.SequentialState.choiceOcc) && e.appArg! == s).isSome
 
-syntax (name := readCongrCmd) "read_congr " ident " : " ident (" writes " term)? (&" dropping" &" choice")? : command
+syntax (name := readCongrCmd) "read_congr " ident " : " ident (" writes " term)?
+                  (&" dropping" &" choice")? : command
 end IsaWitness.Std.Kit.Tools.ReadCongr

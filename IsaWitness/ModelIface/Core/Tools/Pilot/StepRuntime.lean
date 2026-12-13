@@ -3,7 +3,8 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
--- CORE: Generic EStateM bind/control/resume congruence and dependent-container algebra; checked state/error equations support symbolic interpretation for arbitrary state and value types.
+-- CORE: Generic EStateM bind/control/resume congruence and dependent-container algebra; checked
+-- state/error equations support symbolic interpretation for arbitrary state and value types.
 public import Sail
 
 @[expose] public section

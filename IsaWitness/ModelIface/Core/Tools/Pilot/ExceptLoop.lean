@@ -3,7 +3,8 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
--- CORE: Generic ExceptT/EStateM loop congruence and success-frame laws separate exceptions, early termination and continuation transport using range induction; no machine-specific invariant.
+-- CORE: Generic ExceptT/EStateM loop congruence and success-frame laws separate exceptions, early
+-- termination and continuation transport using range induction; no machine-specific invariant.
 public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopFrame
 
 @[expose] public section
@@ -43,24 +44,28 @@ theorem exceptIntRange_loop_frame {δ ε σ β ρ : Type}
     simp only [dite_eq_left member]
     cases outcome : body index member value state with
     | error error current =>
-      simp [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure, EStateM.bind,
+      simp [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure,
+          EStateM.bind,
         EStateM.pure, outcome, SuccessFrame]
     | ok result current =>
       have frame := bodyFrame index member value state
       simp only [outcome, SuccessFrame] at frame
       cases result with
       | error error =>
-        simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure, EStateM.bind,
+        simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure,
+            EStateM.bind,
           EStateM.pure, outcome, SuccessFrame] using frame
       | ok step =>
         cases step with
         | done value =>
-          simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure, EStateM.bind,
+          simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure,
+              EStateM.bind,
             EStateM.pure, outcome, SuccessFrame] using frame
         | yield value =>
           have recursive := ih value current
           have final := successFrame_trans project state current _ frame recursive
-          simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure, EStateM.bind,
+          simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure,
+              EStateM.bind,
             EStateM.pure, outcome] using final
   | case2 value index aligned outside =>
     intro state

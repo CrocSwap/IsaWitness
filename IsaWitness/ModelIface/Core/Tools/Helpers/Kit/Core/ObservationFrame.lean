@@ -7,7 +7,8 @@ public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame.Defs
 import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame.Defs
 -- CORE: Generic projection-preservation algebra for every result of a state/error monad.
--- No source operation, machine configuration, success, termination or deployment witness is assumed.
+-- No source operation, machine configuration, success, termination or deployment witness is
+-- assumed.
 public import Sail
 
 @[expose] public noncomputable section
@@ -40,7 +41,8 @@ theorem tryCatch_preserves {ε σ α ρ δ : Type} [EStateM.Backtrackable δ σ]
     (action : EStateM ε σ α) (handler : ε → EStateM ε σ α)
     (first : Preserves project action) (rest : ∀ error, Preserves project (handler error))
     (restoreFrame : ∀ initial current, project current = project initial →
-      project (EStateM.Backtrackable.restore current (EStateM.Backtrackable.save initial)) = project initial) :
+      project (EStateM.Backtrackable.restore current (EStateM.Backtrackable.save initial)) = project
+          initial) :
     Preserves project (EStateM.tryCatch action handler) := by
   intro state
   have before := first state
@@ -48,7 +50,8 @@ theorem tryCatch_preserves {ε σ α ρ δ : Type} [EStateM.Backtrackable δ σ]
   | ok value current =>
     simpa only [EStateM.tryCatch, outcome, stateOf] using before
   | error error current =>
-    have after := rest error (EStateM.Backtrackable.restore current (EStateM.Backtrackable.save state))
+    have after := rest error (EStateM.Backtrackable.restore current
+                    (EStateM.Backtrackable.save state))
     simp only [outcome, stateOf] at before
     simpa only [EStateM.tryCatch, outcome] using after.trans (restoreFrame state current before)
 

@@ -17,7 +17,8 @@ open IsaWitness.Std
 set_option autoImplicit false
 
 
-theorem regmap_set_comm {κ α : Type} [DecidableEq κ] (f : RegMap κ α) {k k' : κ} (h : k ≠ k') (a b : α) :
+theorem regmap_set_comm {κ α : Type} [DecidableEq κ] (f : RegMap κ α) {k k' : κ} (h : k ≠ k')
+    (a b : α) :
     RegMap.set (RegMap.set f k a) k' b = RegMap.set (RegMap.set f k' b) k a := by
   funext x; simp only [RegMap.set]; split <;> split <;> simp_all
 

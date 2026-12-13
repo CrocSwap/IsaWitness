@@ -3,7 +3,8 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
--- CORE: MetaM demand-guided record projection normalization constructs congruence certificates while preserving dependent binders and avoiding whole-state expansion.
+-- CORE: MetaM demand-guided record projection normalization constructs congruence certificates
+-- while preserving dependent binders and avoiding whole-state expansion.
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StepCert
 public meta import Lean
 
@@ -55,8 +56,10 @@ where
     return ⟨tail.expr, ← mkEqTrans proof tail.proof⟩
   work (value : Expr) : MetaM Result := do
     if let some (receiver,rebuild) ← projectionView value then
-      if let some step ← IsaWitness.Std.Kit.StepEval.projectConstructor value then return ← finish value step
-      if let some step ← IsaWitness.Std.Kit.StepEval.projectConditional value then return ← finish value step
+      if let some step ← IsaWitness.Std.Kit.StepEval.projectConstructor value
+                           then return ← finish value step
+      if let some step ← IsaWitness.Std.Kit.StepEval.projectConditional value
+                           then return ← finish value step
       -- Reduce just a projection-valued receiver, never an arbitrary record.
       if (← projectionView receiver).isNone then return ← refl value
       let inner ← normalizeCore fuel cache receiver
@@ -85,9 +88,13 @@ where
         return (← mkLambdaFVars #[h] result.expr, ← mkLambdaFVars #[h] result.proof)
       branches := branches.push branch
       proofs := proofs.push proof
-    let lemma := if dependent then ``IsaWitness.Std.Kit.StepRuntime.split_value_dite else ``IsaWitness.Std.Kit.StepRuntime.split_value_ite
-    let proof ← mkAppM lemma #[condition,args[3]!,args[4]!,branches[0]!,branches[1]!,proofs[0]!,proofs[1]!]
-    let some (_,lhs,out) := (← inferType proof).consumeMData.eq? | throwError "projection split is not an equation"
+    let lemma := if dependent
+      then ``IsaWitness.Std.Kit.StepRuntime.split_value_dite
+      else ``IsaWitness.Std.Kit.StepRuntime.split_value_ite
+    let proof ← mkAppM lemma
+      #[condition,args[3]!,args[4]!,branches[0]!,branches[1]!,proofs[0]!,proofs[1]!]
+    let some (_,lhs,out) := (← inferType proof).consumeMData.eq?
+                                 | throwError "projection split is not an equation"
     unless ← isDefEq lhs value do throwError "projection split changed its input"
     let left := branches[0]!.bindingBody!
     let right := branches[1]!.bindingBody!

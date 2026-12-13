@@ -8,10 +8,15 @@ public meta import Lean
 
 public section
 meta section
--- CORE: IsaWitness.Std.Kit.Pilot.PureInterface is meta-level tool code (pure_interface / skeleton_interface emitters), not a proof about ArmFull; every emitted declaration is kernel-checked. Mechanism role.
-/-! IsaWitness.Std.Kit.Pilot.PureInterface (env, lever 1): `pure_interface S : fun args => F args` for PURE model functions.
-Delta-expands ArmFull.Functions definitions (incl. their matchers) in the body until none remain, beta/zeta-reduces,
-and emits `S : ∀ args, F args = <model-free expression>`, proved by `rfl` (kernel-checked definitional unfolding).
+-- CORE: IsaWitness.Std.Kit.Pilot.PureInterface is meta-level tool code (pure_interface /
+-- skeleton_interface emitters), not a proof about ArmFull; every emitted declaration is
+-- kernel-checked. Mechanism role.
+/-! IsaWitness.Std.Kit.Pilot.PureInterface (env, lever 1): `pure_interface S : fun args => F args`
+for PURE model functions.
+Delta-expands ArmFull.Functions definitions (incl. their matchers) in the body until none remain,
+beta/zeta-reduces,
+and emits `S : ∀ args, F args = <model-free expression>`, proved by `rfl` (kernel-checked
+definitional unfolding).
 Refuses when a model constant remains (e.g. a recursive or opaque definition). -/
 open Lean Meta Elab Command Term
 
@@ -45,13 +50,17 @@ syntax (name := pureIfaceCmd) "pure_interface " ident " : " term : command
       logInfo m!"interface {name}: form=pure-value (model-free RHS)"
 
 
-/-! `skeleton_interface S : fun args => F args` (per-class / per-stage skeleton): delta-expand ONLY `F`
-and its own auxiliary definitions (`F.match_N`, ...): matchers unfold to if/dite chains (literal patterns) or casesOn
-(constructor patterns). Callees stay as NAMED calls, lets are kept. Emits `S : F args = <body>` by rfl and refuses if
+/-! `skeleton_interface S : fun args => F args` (per-class / per-stage skeleton): delta-expand ONLY
+`F`
+and its own auxiliary definitions (`F.match_N`, ...): matchers unfold to if/dite chains (literal
+patterns) or casesOn
+(constructor patterns). Callees stay as NAMED calls, lets are kept. Emits `S : F args = <body>` by
+rfl and refuses if
 any of F's own matchers / aux constants remain. -/
 partial def expandOwn (root : Name) (e : Expr) (fuel : Nat) : MetaM Expr := do
   if fuel == 0 then return e
-  -- also any model MATCHER (Lean reuses identical matchers across declarations, e.g. decode_ldr_imm_gen...match_1)
+  -- also any model MATCHER (Lean reuses identical matchers across declarations, e.g.
+  -- decode_ldr_imm_gen...match_1)
   let isMatcherName (n : Name) : Bool := match n with
     | .str _ s => s.startsWith "match_" || s.startsWith "_sparseCasesOn" || s.startsWith "_proof"
     | _ => false
@@ -67,7 +76,8 @@ partial def expandOwn (root : Name) (e : Expr) (fuel : Nat) : MetaM Expr := do
   let e' ← Core.betaReduce e'
   if e' == e then return e else expandOwn root e' (fuel - 1)
 
-/-- v13: re-express lowered sparse-match else-proofs so their TYPE is the binder type up to unfolding Nat.hasNotBit. -/
+/-- v13: re-express lowered sparse-match else-proofs so their TYPE is the binder type up to
+unfolding Nat.hasNotBit. -/
 def fixSparseProofs (e : Expr) : MetaM (Expr × Nat) := do
   let count ← IO.mkRef 0
   let e' ← Lean.Meta.transform e (post := fun x => do
@@ -80,8 +90,10 @@ def fixSparseProofs (e : Expr) : MetaM (Expr × Nat) := do
     let idx := d.appArg!
     let iv ← withTransparency .all (whnf idx)
     let some i ← (evalNat iv).run | return .continue
-    let bitOf (k : Expr) : Expr := mkApp2 (mkConst ``Nat.land) (mkNatLit 1) (mkApp2 (mkConst ``Nat.shiftRight) N k)
-    let h := mkApp2 (mkConst ``Eq.refl [levelOne]) (mkConst ``Bool) (mkApp2 (mkConst ``Nat.beq) (bitOf (mkNatLit i)) (mkNatLit 1))
+    let bitOf (k : Expr) : Expr := mkApp2 (mkConst ``Nat.land) (mkNatLit 1)
+                                     (mkApp2 (mkConst ``Nat.shiftRight) N k)
+    let h := mkApp2 (mkConst ``Eq.refl [levelOne]) (mkConst ``Bool)
+               (mkApp2 (mkConst ``Nat.beq) (bitOf (mkNatLit i)) (mkNatLit 1))
     let pf := mkApp3 (mkConst ``Nat.ne_of_beq_eq_false) (bitOf idx) (mkNatLit 1) h
     count.modify (· + 1)
     return .done (mkApp f pf))
@@ -97,14 +109,19 @@ syntax (name := skelIfaceCmd) "skeleton_interface " ident " : " term : command
     synthesizeSyntheticMVarsNoPostponing
     let e ← instantiateMVars e
     lambdaTelescope e fun xs body => do
-      let .const root _ := body.getAppFn | throwError "skeleton_interface {name}: body must be a model function application"
+      let .const root
+          _ := body.getAppFn
+                 | throwError "skeleton_interface {name}: body must be a model function application"
       let nf ← expandOwn root body 32
       let (nf, nSparse) ← fixSparseProofs nf
-      if nSparse > 0 then logInfo m!"interface {name}: {nSparse} sparse-match else-proofs re-expressed (literal ctor index)"
+      if nSparse > 0 then logInfo m!"interface {name}: {nSparse} sparse-match else-proofs \
+          re-expressed (literal ctor index)"
       let isMatcherName (n : Name) : Bool := match n with
-        | .str _ s => s.startsWith "match_" || s.startsWith "_sparseCasesOn" || s.startsWith "_proof"
+        | .str _ s => s.startsWith "match_" || s.startsWith "_sparseCasesOn" || s.startsWith
+                        "_proof"
         | _ => false
-      let left := nf.getUsedConstants.filter (fun c => c == root || root.isPrefixOf c || (isModel c && isMatcherName c))
+      let left := nf.getUsedConstants.filter (fun c => c == root || root.isPrefixOf c ||
+                                                         (isModel c && isMatcherName c))
       unless left.isEmpty do
         throwError "skeleton_interface {name}: own constants remain after expansion: {left}"
       let calls := (nf.getUsedConstants.filter isModel).toList.eraseDups

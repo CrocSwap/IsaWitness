@@ -3,8 +3,9 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
--- Diagnostic files of the Kit tools. Nothing is written unless the environment variable `PILOT_LOG_DIR`
--- names a directory; files then go there (by their base name), never into the source tree.
+-- Diagnostic files of the Kit tools. Nothing is written unless the environment variable
+-- `PILOT_LOG_DIR` names a directory; files then go there (by their base name), never into the
+-- source tree.
 public import Lean
 public section
 meta section

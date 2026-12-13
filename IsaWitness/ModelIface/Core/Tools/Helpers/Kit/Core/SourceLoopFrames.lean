@@ -90,7 +90,8 @@ theorem int_range_loop_except_preserves {ε ε' σ β π : Type} (project : σ �
     (body : (index : Int) → index ∈ range → β → ExceptT ε' (EStateM ε σ) (ForInStep β))
     (bodyFrame : ∀ index member value, Preserves project (body index member value))
     (value : β) (index : Int) (aligned : (index - range.start) % range.step = 0) :
-    Preserves project (IntRange.forIn'.loop (m := ExceptT ε' (EStateM ε σ)) range body value index aligned) := by
+    Preserves project (IntRange.forIn'.loop (m := ExceptT ε' (EStateM ε σ)) range body value index
+                                                    aligned) := by
   induction value, index, aligned using IntRange.forIn'.loop.induct range with
   | case1 value index aligned member ih =>
     rw [IntRange.forIn'.loop.eq_1]

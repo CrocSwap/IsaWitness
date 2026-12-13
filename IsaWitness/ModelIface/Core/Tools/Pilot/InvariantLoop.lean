@@ -3,7 +3,8 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
--- CORE: Generic range-loop simulation transports bodies under a projection/restore relation; induction handles early exits and exceptions without any machine configuration assumption.
+-- CORE: Generic range-loop simulation transports bodies under a projection/restore relation;
+-- induction handles early exits and exceptions without any machine configuration assumption.
 public import IsaWitness.ModelIface.Core.Tools.Pilot.ExceptLoop
 
 @[expose] public section
@@ -61,7 +62,8 @@ theorem intRangeLoop_transport_frame {ε σ β ρ : Type}
       original i member value (restore (project initial) current) = native i member value current)
     (bodyFrame : ∀ i member value current,
       SuccessFrame project initial (native i member value current)) :
-    IntRange.forIn' range value original initial = nativeIntRangeLoop range value native initial := by
+    IntRange.forIn' range value original initial = nativeIntRangeLoop range value native
+        initial := by
   exact intRange_loop_transport_frame project restore restoreSelf range original native initial
     bodyEq bodyFrame value range.start (by simp) initial rfl
 
@@ -95,7 +97,8 @@ theorem exceptIntRange_loop_transport_frame {δ ε σ β ρ : Type}
     simp only [dite_eq_left member]
     cases outcome : native index member value state with
     | error error current =>
-      simp [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure, EStateM.bind, same, outcome]
+      simp [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure,
+          EStateM.bind, same, outcome]
     | ok result current =>
       have frame := bodyFrame index member value state
       simp only [outcome, SuccessFrame] at frame
@@ -128,8 +131,10 @@ theorem exceptIntRangeLoop_transport_frame {δ ε σ β ρ : Type}
       original i member value (restore (project initial) current) = native i member value current)
     (bodyFrame : ∀ i member value current,
       SuccessFrame project initial (native i member value current)) :
-    IntRange.forIn' range value original initial = nativeExceptIntRangeLoop range value native initial := by
-  exact exceptIntRange_loop_transport_frame project restore restoreSelf range original native initial
+    IntRange.forIn' range value original initial = nativeExceptIntRangeLoop range value native
+        initial := by
+  exact exceptIntRange_loop_transport_frame project restore restoreSelf range original native
+      initial
     bodyEq bodyFrame value range.start (by simp) initial rfl
 
 end IsaWitness.Std.Kit.StepRuntime
@@ -184,47 +189,56 @@ theorem exceptIntRange_loop_frame_fixed {δ ε σ β ρ : Type}
     simp only [dite_eq_left member]
     cases outcome : body index member value state with
     | error error current =>
-      simp [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure, EStateM.bind,
+      simp [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure,
+          EStateM.bind,
         EStateM.pure, outcome, SuccessFrame]
     | ok result current =>
       have frame := bodyFrame index member value state
       simp only [outcome, SuccessFrame] at frame
       cases result with
       | error error =>
-        simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure, EStateM.bind,
+        simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure,
+            EStateM.bind,
           EStateM.pure, outcome, SuccessFrame] using frame
       | ok step =>
         cases step with
         | done value =>
-          simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure, EStateM.bind,
+          simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure,
+              EStateM.bind,
             EStateM.pure, outcome, SuccessFrame] using frame
         | yield value =>
           have final := ih value current frame
-          simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure, EStateM.bind,
+          simpa [Bind.bind, Pure.pure, ExceptT.bind, ExceptT.bindCont, ExceptT.mk, ExceptT.pure,
+              EStateM.bind,
             EStateM.pure, outcome] using final
   | case2 value index aligned outside =>
     intro state invariant
     rw [IntRange.forIn'.loop.eq_1]
-    simpa [dite_eq_right outside, Pure.pure, ExceptT.mk, ExceptT.pure, EStateM.pure, SuccessFrame] using invariant
+    simpa [dite_eq_right outside, Pure.pure, ExceptT.mk, ExceptT.pure, EStateM.pure, SuccessFrame]
+        using invariant
 
 
 theorem nativeIntRangeLoop_frame_fixed {ε σ β ρ : Type}
     (project : σ → ρ) (range : IntRange) (value : β)
     (body : (i : Int) → i ∈ range → β → EStateM ε σ (ForInStep β))
     (initial state : σ)
-    (bodyFrame : ∀ i member value current, SuccessFrame project initial (body i member value current))
+    (bodyFrame : ∀ i member value current, SuccessFrame project initial
+        (body i member value current))
     (invariant : project state = project initial) :
     SuccessFrame project initial (nativeIntRangeLoop range value body state) := by
-  exact intRange_loop_frame_fixed project range body initial bodyFrame value range.start (by simp) state invariant
+  exact intRange_loop_frame_fixed project range body initial bodyFrame value range.start
+      (by simp) state invariant
 
 theorem nativeExceptIntRangeLoop_frame_fixed {δ ε σ β ρ : Type}
     (project : σ → ρ) (range : IntRange) (value : β)
     (body : (i : Int) → i ∈ range → β → ExceptT ε (EStateM δ σ) (ForInStep β))
     (initial state : σ)
-    (bodyFrame : ∀ i member value current, SuccessFrame project initial (body i member value current))
+    (bodyFrame : ∀ i member value current, SuccessFrame project initial
+        (body i member value current))
     (invariant : project state = project initial) :
     SuccessFrame project initial (nativeExceptIntRangeLoop range value body state) := by
-  exact exceptIntRange_loop_frame_fixed project range body initial bodyFrame value range.start (by simp) state invariant
+  exact exceptIntRange_loop_frame_fixed project range body initial bodyFrame value range.start
+      (by simp) state invariant
 
 end IsaWitness.Std.Kit.StepRuntime
 
@@ -371,18 +385,26 @@ theorem exceptUntilIteration_eq {δ σ ρ α : Type}
           .ok (.ok (if finished then .done value else .yield value)) final := by
   cases bodyResult : body initial state with
   | error error current =>
-    simp [exceptUntilIteration, Bind.bind, Pure.pure, Functor.map, ExceptT.mk, ExceptT.run, ExceptT.bindCont, ExceptT.bind, ExceptT.map, ExceptT.pure, EStateM.bind, EStateM.map, EStateM.pure, bodyResult]
+    simp [exceptUntilIteration, Bind.bind, Pure.pure, Functor.map, ExceptT.mk, ExceptT.run,
+        ExceptT.bindCont, ExceptT.bind, ExceptT.map, ExceptT.pure, EStateM.bind, EStateM.map,
+            EStateM.pure, bodyResult]
   | ok result current =>
     cases result with
     | error returned =>
-      simp [exceptUntilIteration, Bind.bind, Pure.pure, Functor.map, ExceptT.mk, ExceptT.run, ExceptT.bindCont, ExceptT.bind, ExceptT.map, ExceptT.pure, EStateM.bind, EStateM.map, EStateM.pure, bodyResult]
+      simp [exceptUntilIteration, Bind.bind, Pure.pure, Functor.map, ExceptT.mk, ExceptT.run,
+          ExceptT.bindCont, ExceptT.bind, ExceptT.map, ExceptT.pure, EStateM.bind, EStateM.map,
+              EStateM.pure, bodyResult]
     | ok value =>
       cases stopResult : condition value current with
       | error error final =>
-        simp [exceptUntilIteration, Bind.bind, Pure.pure, Functor.map, ExceptT.mk, ExceptT.run, ExceptT.bindCont, ExceptT.bind, ExceptT.map, ExceptT.pure, EStateM.bind, EStateM.map, EStateM.pure, bodyResult, stopResult]
+        simp [exceptUntilIteration, Bind.bind, Pure.pure, Functor.map, ExceptT.mk, ExceptT.run,
+            ExceptT.bindCont, ExceptT.bind, ExceptT.map, ExceptT.pure, EStateM.bind, EStateM.map,
+                EStateM.pure, bodyResult, stopResult]
       | ok result final =>
         cases result <;>
-          simp [exceptUntilIteration, Bind.bind, Pure.pure, Functor.map, ExceptT.mk, ExceptT.run, ExceptT.bindCont, ExceptT.bind, ExceptT.map, ExceptT.pure, EStateM.bind, EStateM.map, EStateM.pure, bodyResult, stopResult]
+          simp [exceptUntilIteration, Bind.bind, Pure.pure, Functor.map, ExceptT.mk, ExceptT.run,
+              ExceptT.bindCont, ExceptT.bind, ExceptT.map, ExceptT.pure, EStateM.bind, EStateM.map,
+                  EStateM.pure, bodyResult, stopResult]
 
 end IsaWitness.Std.Kit.StepRuntime
 

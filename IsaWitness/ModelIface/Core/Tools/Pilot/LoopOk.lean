@@ -6,8 +6,9 @@ public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopFrame
 
 @[expose] public section
 
--- CORE: success of an IntRange loop from an invariant that every iteration keeps and under which every iteration
--- succeeds. Companion of the frame laws in Kit.Pilot.LoopFrame (which say nothing about success).
+-- CORE: success of an IntRange loop from an invariant that every iteration keeps and under which
+-- every iteration succeeds. Companion of the frame laws in Kit.Pilot.LoopFrame (which say nothing
+-- about success).
 
 namespace IsaWitness.Std.Kit.StepRuntime
 
@@ -26,7 +27,8 @@ theorem intRange_loop_ok {ε σ β : Type} (P : σ → Prop) (range : IntRange)
     obtain ⟨step, current, outcome, hc⟩ := bodyOk index member value state hs
     cases step with
     | done value =>
-      exact ⟨value, current, by simp [Bind.bind, Pure.pure, EStateM.bind, EStateM.pure, outcome], hc⟩
+      exact ⟨value, current, by simp [Bind.bind, Pure.pure, EStateM.bind, EStateM.pure, outcome],
+                                  hc⟩
     | yield value =>
       obtain ⟨result, final, run, hf⟩ := ih value current hc
       exact ⟨result, final, by simpa [Bind.bind, EStateM.bind, outcome] using run, hf⟩

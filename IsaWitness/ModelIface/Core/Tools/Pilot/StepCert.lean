@@ -3,7 +3,9 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
--- CORE: Privileged interface-producer MetaM simplification engine builds equality/iota certificates and manages dependent local contexts; kernel checking validates output, while external policy separately restricts model unfolding.
+-- CORE: Privileged interface-producer MetaM simplification engine builds equality/iota certificates
+-- and manages dependent local contexts; kernel checking validates output, while external policy
+-- separately restricts model unfolding.
 public import Lean
 public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
 public import IsaWitness.ModelIface.Core.Tools.Pilot.Log
@@ -11,7 +13,8 @@ public meta import Lean
 
 public section
 meta section
-open Lean Meta Elab Tactic private def pilotLogWrite (path : System.FilePath) (s : String) : IO Unit := do IsaWitness.Std.Kit.Pilot.Log.writeFile path s
+open Lean Meta Elab Tactic private def pilotLogWrite (path : System.FilePath) (s : String) : IO
+                                     Unit := do IsaWitness.Std.Kit.Pilot.Log.writeFile path s
 namespace IsaWitness.Std.Kit.StepEval
 initialize pauseRef : IO.Ref Bool ← IO.mkRef false
 initialize matcherRef : IO.Ref (Option Simp.Simproc) ← IO.mkRef none
@@ -64,7 +67,8 @@ def closeLocals (ty pf : Expr) : MetaM (Array Expr) := do
           unless used.contains f do
             used := used.insert f
             changed := true
-  return lctx.foldl (init := #[]) fun xs d => if used.contains d.fvarId then xs.push d.toExpr else xs
+  return lctx.foldl (init := #[]) fun xs d => if used.contains d.fvarId
+                                                then xs.push d.toExpr else xs
 
 /-- Every certificate is a closed declaration, synchronously checked by the kernel. -/
 def certify (e : Expr) (r : Simp.Result) (levelParams : List Name := []) : MetaM Simp.Result := do
@@ -104,7 +108,8 @@ def certify (e : Expr) (r : Simp.Result) (levelParams : List Name := []) : MetaM
     pilotLogWrite "logs/current-check.txt" s!"checking {n} head={e.getAppFn.constName?}\n"
   match Kernel.Environment.addDecl (← getEnv).toKernelEnv opts d with
   | .error err =>
-    withOptions (fun o => o.setBool `pp.deepTerms true |>.setBool `pp.proofs true |>.set `pp.maxSteps (200000 : Nat)) do
+    withOptions (fun o => o.setBool `pp.deepTerms true |>.setBool `pp.proofs true |>.set
+                            `pp.maxSteps (200000 : Nat)) do
       pilotLogWrite "logs/eval-fail.txt" s!"TYPE\n{← ppExpr ty}\nPROOF\n{← ppExpr pf}\n"
     throwError "step certificate failed at {e.getAppFn}: {err.toMessageData opts}"
   | .ok _ => pure ()
@@ -175,7 +180,8 @@ def closedLiteral (e : Expr) (bitVecOfNat : Bool := true) : MetaM (Option Simp.R
     let a := e.getAppArgs[2]!
     if a.isAppOfArity ``OfNat.ofNat 3 && a.getAppArgs[1]!.isRawNatLit then return none
   if (← IO.getEnv "EVAL_DEBUG_LITERAL").isSome then
-    IsaWitness.Std.Kit.Pilot.Log.append "logs/literal-debug.txt" fun h => h.putStrLn s!"literal-enter {e.getAppFn.constName?}"
+    IsaWitness.Std.Kit.Pilot.Log.append "logs/literal-debug.txt"
+        fun h => h.putStrLn s!"literal-enter {e.getAppFn.constName?}"
   let ty0 ← inferType e
   let ty ← if ty0.isAppOfArity ``BitVec 1 then pure ty0
     else withTransparency .all <| whnf ty0
@@ -291,7 +297,8 @@ def deltaBeforeStateCore (e : Expr) : MetaM (Option Simp.Result) := do
   let thInfo ← getConstInfo th
   let handled ← forallTelescope thInfo.type fun xs _ => pure xs.size
   let mut pf := mkAppN (mkConst th lvls) (args.extract 0 handled)
-  let some (_, _, rhs) := (← inferType pf).consumeMData.eq? | throwError "delta certificate not equality"
+  let some (_, _, rhs) := (← inferType pf).consumeMData.eq?
+                               | throwError "delta certificate not equality"
   let mut out := rhs
   -- A polymorphic motive can hide additional function arguments in its result.
   -- Only the declaration's actual binders belong to the generic delta theorem.
@@ -359,7 +366,8 @@ def projectConditional (e : Expr) : MetaM (Option Simp.Result) := do
   let receiver? ← match fn with
     | .const n _ => do
       let some info ← getProjectionFnInfo? n | pure none
-      if args.size <= info.numParams then pure none else pure (some (info.numParams, args[info.numParams]!))
+      if args.size <= info.numParams then pure none else pure (some (info.numParams,
+                                                           args[info.numParams]!))
     | .proj _ _ receiver => pure (some (args.size, receiver))
     | _ => pure none
   let some (idx, receiver) := receiver? | return none
@@ -377,7 +385,8 @@ def projectConditional (e : Expr) : MetaM (Option Simp.Result) := do
   let some (_, _, out) := (← inferType pf).eq? | return none
   return some (← certify e { expr := out, proof? := some pf })
 
-/-- `∀ i : Fin n, P i` (literal n ≤ 512) instantiated at every literal index, with `Fin.val ⟨k, _⟩` reduced to `k`,
+/-- `∀ i : Fin n, P i` (literal n ≤ 512) instantiated at every literal index, with `Fin.val ⟨k, _⟩`
+reduced to `k`,
 so e.g. `RunCtx.features` yields simp-usable `FeatureImpl[k]! = feat ⟨k, _⟩` facts. -/
 def finInstances (h : Expr) : MetaM (Array Expr) := do
   let ty ← whnfR (← inferType h)
@@ -385,9 +394,10 @@ def finInstances (h : Expr) : MetaM (Array Expr) := do
   unless dom.isAppOfArity ``Fin 1 do return #[]
   let some n ← (Meta.evalNat dom.appArg!).run | return #[]
   if n == 0 || n > 512 then return #[]
-  -- Only indices for which the local context states the profile value `h_k : f i = v` (i : Fin n in ANY spelling,
-  -- e.g. `⟨4, _⟩` or the literal `(4 : Fin 259)`). Emitted: the composite `P i` with `Fin.val i` folded to its literal
-  -- and `f i` replaced by `v` (Eq.trans), i.e. exactly a literal `FeatureImpl[k]! = v` binder.
+  -- Only indices for which the local context states the profile value `h_k : f i = v` (i : Fin n in
+  -- ANY spelling, e.g. `⟨4, _⟩` or the literal `(4 : Fin 259)`). Emitted: the composite `P i` with
+  -- `Fin.val i` folded to its literal and `f i` replaced by `v` (Eq.trans), i.e. exactly a literal
+  -- `FeatureImpl[k]! = v` binder.
   let mut wanted : Std.HashMap Nat (Expr × Expr) := {}
   for d in (← getLCtx) do
     unless d.isImplementationDetail do
@@ -398,7 +408,8 @@ def finInstances (h : Expr) : MetaM (Array Expr) := do
           if ity.isAppOfArity ``Fin 1 then
             if let some m ← (Meta.evalNat ity.appArg!).run then
               if m == n then
-                if let some k ← (Meta.evalNat (← whnfD (mkApp2 (mkConst ``Fin.val) ity.appArg! i))).run then
+                if let some k ← (Meta.evalNat (← whnfD (mkApp2 (mkConst ``Fin.val) ity.appArg!
+                                                   i))).run then
                   if k < n then wanted := wanted.insert k (i, d.toExpr)
   let mut out := #[]
   for k in List.range n do
@@ -412,11 +423,15 @@ def finInstances (h : Expr) : MetaM (Array Expr) := do
     try out := out.push (← mkEqTrans inst hk) catch _ => continue
   return out
 
-/-- SWITCH (env-provider-v4): Prop-valued field projections of a structure-typed Prop hypothesis (e.g. a StepCtx
-bundle), recursively up to `depth`, so the evaluator can use bundled facts exactly like separate binders. A field of
-the form `∀ i : Fin n, _` is also instantiated at each index when `instFin`. Facts are typed by the hypothesis's own
+/-- SWITCH (env-provider-v4): Prop-valued field projections of a structure-typed Prop hypothesis
+(e.g. a StepCtx
+bundle), recursively up to `depth`, so the evaluator can use bundled facts exactly like separate
+binders. A field of
+the form `∀ i : Fin n, _` is also instantiated at each index when `instFin`. Facts are typed by the
+hypothesis's own
 indices (a `StepCtx feat s` yields facts about `s` only). -/
-partial def propFieldProjections (h : Expr) (depth : Nat := 4) (instFin : Bool := true) : MetaM (Array Expr) := do
+partial def propFieldProjections (h : Expr) (depth :
+          Nat := 4) (instFin : Bool := true) : MetaM (Array Expr) := do
   if depth == 0 then return #[]
   let ty ← whnfR (← inferType h)
   let .const n _ := ty.getAppFn | return #[]
@@ -428,8 +443,8 @@ partial def propFieldProjections (h : Expr) (depth : Nat := 4) (instFin : Bool :
     let proj ← try mkProjection h f catch _ => continue
     if ← isProp (← inferType proj) then
       let insts ← finInstances proj
-      -- A `∀ i : Fin n, _` field is used only through its instances (as a simp lemma its `Fin.val ?i` pattern
-      -- would be unified against every literal lookup index).
+      -- A `∀ i : Fin n, _` field is used only through its instances (as a simp lemma its `Fin.val
+      -- ?i` pattern would be unified against every literal lookup index).
       if (← whnfR (← inferType proj)).isForall then
         if instFin then out := out ++ insts
       else
@@ -492,7 +507,9 @@ def recordProjectionSteps (e : Expr) : MetaM Simp.Result := do
           thms ← thms.add (.other (← mkFreshUserName `recordCtxField)) #[] proj
           let pn ← normalizeLookupFact proj
           if pn != proj then thms ← thms.add (.other (← mkFreshUserName `recordCtxLookup)) #[] pn
-  let ctx ← Simp.mkContext { maxSteps := 20000, dsimp := false, beta := true, zeta := true, iota := false, proj := false }
+  let ctx ← Simp.mkContext
+              { maxSteps := 20000, dsimp := false, beta := true, zeta := true, iota := false,
+                proj := false }
     #[thms] (← getSimpCongrTheorems)
   let base := Simp.mkDefaultMethodsCore #[]
   let pre : Simp.Simproc := fun value => do
@@ -509,7 +526,8 @@ def recordProjectionSteps (e : Expr) : MetaM Simp.Result := do
           match head with
           | .const n _ => do
             match ← getConstInfo n with
-            | .ctorInfo ci => pure (ci.induct != ``Fin && (getStructureInfo? (← getEnv) ci.induct).isSome)
+            | .ctorInfo ci => pure (ci.induct != ``Fin &&
+                                (getStructureInfo? (← getEnv) ci.induct).isSome)
             | _ => pure false
           | _ => pure false
     unless scaffold do return .done {expr := value}
@@ -566,21 +584,24 @@ def constantBoolean (e : Expr) : MetaM (Option Simp.Result) := do
   let .const n levels := e.getAppFn | return none
   let info ← getConstInfo n
   let some value := info.value? | return none
-  let out := (mkAppN (value.instantiateLevelParams info.levelParams levels) e.getAppArgs).headBeta.consumeMData
+  let out := (mkAppN (value.instantiateLevelParams info.levelParams levels)
+                e.getAppArgs).headBeta.consumeMData
   unless out.isConstOf ``Bool.true || out.isConstOf ``Bool.false do return none
   return some (← certify e {expr := out})
 
 /-- Certify local redexes before simp lifts their equations into continuations. -/
 def simpSteps (e : Expr) (ctx : Simp.Context) (procs : Simp.SimprocsArray)
     (discharge? : Option Simp.Discharge)
-    (projection? : Option (Expr → MetaM (Option Simp.Result)) := none) : MetaM (Simp.Result × Simp.Stats) := do
+    (projection? : Option
+        (Expr → MetaM (Option Simp.Result)) := none) : MetaM (Simp.Result × Simp.Stats) := do
   pauseRef.set false
   let m := match discharge? with
     | none => Simp.mkDefaultMethodsCore procs
     | some d => Simp.mkMethods procs d (wellBehavedDischarge := false)
   let pre : Simp.Simproc := fun e => do
     if (← IO.getEnv "EVAL_TRACE").isSome then
-      pilotLogWrite "logs/current-simp.txt" s!"pre {e.getAppFn.constName?} args={e.getAppNumArgs} fv={e.hasFVar}"
+      pilotLogWrite "logs/current-simp.txt"
+          s!"pre {e.getAppFn.constName?} args={e.getAppNumArgs} fv={e.hasFVar}"
     if ← pauseRef.get then return .done { expr := e }
     -- A proof-bounded lookup at a symbolic index is already a data value.
     -- Expanding its implementation would inspect arbitrary oracle histories.
@@ -657,13 +678,16 @@ def simpSteps (e : Expr) (ctx : Simp.Context) (procs : Simp.SimprocsArray)
         | .letE .. => "let"
         | .proj n i _ => s!"proj {n}.{i}"
         | _ => "other"
-      pilotLogWrite "logs/current-simp.txt" s!"default-pre {e.getAppFn.constName?} kind={headKind} args={e.getAppNumArgs} fv={e.hasFVar}"
+      pilotLogWrite "logs/current-simp.txt"
+          s!"default-pre {e.getAppFn.constName?} kind={headKind} args={e.getAppNumArgs} \
+              fv={e.hasFVar}"
     let s ← m.pre e
     certifyStep e s
   let post : Simp.Simproc := fun e => do
     if ← pauseRef.get then return .done { expr := e }
     if (← IO.getEnv "EVAL_TRACE").isSome then
-      pilotLogWrite "logs/current-simp.txt" s!"default-post {e.getAppFn.constName?} args={e.getAppNumArgs} fv={e.hasFVar}"
+      pilotLogWrite "logs/current-simp.txt"
+          s!"default-post {e.getAppFn.constName?} args={e.getAppNumArgs} fv={e.hasFVar}"
       if e.getAppFn.isConstOf ``GetElem.getElem then
         withOptions (fun o => o.set `pp.maxSteps (1000 : Nat) |>.set `pp.maxDepth (10 : Nat)) do
           pilotLogWrite "logs/indexer-frontier.txt" s!"{← ppExpr e}"

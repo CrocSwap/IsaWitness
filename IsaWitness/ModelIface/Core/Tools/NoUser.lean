@@ -10,17 +10,19 @@ public meta import Lean
 
 public section
 
--- CORE: proof-producing search for "this action never ends in an architectural (`.User`) exception".
--- Shape follows IsaWitness.Std.Kit.Tools.NoReturn (join points, constructor cases, model unfolding); the
--- bind rule needs both sides, throws must be non-`.User`, and primitive leaves close by a fixed tactic.
--- Every emitted theorem is checked by the kernel; unknown forms refuse.
+-- CORE: proof-producing search for "this action never ends in an architectural (`.User`)
+-- exception". Shape follows IsaWitness.Std.Kit.Tools.NoReturn (join points, constructor cases,
+-- model unfolding); the bind rule needs both sides, throws must be non-`.User`, and primitive
+-- leaves close by a fixed tactic. Every emitted theorem is checked by the kernel; unknown forms
+-- refuse.
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull
 
 namespace IsaWitness.Std.Kit.Tools.NoUser
 set_option autoImplicit false
 
-theorem nu_bind {P : ArmFull.exception → Prop} {σ α β : Type} (x : EStateM (Sail.Error ArmFull.exception) σ α)
+theorem nu_bind {P : ArmFull.exception → Prop} {σ α β : Type}
+    (x : EStateM (Sail.Error ArmFull.exception) σ α)
     (f : α → EStateM (Sail.Error ArmFull.exception) σ β)
     (hx : NoUserBut P x) (hf : ∀ a, NoUserBut P (f a)) : NoUserBut P (EStateM.bind x f) := by
   intro s e t h
@@ -35,40 +37,47 @@ theorem nu_bind {P : ArmFull.exception → Prop} {σ α β : Type} (x : EStateM 
     exact hx s e u hxs
 
 theorem nu_ite {P : ArmFull.exception → Prop} {σ α : Type} (p : Prop) (dec : Decidable p)
-    (yes no : EStateM (Sail.Error ArmFull.exception) σ α) (hy : NoUserBut P yes) (hn : NoUserBut P no) :
+    (yes no : EStateM (Sail.Error ArmFull.exception) σ α) (hy : NoUserBut P yes)
+        (hn : NoUserBut P no) :
     NoUserBut P (@ite _ p dec yes no) := by
   cases dec with
   | isTrue h => simpa only [if_pos h] using hy
   | isFalse h => simpa only [if_neg h] using hn
 
 theorem nu_dite {P : ArmFull.exception → Prop} {σ α : Type} (p : Prop) (dec : Decidable p)
-    (yes : p → EStateM (Sail.Error ArmFull.exception) σ α) (no : ¬ p → EStateM (Sail.Error ArmFull.exception) σ α)
+    (yes : p → EStateM (Sail.Error ArmFull.exception) σ α)
+        (no : ¬ p → EStateM (Sail.Error ArmFull.exception) σ α)
     (hy : ∀ h, NoUserBut P (yes h)) (hn : ∀ h, NoUserBut P (no h)) :
     NoUserBut P (@dite _ p dec yes no) := by
   cases dec with
   | isTrue h => simpa only [dif_pos h] using hy h
   | isFalse h => simpa only [dif_neg h] using hn h
 
-theorem nu_throw {P : ArmFull.exception → Prop} {σ α : Type} (err : Sail.Error ArmFull.exception) (h : ∀ u, err = .User u → P u) :
+theorem nu_throw {P : ArmFull.exception → Prop} {σ α : Type} (err : Sail.Error ArmFull.exception)
+    (h : ∀ u, err = .User u → P u) :
     NoUserBut P (EStateM.throw err : EStateM (Sail.Error ArmFull.exception) σ α) := by
   intro s e t hh
   simp only [EStateM.throw] at hh
   injection hh with h1 _
   exact h e h1
 
-theorem nu_ok {P : ArmFull.exception → Prop} {σ α : Type} (x : EStateM (Sail.Error ArmFull.exception) σ α)
+theorem nu_ok {P : ArmFull.exception → Prop} {σ α : Type}
+    (x : EStateM (Sail.Error ArmFull.exception) σ α)
     (h : ∀ s, ∃ a t, x s = .ok a t) : NoUserBut P x := by
   intro s e t hh
   obtain ⟨a, u, hx⟩ := h s
   rw [hx] at hh
   cases hh
 
-theorem nu_pure {P : ArmFull.exception → Prop} {σ α : Type} (a : α) : NoUserBut P (pure a : EStateM (Sail.Error ArmFull.exception) σ α) :=
+theorem nu_pure {P : ArmFull.exception → Prop} {σ α : Type} (a : α) : NoUserBut P
+    (pure a : EStateM (Sail.Error ArmFull.exception) σ α) :=
   nu_ok _ (fun s => ⟨a, s, rfl⟩)
 
-theorem nu_except_bind {P : ArmFull.exception → Prop} {σ ε' α β : Type} (x : ExceptT ε' (EStateM (Sail.Error ArmFull.exception) σ) α)
+theorem nu_except_bind {P : ArmFull.exception → Prop} {σ ε' α β : Type}
+    (x : ExceptT ε' (EStateM (Sail.Error ArmFull.exception) σ) α)
     (f : α → ExceptT ε' (EStateM (Sail.Error ArmFull.exception) σ) β)
-    (hx : NoUserBut P (σ := σ) (α := Except ε' α) x) (hf : ∀ a, NoUserBut P (σ := σ) (α := Except ε' β) (f a)) :
+    (hx : NoUserBut P (σ := σ) (α := Except ε' α) x)
+                                       (hf : ∀ a, NoUserBut P (σ := σ) (α := Except ε' β) (f a)) :
     NoUserBut P (σ := σ) (α := Except ε' β) (ExceptT.bind x f) := by
   intro s e t h
   simp only [ExceptT.bind, ExceptT.mk, ExceptT.bindCont, bind, EStateM.bind] at h
@@ -84,7 +93,8 @@ theorem nu_except_bind {P : ArmFull.exception → Prop} {σ ε' α β : Type} (x
     subst h1; subst h2
     exact hx s e u hxs
 
-theorem nu_map {P : ArmFull.exception → Prop} {σ α β : Type} (g : α → β) (x : EStateM (Sail.Error ArmFull.exception) σ α) (hx : NoUserBut P x) :
+theorem nu_map {P : ArmFull.exception → Prop} {σ α β : Type} (g : α → β)
+    (x : EStateM (Sail.Error ArmFull.exception) σ α) (hx : NoUserBut P x) :
     NoUserBut P (EStateM.map g x) := by
   intro s e t h
   cases hxs : x s with
@@ -95,8 +105,10 @@ theorem nu_map {P : ArmFull.exception → Prop} {σ α β : Type} (g : α → β
     subst h1; subst h2
     exact hx s e u hxs
 
-theorem nu_except_lift {P : ArmFull.exception → Prop} {σ ε' α : Type} (x : EStateM (Sail.Error ArmFull.exception) σ α) (hx : NoUserBut P x) :
-    NoUserBut P (σ := σ) (α := Except ε' α) (ExceptT.lift x : ExceptT ε' (EStateM (Sail.Error ArmFull.exception) σ) α) := by
+theorem nu_except_lift {P : ArmFull.exception → Prop} {σ ε' α : Type}
+    (x : EStateM (Sail.Error ArmFull.exception) σ α) (hx : NoUserBut P x) :
+    NoUserBut P (σ := σ) (α := Except ε' α) (ExceptT.lift x : ExceptT ε'
+                                 (EStateM (Sail.Error ArmFull.exception) σ) α) := by
   intro s e t h
   simp only [ExceptT.lift, ExceptT.mk, Functor.map, EStateM.map] at h
   cases hxs : x s with
@@ -108,7 +120,8 @@ theorem nu_except_lift {P : ArmFull.exception → Prop} {σ ε' α : Type} (x : 
     exact hx s e u hxs
 
 theorem nu_int_range_loop {P : ArmFull.exception → Prop} {σ β : Type} (range : IntRange)
-    (body : (index : Int) → index ∈ range → β → EStateM (Sail.Error ArmFull.exception) σ (ForInStep β))
+    (body : (index : Int) → index ∈ range → β → EStateM (Sail.Error ArmFull.exception) σ
+        (ForInStep β))
     (bodyFrame : ∀ index member value, NoUserBut P (body index member value))
     (value : β) (index : Int) (aligned : (index - range.start) % range.step = 0) :
     NoUserBut P (IntRange.forIn'.loop range body value index aligned) := by
@@ -127,11 +140,14 @@ theorem nu_int_range_loop {P : ArmFull.exception → Prop} {σ β : Type} (range
     exact nu_pure value
 
 theorem nu_int_range_loop_except {P : ArmFull.exception → Prop} {σ ε' β : Type} (range : IntRange)
-    (body : (index : Int) → index ∈ range → β → ExceptT ε' (EStateM (Sail.Error ArmFull.exception) σ) (ForInStep β))
-    (bodyFrame : ∀ index member value, NoUserBut P (σ := σ) (α := Except ε' (ForInStep β)) (body index member value))
+    (body : (index : Int) → index ∈ range → β → ExceptT ε'
+        (EStateM (Sail.Error ArmFull.exception) σ) (ForInStep β))
+    (bodyFrame : ∀ index member value, NoUserBut P
+        (σ := σ) (α := Except ε' (ForInStep β)) (body index member value))
     (value : β) (index : Int) (aligned : (index - range.start) % range.step = 0) :
     NoUserBut P (σ := σ) (α := Except ε' β)
-      (IntRange.forIn'.loop (m := ExceptT ε' (EStateM (Sail.Error ArmFull.exception) σ)) range body value index aligned) := by
+      (IntRange.forIn'.loop (m := ExceptT ε' (EStateM (Sail.Error ArmFull.exception) σ)) range body
+                                    value index aligned) := by
   induction value, index, aligned using IntRange.forIn'.loop.induct range with
   | case1 value index aligned member ih =>
     rw [IntRange.forIn'.loop.eq_1]
@@ -147,7 +163,8 @@ theorem nu_int_range_loop_except {P : ArmFull.exception → Prop} {σ ε' β : T
     exact nu_pure (Except.ok value)
 
 
-theorem e_bind {P : ArmFull.exception → Prop} {σ γ α β : Type} (x : ExceptT (EE γ) (EM σ) α) (f : α → ExceptT (EE γ) (EM σ) β)
+theorem e_bind {P : ArmFull.exception → Prop} {σ γ α β : Type} (x : ExceptT (EE γ) (EM σ) α)
+    (f : α → ExceptT (EE γ) (EM σ) β)
     (hx : NoUserEBut P x) (hf : ∀ a, NoUserEBut P (f a)) : NoUserEBut P (ExceptT.bind x f) := by
   constructor
   · intro s e t h
@@ -189,7 +206,8 @@ theorem e_lift {P : ArmFull.exception → Prop} {σ γ α : Type} (x : EM σ α)
     | ok a u => rw [hxs] at h; cases h
     | error e' u => rw [hxs] at h; cases h
 
-theorem e_ite {P : ArmFull.exception → Prop} {σ γ β : Type} (p : Prop) (dec : Decidable p) (yes no : ExceptT (EE γ) (EM σ) β)
+theorem e_ite {P : ArmFull.exception → Prop} {σ γ β : Type} (p : Prop) (dec : Decidable p)
+    (yes no : ExceptT (EE γ) (EM σ) β)
     (hy : NoUserEBut P yes) (hn : NoUserEBut P no) : NoUserEBut P (@ite _ p dec yes no) := by
   cases dec with
   | isTrue h => simpa only [if_pos h] using hy
@@ -197,19 +215,22 @@ theorem e_ite {P : ArmFull.exception → Prop} {σ γ β : Type} (p : Prop) (dec
 
 theorem e_dite {P : ArmFull.exception → Prop} {σ γ β : Type} (p : Prop) (dec : Decidable p)
     (yes : p → ExceptT (EE γ) (EM σ) β) (no : ¬ p → ExceptT (EE γ) (EM σ) β)
-    (hy : ∀ h, NoUserEBut P (yes h)) (hn : ∀ h, NoUserEBut P (no h)) : NoUserEBut P (@dite _ p dec yes no) := by
+    (hy : ∀ h, NoUserEBut P (yes h)) (hn : ∀ h, NoUserEBut P (no h)) : NoUserEBut P
+        (@dite _ p dec yes no) := by
   cases dec with
   | isTrue h => simpa only [dif_pos h] using hy h
   | isFalse h => simpa only [dif_neg h] using hn h
 
-theorem e_pure {P : ArmFull.exception → Prop} {σ γ β : Type} (b : β) : NoUserEBut P (pure b : ExceptT (EE γ) (EM σ) β) :=
+theorem e_pure {P : ArmFull.exception → Prop} {σ γ β : Type} (b : β) : NoUserEBut P
+    (pure b : ExceptT (EE γ) (EM σ) β) :=
   ⟨nu_ok _ (fun s => ⟨_, s, rfl⟩), fun s e t h => by cases h⟩
 
 theorem e_int_range_loop {P : ArmFull.exception → Prop} {σ γ β : Type} (range : IntRange)
     (body : (index : Int) → index ∈ range → β → ExceptT (EE γ) (EM σ) (ForInStep β))
     (bodyFrame : ∀ index member value, NoUserEBut P (body index member value))
     (value : β) (index : Int) (aligned : (index - range.start) % range.step = 0) :
-    NoUserEBut P (IntRange.forIn'.loop (m := ExceptT (EE γ) (EM σ)) range body value index aligned) := by
+    NoUserEBut P (IntRange.forIn'.loop (m := ExceptT (EE γ) (EM σ)) range body value index
+                                               aligned) := by
   induction value, index, aligned using IntRange.forIn'.loop.induct range with
   | case1 value index aligned member ih =>
     rw [IntRange.forIn'.loop.eq_1]
@@ -224,7 +245,8 @@ theorem e_int_range_loop {P : ArmFull.exception → Prop} {σ γ β : Type} (ran
     simp only [dite_eq_right outside]
     exact e_pure value
 
-theorem e_map {P : ArmFull.exception → Prop} {σ γ α β : Type} (g : α → β) (x : ExceptT (EE γ) (EM σ) α) (hx : NoUserEBut P x) :
+theorem e_map {P : ArmFull.exception → Prop} {σ γ α β : Type} (g : α → β)
+    (x : ExceptT (EE γ) (EM σ) α) (hx : NoUserEBut P x) :
     NoUserEBut P (ExceptT.map g x) := by
   constructor
   · intro s e t h
@@ -255,18 +277,21 @@ theorem e_map {P : ArmFull.exception → Prop} {σ γ α β : Type} (g : α → 
     | error e' u => rw [hxs] at h; cases h
 
 universe u in
-theorem nu_eqrec_const {P : ArmFull.exception → Prop} {σ α : Type} {β : Sort u} {a b : β} (h : a = b)
+theorem nu_eqrec_const {P : ArmFull.exception → Prop} {σ α : Type} {β : Sort u} {a b : β}
+    (h : a = b)
     (m : EStateM (Sail.Error ArmFull.exception) σ α) (hm : NoUserBut P m) :
     NoUserBut P (@Eq.rec β a (fun _ _ => EStateM (Sail.Error ArmFull.exception) σ α) m b h) := by
   subst h; exact hm
 
 universe u in
-theorem e_eqrec_const {P : ArmFull.exception → Prop} {σ γ α : Type} {β : Sort u} {a b : β} (h : a = b)
+theorem e_eqrec_const {P : ArmFull.exception → Prop} {σ γ α : Type} {β : Sort u} {a b : β}
+    (h : a = b)
     (m : ExceptT (EE γ) (EM σ) α) (hm : NoUserEBut P m) :
     NoUserEBut P (@Eq.rec β a (fun _ _ => ExceptT (EE γ) (EM σ) α) m b h) := by
   subst h; exact hm
 
-theorem nu_while {P : ArmFull.exception → Prop} {α : Type} (fuel : Nat) (cond : α → SailM Bool) (init : α) (body : α → SailM α)
+theorem nu_while {P : ArmFull.exception → Prop} {α : Type} (fuel : Nat) (cond : α → SailM Bool)
+    (init : α) (body : α → SailM α)
     (hc : ∀ v, NoUserBut P (cond v)) (hb : ∀ v, NoUserBut P (body v)) :
     NoUserBut P (ArmFull.sailWhileFuelM fuel cond init body : SailM α) := by
   induction fuel generalizing init with
@@ -279,7 +304,8 @@ theorem nu_while {P : ArmFull.exception → Prop} {α : Type} (fuel : Nat) (cond
     · exact nu_pure init
     · exact nu_bind _ _ (hb init) (fun v => ih v)
 
-theorem nu_until {P : ArmFull.exception → Prop} {α : Type} (fuel : Nat) (cond : α → SailM Bool) (init : α) (body : α → SailM α)
+theorem nu_until {P : ArmFull.exception → Prop} {α : Type} (fuel : Nat) (cond : α → SailM Bool)
+    (init : α) (body : α → SailM α)
     (hc : ∀ v, NoUserBut P (cond v)) (hb : ∀ v, NoUserBut P (body v)) :
     NoUserBut P (ArmFull.sailUntilFuelM fuel cond init body : SailM α) := by
   induction fuel generalizing init with
@@ -294,7 +320,8 @@ theorem nu_until {P : ArmFull.exception → Prop} {α : Type} (fuel : Nat) (cond
     · exact ih x
     · exact nu_pure x
 
-theorem e_while {P : ArmFull.exception → Prop} {ρ α : Type} (fuel : Nat) (cond : α → SailME ρ Bool) (init : α) (body : α → SailME ρ α)
+theorem e_while {P : ArmFull.exception → Prop} {ρ α : Type} (fuel : Nat) (cond : α → SailME ρ Bool)
+    (init : α) (body : α → SailME ρ α)
     (hc : ∀ v, NoUserEBut P (cond v)) (hb : ∀ v, NoUserEBut P (body v)) :
     NoUserEBut P (ArmFull.sailWhileFuelM fuel cond init body : SailME ρ α) := by
   induction fuel generalizing init with
@@ -307,7 +334,8 @@ theorem e_while {P : ArmFull.exception → Prop} {ρ α : Type} (fuel : Nat) (co
     · exact e_pure init
     · exact e_bind _ _ (hb init) (fun v => ih v)
 
-theorem e_until {P : ArmFull.exception → Prop} {ρ α : Type} (fuel : Nat) (cond : α → SailME ρ Bool) (init : α) (body : α → SailME ρ α)
+theorem e_until {P : ArmFull.exception → Prop} {ρ α : Type} (fuel : Nat) (cond : α → SailME ρ Bool)
+    (init : α) (body : α → SailME ρ α)
     (hc : ∀ v, NoUserEBut P (cond v)) (hb : ∀ v, NoUserEBut P (body v)) :
     NoUserEBut P (ArmFull.sailUntilFuelM fuel cond init body : SailME ρ α) := by
   induction fuel generalizing init with
@@ -322,7 +350,8 @@ theorem e_until {P : ArmFull.exception → Prop} {ρ α : Type} (fuel : Nat) (co
     · exact ih x
     · exact e_pure x
 
-theorem e_run {P : ArmFull.exception → Prop} {α : Type} (m : ArmFull.SailME α α) (hm : NoUserEBut P m) : NoUserBut P (ArmFull.SailME.run m) := by
+theorem e_run {P : ArmFull.exception → Prop} {α : Type} (m : ArmFull.SailME α α)
+    (hm : NoUserEBut P m) : NoUserBut P (ArmFull.SailME.run m) := by
   intro s e t h
   simp only [ArmFull.SailME.run, PreSail.PreSailME.run, bind, EStateM.bind, ExceptT.run] at h
   cases hms : m s with
@@ -347,7 +376,8 @@ theorem e_run {P : ArmFull.exception → Prop} {α : Type} (m : ArmFull.SailME �
 
 open Lean Meta Elab Term Command
 
-/-- A leaf that always ends `ok`: `nu_ok` with the result computed (`whnfD`), closed by `rfl`; no tactic syntax. -/
+/-- A leaf that always ends `ok`: `nu_ok` with the result computed (`whnfD`), closed by `rfl`; no
+tactic syntax. -/
 meta def okLeaf (pred action : Expr) : TermElabM (Option Expr) := do
   if ← isE action then return none
   let goal ← mkFreshExprSyntheticOpaqueMVar (← judgeType pred action)
@@ -383,7 +413,8 @@ meta def leafProof (target : Expr) : TermElabM (Option Expr) := do
         `(tactic| first
           | (apply IsaWitness.Std.Kit.Tools.NoUser.nu_ok; intro s; exact ⟨_, _, rfl⟩)
           | (intro s e t h; cases h))
-    let remaining ← Term.withoutErrToSorry (Lean.Elab.Tactic.run goal.mvarId! (Lean.Elab.Tactic.evalTactic tac))
+    let remaining ← Term.withoutErrToSorry (Lean.Elab.Tactic.run goal.mvarId!
+                      (Lean.Elab.Tactic.evalTactic tac))
     unless remaining.isEmpty do throwError "leaf goals remain"
     let proof ← instantiateMVars goal
     if proof.hasMVar || proof.hasSorry then throwError "leaf incomplete"
@@ -392,9 +423,12 @@ meta def leafProof (target : Expr) : TermElabM (Option Expr) := do
     saved.restore
     return none
 
-meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name) (pred : Expr) (action : Expr)
+meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name) (pred : Expr)
+               (action : Expr)
     (known : Array (Expr × Expr)) (depth : Nat := 0) : TermElabM Expr := do
-  if depth > 3000 then throwError "no-user: structural budget at {action.getAppFn.constName?}: {(← ppExpr action).pretty.take 600}"
+  if depth > 3000
+      then throwError "no-user: structural budget at {action.getAppFn.constName?}: \
+          {(← ppExpr action).pretty.take 600}"
   let action := action.consumeMData.headBeta
   if let .letE name type value body _ := action then
     if value.isLambda && name.toString.startsWith "__do_jp" then
@@ -405,7 +439,8 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
           mkLambdaFVars #[argument] proof
         let proposition ← inferType universal
         withLetDecl `noUserContinuation proposition universal fun evidence => do
-          let result ← proveCore cache stem pred (body.instantiate1 jp) (known.push (jp,evidence)) (depth+1)
+          let result ← proveCore cache stem pred (body.instantiate1 jp) (known.push (jp,evidence))
+                         (depth+1)
           mkLetFVars #[jp,evidence] result
     else
       return ← proveCore cache stem pred (body.instantiate1 value) known (depth+1)
@@ -415,7 +450,8 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
     if head == jp then
       return mkAppN evidence args
   let e ← isE action
-  -- direct leaves (no tactic syntax): `pure` by `nu_pure`/`e_pure`, applied natively to the judged type
+  -- direct leaves (no tactic syntax): `pure` by `nu_pure`/`e_pure`, applied natively to the judged
+  -- type
   if head.isConstOf ``Pure.pure && args.size == 4 then
     let goal ← mkFreshExprSyntheticOpaqueMVar (← judgeType pred action)
     let saved ← saveState
@@ -426,8 +462,10 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
         unless pf.hasMVar do return pf
       saved.restore
     catch _ => saved.restore
-  -- `liftM`/`monadLift` into an early-return block: the `ExceptT.lift` law (the kernel unfolds the lift)
-  if e && (head.isConstOf ``liftM || head.isConstOf ``MonadLiftT.monadLift || head.isConstOf ``MonadLift.monadLift) && args.size >= 1 then
+  -- `liftM`/`monadLift` into an early-return block: the `ExceptT.lift` law (the kernel unfolds the
+  -- lift)
+  if e && (head.isConstOf ``liftM || head.isConstOf ``MonadLiftT.monadLift || head.isConstOf
+      ``MonadLift.monadLift) && args.size >= 1 then
     let x := args.back!
     let saved ← saveState
     try
@@ -435,7 +473,8 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
       let .app (.app (.app (.const ``ExceptT _) ε') _) _ ← whnfR (← inferType action) |
         throwError "no-user: lift type shape"
       let γ := ε'.getAppArgs.back!
-      return ← checkLaw pred (← mkAppOptM ``e_lift #[none, none, some γ, none, some x, some hx]) action "liftM"
+      return ← checkLaw pred (← mkAppOptM ``e_lift #[none, none, some γ, none, some x, some hx])
+                                  action "liftM"
     catch _ => saved.restore
   -- early-return block run
   if head.isConstOf ``ArmFull.SailME.run && args.size == 2 then
@@ -444,16 +483,25 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
     return ← checkLaw pred (← mkAppM ``e_run #[m, hm]) action "run"
   if head.isConstOf ``EStateM.throw && args.size == 4 then
     let err := args[3]!
-    let hyp ← mkFreshExprSyntheticOpaqueMVar (← withLocalDeclD `u (mkConst ``ArmFull.exception) fun u => do
-        mkForallFVars #[u] (← mkArrow (← mkEq err (← mkAppM ``Sail.Error.User #[u])) (← whnfR (mkApp pred u))))
-    -- a non-`.User` throw closes by `cases`; an allowed `.User` throw leaves `P e`, closed by evaluation
+    let hyp ← mkFreshExprSyntheticOpaqueMVar (← withLocalDeclD `u (mkConst ``ArmFull.exception)
+                                                  fun u => do
+        mkForallFVars #[u] (← mkArrow (← mkEq err (← mkAppM ``Sail.Error.User #[u]))
+                                                       (← whnfR (mkApp pred u))))
+    -- a non-`.User` throw closes by `cases`; an allowed `.User` throw leaves `P e`, closed by
+    -- evaluation
     let tac ← `(tactic| (intro u h; cases h <;> first | rfl | trivial | decide | simp))
-    let remaining ← try Term.withoutErrToSorry (Lean.Elab.Tactic.run hyp.mvarId! (Lean.Elab.Tactic.evalTactic tac))
-      catch _ => throwError "no-user: throw of a possibly architectural exception outside the allowed set: {← ppExpr err}"
-    unless remaining.isEmpty do throwError "no-user: throw of a possibly architectural exception: {← ppExpr err}"
-    if (← instantiateMVars hyp).hasSorry then throwError "no-user: throw evidence incomplete: {← ppExpr err}"
-    return ← mkAppOptM ``nu_throw #[some pred, some args[1]!, some args[2]!, some err, some (← instantiateMVars hyp)]
-  if (head.isConstOf ``Bind.bind && args.size == 6) || (head.isConstOf ``EStateM.bind && args.size == 6) ||
+    let remaining ← try Term.withoutErrToSorry (Lean.Elab.Tactic.run hyp.mvarId!
+                      (Lean.Elab.Tactic.evalTactic tac))
+      catch _ => throwError "no-user: throw of a possibly architectural exception outside the \
+          allowed set: {← ppExpr err}"
+    unless remaining.isEmpty
+        do throwError "no-user: throw of a possibly architectural exception: {← ppExpr err}"
+    if (← instantiateMVars hyp).hasSorry
+            then throwError "no-user: throw evidence incomplete: {← ppExpr err}"
+    return ← mkAppOptM ``nu_throw #[some pred, some args[1]!, some args[2]!, some err, some
+               (← instantiateMVars hyp)]
+  if (head.isConstOf ``Bind.bind && args.size == 6) ||
+      (head.isConstOf ``EStateM.bind && args.size == 6) ||
       (head.isConstOf ``ExceptT.bind && args.size == 7) then
     let first := args[args.size-2]!
     let next := args.back!
@@ -472,22 +520,27 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
     let aligned := args.back!
     let bodyFrame ← forallTelescope (← inferType body) fun parameters _ => do
       unless parameters.size == 3 do throwError "no-user: integer range body has unexpected binders"
-      mkLambdaFVars parameters (← proveCore cache stem pred (mkAppN body parameters) known (depth+1))
+      mkLambdaFVars parameters (← proveCore cache stem pred (mkAppN body parameters) known
+                                    (depth+1))
     let law := if e then ``e_int_range_loop else ``nu_int_range_loop
-    return ← checkLaw pred (← mkAppM law #[range, body, bodyFrame, value, index, aligned]) action "loop"
+    return ← checkLaw pred (← mkAppM law #[range, body, bodyFrame, value, index, aligned]) action
+                                "loop"
   if e && head.isConstOf ``ExceptT.lift && args.size >= 1 then
     let x := args.back!
     let hx ← proveCore cache stem pred x known (depth+1)
     let .app (.app (.app (.const ``ExceptT _) ε') _) _ ← whnfR (← inferType action) |
       throwError "no-user: lift type shape"
     let γ := ε'.getAppArgs.back!
-    return ← checkLaw pred (← mkAppOptM ``e_lift #[none, none, some γ, none, some x, some hx]) action "lift"
-  if e && ((head.isConstOf ``Functor.map && args.size == 6) || (head.isConstOf ``ExceptT.map && args.size == 7)) then
+    return ← checkLaw pred (← mkAppOptM ``e_lift #[none, none, some γ, none, some x, some hx])
+                                action "lift"
+  if e && ((head.isConstOf ``Functor.map && args.size == 6) ||
+      (head.isConstOf ``ExceptT.map && args.size == 7)) then
     let g := args[args.size-2]!
     let x := args.back!
     let hx ← proveCore cache stem pred x known (depth+1)
     return ← checkLaw pred (← mkAppM ``e_map #[g, x, hx]) action "map"
-  if !e && ((head.isConstOf ``Functor.map && args.size == 6) || (head.isConstOf ``EStateM.map && args.size == 6)) then
+  if !e && ((head.isConstOf ``Functor.map && args.size == 6) ||
+      (head.isConstOf ``EStateM.map && args.size == 6)) then
     let g := args[4]!
     let x := args[5]!
     let saved ← saveState
@@ -506,24 +559,29 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
       let hm ← proveCore cache stem pred m known (depth+1)
       let law := if e then ``e_eqrec_const else ``nu_eqrec_const
       return ← checkLaw pred (← mkAppM law #[args[5]!, m, hm]) action "cast"
-  if (head.isConstOf ``ArmFull.sailWhileFuelM || head.isConstOf ``ArmFull.sailUntilFuelM) && args.size >= 4 then
+  if (head.isConstOf ``ArmFull.sailWhileFuelM || head.isConstOf ``ArmFull.sailUntilFuelM) &&
+      args.size >= 4 then
     let fuel := args[args.size-4]!
     let cond := args[args.size-3]!
     let init := args[args.size-2]!
     let body := args.back!
     let fnProof (f : Expr) : TermElabM Expr := do
-      let .forallE n d _ bi ← whnf (← inferType f) | throwError "no-user: loop callback is not a function"
-      withLocalDecl n bi d fun v => do mkLambdaFVars #[v] (← proveCore cache stem pred (mkApp f v) known (depth+1))
+      let .forallE n d _ bi
+          ← whnf (← inferType f) | throwError "no-user: loop callback is not a function"
+      withLocalDecl n bi d fun v => do mkLambdaFVars #[v]
+                                         (← proveCore cache stem pred (mkApp f v) known (depth+1))
     let hc ← fnProof cond
     let hb ← fnProof body
     let isWhile := head.isConstOf ``ArmFull.sailWhileFuelM
-    let law := if e then (if isWhile then ``e_while else ``e_until) else (if isWhile then ``nu_while else ``nu_until)
+    let law := if e then (if isWhile then ``e_while else ``e_until)
+      else (if isWhile then ``nu_while else ``nu_until)
     return ← checkLaw pred (← mkAppM law #[fuel, cond, init, body, hc, hb]) action "fuel loop"
   if head.isConstOf ``ite && args.size == 5 then
     let yes ← proveCore cache stem pred args[3]! known (depth+1)
     let no ← proveCore cache stem pred args[4]! known (depth+1)
     let law := if e then ``e_ite else ``nu_ite
-    return ← checkLaw pred (← mkAppM law #[args[1]!, args[2]!, args[3]!, args[4]!, yes, no]) action "ite"
+    return ← checkLaw pred (← mkAppM law #[args[1]!, args[2]!, args[3]!, args[4]!, yes, no]) action
+                                "ite"
   if head.isConstOf ``dite && args.size == 5 then
     let p := args[1]!
     let yes ← withLocalDeclD `h p fun h => do
@@ -535,7 +593,9 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
   if let .const recursor _ := head then
     if let .recInfo info ← getConstInfo recursor then
       let reduced ← whnfCore action
-      if reduced != action then return ← mkExpectedTypeHint (← proveCore cache stem pred reduced known (depth+1)) (← judgeType pred action)
+      if reduced != action then return ← mkExpectedTypeHint
+                                           (← proveCore cache stem pred reduced known (depth+1))
+                                                (← judgeType pred action)
       let some major := args[info.getMajorIdx]? | throwError "case: missing major"
       unless major.isFVar do
         -- Name the scrutinee, then case on the new variable.
@@ -543,23 +603,28 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
         let (_, g) ← goal.mvarId!.generalize #[{ expr := major, xName? := some `scrutinee }]
         g.withContext do
           let target ← instantiateMVars (← g.getType)
-          unless target.isAppOf ``NoUserBut || target.isAppOf ``NoUserEBut do throwError "case: generalize changed the target"
+          unless target.isAppOf ``NoUserBut || target.isAppOf ``NoUserEBut
+              do throwError "case: generalize changed the target"
           let proof ← proveCore cache stem pred target.getAppArgs.back! known (depth+1)
           g.assign proof
         let result ← instantiateMVars goal
-        if result.hasMVar || result.hasSorry then throwError "case: incomplete proof after generalize"
+        if result.hasMVar || result.hasSorry
+            then throwError "case: incomplete proof after generalize"
         return result
       let majorType ← whnf (← inferType major)
       let .const typeName _ := majorType.getAppFn | throwError "case: unknown data type"
       let .inductInfo data ← getConstInfo typeName | throwError "case: not data"
       if typeName != ``Eq && (data.isRec || data.numIndices != 0 || data.ctors.length > 256) then
-        throwError "case: recursive/indexed/large data refused: {typeName} rec={data.isRec} idx={data.numIndices} ctors={data.ctors.length}"
+        throwError "case: recursive/indexed/large data refused: {typeName} rec={data.isRec} \
+            idx={data.numIndices} ctors={data.ctors.length}"
       let goal ← mkFreshExprSyntheticOpaqueMVar (← judgeType pred action)
       for branch in ← goal.mvarId!.cases major.fvarId! do
         branch.mvarId.withContext do
           let target ← instantiateMVars (← branch.mvarId.getType)
-          unless target.isAppOf ``NoUserBut || target.isAppOf ``NoUserEBut do throwError "case: target changed"
-          let mapped := known.map fun (jp,proof) => (branch.subst.apply jp, branch.subst.apply proof)
+          unless target.isAppOf ``NoUserBut || target.isAppOf ``NoUserEBut
+              do throwError "case: target changed"
+          let mapped := known.map fun (jp,proof) => (branch.subst.apply jp, branch.subst.apply
+                                                       proof)
           let proof ← proveCore cache stem pred target.getAppArgs.back! mapped (depth+1)
           branch.mvarId.assign proof
       let result ← instantiateMVars goal
@@ -569,11 +634,14 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
     if (`ArmFull.Functions).isPrefixOf name || (`IsaWitness.Std).isPrefixOf name ||
         (← Lean.Meta.isMatcher name) then
       if let .defnInfo definition ← getConstInfo name then
-        -- A model function applied to all its parameters: prove `∀ params, J (F params)` once, reuse it.
-        if (`ArmFull.Functions).isPrefixOf name && levels.isEmpty && !(← Lean.Meta.isMatcher name) then
+        -- A model function applied to all its parameters: prove `∀ params, J (F params)` once,
+        -- reuse it.
+        if (`ArmFull.Functions).isPrefixOf name && levels.isEmpty &&
+            !(← Lean.Meta.isMatcher name) then
           if let some aux := (← cache.get)[name]? then
             let proof := mkAppN (mkConst aux) args
-            if ← withTransparency .reducible <| isDefEq (← inferType proof) (← judgeType pred action) then
+            if ← withTransparency .reducible <| isDefEq (← inferType proof)
+                                                             (← judgeType pred action) then
               return proof
           else
             let generic? ← forallBoundedTelescope definition.type args.size fun params _ => do
@@ -582,7 +650,8 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
               if !(← isType call) && (← isProp (← judgeType pred call)) then
                 let value := definition.value.instantiateLevelParams definition.levelParams levels
                 trace[isawitness.nouser] "prove {depth} {name}"
-                let proof ← mkExpectedTypeHint (← proveCore cache stem pred (mkAppN value params).headBeta #[] (depth+1))
+                let proof ← mkExpectedTypeHint (← proveCore cache stem pred
+                                                    (mkAppN value params).headBeta #[] (depth+1))
                   (← judgeType pred call)
                 let proof ← instantiateMVars proof
                 let type ← mkForallFVars params (← judgeType pred call)
@@ -597,17 +666,23 @@ meta partial def proveCore (cache : IO.Ref (Std.HashMap Name Name)) (stem : Name
               let proof := mkAppN (mkConst aux) args
               return ← mkExpectedTypeHint proof (← judgeType pred action)
         let value := definition.value.instantiateLevelParams definition.levelParams levels
-        return ← mkExpectedTypeHint (← proveCore cache stem pred (mkAppN value args).headBeta known (depth+1)) (← judgeType pred action)
+        return ← mkExpectedTypeHint (← proveCore cache stem pred (mkAppN value args).headBeta known
+                                         (depth+1)) (← judgeType pred action)
   if let some proof ← okLeaf pred action then return proof
-  -- an `assert` is never closed by the leaf tactic (its condition is a parameter): unfold it directly
-  unless head.isConstOf ``ArmFull.assert || head.isConstOf ``Sail.ConcurrencyInterfaceV1.PreSail.assert do
+  -- an `assert` is never closed by the leaf tactic (its condition is a parameter): unfold it
+  -- directly
+  unless head.isConstOf ``ArmFull.assert || head.isConstOf
+      ``Sail.ConcurrencyInterfaceV1.PreSail.assert do
     if let some proof ← leafProof (← judgeType pred action) then return proof
   if let some unfolded ← unfoldDefinition? action then
     if unfolded != action then
-      return ← mkExpectedTypeHint (← proveCore cache stem pred unfolded known (depth+1)) (← judgeType pred action)
+      return ← mkExpectedTypeHint (← proveCore cache stem pred unfolded known (depth+1))
+                                       (← judgeType pred action)
   let reduced ← whnfCore action
-  if reduced != action then return ← mkExpectedTypeHint (← proveCore cache stem pred reduced known (depth+1)) (← judgeType pred action)
-  throwError "no-user: unsupported head {head.constName?} (early-return block: {e}); action {← ppExpr action}"
+  if reduced != action then return ← mkExpectedTypeHint (← proveCore cache stem pred reduced known
+                                                             (depth+1)) (← judgeType pred action)
+  throwError "no-user: unsupported head {head.constName?} (early-return block: {e}); action \
+      {← ppExpr action}"
 
 meta def elaborateInput (name input : Syntax) (allowing : Option Syntax) : CommandElabM Unit := do
   let name := (← getCurrNamespace) ++ name.getId
@@ -622,7 +697,8 @@ meta def elaborateInput (name input : Syntax) (allowing : Option Syntax) : Comma
         let p ← elabTermEnsuringType stx predTy
         synthesizeSyntheticMVarsNoPostponing
         instantiateMVars p
-      | none => withLocalDeclD `u (mkConst ``ArmFull.exception) fun u => mkLambdaFVars #[u] (mkConst ``False)
+      | none => withLocalDeclD `u (mkConst ``ArmFull.exception)
+                  fun u => mkLambdaFVars #[u] (mkConst ``False)
     if pred.hasMVar then throwError "no-user: unresolved allowed-exception predicate"
     lambdaTelescope input fun args action => do
       let root := action.getAppFn.constName?.getD .anonymous
@@ -643,19 +719,23 @@ meta def elaborateInput (name input : Syntax) (allowing : Option Syntax) : Comma
       addDecl (.thmDecl {name, levelParams := [], type, value})
       logInfo m!"no-user {name}: checked requested action; no premise supplied"
 
-syntax (name := exceptionNoUserCmd) "exception_no_user " ident " : " term (" allowing " term)? : command
+syntax (name := exceptionNoUserCmd) "exception_no_user " ident " : " term (" allowing " term)? :
+                  command
 @[command_elab exceptionNoUserCmd]
 meta def elaborateNoUser : CommandElab := fun stx => do
   match stx with
-  | `(exception_no_user $name:ident : $input:term allowing $p:term) => elaborateInput name input (some p)
+  | `(exception_no_user $name:ident : $input:term allowing $p:term)
+      => elaborateInput name input (some p)
   | `(exception_no_user $name:ident : $input:term) => elaborateInput name input none
   | _ => throwUnsupportedSyntax
 
 /-- `source_no_user name : fun args => f args` proves `∀ args, NoUser (f args)` (or `NoUserE` for an
 early-return block) by walking the actual source; same elaborator as `exception_no_user`. -/
 macro "source_no_user " name:ident " : " input:term : command => `(exception_no_user $name : $input)
-/-- `source_no_user name : fun args => f args allowing P` proves `∀ args, NoUserBut P (f args)`: every `.User`
-exception a run ends in satisfies `P` (each allowed throw is checked by evaluating `P` at its exception). -/
+/-- `source_no_user name : fun args => f args allowing P` proves `∀ args, NoUserBut P (f args)`:
+every `.User`
+exception a run ends in satisfies `P` (each allowed throw is checked by evaluating `P` at its
+exception). -/
 macro "source_no_user " name:ident " : " input:term " allowing " p:term : command =>
   `(exception_no_user $name : $input allowing $p)
 

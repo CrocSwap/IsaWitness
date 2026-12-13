@@ -17,7 +17,8 @@ open IsaWitness.Std
 set_option autoImplicit false
 
 theorem vlow_merge_self {n : Nat} (m z : BitVec n) : (z &&& ~~~m) ||| (z &&& m) = z := by
-  ext j hj; simp only [BitVec.getElem_or, BitVec.getElem_and, BitVec.getElem_not]; cases z[j] <;> cases m[j] <;> rfl
+  ext j hj; simp only [BitVec.getElem_or, BitVec.getElem_and, BitVec.getElem_not]; cases z[j]
+      <;> cases m[j] <;> rfl
 
 theorem vlow_merge_dst {n : Nat} (m a b r : BitVec n) :
     (((r &&& ~~~m) ||| (b &&& m)) &&& ~~~m) ||| (a &&& m) = (r &&& ~~~m) ||| (a &&& m) := by
@@ -29,7 +30,8 @@ theorem vlow_merge_src {n : Nat} (m a b c : BitVec n) :
   ext j hj; simp only [BitVec.getElem_or, BitVec.getElem_and, BitVec.getElem_not]
   cases c[j] <;> cases m[j] <;> cases a[j] <;> cases b[j] <;> rfl
 
-theorem regmap_set_self {κ α : Type} [DecidableEq κ] (f : RegMap κ α) (k : κ) : RegMap.set f k (f k) = f := by
+theorem regmap_set_self {κ α : Type} [DecidableEq κ] (f : RegMap κ α) (k : κ) : RegMap.set f k (f k)
+    = f := by
   funext k'; simp only [RegMap.set]; split <;> simp_all
 
 theorem regmap_set_set {κ α : Type} [DecidableEq κ] (f : RegMap κ α) (k : κ) (a b : α) :
@@ -55,7 +57,8 @@ theorem copy_dst (l : Loc) (a b r : Regs) : l.copy a (l.copy b r) = l.copy a r :
   cases l with
   | field f => cases f <;> rfl
   | pstate f => cases f <;> rfl
-  | vlow i => simp only [Loc.copy, Fin.getElem_fin, Vector.getElem_set_self, Vector.set_set, vlow_merge_dst]
+  | vlow i => simp only [Loc.copy, Fin.getElem_fin, Vector.getElem_set_self, Vector.set_set,
+                vlow_merge_dst]
   | _ => simp [Loc.copy, regmap_set_set]
 
 set_option maxHeartbeats 4000000 in

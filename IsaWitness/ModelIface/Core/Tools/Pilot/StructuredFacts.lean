@@ -9,7 +9,8 @@ public import IsaWitness.ModelIface.Core.Tools.Pilot.Log
 
 public section
 meta section
--- CORE: Generic bounded proof search for proposition structures using projections of existing facts and constructor applications; every result is kernel checked, with no model-specific rules.
+-- CORE: Generic bounded proof search for proposition structures using projections of existing facts
+-- and constructor applications; every result is kernel checked, with no model-specific rules.
 open Lean Meta Elab Tactic
 namespace IsaWitness.Std.Kit.Pilot.StructuredFacts
 private partial def projections (proof : Expr) (fuel : Nat) : MetaM (Array Expr) := do
@@ -70,7 +71,8 @@ private partial def construct (target : Expr) (facts : Array Expr)
     unless ← isDefEq (← inferType proof) target do saved.restore; return none
     return some proof
   catch _ => saved.restore; return none
-/-- Only existing proof projections, bounded structure constructors, and the caller's checked atomic solver are used. -/
+/-- Only existing proof projections, bounded structure constructors, and the caller's checked atomic
+solver are used. -/
 def gather (extra : Array Expr := #[]) : MetaM (Array Expr) := do
   let mut facts := #[]
   for localDecl in (← getLCtx) do
@@ -83,7 +85,8 @@ def gather (extra : Array Expr := #[]) : MetaM (Array Expr) := do
     if facts.size > 4096 then return #[]
   return facts
 
-def synthesize (target : Expr) (atomic : Expr → MetaM (Option Expr)) (extra : Array Expr := #[]) : MetaM (Option Expr) := do
+def synthesize (target : Expr) (atomic : Expr → MetaM (Option Expr))
+    (extra : Array Expr := #[]) : MetaM (Option Expr) := do
   if (← instantiateMVars target).hasExprMVar then return none
   construct target (← gather extra) atomic 8
 elab "structured_fact" : tactic => do
