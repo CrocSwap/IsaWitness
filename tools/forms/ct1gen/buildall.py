@@ -16,12 +16,19 @@ def visit(m):
     for x in mods.get(m, []): visit(x)
     order.append(m)
 for m in sorted(mods): visit(m)
-failed = set()
+failed = set(); rebuilt = set()
+def rebuilt_any(m):
+    return {m} if any(x in rebuilt for x in mods.get(m, [])) else set()
 with open(out, "w") as o:
     for m in order:
         if m not in mods: continue
         if any(x in failed for x in mods[m]):
             o.write(f"{m}\tskip\t\tdep failed\n"); o.flush(); failed.add(m); continue
+        src = os.path.join(root, *m.split(".")) + ".lean"
+        ob0 = os.path.join(os.environ.get("FB", "/tmp/ct1_fb"), *m.split(".")) + ".olean"
+        if os.environ.get("SKIP_FRESH") and m not in rebuilt_any(m) and os.path.exists(ob0) and os.path.getmtime(ob0) > os.path.getmtime(src):
+            o.write(f"{m}\tok\tfresh (skipped)\t\n"); o.flush(); continue
+        rebuilt.add(m)
         while subprocess.call([os.path.expanduser("~/fleet/sprint/rewrite/ct1/blackout.sh")], stdout=subprocess.DEVNULL) != 0:
             time.sleep(20)
         t0 = time.time()
