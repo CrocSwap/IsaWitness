@@ -28,6 +28,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Def
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Model.BtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run

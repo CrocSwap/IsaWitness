@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
+public import IsaWitness.ModelIface.Step.Kit.EvKnownI
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelQuery
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelQuery
 public import IsaWitness.ModelIface.Step.Shims

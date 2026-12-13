@@ -223,12 +223,12 @@ theorem regimeV_congr {r r' : Regs} (el : r.PSTATE.EL = r'.PSTATE.EL)
   have e3 : Register.SCR_EL3.get r' = Register.SCR_EL3.get r := scr3.symm
   have e1 : Register.SCR.get r' = Register.SCR.get r := scr.symm
   have eh : Register.HCR_EL2.get r' = Register.HCR_EL2.get r := hcr.symm
-  have c1 : secBelowR r' = secBelowR r := by simp only
-      [secBelowR, haveEL, haveAArch64, scrGen, hf, e3, e1] <;> rfl
+  have c1 : secBelowR r' = secBelowR r := by
+      simp only [secBelowR, haveEL, haveAArch64, scrGen, hf, e3, e1] <;> rfl
   have c2 : ∀ x, elUsingR x r' = elUsingR x r := fun x => by
     simp only [elUsingR, c1, haveEL, haveAArch32EL, haveAArch64, hf, e3, eh] <;> rfl
-  have c3 : el2EnabledR r' = el2EnabledR r := by simp only
-      [el2EnabledR, c2, haveEL, haveAArch64, scrGen, hf, e3, e1] <;> rfl
+  have c3 : el2EnabledR r' = el2EnabledR r := by
+      simp only [el2EnabledR, c2, haveEL, haveAArch64, scrGen, hf, e3, e1] <;> rfl
   have c4 : host0R r' = host0R r := by simp only [host0R, c2, c3, hf, eh] <;> rfl
   have c5 : ∀ x, secV x r' = secV x r := fun x => by simp only [secV, c2, c3, haveEL, hf, e3, e1]
       <;> rfl

@@ -106,7 +106,25 @@ for c in ctors:
         L += wrap(f"  | {q(c)}, _, h", "by cases h; intro hr; exact absurd hr (by decide)")
 L += ["", "end IsaWitness.Forms", "end", ""]
 open(f"{F}/Table/Raises.lean", "w").write("\n".join(L))
-long = [l for l in open(f"{F}/Table/Raises.lean").read().split("\n") + open(f"{F}/Table/Data.lean").read().split("\n")
+# Draws dispatch
+ds = set()
+for p in glob.glob(f"{F}/*/Draws*.lean"):
+    ds |= set(re.findall(r"theorem (\S+)\.drawsSafe_ok :", open(p).read()))
+missing = [d for d in data_of.values() if d not in ds]
+if missing:
+    raise SystemExit(f"no drawsSafe_ok for {missing[:3]}")
+dmods = sorted({os.path.relpath(p, root)[:-5].replace("/", ".")
+                for p in glob.glob(f"{F}/*/Draws*.lean") if "/Kit/" not in p and "/Table/" not in p})
+L = ["module", "public import IsaWitness.Forms.Table.Data"] + [f"public import {m}" for m in dmods] + [
+    "", "/-! Dispatch of the per-form draw-safety facts over `Export.data` (gen_export.py, D852). -/",
+    "", "public section"] + hdr
+L += ["open Form in", "theorem Export.drawsSafe_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d →",
+      "    d.AllProgs (·.DrawsSafe)"]
+for c in ctors:
+    L += wrap(f"  | {q(c)}, _, h", f"by cases h; exact {data_of[c]}.drawsSafe_ok" if c in data_of else "nomatch h")
+L += ["", "end IsaWitness.Forms", "end", ""]
+open(f"{F}/Table/Draws.lean", "w").write("\n".join(L))
+long = [l for n in ["Raises", "Data", "Draws"] for l in open(f"{F}/Table/{n}.lean").read().split("\n")
         if len(l) > 100]
 if long:
     raise SystemExit(f"C6: {long[0]}")
