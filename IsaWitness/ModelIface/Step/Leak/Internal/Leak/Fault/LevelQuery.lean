@@ -5,6 +5,7 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelWrite
 public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
+@[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
     IsaWitness.Std.Kit.Closure.WKeep
@@ -14,7 +15,7 @@ set_option autoImplicit false
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 12000
 
-private theorem keepElK (el : BitVec 2) (h : el ≠ EL0) (sec : Bool) (s : State) (v : BitVec 2) :
+theorem keepElK (el : BitVec 2) (h : el ≠ EL0) (sec : Bool) (s : State) (v : BitVec 2) :
     elK el sec (W level v s) = ((elK el sec s).1, W level v (elK el sec s).2) := by
   have not0 : (el == EL0) = false := by simpa using h
   unfold elK
@@ -23,7 +24,7 @@ private theorem keepElK (el : BitVec 2) (h : el ≠ EL0) (sec : Bool) (s : State
     show haveAArch64 (W level v s).regs = haveAArch64 s.regs from rfl]
   split <;> first | rfl | (split <;> first | rfl | (split <;> rfl))
 
-private theorem secure (s : State) (v : BitVec 2) :
+theorem secure (s : State) (v : BitVec 2) :
     isSecureBelowEL3 (W level v s) = ((isSecureBelowEL3 s).1, W level v (isSecureBelowEL3 s).2) :=
       by
   unfold isSecureBelowEL3

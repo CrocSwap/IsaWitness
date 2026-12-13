@@ -13,6 +13,7 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Wf
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Det
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+public import IsaWitness.ModelIface.Step.Supply.Arch.Translate.Internal.Draws
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
