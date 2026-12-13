@@ -37,4 +37,4 @@ include hMF
 
 set_option Elab.async false
 
-#cs_gen_stage_sub ArmFull.Functions.__TopLevel 150 60 3 2 3 12
+#cs_gen_stage_sub ArmFull.Functions.__TopLevel 150 60 3 2 3 24

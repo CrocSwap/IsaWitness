@@ -7,7 +7,8 @@ module
 public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S03P02S0
 public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S03P02S1
 public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S03P02S2
-public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S03P02S3
+public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S03P02S3a
+public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S03P02S3b
 public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S03P02S4
 public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S03P02S5
 public import IsaWitness.ModelIface.Arch.Choice.Internal.Kept.S03P02S6
