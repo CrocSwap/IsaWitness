@@ -1,0 +1,30 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
+public import IsaWitness.ModelIface.Step.Interface.Ready
+
+public import IsaWitness.ModelIface.Step.Shims
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+@[expose] public section
+
+/-! The C47 selection for a load pair naming the same destination twice, before end of decode. -/
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+set_option autoImplicit false
+set_option linter.unusedSimpArgs false
+
+namespace IsaWitness.Std.LdstKit
+
+def pairOverlap (overlap : Bool) (k : PairAction → Prog) : Prog :=
+  if overlap then .choose 1197 (.range 0 2) (fun rank => k (pairAction rank))
+  else k (.transfer false)
+
+noncomputable def pairOverlapModel (overlap : Bool) (m : PairAction → SailM Unit) : SailM Unit := do
+  if overlap then
+    let rank ← undefined_range_at (← occLabel 1197) 0 2
+    m (pairAction rank)
+  else m (.transfer false)
+
+end IsaWitness.Std.LdstKit

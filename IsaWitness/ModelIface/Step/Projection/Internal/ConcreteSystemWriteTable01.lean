@@ -1,0 +1,49 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteTactics
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part00
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part01
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part02
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part03
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part04
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part05
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part06
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part07
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part08
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part09
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part10
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part11
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part12
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part13
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part14
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part15
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part16
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part17
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part18
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part19
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part20
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part21
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part22
+public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteRows01Part23
+
+public import IsaWitness.ModelIface.Step.Shims
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+namespace IsaWitness.Std.UserView.ConcreteSystemWrite
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
+open IsaWitness.Std.UserView.ConcreteSystemAgreement IsaWitness.Std.Kit.Closure
+set_option maxHeartbeats 3200000
+set_option maxRecDepth 24000
+set_option autoImplicit false
+public section
+
+theorem Leaf.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg1 :
+    prop_stmt% @_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg1 (@Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct) := by
+  intros
+  unfold _root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg1
+  systemWriteStep
+
+end
+end IsaWitness.Std.UserView.ConcreteSystemWrite

@@ -1,0 +1,26 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkStageOneFrame
+import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+
+/-! Walk-snapshot frame for the stage-1 walk leaf `AArch64_TTWalkMECID` (one frame per file, G7). -/
+
+public import IsaWitness.ModelIface.Step.Shims
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+public section
+open IsaWitness.Std IsaWitness.Std.Translate.Proof IsaWitness.Std.Kit.Core.ObservationFrame
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std.UserView.Decode.CacheWalk
+set_option autoImplicit false
+set_option maxRecDepth 8192
+set_option maxHeartbeats 4000000
+set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.UserView.Decode.CacheWalk.stageTwo_snapshot"
+
+source_footprint_frame S1WF.ArmFull.Functions.AArch64_TTWalkMECID :
+  (fun (a0 : BitVec 1) (a1 : Regime) (a2 : SecurityState) => AArch64_TTWalkMECID a0 a1 a2) using walkSnapshot
+
+end

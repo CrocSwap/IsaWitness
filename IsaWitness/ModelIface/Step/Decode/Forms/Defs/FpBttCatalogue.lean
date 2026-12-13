@@ -1,0 +1,206 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchDecodeCatalogue
+public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpBtt
+public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpRemainingBtt
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Step.Interface.Ready
+
+public import IsaWitness.ModelIface.Step.Shims
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+public section
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.SimdAccess
+open IsaWitness.Std.Forms.ScalarFP
+
+namespace IsaWitness.Std.UserView.Decode
+
+set_option autoImplicit false
+
+@[expose] def fpConversionBranchForms {context : State → Prop} {P : Regs → Prop}
+    (bti : BranchBtiScope context) (access : BranchFpAccessScope context)
+    (exceptions : FpExceptionEdges P) (exceptionScope : BranchFpExceptionScope context P) :
+    List (BranchDecodeForm context) := [
+  { form := Fcmp.form
+    fields := Fcmp.Fields
+    encode := Fcmp.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fcmp_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured)
+        (access [] s ready step.off latch configured)
+        exceptions (exceptionScope s ready step.off latch configured) },
+  { form := Fcmpe.form
+    fields := Fcmpe.Fields
+    encode := Fcmpe.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fcmpe_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured)
+        (access [] s ready step.off latch configured)
+        exceptions (exceptionScope s ready step.off latch configured) },
+  { form := Fccmp.form
+    fields := Fccmp.Fields
+    encode := Fccmp.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fccmp_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured)
+        (access [] s ready step.off latch configured)
+        exceptions (exceptionScope s ready step.off latch configured) },
+  { form := Fcvtzs.form
+    fields := Fcvtzs.Fields
+    encode := Fcvtzs.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fcvtzs_btt (real := real) x s ready step
+        (access Fcvtzs.sites s ready step.off latch configured)
+        (bti Fcvtzs.sites s ready step.off latch configured)
+        exceptions (exceptionScope s ready step.off latch configured) },
+  { form := Fcvtzu.form
+    fields := Fcvtzu.Fields
+    encode := Fcvtzu.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fcvtzu_btt (real := real) x s ready step
+        (access Fcvtzu.sites s ready step.off latch configured)
+        (bti Fcvtzu.sites s ready step.off latch configured)
+        exceptions (exceptionScope s ready step.off latch configured) },
+  { form := Fcvt.form
+    fields := Fcvt.Fields
+    encode := Fcvt.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fcvt_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured)
+        (access [] s ready step.off latch configured)
+        exceptions (exceptionScope s ready step.off latch configured) },
+  { form := Scvtf.form
+    fields := Scvtf.Fields
+    encode := Scvtf.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      scvtf_btt (real := real) x s ready step
+        (access Scvtf.sites s ready step.off latch configured)
+        (bti Scvtf.sites s ready step.off latch configured)
+        exceptions (exceptionScope s ready step.off latch configured) },
+  { form := Ucvtf.form
+    fields := Ucvtf.Fields
+    encode := Ucvtf.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      ucvtf_btt (real := real) x s ready step
+        (access Ucvtf.sites s ready step.off latch configured)
+        (bti Ucvtf.sites s ready step.off latch configured)
+        exceptions (exceptionScope s ready step.off latch configured) },
+  { form := FmovGen.form
+    fields := FmovGen.Fields
+    encode := FmovGen.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fmovGen_btt (real := real) x s ready step
+        (access FmovGen.sites s ready step.off latch configured)
+        (bti FmovGen.sites s ready step.off latch configured) }
+]
+
+@[expose] def fpArithmeticBranchForms {context : State → Prop} {P : Regs → Prop}
+    (bti : BranchBtiScope context) (access : BranchFpAccessScope context)
+    (exceptions : FpExceptionEdges P) (exceptionScope : BranchFpExceptionScope context P) :
+    List (BranchDecodeForm context) := [
+  { form := Fabs.form
+    fields := Fabs.Fields
+    encode := Fabs.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fabs_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured) (bti [4107] s ready step.off latch configured)
+        (access [4107] s ready step.off latch configured) exceptions
+            (exceptionScope s ready step.off latch configured) },
+  { form := Fneg.form
+    fields := Fneg.Fields
+    encode := Fneg.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fneg_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured) (bti [4109] s ready step.off latch configured)
+        (access [4109] s ready step.off latch configured) exceptions
+            (exceptionScope s ready step.off latch configured) },
+  { form := Fadd.form
+    fields := Fadd.Fields
+    encode := Fadd.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fadd_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured)
+        (access [] s ready step.off latch configured) exceptions
+            (exceptionScope s ready step.off latch configured) },
+  { form := Fsub.form
+    fields := Fsub.Fields
+    encode := Fsub.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fsub_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured)
+        (access [] s ready step.off latch configured) exceptions
+            (exceptionScope s ready step.off latch configured) },
+  { form := Fmul.form
+    fields := Fmul.Fields
+    encode := Fmul.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fmul_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured)
+        (access [] s ready step.off latch configured) exceptions
+            (exceptionScope s ready step.off latch configured) },
+  { form := Fdiv.form
+    fields := Fdiv.Fields
+    encode := Fdiv.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fdiv_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured)
+        (access [] s ready step.off latch configured) exceptions
+            (exceptionScope s ready step.off latch configured) },
+  { form := Fmadd.form
+    fields := Fmadd.Fields
+    encode := Fmadd.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fmadd_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured)
+        (access [] s ready step.off latch configured) exceptions
+            (exceptionScope s ready step.off latch configured) },
+  { form := Fmov.form
+    fields := Fmov.Fields
+    encode := Fmov.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fmov_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured) (bti [4108] s ready step.off latch configured)
+        (access [4108] s ready step.off latch configured) },
+  { form := Fcsel.form
+    fields := Fcsel.Fields
+    encode := Fcsel.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fcsel_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured)
+        (access [] s ready step.off latch configured) },
+  { form := FmovImm.form
+    fields := FmovImm.Fields
+    encode := FmovImm.encode
+    cfg := fun _ _ => True
+    keeps := fun real _ _ x s ready step latch configured _ =>
+      fmovImm_btt (real := real) x s ready step
+        (bti [] s ready step.off latch configured)
+        (access [] s ready step.off latch configured) }
+]
+
+end IsaWitness.Std.UserView.Decode
+end

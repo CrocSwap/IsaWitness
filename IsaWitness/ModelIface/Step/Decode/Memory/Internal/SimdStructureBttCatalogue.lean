@@ -1,0 +1,264 @@
+/-
+Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
+-/
+module
+public import IsaWitness.ModelIface.Step.Decode.Forms.Defs.ArithmeticBttCatalogue
+public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ReleaseMemoryExecuteBtt
+public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdStructureNoME
+public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdStructureSingleNoME
+import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ScalarImmediateMemoryBtt
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdStructureNoME
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdStructureSingleNoME
+import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
+public import IsaWitness.ModelIface.Step.Interface.Ready
+
+public import IsaWitness.ModelIface.Step.Shims
+
+variable [IsaWitness.ModelIface.Step.StepFacts]
+@[expose] public section
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.LdstKit IsaWitness.Std.UserView IsaWitness.Std.Regime
+open IsaWitness.Std.SimdAccess IsaWitness.Std.UserView.Btt IsaWitness.Std.Forms.SimdStructure
+open IsaWitness.Std.Mem
+namespace IsaWitness.Std.UserView.Decode
+set_option autoImplicit false
+set_option maxHeartbeats 4000000
+
+variable {context : State → Prop}
+    {multipleBacking : Form → List Nat → State → Bool → BitVec 5 → Option (BitVec 5) →
+      StructureSize → Option StructureShape → Prop}
+    {singleBacking : Form → List Nat → State → (load : Bool) → BitVec 5 →
+      Option (BitVec 5) → Option (SingleStructureFormat load) → Prop}
+    {reachable : Bool → StructureSize → BitVec 64 → Nat → AccessDescriptor → State → State → Prop}
+
+private theorem multipleStructure_branch_btt {F real : Type} [SailReal real] {form : Form}
+    {encode : F → BitVec 32} {model : F → SailM Unit} {sites : List Nat}
+    (execution : SimdStructureBranchScope context multipleBacking singleBacking reachable)
+    (dispatch : BtiStep.DecodeEq encode model form.seeIndex sites) (x : F) (s : State)
+    (ready : UserReady form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
+    (configured : context s)
+    (load : Bool) (rn : BitVec 5) (post : Option (BitVec 5)) (sz : StructureSize)
+        (format : Option StructureShape)
+    (rt : Fin 32)
+    (source : BttKeep (model x))
+    (program : ∀ t, MemStep.MemReady t → model x t = (checkedMultipleStructureProgram load sz format rn post rt).run t)
+    (backing : multipleBacking form sites s load rn post sz format) :
+    KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
+  have bti := execution.bti sites s ready step.off encoding configured
+  refine btt_of_bti_source x s ready step (dispatch real x _ s (BtiStep.ready_see form s ready)) ?_ source bti
+  dsimp only
+  intro _
+  suffices both : NoME (model x) (loadDecodeState form sites s) ∧ NoSee (model x (loadDecodeState form sites s)) from both.2
+  let decoded := loadDecodeState form sites s
+  refine outcomes_of_eq (program decoded (MemStep.memReady_decode _ _ (MemStep.memReady_of ready))) ?_
+  unfold checkedMultipleStructureProgram
+  cases width : format with
+  | none => exact undefinedProgram_noME decoded
+  | some shape =>
+    apply structureBase_noME _ load rn _ _ decoded (ReadyBtiStep.preparedConfig ready _ _)
+      (execution.access sites s ready step.off encoding configured)
+      (execution.stack sites [4362, 4363, 4364] s rn ready step.off encoding configured)
+    intro t base before enabled selected
+    let acc := structureAccessDescriptor [4362, 4363, 4364] load (structureTag rn post) t
+    let count := shape.repeats * (sz.elements * shape.registers)
+    exact structureTransfers_noME sz shape load base acc rt (structureExitProg rn post base) before
+      (reachable load sz base count acc before) (execution.initial load sz base count acc before)
+      (execution.multipleLanes sites s ready step.off encoding configured load rn post sz format backing
+        shape t base before width enabled selected)
+      execution.vectorFrame
+      (fun addr state _ => structureExit_returns rn post base addr state)
+
+open Ld1 in
+theorem ld1Structure_branch_btt {real : Type} [SailReal real]
+    (execution : SimdStructureBranchScope context multipleBacking singleBacking reachable)
+    (x : Fields) (s : State)
+    (ready : UserReady form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
+    (configured : context s)
+    (backing : multipleBacking form [7] s true x.rn none (memorySize x.q x.size) (operands x)) :
+    KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
+  refine multipleStructure_branch_btt execution decode_eq x s ready step encoding configured true x.rn none
+    (memorySize x.q x.size) (operands x) (target x.rt) ?_ ?_ backing
+  · unfold model
+    first | unfold multipleModel | skip
+    split
+    · exact of_frame _ (fun _ => rfl)
+    · first
+      | rw [← frozenStructure_eq _ _ _ _ _ 0]
+      | rw [← frozenStructurePost_eq]
+      exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_vector_multiple_no_wb _ _ _ _ _ _ _ _ _ _ _ _
+  intro t mem
+  rw [program_run x t mem]
+  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram, h] <;> rfl
+
+open Ld2 in
+theorem ld2Structure_branch_btt {real : Type} [SailReal real]
+    (execution : SimdStructureBranchScope context multipleBacking singleBacking reachable)
+    (x : Fields) (s : State)
+    (ready : UserReady form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
+    (configured : context s)
+    (backing : multipleBacking form [7] s true x.rn none (memorySize x.q x.size) (operands x)) :
+    KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
+  refine multipleStructure_branch_btt execution decode_eq x s ready step encoding configured true x.rn none
+    (memorySize x.q x.size) (operands x) (target x.rt) ?_ ?_ backing
+  · unfold model
+    first | unfold multipleModel | skip
+    split
+    · exact of_frame _ (fun _ => rfl)
+    · first
+      | rw [← frozenStructure_eq _ _ _ _ _ 0]
+      | rw [← frozenStructurePost_eq]
+      exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_vector_multiple_no_wb _ _ _ _ _ _ _ _ _ _ _ _
+  intro t mem
+  rw [program_run x t mem]
+  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram, h] <;> rfl
+
+open St1 in
+theorem st1Structure_branch_btt {real : Type} [SailReal real]
+    (execution : SimdStructureBranchScope context multipleBacking singleBacking reachable)
+    (x : Fields) (s : State)
+    (ready : UserReady form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
+    (configured : context s)
+    (backing : multipleBacking form [7] s false x.rn none (memorySize x.q x.size) (operands x)) :
+    KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
+  refine multipleStructure_branch_btt execution decode_eq x s ready step encoding configured false x.rn none
+    (memorySize x.q x.size) (operands x) (target x.rt) ?_ ?_ backing
+  · unfold model
+    first | unfold multipleModel | skip
+    split
+    · exact of_frame _ (fun _ => rfl)
+    · first
+      | rw [← frozenStructure_eq _ _ _ _ _ 0]
+      | rw [← frozenStructurePost_eq]
+      exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_vector_multiple_no_wb _ _ _ _ _ _ _ _ _ _ _ _
+  intro t mem
+  rw [program_run x t mem]
+  cases h : operands x <;> simp only [program, multipleProg, checkedMultipleStructureProgram, h] <;> rfl
+
+open Ld1MultiplePost in
+theorem ld1StructurePost_branch_btt {real : Type} [SailReal real]
+    (execution : SimdStructureBranchScope context multipleBacking singleBacking reachable)
+    (x : Fields) (s : State)
+    (ready : UserReady form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
+    (configured : context s)
+    (backing : multipleBacking form [] s true x.rn (some x.rm) (memorySize x.q x.size) (operands x)) :
+    KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
+  refine multipleStructure_branch_btt execution decode_eq x s ready step encoding configured true x.rn (some x.rm)
+    (memorySize x.q x.size) (operands x) (target x.rt) ?_ ?_ backing
+  · unfold model
+    first | unfold multipleModel | skip
+    split
+    · exact of_frame _ (fun _ => rfl)
+    · first
+      | rw [← frozenStructure_eq _ _ _ _ _ 0]
+      | rw [← frozenStructurePost_eq]
+      exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_vector_multiple_no_wb _ _ _ _ _ _ _ _ _ _ _ _
+  intro t mem
+  rw [program_run x t mem]
+  cases h : operands x <;> simp only [program, checkedMultipleStructureProgram, h] <;> rfl
+
+private theorem singleStructure_branch_btt {F real : Type} [SailReal real] {form : Form}
+    {encode : F → BitVec 32} {model : F → SailM Unit} {sites : List Nat}
+    (execution : SimdStructureBranchScope context multipleBacking singleBacking reachable)
+    (dispatch : BtiStep.DecodeEq encode model form.seeIndex sites) (x : F) (s : State)
+    (ready : UserReady form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
+    (configured : context s) (load : Bool) (format : Option (SingleStructureFormat load))
+    (rn : BitVec 5) (post : Option (BitVec 5)) (rt : Fin 32)
+    (source : BttKeep (model x))
+    (program : ∀ t, MemStep.MemReady t → model x t = (checkedSingleStructureProgram load format rn post rt).run t)
+    (backing : singleBacking form sites s load rn post format) :
+    KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
+  have bti := execution.bti sites s ready step.off encoding configured
+  refine btt_of_bti_source x s ready step (dispatch real x _ s (BtiStep.ready_see form s ready)) ?_ source bti
+  dsimp only
+  intro _
+  suffices both : NoME (model x) (loadDecodeState form sites s) ∧ NoSee (model x (loadDecodeState form sites s)) from both.2
+  let decoded := loadDecodeState form sites s
+  refine outcomes_of_eq (program decoded (MemStep.memReady_decode _ _ (MemStep.memReady_of ready))) ?_
+  unfold checkedSingleStructureProgram
+  cases valid : format with
+  | none => exact undefinedProgram_noME decoded
+  | some shape =>
+    unfold singleStructureProg
+    apply structureBase_noME _ load rn _ _ decoded (ReadyBtiStep.preparedConfig ready _ _)
+      (execution.access sites s ready step.off encoding configured)
+      (execution.stack sites [4335, 4336, 4337] s rn ready step.off encoding configured)
+    intro t base before enabled selected
+    let acc := structureAccessDescriptor [4335, 4336, 4337] load (structureTag rn post) t
+    exact singleStructureTransfer_noME load shape rt base acc (structureExitProg rn post base) before
+      (execution.singleLanes sites s ready step.off encoding configured load rn post format rt backing
+        shape t base before valid enabled selected)
+      (structureExit_returns rn post base)
+
+open Ld1Lane in
+theorem ld1Lane_branch_btt {real : Type} [SailReal real]
+    (execution : SimdStructureBranchScope context multipleBacking singleBacking reachable)
+    (x : Fields) (s : State)
+    (ready : UserReady form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
+    (configured : context s)
+    (backing : singleBacking form [7, 4338] s true x.rn none (operands x)) :
+    KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
+  refine singleStructure_branch_btt execution decode_eq x s ready step encoding configured true (operands x)
+    x.rn none (target x.rt) ?_ ?_ backing
+  · unfold model
+    split
+    · exact of_frame _ (fun _ => rfl)
+    · rw [← singleRaw_eq false _ _ _ _ _ 0 0]
+      unfold singleRawModel
+      split <;> exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_vector_single_no_wb _ _ _ _ _ _ _ _ _ _ _ _
+  intro t mem
+  rw [program_run x t mem]
+  cases valid : operands x <;> simp only [program, checkedSingleStructureProgram, valid]
+
+open St1LanePost in
+theorem st1LanePost_branch_btt {real : Type} [SailReal real]
+    (execution : SimdStructureBranchScope context multipleBacking singleBacking reachable)
+    (x : Fields) (s : State)
+    (ready : UserReady form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
+    (configured : context s)
+    (backing : singleBacking form [4355] s false x.rn (some x.rm) (operands x)) :
+    KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
+  refine singleStructure_branch_btt execution decode_eq x s ready step encoding configured false (operands x)
+    x.rn (some x.rm) (target x.rt) ?_ ?_ backing
+  · unfold model
+    split
+    · exact of_frame _ (fun _ => rfl)
+    · rw [← singleRaw_eq false _ _ _ _ _ 0 0]
+      unfold singleRawModel
+      split <;> exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_vector_single_no_wb _ _ _ _ _ _ _ _ _ _ _ _
+  intro t mem
+  rw [program_run x t mem]
+  cases valid : operands x <;> simp only [program, checkedSingleStructureProgram, valid]
+
+/-- Selected SIMD structure instructions with exact lane and stack outcomes. -/
+@[expose] def simdStructureBranchForms
+    (execution : SimdStructureBranchScope context multipleBacking singleBacking reachable) :
+    List (BranchDecodeForm context) := [
+  scopedBranchForm Ld1.form Ld1.encode
+    (fun x s => multipleBacking Ld1.form [7] s true x.rn none (memorySize x.q x.size) (Ld1.operands x))
+    (fun real _ x s ready step latch cfg backing =>
+      ld1Structure_branch_btt (real := real) execution x s ready step latch cfg backing),
+  scopedBranchForm Ld2.form Ld2.encode
+    (fun x s => multipleBacking Ld2.form [7] s true x.rn none (memorySize x.q x.size) (Ld2.operands x))
+    (fun real _ x s ready step latch cfg backing =>
+      ld2Structure_branch_btt (real := real) execution x s ready step latch cfg backing),
+  scopedBranchForm St1.form St1.encode
+    (fun x s => multipleBacking St1.form [7] s false x.rn none (memorySize x.q x.size) (St1.operands x))
+    (fun real _ x s ready step latch cfg backing =>
+      st1Structure_branch_btt (real := real) execution x s ready step latch cfg backing),
+  scopedBranchForm Ld1MultiplePost.form Ld1MultiplePost.encode
+    (fun x s => multipleBacking Ld1MultiplePost.form [] s true x.rn (some x.rm) (memorySize x.q x.size) (Ld1MultiplePost.operands x))
+    (fun real _ x s ready step latch cfg backing =>
+      ld1StructurePost_branch_btt (real := real) execution x s ready step latch cfg backing),
+  scopedBranchForm Ld1Lane.form Ld1Lane.encode
+    (fun x s => singleBacking Ld1Lane.form [7, 4338] s true x.rn none (Ld1Lane.operands x))
+    (fun real _ x s ready step latch cfg backing =>
+      ld1Lane_branch_btt (real := real) execution x s ready step latch cfg backing),
+  scopedBranchForm St1LanePost.form St1LanePost.encode
+    (fun x s => singleBacking St1LanePost.form [4355] s false x.rn (some x.rm) (St1LanePost.operands x))
+    (fun real _ x s ready step latch cfg backing =>
+      st1LanePost_branch_btt (real := real) execution x s ready step latch cfg backing)
+]
+
+end IsaWitness.Std.UserView.Decode
+end
