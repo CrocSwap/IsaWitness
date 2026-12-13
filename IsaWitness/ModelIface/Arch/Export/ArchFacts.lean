@@ -184,6 +184,11 @@ public import IsaWitness.ModelIface.Arch.Exception.Internal.AbortHandoff
 public import IsaWitness.ModelIface.Arch.Exception.Internal.AbortTarget
 public import IsaWitness.ModelIface.Arch.Exception.Internal.DataAbortRecord
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCatchRuns
+public import IsaWitness.ModelIface.Arch.Exception.AbortEntryLevel
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesbObserved
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryInterruptLevel
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryInterruptRoutes
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryLiveness
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReportRuns
 public import IsaWitness.ModelIface.Arch.Exception.Internal.IntHookEl0
 public import IsaWitness.ModelIface.Arch.SysTableRows
@@ -239,11 +244,10 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.OffStmt.Facts where
   UserCtx_of_ready := @IsaWitness.Std.Debug.UserCtx.of_ready hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.AbortEntryLevel in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.AbortEntryLevel.Facts where
-  abort_elevated := @Facts.abort_elevated hMF hO
+  abort_elevated := IsaWitness.Std.Exception.abort_elevated
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
@@ -328,55 +332,50 @@ IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbControl.Facts w
   afterSync_quiet := @IsaWitness.Std.Exception.Iesb.afterSync_quiet hMF
   takeException_runs_plan := @IsaWitness.Std.Exception.Iesb.takeException_runs_plan hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryIesbObserved in
-instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbObserved.Facts where
-  takeException_observed := @Facts.takeException_observed hMF hO
+  takeException_observed := IsaWitness.Std.Exception.Iesb.takeException_observed
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryIesbSuffix.Facts where
   seg2_normalize_sync := @IsaWitness.Std.Exception.Iesb.seg2_normalize_sync hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryInterruptLevel in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryInterruptLevel.Facts where
-  elevated_bind := @Facts.elevated_bind hMF hO
-  elevated_ite := @Facts.elevated_ite hMF hO
-  elevated_terminal := @Facts.elevated_terminal hMF hO
-  ordinaryInterrupt_elevated := @Facts.ordinaryInterrupt_elevated hMF hO
-  pollRoute_aarch32 := @Facts.pollRoute_aarch32 hMF hO
-  pollRoute_addr := @Facts.pollRoute_addr hMF hO
-  pollRoute_assert := @Facts.pollRoute_assert hMF hO
-  pollRoute_el2Enabled := @Facts.pollRoute_el2Enabled hMF hO
-  pollRoute_occ := @Facts.pollRoute_occ hMF hO
-  pollRoute_syndrome := @Facts.pollRoute_syndrome hMF hO
-  prefix_bind := @Facts.prefix_bind hMF hO
-  prefix_ite := @Facts.prefix_ite hMF hO
-  prefix_ok := @Facts.prefix_ok hMF hO
-  prefix_pure := @Facts.prefix_pure hMF hO
-  prefix_read := @Facts.prefix_read hMF hO
-  ready_same := @Facts.ready_same hMF hO
+  elevated_bind := IsaWitness.Std.Exception.elevated_bind
+  elevated_ite := IsaWitness.Std.Exception.elevated_ite
+  elevated_terminal := IsaWitness.Std.Exception.elevated_terminal
+  ordinaryInterrupt_elevated := IsaWitness.Std.Exception.ordinaryInterrupt_elevated
+  pollRoute_aarch32 := IsaWitness.Std.Exception.pollRoute_aarch32
+  pollRoute_addr := IsaWitness.Std.Exception.pollRoute_addr
+  pollRoute_assert := IsaWitness.Std.Exception.pollRoute_assert
+  pollRoute_el2Enabled := IsaWitness.Std.Exception.pollRoute_el2Enabled
+  pollRoute_occ := IsaWitness.Std.Exception.pollRoute_occ
+  pollRoute_syndrome := IsaWitness.Std.Exception.pollRoute_syndrome
+  prefix_bind := IsaWitness.Std.Exception.prefix_bind
+  prefix_ite := IsaWitness.Std.Exception.prefix_ite
+  prefix_ok := IsaWitness.Std.Exception.prefix_ok
+  prefix_pure := IsaWitness.Std.Exception.prefix_pure
+  prefix_read := IsaWitness.Std.Exception.prefix_read
+  ready_same := IsaWitness.Std.Exception.ready_same
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryInterruptRoutes in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryInterruptRoutes.Facts where
-  EntryLivenessConfig_congr := @Facts.EntryLivenessConfig_congr hMF hO
-  ordinaryInterruptCaller_fiq := @Facts.ordinaryInterruptCaller_fiq hMF hO
-  ordinaryInterruptCaller_irq := @Facts.ordinaryInterruptCaller_irq hMF hO
-  ordinaryInterruptCaller_serror := @Facts.ordinaryInterruptCaller_serror hMF hO
-  ordinaryInterrupt_taken := @Facts.ordinaryInterrupt_taken hMF hO
+  EntryLivenessConfig_congr := IsaWitness.Std.Exception.EntryLivenessConfig.congr
+  ordinaryInterruptCaller_fiq := IsaWitness.Std.Exception.ordinaryInterruptCaller_fiq
+  ordinaryInterruptCaller_irq := IsaWitness.Std.Exception.ordinaryInterruptCaller_irq
+  ordinaryInterruptCaller_serror := IsaWitness.Std.Exception.ordinaryInterruptCaller_serror
+  ordinaryInterrupt_taken := IsaWitness.Std.Exception.ordinaryInterrupt_taken
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryLiveness in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryLiveness.Facts where
-  EntryLivenessConfig_intro := @Facts.EntryLivenessConfig_intro hMF hO
-  EntryLivenessRecord_intro := @Facts.EntryLivenessRecord_intro hMF hO
-  entryLivenessKind_iff := @Facts.entryLivenessKind_iff hMF hO
-  takeException_el0_taken := @Facts.takeException_el0_taken hMF hO
+  EntryLivenessConfig_intro := IsaWitness.Std.Exception.EntryLivenessConfig.intro
+  EntryLivenessRecord_intro := IsaWitness.Std.Exception.EntryLivenessRecord.intro
+  entryLivenessKind_iff := IsaWitness.Std.Exception.entryLivenessKind_iff
+  takeException_el0_taken := IsaWitness.Std.Exception.takeException_el0_taken
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryProfileOwner.Facts where
@@ -1357,11 +1356,6 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.Pmu.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePost.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.AbortEntryLevel.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryIesbObserved.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryInterruptLevel.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryInterruptRoutes.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryLiveness.Facts]
     :
 IsaWitness.ModelIface.Arch.ArchFacts.ForStep where
   Census_C27bSelect := inferInstance
