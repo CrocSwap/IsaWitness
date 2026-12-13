@@ -60,16 +60,19 @@ class FakeTree:
 def read_times(paths):
     out = {}
     for p in paths:
+        got = {}
         for ln in open(p, errors="replace"):
             c = ln.rstrip("\n").split("\t")
             if len(c) >= 6 and c[3] == "a725eq":
-                out[c[0]] = float(c[2]); continue          # land store (R3.3): module, key, A725-s, a725eq, log, core
+                got[c[0]] = float(c[2]); continue          # land store (R3.3): module, key, A725-s, a725eq, log, core
             if len(c) == 3 and c[0] != "module":
                 try:
-                    out[c[0]] = float(c[2]); continue      # rwcheck store: module, build key, seconds
+                    got[c[0]] = float(c[2]); continue      # rwcheck store: module, build key, seconds
                 except ValueError:
                     pass
-        out.update(cm.lake_times([p]))
+        # a Lake log / `module seconds` TSV only when no store rows were found (a numeric build key in column 2
+        # of a store row would otherwise read as seconds)
+        out.update(got if got else cm.lake_times([p]))
     return out
 
 

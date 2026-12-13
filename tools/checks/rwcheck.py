@@ -821,19 +821,25 @@ def active_generators(repo, ref):
 
 
 def generated_land(worktree, v):
-    """C11 (land part): run every `active` generator with RW_GEN_OUT=<tmp>, byte-compare its output."""
+    """C11 (land part): run every distinct regeneration command of the `active` rows once, with RW_GEN_OUT=<tmp>,
+    and byte-compare each row's output. Rows sharing a command get the same run: the same command in the same
+    environment writes the same files, so the verdict equals running it once per row (surge-stageb, 05:11Z)."""
+    by_cmd = collections.defaultdict(list)
     for r in active_generators(worktree, "HEAD")["active"]:
-        target = r["generated_path"]
+        by_cmd[r["regeneration_command"]].append(r["generated_path"])
+    for cmd, targets in by_cmd.items():
         with tempfile.TemporaryDirectory(prefix="rwgen-") as out:
-            run = subprocess.run(r["regeneration_command"], shell=True, cwd=worktree, env={**os.environ, "RW_GEN_OUT": out},
+            run = subprocess.run(cmd, shell=True, cwd=worktree, env={**os.environ, "RW_GEN_OUT": out},
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-            produced = Path(out) / target
-            if run.returncode != 0:
-                v["C11 generated"].append(f"{target}: generator failed (rc {run.returncode}): {run.stdout.strip()[-200:]}")
-            elif not produced.is_file():
-                v["C11 generated"].append(f"{target}: generator did not write $RW_GEN_OUT/{target}")
-            elif produced.read_bytes() != (Path(worktree) / target).read_bytes():
-                v["C11 generated"].append(f"{target}: committed file differs from its regeneration")
+            for target in targets:
+                produced = Path(out) / target
+                if run.returncode != 0:
+                    v["C11 generated"].append(f"{target}: generator failed (rc {run.returncode}): {run.stdout.strip()[-200:]}")
+                elif not produced.is_file():
+                    v["C11 generated"].append(f"{target}: generator did not write $RW_GEN_OUT/{target}")
+                elif produced.read_bytes() != (Path(worktree) / target).read_bytes():
+                    v["C11 generated"].append(f"{target}: committed file differs from its regeneration")
+    return len(by_cmd)
 
 
 def seconds(text):
@@ -1125,8 +1131,8 @@ def main():
         raise SystemExit("rwcheck: tracked changes in the worktree; commit first")
     v, facts, tree = static_checks(a.worktree, "HEAD", base)
     t1 = time.monotonic()
-    generated_land(a.worktree, v)
-    facts["static checks"] = f"{t1 - t0:.2f} s; generators {time.monotonic() - t1:.2f} s"
+    runs = generated_land(a.worktree, v)
+    facts["static checks"] = f"{t1 - t0:.2f} s; generators {time.monotonic() - t1:.2f} s ({runs} distinct command(s))"
     sha = git(a.worktree, "rev-parse", "--short", "HEAD").strip()
     facts.update(land_build(a.worktree, sha, v))
     instance_values(a.worktree, tree, v, facts)
