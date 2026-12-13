@@ -176,6 +176,15 @@ public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFrame
 public import IsaWitness.ModelIface.Arch.Translate.Internal.WpDet
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.OpenIgp
 public import IsaWitness.ModelIface.Arch.Exception.Internal.TranslateFault
+public import IsaWitness.ModelIface.Arch.Exception.BranchTargetEntry
+public import IsaWitness.ModelIface.Arch.Exception.EntryAbortRoute
+public import IsaWitness.ModelIface.Arch.Exception.Internal.AbortHandoff
+public import IsaWitness.ModelIface.Arch.Exception.Internal.AbortTarget
+public import IsaWitness.ModelIface.Arch.Exception.Internal.DataAbortRecord
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryCatchRuns
+public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryReportRuns
+public import IsaWitness.ModelIface.Arch.Exception.Internal.IntHookEl0
+public import IsaWitness.ModelIface.Arch.SysTableRows
 public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Igp
 public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Loop
 public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.S1Top
@@ -234,25 +243,23 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.AbortEntryLevel.Facts where
   abort_elevated := @Facts.abort_elevated hMF hO
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.BranchTargetEntry in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.BranchTargetEntry.Facts where
-  branchTargetException_handoff := @Facts.branchTargetException_handoff hMF hO
+  branchTargetException_handoff := IsaWitness.Std.Exception.branchTargetException_handoff
   branchTargetException_handoff_with_record :=
-      @Facts.branchTargetException_handoff_with_record hMF hO
+      IsaWitness.Std.Exception.branchTargetException_handoff_with_record
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Ec.Facts where
   exceptionClassLowerV2 := @IsaWitness.Std.Exception.exceptionClassLowerV2 hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.EntryAbortRoute in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryAbortRoute.Facts where
-  instructionAbortRoute_agrees := @Facts.instructionAbortRoute_agrees hMF hO
-  instructionAbortRoute_lead := @Facts.instructionAbortRoute_lead hMF hO
-  instructionAbortSyndrome_fields := @Facts.instructionAbortSyndrome_fields hMF hO
+  instructionAbortRoute_agrees := IsaWitness.Std.Exception.instructionAbortRoute_agrees
+  instructionAbortRoute_lead := IsaWitness.Std.Exception.instructionAbortRoute_lead
+  instructionAbortSyndrome_fields := IsaWitness.Std.Exception.instructionAbortSyndrome_fields
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Feat.Facts where
@@ -260,33 +267,30 @@ IsaWitness.ModelIface.Arch.ArchFacts.Exception.Feat.Facts where
   isFeatureImplemented_run := @IsaWitness.Std.Exception.isFeatureImplemented_run hMF
   usingAArch32_false := @IsaWitness.Std.Exception.usingAArch32_false hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortHandoff in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts.Part0] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part0 where
-  keeps_absyn := @Facts.Part0.keeps_absyn hMF hO
-  keeps_of_run := @Facts.Part0.keeps_of_run hMF hO
-  rq_dfault := @Facts.Part0.rq_dfault hMF hO
-  rq_el2Enabled := @Facts.Part0.rq_el2Enabled hMF hO
-  rq_feature := @Facts.Part0.rq_feature hMF hO
-  rq_isDebugException := @Facts.Part0.rq_isDebugException hMF hO
-  rq_isExternalAbort := @Facts.Part0.rq_isExternalAbort hMF hO
-  rq_isSecondStage := @Facts.Part0.rq_isSecondStage hMF hO
-  rq_rme := @Facts.Part0.rq_rme hMF hO
-  userCtx_congr := @Facts.Part0.userCtx_congr hMF hO
+  keeps_absyn := IsaWitness.Std.Exception.keeps_absyn
+  keeps_of_run := IsaWitness.Std.Exception.keeps_of_run
+  rq_dfault := IsaWitness.Std.Exception.rq_dfault
+  rq_el2Enabled := IsaWitness.Std.Exception.rq_el2Enabled
+  rq_feature := IsaWitness.Std.Exception.rq_feature
+  rq_isDebugException := IsaWitness.Std.Exception.rq_isDebugException
+  rq_isExternalAbort := IsaWitness.Std.Exception.rq_isExternalAbort
+  rq_isSecondStage := IsaWitness.Std.Exception.rq_isSecondStage
+  rq_rme := IsaWitness.Std.Exception.rq_rme
+  userCtx_congr := IsaWitness.Std.Exception.userCtx_congr
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortHandoff in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts.Part1] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortHandoff.Facts.Part1 where
-  el2Enabled_congr := @Facts.Part1.el2Enabled_congr hMF hO
+  el2Enabled_congr := IsaWitness.Std.Exception.el2Enabled_congr
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortTarget in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.AbortTarget.Facts where
-  abortTarget_el2 := @Facts.abortTarget_el2 hMF hO
-  abort_handoff_target := @Facts.abort_handoff_target hMF hO
+  abortTarget_el2 := IsaWitness.Std.Exception.abortTarget_el2
+  abort_handoff_target := IsaWitness.Std.Exception.abort_handoff_target
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Catch.Facts where
@@ -297,23 +301,21 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.CatchSplit.Facts where
   catch_split := @IsaWitness.Std.Exception.catch_split hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.DataAbortRecord in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.DataAbortRecord.Facts where
-  dataAbort_handoff_with_record := @Facts.dataAbort_handoff_with_record hMF hO
+  dataAbort_handoff_with_record := IsaWitness.Std.Exception.dataAbort_handoff_with_record
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Drive.Facts where
   keeps_occ_draw := @IsaWitness.Std.Exception.Drive.keeps_occ_draw hMF
   keeps_pure := @IsaWitness.Std.Exception.Drive.keeps_pure hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryCatchRuns in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryCatchRuns.Facts where
-  haltingAllowed_ok := @Facts.haltingAllowed_ok hMF hO
-  securityAtEL_noRme_ok := @Facts.securityAtEL_noRme_ok hMF hO
+  haltingAllowed_ok := IsaWitness.Std.Exception.haltingAllowed_ok
+  securityAtEL_noRme_ok := IsaWitness.Std.Exception.securityAtEL_noRme_ok
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryCuts.Facts where
@@ -378,11 +380,10 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryProfileOwner.Facts where
   elUsingAArch32_regs := @IsaWitness.Std.Exception.Iesb.elUsingAArch32_regs hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryReportRuns in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryReportRuns.Facts where
-  entryReportReadsLength_iff := @Facts.entryReportReadsLength_iff hMF hO
+  entryReportReadsLength_iff := IsaWitness.Std.Exception.entryReportReadsLength_iff
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.EntryRestore.Facts where
@@ -441,13 +442,12 @@ IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.IntHook.Facts where
   leadFrom_bindv := @IsaWitness.Std.Exception.leadFrom_bindv hMF
   leadFrom_refl := @IsaWitness.Std.Exception.leadFrom_refl hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.IntHookEl0 in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.IntHookEl0.Facts where
-  interruptHook_el0 := @Facts.interruptHook_el0 hMF hO
-  keeps_of_rframe := @Facts.keeps_of_rframe hMF hO
-  pendPhys_rframe := @Facts.pendPhys_rframe hMF hO
+  interruptHook_el0 := IsaWitness.Std.Exception.IntHookEl0.interruptHook_el0
+  keeps_of_rframe := IsaWitness.Std.Exception.IntHookEl0.keeps_of_rframe
+  pendPhys_rframe := IsaWitness.Std.Exception.IntHookEl0.pendPhys_rframe
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.Irq.Facts where
@@ -1192,11 +1192,10 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Shadow.DebugLimit.Facts where
   c27cLimit_debugCountLimit := @IsaWitness.Std.Shadow.c27cLimit_debugCountLimit hMF
 
-open IsaWitness.ModelIface.Arch.ArchFacts.Open.SysTableRows in
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
-    [hO : Facts] :
+    [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
 IsaWitness.ModelIface.Arch.ArchFacts.SysTableRows.Facts where
-  xSetSpec := @Facts.xSetSpec hMF hO
+  xSetSpec := IsaWitness.Std.SysTable.xSetSpec
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.Det.Facts where
@@ -1352,20 +1351,10 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePost.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.AbortEntryLevel.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.BranchTargetEntry.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.EntryAbortRoute.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortHandoff.Facts.Part0]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortHandoff.Facts.Part1]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.AbortTarget.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.DataAbortRecord.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryCatchRuns.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryIesbObserved.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryInterruptLevel.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryInterruptRoutes.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryLiveness.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.EntryReportRuns.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Exception.Internal.IntHookEl0.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.SysTableRows.Facts]
     :
 IsaWitness.ModelIface.Arch.ArchFacts.ForStep where
   Census_C27bSelect := inferInstance
