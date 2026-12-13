@@ -89,21 +89,11 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
     InScope t va acc c
 
 omit hMF in
-/-- D847 OPEN: the S4ExcFrames.Facts fields with no proof in rewrite yet (7 of 9);
-the rest are proved in `Arch.Fetch.Internal.S4Proofs` and `S4ExcFrames.Facts` follows
+/-- D847 OPEN: the S4ExcFrames.Facts fields with no proof in rewrite yet (5 of 9);
+the rest are proved in `Arch.Fetch.Internal.{S4Proofs,Receipt}` and `S4ExcFrames.Facts` follows
 (Arch.Export.S4). -/
 class _root_.IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Open [hMF :
 IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
-  receipt_transport : ∀ (X : Footprint) (hX : X.Sublist entryInertLocs)
-    (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int) (hel : el ≠ 0#2) (s e t :
-        State)
-    (ha64 : s.regs.PSTATE.nRW = 0#1)
-    (hregs : X.restore s.regs e.regs = s.regs) (hmem : e.mem = s.mem) (htags : e.tags = s.tags)
-    (h : Receipt entrySub el rec ret off e t),
-    Receipt { entrySub with spe := entrySub.spe ++ X } el rec ret off s t
-  entryInertLocs_eq : entryInertLocs =
-  [.bBool .InGuardedPage, .bBool .«__InstructionStep», .field .BTypeCompatible,
-   .field .ShouldAdvanceIT, .field .ShouldAdvanceSS]
   fetchInstr_abort_of_parts : ∀ (s : State) (aligned : s.regs._PC.toNat % 4 = 0)
     (acc : AccessDescriptor) (created : State) (create : CreateAccDescIFetch () s = .ok acc created)
     (Q : AddressDescriptor → State → Prop)
