@@ -23,6 +23,25 @@ E = os.environ.get
 SRC_REL = E("MF_SRC", "IsaWitness/ModelIface/Core/P")                    # theorem sources (private tree)
 SRC_MOD = SRC_REL.replace("/", ".") + "."
 V10_PFX = E("MF_V10_PREFIX", "IsaWitness.Std.")                            # v10 defining-module prefix of rel
+# MF_SRC_MAP="v10prefix=relprefix;...": extra v10 prefixes whose modules live under MF_SRC at relprefix
+# (l6-2 LeakFacts: "IsaWitness.Std.Cycle.Proof.=Pilot."). MF_V10_PREFIX maps to "" as before.
+SRC_MAP = [(V10_PFX, "")] + [tuple(x.split("=", 1)) for x in E("MF_SRC_MAP", "").split(";") if "=" in x]
+
+
+def to_rel(mod):
+    """The rel (path under MF_SRC, dotted) of a v10 defining module, or None if no prefix matches."""
+    for pf, rp in sorted(SRC_MAP, key=lambda x: -len(x[0])):
+        if mod.startswith(pf):
+            return rp + mod[len(pf):]
+    return None
+
+
+def to_v10(rel):
+    """Inverse of to_rel (the longest relprefix wins)."""
+    for pf, rp in sorted(SRC_MAP, key=lambda x: -len(x[1])):
+        if rel.startswith(rp):
+            return pf + rel[len(rp):]
+    return V10_PFX + rel
 IFACE = E("MF_IFACE", "IsaWitness/ModelIface/Core/Interface/ModelFacts")   # [F] class modules
 IFACE_MOD = IFACE.replace("/", ".")
 CLS_PFX = E("MF_CLASS_PREFIX", "IsaWitness.ModelIface.ModelFacts.")
@@ -299,7 +318,7 @@ rows = [l.split("\t") for l in (repo / LIST).read_text().splitlines()[1:]
         if l.strip()]
 want, citers, UNIV = {}, {}, {}
 for r in rows:
-    if r[1].startswith(V10_PFX):
+    if to_rel(r[1]) is not None:
         want.setdefault(r[1], []).append(r[0])
         citers[r[0]] = {c.strip() for c in re.split(r"[,+ ]", r[2]) if c.strip()} if len(r) > 2 else set()
 fields_tsv, classes, missing = ["v10_name\tclass\tfield"], [], []
@@ -335,7 +354,7 @@ if _tm.is_file():
 TOOLS_NAMES = dict(x.split("=", 1) for x in os.environ.get("MF_TOOLS_NAMES", "").split(",") if "=" in x)
 for mod in sorted(want):
     n_cls, n_fld = len(classes), len(fields_tsv)
-    rel = mod[len(V10_PFX):]
+    rel = to_rel(mod)
     src = P / (rel.replace(".", "/") + ".lean")
     if not src.is_file() and rel in TOOLS_RELS:
         in_tools += [(n, TOOLS_RELS[rel]) for n in want[mod]]; continue
@@ -558,12 +577,12 @@ for rel in sorted(_rels):
             reps.append(f"{DEFS_MOD}.{r}")
     if rel in TOOLS_RELS:
         reps.append(TOOLS_RELS[rel])
-    reps += [m for n, m in in_tools if _src_of.get(n) == V10_PFX + rel]
+    reps += [m for n, m in in_tools if _src_of.get(n) == to_v10(rel)]
     if not reps:   # a v10 umbrella module that only re-exports its parts (e.g. Model.ModelGenRun)
         reps = sorted(m for m in (f"{IFACE_MOD}.{r}" for r in _cls_rel
                                   if r.startswith(rel + ".") and r.count(".") == rel.count(".") + 1))
     if reps:
-        _imap.append(f"{V10_PFX}{rel}\t{','.join(dict.fromkeys(reps))}")
+        _imap.append(f"{to_v10(rel)}\t{','.join(dict.fromkeys(reps))}")
 # v10 Kit.Tools.* / Kit.Pilot.* moved wholesale to Core.Tools (tools-map rows Core.Interface.Tools.*).
 if _tm.is_file():
     for _ln in _tm.read_text().splitlines()[1:]:
