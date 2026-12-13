@@ -24,26 +24,42 @@ set_option autoImplicit false
 
 private noncomputable def inputs13Chunk00 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«subs_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg», ⟨IsaWitness.Std.Forms.AddSubShift.Subs.witness, by decide +kernel⟩⟩,
-  ⟨Form.«svc_aarch64_instrs_system_exceptions_runtime_svc», ⟨IsaWitness.Std.Forms.System.Svc.witness, by decide +kernel⟩⟩,
-  ⟨Form.«swp_aarch64_instrs_memory_atomicops_swp», ⟨IsaWitness.Std.Forms.LoadStore.Atomic.SWP.witness, by decide +kernel⟩⟩,
-  ⟨Form.«sys_aarch64_instrs_system_sysops», ⟨IsaWitness.Std.Forms.System.Sys.fullWitness, by decide +kernel⟩⟩,
-  ⟨Form.«tbl_advsimd_aarch64_instrs_vector_transfer_vector_table», ⟨IsaWitness.Std.Forms.VectorTransfer.Tbl.witness, by decide +kernel⟩⟩,
-  ⟨Form.«tbnz_aarch64_instrs_branch_conditional_test», ⟨IsaWitness.Std.Forms.Branch.TBNZ.witness, by decide +kernel⟩⟩,
-  ⟨Form.«tbz_aarch64_instrs_branch_conditional_test», ⟨IsaWitness.Std.Forms.Branch.TBZ.witness, by decide +kernel⟩⟩,
-  ⟨Form.«uadalp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise», ⟨IsaWitness.Std.Forms.VectorArithmetic.Uadalp.witness, by decide +kernel⟩⟩
+  ⟨Form.«subs_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg»,
+   ⟨IsaWitness.Std.Forms.AddSubShift.Subs.witness, by decide +kernel⟩⟩,
+  ⟨Form.«svc_aarch64_instrs_system_exceptions_runtime_svc»,
+   ⟨IsaWitness.Std.Forms.System.Svc.witness, by decide +kernel⟩⟩,
+  ⟨Form.«swp_aarch64_instrs_memory_atomicops_swp»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Atomic.SWP.witness, by decide +kernel⟩⟩,
+  ⟨Form.«sys_aarch64_instrs_system_sysops», ⟨IsaWitness.Std.Forms.System.Sys.fullWitness,
+                                             by decide +kernel⟩⟩,
+  ⟨Form.«tbl_advsimd_aarch64_instrs_vector_transfer_vector_table»,
+   ⟨IsaWitness.Std.Forms.VectorTransfer.Tbl.witness, by decide +kernel⟩⟩,
+  ⟨Form.«tbnz_aarch64_instrs_branch_conditional_test», ⟨IsaWitness.Std.Forms.Branch.TBNZ.witness,
+                                                        by decide +kernel⟩⟩,
+  ⟨Form.«tbz_aarch64_instrs_branch_conditional_test», ⟨IsaWitness.Std.Forms.Branch.TBZ.witness,
+                                                       by decide +kernel⟩⟩,
+  ⟨Form.«uadalp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Uadalp.witness, by decide +kernel⟩⟩
 ]
 
 private noncomputable def inputs13Chunk01 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«uaddlp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise», ⟨IsaWitness.Std.Forms.VectorArithmetic.Uaddlp.witness, by decide +kernel⟩⟩,
-  ⟨Form.«uaddw_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_wide», ⟨IsaWitness.Std.Forms.VectorArithmetic.Uaddw.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ubfm_aarch64_instrs_integer_bitfield», ⟨IsaWitness.Std.Forms.Bitfield.Ubfm.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ucvtf_float_int_aarch64_instrs_float_convert_int», ⟨IsaWitness.Std.Forms.ScalarFP.Ucvtf.witness, by decide +kernel⟩⟩,
-  ⟨Form.«udf_perm_undef_aarch64_instrs_udf», ⟨IsaWitness.Std.Forms.System.Udf.witness, by decide +kernel⟩⟩,
-  ⟨Form.«udiv_aarch64_instrs_integer_arithmetic_div», ⟨IsaWitness.Std.Forms.Divide.Udiv.witness, by decide +kernel⟩⟩,
-  ⟨Form.«umaddl_aarch64_instrs_integer_arithmetic_mul_widening_32_64», ⟨IsaWitness.Std.Forms.Multiply.Umaddl.witness, by decide +kernel⟩⟩,
-  ⟨Form.«umaxp_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_pair», ⟨IsaWitness.Std.Forms.VectorArithmetic.Umaxp.witness, by decide +kernel⟩⟩
+  ⟨Form.«uaddlp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Uaddlp.witness, by decide +kernel⟩⟩,
+  ⟨Form.«uaddw_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_wide»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Uaddw.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ubfm_aarch64_instrs_integer_bitfield», ⟨IsaWitness.Std.Forms.Bitfield.Ubfm.witness,
+                                                 by decide +kernel⟩⟩,
+  ⟨Form.«ucvtf_float_int_aarch64_instrs_float_convert_int»,
+   ⟨IsaWitness.Std.Forms.ScalarFP.Ucvtf.witness, by decide +kernel⟩⟩,
+  ⟨Form.«udf_perm_undef_aarch64_instrs_udf», ⟨IsaWitness.Std.Forms.System.Udf.witness,
+                                              by decide +kernel⟩⟩,
+  ⟨Form.«udiv_aarch64_instrs_integer_arithmetic_div», ⟨IsaWitness.Std.Forms.Divide.Udiv.witness,
+                                                       by decide +kernel⟩⟩,
+  ⟨Form.«umaddl_aarch64_instrs_integer_arithmetic_mul_widening_32_64»,
+   ⟨IsaWitness.Std.Forms.Multiply.Umaddl.witness, by decide +kernel⟩⟩,
+  ⟨Form.«umaxp_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_max_min_pair»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Umaxp.witness, by decide +kernel⟩⟩
 ]
 
 noncomputable def projectionInputs13 : List (Σ form : Form,

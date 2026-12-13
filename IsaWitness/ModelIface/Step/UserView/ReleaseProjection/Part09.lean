@@ -23,26 +23,42 @@ set_option autoImplicit false
 
 private noncomputable def inputs09Chunk00 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«msr_imm_aarch64_instrs_system_register_cpsr», ⟨IsaWitness.Std.Forms.System.MsrImmediate.fullWitness, by decide +kernel⟩⟩,
-  ⟨Form.«msr_reg_aarch64_instrs_system_register_system», ⟨IsaWitness.Std.Forms.System.Msr.fullWitness, by decide +kernel⟩⟩,
-  ⟨Form.«msub_aarch64_instrs_integer_arithmetic_mul_uniform_add_sub», ⟨IsaWitness.Std.Forms.Multiply.Msub.witness, by decide +kernel⟩⟩,
-  ⟨Form.«not_advsimd_aarch64_instrs_vector_arithmetic_unary_not», ⟨IsaWitness.Std.Forms.VectorLogical.Not.witness, by decide +kernel⟩⟩,
-  ⟨Form.«orn_log_shift_aarch64_instrs_integer_logical_shiftedreg», ⟨IsaWitness.Std.Forms.LogicalShift.Orn.witness, by decide +kernel⟩⟩,
-  ⟨Form.«orr_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr», ⟨IsaWitness.Std.Forms.VectorLogical.OrrReg.witness, by decide +kernel⟩⟩,
-  ⟨Form.«orr_log_imm_aarch64_instrs_integer_logical_immediate», ⟨IsaWitness.Std.Forms.LogicalImm.Orr.witness, by decide +kernel⟩⟩,
-  ⟨Form.«orr_log_shift_aarch64_instrs_integer_logical_shiftedreg», ⟨IsaWitness.Std.Forms.LogicalShift.Orr.witness, by decide +kernel⟩⟩
+  ⟨Form.«msr_imm_aarch64_instrs_system_register_cpsr»,
+   ⟨IsaWitness.Std.Forms.System.MsrImmediate.fullWitness, by decide +kernel⟩⟩,
+  ⟨Form.«msr_reg_aarch64_instrs_system_register_system»,
+   ⟨IsaWitness.Std.Forms.System.Msr.fullWitness, by decide +kernel⟩⟩,
+  ⟨Form.«msub_aarch64_instrs_integer_arithmetic_mul_uniform_add_sub»,
+   ⟨IsaWitness.Std.Forms.Multiply.Msub.witness, by decide +kernel⟩⟩,
+  ⟨Form.«not_advsimd_aarch64_instrs_vector_arithmetic_unary_not»,
+   ⟨IsaWitness.Std.Forms.VectorLogical.Not.witness, by decide +kernel⟩⟩,
+  ⟨Form.«orn_log_shift_aarch64_instrs_integer_logical_shiftedreg»,
+   ⟨IsaWitness.Std.Forms.LogicalShift.Orn.witness, by decide +kernel⟩⟩,
+  ⟨Form.«orr_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr»,
+   ⟨IsaWitness.Std.Forms.VectorLogical.OrrReg.witness, by decide +kernel⟩⟩,
+  ⟨Form.«orr_log_imm_aarch64_instrs_integer_logical_immediate»,
+   ⟨IsaWitness.Std.Forms.LogicalImm.Orr.witness, by decide +kernel⟩⟩,
+  ⟨Form.«orr_log_shift_aarch64_instrs_integer_logical_shiftedreg»,
+   ⟨IsaWitness.Std.Forms.LogicalShift.Orr.witness, by decide +kernel⟩⟩
 ]
 
 private noncomputable def inputs09Chunk01 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«rbit_int_aarch64_instrs_integer_arithmetic_rbit», ⟨IsaWitness.Std.Forms.Reversal.Rbit.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ret_aarch64_instrs_branch_unconditional_register», ⟨IsaWitness.Std.Forms.Branch.RET.witness, by decide +kernel⟩⟩,
-  ⟨Form.«rev16_int_aarch64_instrs_integer_arithmetic_rev», ⟨IsaWitness.Std.Forms.Reversal.Rev16.witness, by decide +kernel⟩⟩,
-  ⟨Form.«rev32_advsimd_aarch64_instrs_vector_arithmetic_unary_rev», ⟨IsaWitness.Std.Forms.VectorArithmetic.Rev32.witness, by decide +kernel⟩⟩,
-  ⟨Form.«rev64_advsimd_aarch64_instrs_vector_arithmetic_unary_rev», ⟨IsaWitness.Std.Forms.VectorArithmetic.Rev64.witness, by decide +kernel⟩⟩,
-  ⟨Form.«rev_aarch64_instrs_integer_arithmetic_rev», ⟨IsaWitness.Std.Forms.Reversal.Rev.witness, by decide +kernel⟩⟩,
-  ⟨Form.«rorv_aarch64_instrs_integer_shift_variable», ⟨IsaWitness.Std.Forms.VariableShift.Rorv.witness, by decide +kernel⟩⟩,
-  ⟨Form.«saddl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_long», ⟨IsaWitness.Std.Forms.VectorArithmetic.Saddl.witness, by decide +kernel⟩⟩
+  ⟨Form.«rbit_int_aarch64_instrs_integer_arithmetic_rbit»,
+   ⟨IsaWitness.Std.Forms.Reversal.Rbit.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ret_aarch64_instrs_branch_unconditional_register»,
+   ⟨IsaWitness.Std.Forms.Branch.RET.witness, by decide +kernel⟩⟩,
+  ⟨Form.«rev16_int_aarch64_instrs_integer_arithmetic_rev»,
+   ⟨IsaWitness.Std.Forms.Reversal.Rev16.witness, by decide +kernel⟩⟩,
+  ⟨Form.«rev32_advsimd_aarch64_instrs_vector_arithmetic_unary_rev»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Rev32.witness, by decide +kernel⟩⟩,
+  ⟨Form.«rev64_advsimd_aarch64_instrs_vector_arithmetic_unary_rev»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Rev64.witness, by decide +kernel⟩⟩,
+  ⟨Form.«rev_aarch64_instrs_integer_arithmetic_rev», ⟨IsaWitness.Std.Forms.Reversal.Rev.witness,
+                                                      by decide +kernel⟩⟩,
+  ⟨Form.«rorv_aarch64_instrs_integer_shift_variable»,
+   ⟨IsaWitness.Std.Forms.VariableShift.Rorv.witness, by decide +kernel⟩⟩,
+  ⟨Form.«saddl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_long»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Saddl.witness, by decide +kernel⟩⟩
 ]
 
 noncomputable def projectionInputs09 : List (Σ form : Form,

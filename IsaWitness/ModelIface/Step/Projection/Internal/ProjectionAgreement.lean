@@ -36,8 +36,10 @@ theorem witness_extProjStep (P : LiftProfile) (hW : writeClass P = writeClass v1
     (lift : liftable P W.spec W.effects = true) (extra : List Loc)
     (I : Interp (readClass P W.spec ++ extra) P.calls)
     (hH : ∀ {α : Type} (c : Call α), I.H c = c.run) :
-    ∀ c ∈ W.spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : W.spec.Fields) (pc : Int)
-      (s s' : State), UserReady form s → UserReady form s' → c.ctx.Holds s.regs → c.ctx.Holds s'.regs →
+    ∀ c ∈ W.spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : W.spec.Fields)
+        (pc : Int)
+      (s s' : State), UserReady form s → UserReady form s' → c.ctx.Holds s.regs → c.ctx.Holds
+          s'.regs →
       Agree (readClass P W.spec ++ extra) s.regs s'.regs → I.M s s' →
       ResRel (readClass P W.spec ++ extra) I.M
         ((__DecodeA64 (real := real) pc (W.spec.encode x) : SailM Unit) s)
@@ -51,8 +53,10 @@ theorem witness_v1ProjStep {form : Form} (W : FormWitness form)
     (lift : liftable v1Profile W.spec W.effects = true) (extra : List Loc)
     (I : Interp (readClass v1Profile W.spec ++ extra) v1Profile.calls)
     (hH : ∀ {α : Type} (c : Call α), I.H c = c.run) :
-    ∀ c ∈ W.spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : W.spec.Fields) (pc : Int)
-      (s s' : State), UserReady form s → UserReady form s' → c.ctx.Holds s.regs → c.ctx.Holds s'.regs →
+    ∀ c ∈ W.spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : W.spec.Fields)
+        (pc : Int)
+      (s s' : State), UserReady form s → UserReady form s' → c.ctx.Holds s.regs → c.ctx.Holds
+          s'.regs →
       Agree (readClass v1Profile W.spec ++ extra) s.regs s'.regs → I.M s s' →
       ResRel (readClass v1Profile W.spec ++ extra) I.M
         ((__DecodeA64 (real := real) pc (W.spec.encode x) : SailM Unit) s)

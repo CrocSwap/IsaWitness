@@ -29,7 +29,8 @@ public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof IsaWitness.Std.Mem IsaWitness.Std.Regime
+open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof IsaWitness.Std.Mem
+    IsaWitness.Std.Regime
 open IsaWitness.Std.Mem.Store IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Mem.ExclusiveMonitor
 
 namespace IsaWitness.Std.Leak.FlatMon
@@ -44,34 +45,40 @@ private theorem bind_ok {α β : Type} {x : SailM α} {k : α → SailM β} {s t
 
 public section
 
-/-- An ok run of the monitor address check: the translation's one memory effect, then the continuation. -/
+/-- An ok run of the monitor address check: the translation's one memory effect, then the
+    continuation. -/
 theorem addressCheck_ok {s : State} {va : BitVec 64} {n : Nat} {op : MemOp} {C : Cfg} {α : Type}
     {next : AddressDescriptor → SailM α} {v : α} {t : State}
     (scope : InScope s va (monitorAccess op s) C) (memory : MemPremises s)
     (security : SecurityEncodingValid s.regs) (bound : n ≤ 16)
     (h : addressCheck op va n next s = .ok v t) :
-    ∃ ad u, ∃ alt ∈ (translate C (memOf s) (accessOf (monitorAccess op s) (IsAligned__1 va n)) va).alts,
+    ∃ ad u, ∃ alt ∈
+        (translate C (memOf s) (accessOf (monitorAccess op s) (IsAligned__1 va n)) va).alts,
       u.regs = s.regs ∧ u.mem = applyUpdate C.ee s.mem alt.update ∧ next ad u = .ok v t := by
   let acc := monitorAccess op s
   have gpr : acc.acctype = .AccessType_GPR := rfl
   have noLs64 : acc.ls64 = false := rfl
   unfold addressCheck at h
-  have mk := createAccDescExLDST_run op false false s scope.execEL0 scope.noA32 scope.aa64el0 security scope.aarch64
+  have mk := createAccDescExLDST_run op false false s scope.execEL0 scope.noA32 scope.aa64el0
+      security scope.aarch64
   rw [bind_okS mk] at h
   let prepared := skipState (accSites s.regs) (bumpState 769 s)
   have frame : Frame s prepared := (Store.frame_bump 769 s).trans (frame_skip _ _)
-  obtain ⟨fb, cut, hg, -, effect⟩ := exclusiveAtomicAlignment_run (va := va) (n := n) scope.execEL0 scope.noA32
+  obtain ⟨fb, cut, hg, -, effect⟩ :=
+    exclusiveAtomicAlignment_run (va := va) (n := n) scope.execEL0 scope.noA32
     scope.aa64el0 memory gpr rfl noLs64 rfl bound frame
   have atCut := frame.trans effect
   obtain ⟨fb', cut', hg', h⟩ := bind_ok h
-  have e : (EStateM.Result.ok fb' cut' : EStateM.Result _ State Bool) = .ok fb cut := hg'.symm.trans hg
+  have e : (EStateM.Result.ok fb' cut' : EStateM.Result _ State Bool) = .ok fb cut :=
+    hg'.symm.trans hg
   injection e with e1 e2
   subst e1 e2
   cases fb'
   · simp only [Bool.false_eq_true, ite_false] at h
     have atTranslation := inScope_same_regs_mem scope atCut.1 atCut.2.1
     obtain ⟨ad, u, ht, hk⟩ := bind_ok h
-    have heq := translateEquiv cut' va (accExLDST0 op false false (adDraw s) s.regs) (IsAligned__1 va n) n C
+    have heq := translateEquiv cut' va (accExLDST0 op false false (adDraw s) s.regs)
+        (IsAligned__1 va n) n C
       atTranslation
     dsimp only at heq
     rw [ht] at heq
@@ -110,15 +117,19 @@ theorem cfgAt_monitorSet (s : State) (y : BitVec 64) : cfgAt (monitorSetState s)
     UserView.LocAlg.agreeAt_symm (UserView.LocAlg.frames_unchanged hfr (fun l hl => by
       simp only [fp, List.mem_singleton] at hl; subst hl; exact disTr k hk) s.regs))
 
-/-- The user-view frame of a monitor address check whose translation succeeds: its one leaf update sits in the
+/-- The user-view frame of a monitor address check whose translation succeeds: its one leaf update
+    sits in the
 access's own walk, which `DescDisjoint` keeps off every EL0 data byte. -/
 theorem monitor_frame {s s0 t : State} {op : MemOp} {va : BitVec 64} {n : Nat} {C : Cfg} {pa : Nat}
     {upd : Option LeafUpdate} {alt : Alt}
     (hs0 : s0.mem = s.mem) (hcf0 : ∀ y, cfgAt s0 y = cfgAt s y)
     (scope : InScope s0 va (monitorAccess op s0) C)
-    (hok : okResult (translate C (memOf s0) (accessOf (monitorAccess op s0) (IsAligned__1 va n)) va) = some (pa, upd))
+    (hok : okResult
+     (translate C (memOf s0) (accessOf (monitorAccess op s0) (IsAligned__1 va n)) va) = some
+         (pa, upd))
     (hlow : va.getLsbD 55 = false) (hdis : DescDisjoint s)
-    (halt : alt ∈ (translate C (memOf s0) (accessOf (monitorAccess op s0) (IsAligned__1 va n)) va).alts)
+    (halt : alt ∈
+     (translate C (memOf s0) (accessOf (monitorAccess op s0) (IsAligned__1 va n)) va).alts)
     (hregs : t.regs = s0.regs) (hmem : t.mem = applyUpdate C.ee s0.mem alt.update) :
     ∀ y : BitVec 64, y.getLsbD 55 = false → el0ReadByte? t y = el0ReadByte? s y := by
   have hmo : memOf s0 = memOf s := by unfold memOf; rw [hs0]
@@ -166,7 +177,8 @@ theorem setExclusive_flat {s t : State} {va : BitVec 64} {sz : Int}
   obtain ⟨ad, u, alt, halt, hr, hm, hk⟩ := addressCheck_ok scope memory security bound hrun
   have htu : t = u := by cases hk; rfl
   subst htu
-  exact monitor_frame (s0 := monitorSetState s) rfl (cfgAt_monitorSet s) scope hok hlow hdis halt hr hm
+  exact monitor_frame (s0 := monitorSetState s) rfl (cfgAt_monitorSet s) scope hok hlow hdis halt hr
+      hm
 
 /-- **A27, `ExclusiveMonitorsPass`.** Every lower-half user-view byte is unchanged. -/
 theorem exclusivePass_flat {s t : State} {va : BitVec 64} {sz : Int} {b : Bool}

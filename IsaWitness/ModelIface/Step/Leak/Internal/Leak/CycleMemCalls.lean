@@ -13,9 +13,11 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemCalls`: Bridging `WalkLeakDetermined` to concrete `Mem.Call` pairs
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemCalls`: Bridging `WalkLeakDetermined` to
+    concrete `Mem.Call` pairs
 
-Connects `WalkLeakDetermined Release` (in `IsaWitness.Std.UserView.Leak.Internal.Leak`) to our secret-value explicit
+Connects `WalkLeakDetermined Release` (in `IsaWitness.Std.UserView.Leak.Internal.Leak`) to our
+    secret-value explicit
 `PhysMemRead`/`PhysMemWrite` primitives (`CycleMemPrim.lean`), discharging:
 1. `walkLeak_lowEq_bridge`: lifts `WalkLeakDetermined Release` from `memOf` + `UserContentRegsEq`
    to full `LowEq D` preservation across `AArch64_TranslateAddress`;
@@ -23,7 +25,8 @@ Connects `WalkLeakDetermined Release` (in `IsaWitness.Std.UserView.Leak.Internal
    `WalkLeakDetermined`'s walk-read hypothesis;
 3. Pure-prefix `LowEq` preservation for `PreSail.occLabel` and `IsFeatureImplemented`;
 4. `walk_then_explicit_read_pair` and `walk_then_explicit_write_pair`: end-to-end paired
-   `AArch64_TranslateAddress` + `PhysMemRead` / `PhysMemWrite` consuming `WalkLeakDetermined Release`
+   `AArch64_TranslateAddress` + `PhysMemRead` / `PhysMemWrite` consuming `WalkLeakDetermined
+       Release`
    and `∀ pa ∈ nonDataReadBytes (eventDelta s1 t1), ¬ D pa` directly.
 -/
 
@@ -233,7 +236,8 @@ theorem isFeatureImplemented_lowEq (f : Feature) (D : Nat → Prop) (s1 s2 : Sta
     featureAt_eq_of_userContentRegsEq hlow.regs f]
   exact ⟨rfl, rfl⟩
 
-/-! ## 4. End-to-end paired translate-then-read and translate-then-write under `WalkLeakDetermined` -/
+/-! ## 4. End-to-end paired translate-then-read and translate-then-write under `WalkLeakDetermined`
+    -/
 
 /-- End-to-end paired translate-then-read consuming `WalkLeakDetermined Release` and the cycle-level
 `nonDataReadBytes` hypothesis directly. -/
@@ -276,7 +280,8 @@ theorem walk_then_explicit_read_pair {Release : State → Prop} (hwalk : WalkLea
     hp1a hp2a hevWalk hlowM hr1 hr2
 
 /-- End-to-end paired translate-then-write (with arbitrary distinct secret values `v1 ≠ v2`)
-consuming `WalkLeakDetermined Release` and the cycle-level `nonDataReadBytes` hypothesis directly. -/
+consuming `WalkLeakDetermined Release` and the cycle-level `nonDataReadBytes` hypothesis directly.
+    -/
 theorem walk_then_explicit_write_pair {Release : State → Prop} (hwalk : WalkLeakDetermined Release)
     (D : Nat → Prop) (s1 m1 t1 s2 m2 t2 : State)
     (va : BitVec 64) (acc : AccessDescriptor) (aligned : Bool) (n : Nat)

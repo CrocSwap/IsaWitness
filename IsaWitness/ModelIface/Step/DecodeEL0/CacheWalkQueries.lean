@@ -20,7 +20,8 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 10000
 set_option Elab.async false
-/-- A source query preserves registers on every exit. A normal value satisfies the supplied predicate.
+/-- A source query preserves registers on every exit. A normal value satisfies the supplied
+    predicate.
 An error may be any raw Sail model error. -/
 def Reads {α : Type} (base : State) (p : α → Prop) (a : SailM α) : Prop :=
   ∀ s, s.regs = base.regs →
@@ -49,8 +50,8 @@ theorem ofFrameOk {α : Type} {base : State} {a : SailM α} (h : FrameOk a) : Re
     (fun _ => True) a :=
   fromRun fun s _ => by obtain ⟨v, t, eq, frame⟩ := h s; exact ⟨v, t, eq, frame.1, trivial⟩
 
-theorem ofRegsQ {α : Type} {base : State} {p : α → Prop} {a : SailM α}
-    (h : RegsQ a base p) : Reads base p a :=
+theorem ofRegsQ {α : Type} {base : State} {p : α → Prop} {a : SailM α} (h : RegsQ a base p) : Reads
+    base p a :=
   fromRun fun s same => by obtain ⟨v, t, eq, frame, val⟩ := h s same; exact ⟨v, t, eq, frame.1, val⟩
 
 theorem pureQ {α : Type} {base : State} {p : α → Prop} (v : α) (h : p v) :
@@ -61,8 +62,8 @@ theorem regQ {α : Type} (base : State) (r : RegisterRef Regs α) :
   ⟨_, s, rfl, rfl, congrArg r.get same⟩
 
 theorem bindQ {α β : Type} {base : State} {p : α → Prop} {q : β → Prop}
-    {a : SailM α} {k : α → SailM β} (first : Reads base p a)
-        (next : ∀ v, p v → Reads base q (k v)) :
+    {a : SailM α} {k : α → SailM β} (first : Reads base p a) (next : ∀ v, p v → Reads base q (k v))
+        :
     Reads base q (EStateM.bind a k) := by
   intro s same
   obtain ⟨fr, prop⟩ := first s same

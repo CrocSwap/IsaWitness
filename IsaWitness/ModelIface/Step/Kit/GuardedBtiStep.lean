@@ -34,7 +34,8 @@ theorem sat (f : Form) (hidx : -1 < f.seeIndex) (hfl : f.seeFloor = none)
   rcases List.mem_cons.1 hc with rfl | hc
   · exact BtiStep.sat f hidx hfl E f.seeIndex ks (caseOff E f.seeIndex ks) (List.Mem.head _)
   rcases List.mem_cons.1 hc with rfl | hc
-  · exact BtiStep.sat f hidx hfl E f.seeIndex ks (caseOn E f.seeIndex ks) (List.Mem.tail _ (List.Mem.head _))
+  · exact BtiStep.sat f hidx hfl E f.seeIndex ks (caseOn E f.seeIndex ks)
+      (List.Mem.tail _ (List.Mem.head _))
   cases hc
 
 theorem covers (f : Form) (E : ExecSpec F) (reject : F → Bool) (ks : List Nat)
@@ -56,11 +57,14 @@ private theorem formCase_reads (E : ExecSpec F) (reject : F → Bool)
   cases bti
   · exact E.prog_reads x
   · exact .test (fun s s' h => btiFault_agree E.bti_reads s s' h)
-      (.call (fun s s' h => by simp only [pcBits_agree E.bti_reads s s' h]) (fun _ => E.prog_reads x))
+      (.call (fun s s' h => by simp only [pcBits_agree E.bti_reads s s' h])
+       (fun _ => E.prog_reads x))
       (E.prog_reads x)
 
 theorem reads (E : ExecSpec F) (reject : F → Bool) (see : Int) (ks : List Nat) :
-    ∀ c ∈ cases E reject see ks, ∀ (real : Type) [SailReal real] (x : F), (c.prog real x).Reads E.reads := by
+    ∀ c ∈ cases E reject see ks, ∀ (real : Type) [SailReal real] (x : F), (c.prog real x).Reads
+        E.reads :=
+      by
   intro c hc
   rcases List.mem_cons.1 hc with rfl | hc
   · exact formCase_reads E reject see ks false
@@ -71,7 +75,8 @@ theorem reads (E : ExecSpec F) (reject : F → Bool) (see : Int) (ks : List Nat)
 noncomputable def spec {f : Form} (E : ExecSpec F) (ks : List Nat) (reject : F → Bool)
     (enc : F → BitVec 32) (encode_mask : ∀ x, enc x &&& f.mask = f.value)
     (encode_inj : Function.Injective enc)
-    (encode_onto : ∀ w, w &&& f.mask = f.value → (∀ c ∈ f.reserved, w &&& c.1 ≠ c.2) → ∃ x, enc x = w)
+    (encode_onto : ∀ w, w &&& f.mask = f.value → (∀ c ∈ f.reserved, w &&& c.1 ≠ c.2) → ∃ x, enc x =
+     w)
     (hidx : -1 < f.seeIndex) (hfl : f.seeFloor = none) : FormSpec f where
   Fields := F
   encode := enc
@@ -110,12 +115,15 @@ private theorem stepCase {f : Form} {E : ExecSpec F} {ks : List Nat} {enc : F �
     have exec : ExecEq (fun (v : { x : F // reject x = false }) => body v.val) (onValid E reject) :=
       fun v => hexec v.val
     cases bti
-    · simpa only [caseOff, formCase, afterDecode, valid, onValid, hs, Bool.false_eq_true, ↓reduceIte] using
+    · simpa only [caseOff, formCase, afterDecode, valid, onValid, hs, Bool.false_eq_true,
+                  ↓reduceIte] using
         BtiStep.step_off (f := f) (useDecode hdec) exec real valid pc s ready hctx
-    · simpa only [caseOn, formCase, afterDecode, valid, onValid, hs, Bool.false_eq_true, ↓reduceIte] using
+    · simpa only [caseOn, formCase, afterDecode, valid, onValid, hs, Bool.false_eq_true,
+                  ↓reduceIte] using
         BtiStep.step_on (f := f) (useDecode hdec) exec real valid pc s ready hctx
   · rw [hdec real x pc s (ready_see f s ready)]
-    simp only [formCase, hs, ↓reduceIte, decodePrefix, Prog.run_setRegs, run_bumps, undef, Prog.run_raise]
+    simp only [formCase, hs, ↓reduceIte, decodePrefix, Prog.run_setRegs, run_bumps, undef,
+               Prog.run_raise]
     rfl
 
 theorem spec_step {f : Form} {E : ExecSpec F} {ks : List Nat} {enc : F → BitVec 32}

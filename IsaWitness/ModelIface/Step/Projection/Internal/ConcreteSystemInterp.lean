@@ -43,10 +43,13 @@ theorem sysAction (op : SysOp) (admitted : (Call.sys op).kind ∈ systemProfile.
   | accessCheck a b c d e t dir => exact ConcreteUserSystemAgreement.accessCheck a b c d e t dir
   | writePState field operand =>
     exact ConcreteSystemAgreement.toRequires
-      (ConcretePStateActionAgreement.Leaf.ArmFull.Functions.execute_aarch64_instrs_system_register_cpsr field operand)
+      (
+       ConcretePStateActionAgreement.Leaf.ArmFull.Functions.execute_aarch64_instrs_system_register_cpsr
+       field operand)
   | instr a b c d e t => exact ConcreteSystemInstr.runAgreement a b c d e t
   | instrR a b c d e t => exact ConcreteSystemInstrResult.runAgreement a b c d e t
-  | instr128 _ _ _ _ _ _ _ => exact False.elim ((by decide : CallKind.sysInstr128 ∉ systemProfile.calls) admitted)
+  | instr128 _ _ _ _ _ _ _ => exact False.elim ((by decide : CallKind.sysInstr128 ∉
+                                                 systemProfile.calls) admitted)
   | read a b c d e t => exact ConcreteSystemRead.runAgreement a b c d e t
   | write a b c d e t => exact ConcreteSystemWrite.runAgreement a b c d e t
   | read128 a b c d e t t2 => exact ConcreteSystemRead128.runAgreement a b c d e t t2
@@ -69,16 +72,21 @@ theorem userAction (op : UserSysOp) (admitted : (Call.userSys op).kind ∈ syste
   | read r t => exact ConcreteUserSystemAgreement.readUser ConcreteSystemRead.runAgreement r t
   | write r t => exact ConcreteUserSystemAgreement.writeUser ConcreteSystemWrite.runAgreement r t
   | keyed r t =>
-    exact ConcreteUserSystemAgreement.keyedUser ConcreteSystemRead.runAgreement ConcreteSystemWrite.runAgreement r t
-  | dcZva t => exact ConcreteUserSystemAgreement.zvaUser (ConcreteSystemInstr.runAgreement 1 3 7 4 1) t
+    exact ConcreteUserSystemAgreement.keyedUser ConcreteSystemRead.runAgreement
+        ConcreteSystemWrite.runAgreement r t
+  | dcZva t => exact ConcreteUserSystemAgreement.zvaUser (ConcreteSystemInstr.runAgreement 1 3 7 4
+                                                          1) t
   | msrImm op1 crm op2 field operand =>
     exact ConcreteUserSystemAgreement.pstateUser field operand crm op1 op2
       (ConcreteSystemAgreement.toRequires
-        (ConcretePStateActionAgreement.Leaf.ArmFull.Functions.execute_aarch64_instrs_system_register_cpsr field operand))
+        (
+         ConcretePStateActionAgreement.Leaf.ArmFull.Functions.execute_aarch64_instrs_system_register_cpsr
+         field operand))
   | hint hint =>
     exact ConcreteSystemAgreement.toRequires
       (ConcreteSystemAux.Leaf.ArmFull.Functions.execute_aarch64_instrs_system_hints hint)
-  | timedWait _ => exact False.elim ((by decide : CallKind.timedWait ∉ systemProfile.calls) admitted)
+  | timedWait _ => exact False.elim ((by decide : CallKind.timedWait ∉ systemProfile.calls)
+                                     admitted)
 
 def callReads {α : Type} (c : Call α) : List Loc :=
   ConcreteSystemCallAgreement.callReads sysReads userReads
@@ -87,7 +95,8 @@ def callReads {α : Type} (c : Call α) : List Loc :=
 theorem callAction {α : Type} (c : Call α) (admitted : c.kind ∈ systemProfile.calls) :
     ActionRequires (callReads c) c.run :=
   ConcreteSystemCallAgreement.systemCallAction sysReads userReads _ _ sysAction userAction
-    (fun op => ConcreteSystemAgreement.toRequires (ConcreteProfilingActionAgreement.exactProfiling op))
+    (fun op => ConcreteSystemAgreement.toRequires
+     (ConcreteProfilingActionAgreement.exactProfiling op))
     (fun op => ConcretePacAgreement.toRequires (ConcretePacAgreement.exactPAC op)) c admitted
 
 /-- A form's visible read class extended by the actual typed calls of the system profile. -/
@@ -114,9 +123,16 @@ private theorem domainSub {D : List Loc} (h : D ∈ callReadDomains) {l : Loc} (
 theorem callReads_covered {α : Type} (c : Call α) (admitted : c.kind ∈ systemProfile.calls) :
     ∀ l ∈ callReads c, l ∈ callReadDomains.flatten := by
   cases c with
-  | mem op => exact fun _ h => domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or]) h
+  | mem op => exact fun _ h => domainSub (by simp only [callReads,
+                                                        ConcreteSystemCallAgreement.callReads_eq,
+                                                            ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or]) h
   | exc e =>
-    cases e <;> intro l h <;> exact domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) h
+    cases e <;> intro l h <;> exact domainSub (by simp only
+                                               [callReads,
+                                                ConcreteSystemCallAgreement.callReads_eq,
+                                                    ConcreteInterpAgreement.exceptionReads_eq,
+                                                        sysReads, userReads, callReadDomains,
+                                                            List.mem_cons, true_or, or_true]) h
   | barrier _ | barrierExt _ =>
     intro l h
     simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, List.not_mem_nil] at h
@@ -124,33 +140,55 @@ theorem callReads_covered {α : Type} (c : Call α) (admitted : c.kind ∈ syste
     cases op
     case instr128 =>
       intro l h
-      simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, sysReads, List.not_mem_nil] at h
-    all_goals intro l h; exact domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) h
+      simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, sysReads,
+                 List.not_mem_nil] at h
+    all_goals intro l h; exact domainSub (by simp only [callReads,
+                                                        ConcreteSystemCallAgreement.callReads_eq,
+                                                            ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) h
   | userSys op =>
     cases op with
     | timedWait _ =>
       intro l h
-      simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, userReads, List.not_mem_nil] at h
+      simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, userReads,
+                 List.not_mem_nil] at h
     | hint _ =>
       intro l h
-      exact domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) h
+      exact domainSub
+          (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq,
+                         ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads,
+                             callReadDomains, List.mem_cons, true_or, or_true]) h
     | keyed row _ =>
       intro l h
       simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, userReads] at h
       rcases List.mem_append.mp h with ha | hr
-      · exact domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) ha
-      · split at hr <;> exact domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) hr
+      · exact domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq,
+                                       ConcreteInterpAgreement.exceptionReads_eq, sysReads,
+                                           userReads, callReadDomains, List.mem_cons, true_or,
+                                               or_true]) ha
+      · split at hr <;> exact domainSub (by simp only [callReads,
+                                                       ConcreteSystemCallAgreement.callReads_eq,
+                                                           ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) hr
     | read _ _ | write _ _ | dcZva _ | msrImm _ _ _ _ _ =>
       intro l h
       simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, userReads] at h
       rcases List.mem_append.mp h with ha | hr
-      · exact domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) ha
-      · exact domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) hr
-  | profile op => exact fun _ h => domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) h
-  | pac op => exact fun _ h => domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) h
+      · exact domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq,
+                                       ConcreteInterpAgreement.exceptionReads_eq, sysReads,
+                                           userReads, callReadDomains, List.mem_cons, true_or,
+                                               or_true]) ha
+      · exact domainSub (by simp only [callReads, ConcreteSystemCallAgreement.callReads_eq,
+                                       ConcreteInterpAgreement.exceptionReads_eq, sysReads,
+                                           userReads, callReadDomains, List.mem_cons, true_or,
+                                               or_true]) hr
+  | profile op => exact fun _ h => domainSub (by simp only [callReads,
+                                                            ConcreteSystemCallAgreement.callReads_eq, ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) h
+  | pac op => exact fun _ h => domainSub (by simp only [callReads,
+                                                        ConcreteSystemCallAgreement.callReads_eq,
+                                                            ConcreteInterpAgreement.exceptionReads_eq, sysReads, userReads, callReadDomains, List.mem_cons, true_or, or_true]) h
   | query q => exact False.elim ((by decide : CallKind.query ∉ systemProfile.calls) admitted)
   | debug _ => exact False.elim ((by decide : CallKind.debug ∉ systemProfile.calls) admitted)
-  | failDsbTransaction => exact False.elim ((by decide : CallKind.failDsbTransaction ∉ systemProfile.calls) admitted)
+  | failDsbTransaction => exact False.elim ((by decide : CallKind.failDsbTransaction ∉
+                                             systemProfile.calls) admitted)
   | defect d => cases d <;> simp [Call.kind, systemProfile, v1Profile, v1Calls] at admitted
 
 theorem projStep {form : Form} (W : FormWitness form)

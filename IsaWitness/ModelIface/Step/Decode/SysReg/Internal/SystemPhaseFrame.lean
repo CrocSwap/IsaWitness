@@ -57,7 +57,8 @@ theorem framedClean_outcome {α : Type} (a : SailM α) (s : State) (phase : Cycl
         split <;> first | exact valid | exact exec_to_end valid
       | _ => exact valid
 
-/-- Normal returns preserve the incoming register file. Every outcome carries its cycle phase and excludes SError and SEE. -/
+/-- Normal returns preserve the incoming register file. Every outcome carries its cycle phase and
+    excludes SError and SEE. -/
 def FramedAction {α : Type} (base : State) (a : SailM α) : Prop :=
   ∀ s, s.regs = base.regs →
     DecoderOutcome a s ∧ ∀ v t, a s = .ok v t → t.regs = s.regs
@@ -112,13 +113,15 @@ theorem framedEL2Enabled (base : State) (phase : CycleExecReady base) : FramedAc
     (EL2Enabled ()) :=
   framedQuery base _ phase fun s => ⟨_, _, Regime.el2Enabled_run s, Regime.el2Enabled_regs s⟩
 
-theorem framedHaveEL (base : State) (el : BitVec 2)
-    (phase : CycleExecReady base) : FramedAction base (HaveEL el) :=
+theorem framedHaveEL (base : State) (el : BitVec 2) (phase : CycleExecReady base) : FramedAction
+    base (HaveEL el) :=
   framedQuery base _ phase fun s => ⟨_, _, Exception.haveEL_run el s, rfl⟩
 
 theorem framedXRead (base : State) (rt : BitVec 5) (phase : CycleExecReady base) :
     FramedAction base (X_read rt.toNat 64) :=
-  framedQuery base _ phase fun s => ⟨_, _, IsaWitness.Std.Regs.x_read64_total_spec rt.toNat s rt.isLt, rfl⟩
+  framedQuery base _ phase fun s => ⟨_, _,
+                                     IsaWitness.Std.Regs.x_read64_total_spec rt.toNat s rt.isLt,
+                                         rfl⟩
 
 theorem framedFeature (base : State) (f : Feature) (phase : CycleExecReady base) :
     FramedAction base (IsFeatureImplemented f) :=

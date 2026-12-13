@@ -55,7 +55,8 @@ set_option autoImplicit false
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 22000
 
-/-- Tagging the decoded form preserves the system classifier's result on the EL0 controls and exception. -/
+/-- Tagging the decoded form preserves the system classifier's result on the EL0 controls and
+    exception. -/
 private theorem systemControls_atSee {reads : List Loc} {action : SailM Unit}
     (uses : ActionRequires reads action)
     (independent : ∀ l ∈ reads, overlap l (.bInt .SEE) = false)
@@ -83,7 +84,9 @@ private theorem systemControls_atSee {reads : List Loc} {action : SailM Unit}
       copy_pstateNrw (h (.pstate .nRW) (by simp [view])),
       copy_btt (h (.field .Branchtypetaken) (by simp [view]))⟩
   change A64EL0OK (action t) ∧ NoSee (action t)
-  cases hs : action s <;> cases ht : action t <;> rw [hs, ht] at related <;> simp only [ResRel] at related
+  cases hs : action s <;> cases ht : action t <;> rw [hs,
+                                                      ht] at related <;> simp only [ResRel] at
+                                                      related
   · obtain ⟨el, nrw, btt⟩ := controls related.2.1
     simpa only [hs, A64EL0OK, AtEL0, BttNotReset, NoSee, el, nrw, btt] using checked
   · rename_i err u otherErr v
@@ -109,7 +112,10 @@ theorem mrs_btt_of_checked {real : Type} [SailReal real] (x : Mrs.Fields) (s : S
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Mrs.form.seeIndex s.regs})
     (access : let t := {s with regs := Register.SEE.set Mrs.form.seeIndex s.regs}
       Mrs.access x t = .ok () t)
-    (checked : A64EL0OK (AArch64_SysRegRead (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat s) ∧ NoSee (AArch64_SysRegRead (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat s)) :
+    (checked : A64EL0OK
+     (AArch64_SysRegRead (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat
+      x.rt.toNat s) ∧ NoSee (AArch64_SysRegRead (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat
+          x.crm.toNat x.op2.toNat x.rt.toNat s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Mrs.encode x)) s := by
   let t : State := {s with regs := Register.SEE.set Mrs.form.seeIndex s.regs}
   have accessAt : Mrs.access x t = .ok () t := access
@@ -120,7 +126,9 @@ theorem mrs_btt_of_checked {real : Type} [SailReal real] (x : Mrs.Fields) (s : S
   change A64EL0OK (EStateM.bind (Mrs.access x) (fun _ => Mrs.execute x) t) ∧
     NoSee (EStateM.bind (Mrs.access x) (fun _ => Mrs.execute x) t)
   simp only [EStateM.bind, accessAt]
-  exact systemControls_atSee (ConcreteSystemRead.runAgreement (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat)
+  exact systemControls_atSee
+      (ConcreteSystemRead.runAgreement (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat
+       x.op2.toNat x.rt.toNat)
     (systemReadsIndependent _ (by decide)) Mrs.form.seeIndex s checked
 
 
@@ -129,7 +137,9 @@ theorem msr_btt_of_checked {real : Type} [SailReal real] (x : Msr.Fields) (s : S
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Msr.form.seeIndex s.regs})
     (access : let t := {s with regs := Register.SEE.set Msr.form.seeIndex s.regs}
       Msr.access x t = .ok () t)
-    (checked : NoSee (AArch64_SysRegWrite (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat s)) :
+    (checked : NoSee
+     (AArch64_SysRegWrite (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat
+      x.rt.toNat s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Msr.encode x)) s := by
   let t : State := {s with regs := Register.SEE.set Msr.form.seeIndex s.regs}
   have accessAt : Msr.access x t = .ok () t := access
@@ -140,7 +150,9 @@ theorem msr_btt_of_checked {real : Type} [SailReal real] (x : Msr.Fields) (s : S
   change A64EL0OK (EStateM.bind (Msr.access x) (fun _ => Msr.execute x) t) ∧
     NoSee (EStateM.bind (Msr.access x) (fun _ => Msr.execute x) t)
   simp only [EStateM.bind, accessAt]
-  exact systemControls_atSee (ConcreteSystemWrite.runAgreement (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat)
+  exact systemControls_atSee
+      (ConcreteSystemWrite.runAgreement (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat
+       x.op2.toNat x.rt.toNat)
     (systemReadsIndependent _ (by decide)) Msr.form.seeIndex s ⟨KAAuto.ArmFull.Functions.AArch64_SysRegWrite _ _ _ _ _ _ s (atEL0_of_stepReady step) step.user.aarch64, checked⟩
 
 
@@ -149,7 +161,9 @@ theorem sys_btt_of_checked {real : Type} [SailReal real] (x : Sys.Fields) (s : S
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Sys.form.seeIndex s.regs})
     (access : let t := {s with regs := Register.SEE.set Sys.form.seeIndex s.regs}
       Sys.access x t = .ok () t)
-    (checked : A64EL0OK (AArch64_SysInstr 1 x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat s) ∧ NoSee (AArch64_SysInstr 1 x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat s)) :
+    (checked : A64EL0OK
+     (AArch64_SysInstr 1 x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat s) ∧ NoSee
+         (AArch64_SysInstr 1 x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Sys.encode x)) s := by
   let t : State := {s with regs := Register.SEE.set Sys.form.seeIndex s.regs}
   have accessAt : Sys.access x t = .ok () t := access
@@ -160,7 +174,9 @@ theorem sys_btt_of_checked {real : Type} [SailReal real] (x : Sys.Fields) (s : S
   change A64EL0OK (EStateM.bind (Sys.access x) (fun _ => Sys.execute x) t) ∧
     NoSee (EStateM.bind (Sys.access x) (fun _ => Sys.execute x) t)
   simp only [EStateM.bind, accessAt]
-  exact systemControls_atSee (ConcreteSystemInstr.runAgreement 1 x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat)
+  exact systemControls_atSee
+      (ConcreteSystemInstr.runAgreement 1 x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat
+       x.rt.toNat)
     (systemReadsIndependent _ (by decide)) Sys.form.seeIndex s checked
 
 
@@ -236,11 +252,13 @@ theorem btt_of_classifiedSystemDispatch {F real : Type} [SailReal real] {form : 
       dsimp only [after]
       rw [BtiStep.bumpsState_regs]
       exact step.user.aarch64
-    have preserved := KAAuto.ArmFull.Functions.AArch64_BranchTargetException (pcBits after) after h0 h64
+    have preserved := KAAuto.ArmFull.Functions.AArch64_BranchTargetException (pcBits after) after h0
+        h64
     rw [entered] at preserved
     have raw : (__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s =
         .error (.User e) t := by rw [out, EStateM.bind, entered]
-    have clean : NoSee ((__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s) := by
+    have clean : NoSee ((__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s) :=
+        by
       rw [raw]
       exact noRetry
     apply keepsBtt_of_a64EL0OK
@@ -262,10 +280,13 @@ theorem sys_btt {real : Type} [SailReal real] (x : Sys.Fields) (s : State)
   change NoSee (EStateM.bind (Sys.access x) (fun _ => Sys.execute x) t) ∧
     BttNotReset (stateOf (EStateM.bind (Sys.access x) (fun _ => Sys.execute x) t)).regs
   simp only [EStateM.bind, accessAt]
-  apply systemResult_atSee (ConcreteSystemInstr.runAgreement 1 x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat)
+  apply systemResult_atSee
+      (ConcreteSystemInstr.runAgreement 1 x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat
+       x.rt.toNat)
     (systemReadsIndependent _ (by decide)) Sys.form.seeIndex s
   · exact sysInstr_noSee _ _ _ _ _ _ s
-  · exact Btt.toKeeps (Btt.BttAuto.ArmFull.Functions.AArch64_SysInstr _ _ _ _ _ _) s (atEL0_of_stepReady step).2
+  · exact Btt.toKeeps (Btt.BttAuto.ArmFull.Functions.AArch64_SysInstr _ _ _ _ _ _) s
+      (atEL0_of_stepReady step).2
 
 
 theorem mrs_btt {real : Type} [SailReal real] (x : Mrs.Fields) (s : State)
@@ -283,10 +304,13 @@ theorem mrs_btt {real : Type} [SailReal real] (x : Mrs.Fields) (s : State)
   change NoSee (EStateM.bind (Mrs.access x) (fun _ => Mrs.execute x) t) ∧
     BttNotReset (stateOf (EStateM.bind (Mrs.access x) (fun _ => Mrs.execute x) t)).regs
   simp only [EStateM.bind, accessAt]
-  apply systemResult_atSee (ConcreteSystemRead.runAgreement (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat x.op2.toNat x.rt.toNat)
+  apply systemResult_atSee
+      (ConcreteSystemRead.runAgreement (2 + x.o0.toNat : Nat) x.op1.toNat x.crn.toNat x.crm.toNat
+       x.op2.toNat x.rt.toNat)
     (systemReadsIndependent _ (by decide)) Mrs.form.seeIndex s
   · exact sysRegRead_noSee _ _ _ _ _ _ s
-  · exact Btt.toKeeps (Btt.BttAuto.ArmFull.Functions.AArch64_SysRegRead _ _ _ _ _ _) s (atEL0_of_stepReady step).2
+  · exact Btt.toKeeps (Btt.BttAuto.ArmFull.Functions.AArch64_SysRegRead _ _ _ _ _ _) s
+      (atEL0_of_stepReady step).2
 
 
 

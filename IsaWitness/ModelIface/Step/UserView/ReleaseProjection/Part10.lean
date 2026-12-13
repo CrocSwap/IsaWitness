@@ -24,26 +24,42 @@ set_option autoImplicit false
 
 private noncomputable def inputs10Chunk00 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«sbc_aarch64_instrs_integer_arithmetic_add_sub_carry», ⟨IsaWitness.Std.Forms.AddSubCarry.Sbc.witness, by decide +kernel⟩⟩,
-  ⟨Form.«sbcs_aarch64_instrs_integer_arithmetic_add_sub_carry», ⟨IsaWitness.Std.Forms.AddSubCarry.Sbcs.witness, by decide +kernel⟩⟩,
-  ⟨Form.«sbfm_aarch64_instrs_integer_bitfield», ⟨IsaWitness.Std.Forms.Bitfield.Sbfm.witness, by decide +kernel⟩⟩,
-  ⟨Form.«scvtf_float_int_aarch64_instrs_float_convert_int», ⟨IsaWitness.Std.Forms.ScalarFP.Scvtf.witness, by decide +kernel⟩⟩,
-  ⟨Form.«sdiv_aarch64_instrs_integer_arithmetic_div», ⟨IsaWitness.Std.Forms.Divide.Sdiv.witness, by decide +kernel⟩⟩,
-  ⟨Form.«shl_advsimd_aarch64_instrs_vector_shift_left_simd», ⟨IsaWitness.Std.Forms.VectorArithmetic.ShlVector.witness, by decide +kernel⟩⟩,
-  ⟨Form.«shrn_advsimd_aarch64_instrs_vector_shift_right_narrow_logical», ⟨IsaWitness.Std.Forms.VectorArithmetic.Shrn.witness, by decide +kernel⟩⟩,
-  ⟨Form.«smaddl_aarch64_instrs_integer_arithmetic_mul_widening_32_64», ⟨IsaWitness.Std.Forms.Multiply.Smaddl.witness, by decide +kernel⟩⟩
+  ⟨Form.«sbc_aarch64_instrs_integer_arithmetic_add_sub_carry»,
+   ⟨IsaWitness.Std.Forms.AddSubCarry.Sbc.witness, by decide +kernel⟩⟩,
+  ⟨Form.«sbcs_aarch64_instrs_integer_arithmetic_add_sub_carry»,
+   ⟨IsaWitness.Std.Forms.AddSubCarry.Sbcs.witness, by decide +kernel⟩⟩,
+  ⟨Form.«sbfm_aarch64_instrs_integer_bitfield», ⟨IsaWitness.Std.Forms.Bitfield.Sbfm.witness,
+                                                 by decide +kernel⟩⟩,
+  ⟨Form.«scvtf_float_int_aarch64_instrs_float_convert_int»,
+   ⟨IsaWitness.Std.Forms.ScalarFP.Scvtf.witness, by decide +kernel⟩⟩,
+  ⟨Form.«sdiv_aarch64_instrs_integer_arithmetic_div», ⟨IsaWitness.Std.Forms.Divide.Sdiv.witness,
+                                                       by decide +kernel⟩⟩,
+  ⟨Form.«shl_advsimd_aarch64_instrs_vector_shift_left_simd»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.ShlVector.witness, by decide +kernel⟩⟩,
+  ⟨Form.«shrn_advsimd_aarch64_instrs_vector_shift_right_narrow_logical»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Shrn.witness, by decide +kernel⟩⟩,
+  ⟨Form.«smaddl_aarch64_instrs_integer_arithmetic_mul_widening_32_64»,
+   ⟨IsaWitness.Std.Forms.Multiply.Smaddl.witness, by decide +kernel⟩⟩
 ]
 
 private noncomputable def inputs10Chunk01 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«smulh_aarch64_instrs_integer_arithmetic_mul_widening_64_128hi», ⟨IsaWitness.Std.Forms.Multiply.Smulh.witness, by decide +kernel⟩⟩,
-  ⟨Form.«sshll_advsimd_aarch64_instrs_vector_shift_left_long», ⟨IsaWitness.Std.Forms.VectorArithmetic.Sshll.witness, by decide +kernel⟩⟩,
-  ⟨Form.«st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb», ⟨IsaWitness.Std.Forms.SimdStructure.St1.witness, by decide +kernel⟩⟩,
-  ⟨Form.«st1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc», ⟨IsaWitness.Std.Forms.SimdStructure.St1LanePost.witness, by decide +kernel⟩⟩,
-  ⟨Form.«stlr_aarch64_instrs_memory_ordered», ⟨IsaWitness.Std.Forms.LoadStore.Ordered.STLR.witness, by decide +kernel⟩⟩,
-  ⟨Form.«stlrb_aarch64_instrs_memory_ordered», ⟨IsaWitness.Std.Forms.LoadStore.Ordered.STLRB.witness, by decide +kernel⟩⟩,
-  ⟨Form.«stlxr_aarch64_instrs_memory_exclusive_single», ⟨IsaWitness.Std.Forms.LoadStore.Exclusive.STLXR.witness, by decide +kernel⟩⟩,
-  ⟨Form.«stp_fpsimd_aarch64_instrs_memory_pair_simdfp_offset», ⟨IsaWitness.Std.Forms.SimdFpPair.StpOffset.witness, by decide +kernel⟩⟩
+  ⟨Form.«smulh_aarch64_instrs_integer_arithmetic_mul_widening_64_128hi»,
+   ⟨IsaWitness.Std.Forms.Multiply.Smulh.witness, by decide +kernel⟩⟩,
+  ⟨Form.«sshll_advsimd_aarch64_instrs_vector_shift_left_long»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Sshll.witness, by decide +kernel⟩⟩,
+  ⟨Form.«st1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb»,
+   ⟨IsaWitness.Std.Forms.SimdStructure.St1.witness, by decide +kernel⟩⟩,
+  ⟨Form.«st1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc»,
+   ⟨IsaWitness.Std.Forms.SimdStructure.St1LanePost.witness, by decide +kernel⟩⟩,
+  ⟨Form.«stlr_aarch64_instrs_memory_ordered»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Ordered.STLR.witness, by decide +kernel⟩⟩,
+  ⟨Form.«stlrb_aarch64_instrs_memory_ordered»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Ordered.STLRB.witness, by decide +kernel⟩⟩,
+  ⟨Form.«stlxr_aarch64_instrs_memory_exclusive_single»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Exclusive.STLXR.witness, by decide +kernel⟩⟩,
+  ⟨Form.«stp_fpsimd_aarch64_instrs_memory_pair_simdfp_offset»,
+   ⟨IsaWitness.Std.Forms.SimdFpPair.StpOffset.witness, by decide +kernel⟩⟩
 ]
 
 noncomputable def projectionInputs10 : List (Σ form : Form,

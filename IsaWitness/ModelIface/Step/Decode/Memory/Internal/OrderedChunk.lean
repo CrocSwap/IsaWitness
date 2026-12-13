@@ -28,7 +28,8 @@ private theorem orderedAtomicChoice (va : BitVec 64) (ad : AddressDescriptor)
     (aligned pair seed : Bool) (s : State)
         (ordered : (acc.exclusive || acc.atomicop || acc.acqsc || acc.acqpc || acc.relsc) = true)
     (noLs64 : acc.ls64 = false) (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
-    NormalOrTaken (transferAtomic va ad acc aligned pair seed) s (fun v t => v = true ∧ Frame s t) := by
+    NormalOrTaken (transferAtomic va ad acc aligned pair seed) s (fun v t => v = true ∧ Frame s t) :=
+      by
   unfold transferAtomic
   simp only [ordered, ite_true]
   split
@@ -38,11 +39,14 @@ private theorem orderedAtomicChoice (va : BitVec 64) (ad : AddressDescriptor)
       have chooses : FrameOk (ConstrainUnpredictableBool .Unpredictable_MISALIGNEDATOMIC) := by
         unfold ConstrainUnpredictableBool
         exact FrameOk.bind (FrameOk.occ 514) FrameOk.undefBool
-      refine normalOrTaken_bind (normalOrTaken_of_run (Runs.frameOk chooses (fun _ _ f => f))) fun permit cut frame => ?_
+      refine normalOrTaken_bind (normalOrTaken_of_run (Runs.frameOk chooses (fun _ _ f => f))) fun
+          permit cut frame => ?_
       cases permit
       · simp only [Bool.not_false, ite_true, pure_bind]
         obtain ⟨final, taken⟩ := alignmentAbort_taken acc va noLs64 (entry cut frame.1)
-        exact .inr ⟨final, by rw [← bind_assoc]; exact IsaWitness.Std.Kit.StepRuntime.bind_error _ _ _ _ _ taken⟩
+        exact .inr ⟨final,
+                    by rw [← bind_assoc]
+                    exact IsaWitness.Std.Kit.StepRuntime.bind_error _ _ _ _ _ taken⟩
       · exact Or.inl ⟨true, cut, rfl, rfl, frame⟩
     · exact Or.inl ⟨true, s, rfl, rfl, Frame.refl s⟩
 
@@ -73,9 +77,11 @@ private theorem readOrderedChunk_okTranslation {s : State} {va : BitVec 64}
     (fun _ _ f => f))) fun initial v entry => ?_
   have J := inScope_same_regs_mem I entry.1 entry.2.1
   have hmem : memOf v = memOf s := by unfold memOf; rw [entry.2.1]
-  have lse : HaveLSE2Ext () v = .ok true v := by unfold HaveLSE2Ext; rw [Exception.isFeatureImplemented_run, entry.1, M.lse2]
+  have lse : HaveLSE2Ext () v = .ok true v :=
+    by unfold HaveLSE2Ext; rw [Exception.isFeatureImplemented_run, entry.1, M.lse2]
   refine normalOrTaken_bind (normalOrTaken_of_run
-    (⟨true, v, lse, rfl, rfl⟩ : Runs (HaveLSE2Ext ()) v (fun b t => b = true ∧ t = v))) fun _ t enabled => ?_
+    (⟨true, v, lse, rfl,
+      rfl⟩ : Runs (HaveLSE2Ext ()) v (fun b t => b = true ∧ t = v))) fun _ t enabled => ?_
   obtain ⟨rfl, fixed⟩ := enabled
   subst t
   simp only [ite_true]
@@ -84,20 +90,24 @@ private theorem readOrderedChunk_okTranslation {s : State} {va : BitVec 64}
     unfold AllInAlignedQuantity
     rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ v = .ok () v by rw [le]; rfl)]
     exact congrArg (fun b => EStateM.Result.ok b v) quantity
-  have mte : HaveMTE2Ext () v = .ok false v := by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, entry.1, M.noMTE2]
+  have mte : HaveMTE2Ext () v = .ok false v :=
+    by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, entry.1, M.noMTE2]
   -- The three prefixes read the quantity, MTE enable, and translation in sequence.
   refine normalOrTaken_bind (normalOrTaken_of_run
-    (Runs.bind ⟨true, v, allIn, Runs.assert rfl rfl⟩ : Runs _ v (fun _ t => t = v))) fun _ t same => ?_
+    (Runs.bind ⟨true, v, allIn,
+                Runs.assert rfl rfl⟩ : Runs _ v (fun _ t => t = v))) fun _ t same => ?_
   subst t
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.bind ⟨false, v, mte, Runs.pure ⟨rfl, rfl⟩⟩ :
-      Runs (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked)) v (fun b t => b = false ∧ t = v)))
+      Runs (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked)) v
+        (fun b t => b = false ∧ t = v)))
     fun _ t same => ?_
   obtain ⟨rfl, fixed⟩ := same
   subst t
   simp only [Bool.false_eq_true, ite_false, pure_bind]
   refine normalOrTaken_bind (normalOrTaken_of_run
-    (translateAddress J (data.elim Or.inl (fun h => Or.inr (Or.inr h))) aligned _)) fun ad translated proof => ?_
+    (translateAddress J (data.elim Or.inl (fun h => Or.inr (Or.inr h))) aligned _)) fun ad
+    translated proof => ?_
   obtain ⟨alt, member, events, agrees, walk, _⟩ := proof
   simp only [hmem] at member
   obtain ⟨pa, attrs, ng, gp, success, regular, noWrap, present⟩ := allGood alt member
@@ -115,12 +125,18 @@ private theorem readOrderedChunk_okTranslation {s : State} {va : BitVec 64}
   have noTags : featureAt translated.regs .FEAT_MTE2 = false := walkS.1 ▸ M.noMTE2
   have quiet : Register.SPESampleInFlight.get translated.regs = false := walkS.1 ▸ I.noSPE
   simp only [noFault, Bool.false_eq_true, ite_false]
-  have tme : HaveTME () translated = .ok (featureAt translated.regs .FEAT_TME) translated := by rw [HaveTME, feature_run]
-  refine normalOrTaken_bind (normalOrTaken_of_run (⟨_, _, tme, rfl⟩ : Runs _ translated (fun _ u => u = translated))) fun _ t same => ?_
+  have tme : HaveTME () translated = .ok (featureAt translated.regs .FEAT_TME) translated :=
+    by rw [HaveTME, feature_run]
+  refine normalOrTaken_bind
+      (normalOrTaken_of_run (⟨_, _, tme,
+                              rfl⟩ : Runs _ translated (fun _ u => u = translated))) fun _ t same =>
+                              ?_
   subst t
   simp only [I.plain.1, Bool.false_eq_true, ite_false, pure_bind, ite_self]
-  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated = .ok false translated := by
-    rw [bind_okS (show HaveMTE2Ext () translated = .ok false translated by rw [HaveMTE2Ext, feature_run, noTags])]
+  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated = .ok false translated :=
+    by
+    rw [bind_okS (show HaveMTE2Ext () translated = .ok false translated by rw
+                  [HaveMTE2Ext, feature_run, noTags])]
     rfl
   refine normalOrTaken_bind (normalOrTaken_of_run (⟨_, _, query, rfl, rfl⟩ :
     Runs _ translated (fun b u => b = false ∧ u = translated))) fun _ t result => ?_
@@ -135,28 +151,32 @@ private theorem readOrderedChunk_okTranslation {s : State} {va : BitVec 64}
   subst t
   simp only [Bool.false_eq_true, ite_false]
   refine normalOrTaken_bind (normalOrTaken_of_run (Runs.frameOk
-    (FrameOk.bind (FrameOk.occ _) FrameOk.undefBool)
-        (fun _ _ f => f))) fun seed before atomicDraw => ?_
+    (FrameOk.bind (FrameOk.occ _) FrameOk.undefBool) (fun _ _ f => f))) fun seed before atomicDraw
+    => ?_
   have regs := atomicDraw.1.trans walkS.1
-  refine normalOrTaken_bind (orderedAtomicChoice va ad acc aligned false seed before ordered I.plain.2.2.2.1
+  refine normalOrTaken_bind
+      (orderedAtomicChoice va ad acc aligned false seed before ordered I.plain.2.2.2.1
     (fun t same => abort t (same.trans regs))) fun atomic chosen permit => ?_
   obtain ⟨rfl, atomicFrame⟩ := permit
   refine normalOrTaken_bind (normalOrTaken_of_run (Runs.frameOk
-    (FrameOk.bind (FrameOk.occ _) FrameOk.undefPMRS)
-        (fun _ _ f => f))) fun initStatus ready statusDraw => ?_
+    (FrameOk.bind (FrameOk.occ _) FrameOk.undefPMRS) (fun _ _ f => f))) fun initStatus ready
+    statusDraw => ?_
   have whole := walkS.then_frame ((atomicDraw.trans atomicFrame).trans statusDraw)
-  have actualRegular : ∀ i < n, isMMIO (ad.paddress.address.toNat + i) = false := by rw [actualPA]; exact regular
+  have actualRegular : ∀ i < n, isMMIO (ad.paddress.address.toNat + i) = false :=
+    by rw [actualPA]; exact regular
   have actualPresent : ∀ i < n, ∃ b, ready.mem.get? (ad.paddress.address.toNat + i) = some b := by
     rw [whole.2.1, actualPA]
     exact fun i hi => Option.isSome_iff_exists.mp (present i hi)
   have bound : 0 < n := by omega
   have noPair : (false : Bool) = true → n = 8 ∨ n = 16 := fun h => False.elim (Bool.false_ne_true h)
-  have transfer := transferRead_run (s := ready) (ad := ad) (acc := acc) aligned false true initStatus initial
+  have transfer := transferRead_run (s := ready) (ad := ad) (acc := acc) aligned false true
+      initStatus initial
     bound noPair (actualPA ▸ noWrap) actualRegular actualPresent
   change NormalOrTaken (readSinglePhysical ad n acc aligned false true initStatus initial) ready _
   rw [transferRead_eq _ _ _ _ _ _ _ _ bound noPair]
   refine normalOrTaken_of_run (transfer.mono fun result final ⟨frame, bytes⟩ => ?_)
-  refine ⟨alt, member, pa, attrs, ng, gp, success, frame.regs.trans whole.1, frame.mem.trans whole.2.1,
+  refine ⟨alt, member, pa, attrs, ng, gp, success, frame.regs.trans whole.1,
+          frame.mem.trans whole.2.1,
     ?_, frame.choice.trans whole.2.2.2.1, frame.cycles.trans whole.2.2.2.2.1,
     frame.output.trans whole.2.2.2.2.2.1, frame.tags.trans whole.2.2.2.2.2.2⟩
   simpa only [whole.2.1, actualPA] using bytes
@@ -173,16 +193,20 @@ private theorem storeOrderedChunk_okTranslation {s : State} {va : BitVec 64}
     (ordered : (acc.exclusive || acc.atomicop || acc.acqsc || acc.acqpc || acc.relsc) = true)
     (abort : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
     NormalOrTaken (AArch64_MemSingle_set__1 va n acc aligned false value) s
-      (fun _ t => StorePost s (translate c (memOf s) (accessOf acc aligned) va) c.ee n (Sail.BitVec.castWidth value) t) := by
+      (fun _ t => StorePost s (translate c (memOf s) (accessOf acc aligned) va) c.ee n
+       (Sail.BitVec.castWidth value) t) :=
+        by
   unfold AArch64_MemSingle_set__1
   have sizeOk : (n == 1 || (n == 2 || (n == 4 || (n == 8 || n == 16)))) = true := by
     rcases size with rfl | rfl | rfl | rfl | rfl <;> rfl
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.assert (s := s) (P := fun _ t => t = s) sizeOk rfl)) fun _ t same => ?_
   subst t
-  have lse : HaveLSE2Ext () s = .ok true s := by unfold HaveLSE2Ext; rw [Exception.isFeatureImplemented_run, M.lse2]
+  have lse : HaveLSE2Ext () s = .ok true s :=
+    by unfold HaveLSE2Ext; rw [Exception.isFeatureImplemented_run, M.lse2]
   refine normalOrTaken_bind (normalOrTaken_of_run
-    (⟨true, s, lse, rfl, rfl⟩ : Runs (HaveLSE2Ext ()) s (fun b t => b = true ∧ t = s))) fun _ t enabled => ?_
+    (⟨true, s, lse, rfl,
+      rfl⟩ : Runs (HaveLSE2Ext ()) s (fun b t => b = true ∧ t = s))) fun _ t enabled => ?_
   obtain ⟨rfl, fixed⟩ := enabled
   subst t
   simp only [ite_true]
@@ -192,12 +216,15 @@ private theorem storeOrderedChunk_okTranslation {s : State} {va : BitVec 64}
     rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ s = .ok () s by rw [le]; rfl)]
     exact congrArg (fun b => EStateM.Result.ok b s) quantity
   refine normalOrTaken_bind (normalOrTaken_of_run
-    (Runs.bind ⟨true, s, allIn, Runs.assert rfl rfl⟩ : Runs _ s (fun _ t => t = s))) fun _ t same => ?_
+    (Runs.bind ⟨true, s, allIn,
+                Runs.assert rfl rfl⟩ : Runs _ s (fun _ t => t = s))) fun _ t same => ?_
   subst t
-  have mte : HaveMTE2Ext () s = .ok false s := by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, M.noMTE2]
+  have mte : HaveMTE2Ext () s = .ok false s :=
+    by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, M.noMTE2]
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.bind ⟨false, s, mte, Runs.pure ⟨rfl, rfl⟩⟩ :
-      Runs (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked)) s (fun b t => b = false ∧ t = s)))
+      Runs (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked)) s
+        (fun b t => b = false ∧ t = s)))
     fun _ t same => ?_
   obtain ⟨rfl, fixed⟩ := same
   subst t
@@ -218,12 +245,18 @@ private theorem storeOrderedChunk_okTranslation {s : State} {va : BitVec 64}
   have noTags : featureAt translated.regs .FEAT_MTE2 = false := walked.1 ▸ M.noMTE2
   have quiet : Register.SPESampleInFlight.get translated.regs = false := walked.1 ▸ I.noSPE
   simp only [noFault, Bool.false_eq_true, ite_false]
-  have tme : HaveTME () translated = .ok (featureAt translated.regs .FEAT_TME) translated := by rw [HaveTME, feature_run]
-  refine normalOrTaken_bind (normalOrTaken_of_run (⟨_, _, tme, rfl⟩ : Runs _ translated (fun _ u => u = translated))) fun _ t same => ?_
+  have tme : HaveTME () translated = .ok (featureAt translated.regs .FEAT_TME) translated :=
+    by rw [HaveTME, feature_run]
+  refine normalOrTaken_bind
+      (normalOrTaken_of_run (⟨_, _, tme,
+                              rfl⟩ : Runs _ translated (fun _ u => u = translated))) fun _ t same =>
+                              ?_
   subst t
   simp only [I.plain.1, Bool.false_eq_true, ite_false, pure_bind, ite_self]
-  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated = .ok false translated := by
-    rw [bind_okS (show HaveMTE2Ext () translated = .ok false translated by rw [HaveMTE2Ext, feature_run, noTags])]
+  have query : (do let on ← HaveMTE2Ext (); pure (on && acc.tagchecked) : SailM Bool) translated = .ok false translated :=
+    by
+    rw [bind_okS (show HaveMTE2Ext () translated = .ok false translated by rw
+                  [HaveMTE2Ext, feature_run, noTags])]
     rfl
   refine normalOrTaken_bind (normalOrTaken_of_run (⟨_, _, query, rfl, rfl⟩ :
     Runs _ translated (fun b u => b = false ∧ u = translated))) fun _ t result => ?_
@@ -238,13 +271,14 @@ private theorem storeOrderedChunk_okTranslation {s : State} {va : BitVec 64}
   subst t
   simp only [Bool.false_eq_true, ite_false]
   refine normalOrTaken_bind (normalOrTaken_of_run (Runs.frameOk
-    (FrameOk.bind (FrameOk.occ _) FrameOk.undefPMRS)
-        (fun _ _ f => f))) fun _ before statusDraw => ?_
+    (FrameOk.bind (FrameOk.occ _) FrameOk.undefPMRS) (fun _ _ f => f))) fun _ before statusDraw =>
+    ?_
   refine normalOrTaken_bind (normalOrTaken_of_run (Runs.frameOk
-    (FrameOk.bind (FrameOk.occ _) FrameOk.undefBool)
-        (fun _ _ f => f))) fun seed stage atomicDraw => ?_
+    (FrameOk.bind (FrameOk.occ _) FrameOk.undefBool) (fun _ _ f => f))) fun seed stage atomicDraw =>
+    ?_
   have regs := atomicDraw.1.trans (statusDraw.1.trans walked.1)
-  refine normalOrTaken_bind (orderedAtomicChoice va ad acc aligned false seed stage ordered I.plain.2.2.2.1
+  refine normalOrTaken_bind
+      (orderedAtomicChoice va ad acc aligned false seed stage ordered I.plain.2.2.2.1
     (fun t same => abort t (same.trans regs))) fun atomic chosen permit => ?_
   obtain ⟨rfl, atomicFrame⟩ := permit
   simp only [ite_true]
@@ -266,12 +300,14 @@ private theorem storeOrderedChunk_okTranslation {s : State} {va : BitVec 64}
   simp only [ok, Bool.false_eq_true, ite_false]
   have eventsEq : final.events.toList = s.events.toList ++ (events ++ [evt]) := by
     rw [log, Array.toList_push, whole.2.2.1, List.append_assoc]
-  refine Or.inl ⟨(), final, rfl, alt, member, pa, attrs, ng, gp, outcome, regs.trans whole.1, ?_, ?_, ?_,
+  refine Or.inl
+      ⟨(), final, rfl, alt, member, pa, attrs, ng, gp, outcome, regs.trans whole.1, ?_, ?_, ?_,
     choice.trans whole.2.2.2.1, cycles.trans whole.2.2.2.2.1, output.trans whole.2.2.2.2.2.1,
     tg.trans whole.2.2.2.2.2.2⟩
   · rw [mem, whole.2.1, actualPA]
   · left
-    rw [eventsEq, ← Array.length_toList, List.drop_left, memAccesses_append, accesses, shape, actualPA]
+    rw [eventsEq, ← Array.length_toList, List.drop_left, memAccesses_append, accesses, shape,
+        actualPA]
   · rw [eventsEq, ← Array.length_toList, List.take_left]
 
 
@@ -288,7 +324,9 @@ theorem atomicReadChunk_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
     (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
     Runs (AArch64_MemSingle_read__1 va n acc aligned false) s
       (ReadPost s (translate c (memOf s) (accessOf acc aligned) va) c.ee n) ∨
-      ∃ t, AArch64_MemSingle_read__1 va n acc aligned false s = .error (.User (.Error_ExceptionTaken ())) t := by
+      ∃ t, AArch64_MemSingle_read__1 va n acc aligned false s = .error
+          (.User (.Error_ExceptionTaken ())) t :=
+        by
   have noFetch : (accessOf acc aligned).fetch = false := by
     unfold accessOf
     rcases data with kind | kind <;> rw [kind] <;> rfl
@@ -298,9 +336,12 @@ theorem atomicReadChunk_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
     intro selected member
     rw [singleton, List.mem_singleton] at member
     subst selected
-    obtain ⟨ram, bound, bytes⟩ := backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome
-    exact ⟨pa, attrs, ng, gp, outcome, ram, bound, fun i hi => Option.isSome_iff_exists.mpr (bytes i hi)⟩
-  · exact .inr (memSingleRead_fault_taken s va n acc aligned false width quantity memory.lse2 memory.noMTE2
+    obtain ⟨ram, bound, bytes⟩ :=
+      backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome
+    exact ⟨pa, attrs, ng, gp, outcome, ram, bound,
+           fun i hi => Option.isSome_iff_exists.mpr (bytes i hi)⟩
+  · exact .inr
+      (memSingleRead_fault_taken s va n acc aligned false width quantity memory.lse2 memory.noMTE2
       (translateData_fault_taken scope data aligned faults (entry s rfl)))
 
 theorem atomicStoreChunk_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
@@ -314,18 +355,23 @@ theorem atomicStoreChunk_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
         (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56)
     (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
     Runs (AArch64_MemSingle_set__1 va n acc aligned false value) s
-      (fun _ t => StorePost s (translate c (memOf s) (accessOf acc aligned) va) c.ee n (Sail.BitVec.castWidth value) t) ∨
-      ∃ t, AArch64_MemSingle_set__1 va n acc aligned false value s = .error (.User (.Error_ExceptionTaken ())) t := by
+      (fun _ t => StorePost s (translate c (memOf s) (accessOf acc aligned) va) c.ee n
+       (Sail.BitVec.castWidth value) t) ∨
+      ∃ t, AArch64_MemSingle_set__1 va n acc aligned false value s = .error
+          (.User (.Error_ExceptionTaken ())) t :=
+        by
   have noFetch : (accessOf acc aligned).fetch = false := by unfold accessOf; rw [gpr]; rfl
   rcases dataTranslation_cases c (memOf s) (accessOf acc aligned) va noFetch with
     ⟨alt, pa, attrs, ng, gp, singleton, outcome⟩ | faults
-  · refine storeOrderedChunk_okTranslation aligned value scope gpr memory width quantity ?_ ordered entry
+  · refine storeOrderedChunk_okTranslation aligned value scope gpr memory width quantity ?_ ordered
+      entry
     intro selected member
     rw [singleton, List.mem_singleton] at member
     subst selected
     exact ⟨pa, attrs, ng, gp, outcome,
       backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
-  · exact .inr (memSingleSet_fault_taken s va n acc aligned false value width quantity memory.lse2 memory.noMTE2
+  · exact .inr
+      (memSingleSet_fault_taken s va n acc aligned false value width quantity memory.lse2 memory.noMTE2
       (translateData_fault_taken scope (.inl gpr) aligned faults (entry s rfl)))
 
 theorem orderedReadChunk_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
@@ -340,7 +386,8 @@ theorem orderedReadChunk_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
     (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
     Runs (AArch64_MemSingle_read__1 va n acc aligned false) s
       (ReadPost s (translate c (memOf s) (accessOf acc aligned) va) c.ee n) ∨
-      ∃ t, AArch64_MemSingle_read__1 va n acc aligned false s = .error (.User (.Error_ExceptionTaken ())) t :=
+      ∃ t, AArch64_MemSingle_read__1 va n acc aligned false s = .error
+          (.User (.Error_ExceptionTaken ())) t :=
   atomicReadChunk_normal_or_fault scope data.data memory aligned quantity width
     (by cases acc.exclusive <;> cases acc.atomicop <;> simp_all) backed entry
 
@@ -355,8 +402,10 @@ theorem orderedStoreChunk_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
         (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56)
     (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
     Runs (AArch64_MemSingle_set__1 va n acc aligned false value) s
-      (fun _ t => StorePost s (translate c (memOf s) (accessOf acc aligned) va) c.ee n (Sail.BitVec.castWidth value) t) ∨
-      ∃ t, AArch64_MemSingle_set__1 va n acc aligned false value s = .error (.User (.Error_ExceptionTaken ())) t :=
+      (fun _ t => StorePost s (translate c (memOf s) (accessOf acc aligned) va) c.ee n
+       (Sail.BitVec.castWidth value) t) ∨
+      ∃ t, AArch64_MemSingle_set__1 va n acc aligned false value s = .error
+          (.User (.Error_ExceptionTaken ())) t :=
   atomicStoreChunk_normal_or_fault scope gpr memory aligned value quantity width
     (by cases acc.exclusive <;> cases acc.atomicop <;> simp_all) backed entry
 

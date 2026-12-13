@@ -74,8 +74,10 @@ variable {context registerReady : State → Prop}
 /-- The release decoder catalogue with the selected system-operation backing attached. -/
 @[expose] def releaseNoMEBranchForms (scope : ReleaseBranchScope context
       fpControl authConfiguration scalarReadBacking scalarWriteBacking atomicBacking
-      exclusiveLoadBacking exclusiveStoreBacking gprPairReadBacking gprPairWriteBacking gprSignedPairBacking
-      simdPairLoadBacking simdPairStoreBacking simdSignedBacking simdRegisterBacking simdReadBacking simdStoreBacking
+      exclusiveLoadBacking exclusiveStoreBacking gprPairReadBacking gprPairWriteBacking
+          gprSignedPairBacking
+      simdPairLoadBacking simdPairStoreBacking simdSignedBacking simdRegisterBacking simdReadBacking
+          simdStoreBacking
       simdMultipleStructureBacking simdSingleStructureBacking simdStructureReachable)
     (registerReady : State → Prop) (systemReady : Sys.Fields → State → Prop) :
     List (BranchDecodeForm context) :=
@@ -99,8 +101,10 @@ variable {context registerReady : State → Prop}
 
 theorem releaseNoMEBranchForms_forms (scope : ReleaseBranchScope context
       fpControl authConfiguration scalarReadBacking scalarWriteBacking atomicBacking
-      exclusiveLoadBacking exclusiveStoreBacking gprPairReadBacking gprPairWriteBacking gprSignedPairBacking
-      simdPairLoadBacking simdPairStoreBacking simdSignedBacking simdRegisterBacking simdReadBacking simdStoreBacking
+      exclusiveLoadBacking exclusiveStoreBacking gprPairReadBacking gprPairWriteBacking
+          gprSignedPairBacking
+      simdPairLoadBacking simdPairStoreBacking simdSignedBacking simdRegisterBacking simdReadBacking
+          simdStoreBacking
       simdMultipleStructureBacking simdSingleStructureBacking simdStructureReachable) :
     (releaseNoMEBranchForms scope registerReady systemReady).map (·.form) =
       (releaseBranchForms scope).map (·.form) := by
@@ -113,8 +117,8 @@ theorem releaseNoMEBranchForms_forms (scope : ReleaseBranchScope context
   simp only [releaseNoMEBranchForms, releaseBranchForms, List.map_append, registers, aliases]
 
 private theorem decodeRows_noME_append {left right : List (BranchDecodeForm context)}
-    (leftChecked : ∀ row ∈ left, row.NoModelError)
-        (rightChecked : ∀ row ∈ right, row.NoModelError) :
+    (leftChecked : ∀ row ∈ left, row.NoModelError) (rightChecked : ∀ row ∈ right, row.NoModelError)
+        :
     ∀ row ∈ left ++ right, row.NoModelError := by
   intro row present
   rcases List.mem_append.mp present with inLeft | inRight
@@ -123,8 +127,10 @@ private theorem decodeRows_noME_append {left right : List (BranchDecodeForm cont
 
 theorem releaseNoMEBranchForms_checked (scope : ReleaseBranchScope context
       fpControl authConfiguration scalarReadBacking scalarWriteBacking atomicBacking
-      exclusiveLoadBacking exclusiveStoreBacking gprPairReadBacking gprPairWriteBacking gprSignedPairBacking
-      simdPairLoadBacking simdPairStoreBacking simdSignedBacking simdRegisterBacking simdReadBacking simdStoreBacking
+      exclusiveLoadBacking exclusiveStoreBacking gprPairReadBacking gprPairWriteBacking
+          gprSignedPairBacking
+      simdPairLoadBacking simdPairStoreBacking simdSignedBacking simdRegisterBacking simdReadBacking
+          simdStoreBacking
       simdMultipleStructureBacking simdSingleStructureBacking simdStructureReachable)
     (clean : ReleaseDecoderNoMEScope context authConfiguration registerReady systemReady
       exclusiveLoadBacking exclusiveStoreBacking) :
@@ -133,7 +139,8 @@ theorem releaseNoMEBranchForms_checked (scope : ReleaseBranchScope context
   repeat' apply decodeRows_noME_append
   · exact systemRegisterNoMEForms_noModelError scope.bti scope.systemRegister clean.systemRegister
   · exact indexedPairForms_noModelError scope.gprPair
-  · exact fpConversionForms_noModelError scope.bti scope.fpAccess scope.fpExceptions scope.fpExceptionScope
+  · exact fpConversionForms_noModelError scope.bti scope.fpAccess scope.fpExceptions
+      scope.fpExceptionScope
   · exact atomicMemoryForms_noModelError scope.atomicMemory
   · exact exclusiveMemoryForms_noModelError scope.exclusiveMemory clean.exclusive
   · exact simdStructureForms_noModelError scope.simdStructure
@@ -146,7 +153,8 @@ theorem releaseNoMEBranchForms_checked (scope : ReleaseBranchScope context
   · exact branchInstructionForms_noModelError scope.bti scope.gcsDisabled
   · exact systemAliasNoMEForms_noModelError scope.systemAlias clean.systemAlias
   · exact scalarMemoryForms_noModelError scope.scalarMemory
-  · exact fpArithmeticForms_noModelError scope.bti scope.fpAccess scope.fpExceptions scope.fpExceptionScope
+  · exact fpArithmeticForms_noModelError scope.bti scope.fpAccess scope.fpExceptions
+      scope.fpExceptionScope
   · exact arithmeticForms_noModelError scope.bti scope.simdAccess
   · intro row present
     obtain rfl := List.mem_singleton.mp present
@@ -157,14 +165,17 @@ theorem releaseNoMEBranchForms_checked (scope : ReleaseBranchScope context
 /-- All A/B/C decoder forms exclude model errors at their architectural selection. -/
 theorem releaseDecodeNoMEEvidence (scope : ReleaseBranchScope context
       fpControl authConfiguration scalarReadBacking scalarWriteBacking atomicBacking
-      exclusiveLoadBacking exclusiveStoreBacking gprPairReadBacking gprPairWriteBacking gprSignedPairBacking
-      simdPairLoadBacking simdPairStoreBacking simdSignedBacking simdRegisterBacking simdReadBacking simdStoreBacking
+      exclusiveLoadBacking exclusiveStoreBacking gprPairReadBacking gprPairWriteBacking
+          gprSignedPairBacking
+      simdPairLoadBacking simdPairStoreBacking simdSignedBacking simdRegisterBacking simdReadBacking
+          simdStoreBacking
       simdMultipleStructureBacking simdSingleStructureBacking simdStructureReachable)
     (clean : ReleaseDecoderNoMEScope context authConfiguration registerReady systemReady
       exclusiveLoadBacking exclusiveStoreBacking) :
     (releaseNoMEBranchForms scope registerReady systemReady).length = 236 ∧
     ∀ (real : Type) [SailReal real] [SailReal.Laws real] (s : State), Debug.Off s →
-      ThisInstrA64 s.regs → branchDecodeSelected (releaseNoMEBranchForms scope registerReady systemReady) s →
+      ThisInstrA64 s.regs → branchDecodeSelected
+          (releaseNoMEBranchForms scope registerReady systemReady) s →
       NoME (__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get s.regs)) s := by
   refine ⟨?_, fun real _ _ s off latch selected =>
     selectedDecodeNoModelError (releaseNoMEBranchForms_checked scope clean) s off latch selected⟩

@@ -95,9 +95,11 @@ private theorem physicalIRQCut (s : State) (el0 : s.regs.PSTATE.EL = EL0)
     by_cases tge : (_get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s.regs) == 1#1) = true <;>
     by_cases route2 : (_get_HCR_EL2_Type_IMO (Register.HCR_EL2.get s.regs) == 1#1) = true <;>
     by_cases route3 : (_get_SCR_EL3_Type_IRQ (Register.SCR_EL3.get s.regs) == 1#1) = true <;>
-    simp only [physicalIRQRoute, bind, EStateM.bind, query3, is3, is2, en, tge, route2, route3, rP, rE, rS, rH,
+    simp only [physicalIRQRoute, bind, EStateM.bind, query3, is3, is2, en, tge, route2, route3,
+               rP, rE, rS, rH,
       pc, hRec, el0, eq2, ne3, beq_self_eq_true, ite_true, ite_false, pure_apply,
-      Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or, Bool.or_true, Bool.or_false,
+      Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or, Bool.or_true,
+          Bool.or_false,
       assertOk] <;> rfl
 
 private theorem physicalFIQCut (s : State) (el0 : s.regs.PSTATE.EL = EL0)
@@ -139,9 +141,11 @@ private theorem physicalFIQCut (s : State) (el0 : s.regs.PSTATE.EL = EL0)
     by_cases tge : (_get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s.regs) == 1#1) = true <;>
     by_cases route2 : (_get_HCR_EL2_Type_FMO (Register.HCR_EL2.get s.regs) == 1#1) = true <;>
     by_cases route3 : (_get_SCR_EL3_Type_FIQ (Register.SCR_EL3.get s.regs) == 1#1) = true <;>
-    simp only [physicalFIQRoute, bind, EStateM.bind, query3, is3, is2, en, tge, route2, route3, rP, rE, rS, rH,
+    simp only [physicalFIQRoute, bind, EStateM.bind, query3, is3, is2, en, tge, route2, route3,
+               rP, rE, rS, rH,
       pc, hRec, el0, eq2, ne3, beq_self_eq_true, ite_true, ite_false, pure_apply,
-      Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or, Bool.or_true, Bool.or_false,
+      Bool.false_eq_true, Bool.true_and, Bool.false_and, Bool.true_or, Bool.false_or, Bool.or_true,
+          Bool.or_false,
       assertOk] <;> rfl
 
 private theorem virtualIRQCut (s : State) (el0 : s.regs.PSTATE.EL = EL0)
@@ -212,12 +216,14 @@ private theorem virtualSErrorCut (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   have ms := mr.trans us
   have queryRas : HaveRASExt () made = .ok true made := by
     unfold HaveRASExt
-    exact (show featureAt made.regs .FEAT_RAS = true by rwa [ms]) ▸ isFeatureImplemented_query .FEAT_RAS made
+    exact (show featureAt made.regs .FEAT_RAS = true by rwa [ms]) ▸ isFeatureImplemented_query
+        .FEAT_RAS made
   let vse := VSESR_EL2.get s.regs
   let rec' := { rec with syndrome := (Sail.BitVec.updateSubrange
     (BitVec.update rec.syndrome 24 (Bit (_get_VSESR_EL2_Type_IDS vse))) 23 0
         (_get_VSESR_EL2_Type_ISS vse)) }
-  have rV : readReg VSESR_EL2 made = .ok vse made := by rw [show vse = VSESR_EL2.get made.regs by rw [ms]]; rfl
+  have rV : readReg VSESR_EL2 made = .ok vse made :=
+    by rw [show vse = VSESR_EL2.get made.regs by rw [ms]]; rfl
   let atClear := (elUsing EL2 made).2
   have hEl : ELUsingAArch32 EL2 made = .ok false atClear := by
     rw [elUsing_run _ _ (by decide), elUsing_false _ _ (ms ▸ no32) (by decide)]
@@ -227,7 +233,8 @@ private theorem virtualSErrorCut (s : State) (el0 : s.regs.PSTATE.EL = EL0)
   have write : writeReg HCR_EL2 (Sail.BitVec.updateSubrange (HCR_EL2.get s.regs) 8 8 0#1) atClear =
       .ok () entry := by unfold entry afterVirtualSError; rw [← cs]; rfl
   have cleared : ClearPendingVirtualSError () made = .ok () entry := by
-    simp only [ClearPendingVirtualSError, bind, EStateM.bind, hEl, Bool.false_eq_true, ite_false, rC, write]
+    simp only [ClearPendingVirtualSError, bind, EStateM.bind, hEl, Bool.false_eq_true, ite_false,
+               rC, write]
   refine ⟨entry, rec', rfl, ?_⟩
   intro next
   have rP : readReg PSTATE drawn = .ok s.regs.PSTATE drawn := by rw [← ds]; rfl
@@ -270,14 +277,18 @@ private theorem virtualSurveyGuards (s : State) (mask : BitVec 3)
     ⟨ur, proofFrame.2.1.trans frame.2.1, proofFrame.2.2.2.2.2.2.trans frame.2.2.1,
       proofFrame.2.2.1.trans frame.2.2.2⟩
   have rwP : readReg Register.PSTATE wb = .ok s.regs.PSTATE wb := by rw [← frame.1] <;> rfl
-  have rwH : readReg Register.HCR_EL2 u = .ok (Register.HCR_EL2.get s.regs) u := by rw [← ur] <;> rfl
+  have rwH : readReg Register.HCR_EL2 u = .ok (Register.HCR_EL2.get s.regs) u :=
+    by rw [← ur] <;> rfl
   have query : HaveFeatNMI () u = .ok false u := by
     unfold HaveFeatNMI
-    exact (show featureAt u.regs .FEAT_NMI = false by rwa [ur]) ▸ isFeatureImplemented_query .FEAT_NMI u
+    exact (show featureAt u.regs .FEAT_NMI = false by rwa [ur]) ▸ isFeatureImplemented_query
+        .FEAT_NMI u
   have enabled := el2Enabled_congr s wb frame.1 no32el3
-  have zeros (m : BitVec 3) : (BitVec.setWidth 1 (BitVec.join1 [BitVec.access (0#3 &&& ~~~m) 2]) == 1#1,
+  have zeros (m : BitVec 3) :
+      (BitVec.setWidth 1 (BitVec.join1 [BitVec.access (0#3 &&& ~~~m) 2]) == 1#1,
       BitVec.setWidth 1 (BitVec.join1 [BitVec.access (0#3 &&& ~~~m) 1]) == 1#1,
-      BitVec.setWidth 1 (BitVec.join1 [BitVec.access (0#3 &&& ~~~m) 0]) == 1#1) = (false, false, false) := by
+      BitVec.setWidth 1 (BitVec.join1 [BitVec.access (0#3 &&& ~~~m) 0]) == 1#1) = (false, false,
+          false) := by
     revert m
     decide +kernel
   cases w : (el2Enabled wb).1
@@ -290,14 +301,16 @@ private theorem virtualSurveyGuards (s : State) (mask : BitVec 3)
     · let hcr := Register.HCR_EL2.get s.regs
       let bits := ((_get_HCR_EL2_Type_VSE hcr +++
         (_get_HCR_EL2_Type_VI hcr +++ _get_HCR_EL2_Type_VF hcr)) &&&
-        (_get_HCR_EL2_Type_AMO hcr +++ (_get_HCR_EL2_Type_IMO hcr +++ _get_HCR_EL2_Type_FMO hcr))) &&&
+        (_get_HCR_EL2_Type_AMO hcr +++ (_get_HCR_EL2_Type_IMO hcr +++ _get_HCR_EL2_Type_FMO hcr)))
+        &&&
         (Complement.complement mask)
       let v := (BitVec.setWidth 1 (BitVec.join1 [BitVec.access bits 2]) == 1#1,
         BitVec.setWidth 1 (BitVec.join1 [BitVec.access bits 1]) == 1#1,
         BitVec.setWidth 1 (BitVec.join1 [BitVec.access bits 0]) == 1#1)
       refine ⟨v, u, ?_, same, ?_⟩
       · simp only [AArch64_PendingUnmaskedVirtualInterrupts, bind, EStateM.bind, first, second,
-          rwP, el0, beq_self_eq_true, ite_true, pre, w, Bool.false_eq_true, ite_false, pure_apply, rwH, tge, query]
+          rwP, el0, beq_self_eq_true, ite_true, pre, w, Bool.false_eq_true, ite_false, pure_apply,
+              rwH, tge, query]
         rfl
       · obtain ⟨a, i, f⟩ := virtualBits (_get_HCR_EL2_Type_VSE hcr) (_get_HCR_EL2_Type_VI hcr)
           (_get_HCR_EL2_Type_VF hcr) (_get_HCR_EL2_Type_AMO hcr) (_get_HCR_EL2_Type_IMO hcr)
@@ -308,7 +321,8 @@ private theorem virtualSurveyGuards (s : State) (mask : BitVec 3)
     · refine ⟨(false, false, false), u, ?_, same, ?_⟩
       · have off := beq_eq_false_iff_ne.mpr tge
         simp only [AArch64_PendingUnmaskedVirtualInterrupts, bind, EStateM.bind, first, second,
-          rwP, el0, beq_self_eq_true, ite_true, pre, w, Bool.false_eq_true, ite_false, pure_apply, rwH, off]
+          rwP, el0, beq_self_eq_true, ite_true, pre, w, Bool.false_eq_true, ite_false, pure_apply,
+              rwH, off]
         exact congrArg (fun v => EStateM.Result.ok v u) (zeros mask)
       · simp
 private def FirstZero {α : Type} (m : SailM (Bool × α)) : Prop :=
@@ -333,7 +347,9 @@ private theorem firstZero_pure {α : Type} (value : Bool × α) (first : value.1
   exact first
 
 private theorem physicalBit (irq fiq : BitVec 1) (mask : BitVec 3) :
-    (BitVec.setWidth 1 (BitVec.join1 [BitVec.access (((0#1 +++ irq) +++ fiq) &&& ~~~mask) 2]) == 1#1) = false := by
+    (BitVec.setWidth 1 (BitVec.join1 [BitVec.access (((0#1 +++ irq) +++ fiq) &&& ~~~mask) 2]) ==
+     1#1) = false :=
+      by
   revert irq fiq mask
   decide +kernel
 
@@ -388,19 +404,22 @@ private theorem guardedInterruptHook (s : State) (req : InterruptReq)
     have query := isFeatureImplemented_query .FEAT_TME t
     rw [show featureAt t.regs .FEAT_TME = false from same.1 ▸ noTme] at query
     exact ⟨t, query, rfl, rfl, rfl, rfl⟩
-  have virtual : ∀ t mask, Same s t → ∃ v, Keeps (AArch64_PendingUnmaskedVirtualInterrupts mask) t v ∧
+  have virtual : ∀ t mask, Same s t → ∃ v, Keeps (AArch64_PendingUnmaskedVirtualInterrupts mask) t v
+      ∧
       ((v.1 = true → VirtualGuard s _get_HCR_EL2_Type_AMO) ∧
        (v.2.1 = true → VirtualGuard s _get_HCR_EL2_Type_IMO) ∧
        (v.2.2 = true → VirtualGuard s _get_HCR_EL2_Type_FMO)) := by
     intro t mask same
     obtain ⟨v, out, result, frame, se, irq, fiq⟩ :=
-      virtualSurveyGuards t mask (same.1 ▸ user.el0) (same.1 ▸ user.noAArch32Above.2.2) (same.1 ▸ noNmi)
+      virtualSurveyGuards t mask (same.1 ▸ user.el0) (same.1 ▸ user.noAArch32Above.2.2)
+          (same.1 ▸ noNmi)
     have el2 := el2Enabled_congr s t same.1 user.noAArch32Above.2.2
     exact ⟨v, ⟨out, result, frame.1, frame.2.1, frame.2.2.1, frame.2.2.2⟩,
       fun h => by unfold VirtualGuard; simpa only [same.1, el2] using se h,
       fun h => by unfold VirtualGuard; simpa only [same.1, el2] using irq h,
       fun h => by unfold VirtualGuard; simpa only [same.1, el2] using fiq h⟩
-  have physical : ∀ t mask, Same s t → ∃ v, Keeps (AArch64_PendingUnmaskedPhysicalInterrupts mask) t v ∧
+  have physical : ∀ t mask, Same s t → ∃ v, Keeps (AArch64_PendingUnmaskedPhysicalInterrupts mask) t
+      v ∧
       v.1 = false := by
     intro t mask same
     obtain ⟨v, kept⟩ := IntHookEl0.keeps_of_rframe
@@ -453,11 +472,13 @@ private theorem selectedInterruptTaken (s before entry : IsaWitness.Std.State) (
     (selection : TakePendingInterrupts req s =
       (ordinaryInterruptCaller kind virtual req.iesb_req >>= fun _ => pure true) before)
     (route : ∀ next : BitVec 2 → ExceptionRecord → BitVec 64 → Int → SailM Unit,
-      ordinaryInterruptRoute kind virtual req.iesb_req next before = next el record before.regs._PC off entry)
+      ordinaryInterruptRoute kind virtual req.iesb_req next before = next el record before.regs._PC
+          off entry)
     (ctx : Iesb.EntryCtx el entry) (quiet : CatchQuiet entry) :
     ∃ t, TakePendingInterrupts req s = .error (.User (.Error_ExceptionTaken ())) t := by
   obtain ⟨t, result⟩ :=
-    ordinaryInterrupt_taken kind virtual req.iesb_req supported before entry el record before.regs._PC off
+    ordinaryInterrupt_taken kind virtual req.iesb_req supported before entry el record
+        before.regs._PC off
       cfg el0 route ctx quiet
   exact ⟨t, by simp only [selection, bind, EStateM.bind, result]⟩
 
@@ -481,28 +502,36 @@ theorem cyclePendingInterrupt_outcome (s : IsaWitness.Std.State) (req : Interrup
   have ns : featureAt before.regs .FEAT_RME = false := same.1 ▸ noRme
   have tme : featureAt before.regs .FEAT_TME = false := same.1 ▸ noTme
   have beforeQuiet := catchQuiet_of_off s before step.off same
-  have guard {route : BitVec 64 → BitVec 1} (proof : VirtualGuard s route) : VirtualGuard before route := by
+  have guard {route : BitVec 64 → BitVec 1} (proof : VirtualGuard s route) : VirtualGuard before
+      route :=
+    by
     unfold VirtualGuard at *
     rwa [el2Enabled_congr s before same.1 step.user.noAArch32Above.2.2, same.1]
   have plainCtx {entry : IsaWitness.Std.State} {el : BitVec 2} (frame : Same before entry)
       (target : InterruptTarget entry el) : Iesb.EntryCtx el entry := by
     rcases target with ⟨higher, available, enabled⟩
-    exact exceptionEntry_ctx_of_available entry entry (same_refl' entry) (userCtx_congr user frame.1)
+    exact exceptionEntry_ctx_of_available entry entry (same_refl' entry)
+        (userCtx_congr user frame.1)
       (frame.1 ▸ halted) (frame.1 ▸ ns) (frame.1 ▸ tme) el higher available enabled
-  have plainQuiet {entry : IsaWitness.Std.State} (frame : Same before entry) : CatchQuiet entry := by
+  have plainQuiet {entry : IsaWitness.Std.State} (frame : Same before entry) : CatchQuiet entry :=
+    by
     unfold CatchQuiet at *
     simpa only [frame.1] using beforeQuiet
   have firstLevel (entry : IsaWitness.Std.State) : InterruptTarget entry EL1 := by
     exact ⟨by decide, rfl, fun equal => by cases equal⟩
-  have taken : action = pure false ∨ ∃ t, TakePendingInterrupts req s = .error (.User (.Error_ExceptionTaken ())) t := by
+  have taken : action = pure false ∨ ∃ t, TakePendingInterrupts req s = .error
+      (.User (.Error_ExceptionTaken ())) t :=
+    by
     cases arm with
     | quiet => exact Or.inl rfl
     | physicalIrq =>
-      obtain ⟨entry, el, record, frame, target, route⟩ := physicalIRQCut before user.el0 user.noAArch32Above.2.2
+      obtain ⟨entry, el, record, frame, target, route⟩ :=
+        physicalIRQCut before user.el0 user.noAArch32Above.2.2
       exact Or.inr (selectedInterruptTaken s before entry req .Exception_IRQ false el record 0x80
         (.inl rfl) beforeCfg user.el0 result route (plainCtx frame target) (plainQuiet frame))
     | physicalFiq =>
-      obtain ⟨entry, el, record, frame, target, route⟩ := physicalFIQCut before user.el0 user.noAArch32Above.2.2
+      obtain ⟨entry, el, record, frame, target, route⟩ :=
+        physicalFIQCut before user.el0 user.noAArch32Above.2.2
       exact Or.inr (selectedInterruptTaken s before entry req .Exception_FIQ false el record 0x100
         (.inr (.inl rfl)) beforeCfg user.el0 result route (plainCtx frame target)
             (plainQuiet frame))
@@ -537,7 +566,8 @@ theorem cyclePendingInterrupt_outcome (s : IsaWitness.Std.State) (req : Interrup
       have ctx := exceptionEntry_ctx_of_halted entry entry (same_refl' entry) entryUser
         (by rw [regs]; exact halted) (by rw [regs]; exact ns) (by rw [regs]; exact tme)
         EL1 (Or.inl rfl) (fun equal => by cases equal)
-      exact Or.inr (selectedInterruptTaken s before entry req .Exception_SError true EL1 record 0x180
+      exact Or.inr
+          (selectedInterruptTaken s before entry req .Exception_SError true EL1 record 0x180
         (.inr (.inr rfl)) beforeCfg user.el0 result route ctx entryQuiet)
   rcases taken with none | ⟨t, taken⟩
   · exact ⟨before, Or.inl (by rw [result, none]; rfl)⟩
@@ -548,7 +578,8 @@ theorem cycleIntEntryNoME {I : IsaWitness.Std.State → Prop}
     (phase : ∀ s, I s → CycleExecReady s)
     (configured : ∀ s, I s → CycleInterruptEntryConfig s.regs) : IntEntryNoME I := by
   refine (intEntryNoME_iff I).2 fun req s start => ?_
-  obtain ⟨state, normal | taken⟩ := cyclePendingInterrupt_outcome s req (phase s start) (configured s start)
+  obtain ⟨state, normal | taken⟩ :=
+    cyclePendingInterrupt_outcome s req (phase s start) (configured s start)
   · exact noME_of_ok normal
   · refine noME_iff.2 fun err out failed => ?_
     rw [taken] at failed

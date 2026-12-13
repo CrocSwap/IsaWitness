@@ -30,7 +30,8 @@ by the descriptor bytes in scope. No quantification over unrelated registers. -/
 public theorem walk_no_gic {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
     (scope : InScope s va acc c) (al : Bool) {alt : Alt} {es : List Event}
     (hmem : alt ∈ (translate c (memOf s) (accessOf acc al) va).alts)
-    (accesses : memAccesses es = accessesOf (translate c (memOf s) (accessOf acc al) va) alt.update) :
+    (accesses : memAccesses es = accessesOf (translate c (memOf s) (accessOf acc al) va) alt.update)
+        :
     ∀ e ∈ es, ∀ pa n v k tag, e = .memRead pa n v k tag → pa >>> 16 ≠ GIC_BASE.toNat := by
   rintro _ hm pa n v k tag rfl
   have read : (false, pa, n) ∈ memAccesses es :=

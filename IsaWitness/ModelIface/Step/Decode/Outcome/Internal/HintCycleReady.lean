@@ -16,7 +16,8 @@ public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode
-open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdReg IsaWitness.Std.SimdLength IsaWitness.Std.VectorEnable
+open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdReg IsaWitness.Std.SimdLength
+    IsaWitness.Std.VectorEnable
 
 namespace IsaWitness.Std.UserView
 
@@ -32,7 +33,8 @@ private def hintWrites : List Loc :=
 private theorem hintReadAgreement (l : Loc) (allowed : l ∈ hintWrites) (r before : Regs) :
     Agree branchReads before (l.copy r before) := by
   intro read member
-  have checked : branchReads.all (fun k => hintWrites.all (fun w => !LocAlg.overlap k w)) = true := by decide +kernel
+  have checked : branchReads.all (fun k => hintWrites.all (fun w => !LocAlg.overlap k w)) = true :=
+    by decide +kernel
   have apart := List.all_eq_true.mp (List.all_eq_true.mp checked read member) l allowed
   have disjoint : LocAlg.overlap read l = false := by cases h : LocAlg.overlap read l <;> simp_all
   rw [LocAlg.copy_comm _ _ disjoint, LocAlg.copy_self]
@@ -80,27 +82,36 @@ private theorem cycleExecReady_hintCopy (s : State) (r : Regs) (l : Loc)
 
 theorem cycleExecReady_EventRegister (s : State) (v : BitVec 1) (phase : CycleExecReady s) :
     CycleExecReady {s with regs := Register.EventRegister.set v s.regs} := by
-  have ready := cycleExecReady_hintCopy s (Register.EventRegister.set v s.regs) (.bBitVec_1 .EventRegister) (by decide) phase
-  simpa only [Loc.copy, Register.EventRegister, RegisterRef.set, Regs.ref_BitVec_1, LocAlg.regmap_set_get] using ready
+  have ready := cycleExecReady_hintCopy s (Register.EventRegister.set v s.regs)
+      (.bBitVec_1 .EventRegister) (by decide) phase
+  simpa only [Loc.copy, Register.EventRegister, RegisterRef.set, Regs.ref_BitVec_1,
+              LocAlg.regmap_set_get] using ready
 
 theorem cycleExecReady_IsWFEsleep (s : State) (v : Bool) (phase : CycleExecReady s) :
     CycleExecReady {s with regs := Register.IsWFEsleep.set v s.regs} := by
-  have ready := cycleExecReady_hintCopy s (Register.IsWFEsleep.set v s.regs) (.bBool .IsWFEsleep) (by decide) phase
-  simpa only [Loc.copy, Register.IsWFEsleep, RegisterRef.set, Regs.ref_Bool, LocAlg.regmap_set_get] using ready
+  have ready := cycleExecReady_hintCopy s (Register.IsWFEsleep.set v s.regs) (.bBool .IsWFEsleep)
+      (by decide) phase
+  simpa only [Loc.copy, Register.IsWFEsleep, RegisterRef.set, Regs.ref_Bool,
+              LocAlg.regmap_set_get] using ready
 
 theorem cycleExecReady_IsWFIsleep (s : State) (v : Bool) (phase : CycleExecReady s) :
     CycleExecReady {s with regs := Register.IsWFIsleep.set v s.regs} := by
-  have ready := cycleExecReady_hintCopy s (Register.IsWFIsleep.set v s.regs) (.bBool .IsWFIsleep) (by decide) phase
-  simpa only [Loc.copy, Register.IsWFIsleep, RegisterRef.set, Regs.ref_Bool, LocAlg.regmap_set_get] using ready
+  have ready := cycleExecReady_hintCopy s (Register.IsWFIsleep.set v s.regs) (.bBool .IsWFIsleep)
+      (by decide) phase
+  simpa only [Loc.copy, Register.IsWFIsleep, RegisterRef.set, Regs.ref_Bool,
+              LocAlg.regmap_set_get] using ready
 
 theorem cycleExecReady_DormantCtlReg (s : State) (v : BitVec 32) (phase : CycleExecReady s) :
     CycleExecReady {s with regs := Register._DormantCtlReg.set v s.regs} := by
-  have ready := cycleExecReady_hintCopy s (Register._DormantCtlReg.set v s.regs) (.bBitVec_32 ._DormantCtlReg) (by decide) phase
-  simpa only [Loc.copy, Register._DormantCtlReg, RegisterRef.set, Regs.ref_BitVec_32, LocAlg.regmap_set_get] using ready
+  have ready := cycleExecReady_hintCopy s (Register._DormantCtlReg.set v s.regs)
+      (.bBitVec_32 ._DormantCtlReg) (by decide) phase
+  simpa only [Loc.copy, Register._DormantCtlReg, RegisterRef.set, Regs.ref_BitVec_32,
+              LocAlg.regmap_set_get] using ready
 
 theorem cycleExecReady_BTypeCompatible (s : State) (v : Bool) (phase : CycleExecReady s) :
     CycleExecReady {s with regs := Register.BTypeCompatible.set v s.regs} := by
-  have ready := cycleExecReady_hintCopy s (Register.BTypeCompatible.set v s.regs) (.field .BTypeCompatible) (by decide) phase
+  have ready := cycleExecReady_hintCopy s (Register.BTypeCompatible.set v s.regs)
+      (.field .BTypeCompatible) (by decide) phase
   exact ready
 
 

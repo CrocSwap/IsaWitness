@@ -30,7 +30,9 @@ set_option autoImplicit false
 public section
 
 theorem Leaf.ArmFull.Functions.AArch64_AutoGen_SysRegRead__seg4 :
-    prop_stmt% @_root_.ArmFull.Functions.AArch64_AutoGen_SysRegRead__seg4 (@Agreement IsaWitness.Std.UserView.ConcreteSystemReadScope.direct) := by
+    prop_stmt% @_root_.ArmFull.Functions.AArch64_AutoGen_SysRegRead__seg4
+        (@Agreement IsaWitness.Std.UserView.ConcreteSystemReadScope.direct) :=
+      by
   intros
   unfold _root_.ArmFull.Functions.AArch64_AutoGen_SysRegRead__seg4
   systemReadStep

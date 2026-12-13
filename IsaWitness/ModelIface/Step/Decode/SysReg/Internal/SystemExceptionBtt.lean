@@ -15,14 +15,16 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Std.UserView.Btt
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode
+    IsaWitness.Std.UserView.Btt
 open IsaWitness.Std.Exception IsaWitness.Std.SimdAccess
 open IsaWitness.Std.Forms.System IsaWitness.Std.Forms.Branch
 namespace IsaWitness.Std.UserView.Btt
 set_option maxHeartbeats 4000000
 theorem BttAuto.ArmFull.Functions.execute_aarch64_instrs_system_exceptions_runtime_svc
     (imm : BitVec 16) :
-    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_system_exceptions_runtime_svc imm) := by
+    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_system_exceptions_runtime_svc imm) :=
+      by
   unfold _root_.ArmFull.Functions.execute_aarch64_instrs_system_exceptions_runtime_svc
   btt_free
 
@@ -41,7 +43,8 @@ set_option maxHeartbeats 3500000
 theorem dmb_btt {real : Type} [SailReal real] (x : Dmb.Fields) (s : State)
     (ready : UserReady Dmb.form s) (step : StepReady s)
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState [4096, 4097] {s with regs := Register.SEE.set Dmb.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState [4096,
+                           4097] {s with regs := Register.SEE.set Dmb.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Dmb.encode x)) s := by
   let body (x : Dmb.Fields) :=
     execute_aarch64_instrs_system_barriers_dmb (dmbParts x.crm).1 (dmbParts x.crm).2
@@ -117,7 +120,8 @@ theorem brk_btt {real : Type} [SailReal real] (x : Brk.Fields) (s : State)
     · exact exactCall _
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (Brk.encode x) s =
       AArch64_SoftwareBreakpoint x.imm16 u := dispatched.trans split
-  have ran := (decodeExecute_eq_of_noSee (Brk.encode x) s step.off (dispatch.symm ▸ clean)).trans dispatch
+  have ran := (decodeExecute_eq_of_noSee (Brk.encode x) s step.off (dispatch.symm ▸ clean)).trans
+      dispatch
   have stable : BttNotReset u.regs := by
     dsimp only [u]
     split <;> exact step.btt

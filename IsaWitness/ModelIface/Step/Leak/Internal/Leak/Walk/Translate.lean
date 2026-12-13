@@ -15,7 +15,8 @@ public import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkReadiness
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
 public import IsaWitness.ModelIface.Core.Tools.ReadCongr
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Regime
-/-! Paired, scoped `AArch64_TranslateAddress` for EL0 accesses under the release walk controls (EL2&0 regime,
+/-! Paired, scoped `AArch64_TranslateAddress` for EL0 accesses under the release walk controls
+    (EL2&0 regime,
 MDSCR_EL1.MDE = 0, EDSCR.HDE = 0, TLB modelling and RME off), and `walkLeak_of_releaseControls`. -/
 
 public import IsaWitness.ModelIface.Step.Shims
@@ -42,8 +43,9 @@ theorem snapshot_regs {s t : State} (h : walkSnapshot t = walkSnapshot s) :
     t.regs = walkReg.set t.regs s.regs :=
   ((walkReg_eq s.regs t.regs).trans (patch_actual h)).symm
 
-theorem TScope.keep {s t : State} (h : TScope s)
-    (frame : walkSnapshot t = walkSnapshot s) : TScope t := by
+theorem TScope.keep {s t : State} (h : TScope s) (frame : walkSnapshot t = walkSnapshot s) : TScope
+    t :=
+  by
   obtain ⟨off, reg, mde, hde⟩ := h
   have e := snapshot_regs frame
   refine ⟨off.keep frame, ?_, ?_, ?_⟩
@@ -70,8 +72,8 @@ theorem keepsReadRegAny {α : Type} {scope : State → Prop} (reg : RegisterRef 
     | (injection ran with _ h; exact h.symm)
   exact frame ▸ off
 
-theorem keepsAssertT (test : Bool) (msg : String) : KeepsScope TScope
-    (ArmFull.assert test msg) := by
+theorem keepsAssertT (test : Bool) (msg : String) : KeepsScope TScope (ArmFull.assert test msg) :=
+  by
   cases test
   · intro s t v h ran
     cases ran
@@ -133,7 +135,8 @@ theorem scopedFullTranslate (va : BitVec 64) (acc : AccessDescriptor) (aligned :
   refine scopedBind ?_ ?_ (fun _ => ?_)
   · t_step
   · t_step
-  refine scopedBindWhen (reachable := fun r => r = .Regime_EL20) (fun hs ran => regimeStep acc el hs ran)
+  refine scopedBindWhen (reachable := fun r => r = .Regime_EL20)
+      (fun hs ran => regimeStep acc el hs ran)
     (checkedToScoped (C6WalkQueryLeaf.ArmFull.Functions.TranslationRegime _)) ?_
   rintro r rfl
   rw [show (Regime.Regime_EL20 == Regime.Regime_EL10) = false from rfl]
@@ -144,8 +147,8 @@ structure SK {α : Type} (m : SailM α) : Prop where
   sc : ScopedChecked TScope m
   ks : KeepsScope TScope m
 
-theorem SK.pure {α : Type} (a : α) : SK (Pure.pure a : SailM α) := ⟨(scopedPure a).1,
-    (scopedPure a).2⟩
+theorem SK.pure {α : Type} (a : α) : SK (Pure.pure a : SailM α) :=
+  ⟨(scopedPure a).1, (scopedPure a).2⟩
 
 theorem SK.bind {α β : Type} {m : SailM α} {k : α → SailM β} (h : SK m) (next : ∀ a, SK (k a)) :
     SK (m >>= k) :=
@@ -169,9 +172,11 @@ theorem TScope.ofRegs {s t : State} (h : TScope s)
     (tlb : Register.__tlb_enabled.get t.regs = Register.__tlb_enabled.get s.regs)
     (fi : t.regs.FeatureImpl = s.regs.FeatureImpl)
     (el : t.regs.PSTATE.EL = s.regs.PSTATE.EL)
-    (scr3 : t.regs.bank_BitVec_64 Bank_BitVec_64.SCR_EL3 = s.regs.bank_BitVec_64 Bank_BitVec_64.SCR_EL3)
+    (scr3 : t.regs.bank_BitVec_64 Bank_BitVec_64.SCR_EL3 = s.regs.bank_BitVec_64
+     Bank_BitVec_64.SCR_EL3)
     (scr : t.regs.bank_BitVec_32 Bank_BitVec_32.SCR = s.regs.bank_BitVec_32 Bank_BitVec_32.SCR)
-    (hcr : t.regs.bank_BitVec_64 Bank_BitVec_64.HCR_EL2 = s.regs.bank_BitVec_64 Bank_BitVec_64.HCR_EL2)
+    (hcr : t.regs.bank_BitVec_64 Bank_BitVec_64.HCR_EL2 = s.regs.bank_BitVec_64
+     Bank_BitVec_64.HCR_EL2)
     (mdscr : Register.MDSCR_EL1.get t.regs = Register.MDSCR_EL1.get s.regs)
     (edscr : Register._EDSCR.get t.regs = Register._EDSCR.get s.regs) : TScope t := by
   obtain ⟨off, reg, mde, hde⟩ := h
@@ -212,7 +217,8 @@ theorem skSpeStop : SK (SPEStopCounter SPECounterPosTranslationLatency) := by
 theorem mdeTail (b : Bool) {s t : State} {a : Bool} (hs : TScope s)
     (ran : (if b = true then (do
         let w ← (ArmFull.readReg Register.MDSCR_EL1 : SailM (BitVec 64))
-        Pure.pure (_get_MDSCR_EL1_Type_MDE w == 1#1)) else Pure.pure false : SailM Bool) s = .ok a t) :
+        Pure.pure
+            (_get_MDSCR_EL1_Type_MDE w == 1#1)) else Pure.pure false : SailM Bool) s = .ok a t) :
     a = false ∧ TScope t := by
   cases b
   · simp only [Bool.false_eq_true, ↓reduceIte] at ran
@@ -320,7 +326,8 @@ theorem skTranslateAddress (va : BitVec 64) (acc : AccessDescriptor) (aligned : 
   ev_jp
   rotate_left
   · sk_step
-  refine SK.bindWhen (reachable := fun r => r = .Regime_EL20) (fun hs ran => regimeStep acc el hs ran)
+  refine SK.bindWhen (reachable := fun r => r = .Regime_EL20)
+      (fun hs ran => regimeStep acc el hs ran)
     ⟨checkedToScoped (C6WalkQueryLeaf.ArmFull.Functions.TranslationRegime _),
       keepsT (S1WF.ArmFull.Functions.TranslationRegime _)⟩ ?_
   rintro _ rfl

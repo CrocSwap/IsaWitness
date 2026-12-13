@@ -11,7 +11,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 
 /-!
-# `#isaw_liftable`: liftability findings of a compiled form specification (interim, before `FormEffects`)
+# `#isaw_liftable`: liftability findings of a compiled form specification (interim, before
+    `FormEffects`)
 
 For each `FormSpec` constant, one tab-separated line
 `spec  reads∉v1  writes∉v1  calls∉v1  reads∉bare  writes∉bare  calls  raises  stuck  nodes`:
@@ -19,7 +20,8 @@ For each `FormSpec` constant, one tab-separated line
 * writes: the union of the `setRegs` footprints outside `writeClass` / outside `userLocs`;
 * calls: the call kinds met (`CallKind` constructor names); raises: `raise` leaves;
 * stuck: program nodes the walk could not reduce to a `Prog` constructor or a branch point.
-The walk is structural (`whnfCore` + delta), splits every `ite`/`dite`/`cond`/matcher/recursor without
+The walk is structural (`whnfCore` + delta), splits every `ite`/`dite`/`cond`/matcher/recursor
+    without
 evaluating its condition (so footprints are over-approximated), and visits each shared subterm once.
 Computed, never asserted: once a form has `FormEffects`, `liftable` is the gate's decision.
 -/
@@ -47,8 +49,10 @@ meta def stopHeads : List Name :=
   [``Prog.done, ``Prog.setRegs, ``Prog.bump, ``Prog.choose, ``Prog.test, ``Prog.call, ``Prog.raise,
    ``List.cons, ``List.nil, ``ite, ``dite, ``cond]
 
-/-- Structural head normalization: `whnfCore` plus delta, never evaluating a branch condition. Conditions on the
-free encoding fields are left for the walker to split, so the cost stays linear in the program size. -/
+/-- Structural head normalization: `whnfCore` plus delta, never evaluating a branch condition.
+    Conditions on the
+free encoding fields are left for the walker to split, so the cost stays linear in the program size.
+    -/
 meta partial def step (e : Expr) (fuel : Nat := 2000) (stop : Name → Bool := fun _ => false) :
     MetaM Expr := do
   if fuel = 0 then throwError "step: out of fuel at {e.getAppFn}"
@@ -68,7 +72,8 @@ meta partial def step (e : Expr) (fuel : Nat := 2000) (stop : Name → Bool := f
     let l ← step args[4]!
     match l.getAppFnArgs with
     | (``List.cons, #[_, hd, tl]) =>
-      return ← step (mkAppN (mkApp2 args[2]! hd (mkAppN e.getAppFn (args[:4].toArray.push tl))) args[5:])
+      return ← step
+          (mkAppN (mkApp2 args[2]! hd (mkAppN e.getAppFn (args[:4].toArray.push tl))) args[5:])
     | (``List.nil, _) => return ← step (mkAppN args[3]! args[5:])
     | _ => return e
   if (← isMatcher h) || (← isRecursor h) then
@@ -81,8 +86,11 @@ where
   isRecursor (h : Name) : MetaM Bool := do
     return match (← getEnv).find? h with | some (.recInfo _) => true | _ => false
 
-/-- The branches of a branch point, each under fresh variables, folded with `f`; `none` if `e` is not one. -/
-meta partial def foldBranches {σ : Type} (e : Expr) (init : σ) (f : Expr → σ → MetaM σ) : MetaM (Option σ) := do
+/-- The branches of a branch point, each under fresh variables, folded with `f`; `none` if `e` is
+    not one. -/
+meta partial def foldBranches {σ : Type} (e : Expr) (init : σ) (f : Expr → σ → MetaM σ) : MetaM
+    (Option σ) :=
+  do
   let args := e.getAppArgs
   let some h := e.getAppFn.constName? | return none
   let branch (value : Expr) (tail : Array Expr) (st : σ) : MetaM σ :=
@@ -116,7 +124,8 @@ meta partial def foldBranches {σ : Type} (e : Expr) (init : σ) (f : Expr → �
 
 meta def wh (e : Expr) : MetaM Expr := step e
 
-/-- Elements of a list literal; a branch point contributes the elements of every branch (closed over the branch
+/-- Elements of a list literal; a branch point contributes the elements of every branch (closed over
+    the branch
 variables so they stay well scoped). -/
 meta partial def listElems (e : Expr) : MetaM (Array Expr) := do
   let e ← step e
@@ -172,7 +181,8 @@ meta partial def walk (users : Array String) (fuel : Nat) (e : Expr) (acc : Acc)
         let isUser := b.isAppOf ``Loc.gpr || b.isAppOf ``Loc.z
         let mut s ← locStr l
         while s.startsWith "fun " do s := ((s.splitOn " => ").drop 1 |> " => ".intercalate)
-        unless isUser || users.contains s || acc.fps.contains s do acc := { acc with fps := acc.fps.push s }
+        unless isUser || users.contains s || acc.fps.contains s do acc :=
+          { acc with fps := acc.fps.push s }
       walk (fuel - 1) k acc
   | (``Prog.bump, #[_, k]) => walk (fuel - 1) k acc
   | (``Prog.skip, #[_, k]) => walk (fuel - 1) k acc
@@ -200,7 +210,8 @@ meta partial def walk (users : Array String) (fuel : Nat) (e : Expr) (acc : Acc)
       withArg k fun b => walk (fuel - 1) b { acc with seen := acc.seen.insert k }
   | (``Prog.raise, _) => return { acc with raises := acc.raises + 1 }
   | (``List.foldr, args) =>
-      -- `bumps ks p` with field-dependent sites: the bumps only advance draw counters; continue with `p`
+      -- `bumps ks p` with field-dependent sites: the bumps only advance draw counters; continue
+      -- with `p`
       if args.size == 5 && args[2]!.isConstOf ``Prog.bump then walk (fuel - 1) args[3]! acc
       else return { acc with stuck := acc.stuck.push "List.foldr" }
   | (n, _) => do
@@ -218,16 +229,19 @@ meta def strs (e : Expr) : MetaM (Array String) := do
 meta def short (x : String) : String := (x.replace "IsaWitness.Std." "").replace "ArmFull." ""
 meta def joinS (xs : Array String) : String := short (", ".intercalate xs.toList)
 
-/-- One report line: `spec  reads∉v1  writes∉v1  calls∉v1  reads∉bare  writes∉bare  calls  raises  stuck  nodes`. -/
+/-- One report line: `spec  reads∉v1  writes∉v1  calls∉v1  reads∉bare  writes∉bare  calls  raises 
+    stuck  nodes`. -/
 meta def report (spec : Name) : MetaM String := do
   let S := mkConst spec
-  let bare ← mkAppM ``LiftProfile.mk #[← mkListLit (mkConst ``Loc) [], ← mkListLit (mkConst ``Loc) [],
+  let bare ← mkAppM ``LiftProfile.mk
+      #[← mkListLit (mkConst ``Loc) [], ← mkListLit (mkConst ``Loc) [],
     ← mkListLit (mkConst ``CallKind) []]
   let v1 := mkConst ``v1Profile
   let rV1 ← strs (← mkAppM ``readsOutside #[v1, S])
   let rBare ← strs (← mkAppM ``readsOutside #[bare, S])
   let wV1cls ← strs (← mkAppM ``writeClass #[v1])
-  let callsV1 := (← listElems (← red (mkConst ``v1Calls))).map fun c => (c.constName!.toString.splitOn ".").getLast!
+  let callsV1 := (← listElems (← red (mkConst ``v1Calls))).map fun c =>
+      (c.constName!.toString.splitOn ".").getLast!
   let cases ← listElems (← mkAppM ``FormSpec.cases #[S])
   let fieldsTy ← withTransparency .all <| whnf (← mkAppM ``FormSpec.Fields #[S])
   let users ← strs (mkConst ``userLocs)

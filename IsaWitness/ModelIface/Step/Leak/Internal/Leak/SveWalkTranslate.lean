@@ -26,7 +26,8 @@ set_option maxRecDepth 20000
 set_option maxHeartbeats 2000000
 
 macro "wv3_s1t_leaf" : tactic => `(tactic| first
-  | with_reducible exact wv3E_lift (s1Walk_wne _ _ _ _ _) (keepsOfFrame (S1WF.ArmFull.Functions.AArch64_S1Walk _ _ _ _ _ _))
+  | with_reducible exact wv3E_lift (s1Walk_wne _ _ _ _ _)
+      (keepsOfFrame (S1WF.ArmFull.Functions.AArch64_S1Walk _ _ _ _ _ _))
   | with_reducible exact wv3E_swap _ _ _ _ _ _ _ ‹_›
   | with_reducible exact wv3E_occ _
   | with_reducible exact wv3E_assert _ _
@@ -34,7 +35,8 @@ macro "wv3_s1t_leaf" : tactic => `(tactic| first
   | with_reducible exact wv3E_unknownBool _
   | with_reducible exact wv3E_unknownVec _ _
   | with_reducible exact wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)
-  | exact wv3E_lift (s1Walk_wne _ _ _ _ _) (keepsOfFrame (S1WF.ArmFull.Functions.AArch64_S1Walk _ _ _ _ _ _))
+  | exact wv3E_lift (s1Walk_wne _ _ _ _ _)
+        (keepsOfFrame (S1WF.ArmFull.Functions.AArch64_S1Walk _ _ _ _ _ _))
   | exact wv3E_swap _ _ _ _ _ _ _ ‹_›
   | exact wv3E_occ _
   | exact wv3E_assert _ _
@@ -68,13 +70,18 @@ macro "wv3_s1t_step" : tactic => `(tactic| repeat'
 
 private theorem s1TranslateBody_wne (va : BitVec 64) (aligned : Bool) (acc : AccessDescriptor)
     (params : S1TTWParams) (mn mx : Int) (state : _) :
-    ScopedWalkQuietV3E WalkOff (IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_body .Regime_EL20 va aligned acc params mn mx state) := by
+    ScopedWalkQuietV3E WalkOff
+        (IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_body .Regime_EL20 va aligned acc
+         params mn mx state) :=
+      by
   unfold IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_body
   rw [show (Regime.Regime_EL20 == Regime.Regime_EL10) = false from rfl]
   wv3_s1t_step
 
 private theorem s1TranslateCond_wne (state : _) :
-    ScopedWalkQuietV3E WalkOff (IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_condition state) := by
+    ScopedWalkQuietV3E WalkOff
+        (IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_condition state) :=
+      by
   unfold IsaWitness.Std.Translate.Loop.StageLoopBodies.s1_loop0_condition
   wv3_s1t_step
 

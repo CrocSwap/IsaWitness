@@ -39,7 +39,8 @@ structure SysEl0Ctx (r : Regs) : Prop where
   dbg : DebugResourcesWellFormed r
   trapOK : SysTrapSafeAt r
 
-/-- Read-only preservation under `SysEl0Ctx`: registers unchanged, errors strictly `Undefined` or `ExceptionTaken`. -/
+/-- Read-only preservation under `SysEl0Ctx`: registers unchanged, errors strictly `Undefined` or
+    `ExceptionTaken`. -/
 def KeepsSysEl0Read {α : Type} (m : SailM α) : Prop :=
   ∀ s, SysEl0Ctx s.regs →
     match m s with
@@ -56,7 +57,8 @@ def KeepsSysEl0Dbg {α : Type} (m : SailM α) : Prop :=
     | .error (.User e) _ => e = .Error_Undefined () ∨ e = .Error_ExceptionTaken ()
     | .error _ _ => False
 
-/-- Full EL0 system-op safety under `SysEl0Ctx`: gives `El0UserOK` (hence `NoME`, `NoSee`, `AvoidsSErrorAt`). -/
+/-- Full EL0 system-op safety under `SysEl0Ctx`: gives `El0UserOK` (hence `NoME`, `NoSee`,
+    `AvoidsSErrorAt`). -/
 def KeepsSysEl0 {α : Type} (m : SailM α) : Prop :=
   ∀ s, SysEl0Ctx s.regs → El0UserOK (m s)
 
@@ -106,7 +108,8 @@ theorem ksr_bind {α β : Type} {m : SailM α} {k : α → SailM β}
 
 theorem ksr_ite {α : Type} {c : Prop} [Decidable c] {a b : SailM α}
     (ha : c → KeepsSysEl0Read a) (hb : ¬ c → KeepsSysEl0Read b) : KeepsSysEl0Read
-        (if c then a else b) := by
+        (if c then a else b) :=
+      by
   by_cases h : c
   · simpa only [ite_eq_left h] using ha h
   · simpa only [ite_eq_right h] using hb h
@@ -210,14 +213,16 @@ macro "kr_step_no_unfold" : tactic => `(tactic| first
   | (ev_head ArmFull.undefined_int_at; exact kr_undef_int _)
   | (ev_head ArmFull.undefined_bitvector_at; exact kr_undef_bv _ _)
   | (ev_head ArmFull.internal_pick_at; exact kr_internal_pick_cons _ _ _)
-  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.internal_pick_at; exact kr_internal_pick_cons _ _ _)
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.internal_pick_at;
+     exact kr_internal_pick_cons _ _ _)
   | (ev_head ArmFull.Functions.EL2Enabled; exact kr_el2Enabled)
   | (ev_head ArmFull.Functions.HaveEL; exact kr_haveEL _)
   | (ev_head ArmFull.Functions.HaveFeatHPMN0; exact kr_haveFeatHPMN0)
   | (ev_head ArmFull.Functions.IsFeatureImplemented; exact kr_isFeatureImplemented _))
 
 theorem ksr_isCurrentSecurityState (ss : SecurityState) : KeepsSysEl0Read
-    (IsCurrentSecurityState ss) := by
+    (IsCurrentSecurityState ss) :=
+  by
   intro s ctx
   have h := kr_isCurrentSecurityState_at ss s ctx.el0 ctx.noRme
   cases o : IsCurrentSecurityState ss s with
@@ -256,7 +261,8 @@ theorem ksr_bind_read_numPmu {α : Type} {k : Int → SailM α}
   exact hk (Register.NUM_PMU_COUNTERS.get s.regs) ctx.pmu.1 ctx.pmu.2 s ctx
 
 theorem ksr_getNumEventCountersAccessible : KeepsSysEl0Read
-    (AArch64_GetNumEventCountersAccessible ()) := by
+    (AArch64_GetNumEventCountersAccessible ()) :=
+  by
   unfold AArch64_GetNumEventCountersAccessible
   rw [getNumEventCounters_eq]
   refine ksr_bind (ksr_of_kr (kr_bind (kr_occLabel _) fun _ => kr_undef_int _)) fun _ => ?_
@@ -294,8 +300,9 @@ theorem ksd_bind {α β : Type} {m : SailM α} {k : α → SailM β}
     cases e <;> exact h1
 
 theorem ksd_ite {α : Type} {c : Prop} [Decidable c] {a b : SailM α}
-    (ha : c → KeepsSysEl0Dbg a) (hb : ¬ c → KeepsSysEl0Dbg b) : KeepsSysEl0Dbg
-        (if c then a else b) := by
+    (ha : c → KeepsSysEl0Dbg a) (hb : ¬ c → KeepsSysEl0Dbg b) : KeepsSysEl0Dbg (if c then a else b)
+        :=
+      by
   by_cases h : c
   · simpa only [ite_eq_left h] using ha h
   · simpa only [ite_eq_right h] using hb h
@@ -305,17 +312,22 @@ private theorem draw_range_toNatChecked (n : Nat) (lo hi : Int) (hlo0 : 0 ≤ lo
     ∃ v : Nat, ∃ t : State,
       (do
         let l ← occLabel n
-        (fun x => Sail.Int.toNatChecked x) <$>
-            ((undefined_range_at l lo hi) : SailM Int)) s = .ok v t ∧
+        (fun x => Sail.Int.toNatChecked x) <$> ((undefined_range_at l lo hi) : SailM Int)) s = .ok v
+        t ∧
       t.regs = s.regs ∧ lo ≤ (v : Int) ∧ (v : Int) ≤ hi := by
   let s1 := bumpState n s
   let l := ChoiceLabel.occ n (s.choiceOcc.getD n 0)
   let i := oracleChoiceSource.chooseAt (.fin (hi - lo).toNat) l s1.choiceState
   refine ⟨(lo + i.val).toNat, s1, ?_, rfl, ?_, ?_⟩
-  · have hi0 : 0 ≤ lo + (oracleChoiceSource.chooseAt (.fin (hi - lo).toNat) (ChoiceLabel.occ n (s.choiceOcc.getD n 0)) s.choiceState).val := by omega
+  · have hi0 : 0 ≤ lo +
+      (oracleChoiceSource.chooseAt (.fin (hi - lo).toNat)
+       (ChoiceLabel.occ n (s.choiceOcc.getD n 0)) s.choiceState).val :=
+    by omega
     simp only [Functor.map, EStateM.map, bind, EStateM.bind, occLabel, PreSail.occLabel,
-      modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, undefined_range_at, PreSail.undefined_range_at,
-      ite_eq_left hle, PreSail.chooseAt, get, getThe, MonadStateOf.get, EStateM.get, pure, EStateM.pure,
+      modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, undefined_range_at,
+          PreSail.undefined_range_at,
+      ite_eq_left hle, PreSail.chooseAt, get, getThe, MonadStateOf.get, EStateM.get, pure,
+          EStateM.pure,
       Sail.Int.toNatChecked, s1, l, i, bumpState, ite_eq_left hi0]
   · have hi_val : 0 ≤ lo + i.val := by omega
     omega
@@ -330,7 +342,8 @@ private theorem step_debug_draw (reg : RegisterRef Regs Int)
     (k : Unit → SailM Unit) :
     ∃ t : State,
       (if (reg.get s.regs == -1) = true then
-        (occLabel occ >>= fun l => ((fun n => Sail.Int.toNatChecked n) <$> undefined_range_at l lo hi) >>=
+        (occLabel occ >>= fun l => ((fun n => Sail.Int.toNatChecked n) <$> undefined_range_at l lo
+                                    hi) >>=
           fun w => writeReg reg (w : Int) >>= k)
        else k ()) s = k () t ∧
       (t.regs = s.regs ∨ ∃ v : Int, lo ≤ v ∧ v ≤ hi ∧ t.regs = reg.set v s.regs) ∧
@@ -342,9 +355,11 @@ private theorem step_debug_draw (reg : RegisterRef Regs Int)
     have htr : t.regs = reg.set (v : Int) s.regs := by simp [t, hur]
     refine ⟨t, ?_, Or.inr ⟨v, hvlo, hvhi, htr⟩, fun hne => absurd hneg hne, ?_, ?_⟩
     · simp only [hneg, beq_self_eq_true, ite_true]
-      have hbind : (occLabel occ >>= fun l => ((fun n => Sail.Int.toNatChecked n) <$> undefined_range_at l lo hi) >>=
+      have hbind : (occLabel occ >>= fun l => ((fun n => Sail.Int.toNatChecked n) <$>
+                                               undefined_range_at l lo hi) >>=
           fun w => writeReg reg (w : Int) >>= k) =
-          ((occLabel occ >>= fun l => (fun n => Sail.Int.toNatChecked n) <$> undefined_range_at l lo hi) >>=
+          ((occLabel occ >>= fun l => (fun n => Sail.Int.toNatChecked n) <$> undefined_range_at l
+            lo hi) >>=
           fun w => writeReg reg (w : Int) >>= k) := by simp only [bind_assoc]
       rw [hbind]
       simp only [bind, EStateM.bind] at hv ⊢
@@ -368,7 +383,8 @@ theorem ksd_c27cEnsureDebugConfig : KeepsSysEl0Dbg (C27cEnsureDebugConfig ()) :=
       then
         (do
           let w__4 ← (( do
-            ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 17) 2 limit))) )
+            ((fun n => Sail.Int.toNatChecked n) <$>
+             ((undefined_range_at (← occLabel 17) 2 limit))) )
             : SailM Nat )
           writeReg Register.NUM_BREAKPOINTS (w__4 : Nat))
       else (pure (()))
@@ -387,7 +403,8 @@ theorem ksd_c27cEnsureDebugConfig : KeepsSysEl0Dbg (C27cEnsureDebugConfig ()) :=
       then
         (do
           let w__9 ← (( do
-            ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 18) 2 limit))) )
+            ((fun n => Sail.Int.toNatChecked n) <$>
+             ((undefined_range_at (← occLabel 18) 2 limit))) )
             : SailM Nat )
           writeReg Register.NUM_WATCHPOINTS (w__9 : Nat))
       else (pure (()))
@@ -402,13 +419,15 @@ theorem ksd_c27cEnsureDebugConfig : KeepsSysEl0Dbg (C27cEnsureDebugConfig ()) :=
         else (pure false) ) : SailM Bool )
       ArmFull.assert w__12 "sail-inputs/29-armcert-c27c.sail:64.58-64.59"
       let breakpoints ← (( do readReg Register.NUM_BREAKPOINTS ) : SailM Int )
-      ArmFull.assert ((breakpoints ≥b 2) && (breakpoints ≤b limit)) "sail-inputs/29-armcert-c27c.sail:66.50-66.51"
+      ArmFull.assert ((breakpoints ≥b 2) && (breakpoints ≤b limit))
+          "sail-inputs/29-armcert-c27c.sail:66.50-66.51"
       let w__13 ← (( do readReg Register.__num_ctx_breakpoints ) : SailM Int )
       if ((w__13 == (Neg.neg 1)) : Bool)
       then
         (do
           let w__14 ← (( do
-            ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 19) 1 breakpoints)))
+            ((fun n => Sail.Int.toNatChecked n) <$>
+             ((undefined_range_at (← occLabel 19) 1 breakpoints)))
             ) : SailM Nat )
           writeReg Register.__num_ctx_breakpoints (w__14 : Nat))
       else (pure (()))
@@ -428,42 +447,65 @@ theorem ksd_c27cEnsureDebugConfig : KeepsSysEl0Dbg (C27cEnsureDebugConfig ()) :=
   rw [hfac, Regime.bind_okS (c27cLimit_debugCountLimit s).1]
   let lim : Nat := (debugCountLimit s.regs).toNat
   have hnb_ok : Register.NUM_BREAKPOINTS.get s.regs = -1 ∨
-      (2 ≤ Register.NUM_BREAKPOINTS.get s.regs ∧ Register.NUM_BREAKPOINTS.get s.regs ≤ (lim : Int)) := by
+      (2 ≤ Register.NUM_BREAKPOINTS.get s.regs ∧ Register.NUM_BREAKPOINTS.get s.regs ≤ (lim : Int))
+          :=
+        by
     rcases hd.1 with h | ⟨h1, h2⟩; exact Or.inl h; exact Or.inr ⟨h1, by omega⟩
   -- Step 1: readReg NUM_BREAKPOINTS + draw stage 1
   simp only [bind_assoc]
-  rw [Regime.bind_okS (show (readReg Register.NUM_BREAKPOINTS : SailM Int) s = .ok (Register.NUM_BREAKPOINTS.get s.regs) s from rfl)]
-  obtain ⟨s1, hs1, hregs1, hnb1_keep, hnb1_lo, hnb1_hi⟩ := step_debug_draw Register.NUM_BREAKPOINTS (fun _ _ => rfl) 17 2 lim (by decide) (by omega) s hnb_ok _
+  rw [Regime.bind_okS (show (readReg Register.NUM_BREAKPOINTS : SailM Int) s = .ok
+                       (Register.NUM_BREAKPOINTS.get s.regs) s from rfl)]
+  obtain ⟨s1, hs1, hregs1, hnb1_keep, hnb1_lo,
+          hnb1_hi⟩ := step_debug_draw Register.NUM_BREAKPOINTS (fun _ _ => rfl) 17 2 lim (by decide)
+          (by omega) s hnb_ok _
   rw [hs1]
   have hp1 : s1.regs.PSTATE = s.regs.PSTATE := by rcases hregs1 with h | ⟨_, _, _, h⟩ <;> simp [h]
-  have hlim1 : debugCountLimit s1.regs = debugCountLimit s.regs := by rcases hregs1 with h | ⟨_, _, _, h⟩ <;> simp [h]; rfl
+  have hlim1 : debugCountLimit s1.regs = debugCountLimit s.regs :=
+    by rcases hregs1 with h | ⟨_, _, _, h⟩ <;> simp [h]; rfl
   have hnw1 : Register.NUM_WATCHPOINTS.get s1.regs = Register.NUM_WATCHPOINTS.get s.regs := by
     rcases hregs1 with h | ⟨_, _, _, h⟩ <;> simp [h]
-  have hnc1 : Register.__num_ctx_breakpoints.get s1.regs = Register.__num_ctx_breakpoints.get s.regs := by
+  have hnc1 : Register.__num_ctx_breakpoints.get s1.regs = Register.__num_ctx_breakpoints.get s.regs
+      :=
+    by
     rcases hregs1 with h | ⟨_, _, _, h⟩ <;> simp [h]
   -- Assert 1 passes:
-  have hok_nb1 : (Register.NUM_BREAKPOINTS.get s1.regs ≥b 2) = true := by simp only [decide_eq_true_eq]; exact hnb1_lo
-  have hok_nb2 : (Register.NUM_BREAKPOINTS.get s1.regs ≤b ((debugCountLimit s.regs).toNat : Int)) = true := by simp only [decide_eq_true_eq]; exact hnb1_hi
+  have hok_nb1 : (Register.NUM_BREAKPOINTS.get s1.regs ≥b 2) = true :=
+    by simp only [decide_eq_true_eq]; exact hnb1_lo
+  have hok_nb2 : (Register.NUM_BREAKPOINTS.get s1.regs ≤b ((debugCountLimit s.regs).toNat : Int)) =
+      true :=
+    by simp only [decide_eq_true_eq]; exact hnb1_hi
   simp only [bind, EStateM.bind, readReg, PreSail.readReg_apply, pure, EStateM.pure,
     hok_nb1, hok_nb2, ite_true, ArmFull.assert, PreSail.assert]
   -- Step 2: draw stage 2 (NUM_WATCHPOINTS)
   have hnw_ok : Register.NUM_WATCHPOINTS.get s1.regs = -1 ∨
-      (2 ≤ Register.NUM_WATCHPOINTS.get s1.regs ∧ Register.NUM_WATCHPOINTS.get s1.regs ≤ (lim : Int)) := by
+      (2 ≤ Register.NUM_WATCHPOINTS.get s1.regs ∧ Register.NUM_WATCHPOINTS.get s1.regs ≤
+       (lim : Int)) :=
+        by
     rw [hnw1]; rcases hd.2.1 with h | ⟨h1, h2⟩; exact Or.inl h; exact Or.inr ⟨h1, by omega⟩
-  obtain ⟨s2, hs2, hregs2, _, hnw2_lo, hnw2_hi⟩ := step_debug_draw Register.NUM_WATCHPOINTS (fun _ _ => rfl) 18 2 lim (by decide) (by omega) s1 hnw_ok _
+  obtain ⟨s2, hs2, hregs2, _, hnw2_lo,
+          hnw2_hi⟩ := step_debug_draw Register.NUM_WATCHPOINTS (fun _ _ => rfl) 18 2 lim (by decide)
+          (by omega) s1 hnw_ok _
   simp only [bind, EStateM.bind] at hs2
   rw [hs2]
   have hp2 : s2.regs.PSTATE = s1.regs.PSTATE := by rcases hregs2 with h | ⟨_, _, _, h⟩ <;> simp [h]
-  have hlim2 : debugCountLimit s2.regs = debugCountLimit s1.regs := by rcases hregs2 with h | ⟨_, _, _, h⟩ <;> simp [h]; rfl
+  have hlim2 : debugCountLimit s2.regs = debugCountLimit s1.regs :=
+    by rcases hregs2 with h | ⟨_, _, _, h⟩ <;> simp [h]; rfl
   have hnb2 : Register.NUM_BREAKPOINTS.get s2.regs = Register.NUM_BREAKPOINTS.get s1.regs := by
     rcases hregs2 with h | ⟨_, _, _, h⟩ <;> simp [h]
-  have hnc2 : Register.__num_ctx_breakpoints.get s2.regs = Register.__num_ctx_breakpoints.get s1.regs := by
+  have hnc2 : Register.__num_ctx_breakpoints.get s2.regs = Register.__num_ctx_breakpoints.get
+      s1.regs :=
+    by
     rcases hregs2 with h | ⟨_, _, _, h⟩ <;> simp [h]
   -- Assert 2 & 3 pass:
-  have hok_nw1 : (Register.NUM_WATCHPOINTS.get s2.regs ≥b 2) = true := by simp only [decide_eq_true_eq]; exact hnw2_lo
-  have hok_nw2 : (Register.NUM_WATCHPOINTS.get s2.regs ≤b ((debugCountLimit s.regs).toNat : Int)) = true := by simp only [decide_eq_true_eq]; exact hnw2_hi
+  have hok_nw1 : (Register.NUM_WATCHPOINTS.get s2.regs ≥b 2) = true :=
+    by simp only [decide_eq_true_eq]; exact hnw2_lo
+  have hok_nw2 : (Register.NUM_WATCHPOINTS.get s2.regs ≤b ((debugCountLimit s.regs).toNat : Int)) =
+      true :=
+    by simp only [decide_eq_true_eq]; exact hnw2_hi
   have hok_nb2_1 : (Register.NUM_BREAKPOINTS.get s2.regs ≥b 2) = true := by rw [hnb2]; exact hok_nb1
-  have hok_nb2_2 : (Register.NUM_BREAKPOINTS.get s2.regs ≤b ((debugCountLimit s.regs).toNat : Int)) = true := by rw [hnb2]; exact hok_nb2
+  have hok_nb2_2 : (Register.NUM_BREAKPOINTS.get s2.regs ≤b ((debugCountLimit s.regs).toNat : Int))
+      = true :=
+    by rw [hnb2]; exact hok_nb2
   simp only [bind, EStateM.bind, readReg, PreSail.readReg_apply, pure, EStateM.pure,
     hok_nw1, hok_nw2, hok_nb2_1, hok_nb2_2, Bool.and_self, ite_true, ArmFull.assert, PreSail.assert]
   -- Step 3: draw stage 3 (__num_ctx_breakpoints)
@@ -480,17 +522,23 @@ theorem ksd_c27cEnsureDebugConfig : KeepsSysEl0Dbg (C27cEnsureDebugConfig ()) :=
         have heq : Register.NUM_BREAKPOINTS.get s1.regs = Register.NUM_BREAKPOINTS.get s.regs := by
           rw [hnb1_keep hnb0]
         omega
-  obtain ⟨s3, hs3, hregs3, _, hnc3_lo, hnc3_hi⟩ := step_debug_draw Register.__num_ctx_breakpoints (fun _ _ => rfl) 19 1 (Register.NUM_BREAKPOINTS.get s2.regs) (by decide) (by omega) s2 hnc_ok _
+  obtain ⟨s3, hs3, hregs3, _, hnc3_lo,
+          hnc3_hi⟩ := step_debug_draw Register.__num_ctx_breakpoints (fun _ _ => rfl) 19 1
+          (Register.NUM_BREAKPOINTS.get s2.regs) (by decide) (by omega) s2 hnc_ok _
   simp only [bind, EStateM.bind] at hs3
   rw [hs3]
   have hp3 : s3.regs.PSTATE = s2.regs.PSTATE := by rcases hregs3 with h | ⟨_, _, _, h⟩ <;> simp [h]
-  have hlim3 : debugCountLimit s3.regs = debugCountLimit s2.regs := by rcases hregs3 with h | ⟨_, _, _, h⟩ <;> simp [h]; rfl
+  have hlim3 : debugCountLimit s3.regs = debugCountLimit s2.regs :=
+    by rcases hregs3 with h | ⟨_, _, _, h⟩ <;> simp [h]; rfl
   have hnb3 : Register.NUM_BREAKPOINTS.get s3.regs = Register.NUM_BREAKPOINTS.get s2.regs := by
     rcases hregs3 with h | ⟨_, _, _, h⟩ <;> simp [h]
   have hnw3 : Register.NUM_WATCHPOINTS.get s3.regs = Register.NUM_WATCHPOINTS.get s2.regs := by
     rcases hregs3 with h | ⟨_, _, _, h⟩ <;> simp [h]
-  have hok_nc1 : (Register.__num_ctx_breakpoints.get s3.regs ≥b 1) = true := by simp only [decide_eq_true_eq]; exact hnc3_lo
-  have hok_nc2 : (Register.__num_ctx_breakpoints.get s3.regs ≤b Register.NUM_BREAKPOINTS.get s2.regs) = true := by simp only [decide_eq_true_eq]; exact hnc3_hi
+  have hok_nc1 : (Register.__num_ctx_breakpoints.get s3.regs ≥b 1) = true :=
+    by simp only [decide_eq_true_eq]; exact hnc3_lo
+  have hok_nc2 :
+      (Register.__num_ctx_breakpoints.get s3.regs ≤b Register.NUM_BREAKPOINTS.get s2.regs) = true :=
+    by simp only [decide_eq_true_eq]; exact hnc3_hi
   simp only [bind, EStateM.bind, readReg, PreSail.readReg_apply, pure, EStateM.pure,
     hok_nc1, hok_nc2, ite_true, ArmFull.assert, PreSail.assert]
   refine ⟨hp3.trans (hp2.trans hp1), ?_⟩
@@ -539,7 +587,8 @@ elab "ev_ks_read_pstate_bind" : tactic => do
   let some lhs := args[4]? | failure
   let lhs := lhs.consumeMData
   let lhsFn := lhs.getAppFn.consumeMData
-  unless lhsFn.isConstOf ``ArmFull.readReg || lhsFn.isConstOf ``Sail.ConcurrencyInterfaceV1.PreSail.readReg do failure
+  unless lhsFn.isConstOf ``ArmFull.readReg || lhsFn.isConstOf
+      ``Sail.ConcurrencyInterfaceV1.PreSail.readReg do failure
   unless lhs.getAppArgs.any (fun a => a.consumeMData.isConstOf ``ArmFull.Register.PSTATE) do failure
   evalTactic (← `(tactic| refine kse_bind_readPstate (fun _ _ _ => ?_)))
 
@@ -586,14 +635,22 @@ macro "ksr_leaf" : tactic => `(tactic| first
   | (ev_head ArmFull.Functions.ICC_SRE_EL1_read; exact ksr_icc_sre_el1_read)
   | (ev_head ArmFull.Functions.MPAM3_EL3_read; exact ksr_of_kr kr_mpam3_el3_read)
   | (ev_head ArmFull.Functions.PhysicalCountInt; exact ksr_of_kr kr_physicalCountInt)
-  | (ev_head ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field; exact ksr_of_kr kr_spmaccessr_el1)
-  | (ev_head ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field; exact ksr_of_kr kr_spmaccessr_el2)
-  | (ev_head ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field; exact ksr_of_kr kr_spmaccessr_el3)
-  | (ev_head ArmFull.Functions.IsG1ActivityMonitorImplemented; exact ksr_of_kr (kr_isG1AM _ (by omega) (by omega)))
-  | (ev_head ArmFull.Functions.IsG1ActivityMonitorOffsetImplemented; exact ksr_of_kr (kr_isG1AMOffset _ (by omega) (by omega)))
-  | (ev_head ArmFull.Functions.X_read; exact ksr_of_kr (kr_x_read _ _ (by omega) (by omega) (by decide)))
-  | (ev_head ArmFull.Functions.AArch64_ImpDefSysRegWrite; exact ksr_of_kr (kr_impdef_sysRegWrite _ _ _ _ _ _))
-  | (ev_head ArmFull.Functions.AArch64_GetNumEventCountersAccessible; exact ksr_getNumEventCountersAccessible)
+  | (ev_head ArmFull.Functions.__get_selected_SPMACCESSR_EL1_field;
+     exact ksr_of_kr kr_spmaccessr_el1)
+  | (ev_head ArmFull.Functions.__get_selected_SPMACCESSR_EL2_field;
+     exact ksr_of_kr kr_spmaccessr_el2)
+  | (ev_head ArmFull.Functions.__get_selected_SPMACCESSR_EL3_field;
+     exact ksr_of_kr kr_spmaccessr_el3)
+  | (ev_head ArmFull.Functions.IsG1ActivityMonitorImplemented;
+     exact ksr_of_kr (kr_isG1AM _ (by omega) (by omega)))
+  | (ev_head ArmFull.Functions.IsG1ActivityMonitorOffsetImplemented;
+     exact ksr_of_kr (kr_isG1AMOffset _ (by omega) (by omega)))
+  | (ev_head ArmFull.Functions.X_read;
+     exact ksr_of_kr (kr_x_read _ _ (by omega) (by omega) (by decide)))
+  | (ev_head ArmFull.Functions.AArch64_ImpDefSysRegWrite;
+     exact ksr_of_kr (kr_impdef_sysRegWrite _ _ _ _ _ _))
+  | (ev_head ArmFull.Functions.AArch64_GetNumEventCountersAccessible;
+     exact ksr_getNumEventCountersAccessible)
   | (ev_head ArmFull.Functions.__IMPDEF_boolean;
       first | exact ksr_of_kr kr_impdef_bool_am_fixed | exact ksr_of_kr kr_impdef_bool_el3_sdd
             | exact ksr_of_kr kr_impdef_bool_tdosa2 | exact ksr_of_kr kr_impdef_bool_tdosa3
@@ -610,7 +667,8 @@ elab "ev_ku_read_pstate_bind" : tactic => do
   let some lhs := args[4]? | failure
   let lhs := lhs.consumeMData
   let lhsFn := lhs.getAppFn.consumeMData
-  unless lhsFn.isConstOf ``ArmFull.readReg || lhsFn.isConstOf ``Sail.ConcurrencyInterfaceV1.PreSail.readReg do failure
+  unless lhsFn.isConstOf ``ArmFull.readReg || lhsFn.isConstOf
+      ``Sail.ConcurrencyInterfaceV1.PreSail.readReg do failure
   unless lhs.getAppArgs.any (fun a => a.consumeMData.isConstOf ``ArmFull.Register.PSTATE) do failure
   evalTactic (← `(tactic| refine ku_bind_readPstate (fun _ _ _ => ?_)))
 

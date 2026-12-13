@@ -6,7 +6,8 @@ public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeeTran
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeePhysical
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 
-/-! Virtual-address data and instruction cache operations exclude decoder retry in every initial state. -/
+/-! Virtual-address data and instruction cache operations exclude decoder retry in every initial
+    state. -/
 
 public import IsaWitness.ModelIface.Step.Shims
 

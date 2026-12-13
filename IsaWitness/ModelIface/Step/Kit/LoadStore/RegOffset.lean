@@ -19,12 +19,13 @@ public section
 /-! # LOAD/STORE kit: register offset
 
 `execute_aarch64_instrs_memory_single_general_register` is `ExtendReg m ext shift 64` followed by the shared body
-(`reg_eq`) at draw sites 4546/4547. `ExtendReg` reads `X[m]`
-    (XZR for 31) and draws its two overwritten sites
+(`reg_eq`) at draw sites 4546/4547. `ExtendReg` reads `X[m]` (XZR for 31) and draws its two
+    overwritten sites
 (`AddSubExtend.extendReg_run`); the rest is `loadProg`/`storeProg` with no writeback. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem IsaWitness.Std.MemStep
+open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem
+    IsaWitness.Std.MemStep
 open IsaWitness.Std.Forms.AddSubShift (rd64)
 open IsaWitness.Std.Forms.AddSubExtend (regValue extendSites extendReg_run)
 set_option autoImplicit false
@@ -32,8 +33,9 @@ set_option autoImplicit false
 namespace IsaWitness.Std.LdstKit
 noncomputable section
 
-theorem xm_read (Rm : BitVec 5) (s : State) : X_read (Rm.toNat : Int) 64 s = .ok
-    (rd64 Rm s.regs) s := by
+theorem xm_read (Rm : BitVec 5) (s : State) : X_read (Rm.toNat : Int) 64 s = .ok (rd64 Rm s.regs) s
+    :=
+  by
   rw [IsaWitness.Std.Regs.x_read64_total_spec _ _ Rm.isLt]
   rfl
 
@@ -42,7 +44,8 @@ theorem regLoad_run (dsz regsize : Nat) (signed : Bool)
     (hr : regsize = 32 ∨ regsize = 64) (hfit : dsz ≤ regsize) (Rn Rt Rm : BitVec 5)
         (ext : ExtendType) (sh : Nat)
     (hsh : sh ≤ 4) (s : State) (hm : MemReady s) :
-    execute_aarch64_instrs_memory_single_general_register dsz ext Rm.toNat .MemOp_LOAD Rn.toNat false false regsize
+    execute_aarch64_instrs_memory_single_general_register dsz ext Rm.toNat .MemOp_LOAD Rn.toNat
+        false false regsize
       false sh signed Rt.toNat true false false s =
       (regLoadProg dsz regsize signed Rn Rt Rm ext sh).run s := by
   rw [reg_eq, regLoadProg, Prog.run_peek, run_bumps]
@@ -51,9 +54,10 @@ theorem regLoad_run (dsz regsize : Nat) (signed : Bool)
     (memReady_regs (bumpsState_regs _ _) hm)
 
 theorem regStore_run (dsz : Nat) (hd : dsz = 8 ∨ dsz = 16 ∨ dsz = 32 ∨ dsz = 64) (regsize : Nat)
-    (Rn Rt Rm : BitVec 5) (ext : ExtendType) (sh : Nat) (hsh : sh ≤ 4) (s : State)
-        (hm : MemReady s) :
-    execute_aarch64_instrs_memory_single_general_register dsz ext Rm.toNat .MemOp_STORE Rn.toNat false false regsize
+    (Rn Rt Rm : BitVec 5) (ext : ExtendType) (sh : Nat) (hsh : sh ≤ 4) (s : State) (hm : MemReady s)
+        :
+    execute_aarch64_instrs_memory_single_general_register dsz ext Rm.toNat .MemOp_STORE Rn.toNat
+        false false regsize
       false sh false Rt.toNat true false false s =
       (regStoreProg dsz Rn Rt Rm ext sh).run s := by
   rw [reg_eq, regStoreProg, Prog.run_peek, run_bumps]
@@ -81,8 +85,8 @@ theorem regStoreProg_reads (dsz : Nat) (Rn Rt Rm : BitVec 5) (ext : ExtendType) 
 theorem bumps_fx (ks : List Nat) {p : Prog} (h : Fx p) : Fx (bumps ks p) :=
   ⟨bumps_writes ks h.w, bumps_calls ks h.c, bumps_choices ks h.k⟩
 
-theorem regLoadProg_fx (dsz regsize : Nat) (signed : Bool) (Rn Rt Rm : BitVec 5)
-    (ext : ExtendType) (sh : Nat) :
+theorem regLoadProg_fx (dsz regsize : Nat) (signed : Bool) (Rn Rt Rm : BitVec 5) (ext : ExtendType)
+    (sh : Nat) :
     Fx (regLoadProg dsz regsize signed Rn Rt Rm ext sh) :=
   peek_fx fun _ => bumps_fx _ (loadProg_fx _ _ _ _ _ _ _ _ _ _ _ _)
 
@@ -100,7 +104,8 @@ theorem regDecode_run (ok b : Bool) (ks : List Nat) (k : Prog) (m : SailM Unit) 
   · simp only [regDecode, Bool.false_eq_true, ↓reduceIte]
     exact EodCases.eod_bind b _ undefProg s hb nrw aa64 rfl
   · simp only [regDecode, ↓reduceIte, run_bumps]
-    exact EodCases.eod_bind b m k _ (by rw [hr]; exact hb) (by rw [hr]; exact nrw) (by rw [hr]; exact aa64)
+    exact EodCases.eod_bind b m k _ (by rw [hr]; exact hb) (by rw [hr]; exact nrw)
+        (by rw [hr]; exact aa64)
       (hm _ hr)
 
 theorem regDecode_reads (ok b : Bool) (ks : List Nat) {k : Prog} (hk : k.Reads ldstReads) :
@@ -110,8 +115,9 @@ theorem regDecode_reads (ok b : Bool) (ks : List Nat) {k : Prog} (hk : k.Reads l
   · exact bumps_reads _ _ (EodCases.eodW_reads ldstReads_bti b hk)
   · exact EodCases.eodW_reads ldstReads_bti b (.raise fun _ _ _ => rfl)
 
-theorem regDecode_fx (ok b : Bool) (ks : List Nat) {k : Prog} (hk : Fx k) : Fx
-    (regDecode ok b ks k) := by
+theorem regDecode_fx (ok b : Bool) (ks : List Nat) {k : Prog} (hk : Fx k) : Fx (regDecode ok b ks k)
+    :=
+  by
   unfold regDecode
   split
   · exact bumps_fx _ (eodW_fx b hk)

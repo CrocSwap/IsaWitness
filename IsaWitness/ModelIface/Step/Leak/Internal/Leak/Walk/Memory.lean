@@ -3,7 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
-import all ArmFull
+import ArmFull
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
@@ -71,7 +71,9 @@ theorem readBytes_ok_present (n address : Nat) (s t : ReadState)
                 | zero => exact ⟨b, by simpa only [Nat.add_zero] using hb⟩
                 | succ i =>
                     obtain ⟨v, hv⟩ := bytes i (by omega)
-                    exact ⟨v, by simpa only [show address + (i + 1) = address + 1 + i by omega] using hv⟩
+                    exact ⟨v,
+                           by simpa only [show address + (i + 1) = address + 1 + i by omega]
+                               using hv⟩
 
 
 /-- A successful read can be replayed with the same value when its reached byte lookups agree. -/
@@ -153,16 +155,18 @@ set_option maxHeartbeats 200000
 private abbrev Request (n : Nat) :=
   Mem_read_request n 64 (BitVec 56) (Option TranslationInfo) arm_acc_type
 
-private def afterRead {n : Nat} (req : Request n)
-    (s : IsaWitness.Std.State) : IsaWitness.Std.State :=
-  { s with events := s.events.push (.memRead req.pa.toNat n (req.va.map (·.toNat)) req.access_kind req.tag) }
+private def afterRead {n : Nat} (req : Request n) (s : IsaWitness.Std.State) : IsaWitness.Std.State
+    :=
+  { s with events :=
+    s.events.push (.memRead req.pa.toNat n (req.va.map (·.toNat)) req.access_kind req.tag) }
 
 private theorem read_request_ok {n : Nat} (req : Request n) (s t : IsaWitness.Std.State)
     (out : Sail.Result (BitVec (8 * n) × Option Bool) Fault)
     (ran : (PreSail.sail_mem_read req : SailM _) s = .ok out t) :
     ∃ value, out = .Ok value ∧ t = afterRead req s ∧
-      (PreSail.readBytes n req.pa.toNat : SailM _) (afterRead req s) = .ok value
-          (afterRead req s) := by
+      (PreSail.readBytes n req.pa.toNat : SailM _) (afterRead req s) = .ok value (afterRead req s)
+          :=
+        by
   rw [PreSail.sail_mem_read_eq] at ran
   simp only [Bind.bind, EStateM.bind, Pure.pure, EStateM.pure, PreSail.logEvent_apply] at ran
   cases bytes : (PreSail.readBytes n req.pa.toNat : SailM _) (afterRead req s) with
@@ -247,19 +251,23 @@ theorem memRead_pairedSuccess {n : Nat} (req : Request n) :
   let event : Event := .memRead req.pa.toNat n (req.va.map (·.toNat)) req.access_kind req.tag
   obtain ⟨_, _, h₁, _⟩ := read_request_ok req s u a runLeft
   obtain ⟨_, _, h₂, _⟩ := read_request_ok req t v b runRight
-  have l : AppendsEvents s u [event] := by simp only [AppendsEvents, h₁, afterRead, Array.toList_push, event]
-  have r : AppendsEvents t v [event] := by simp only [AppendsEvents, h₂, afterRead, Array.toList_push, event]
+  have l : AppendsEvents s u [event] :=
+    by simp only [AppendsEvents, h₁, afterRead, Array.toList_push, event]
+  have r : AppendsEvents t v [event] :=
+    by simp only [AppendsEvents, h₂, afterRead, Array.toList_push, event]
   have l' := (eventDelta_of_appends leftAppend).symm.trans (eventDelta_of_appends l)
   have r' := (eventDelta_of_appends rightAppend).symm.trans (eventDelta_of_appends r)
   subst left right
   have same : ∀ i < n, s.mem.getD (req.pa.toNat + i) 0 = t.mem.getD (req.pa.toNat + i) 0 := by
     intro i hi
     exact read (req.pa.toNat + i) (by
-      simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, event, IsaWitness.Std.Leak.readBytes]
+      simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, event,
+                 IsaWitness.Std.Leak.readBytes]
       apply List.mem_range'.mpr
       exact ⟨i, hi, by simp [Nat.add_comm]⟩)
   have result := (paired_read_request req s t u v a b runLeft runRight same).1
-  exact ⟨result, rfl, by rw [h₁, h₂]; exact ⟨⟨views.regs, views.oracle, views.occurrences⟩, fun _ eq => eq⟩⟩
+  exact ⟨result, rfl, by rw [h₁, h₂]
+  exact ⟨⟨views.regs, views.oracle, views.occurrences⟩, fun _ eq => eq⟩⟩
 
 private abbrev WriteRequest (n : Nat) :=
   Mem_write_request n 64 (BitVec 56) (Option TranslationInfo) arm_acc_type
@@ -275,7 +283,8 @@ theorem memWrite_successAppends {n : Nat} (req : WriteRequest n) (value : BitVec
 theorem memWrite_pairedSuccess {n : Nat} (req : WriteRequest n) (value : BitVec (8 * n))
     (hv : req.value = some value) : PairedSuccess (PreSail.sail_mem_write req : SailM _) := by
   intro s t u v a b left right views runLeft runRight leftAppend rightAppend _
-  let event : Event := .memWrite req.pa.toNat n (req.va.map (·.toNat)) req.access_kind req.value req.tag
+  let event : Event :=
+    .memWrite req.pa.toNat n (req.va.map (·.toNat)) req.access_kind req.value req.tag
   have eventLeft := Mem.Store.sailMemWrite_run req value hv s
   have eventRight := Mem.Store.sailMemWrite_run req value hv t
   rw [eventLeft] at runLeft
@@ -335,7 +344,8 @@ private theorem pure_success {α : Type} {a b : α} {s t : IsaWitness.Std.State}
     (h : (pure a : SailM α) s = .ok b t) : a = b := (EStateM.Result.ok.inj h).1
 
 theorem physMemRead_success_status {ad : AddressDescriptor} {n : Nat} {acc : AccessDescriptor}
-    {ti : Option TranslationInfo} {s t : IsaWitness.Std.State} {out : PhysMemRetStatus × BitVec (8 * n)}
+    {ti : Option TranslationInfo} {s t : IsaWitness.Std.State}
+        {out : PhysMemRetStatus × BitVec (8 * n)}
     (h : PhysMemRead ad n acc ti s = .ok out t) : out.1 = CreatePhysMemRetStatus .Fault_None := by
   unfold PhysMemRead at h
   dsimp only at h
@@ -346,13 +356,16 @@ theorem physMemRead_success_status {ad : AddressDescriptor} {n : Nat} {acc : Acc
     · simpa only using (congrArg Prod.fst (pure_success h)).symm
     · obtain ⟨result, mid, step, ret⟩ := bind_success _ _ h
       change (PreSail.sail_mem_read
-        (read_request acc ti n ad.vaddress ad.paddress.address) : SailM _) s = .ok result mid at step
+        (read_request acc ti n ad.vaddress ad.paddress.address) : SailM
+            _) s = .ok result mid at step
       obtain ⟨⟨value, tag⟩, rfl, _, _⟩ := read_request_ok _ _ _ _ step
       simpa only using (congrArg Prod.fst (pure_success ret)).symm
 
 theorem physMemWrite_success_status {ad : AddressDescriptor} {n : Nat} {acc : AccessDescriptor}
-    {ti : Option TranslationInfo} {value : BitVec (8 * n)} {s t : IsaWitness.Std.State} {out : PhysMemRetStatus}
-    (h : PhysMemWrite ad n acc ti value s = .ok out t) : out = CreatePhysMemRetStatus .Fault_None := by
+    {ti : Option TranslationInfo} {value : BitVec (8 * n)} {s t : IsaWitness.Std.State}
+        {out : PhysMemRetStatus}
+    (h : PhysMemWrite ad n acc ti value s = .ok out t) : out = CreatePhysMemRetStatus .Fault_None :=
+      by
   unfold PhysMemWrite at h
   dsimp only at h
   split at h
@@ -362,7 +375,8 @@ theorem physMemWrite_success_status {ad : AddressDescriptor} {n : Nat} {acc : Ac
     · exact (pure_success h).symm
     · obtain ⟨result, mid, step, ret⟩ := bind_success _ _ h
       change (PreSail.sail_mem_write
-        (write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth value)) : SailM _)
+        (write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth value)) :
+            SailM _)
         s = .ok result mid at step
       rw [Mem.Store.sailMemWrite_run (write_request acc ti n ad.vaddress ad.paddress.address
         (Sail.BitVec.castWidth value)) (Sail.BitVec.castWidth value) rfl s] at step

@@ -32,7 +32,8 @@ private theorem undef_regs {α : Type} (u : Undef α) (label : ChoiceLabel) (s :
   cases u with
   | range lo hi =>
     by_cases h : lo ≤ hi <;>
-      simp only [Undef.run, undefined_range_at, PreSail.undefined_range_at, h, ite_true, ite_false] <;> rfl
+      simp only [Undef.run, undefined_range_at, PreSail.undefined_range_at, h, ite_true,
+                 ite_false] <;> rfl
   | model g => cases g <;> rfl
   | bits | bool | int | nat | real => rfl
 
@@ -107,7 +108,8 @@ theorem exceptionAction (e : Exc) : ActionRequires (exceptionReads e) e.run := b
   | fpAccessTrap el => exact ExceptionAdapterAgreement.fpAccessTrap mem el
   | takeException el record ret off => exact ExceptionEntryAgreement.takeException_agreement mem el record ret off
   | checkSupervisorTrap imm => exact ExceptionAdapterAgreement.supervisorTrap mem imm
-  | alignmentAbort va acc => exact actionRequires_run (ExceptionAbortAgreement.alignmentAbort va acc) mem
+  | alignmentAbort va acc => exact actionRequires_run (ExceptionAbortAgreement.alignmentAbort va
+                                                       acc) mem
 
 theorem barrierAction (b : Barrier) : ActionRequires [] (Call.barrier b).run := by
   unfold Call.run PreSail.sail_barrier
@@ -130,7 +132,8 @@ theorem callAgreementOfCover {V : List Loc} {kinds : List CallKind}
 theorem concreteDecodeProjection {form : Form} (W : FormWitness form)
     (hl : liftable systemProfile W.spec W.effects = true) {V : List Loc}
     (reads : {α : Type} → Call α → List Loc)
-    (receipts : ∀ {α : Type} (c : Call α), c.kind ∈ systemProfile.calls → ActionRequires (reads c) c.run)
+    (receipts : ∀ {α : Type} (c : Call α), c.kind ∈ systemProfile.calls → ActionRequires (reads c)
+     c.run)
     (covers : ∀ {α : Type} (c : Call α), c.kind ∈ systemProfile.calls → ∀ l ∈ reads c, l ∈ V)
     (base : ∀ l ∈ readClass systemProfile W.spec, l ∈ V) :
     ∀ c ∈ W.spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : W.spec.Fields)

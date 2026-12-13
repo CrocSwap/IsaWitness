@@ -85,7 +85,8 @@ private theorem ldrbImmU_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldrbImmU_noME x s ready off
     (configuration.stackEntry [4480, 4481, 4482] s 4463 4464 x.Rn ready off encoding matched)
@@ -108,7 +109,8 @@ private theorem ldrsbImmU_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldrsbImmU_noME x s ready off
     (configuration.stackEntry [4498, 4499, 4500] s 4463 4464 x.Rn ready off encoding matched)
@@ -131,7 +133,8 @@ private theorem ldrshImmU_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldrshImmU_noME x s ready off
     (configuration.stackEntry [4507, 4508, 4509] s 4463 4464 x.Rn ready off encoding matched)
@@ -154,7 +157,8 @@ private theorem ldrswImmU_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldrswImmU_noME x s ready off
     (configuration.stackEntry [4516, 4517, 4518] s 4463 4464 x.Rn ready off encoding matched)
@@ -177,7 +181,8 @@ private theorem strbImmU_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        writeBacking atMemory (base + offset x) (dbytes (dsz x)) (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
+        writeBacking atMemory (base + offset x) (dbytes (dsz x))
+            (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine strbImmU_noME x s ready off
     (configuration.stackEntry [4534, 4535, 4536] s 4463 4464 x.Rn ready off encoding matched)
@@ -199,7 +204,8 @@ private theorem strhImmU_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        writeBacking atMemory (base + offset x) (dbytes (dsz x)) (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
+        writeBacking atMemory (base + offset x) (dbytes (dsz x))
+            (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine strhImmU_noME x s ready off
     (configuration.stackEntry [4543, 4544, 4545] s 4463 4464 x.Rn ready off encoding matched)
@@ -245,7 +251,8 @@ private theorem ldur_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 x.Rn atRead.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atRead (base + offset x) (dbytes (dsz x)) (loadAccess 4614 4615 (tc x) decoded)) :
+        readBacking atRead (base + offset x) (dbytes (dsz x))
+            (loadAccess 4614 4615 (tc x) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldur_noME x s ready off
     (configuration.stackEntry [4616, 4617, 4618] s 4614 4615 x.Rn ready off encoding matched)
@@ -267,7 +274,8 @@ private theorem ldurb_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4614 4615 (tc x) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4614 4615 (tc x) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldurb_noME x s ready off
     (configuration.stackEntry [4619, 4620, 4621] s 4614 4615 x.Rn ready off encoding matched)
@@ -290,7 +298,8 @@ private theorem ldurh_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4614 4615 (tc x) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4614 4615 (tc x) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldurh_noME x s ready off
     (configuration.stackEntry [4622, 4623, 4624] s 4614 4615 x.Rn ready off encoding matched)
@@ -313,7 +322,8 @@ private theorem ldursh_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4614 4615 (tc x) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4614 4615 (tc x) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldursh_noME x s ready off
     (configuration.stackEntry [4628, 4629, 4630] s 4614 4615 x.Rn ready off encoding matched)
@@ -336,7 +346,8 @@ private theorem ldursw_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4614 4615 (tc x) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4614 4615 (tc x) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldursw_noME x s ready off
     (configuration.stackEntry [4631, 4632, 4633] s 4614 4615 x.Rn ready off encoding matched)
@@ -359,7 +370,8 @@ private theorem sturb_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        writeBacking atMemory (base + offset x) (dbytes (dsz x)) (storeAccess 4614 4615 (tc x) decoded)) :
+        writeBacking atMemory (base + offset x) (dbytes (dsz x))
+            (storeAccess 4614 4615 (tc x) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine sturb_noME x s ready off
     (configuration.stackEntry [4640, 4641, 4642] s 4614 4615 x.Rn ready off encoding matched)
@@ -381,7 +393,8 @@ private theorem sturh_branch_noME {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        writeBacking atMemory (base + offset x) (dbytes (dsz x)) (storeAccess 4614 4615 (tc x) decoded)) :
+        writeBacking atMemory (base + offset x) (dbytes (dsz x))
+            (storeAccess 4614 4615 (tc x) decoded)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine sturh_noME x s ready off
     (configuration.stackEntry [4643, 4644, 4645] s 4614 4615 x.Rn ready off encoding matched)

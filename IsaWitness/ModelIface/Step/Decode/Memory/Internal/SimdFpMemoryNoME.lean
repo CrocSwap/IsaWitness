@@ -10,7 +10,6 @@ import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorResultNoME
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.UserOnly.Contracts
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -69,6 +68,20 @@ theorem storeVector_noME (size : VectorTransferSize) (rt : Fin 32) (va : BitVec 
     exact checkedOfOk (value := ()) (state := final) (by simp only [completed, tail])
   · exact checkedOfTaken (state := t) (by simp only [fault])
 
+private def simdDescriptorState (first second : Nat) (s : State) : State :=
+  bumpState second (bumpState first s)
+
+/-- Exact SIMD/FP descriptor produced at the two source draw sites. -/
+def simdMemoryAccess (first second : Nat) (op : MemOp) (tag : Bool) (s : State) : AccessDescriptor
+    :=
+  let atDescriptor := simdDescriptorState first second s
+  accASIMD0 op false tag (adDraw atDescriptor) atDescriptor.regs
+
+/-- Exact state passed from the SIMD/FP descriptor construction to base selection. -/
+def simdMemoryBaseState (first second : Nat) (s : State) : State :=
+  let atDescriptor := simdDescriptorState first second s
+  skipState (accVectorSites atDescriptor.regs) (bumpState 769 atDescriptor)
+
 theorem simdMemoryBaseState_regs (first second : Nat) (s : State) :
     (simdMemoryBaseState first second s).regs = s.regs := by
   simp only [simdMemoryBaseState, simdDescriptorState, skipState_regs, bump_regs]
@@ -95,6 +108,11 @@ theorem simdMemoryBase_noME (first second : Nat) (op : MemOp) (rn : BitVec 5) (t
     (fun isSP aligned => checked_of_noME_noSee (stack isSP aligned))
         (fun isGPR => checked_of_noME_noSee (gpr isGPR))
 
+
+/-- A successful ordinary base selection, including the state after checking SP alignment. -/
+def SimdMemoryAddress (rn : BitVec 5) (s : State) (address : BitVec 64) (t : State) : Prop :=
+  (rn.toNat = 31 ∧ spBad s.regs = false ∧ t = spCheckState s ∧ address = t.regs.SP_EL0) ∨
+    (rn.toNat ≠ 31 ∧ t = s ∧ address = rd64 rn s.regs)
 
 theorem SimdMemoryAddress.regs {rn : BitVec 5} {s t : State} {address : BitVec 64}
     (selected : SimdMemoryAddress rn s address t) : t.regs = s.regs := by
@@ -125,16 +143,18 @@ open IsaWitness.Std.Forms.SimdFpUnsigned
 
 theorem ldrVectorU_noME {real : Type} [SailReal real] (x : Ldr.Fields) (s : State)
     (ready : UserReady Ldr.form s) (off : Debug.Off s)
-    (fp : FpAccessEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}))
-    (bti : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}))
+    (fp : FpAccessEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}))
+    (bti : TakenBtiEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}))
     (stack : ∀ t, AArch64_CheckFPEnabled ()
-      (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}) = .ok
-          () t →
+      (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}) = .ok () t
+          →
       LoadStackEntry x.rn (simdMemoryBaseState 4460 4461 t))
     (payload : ∀ size t address before, transferSize x.high x.size = some size →
       AArch64_CheckFPEnabled ()
-        (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}) = .ok
-            () t →
+        (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}) = .ok ()
+            t →
       SimdMemoryAddress x.rn (simdMemoryBaseState 4460 4461 t) address before →
       let action := Mem_read (address + offset size x.imm) size.bytes
         (simdMemoryAccess 4460 4461 .MemOp_LOAD (x.rn.toNat != 31) t)
@@ -156,16 +176,18 @@ theorem ldrVectorU_noME {real : Type} [SailReal real] (x : Ldr.Fields) (s : Stat
 
 theorem strVectorU_noME {real : Type} [SailReal real] (x : Str.Fields) (s : State)
     (ready : UserReady Str.form s) (off : Debug.Off s)
-    (fp : FpAccessEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}))
-    (bti : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}))
+    (fp : FpAccessEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}))
+    (bti : TakenBtiEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}))
     (stack : ∀ t, AArch64_CheckFPEnabled ()
-      (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}) = .ok
-          () t →
+      (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}) = .ok () t
+          →
       LoadStackEntry x.rn (simdMemoryBaseState 4460 4461 t))
     (payload : ∀ size t address before, transferSize x.high x.size = some size →
       AArch64_CheckFPEnabled ()
-        (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}) = .ok
-            () t →
+        (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}) = .ok ()
+            t →
       SimdMemoryAddress x.rn (simdMemoryBaseState 4460 4461 t) address before →
       let action := Mem_set (address + offset size x.imm) size.bytes
         (simdMemoryAccess 4460 4461 .MemOp_STORE (x.rn.toNat != 31) t)

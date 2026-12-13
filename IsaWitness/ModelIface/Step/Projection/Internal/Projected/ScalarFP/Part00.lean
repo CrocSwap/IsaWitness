@@ -14,26 +14,34 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 open IsaWitness.Std.UserView
 set_option autoImplicit false
 
-theorem IsaWitness.Std.Forms.ScalarFP.Fabs.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.Fabs.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.Fabs.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.ScalarFP.Fabs.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fabs.witness.spec IsaWitness.Std.Forms.ScalarFP.Fabs.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.Fadd.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.Fadd.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.Fadd.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.ScalarFP.Fadd.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fadd.witness.spec IsaWitness.Std.Forms.ScalarFP.Fadd.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.Fccmp.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.Fccmp.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.Fccmp.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.ScalarFP.Fccmp.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fccmp.witness.spec IsaWitness.Std.Forms.ScalarFP.Fccmp.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.Fccmpe.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.Fccmpe.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.Fccmpe.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.ScalarFP.Fccmpe.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fccmpe.witness.spec IsaWitness.Std.Forms.ScalarFP.Fccmpe.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.Fcmp.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.Fcmp.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.Fcmp.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.ScalarFP.Fcmp.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fcmp.witness.spec IsaWitness.Std.Forms.ScalarFP.Fcmp.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.Fcmpe.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.Fcmpe.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.Fcmpe.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.ScalarFP.Fcmpe.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fcmpe.witness.spec IsaWitness.Std.Forms.ScalarFP.Fcmpe.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.Fcsel.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.Fcsel.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.Fcsel.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.ScalarFP.Fcsel.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fcsel.witness.spec IsaWitness.Std.Forms.ScalarFP.Fcsel.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.Fcvt.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.Fcvt.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.Fcvt.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.ScalarFP.Fcvt.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Fcvt.witness.spec IsaWitness.Std.Forms.ScalarFP.Fcvt.witness.effects (by decide +kernel)

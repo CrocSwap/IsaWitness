@@ -46,8 +46,10 @@ private theorem scopedFaultValue (n : Nat) (fault : FaultRecord) :
       pure (fault, address, walk, bits) :
         SailME (FaultRecord × AddressDescriptor × TTWState × BitVec n)
           (FaultRecord × AddressDescriptor × TTWState × BitVec n)) := by
-  refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun _ => ?_
-  refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun _ => ?_
+  refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun _ =>
+      ?_
+  refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun _ =>
+      ?_
   refine scopedBindE (scopedMapE _ (scopedLiftSnapshot
     (by ev_known C6WalkQueryLeaf) (by ev_known S1WF))) fun _ => ?_
   exact scopedPureE _
@@ -78,7 +80,8 @@ theorem checkedS1Walk (f : FaultRecord) (params : S1TTWParams) (va : BitVec 64)
   apply scopedIteE
   · exact fun _ => scopedFaultValue _ _
   · intro _
-    refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun initial => ?_
+    refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun
+        initial => ?_
     refine scopedBindE ?_ fun descriptor => ?_
     · refine scopedBindE (scopedOccurrence 1595) fun label => ?_
       exact scopedMapE _ (scopedLiftSnapshot (checkedUnknownVector label _)
@@ -86,8 +89,10 @@ theorem checkedS1Walk (f : FaultRecord) (params : S1TTWParams) (va : BitVec 64)
     refine scopedBindE ?_ fun initialAddress => ?_
     · refine scopedBindE (scopedOccurrence 1596) fun label => ?_
       exact scopedLiftSnapshot (by ev_known C6WalkOracleLeaf) (by ev_known S1WF)
-    refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun mecid => ?_
-    refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun enabled => ?_
+    refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun
+        mecid => ?_
+    refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun
+        enabled => ?_
     refine scopedBindE ?_ fun address => ?_
     · apply scopedIteE
       · intro _
@@ -97,8 +102,10 @@ theorem checkedS1Walk (f : FaultRecord) (params : S1TTWParams) (va : BitVec 64)
     refine scopedBindE ?_ fun kind => ?_
     · refine scopedBindE (scopedOccurrence 1597) fun label => ?_
       exact scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)
-    refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun entry => ?_
-    refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun badAddress => ?_
+    refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun
+        entry => ?_
+    refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun
+        badAddress => ?_
     apply scopedIteE
     · exact fun _ => scopedFaultValue _ _
     · intro _
@@ -107,7 +114,8 @@ theorem checkedS1Walk (f : FaultRecord) (params : S1TTWParams) (va : BitVec 64)
           (checkedS1TableStep params va acc n initial)) fun final => ?_
       rcases final with ⟨_, _, descriptor, descType, fault, _, _, _, walkAddress, walk⟩
       simp only []
-      refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun oa => ?_
+      refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun
+          oa => ?_
       refine scopedBindE ?_ fun contiguousFault => ?_
       · apply scopedIteE
         · exact fun _ => scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)
@@ -124,11 +132,13 @@ theorem checkedS1Walk (f : FaultRecord) (params : S1TTWParams) (va : BitVec 64)
           · exact fun _ => scopedPureE _
           · intro _
             refine scopedBindE (scopedAssertE _ _) fun _ => ?_
-            refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun amec => ?_
+            refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF))
+                fun amec => ?_
             apply scopedIteE
             · exact fun _ => scopedPureE _
             · intro _
-              refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun badOutput => ?_
+              refine scopedBindE
+                  (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun badOutput => ?_
               apply scopedIteE
               · exact fun _ => scopedPureE _
               · intro _

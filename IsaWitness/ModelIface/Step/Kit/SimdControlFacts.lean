@@ -30,7 +30,8 @@ theorem ControlClosed.bumps {P : Prog → Prop} (closed : ControlClosed P) (site
 variable {P : Prog → Prop}
 
 theorem askEL2 (closed : ControlClosed P) {k : Bool → Prog} (h : ∀ b, P (k b)) : P
-    (SimdAccess.askEL2 k) := by
+    (SimdAccess.askEL2 k) :=
+  by
   unfold SimdAccess.askEL2 testRegs
   exact closed.test (closed.test
     (closed.bump (closed.test (h true)
@@ -38,21 +39,26 @@ theorem askEL2 (closed : ControlClosed P) {k : Bool → Prog} (h : ∀ b, P (k b
     (h true)) (h false)
 
 theorem askHost (closed : ControlClosed P) {k : Bool → Prog} (h : ∀ b, P (k b)) : P
-    (SimdAccess.askHost k) := by
-  have mode : P (SimdAccess.askEL2 fun enabled => if enabled then testRegs hostBits (k true) (k false) else k false) := by
+    (SimdAccess.askHost k) :=
+  by
+  have mode : P (SimdAccess.askEL2 fun enabled => if enabled then testRegs hostBits (k true)
+                 (k false) else k false) :=
+    by
     apply askEL2 closed
     intro enabled
     cases enabled
     · exact h false
     · exact closed.test (h true) (h false)
   unfold SimdAccess.askHost testRegs
-  exact closed.test (closed.test (closed.bump (closed.bumps _ mode)) (closed.bumps _ mode)) (h false)
+  exact closed.test (closed.test (closed.bump (closed.bumps _ mode)) (closed.bumps _ mode))
+      (h false)
 
 theorem askFullA64 (closed : ControlClosed P) {k : Bool → Prog} (h : ∀ b, P (k b)) :
     P (SimdAccess.askFullA64 k) := by
   let check3 := testRegs (fun r => !hasEL3 r || fullA64El3 r) (k true) (k false)
   have el3 : P check3 := closed.test (h true) (h false)
-  let check2 := SimdAccess.askEL2 fun enabled => if enabled then testRegs fullA64El2 check3 (k false) else check3
+  let check2 := SimdAccess.askEL2 fun enabled => if enabled then testRegs fullA64El2 check3
+      (k false) else check3
   have el2 : P check2 := by
     apply askEL2 closed
     intro enabled

@@ -43,7 +43,8 @@ theorem interruptPending_runs (s : State) (cfg : ReadyBtiStep.ExecutionConfig s.
   have uTune : (_get_HCR_EL2_Type_TGE (Register.HCR_EL2.get u.regs) == 0#1) =
       !hcrTge s.regs := by
     rw [uRegs]
-    rcases BitVec.eq_zero_or_eq_one (_get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s.regs)) with zero | one
+    rcases BitVec.eq_zero_or_eq_one (_get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s.regs)) with zero
+        | one
     <;> change (_ == 0#1) = !(_ == 1#1)
     · rw [zero]; rfl
     · rw [one]; rfl
@@ -67,7 +68,8 @@ theorem interruptPending_runs (s : State) (cfg : ReadyBtiStep.ExecutionConfig s.
     have qRun := elUsing_run EL2 q el2_ne
     rw [qEL] at qRun
     unfold IsVirtualSErrorPending
-    simp only [Bind.bind, EStateM.bind, qRun, Bool.false_eq_true, ↓reduceIte, BtiStep.bumpsState_regs,
+    simp only [Bind.bind, EStateM.bind, qRun, Bool.false_eq_true, ↓reduceIte,
+               BtiStep.bumpsState_regs,
       PreSail.readReg_apply, pure, EStateM.pure, same, sites]
   have irqDraw (q : State) : ∃ output, VirtualIRQPending () q = .ok output (bumpState 8 q) :=
     ⟨_, rfl⟩
@@ -89,7 +91,8 @@ theorem interruptPending_runs (s : State) (cfg : ReadyBtiStep.ExecutionConfig s.
     have e1 := sErr (bumpState 8 u) uRegs
     have e2 := sErr (bumpState 8 (bumpState 8 u)) uRegs
     cases pending : (_get_HCR_EL2_Type_VSE (Register.HCR_EL2.get s.regs) == 1#1) <;>
-      try simp only [e0, e1, e2, pending, ↓reduceIte, Bool.false_eq_true, EStateM.bind, EStateM.pure,
+      try simp only [e0, e1, e2, pending, ↓reduceIte, Bool.false_eq_true, EStateM.bind,
+                     EStateM.pure,
         PreSail.readReg_apply, BtiStep.bumpsState_regs, regsStable, uRegs]
   all_goals exact ⟨_, _, rfl, by simp only [BtiStep.bumpsState_regs, regsStable, uRegs]⟩
 

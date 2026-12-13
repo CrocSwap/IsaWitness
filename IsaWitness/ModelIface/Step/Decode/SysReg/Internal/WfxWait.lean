@@ -51,7 +51,8 @@ theorem checkWfxTrap_run (event : Bool) (el : BitVec 2) (s : State)
     (route : el = EL1 ∨ (el = EL2 ∧ el2At s.regs = true) ∨ (el = EL3 ∧ hasEL3 s.regs = true)) :
     AArch64_CheckForWFxTrap el (wfxType event) s =
       let t := wfxTrapCheckState el s
-      if wfxTrapControl event el s.regs then AArch64_WFxTrap (wfxType event) el t else .ok () t := by
+      if wfxTrapControl event el s.regs then AArch64_WFxTrap (wfxType event) el t else .ok () t :=
+        by
   let t := bumpState 727 s
   obtain ⟨v, hv⟩ := undef_pure .bool trivial (nextLabel 727 s) t
   have draw : undefined_bool_at (nextLabel 727 s) () t = .ok v t := hv
@@ -66,10 +67,12 @@ theorem checkWfxTrap_run (event : Bool) (el : BitVec 2) (s : State)
   have tDef : bumpState 727 s = t := rfl
   rcases route with rfl | ⟨rfl, _⟩ | ⟨rfl, _⟩
   all_goals
-    cases event <;> simp (config := {decide := true}) only [AArch64_CheckForWFxTrap, Regime.haveEL_run,
+    cases event <;> simp (config := {decide := true}) only [AArch64_CheckForWFxTrap,
+                                                            Regime.haveEL_run,
       available, ArmFull.assert, PreSail.assert, Bind.bind, EStateM.bind, pure, EStateM.pure,
       ↓reduceIte, occLabel_run, tDef, draw, wfxType, Bool.false_eq_true, wfxTrapCheckState,
-      wfxTrapControl, bank, PreSail.readReg_apply, tRegs] <;> split <;> simp_all only [↓reduceIte, EStateM.pure]
+      wfxTrapControl, bank, PreSail.readReg_apply, tRegs] <;> split <;> simp_all only
+      [↓reduceIte, EStateM.pure]
 
 
 def WaitTrapEdge (event : Bool) (r : Regs) : Prop :=
@@ -91,7 +94,8 @@ theorem waitAction_ok (event : Bool) (timeout : Int) (s : State) :
     cases flag : (Register.EventRegister.get s.regs == 1#1) <;> cases poll <;>
     simp only [waitAction, WaitForEvent, WaitForInterrupt, HaveFeatWFxT, feature_run, enabled,
       IsEventRegisterSet, PreSail.readReg_apply, Bind.bind, EStateM.bind, EStateM.pure, pure,
-      flag, polled, Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte, EnterLowPowerState]
+      flag, polled, Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte,
+          EnterLowPowerState]
   all_goals exact ⟨_, rfl⟩
 
 def wfxAfterEL1 (event : Bool) (timeout : Int) : SailM Unit := do
@@ -147,7 +151,8 @@ private theorem wfx_finish (event : Bool) (timeout : Int) (r : Regs) (t : State)
                  waitAction event timeout : SailM Unit) t) := by
   have check := Regime.haveEL_run EL3 t
   rw [checked, haveEL3_eq r cfg.noAArch32Above] at check
-  have wait (u : State) : NoME (waitAction event timeout) u ∧ NoSee (waitAction event timeout u) := by
+  have wait (u : State) : NoME (waitAction event timeout) u ∧ NoSee (waitAction event timeout u) :=
+    by
     obtain ⟨out, ran⟩ := waitAction_ok event timeout u
     exact ⟨noME_of_ok ran, by rw [ran]; trivial⟩
   cases present : hasEL3 r
@@ -186,7 +191,8 @@ theorem wfxCascade_noME (event : Bool) (timeout : Int) (s : State)
         host, Bool.not_false, ↓reduceIte, pure, EStateM.pure, finish])
         (wfx_with_continuation event EL2 hostState s.regs stableHost cfg (.inr (.inl ⟨rfl, en⟩))
           trap finish (fun u same => wfx_finish event timeout s.regs u same cfg trap))
-    · exact outcomes_of_eq (by simp only [wfxAfterEL1, Bind.bind, EStateM.bind, ran2, en, ranHost, host,
+    · exact outcomes_of_eq (by simp only [wfxAfterEL1, Bind.bind, EStateM.bind, ran2, en, ranHost,
+                                          host,
         Bool.not_true, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure, finish])
         (wfx_finish event timeout s.regs hostState stableHost cfg trap)
 

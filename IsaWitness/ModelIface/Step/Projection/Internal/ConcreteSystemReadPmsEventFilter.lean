@@ -16,7 +16,9 @@ set_option autoImplicit false
 public section
 
 theorem Leaf.ArmFull.Functions.__get_PMSNEVFR_EL1 :
-    prop_stmt% @_root_.ArmFull.Functions.__get_PMSNEVFR_EL1 (@Agreement IsaWitness.Std.UserView.ConcreteSystemReadScope.direct) := by
+    prop_stmt% @_root_.ArmFull.Functions.__get_PMSNEVFR_EL1
+        (@Agreement IsaWitness.Std.UserView.ConcreteSystemReadScope.direct) :=
+      by
   intros
   unfold _root_.ArmFull.Functions.__get_PMSNEVFR_EL1
   systemReadStep

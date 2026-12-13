@@ -24,7 +24,8 @@ theorem pairOverlap_run (overlap : Bool) (m : PairAction → SailM Unit) (k : Pa
   cases overlap
   · exact after _ s rfl
   · have ready : (bumpState 1197 s).regs = s.regs := rfl
-    simp only [pairOverlap, pairOverlapModel, Bool.true_eq, ↓reduceIte, Prog.run_choose, occLabel_run,
+    simp only [pairOverlap, pairOverlapModel, Bool.true_eq, ↓reduceIte, Prog.run_choose,
+               occLabel_run,
       Undef.run, Bind.bind, EStateM.bind, PreSail.undefined_range_at, PreSail.chooseAt, get, getThe,
       MonadStateOf.get, EStateM.get, Pure.pure, EStateM.pure,
       show (0 : Int) ≤ 2 by decide, ite_true]
@@ -40,7 +41,8 @@ theorem pairOverlapModel_eq (overlap : Bool) (m : Bool → SailM Unit) (message 
       let unknown ← ((do
         if overlap then
           let c ← ConstrainUnpredictable .Unpredictable_LDPOVERLAP
-          ArmFull.assert ((c == .Constraint_UNKNOWN) || ((c == .Constraint_UNDEF) || (c == .Constraint_NOP)))
+          ArmFull.assert
+              ((c == .Constraint_UNKNOWN) || ((c == .Constraint_UNDEF) || (c == .Constraint_NOP)))
             message
           match c with
           | .Constraint_UNKNOWN => pure true
@@ -68,10 +70,12 @@ theorem pairOverlapModel_eq (overlap : Bool) (m : Bool → SailM Unit) (message 
         Bool.or_true, Bool.true_eq, pure_bind, bind_assoc, EndOfInstruction]
       rfl
     · by_cases r1 : (Sail.Int.toNatChecked rank == 1) = true
-      · simp only [r0, r1, pairAction, Bool.false_eq_true, ↓reduceIte, ArmFull.assert, PreSail.assert,
+      · simp only [r0, r1, pairAction, Bool.false_eq_true, ↓reduceIte, ArmFull.assert,
+                   PreSail.assert,
           Bool.or_true, Bool.true_eq, pure_bind, bind_assoc]
         rfl
-      · simp only [r0, r1, pairAction, Bool.false_eq_true, ↓reduceIte, ArmFull.assert, PreSail.assert,
+      · simp only [r0, r1, pairAction, Bool.false_eq_true, ↓reduceIte, ArmFull.assert,
+                   PreSail.assert,
           Bool.true_or, Bool.true_eq, pure_bind, bind_assoc]
         rfl
 

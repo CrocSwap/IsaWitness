@@ -6,7 +6,6 @@ public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpEffectNoM
 
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpEffectNoME
 meta import Lean.Elab.Tactic
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -20,6 +19,18 @@ set_option maxRecDepth 12000
 set_option maxHeartbeats 4000000
 
 namespace Effects
+theorem earlyRaises_bind {r α β : Type} (m : Early r α) (k : α → Early r β)
+    (first : RaisesNoSee m.run) (rest : ∀ a, RaisesNoSee (k a).run) :
+    RaisesNoSee (m >>= k).run := by
+  change RaisesNoSee (m.run >>= fun result => match result with
+    | .ok v => (k v).run
+    | .error e => pure (.error e))
+  apply raisesNoSee_bind _ _ first
+  intro result
+  cases result with
+  | ok v => exact rest v
+  | error e => exact True.intro
+
 theorem earlyRaises_map {r α β : Type} (f : α → β) (m : Early r α)
     (checked : RaisesNoSee m.run) : RaisesNoSee (f <$> m).run := by
   change RaisesNoSee (m >>= fun a => pure (f a)).run

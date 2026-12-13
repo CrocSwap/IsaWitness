@@ -38,7 +38,8 @@ set_option linter.unusedSimpArgs false
 def WaitTrapOutcome (event : Bool) (r : Regs) : Prop :=
   ∀ el (t : State), t.regs = r →
     (el = EL1 ∨ (el = EL2 ∧ el2At r = true) ∨ (el = EL3 ∧ hasEL3 r = true)) →
-    ∃ final, AArch64_WFxTrap (wfxType event) el t = .error (.User (.Error_ExceptionTaken ())) final ∧ CycleEpilogueReady final
+    ∃ final, AArch64_WFxTrap (wfxType event) el t = .error (.User (.Error_ExceptionTaken ())) final
+        ∧ CycleEpilogueReady final
 
 
 private theorem waitTrapEdge_of_outcome {event : Bool} {r : Regs} (h : WaitTrapOutcome event r) :
@@ -58,7 +59,8 @@ theorem waitAction_ready (event : Bool) (timeout : Int) (s : State) (phase : Cyc
     cases flag : (Register.EventRegister.get s.regs == 1#1) <;> cases poll <;>
     simp only [waitAction, WaitForEvent, WaitForInterrupt, HaveFeatWFxT, feature_run, enabled,
       IsEventRegisterSet, PreSail.readReg_apply, Bind.bind, EStateM.bind, EStateM.pure, pure,
-      flag, polled, Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte, EnterLowPowerState]
+      flag, polled, Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte,
+          EnterLowPowerState]
   all_goals refine .inl ⟨(), _, rfl, ?_⟩
   all_goals first
     | exact phase
@@ -73,7 +75,9 @@ private theorem wfx_continue_ready (event : Bool) (el : BitVec 2) (t : State) (r
     (possible : el = EL1 ∨ (el = EL2 ∧ el2At r = true) ∨ (el = EL3 ∧ hasEL3 r = true))
     (trap : WaitTrapOutcome event r) (next : SailM Unit)
     (rest : ∀ u, u.regs = r → MemoryBodyOutcome CycleExecReady (next u)) :
-    MemoryBodyOutcome CycleExecReady ((AArch64_CheckForWFxTrap el (wfxType event) >>= fun _ => next) t) := by
+    MemoryBodyOutcome CycleExecReady ((AArch64_CheckForWFxTrap el (wfxType event) >>= fun _ =>
+                                       next) t) :=
+      by
   let t' := wfxTrapCheckState el t
   have actual := checkWfxTrap_run event el t (checked.symm ▸ cfg) (checked.symm ▸ possible)
   have stable : t'.regs = r := (wfxTrapCheckState_regs el t).trans checked
@@ -92,22 +96,26 @@ private theorem wfx_continue_ready (event : Bool) (el : BitVec 2) (t : State) (r
 private theorem wfx_finish_ready (event : Bool) (timeout : Int) (r : Regs) (t : State)
     (checked : t.regs = r) (cfg : ReadyBtiStep.ExecutionConfig r) (trap : WaitTrapOutcome event r)
     (ready : ∀ u : State, u.regs = r → CycleExecReady u) :
-    MemoryBodyOutcome CycleExecReady ((do if ← HaveEL EL3 then AArch64_CheckForWFxTrap EL3 (wfxType event)
+    MemoryBodyOutcome CycleExecReady
+        ((do if ← HaveEL EL3 then AArch64_CheckForWFxTrap EL3 (wfxType event)
                                           waitAction event timeout : SailM Unit) t) := by
   have check := Regime.haveEL_run EL3 t
   rw [checked, haveEL3_eq r cfg.noAArch32Above] at check
   cases present : hasEL3 r
   · exact hintBody_eq (by simp only [Bind.bind, EStateM.bind, check, present,
-      Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]) (waitAction_ready event timeout t (ready t checked))
+      Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure]) (waitAction_ready event timeout t (ready
+          t checked))
   · exact hintBody_eq (by simp only [Bind.bind, EStateM.bind, check, present, ↓reduceIte])
       (wfx_continue_ready event EL3 t r checked cfg (.inr (.inr ⟨rfl, present⟩))
-        trap (waitAction event timeout) (fun u same => waitAction_ready event timeout u (ready u same)))
+        trap (waitAction event timeout) (fun u same => waitAction_ready event timeout u
+                                         (ready u same)))
 
 theorem wfxCascade_ready (event : Bool) (timeout : Int) (s : State)
     (cfg : ReadyBtiStep.ExecutionConfig s.regs) (trap : WaitTrapOutcome event s.regs) :
     CycleExecReady s → MemoryBodyOutcome CycleExecReady (wfxCascade event timeout s) := by
   intro phase
-  have ready (u : State) (same : u.regs = s.regs) : CycleExecReady u := cycleExecReady_sameRegs same phase
+  have ready (u : State) (same : u.regs = s.regs) : CycleExecReady u :=
+    cycleExecReady_sameRegs same phase
   unfold wfxCascade
   apply wfx_continue_ready event EL1 s s.regs rfl cfg (.inl rfl) trap
   intro t same
@@ -134,7 +142,8 @@ theorem wfxCascade_ready (event : Bool) (timeout : Int) (s : State)
         host, Bool.not_false, ↓reduceIte, pure, EStateM.pure, finish])
         (wfx_continue_ready event EL2 hostState s.regs stableHost cfg (.inr (.inl ⟨rfl, en⟩))
           trap finish (fun u same => wfx_finish_ready event timeout s.regs u same cfg trap ready))
-    · exact hintBody_eq (by simp only [wfxAfterEL1, Bind.bind, EStateM.bind, ran2, en, ranHost, host,
+    · exact hintBody_eq (by simp only [wfxAfterEL1, Bind.bind, EStateM.bind, ran2, en, ranHost,
+                                       host,
         Bool.not_true, Bool.false_eq_true, ↓reduceIte, pure, EStateM.pure, finish])
         (wfx_finish_ready event timeout s.regs hostState stableHost cfg trap ready)
 
@@ -160,7 +169,8 @@ theorem hintWfe_ready (delay : Int) (s : State)
   have event : IsEventRegisterSet () d = .ok (Register.EventRegister.get s.regs == 1#1) d := rfl
   let start : SailM Unit := Hint_WFE delay .WFxType_WFE
   show MemoryBodyOutcome CycleExecReady (start s)
-  have skip (t : State) (kept : t.regs = s.regs) : MemoryBodyOutcome CycleExecReady (EndOfInstruction () t) :=
+  have skip (t : State) (kept : t.regs = s.regs) : MemoryBodyOutcome CycleExecReady
+      (EndOfInstruction () t) :=
     .inr ⟨t, rfl, exec_to_end (cycleExecReady_sameRegs kept phase)⟩
   let cleared := {d with regs := Register.EventRegister.set 0#1 d.regs}
   have clearRun : ClearEventRegister () d = .ok () cleared := rfl
@@ -172,26 +182,34 @@ theorem hintWfe_ready (delay : Int) (s : State)
     cases probe : featureAt s.regs .FEAT_WFxT
     · obtain ⟨seed, label734⟩ := nextBits d
       have tail := wfeTail_eq delay seed (middle d) cfg noTwed (waitTrapEdge_of_outcome trap)
-      refine hintBody_eq ?_ (wfxCascade_ready true delay (middle d) cfg trap (cycleExecReady_sameRegs (s := s) rfl phase))
+      refine hintBody_eq ?_
+          (wfxCascade_ready true delay (middle d) cfg trap
+           (cycleExecReady_sameRegs (s := s) rfl phase))
       rw [← tail]
       simp only [start, Hint_WFE, Bind.bind, EStateM.bind, occLabel_run, aDef, bDef, cDef, dDef,
         drawA, drawB, drawC, drawD, event, set, feature, probe, middleDef, label734,
         pure, EStateM.pure, Bool.false_eq_true, ↓reduceIte, wfeTail]
     · cases ended : elapsed
       · obtain ⟨seed, label734⟩ := nextBits (bumpState 8 d)
-        have tail := wfeTail_eq delay seed (middle (bumpState 8 d)) cfg noTwed (waitTrapEdge_of_outcome trap)
-        refine hintBody_eq ?_ (wfxCascade_ready true delay (middle (bumpState 8 d)) cfg trap (cycleExecReady_sameRegs (s := s) rfl phase))
+        have tail := wfeTail_eq delay seed (middle (bumpState 8 d)) cfg noTwed
+            (waitTrapEdge_of_outcome trap)
+        refine hintBody_eq ?_
+            (wfxCascade_ready true delay (middle (bumpState 8 d)) cfg trap
+             (cycleExecReady_sameRegs (s := s) rfl phase))
         rw [← tail]
         simp only [start, Hint_WFE, Bind.bind, EStateM.bind, occLabel_run, aDef, bDef, cDef, dDef,
-          drawA, drawB, drawC, drawD, event, set, feature, probe, timeout, ended, middleDef, label734,
+          drawA, drawB, drawC, drawD, event, set, feature, probe, timeout, ended, middleDef,
+              label734,
           pure, EStateM.pure, Bool.false_eq_true, ↓reduceIte, wfeTail]
       · exact hintBody_eq (by simp only [start, Hint_WFE, Bind.bind, EStateM.bind, occLabel_run,
-          aDef, bDef, cDef, dDef, drawA, drawB, drawC, drawD, event, set, feature, probe, timeout, ended,
+          aDef, bDef, cDef, dDef, drawA, drawB, drawC, drawD, event, set, feature, probe, timeout,
+              ended,
           pure, EStateM.pure, Bool.false_eq_true, ↓reduceIte]) (skip (bumpState 8 d) rfl)
   · have actual : start s = .ok () cleared := by
       simp only [start, Hint_WFE, Bind.bind, EStateM.bind, occLabel_run, aDef, bDef, cDef, dDef,
         drawA, drawB, drawC, drawD, event, set, ↓reduceIte, clearRun]
-    exact .inl ⟨(), cleared, actual, cycleExecReady_EventRegister d 0#1 (cycleExecReady_sameRegs (s := s) rfl phase)⟩
+    exact .inl ⟨(), cleared, actual,
+                cycleExecReady_EventRegister d 0#1 (cycleExecReady_sameRegs (s := s) rfl phase)⟩
 
 theorem hintWfi_ready (timeout : Int) (s : State)
     (cfg : ReadyBtiStep.ExecutionConfig s.regs) (noTme : featureAt s.regs .FEAT_TME = false)
@@ -204,14 +222,18 @@ theorem hintWfi_ready (timeout : Int) (s : State)
     rw [HaveFeatWFxT, feature_run, held]
   have quiet (t : State) (stable : t.regs = s.regs) :
       MemoryBodyOutcome CycleExecReady (wfiTail timeout t) :=
-    hintBody_eq (wfiTail_eq t timeout (stable.symm ▸ cfg) (waitTrapEdge_of_outcome (stable.symm ▸ trap)))
-      (wfxCascade_ready false timeout t (stable.symm ▸ cfg) (stable.symm ▸ trap) (cycleExecReady_sameRegs stable phase))
-  have skip (t : State) (kept : t.regs = s.regs) : MemoryBodyOutcome CycleExecReady (EndOfInstruction () t) :=
+    hintBody_eq
+        (wfiTail_eq t timeout (stable.symm ▸ cfg) (waitTrapEdge_of_outcome (stable.symm ▸ trap)))
+      (wfxCascade_ready false timeout t (stable.symm ▸ cfg) (stable.symm ▸ trap)
+       (cycleExecReady_sameRegs stable phase))
+  have skip (t : State) (kept : t.regs = s.regs) : MemoryBodyOutcome CycleExecReady
+      (EndOfInstruction () t) :=
     .inr ⟨t, rfl, exec_to_end (cycleExecReady_sameRegs kept phase)⟩
   cases irq : pending
   · cases hasTimeout : featureAt s.regs .FEAT_WFxT
     · exact hintBody_eq (by simp only [Hint_WFI, HaveTME, feature_run, noTme, irqRun, irq, feat,
-        hasTimeout, Bool.false_eq_true, ↓reduceIte, Bind.bind, EStateM.bind, pure, EStateM.pure, wfiTail])
+        hasTimeout, Bool.false_eq_true, ↓reduceIte, Bind.bind, EStateM.bind, pure, EStateM.pure,
+            wfiTail])
         (quiet sample held)
     · cases timeoutReached : elapsed
       · exact hintBody_eq (by simp only [Hint_WFI, HaveTME, feature_run, noTme, irqRun, irq, feat,
@@ -221,7 +243,8 @@ theorem hintWfi_ready (timeout : Int) (s : State)
           hasTimeout, tRun, timeoutReached, Bool.false_eq_true, ↓reduceIte, Bind.bind, EStateM.bind,
           pure, EStateM.pure]) (skip (bumpState 8 sample) held)
   · exact hintBody_eq (by simp only [Hint_WFI, HaveTME, feature_run, noTme, irqRun, irq,
-      Bool.false_eq_true, ↓reduceIte, Bind.bind, EStateM.bind, pure, EStateM.pure]) (skip sample held)
+      Bool.false_eq_true, ↓reduceIte, Bind.bind, EStateM.bind, pure,
+          EStateM.pure]) (skip sample held)
 
 end IsaWitness.Std.UserView.Decode
 end

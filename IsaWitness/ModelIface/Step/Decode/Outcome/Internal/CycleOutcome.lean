@@ -27,7 +27,8 @@ theorem cycleExecReady_sameRegs {s t : State} (regs : t.regs = s.regs)
   obtain ⟨step, security⟩ := (cycleExecReady_iff s).1 ready
   exact (cycleExecReady_iff t).2 ⟨CycleReads.stepReady_same_regs regs step, regs.symm ▸ security⟩
 
-/-- A successful model action carries its ordinary-state readiness and cannot retry or throw SError. -/
+/-- A successful model action carries its ordinary-state readiness and cannot retry or throw SError.
+    -/
 theorem cycleDecodeOutcome_of_ok {α : Type} {I E : State → Prop} {action : SailM α}
     {s t : State} {value : α} (actual : action s = .ok value t) (ready : I t) :
     AvoidsSErrorAt action s ∧ NoSee (action s) ∧ CycleOutcomeReady I E (action s) := by
@@ -46,7 +47,8 @@ theorem cycleDecodeOutcome_of_taken {α : Type} {I E : State → Prop} {action :
   · rw [actual]
     exact ⟨rfl, ready⟩
 
-/-- Undefined is handled by the cycle and therefore requires execution readiness at the actual raise state. -/
+/-- Undefined is handled by the cycle and therefore requires execution readiness at the actual raise
+    state. -/
 theorem cycleDecodeOutcome_of_undefined {α : Type} {I E : State → Prop} {action : SailM α}
     {s t : State} (actual : action s = .error (.User (.Error_Undefined ())) t) (ready : I t) :
     AvoidsSErrorAt action s ∧ NoSee (action s) ∧ CycleOutcomeReady I E (action s) := by

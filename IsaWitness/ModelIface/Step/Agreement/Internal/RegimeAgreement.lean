@@ -5,7 +5,6 @@ module
 public import IsaWitness.ModelIface.Step.Agreement.Internal.SequentialAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 /-! Agreement for execution-state, host, and exception-level queries. -/
 
@@ -22,6 +21,10 @@ set_option autoImplicit false
 set_option maxHeartbeats 900000
 
 open Regime SimdAccess
+
+@[expose] public def regimeReads : List Loc :=
+  [.field .FeatureImpl, .bBitVec_32 .SCR, .bBitVec_64 .SCR_EL3, .bBitVec_64 .HCR_EL2,
+    .pstate .EL, .pstate .nRW]
 
 private structure RegimeInputs (a b : Regs) : Prop where
   feat : a.FeatureImpl = b.FeatureImpl
@@ -174,7 +177,8 @@ private theorem read64_agreement {α : Type} {V : List Loc}
     (finish : ∀ value, ActionAgreement V SameNonRegs (next value)) :
     ActionAgreement V SameNonRegs (readReg (Regs.ref_BitVec_64 reg) >>= next) := by
   intro s t ha hm
-  change ResRel V SameNonRegs (next (s.regs.bank_BitVec_64 reg) s) (next (t.regs.bank_BitVec_64 reg) t)
+  change ResRel V SameNonRegs (next (s.regs.bank_BitVec_64 reg) s)
+      (next (t.regs.bank_BitVec_64 reg) t)
   rw [agree_b64 ha reg has]
   exact finish _ s t ha hm
 
@@ -271,8 +275,9 @@ private theorem elStateAny_run (el : BitVec 2) (secure : Bool) (s : State) :
       PreSail.assert, sail_ite_apply, pure_apply, bind, EStateM.bind] <;> rfl
 
 private theorem elStateAny_agreement {V : List Loc} (mem : ∀ l ∈ regimeReads, l ∈ V)
-    (el : BitVec 2) (secure : Bool) : ActionAgreement V SameNonRegs
-        (ELStateUsingAArch32 el secure) := by
+    (el : BitVec 2) (secure : Bool) : ActionAgreement V SameNonRegs (ELStateUsingAArch32 el secure)
+        :=
+      by
   intro s t ha hm
   rw [elStateAny_run, elStateAny_run]
   let s' := bumpState 488 (bumpState 487 s)
@@ -301,15 +306,20 @@ public theorem allPstate_agree {V : List Loc} {a b : Regs} (ha : Agree V a b)
     (mem : ∀ l ∈ Mem.CallFootprintCore.allPStateLocs, l ∈ V) :
     a.PSTATE = b.PSTATE := by
   have nzcv := ha .nzcv (mem _ (by decide))
-  have hN : a.PSTATE.N = b.PSTATE.N := @congrArg Regs _ (Loc.nzcv.copy a b) b (fun r => r.PSTATE.N) nzcv
-  have hZ : a.PSTATE.Z = b.PSTATE.Z := @congrArg Regs _ (Loc.nzcv.copy a b) b (fun r => r.PSTATE.Z) nzcv
-  have hC : a.PSTATE.C = b.PSTATE.C := @congrArg Regs _ (Loc.nzcv.copy a b) b (fun r => r.PSTATE.C) nzcv
-  have hV : a.PSTATE.V = b.PSTATE.V := @congrArg Regs _ (Loc.nzcv.copy a b) b (fun r => r.PSTATE.V) nzcv
+  have hN : a.PSTATE.N = b.PSTATE.N :=
+    @congrArg Regs _ (Loc.nzcv.copy a b) b (fun r => r.PSTATE.N) nzcv
+  have hZ : a.PSTATE.Z = b.PSTATE.Z :=
+    @congrArg Regs _ (Loc.nzcv.copy a b) b (fun r => r.PSTATE.Z) nzcv
+  have hC : a.PSTATE.C = b.PSTATE.C :=
+    @congrArg Regs _ (Loc.nzcv.copy a b) b (fun r => r.PSTATE.C) nzcv
+  have hV : a.PSTATE.V = b.PSTATE.V :=
+    @congrArg Regs _ (Loc.nzcv.copy a b) b (fun r => r.PSTATE.V) nzcv
   have hD : a.PSTATE.D = b.PSTATE.D := agree_pstateField ha .D (mem _ (by decide))
   have hA : a.PSTATE.A = b.PSTATE.A := agree_pstateField ha .A (mem _ (by decide))
   have hI : a.PSTATE.I = b.PSTATE.I := agree_pstateField ha .I (mem _ (by decide))
   have hF : a.PSTATE.F = b.PSTATE.F := agree_pstateField ha .F (mem _ (by decide))
-  have hEXLOCK : a.PSTATE.EXLOCK = b.PSTATE.EXLOCK := agree_pstateField ha .EXLOCK (mem _ (by decide))
+  have hEXLOCK : a.PSTATE.EXLOCK = b.PSTATE.EXLOCK :=
+    agree_pstateField ha .EXLOCK (mem _ (by decide))
   have hPAN : a.PSTATE.PAN = b.PSTATE.PAN := agree_pstateField ha .PAN (mem _ (by decide))
   have hUAO : a.PSTATE.UAO = b.PSTATE.UAO := agree_pstateField ha .UAO (mem _ (by decide))
   have hDIT : a.PSTATE.DIT = b.PSTATE.DIT := agree_pstateField ha .DIT (mem _ (by decide))
@@ -319,7 +329,8 @@ public theorem allPstate_agree {V : List Loc} {a b : Regs} (ha : Agree V a b)
   have hBTYPE : a.PSTATE.BTYPE = b.PSTATE.BTYPE := agree_pstateField ha .BTYPE (mem _ (by decide))
   have hZA : a.PSTATE.ZA = b.PSTATE.ZA := agree_pstateField ha .ZA (mem _ (by decide))
   have hSM : a.PSTATE.SM = b.PSTATE.SM := agree_pstateField ha .SM (mem _ (by decide))
-  have hALLINT : a.PSTATE.ALLINT = b.PSTATE.ALLINT := agree_pstateField ha .ALLINT (mem _ (by decide))
+  have hALLINT : a.PSTATE.ALLINT = b.PSTATE.ALLINT :=
+    agree_pstateField ha .ALLINT (mem _ (by decide))
   have hSS : a.PSTATE.SS = b.PSTATE.SS := agree_pstateField ha .SS (mem _ (by decide))
   have hIL : a.PSTATE.IL = b.PSTATE.IL := agree_pstateField ha .IL (mem _ (by decide))
   have hEL : a.PSTATE.EL = b.PSTATE.EL := agree_pstateField ha .EL (mem _ (by decide))
@@ -336,8 +347,11 @@ public theorem allPstate_agree {V : List Loc} {a b : Regs} (ha : Agree V a b)
   cases pa : a.PSTATE
   cases pb : b.PSTATE
   simp only [ProcState.mk.injEq]
-  simp only [pa, pb] at hN hZ hC hV hD hA hI hF hEXLOCK hPAN hUAO hDIT hTCO hPM hPPEND hBTYPE hZA hSM hALLINT hSS hIL hEL hnRW hSP hQ hGE hSSBS hIT hJ hT hE hM
-  exact ⟨hN, hZ, hC, hV, hD, hA, hI, hF, hEXLOCK, hPAN, hUAO, hDIT, hTCO, hPM, hPPEND, hBTYPE, hZA, hSM, hALLINT, hSS, hIL, hEL, hnRW, hSP, hQ, hGE, hSSBS, hIT, hJ, hT, hE, hM⟩
+  simp only [pa,
+             pb] at hN hZ hC hV hD hA hI hF hEXLOCK hPAN hUAO hDIT hTCO hPM hPPEND hBTYPE hZA hSM
+             hALLINT hSS hIL hEL hnRW hSP hQ hGE hSSBS hIT hJ hT hE hM
+  exact ⟨hN, hZ, hC, hV, hD, hA, hI, hF, hEXLOCK, hPAN, hUAO, hDIT, hTCO, hPM, hPPEND, hBTYPE,
+         hZA, hSM, hALLINT, hSS, hIL, hEL, hnRW, hSP, hQ, hGE, hSSBS, hIT, hJ, hT, hE, hM⟩
 
 public theorem haveEl_agreement {V : List Loc} (mem : ∀ l ∈ regimeReads, l ∈ V) (el : BitVec 2) :
     ActionAgreement V SameNonRegs (HaveEL el) := by

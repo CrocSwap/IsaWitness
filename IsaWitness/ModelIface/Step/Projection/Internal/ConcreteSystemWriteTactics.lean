@@ -16,13 +16,15 @@ set_option maxRecDepth 24000
 set_option autoImplicit false
 public section
 
-abbrev InScope {α : Type}
-    (p : SailM α) := Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct p
+abbrev InScope {α : Type} (p : SailM α) :=
+  Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct p
 
 macro "systemWriteStep" : tactic =>
   `(tactic| repeat' first
-  | ev_system_known IsaWitness.Std.UserView.ConcreteSystemUnallocatedAgreement.Leaf using IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct
-  | scoped_system_step IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct leaf IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf member system_write_member)
+  | ev_system_known IsaWitness.Std.UserView.ConcreteSystemUnallocatedAgreement.Leaf
+      using IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct
+  | scoped_system_step IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct leaf
+      IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf member system_write_member)
 
 
 end

@@ -7,7 +7,6 @@ public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdPairMemoryBt
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdFpPairNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ScalarImmediateMemoryBtt
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -15,10 +14,46 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.SimdAccess IsaWitness.Std.LdstKit
-open IsaWitness.Std.UserView.Btt IsaWitness.Std.MemStep IsaWitness.Std.Mem IsaWitness.Std.Forms.SimdFpPair
+open IsaWitness.Std.UserView.Btt IsaWitness.Std.MemStep IsaWitness.Std.Mem
+    IsaWitness.Std.Forms.SimdFpPair
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
+
+structure SimdPairBranchScope (context : State → Prop)
+    (loadBacking : Form → State → VectorPairAddressing → BitVec 5 → BitVec 5 → BitVec 5 → BitVec 7
+     → BitVec 2 → Prop)
+    (storeBacking : Form → State → VectorPairAddressing → BitVec 5 → BitVec 5 → BitVec 7 → BitVec 2
+     → Prop) : Prop where
+  bti : BranchBtiScope context
+  fp : BranchFpAccessScope context
+  stack : ∀ {form : Form} (s decoded : State) (mode : VectorPairAddressing) (rn : BitVec 5),
+    UserReady form s → Debug.Off s → ThisInstrA64 s.regs → context s →
+    decoded.regs = (loadDecodeState form [] s).regs →
+    ∀ t, AArch64_CheckFPEnabled () decoded = .ok () t → LoadStackEntry rn
+        (vectorPairBaseState mode t)
+  loadMemory : ∀ {form : Form} (s : State)
+    (ready : UserReady form s) (off : Debug.Off s) (encoding : ThisInstrA64 s.regs)
+    (matched : context s)
+    (mode : VectorPairAddressing) (rn rt rt2 : BitVec 5) (imm : BitVec 7) (opc : BitVec 2)
+    (backing : loadBacking form s mode rn rt rt2 imm opc),
+    ∀ size t address before, pairSize opc = some size →
+      AArch64_CheckFPEnabled () (vectorPairDecodeState rt rt2 (loadDecodeState form [] s)) = .ok ()
+          t →
+      SimdMemoryAddress rn (vectorPairBaseState mode t) address before →
+      SimdPairReadOutcomes size.transfer (mode.accessAddress address (pairOffset size imm))
+        (vectorPairAccess mode .MemOp_LOAD rn t) before
+  storeMemory : ∀ {form : Form} (s : State)
+    (ready : UserReady form s) (off : Debug.Off s) (encoding : ThisInstrA64 s.regs)
+    (matched : context s)
+    (mode : VectorPairAddressing) (rn rt rt2 : BitVec 5) (imm : BitVec 7) (opc : BitVec 2)
+    (backing : storeBacking form s mode rn rt imm opc),
+    ∀ size t address before, pairSize opc = some size →
+      AArch64_CheckFPEnabled () (loadDecodeState form [] s) = .ok () t →
+      SimdMemoryAddress rn (vectorPairBaseState mode t) address before →
+      SimdPairStoreOutcomes size.transfer (pairRegister rt) (pairRegister rt2)
+          (mode.accessAddress address (pairOffset size imm))
+        (vectorPairAccess mode .MemOp_STORE rn t) before
 
 variable {context : State → Prop}
     {loadBacking : Form → State → VectorPairAddressing → BitVec 5 → BitVec 5 → BitVec 5 → BitVec 7 → BitVec 2 → Prop}
@@ -80,7 +115,8 @@ theorem ldpPostVector_branch_btt {real : Type} [SailReal real]
     (configured : context s)
     (backing : loadBacking form s .postIndexed x.rn x.rt x.rt2 x.imm x.opc) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s :=
-  pairVectorLoad_branch_btt execution (encode x) s ready step encoding configured .postIndexed x.rn x.rt x.rt2 x.imm x.opc
+  pairVectorLoad_branch_btt execution (encode x) s ready step encoding configured .postIndexed x.rn
+      x.rt x.rt2 x.imm x.opc
     (decode_eq _ real x _ s ready rfl) backing
 
 open LdpOffset in
@@ -91,7 +127,8 @@ theorem ldpOffsetVector_branch_btt {real : Type} [SailReal real]
     (configured : context s)
     (backing : loadBacking form s .offset x.rn x.rt x.rt2 x.imm x.opc) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s :=
-  pairVectorLoad_branch_btt execution (encode x) s ready step encoding configured .offset x.rn x.rt x.rt2 x.imm x.opc
+  pairVectorLoad_branch_btt execution (encode x) s ready step encoding configured .offset x.rn x.rt
+      x.rt2 x.imm x.opc
     (decode_eq _ real x _ s ready rfl) backing
 
 open StpPost in
@@ -146,24 +183,30 @@ theorem stpOffsetVector_branch_btt {real : Type} [SailReal real]
     (program_run x) backing
 
 /-- Selected SIMD/FP register pairs with typed SP, access and paired memory outcomes. -/
-@[expose] def simdPairBranchForms
-    (execution : SimdPairBranchScope context loadBacking storeBacking) :
+@[expose] def simdPairBranchForms (execution : SimdPairBranchScope context loadBacking storeBacking)
+    :
     List (BranchDecodeForm context) := [
   scopedBranchForm Forms.SimdFpPair.LdpPost.form Forms.SimdFpPair.LdpPost.encode
-    (fun x s => loadBacking Forms.SimdFpPair.LdpPost.form s .postIndexed x.rn x.rt x.rt2 x.imm x.opc)
-    (fun real _ x s ready step latch cfg backing => ldpPostVector_branch_btt (real := real) execution x s ready step latch cfg backing),
+    (fun x s => loadBacking Forms.SimdFpPair.LdpPost.form s .postIndexed x.rn x.rt x.rt2 x.imm
+     x.opc)
+    (fun real _ x s ready step latch cfg backing => ldpPostVector_branch_btt (real := real)
+     execution x s ready step latch cfg backing),
   scopedBranchForm Forms.SimdFpPair.LdpOffset.form Forms.SimdFpPair.LdpOffset.encode
     (fun x s => loadBacking Forms.SimdFpPair.LdpOffset.form s .offset x.rn x.rt x.rt2 x.imm x.opc)
-    (fun real _ x s ready step latch cfg backing => ldpOffsetVector_branch_btt (real := real) execution x s ready step latch cfg backing),
+    (fun real _ x s ready step latch cfg backing => ldpOffsetVector_branch_btt (real := real)
+     execution x s ready step latch cfg backing),
   scopedBranchForm Forms.SimdFpPair.StpPost.form Forms.SimdFpPair.StpPost.encode
     (fun x s => storeBacking Forms.SimdFpPair.StpPost.form s .postIndexed x.rn x.rt x.imm x.opc)
-    (fun real _ x s ready step latch cfg backing => stpPostVector_branch_btt (real := real) execution x s ready step latch cfg backing),
+    (fun real _ x s ready step latch cfg backing => stpPostVector_branch_btt (real := real)
+     execution x s ready step latch cfg backing),
   scopedBranchForm Forms.SimdFpPair.StpPre.form Forms.SimdFpPair.StpPre.encode
     (fun x s => storeBacking Forms.SimdFpPair.StpPre.form s .preIndexed x.rn x.rt x.imm x.opc)
-    (fun real _ x s ready step latch cfg backing => stpPreVector_branch_btt (real := real) execution x s ready step latch cfg backing),
+    (fun real _ x s ready step latch cfg backing => stpPreVector_branch_btt (real := real)
+     execution x s ready step latch cfg backing),
   scopedBranchForm Forms.SimdFpPair.StpOffset.form Forms.SimdFpPair.StpOffset.encode
     (fun x s => storeBacking Forms.SimdFpPair.StpOffset.form s .offset x.rn x.rt x.imm x.opc)
-    (fun real _ x s ready step latch cfg backing => stpOffsetVector_branch_btt (real := real) execution x s ready step latch cfg backing)
+    (fun real _ x s ready step latch cfg backing => stpOffsetVector_branch_btt (real := real)
+     execution x s ready step latch cfg backing)
 ]
 
 end IsaWitness.Std.UserView.Decode

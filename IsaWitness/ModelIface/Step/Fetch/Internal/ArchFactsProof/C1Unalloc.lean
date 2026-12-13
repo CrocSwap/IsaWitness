@@ -7,12 +7,15 @@ public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C1Handler
 /-!
 # C1: the unallocated feature-ID encodings trap at EL0
 
-The 22 unallocated encodings of the feature-ID space go to `AArch64_UnallocatedSysRegAccess`, an early-return
+The 22 unallocated encodings of the feature-ID space go to `AArch64_UnallocatedSysRegAccess`, an
+    early-return
 (`SailME`) body. At EL0, for a read in the feature-ID space, with FEAT_IDST, it calls
-`AArch64_SystemAccessTrap` with EC 0x18, to EL2 when EL2 is enabled, EL2 is not AArch32 and `HCR_EL2.TGE = 1`,
+`AArch64_SystemAccessTrap` with EC 0x18, to EL2 when EL2 is enabled, EL2 is not AArch32 and
+    `HCR_EL2.TGE = 1`,
 else to EL1. Without FEAT_AA32EL2, EL2 is never AArch32, so the target is `el0TrapTarget`.
 
-`KeepsE` / `LeadE` are the `SailME` analogues of `Keeps` / `Lead`: a step that stays in the root's class, and a
+`KeepsE` / `LeadE` are the `SailME` analogues of `Keeps` / `Lead`: a step that stays in the root's
+    class, and a
 run that ends in the error of an action satisfying `P`.
 -/
 
@@ -38,24 +41,28 @@ private def LeadE {ε α : Type} (X : SailME ε α) (s : State) (P : SailM Unit 
   ∃ (Y : SailM Unit) (s' : State) (e : Error exception) (f : State),
     P Y ∧ Same s s' ∧ Y s' = .error e f ∧ ExceptT.run X s = .error e f
 
-private theorem run_bind_ok {ε α β : Type} {x : SailME ε α} {k : α → SailME ε β} {u t : State} {v : α}
+private theorem run_bind_ok {ε α β : Type} {x : SailME ε α} {k : α → SailME ε β} {u t : State}
+    {v : α}
     (h : ExceptT.run x u = .ok (.ok v) t) : ExceptT.run (x >>= k) u = ExceptT.run (k v) t := by
   simp only [Bind.bind, ExceptT.bind, ExceptT.mk, ExceptT.run] at h ⊢
   simp only [EStateM.bind, h]
   rfl
 
 private theorem run_bind_err {ε α β : Type} {x : SailME ε α} {k : α → SailME ε β} {u f : State}
-    {e : Error exception} (h : ExceptT.run x u = .error e f) : ExceptT.run
-        (x >>= k) u = .error e f := by
+    {e : Error exception} (h : ExceptT.run x u = .error e f) : ExceptT.run (x >>= k) u = .error e f
+        :=
+      by
   simp only [Bind.bind, ExceptT.bind, ExceptT.mk, ExceptT.run] at h ⊢
   simp only [EStateM.bind, h]
 
-private theorem lE_bindL {ε α β : Type} {u : State} {x : SailME ε α} {k : α → SailME ε β} {P : SailM Unit → Prop}
+private theorem lE_bindL {ε α β : Type} {u : State} {x : SailME ε α} {k : α → SailME ε β}
+    {P : SailM Unit → Prop}
     (h : LeadE x u P) : LeadE (x >>= k) u P := by
   obtain ⟨Y, s', e, f, hp, e1, hy, hx⟩ := h
   exact ⟨Y, s', e, f, hp, e1, hy, run_bind_err hx⟩
 
-private theorem kE_r {ε α β : Type} {r u : State} {x : SailME ε α} {k : α → SailME ε β} {v : α} {w : β}
+private theorem kE_r {ε α β : Type} {r u : State} {x : SailME ε α} {k : α → SailME ε β} {v : α}
+    {w : β}
     (hr : Same r u) (hx : ∀ t, Same r t → KeepsE x t v) (hk : ∀ t, Same r t → KeepsE (k v) t w) :
     KeepsE (x >>= k) u w := by
   obtain ⟨t, h1, e1⟩ := hx u hr
@@ -74,7 +81,8 @@ private theorem lE_r {ε α β : Type} {r u : State} {x : SailME ε α} {k : α 
   rw [run_bind_ok h1]
   exact h2
 
-private theorem lE_ex {ε α β : Type} {r u : State} {x : SailME ε α} {k : α → SailME ε β} {P : SailM Unit → Prop}
+private theorem lE_ex {ε α β : Type} {r u : State} {x : SailME ε α} {k : α → SailME ε β}
+    {P : SailM Unit → Prop}
     (hr : Same r u) (hx : ∃ v, KeepsE x u v) (hk : ∀ v t, Same r t → LeadE (k v) t P) :
     LeadE (x >>= k) u P := by
   obtain ⟨v, t, h1, e1⟩ := hx
@@ -87,14 +95,15 @@ private theorem kE_liftEx {ε α : Type} {u : State} {m : SailM α} (h : ∃ v, 
     ∃ v, KeepsE (liftM m : SailME ε α) u v := by
   obtain ⟨v, t', h1, g⟩ := h
   refine ⟨v, t', ?_, g⟩
-  simp only [liftM, monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.run, ExceptT.mk, Functor.map,
+  simp only [liftM, monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.run, ExceptT.mk,
+             Functor.map,
     EStateM.map, h1]
 
 private theorem occ_keeps' (n : Nat) (t : State) : ∃ l, Keeps (PreSail.occLabel n) t l :=
   ⟨_, _, rfl, rfl, rfl, rfl, rfl⟩
 
-private theorem undefBool_keeps (l : ChoiceLabel) (t : State) : ∃ v, Keeps
-    (undefined_bool_at l ()) t v :=
+private theorem undefBool_keeps (l : ChoiceLabel) (t : State) : ∃ v, Keeps (undefined_bool_at l ())
+    t v :=
   ⟨_, _, rfl, rfl, rfl, rfl, rfl⟩
 
 private theorem kE_pure {ε α : Type} (v : α) (t : State) : KeepsE (pure v : SailME ε α) t v :=
@@ -105,7 +114,8 @@ private theorem kE_lift {ε α : Type} {r : State} {m : SailM α} {v : α} (h : 
   intro t e
   obtain ⟨t', h1, g⟩ := h t e
   refine ⟨t', ?_, g⟩
-  simp only [liftM, monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.run, ExceptT.mk, Functor.map,
+  simp only [liftM, monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.run, ExceptT.mk,
+             Functor.map,
     EStateM.map, h1]
 
 private theorem lE_lift {ε : Type} {s : State} {m : SailM Unit} {P : SailM Unit → Prop}
@@ -114,7 +124,8 @@ private theorem lE_lift {ε : Type} {s : State} {m : SailM Unit} {P : SailM Unit
   obtain ⟨Y, s', hp, e1, hy⟩ := h
   obtain ⟨e, f, he⟩ := herr Y s' hp
   refine ⟨Y, s', e, f, hp, e1, he, ?_⟩
-  simp only [liftM, monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.run, ExceptT.mk, Functor.map,
+  simp only [liftM, monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.run, ExceptT.mk,
+             Functor.map,
     EStateM.map, hy, he]
 
 private theorem lead_of_leadE {s : State} {X : SailME Unit Unit} {P : SailM Unit → Prop}
@@ -136,13 +147,16 @@ private theorem rq_elUsing2 (s : State) (h : featureAt s.regs .FEAT_AA32EL2 = fa
     simp only [Regime.elUsing, Regime.elK, Regime.bump_regs, Regime.isSecureBelowEL3_regs]
     simp (config := { decide := true }) [Regime.haveAArch32EL, ht]
   have hst : Same t (Regime.elUsing EL2 t).2 := by
-    have hq : (Regime.elUsing EL2 t).2 = bumpState 488 (bumpState 487 (Regime.isSecureBelowEL3 t).2) := by
+    have hq : (Regime.elUsing EL2 t).2 = bumpState 488 (bumpState 487 (Regime.isSecureBelowEL3 t).2)
+        :=
+      by
       simp only [Regime.elUsing, Regime.elK, Regime.bump_regs, Regime.isSecureBelowEL3_regs]
       simp (config := { decide := true }) [Regime.haveAArch32EL, ht]
     rw [hq]
     unfold Regime.isSecureBelowEL3
     refine ⟨?_, ?_, ?_, ?_⟩ <;> (repeat' split) <;> rfl
-  exact ⟨(Regime.elUsing EL2 t).2, by rw [Regime.elUsing_run EL2 t Regime.el2_ne, hv], hst.1, hst.2.1,
+  exact ⟨(Regime.elUsing EL2 t).2, by rw [Regime.elUsing_run EL2 t Regime.el2_ne, hv], hst.1,
+         hst.2.1,
     hst.2.2.1, hst.2.2.2⟩
 
 /-! ## The unallocated access at EL0 -/
@@ -160,7 +174,8 @@ private theorem entry_err (tg : BitVec 2) (s : State) (Y : SailM Unit) (t : Stat
 
 set_option hygiene false in
 local macro "usimp" : tactic => `(tactic| (try simp (config := { decide := true }) only [ite_true, ite_false,
-  Bool.false_eq_true, pure_bind, bind_assoc, Bool.true_and, Bool.false_and, Bool.and_true, Bool.and_false,
+  Bool.false_eq_true, pure_bind, bind_assoc, Bool.true_and, Bool.false_and, Bool.and_true,
+      Bool.and_false,
   Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or, hel, hidst, hT, EL0, EL1, EL2, EL3, bne,
   Bool.not_true, Bool.not_false, Exception.pstate_get, beq_self_eq_true, Bool.and_self]))
 
@@ -179,7 +194,9 @@ local macro "ustep" : tactic => `(tactic| first
   | (refine lE_ex (by assumption) (kE_liftEx (occ_keeps' _ _)) fun _ _ _ => ?_)
   | (refine lE_ex (by assumption) (kE_liftEx (undefBool_keeps _ _)) fun _ _ _ => ?_)
   | (refine lE_r (by assumption) (fun _ _ => ?_) fun _ _ => ?_)
-  | (refine lE_bindL (lE_lift (trap_at s _ (by assumption) _ _ _ (by first | rfl | decide) hel ?_ hhave)
+  | (refine lE_bindL (lE_lift (trap_at s _ (by assumption) _ _ _ (by first
+      | rfl
+      | decide) hel ?_ hhave)
        (fun Y t hp => entry_err _ s Y t hp)); unfold el0TrapTarget; simp only [hT]; decide)
   | (refine lE_lift (trap_at s _ (by assumption) _ _ _ (by first | rfl | decide) hel ?_ hhave)
        (fun Y t hp => entry_err _ s Y t hp); unfold el0TrapTarget; simp only [hT]; decide))
@@ -194,8 +211,10 @@ theorem unalloc_lead (s u : State) (op2 : BitVec 3) (crm : BitVec 4) (t : Int) (
     Lead (AArch64_UnallocatedSysRegAccess 3#2 0#3 0#4 op2 crm true t) u (fun next => ∃ record,
       record.exceptype = .Exception_SystemRegisterTrap ∧
       record.syndrome = issOf (Register.«__ThisInstr».get s.regs) ∧
-      next = AArch64_TakeException (el0TrapTarget e2 (Register.HCR_EL2.get s.regs)) record s.regs._PC 0) := by
-  have hfs : ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb crm 3 3)) == (0#1 : BitVec 1)) = true := by
+      next = AArch64_TakeException (el0TrapTarget e2 (Register.HCR_EL2.get s.regs)) record
+          s.regs._PC 0) := by
+  have hfs : ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb crm 3 3)) == (0#1 : BitVec 1))
+      = true := by
     revert hb3; revert crm; decide
   obtain ⟨tge, hT⟩ : ∃ tge, _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get s.regs) = tge := ⟨_, rfl⟩
   unfold AArch64_UnallocatedSysRegAccess

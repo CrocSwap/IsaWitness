@@ -50,7 +50,9 @@ theorem fetchOk_unique_of_normal (c : Cfg) (mem : PhysMem) (va : BitVec 64)
       · rw [allowed] at outcome
         have memoryType := (Outcome.ok.inj outcome).2.1
         have requiresDevice : (c.attrs fetchAccess desc.toNat).device = true := by
-          have both : ((c.attrs fetchAccess desc.toNat).device && (c.el0Perms tables desc.toNat).x) = true := by
+          have both : ((c.attrs fetchAccess desc.toNat).device && (c.el0Perms tables desc.toNat).x)
+              = true :=
+            by
             simpa only [fetchAccess, Bool.true_and, device] using dev.symm
           exact (Bool.and_eq_true_iff.mp both).1
         have bad : attrs.device = true := memoryType ▸ requiresDevice

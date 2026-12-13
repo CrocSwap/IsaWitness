@@ -18,9 +18,11 @@ open IsaWitness.Std.UserView.Decode.CacheWalk
 set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 4000000
-set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.UserView.Decode.CacheWalk.stageTwo_snapshot"
+set_option isawitness.sourceFrame.projectionFacts
+    "IsaWitness.Std.UserView.Decode.CacheWalk.stageTwo_snapshot"
 
 source_footprint_frame S1WF.ArmFull.Functions.CreateAccDescS1TTW :
-  (fun (a0 : Bool) (a1 : VARange) (a2 : AccessDescriptor) => CreateAccDescS1TTW a0 a1 a2) using walkSnapshot
+  (fun (a0 : Bool) (a1 : VARange) (a2 : AccessDescriptor) => CreateAccDescS1TTW a0 a1 a2)
+      using walkSnapshot
 
 end

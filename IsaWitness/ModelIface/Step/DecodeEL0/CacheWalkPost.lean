@@ -38,9 +38,10 @@ theorem steadyOfReads {α : Type} {s : State} {a : SailM α} {p : α → Prop}
 theorem steadyPure {α : Type} {s : State} {p : α → Prop} (v : α) (hv : p v) :
     Steady s (pure v : SailM α) p := ⟨rfl, hv⟩
 
-theorem steadyBind {α β : Type} {s : State} {a : SailM α} {k : α → SailM β} {p : α → Prop} {q : β → Prop}
-    (first : Steady s a p)
-        (rest : ∀ v t, walkSnapshot t = walkSnapshot s → p v → Steady t (k v) q) :
+theorem steadyBind {α β : Type} {s : State} {a : SailM α} {k : α → SailM β} {p : α → Prop}
+    {q : β → Prop}
+    (first : Steady s a p) (rest : ∀ v t, walkSnapshot t = walkSnapshot s → p v → Steady t (k v) q)
+        :
     Steady s (EStateM.bind a k) q := by
   obtain ⟨same, prop⟩ := first
   cases h : a s with
@@ -57,7 +58,8 @@ theorem steadyRun {α : Type} {s t : State} {v : α} {a : SailM α} {p : α → 
   exact ⟨congrArg (Footprint.restore walkWrites default) regs, prop⟩
 
 theorem steadySpe (s : State) (mask : Bool) (phase : CycleExecReady s) :
-    Steady s (do pure ((← readReg Register.SPESampleInFlight) && mask) : SailM Bool) (· = false) := by
+    Steady s (do pure ((← readReg Register.SPESampleInFlight) && mask) : SailM Bool) (· = false) :=
+      by
   refine ⟨rfl, ?_⟩
   change (Register.SPESampleInFlight.get s.regs && mask) = false
   rw [((cycleExecReady_iff s).1 phase).1.off.speIdle]

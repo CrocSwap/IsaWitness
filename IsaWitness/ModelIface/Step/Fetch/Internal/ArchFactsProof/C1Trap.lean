@@ -9,7 +9,8 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 # C1 building blocks: the EC 0x18 trap and its ISS
 
 `AArch64_SystemAccessTrap tgt 24` from EL0 reaches `AArch64_TakeException tgt rec PC 0` with a
-System-register-trap record whose ISS is built from `ThisInstr`; for the feature-ID `MRS` word that ISS is
+System-register-trap record whose ISS is built from `ThisInstr`
+for the feature-ID `MRS` word that ISS is
 `idTrapIss`. Adapted from `UserView.Decode.systemTrap_handoff`, keeping the syndrome.
 -/
 
@@ -26,9 +27,11 @@ set_option autoImplicit false
 set_option maxRecDepth 30000
 set_option maxHeartbeats 4000000
 
-/-- The ISS the case-24 syndrome builder computes from an instruction word, starting from the zero syndrome. -/
+/-- The ISS the case-24 syndrome builder computes from an instruction word, starting from the zero
+    syndrome. -/
 def issOf (instr : BitVec 32) : BitVec 25 :=
-  let bits := Sail.BitVec.updateSubrange (Zeros (n := 25)) 21 20 (Sail.BitVec.extractLsb instr 20 19)
+  let bits := Sail.BitVec.updateSubrange (Zeros (n := 25)) 21 20
+      (Sail.BitVec.extractLsb instr 20 19)
   let bits := Sail.BitVec.updateSubrange bits 19 17 (Sail.BitVec.extractLsb instr 7 5)
   let bits := Sail.BitVec.updateSubrange bits 16 14 (Sail.BitVec.extractLsb instr 18 16)
   let bits := Sail.BitVec.updateSubrange bits 13 10 (Sail.BitVec.extractLsb instr 15 12)
@@ -36,7 +39,8 @@ def issOf (instr : BitVec 32) : BitVec 25 :=
   let bits := Sail.BitVec.updateSubrange bits 4 1 (Sail.BitVec.extractLsb instr 11 8)
   BitVec.update bits 0 (Bit (BitVec.setWidth 1 (BitVec.join1 [BitVec.access instr 21])))
 
-/-- The builder's ISS of every feature-ID `MRS` word is the architected one (all 2^11 encodings, by the
+/-- The builder's ISS of every feature-ID `MRS` word is the architected one (all 2^11 encodings, by
+    the
 kernel). -/
 theorem issOf_mrsIdWord : ∀ (crm op2 : BitVec 3) (rt : BitVec 5),
     issOf (mrsIdWord crm op2 rt) = idTrapIss crm op2 rt := by
@@ -46,8 +50,8 @@ private theorem pcQuery (s : State) : RQ s (ThisInstrAddr 64) s.regs._PC := by
   intro t same
   exact ⟨t, by rw [IsaWitness.Std.thisInstrAddr_run, same.1], rfl, rfl, rfl, rfl⟩
 
-private theorem wordQuery (s : State) : RQ s (ThisInstr ())
-    (Register.«__ThisInstr».get s.regs) := by
+private theorem wordQuery (s : State) : RQ s (ThisInstr ()) (Register.«__ThisInstr».get s.regs) :=
+  by
   intro t same
   apply keeps_of_run
   change ThisInstr () t = .ok (Register.«__ThisInstr».get s.regs) t
@@ -59,11 +63,13 @@ private theorem trapSyndrome_keeps (word : BitVec 32) (s : State) :
       record.exceptype = .Exception_SystemRegisterTrap ∧
       record.syndrome = issOf (Register.«__ThisInstr».get s.regs) := by
   let t := bumpState 2414 s
-  have report : ∃ record : ExceptionRecord, Keeps (ExceptionSyndrome .Exception_SystemRegisterTrap) t record ∧
+  have report : ∃ record : ExceptionRecord, Keeps (ExceptionSyndrome .Exception_SystemRegisterTrap)
+      t record ∧
       record.exceptype = .Exception_SystemRegisterTrap ∧ record.syndrome = Zeros (n := 25) :=
     ⟨_, ⟨_, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
   obtain ⟨record, produced, kind, zero⟩ := report
-  have drawn : ∃ discarded, (do let l ← PreSail.occLabel 2414; undefined_ExceptionRecord l () : SailM ExceptionRecord) s =
+  have drawn : ∃ discarded, (do let l ← PreSail.occLabel 2414; undefined_ExceptionRecord l () :
+                             SailM ExceptionRecord) s =
       .ok discarded t := ⟨_, rfl⟩
   obtain ⟨_, exactDraw⟩ := drawn
   obtain ⟨before, selected, same⟩ := produced
@@ -89,7 +95,8 @@ private theorem trapSyndrome_keeps (word : BitVec 32) (s : State) :
   rw [← zero]
 
 /-- EL0 `AArch64_SystemAccessTrap tgt ec` with `ec = 24` reaches the exception entry with a
-System-register-trap record whose ISS is `issOf ThisInstr`, returning to the current PC, vector offset 0. -/
+System-register-trap record whose ISS is `issOf ThisInstr`, returning to the current PC, vector
+    offset 0. -/
 theorem trap24_lead (target : BitVec 2) (ec : Int) (s : State) (hec : ec = 24)
     (el0 : s.regs.PSTATE.EL = EL0) (upper : target ≠ EL0)
     (available : Regime.haveEL s.regs target = true) :
@@ -114,21 +121,23 @@ theorem trap24_lead (target : BitVec 2) (ec : Int) (s : State) (hec : ec = 24)
       Bool.and_self, ↓reduceIte, PreSail.readReg_apply, Exception.pstate_get, el0, lower]
   unfold AArch64_SystemAccessTrap
   refine lead_bindv ⟨s, gate, rfl, rfl, rfl, rfl⟩ fun t same => ?_
-  have passed : ArmFull.assert true "sail-inputs/03-v8_base.sail:33923.86-33923.87" t = .ok () t := rfl
+  have passed : ArmFull.assert true "sail-inputs/03-v8_base.sail:33923.86-33923.87" t = .ok () t :=
+    rfl
   refine lr_keep same ⟨t, passed, rfl, rfl, rfl, rfl⟩ fun u stable => ?_
   refine lr (x := ThisInstrAddr 64) stable (pcQuery s) fun v afterPC => ?_
   refine lr (x := ThisInstr ()) afterPC (wordQuery s) fun u stable => ?_
   obtain ⟨record, produced, kind, iss⟩ := trapSyndrome_keeps (Register.«__ThisInstr».get s.regs) u
   have iss' : record.syndrome = issOf (Register.«__ThisInstr».get s.regs) := by rw [iss, stable.1]
-  refine lr_keep (x := AArch64_SystemAccessTrapSyndrome (Register.«__ThisInstr».get s.regs) 24) (v := record)
+  refine lr_keep (x := AArch64_SystemAccessTrapSyndrome (Register.«__ThisInstr».get s.regs) 24)
+      (v := record)
     stable produced fun before _ => ?_
   let action : SailM Unit := AArch64_TakeException target record s.regs._PC 0
   change Lead action before _
   exact lead_refl action before _ ⟨record, kind, iss', rfl⟩
 
 /-- Any register read, at every state of the root's class. -/
-theorem rq_readReg {τ : Type} (s : State) (r : RegisterRef Regs τ) : RQ s (readReg r)
-    (r.get s.regs) :=
+theorem rq_readReg {τ : Type} (s : State) (r : RegisterRef Regs τ) : RQ s (readReg r) (r.get s.regs)
+    :=
   fun t e => ⟨t, by rw [← e.1]; rfl, rfl, rfl, rfl, rfl⟩
 
 end IsaWitness.Std.ArchFacts.C1

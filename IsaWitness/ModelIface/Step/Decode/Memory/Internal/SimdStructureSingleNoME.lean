@@ -44,7 +44,8 @@ theorem singleStructureTransfer_noME (load : Bool) (format : SingleStructureForm
     let tail := finish (BitVec.ofNat 64 width.bytes)
     have frame : ∀ t u : State, True → u.mem = t.mem →
         withoutVectorRegs u.regs = withoutVectorRegs t.regs → True := fun _ _ _ _ _ => trivial
-    have access : StructureLaneOutcome sz load (base + 0#64) acc index.val rt s (fun _ => True) := by
+    have access : StructureLaneOutcome sz load (base + 0#64) acc index.val rt s (fun _ => True) :=
+      by
       rw [BitVec.add_zero]
       exact memory
     have checked := structureElement_checked sz load base acc index.val (0#64, rt) (fun _ => tail) s

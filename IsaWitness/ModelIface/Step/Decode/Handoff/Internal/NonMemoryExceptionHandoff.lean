@@ -58,8 +58,10 @@ theorem softwareBreakpoint_handoff (immediate : BitVec 16) (s : State)
     | cons k ks ih => exact ih (bumpState k t)
   have frame : Same s before := preserves _ _
   have el2 := el2Query_run s cfg.noAArch32Above cfg.aa64el0
-  obtain ⟨record, actual, syndrome, recordFrame, kind, noIpa, noPa⟩ := softwareBreakpointRecord before
-  let reported := {record with syndrome := Sail.BitVec.updateSubrange record.syndrome 15 0 immediate}
+  obtain ⟨record, actual, syndrome, recordFrame, kind, noIpa, noPa⟩ :=
+    softwareBreakpointRecord before
+  let reported :=
+    {record with syndrome := Sail.BitVec.updateSubrange record.syndrome 15 0 immediate}
   let entry := AArch64_TakeException (breakpointTarget s.regs) reported s.regs._PC 0
   refine ⟨entry, actual, ⟨reported, kind, noIpa, noPa, rfl⟩, ⟨recordFrame.1.trans frame.1, recordFrame.2.1.trans frame.2.1,
     recordFrame.2.2.1.trans frame.2.2.1, recordFrame.2.2.2.trans frame.2.2.2⟩, ?_⟩
@@ -120,7 +122,8 @@ theorem fpTrappedException_handoff (isAse : Bool) (accumulated : BitVec 8) (s : 
   have tDef : BtiStep.bumpsState (el2Sites s.regs) d = t := rfl
   cases enabled : el2At s.regs <;> cases tge : hcrTge s.regs <;>
     simp only [enter, askEL2_run, dRegs, tDef, enabled, tge, testRegs, Prog.run_test,
-      same.1, Bool.false_eq_true, ↓reduceIte, exactCall, entry, target, Bool.false_and, Bool.true_and]
+      same.1, Bool.false_eq_true, ↓reduceIte, exactCall, entry, target, Bool.false_and,
+          Bool.true_and]
 
 
 
@@ -210,13 +213,15 @@ theorem fpAccessTrap_handoff (target : BitVec 2) (s : State)
         pure, EStateM.pure, condition]
     have frame : Same s final := ⟨same.1.trans hSame.1, same.2.1.trans hSame.2.1,
       same.2.2.1.trans hSame.2.2.1, same.2.2.2.trans hSame.2.2.2⟩
-    let reported := {record with syndrome := Sail.BitVec.updateSubrange record.syndrome 24 20 condition}
+    let reported :=
+      {record with syndrome := Sail.BitVec.updateSubrange record.syndrome 24 20 condition}
     refine ⟨_, final, ⟨reported, target, .inr ⟨rfl, kind⟩, noIpa, noPa, rfl⟩, frame, ?_⟩
     have call : AArch64_AdvSIMDFPAccessTrap target s =
         (do let r ← ExceptionSyndrome .Exception_AdvSIMDFPAccessTrap
             let c ← ConditionSyndrome ()
             AArch64_TakeException target
-              {r with syndrome := Sail.BitVec.updateSubrange r.syndrome 24 20 c} s.regs._PC 0 : SailM Unit) t := by
+              {r with syndrome :=
+                Sail.BitVec.updateSubrange r.syndrome 24 20 c} s.regs._PC 0 : SailM Unit) t := by
       rw [ite_eq_right routed] at actual
       exact actual
     exact call.trans (by simp only [bind, EStateM.bind, hOut, conditionOut, reported])
@@ -226,7 +231,8 @@ theorem fpAccessTrap_handoff (target : BitVec 2) (s : State)
 theorem fpProcessException_handoff_or_sticky (except : FPExc) (ctrl : BitVec 64) (s : State)
     (cfg : ReadyBtiStep.ExecutionConfig s.regs) :
     (∃ t, FPProcessException except ctrl s = .ok () t ∧
-      t.regs = {s.regs with FPSR := t.regs.FPSR} ∧ t.mem = s.mem ∧ t.tags = s.tags ∧ t.events = s.events) ∨
+      t.regs = {s.regs with FPSR :=
+        t.regs.FPSR} ∧ t.mem = s.mem ∧ t.tags = s.tags ∧ t.events = s.events) ∨
     Lead (FPProcessException except ctrl) s (fun action => ∃ record,
       record.exceptype = .Exception_FPTrappedException ∧ record.ipavalid = false ∧
       record.pavalid = false ∧
@@ -259,7 +265,8 @@ theorem fpProcessException_handoff_or_sticky (except : FPExc) (ctrl : BitVec 64)
       | error e t =>
         rw [h] at after
         cases after
-    refine ⟨v, model.trans (by simp only [takeException, Bool.false_eq_true, ↓reduceIte, sticky]), ?_,
+    refine ⟨v, model.trans (by simp only [takeException, Bool.false_eq_true, ↓reduceIte, sticky]),
+            ?_,
       sameU.2.1, sameU.2.2.1, sameU.2.2.2⟩
     simp only [v, setCumulative, sameU.1]
   · right
@@ -276,9 +283,12 @@ theorem fpProcessException_handoff_or_sticky (except : FPExc) (ctrl : BitVec 64)
       simp only [IsASEInstruction, __UNKNOWN_boolean, Bind.bind, EStateM.bind, occLabel_run,
         show bumpState 8 v = w from rfl, rawAse]
     let accumulatedActual := BitVec.update accumulated (cumulativeBit except) (Bit 1#1)
-    have signalRun : IsaWitness.Std.Forms.ScalarFP.signal except u = AArch64_FPTrappedException ase accumulatedActual w := by
+    have signalRun : IsaWitness.Std.Forms.ScalarFP.signal except u = AArch64_FPTrappedException ase
+        accumulatedActual w :=
+      by
       have a64 : UsingAArch32 () v = .ok false v := usingAArch32_run v cfgU.aarch64 cfgU.aa64el0
-      simp only [IsaWitness.Std.Forms.ScalarFP.signal, Bind.bind, EStateM.bind, accumulatedRun, trappingSupported_run, a64,
+      simp only [IsaWitness.Std.Forms.ScalarFP.signal, Bind.bind, EStateM.bind, accumulatedRun,
+                 trappingSupported_run, a64,
         Bool.false_eq_true, ↓reduceIte, aseRun, accumulatedActual]
     obtain ⟨_, before, ⟨record, kind, noIpa, noPa, rfl⟩, within, exactRoute⟩ :=
       fpTrappedException_handoff ase accumulatedActual w (frame.1 ▸ cfg)
@@ -289,7 +299,8 @@ theorem fpProcessException_handoff_or_sticky (except : FPExc) (ctrl : BitVec 64)
             record s.regs._PC 0 before := by
       have route := exactRoute
       rw [frame.1] at route
-      have selected : (if plan.1 then IsaWitness.Std.Forms.ScalarFP.signal except else stickyModel except) u =
+      have selected :
+          (if plan.1 then IsaWitness.Std.Forms.ScalarFP.signal except else stickyModel except) u =
           AArch64_FPTrappedException ase accumulatedActual w := by
         simp only [takeException, ↓reduceIte, signalRun]
       exact model.trans (selected.trans route)
@@ -300,8 +311,8 @@ theorem fpProcessException_handoff_or_sticky (except : FPExc) (ctrl : BitVec 64)
 /-- A normal FP exception-processing result may update FPSR and consumes the
 model's exact draw sites. All other registers are preserved. -/
 theorem fpProcessException_success_regs (except : FPExc) (ctrl : BitVec 64) (s t : State)
-    (cfg : ReadyBtiStep.ExecutionConfig s.regs)
-        (out : FPProcessException except ctrl s = .ok () t) :
+    (cfg : ReadyBtiStep.ExecutionConfig s.regs) (out : FPProcessException except ctrl s = .ok () t)
+        :
     t.regs = {s.regs with FPSR := t.regs.FPSR} := by
   rcases fpProcessException_handoff_or_sticky except ctrl s cfg with normal | entry
   · obtain ⟨u, actual, regs, _⟩ := normal
@@ -309,7 +320,8 @@ theorem fpProcessException_success_regs (except : FPExc) (ctrl : BitVec 64) (s t
     cases actual
     exact regs
   · obtain ⟨_, before, ⟨record, _, _, _, rfl⟩, _, actual⟩ := entry
-    have obtained := (ae_take (if el2At s.regs && hcrTge s.regs then EL2 else EL1) record s.regs._PC 0).err before
+    have obtained :=
+      (ae_take (if el2At s.regs && hcrTge s.regs then EL2 else EL1) record s.regs._PC 0).err before
     obtain ⟨err, final, failed⟩ := obtained
     rw [out, failed] at actual
     cases actual

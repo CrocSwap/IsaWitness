@@ -146,7 +146,8 @@ private theorem fetchAbortTaken (s : IsaWitness.Std.State) (va : BitVec 64) (fau
   obtain ⟨u, hDebug, uRegs, _, _, _⟩ := rq_isDebugException s fault shape s (same_refl' s)
   have hKind : (fault.access.acctype == .AccessType_IFETCH) = true := by rw [fetch]; rfl
   have hGpc : (fault.gpcf.gpf != GPCF.GPCF_None) = false := by rw [shape.noGpc]; rfl
-  have route : AArch64_Abort va fault s = instructionAbortRoute AArch64_TakeException va fault u := by
+  have route : AArch64_Abort va fault s = instructionAbortRoute AArch64_TakeException va fault u :=
+    by
     rw [← fetchAbortRoute_agrees]
     simp only [fetchAbortRoute, bind, EStateM.bind, hDebug, Bool.false_eq_true, ite_false, ite_true,
       hGpc, pure_apply, hKind]
@@ -154,7 +155,8 @@ private theorem fetchAbortTaken (s : IsaWitness.Std.State) (va : BitVec 64) (fau
   have noAsync : fault.statuscode ≠ .Fault_AsyncExternal := by
     rcases shape.code with h | h | h | h | h <;> rw [h] <;> intro he <;> cases he
   obtain ⟨Y, t, ⟨rec, b, bs, kept, rfl⟩, ts, ht⟩ :=
-    instructionAbortRoute_lead AArch64_TakeException va fault u _ false _ _ shape.noGpc (Or.inl userU.el0)
+    instructionAbortRoute_lead AArch64_TakeException va fault u _ false _ _ shape.noGpc
+        (Or.inl userU.el0)
       noAsync (rq_isExternalAbort u fault shape) (rq_dfault u) (rq_rme u)
       (rq_el2Enabled u userU.noAArch32Above.2.2) (rq_isSecondStage u fault shape)
       (fun t same => keeps_absyn _ _ _ _ t (userCtx_congr userU same.1) shape)
@@ -176,10 +178,12 @@ private theorem fetchAbortTaken (s : IsaWitness.Std.State) (va : BitVec 64) (fau
   have ctx := exceptionEntry_ctx_of_halted entry entry (same_refl' entry)
     (userCtx_congr userU entryRegs) (by rwa [entryRegs, uRegs])
     (by rwa [entryRegs, uRegs]) (by rwa [entryRegs, uRegs]) target targetLevels
-    (fun is2 => (el2Enabled_congr u entry entryRegs userU.noAArch32Above.2.2).trans (targetEnabled is2))
+    (fun is2 => (el2Enabled_congr u entry entryRegs userU.noAArch32Above.2.2).trans
+     (targetEnabled is2))
   have entryQuiet : CatchQuiet entry := by unfold CatchQuiet at *; rwa [entryRegs, uRegs]
   have configuration : EntryLivenessConfig entry.regs := by rwa [entryRegs, uRegs]
-  have kind : EntryLivenessKind rec.exceptype := by rw [rKind]; exact (entryLivenessKind_iff _).2 (by simp)
+  have kind : EntryLivenessKind rec.exceptype :=
+    by rw [rKind]; exact (entryLivenessKind_iff _).2 (by simp)
   have length : EntryReportReadsLength rec.exceptype → entry.regs.«__ThisInstrEnc» ≠ .__T16 := by
     rw [rKind, entryReportReadsLength_iff]
     simp
@@ -206,7 +210,8 @@ private theorem fetchAbortTaken (s : IsaWitness.Std.State) (va : BitVec 64) (fau
   simp only [bind, EStateM.bind, hLog]
   exact finished
 
-/-- Execution controls needed by synchronous exception entry and the instruction-fetch abort route. -/
+/-- Execution controls needed by synchronous exception entry and the instruction-fetch abort route.
+    -/
 def CycleSynchronousEntryConfig (r : Regs) : Prop :=
   EntryLivenessConfig r ∧ featureAt r .FEAT_TME = false ∧ featureAt r .FEAT_NV2 = false
 
@@ -243,7 +248,8 @@ theorem cycleFetch_fault_outcome (s : IsaWitness.Std.State) (c : Cfg) (phase : C
       ∀ pa attrs nG gp, alt.outcome = .ok pa attrs nG gp → attrs.device = false)
     (backed : FetchPhysicalBacking s c)
     (view : fetchWord? s s.regs._PC = none) :
-    ∃ t, (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .error (.User (.Error_ExceptionTaken ())) t ∧
+    ∃ t, (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .error
+        (.User (.Error_ExceptionTaken ())) t ∧
       CycleEpilogueReady t := by
   obtain ⟨step, security⟩ := (cycleExecReady_iff s).1 phase
   have fault := fetchNone_fault_of_physicalBacking scope config normal backed view
@@ -326,14 +332,18 @@ private theorem undefinedCut (s : IsaWitness.Std.State) (el0 : s.regs.PSTATE.EL 
   have tread : readReg Register.PSTATE t = .ok t.regs.PSTATE t := rfl
   have hH : readReg Register.HCR_EL2 u = .ok (Register.HCR_EL2.get s.regs) u := by rw [← ur]; rfl
   rw [ur] at hPC
-  refine ⟨t, rec, ⟨tr.trans ur, tm.trans frame.2.1, tt.trans frame.2.2.2.2.2.2, te.trans frame.2.2.1⟩, ?_⟩
+  refine ⟨t, rec, ⟨tr.trans ur, tm.trans frame.2.1, tt.trans frame.2.2.2.2.2.2,
+                   te.trans frame.2.2.1⟩, ?_⟩
   intro next
   cases is2 : (el2Enabled s).1
-  · simp only [undefinedFaultRoute, bind, EStateM.bind, read, el0, beq_self_eq_true, ite_true, hEL2, is2,
-      Bool.false_eq_true, ite_false, pure_apply, hPC, ht, tread, hBelow, undefTarget_eq, Bool.false_and]
+  · simp only [undefinedFaultRoute, bind, EStateM.bind, read, el0, beq_self_eq_true, ite_true,
+               hEL2, is2,
+      Bool.false_eq_true, ite_false, pure_apply, hPC, ht, tread, hBelow, undefTarget_eq,
+          Bool.false_and]
     rfl
   · by_cases tge : ((Register.HCR_EL2.get s.regs).getLsbD 27) = true <;>
-      simp only [undefinedFaultRoute, bind, EStateM.bind, read, el0, beq_self_eq_true, ite_true, hEL2, is2,
+      simp only [undefinedFaultRoute, bind, EStateM.bind, read, el0, beq_self_eq_true, ite_true,
+                 hEL2, is2,
         Bool.false_eq_true, ite_false, pure_apply, hH, hcr_tge_beq, tge, hPC, ht, tread, hBelow,
         undefTarget_eq, Bool.true_and] <;> rfl
 
@@ -377,15 +387,18 @@ theorem cycleExecHandler_noME (f : Form) (s : IsaWitness.Std.State) (phase : Cyc
         (ex : exception) :
     NoME (execHandler enc w ex) s := by
   obtain ⟨step, _⟩ := (cycleExecReady_iff s).1 phase
-  have a64 : UsingAArch32 () s = .ok false s := usingAArch32_false s ready.aarch64 (by simp [ready.aa64el0])
+  have a64 : UsingAArch32 () s = .ok false s :=
+    usingAArch32_false s ready.aarch64 (by simp [ready.aa64el0])
   by_cases trapped : ((IsSEE ex || IsUNDEFINED ex) || IsUNPREDICTABLE ex) = true
   · obtain ⟨entry, rec, same, routed⟩ := undefinedCut s ready.el0
     have noTme : featureAt s.regs .FEAT_TME = false := controls.2.1
     have ctx := branchTargetEntry_ctx s entry same step.user step.off controls.1.2.2.2.2.1 noTme
     have quiet := catchQuiet_of_off s entry step.off same
-    obtain ⟨t, result⟩ := undefinedFaultRoute_taken f s entry _ rec _ _ ready controls.1 routed ctx quiet
+    obtain ⟨t, result⟩ :=
+      undefinedFaultRoute_taken f s entry _ rec _ _ ready controls.1 routed ctx quiet
     have handler : execHandler enc w ex s = AArch64_UndefinedFault () s := by
-      simp only [execHandler, trapped, ite_true, bind, EStateM.bind, a64, Bool.false_eq_true, ite_false]
+      simp only [execHandler, trapped, ite_true, bind, EStateM.bind, a64, Bool.false_eq_true,
+                 ite_false]
     refine noME_iff.2 fun error endState failed => ?_
     rw [handler, result] at failed
     cases failed
@@ -401,7 +414,8 @@ theorem cycleExecHandler_noME (f : Form) (s : IsaWitness.Std.State) (phase : Cyc
       cases failed
       exact ⟨_, rfl⟩
 
-/-- Close the two synchronous obligations used by the cycle under the execution-phase and backed fetch conditions. -/
+/-- Close the two synchronous obligations used by the cycle under the execution-phase and backed
+    fetch conditions. -/
 theorem cycleExcEntryNoME {I : IsaWitness.Std.State → Prop}
     (phase : ∀ s, I s → CycleExecReady s)
     (profile : ∀ s, I s → ∃ f, UserReady f s ∧ CycleSynchronousEntryConfig s.regs)

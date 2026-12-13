@@ -10,9 +10,12 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischarge
 /-!
 # `CallEventsV1`: the exact explicit trace of a single-copy read on Normal write-back memory
 
-`memSingle_read_head_va` (CycleDataMemHeadVA) gives the head of the trace of `AArch64_MemSingle_read__1`. On Normal
-inner and outer write-back memory the model makes the access single-copy-atomic, so the explicit trace is exactly
-one read of the whole width at `va` (`memSingle_read_trace_wb`). The proof is that one's, with the atomicity branch
+`memSingle_read_head_va` (CycleDataMemHeadVA) gives the head of the trace of
+    `AArch64_MemSingle_read__1`. On Normal
+inner and outer write-back memory the model makes the access single-copy-atomic, so the explicit
+    trace is exactly
+one read of the whole width at `va` (`memSingle_read_trace_wb`). The proof is that one's, with the
+    atomicity branch
 fixed by the memory type. (On other memory types the model's byte loop logs every byte at `va`: M3.)
 -/
 
@@ -31,18 +34,22 @@ set_option maxHeartbeats 1500000
 def NormalWB (m : MemoryAttributes) : Prop :=
   m.memtype = .MemType_Normal ∧ m.inner.attrs = MemAttr_WB ∧ m.outer.attrs = MemAttr_WB
 
-/-- **The Normal-WB premise (D231, M3).** At `s`, every non-faulting translation of an EL0 data access gives Normal
+/-- **The Normal-WB premise (D231, M3).** At `s`, every non-faulting translation of an EL0 data
+    access gives Normal
 write-back memory. Translations are taken from any state with `s`'s registers and memory. -/
 def UserDataWB (s : State) : Prop :=
-  ∀ (va : BitVec 64) (acc : AccessDescriptor) (aligned : Bool) (size : Int) (u u' : State) (ad : AddressDescriptor),
+  ∀ (va : BitVec 64) (acc : AccessDescriptor) (aligned : Bool) (size : Int) (u u' : State)
+      (ad : AddressDescriptor),
     acc.el = EL0 → u.regs = s.regs → u.mem = s.mem →
-    AArch64_TranslateAddress va acc aligned size u = .ok ad u' → IsFault ad = false → NormalWB ad.memattrs
+    AArch64_TranslateAddress va acc aligned size u = .ok ad u' → IsFault ad = false → NormalWB
+        ad.memattrs
 
 end
 
 @[expose] public section
 
-/-- **Single-copy read, exact trace.** On Normal write-back memory, a successful release `AArch64_MemSingle_read__1`
+/-- **Single-copy read, exact trace.** On Normal write-back memory, a successful release
+    `AArch64_MemSingle_read__1`
 logs exactly one explicit read: `(va, size)`. -/
 theorem memSingle_read_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor)
     (aligned ispair : Bool) (s t : State) (v : BitVec (size * 8))
@@ -55,9 +62,12 @@ theorem memSingle_read_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescr
   obtain ⟨hsz, hs1a⟩ := assert_ok_elim _ _ oa1; subst s1a
   obtain ⟨val0, s1b, ou1, h1⟩ := bind_ok_elim h1
   have hlqp_ubv : LowEqPureAction
-      (do (Sail.BitVec.castWidth) <$> (undefined_bitvector_at (← occLabel 1631) (Sail.Int.toNatChecked (size *i 8))) : SailM (BitVec (size * 8))) :=
+      (do (Sail.BitVec.castWidth) <$>
+       (undefined_bitvector_at (← occLabel 1631) (Sail.Int.toNatChecked (size *i 8))) : SailM
+           (BitVec (size * 8))) :=
     lqp_bind (lqp_occLabel 1631) fun lbl => lqp_map _ (lqp_choose_bv lbl _)
-  obtain ⟨_, he1b, _, hr1b, _, hm1b, _, _⟩ := hlqp_ubv.ok (fun _ => False) s s s1b s1b val0 val0 (lowEq_refl _) ou1 ou1
+  obtain ⟨_, he1b, _, hr1b, _, hm1b, _, _⟩ :=
+    hlqp_ubv.ok (fun _ => False) s s s1b s1b val0 val0 (lowEq_refl _) ou1 ou1
   obtain ⟨lse1, s1c, ol1, h1⟩ := bind_ok_elim h1
   obtain ⟨_, he1c, _, hr1c, _, hm1c, _, _⟩ :=
     (LQPLeaf.ArmFull.Functions.HaveLSE2Ext ()).ok (fun _ => False) s1b s1b s1c s1c lse1 lse1
@@ -73,7 +83,8 @@ theorem memSingle_read_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescr
   have he1_d : s1d.events = s.events := he1d.trans (he1c.trans he1b)
   have hlqp_mte : LowEqPureAction (do pure ((← HaveMTE2Ext ()) && acc.tagchecked)) :=
     lqp_bind (LQPLeaf.ArmFull.Functions.HaveMTE2Ext ()) fun b => lqp_pure (b && acc.tagchecked)
-  obtain ⟨_, he1e, _, hr1e, _, hm1e, _, _⟩ := hlqp_mte.ok (fun _ => False) s1d s1d s1e s1e mte1 mte1 (lowEq_refl _) om1 om1
+  obtain ⟨_, he1e, _, hr1e, _, hm1e, _, _⟩ :=
+    hlqp_mte.ok (fun _ => False) s1d s1d s1e s1e mte1 mte1 (lowEq_refl _) om1 om1
   have hmte1_false : mte1 = false := by
     obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om1
     obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [hr1_d]; exact hrel.ctrl.mte2Off) omb
@@ -103,17 +114,24 @@ theorem memSingle_read_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescr
       exact (abort_noOk _ _ _ _ _ hab).elim
   rw [hnf1] at h1; simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨tme1, s1i, otme1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1i⟩ := haveTME_false (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.tmeOff) otme1; subst s1i
+  obtain ⟨rfl, hs1i⟩ := haveTME_false (by rw [featureAt_congr haux_g.1,
+                                              featureAt_congr (congrArg Regs.FeatureImpl hr1_e)];
+                                              exact hrel.ctrl.tmeOff) otme1; subst s1i
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨mte1b, s1j, om1b, h1⟩ := bind_ok_elim h1
   have hmte1b : mte1b = false ∧ s1j = s1g := by
     obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om1b
-    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.mte2Off) omb
+    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1,
+                                                   featureAt_congr
+                                                     (congrArg Regs.FeatureImpl hr1_e)]; exact
+                                                     hrel.ctrl.mte2Off) omb
     obtain ⟨rfl, rfl⟩ := pure_ok_elim op; exact ⟨rfl, rfl⟩
   obtain ⟨rfl, hs1j⟩ := hmte1b; subst s1j
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨spe1, s1k, ospe1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1k⟩ := readReg_speInFlight_false (by rw [haux_g.2, hr1_e]; exact hrel.ctrl.speNotInFlight) ospe1; subst s1k
+  obtain ⟨rfl, hs1k⟩ := readReg_speInFlight_false (by rw [haux_g.2,
+                                                          hr1_e]; exact hrel.ctrl.speNotInFlight)
+                                                          ospe1; subst s1k
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   have hG_off := hrel.ctrl.noGicTrans s1e va acc aligned size ad1 s1g hm1_e hel ot1
   have hU_off := hrel.ctrl.noUartTrans s1e va acc aligned size ad1 s1g hm1_e hel ot1
@@ -129,14 +147,19 @@ theorem memSingle_read_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescr
     (lqp_bind (lqp_occLabel 1632) fun l => lqp_choose_bool l).ok
         (fun _ => False) s1g s1g s1l s1l at0 at0 (lowEq_refl _) oat0 oat0
   have hlqp_atomic : LowEqPureAction
-      (if (((BEq.beq ad1.memattrs.memtype MemType.MemType_Normal) && (ad1.memattrs.inner.attrs == MemAttr_WB)) && (ad1.memattrs.outer.attrs == MemAttr_WB))
+      (if (((BEq.beq ad1.memattrs.memtype MemType.MemType_Normal) &&
+            (ad1.memattrs.inner.attrs == MemAttr_WB)) && (ad1.memattrs.outer.attrs == MemAttr_WB))
       then (pure true : SailM Bool)
       else
         if ((((acc.exclusive || acc.atomicop) || acc.acqsc) || acc.acqpc) || acc.relsc)
         then
           (do
-            let w__13 ← (if (! aligned) then (do let w__12 ← ConstrainUnpredictableBool Unpredictable.Unpredictable_MISALIGNEDATOMIC; pure (! w__12)) else pure false)
-            if w__13 then (do let w__14 ← AlignmentFault acc; AArch64_Abort va w__14; pure at0) else pure true)
+            let w__13 ← (if (! aligned) then
+                         (do let w__12 ← ConstrainUnpredictableBool
+                          Unpredictable.Unpredictable_MISALIGNEDATOMIC
+                          pure (! w__12)) else pure false)
+            if w__13 then (do let w__14 ← AlignmentFault acc; AArch64_Abort va w__14; pure at0) else
+              pure true)
         else
           if aligned then pure (! ispair) else __IMPDEF_boolean "FEAT_LSE2: access is atomic") := by
     split
@@ -156,13 +179,15 @@ theorem memSingle_read_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescr
         · exact lqp_pure (! ispair)
         · exact lqp_impdef_lse2
   obtain ⟨at1, s1m, oat1, h1⟩ := bind_ok_elim h1
-  obtain ⟨_, he_at1, _, _, _, _, _, _⟩ := hlqp_atomic.ok (fun _ => False) s1l s1l s1m s1m at1 at1 (lowEq_refl _) oat1 oat1
+  obtain ⟨_, he_at1, _, _, _, _, _, _⟩ :=
+    hlqp_atomic.ok (fun _ => False) s1l s1l s1m s1m at1 at1 (lowEq_refl _) oat1 oat1
   obtain ⟨ms0, s1n, oms0, h1⟩ := bind_ok_elim h1
   obtain ⟨_, he_ms0, _, _, _, _, _, _⟩ :=
     (lqp_bind (lqp_occLabel 1633) fun l => lqp_undefined_PhysMemRetStatus l).ok
         (fun _ => False) s1m s1m s1n s1n ms0 ms0 (lowEq_refl _) oms0 oms0
   have he_pre : s1n.events = s1g.events := he_ms0.trans (he_at1.trans he_at0)
-  have h_ep_sn : EventsPrefix s s1n := ((EventsPrefix.of_eq he1_e).trans hp_tr).trans (EventsPrefix.of_eq he_pre)
+  have h_ep_sn : EventsPrefix s s1n :=
+    ((EventsPrefix.of_eq he1_e).trans hp_tr).trans (EventsPrefix.of_eq he_pre)
   have hdv_sn : dataVATraceV2 (eventDelta s s1n) = [] := by
     have : eventDelta s s1n = eventDelta s1e s1g := by simp [eventDelta, he1_e, he_pre]
     rw [this]; exact hdv_tr
@@ -179,15 +204,18 @@ theorem memSingle_read_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescr
   | error _ _ => rw [op1] at opm1; cases opm1
   | ok rv1 u1 =>
     rw [op1] at opm1; cases opm1
-    obtain ⟨hret1, hp_pm1, hdv_pm1⟩ := physMemRead_nonGic_head_va ad1 size acc none hrelAcc hG0 hU0 s1n s1p rv1.1 rv1.2 op1
+    obtain ⟨hret1, hp_pm1, hdv_pm1⟩ :=
+      physMemRead_nonGic_head_va ad1 size acc none hrelAcc hG0 hU0 s1n s1p rv1.1 rv1.2 op1
     dsimp +zeta only at h1
     rw [hret1, isFault2_none] at h1; simp only [Bool.false_eq_true, ↓reduceIte] at h1
     obtain ⟨_, rfl⟩ := pure_ok_elim h1
     refine ⟨h_ep_sn.trans hp_pm1, ?_⟩
-    rw [eventDelta_concat h_ep_sn hp_pm1, dataVATraceV2_append, hdv_sn, List.nil_append, hdv_pm1, hvad]
+    rw [eventDelta_concat h_ep_sn hp_pm1, dataVATraceV2_append, hdv_sn, List.nil_append, hdv_pm1,
+        hvad]
 
 
-/-- **Single-copy write, exact trace.** On Normal write-back memory, a successful release `AArch64_MemSingle_set__1`
+/-- **Single-copy write, exact trace.** On Normal write-back memory, a successful release
+    `AArch64_MemSingle_set__1`
 logs exactly one explicit write: `(va, size)`. -/
 theorem memSingle_set_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor)
     (aligned ispair : Bool) (v : BitVec (size * 8)) (s t : State)
@@ -213,7 +241,8 @@ theorem memSingle_set_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescri
   have he1_d : s1d.events = s.events := he1d.trans he1c
   have hlqp_mte : LowEqPureAction (do pure ((← HaveMTE2Ext ()) && acc.tagchecked)) :=
     lqp_bind (LQPLeaf.ArmFull.Functions.HaveMTE2Ext ()) fun b => lqp_pure (b && acc.tagchecked)
-  obtain ⟨_, he1e, _, hr1e, _, hm1e, _, _⟩ := hlqp_mte.ok (fun _ => False) s1d s1d s1e s1e mte1 mte1 (lowEq_refl _) om1 om1
+  obtain ⟨_, he1e, _, hr1e, _, hm1e, _, _⟩ :=
+    hlqp_mte.ok (fun _ => False) s1d s1d s1e s1e mte1 mte1 (lowEq_refl _) om1 om1
   have hmte1_false : mte1 = false := by
     obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om1
     obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [hr1_d]; exact hrel.ctrl.mte2Off) omb
@@ -243,17 +272,24 @@ theorem memSingle_set_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescri
       exact (abort_noOk _ _ _ _ _ hab).elim
   rw [hnf1] at h1; simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨tme1, s1i, otme1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1i⟩ := haveTME_false (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.tmeOff) otme1; subst s1i
+  obtain ⟨rfl, hs1i⟩ := haveTME_false (by rw [featureAt_congr haux_g.1,
+                                              featureAt_congr (congrArg Regs.FeatureImpl hr1_e)];
+                                              exact hrel.ctrl.tmeOff) otme1; subst s1i
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨mte1b, s1j, om1b, h1⟩ := bind_ok_elim h1
   have hmte1b : mte1b = false ∧ s1j = s1g := by
     obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om1b
-    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.mte2Off) omb
+    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1,
+                                                   featureAt_congr
+                                                     (congrArg Regs.FeatureImpl hr1_e)]; exact
+                                                     hrel.ctrl.mte2Off) omb
     obtain ⟨rfl, rfl⟩ := pure_ok_elim op; exact ⟨rfl, rfl⟩
   obtain ⟨rfl, hs1j⟩ := hmte1b; subst s1j
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨spe1, s1k, ospe1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1k⟩ := readReg_speInFlight_false (by rw [haux_g.2, hr1_e]; exact hrel.ctrl.speNotInFlight) ospe1; subst s1k
+  obtain ⟨rfl, hs1k⟩ := readReg_speInFlight_false (by rw [haux_g.2,
+                                                          hr1_e]; exact hrel.ctrl.speNotInFlight)
+                                                          ospe1; subst s1k
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   have hG_off := hrel.ctrl.noGicTrans s1e va acc aligned size ad1 s1g hm1_e hel ot1
   have hU_off := hrel.ctrl.noUartTrans s1e va acc aligned size ad1 s1g hm1_e hel ot1
@@ -273,14 +309,19 @@ theorem memSingle_set_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescri
     (lqp_bind (lqp_occLabel 1637) fun l => lqp_choose_bool l).ok
         (fun _ => False) s1l s1l s1m s1m at0 at0 (lowEq_refl _) oat0 oat0
   have hlqp_atomic : LowEqPureAction
-      (if (((BEq.beq ad1.memattrs.memtype MemType.MemType_Normal) && (ad1.memattrs.inner.attrs == MemAttr_WB)) && (ad1.memattrs.outer.attrs == MemAttr_WB))
+      (if (((BEq.beq ad1.memattrs.memtype MemType.MemType_Normal) &&
+            (ad1.memattrs.inner.attrs == MemAttr_WB)) && (ad1.memattrs.outer.attrs == MemAttr_WB))
       then (pure true : SailM Bool)
       else
         if ((((acc.exclusive || acc.atomicop) || acc.acqsc) || acc.acqpc) || acc.relsc)
         then
           (do
-            let w__13 ← (if (! aligned) then (do let w__12 ← ConstrainUnpredictableBool Unpredictable.Unpredictable_MISALIGNEDATOMIC; pure (! w__12)) else pure false)
-            if w__13 then (do let w__14 ← AlignmentFault acc; AArch64_Abort va w__14; pure at0) else pure true)
+            let w__13 ← (if (! aligned) then
+                         (do let w__12 ← ConstrainUnpredictableBool
+                          Unpredictable.Unpredictable_MISALIGNEDATOMIC
+                          pure (! w__12)) else pure false)
+            if w__13 then (do let w__14 ← AlignmentFault acc; AArch64_Abort va w__14; pure at0) else
+              pure true)
         else
           if aligned then pure (! ispair) else __IMPDEF_boolean "FEAT_LSE2: access is atomic") := by
     split
@@ -300,9 +341,11 @@ theorem memSingle_set_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescri
         · exact lqp_pure (! ispair)
         · exact lqp_impdef_lse2
   obtain ⟨at1, s1n, oat1, h1⟩ := bind_ok_elim h1
-  obtain ⟨_, he_at1, _, _, _, _, _, _⟩ := hlqp_atomic.ok (fun _ => False) s1m s1m s1n s1n at1 at1 (lowEq_refl _) oat1 oat1
+  obtain ⟨_, he_at1, _, _, _, _, _, _⟩ :=
+    hlqp_atomic.ok (fun _ => False) s1m s1m s1n s1n at1 at1 (lowEq_refl _) oat1 oat1
   have he_pre : s1n.events = s1g.events := he_at1.trans (he_at0.trans he_ms0)
-  have h_ep_sn : EventsPrefix s s1n := ((EventsPrefix.of_eq he1_e).trans hp_tr).trans (EventsPrefix.of_eq he_pre)
+  have h_ep_sn : EventsPrefix s s1n :=
+    ((EventsPrefix.of_eq he1_e).trans hp_tr).trans (EventsPrefix.of_eq he_pre)
   have hdv_sn : dataVATraceV2 (eventDelta s s1n) = [] := by
     have : eventDelta s s1n = eventDelta s1e s1g := by simp [eventDelta, he1_e, he_pre]
     rw [this]; exact hdv_tr
@@ -314,11 +357,13 @@ theorem memSingle_set_trace_wb (va : BitVec 64) (size : Nat) (acc : AccessDescri
     exact h
   subst hat1
   obtain ⟨ret1, s1p, opm1, h1⟩ := bind_ok_elim h1
-  obtain ⟨hret1, hp_pm1, hdv_pm1⟩ := physMemWrite_nonGic_head_va ad1 size acc none _ hrelAcc hG0 hU0 s1n s1p ret1 opm1
+  obtain ⟨hret1, hp_pm1, hdv_pm1⟩ :=
+    physMemWrite_nonGic_head_va ad1 size acc none _ hrelAcc hG0 hU0 s1n s1p ret1 opm1
   rw [hret1, isFault2_none] at h1; simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨_, rfl⟩ := pure_ok_elim h1
   refine ⟨h_ep_sn.trans hp_pm1, ?_⟩
-  rw [eventDelta_concat h_ep_sn hp_pm1, dataVATraceV2_append, hdv_sn, List.nil_append, hdv_pm1, hvad]
+  rw [eventDelta_concat h_ep_sn hp_pm1, dataVATraceV2_append, hdv_sn, List.nil_append, hdv_pm1,
+      hvad]
 
 end
 

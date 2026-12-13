@@ -18,7 +18,8 @@ set_option maxRecDepth 4096
 
 set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_events" in
 source_projection_frame checkDebug_events :
-  (fun (va : BitVec 64) (acc : AccessDescriptor) (size : Int) => AArch64_CheckDebug va acc size) using eventsObs
+  (fun (va : BitVec 64) (acc : AccessDescriptor) (size : Int) => AArch64_CheckDebug va acc size)
+      using eventsObs
 
 end IsaWitness.Std.Leak
 end

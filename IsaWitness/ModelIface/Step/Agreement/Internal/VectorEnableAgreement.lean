@@ -5,7 +5,6 @@ module
 public import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 /-! Agreement for FP and scalable-vector enable checks, including their security-state queries. -/
 
@@ -24,6 +23,11 @@ set_option maxHeartbeats 900000
 open Regime SimdAccess
 
 public section
+
+@[expose] def enableReads : List Loc :=
+  regimeReads ++ Mem.CallFootprintCore.allPStateLocs ++
+    [.bBitVec_64 .CPACR_EL1, .bBitVec_64 .CPTR_EL2, .bBitVec_64 .CPTR_EL3,
+     .bBitVec_32 .NSACR, .bBitVec_32 ._CPACR, .bBitVec_32 ._HCPTR]
 
 def EnableAgreement {α : Type} (p : SailM α) : Prop := ActionRequires enableReads p
 
@@ -53,7 +57,8 @@ theorem EnableAuto.ArmFull.Functions.EL2Enabled (u : Unit) : EnableAgreement (EL
   exact el2Enabled_agreement (useEnableRegimeReads mem)
 
 theorem EnableAuto.ArmFull.Functions.ELUsingAArch32 (el : BitVec 2) : EnableAgreement
-    (ELUsingAArch32 el) := by
+    (ELUsingAArch32 el) :=
+  by
   show ActionRequires enableReads _
   unfold ActionRequires
   intro V mem
@@ -66,7 +71,8 @@ theorem EnableAuto.ArmFull.Functions.HaveEL (el : BitVec 2) : EnableAgreement (H
   exact haveEl_agreement (useEnableRegimeReads mem) el
 
 theorem EnableAuto.ArmFull.Functions.HaveVirtHostExt (u : Unit) : EnableAgreement
-    (HaveVirtHostExt u) := by
+    (HaveVirtHostExt u) :=
+  by
   cases u
   show ActionRequires enableReads _
   unfold ActionRequires
@@ -113,8 +119,9 @@ private theorem fp64EnabledQuery (el : BitVec 2) : EnableAgreement (AArch64_IsFP
   unfold AArch64_IsFPEnabled
   enable_step
 
-private theorem originalSveEnabledQuery (el : BitVec 2) : EnableAgreement
-    (IsOriginalSVEEnabled el) := by
+private theorem originalSveEnabledQuery (el : BitVec 2) : EnableAgreement (IsOriginalSVEEnabled el)
+    :=
+  by
   unfold IsOriginalSVEEnabled
   enable_step
 

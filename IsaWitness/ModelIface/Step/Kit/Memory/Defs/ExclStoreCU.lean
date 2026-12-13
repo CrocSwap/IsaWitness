@@ -4,7 +4,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Kit.LoadStore.PairOverlap
 public import IsaWitness.ModelIface.Step.Kit.Memory.Internal.MemFeatureGate
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -26,5 +25,21 @@ set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 
 namespace IsaWitness.Std.LdstKit.ExclStoreCU
+
+@[expose]
+def cuStep (site : Nat) (overlap : Bool) (bti : Bool) (k : Bool → Prog) : Prog :=
+  if overlap then
+    .choose site (.range 0 2) fun rank =>
+      match pairAction rank with
+      | .stop => eodW bti (.raise fun _ => .Error_ExceptionTaken ())
+      | .undefined => eodW bti (.raise fun _ => .Error_Undefined ())
+      | .transfer unk => k unk
+  else k false
+
+@[expose]
+def exclStoreCUProg (bti : Bool) (acqrel : Bool) (dsz : Nat) (Rn Rs Rt : BitVec 5) : Prog :=
+  cuStep 1193 (Rs.toNat == Rt.toNat) bti fun rt_unk =>
+  cuStep 1190 ((Rs.toNat == Rn.toNat) && (Rn.toNat != 31)) bti fun rn_unk =>
+    eodW bti (exclStoreSingleProg acqrel dsz rn_unk rt_unk Rn Rs Rt)
 
 end IsaWitness.Std.LdstKit.ExclStoreCU

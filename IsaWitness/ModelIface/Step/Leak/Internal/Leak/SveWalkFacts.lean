@@ -68,7 +68,8 @@ theorem WalkQuietV3.logEvent (e : Event) (h : WalkEventV3 e) :
   simp only [PreSail.logEvent, modify, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet,
     EStateM.Result.ok.injEq] at hr
   rcases hr with ⟨_, rfl⟩
-  have ha : ({ s with events := s.events.push e } : State).events.toList = s.events.toList ++ [e] := by
+  have ha : ({ s with events := s.events.push e } : State).events.toList = s.events.toList ++ [e] :=
+      by
     simp [Array.toList_push]
   refine ⟨EventsPrefix.of_append ha, ?_⟩
   rw [eventDelta_of_append ha]
@@ -143,7 +144,9 @@ theorem physMemRead_ttw_walkQuietV3 (ad : AddressDescriptor) (n : Nat) (acc : Ac
   · exact WalkQuietV3.bind (readGic_walkQuietV3 _) fun _ => WalkQuietV3.pure _
   · split
     · exact WalkQuietV3.pure _
-    · refine WalkQuietV3.bind (m := PreSail.sail_mem_read (read_request acc ti n ad.vaddress ad.paddress.address)) ?_ (fun _ => WalkQuietV3.pure _)
+    · refine WalkQuietV3.bind (m := PreSail.sail_mem_read
+                               (read_request acc ti n ad.vaddress ad.paddress.address)) ?_
+                               (fun _ => WalkQuietV3.pure _)
       intro s res u o
       let req := read_request acc ti n ad.vaddress ad.paddress.address
       have heq := sail_mem_read_state_eq req s u res o
@@ -169,7 +172,9 @@ theorem physMemWrite_ttw_walkQuietV3 (ad : AddressDescriptor) (n : Nat) (acc : A
       WalkQuietV3.pure _
   · split
     · exact WalkQuietV3.pure _
-    · refine WalkQuietV3.bind (m := PreSail.sail_mem_write (write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v))) ?_ (fun _ => WalkQuietV3.pure _)
+    · refine WalkQuietV3.bind (m := PreSail.sail_mem_write
+                               (write_request acc ti n ad.vaddress ad.paddress.address
+                                (Sail.BitVec.castWidth v))) ?_ (fun _ => WalkQuietV3.pure _)
       intro s res u o
       let req := write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v)
       have hrun := Mem.Store.sailMemWrite_run req (Sail.BitVec.castWidth v) rfl s
@@ -179,7 +184,8 @@ theorem physMemWrite_ttw_walkQuietV3 (ad : AddressDescriptor) (n : Nat) (acc : A
       have hak : req.access_kind = .AK_ttw () := accessKind_ttw acc httw
       have ha : u.events.toList =
           s.events.toList ++
-            [Event.memWrite req.pa.toNat n (Option.map (fun x => x.toNat) req.va) (.AK_ttw ()) req.value req.tag] := by
+            [Event.memWrite req.pa.toNat n (Option.map (fun x => x.toNat) req.va) (.AK_ttw ()) req.value req.tag] :=
+              by
         rw [hu, hak]; simp [Array.toList_push]
       refine ⟨EventsPrefix.of_append ha, ?_⟩
       rw [eventDelta_of_append ha]
@@ -220,7 +226,8 @@ theorem ScopedWalkQuietV3.bind {α β : Type} {scope : State → Prop} {m : Sail
     · exact he1 e h
     · exact he2 e h
 
-theorem ScopedWalkQuietV3.bindWhen {α β : Type} {scope : State → Prop} {m : SailM α} {k : α → SailM β}
+theorem ScopedWalkQuietV3.bindWhen {α β : Type} {scope : State → Prop} {m : SailM α}
+    {k : α → SailM β}
     {reachable : α → Prop}
     (hproj : ∀ {s t : State} {a : α}, scope s → m s = .ok a t → reachable a ∧ scope t)
     (hm : ScopedWalkQuietV3 scope m)
@@ -473,9 +480,11 @@ theorem wv3E_until {ε α : Type} {scope : State → Prop}
   | zero =>
     simp only [sailUntilFuelM]
     refine ⟨fun s res u _ h => ?_, fun _ h => ?_⟩
-    · simp only [monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.mk, ExceptT.run, Functor.map, EStateM.map] at h
+    · simp only [monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.mk, ExceptT.run,
+                 Functor.map, EStateM.map] at h
       cases h
-    · simp only [monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.mk, ExceptT.run, Functor.map, EStateM.map] at h
+    · simp only [monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.mk, ExceptT.run,
+                 Functor.map, EStateM.map] at h
       cases h
   | succ n ih =>
     simp only [sailUntilFuelM]
@@ -496,7 +505,8 @@ theorem wv3_unknownBool {scope : State → Prop} (label : ChoiceLabel) :
     ScopedWalkQuietV3 scope (ArmFull.undefined_bool_at label () : SailM Bool) := by
   intro s res u _ h
   simp only [ArmFull.undefined_bool_at, PreSail.undefined_bool_at, PreSail.chooseAt,
-    get, getThe, MonadStateOf.get, EStateM.get, Bind.bind, EStateM.bind, Pure.pure, EStateM.pure] at h
+    get, getThe, MonadStateOf.get, EStateM.get, Bind.bind, EStateM.bind, Pure.pure,
+        EStateM.pure] at h
   cases h
   exact ⟨EventsPrefix.refl _, fun _ he => by simp [eventDelta] at he⟩
 
@@ -504,7 +514,8 @@ theorem wv3_unknownVec {scope : State → Prop} (label : ChoiceLabel) (n : Nat) 
     ScopedWalkQuietV3 scope (ArmFull.undefined_bitvector_at label n : SailM (BitVec n)) := by
   intro s res u _ h
   simp only [ArmFull.undefined_bitvector_at, PreSail.undefined_bitvector_at, PreSail.chooseAt,
-    get, getThe, MonadStateOf.get, EStateM.get, Bind.bind, EStateM.bind, Pure.pure, EStateM.pure] at h
+    get, getThe, MonadStateOf.get, EStateM.get, Bind.bind, EStateM.bind, Pure.pure,
+        EStateM.pure] at h
   cases h
   exact ⟨EventsPrefix.refl _, fun _ he => by simp [eventDelta] at he⟩
 

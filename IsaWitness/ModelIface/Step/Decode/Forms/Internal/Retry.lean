@@ -52,7 +52,8 @@ theorem decodeExecute_result_of_retry {real : Type} [SailReal real]
   let handler : exception → SailM Unit := fun e =>
     if IsSEE e then ExecuteA64 (real := real) word else sailThrow e
   change ResultOK (sailTryCatch runFirst handler s)
-  have routed : runFirst s = (__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) word : SailM Unit) s := rfl
+  have routed : runFirst s =
+      (__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) word : SailM Unit) s := rfl
   rw [← routed] at first retry
   cases outcome : runFirst s with
   | ok a t =>
@@ -73,7 +74,8 @@ theorem decodeExecute_result_of_retry {real : Type} [SailReal real]
         exact first
       | true =>
         obtain ⟨running, kept⟩ := retry e t outcome see
-        simpa only [handler, see, Bool.true_eq, ↓reduceIte, executeA64_whenNotHalted word t running] using kept
+        simpa only [handler, see, Bool.true_eq, ↓reduceIte,
+                    executeA64_whenNotHalted word t running] using kept
     | _ =>
       have core : runFirst s = (EStateM.throw _ : SailM Unit) t := outcome
       rw [tryCatchAtResult handler core]

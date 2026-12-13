@@ -1,5 +1,7 @@
-/- USABLE (statement package, cycle lane): the producers as hypotheses compose into a one-step equation of
-__TopLevel with the user instruction body exposed (fetch, decode-execute, epilogue as named pieces). -/
+/- USABLE (statement package, cycle lane): the producers as hypotheses compose into a one-step
+    equation of
+__TopLevel with the user instruction body exposed (fetch, decode-execute, epilogue as named pieces).
+    -/
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleStmt
 
@@ -27,7 +29,8 @@ def userBody : SailM Unit := do
     (execHandler drawn.1 drawn.2)
   userEnd
 
-/-- Consumer: under Off, one __TopLevel step is the draws, the interrupt decision and, without an interrupt, the
+/-- Consumer: under Off, one __TopLevel step is the draws, the interrupt decision and, without an
+    interrupt, the
 RESET check followed by userBody, all under the top handler. -/
 theorem topLevel_userBody (hS : CycleSplit) (hU : UserStep) (s : State) (hoff : Debug.Off s) :
     __TopLevel () s = (do

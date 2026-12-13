@@ -10,7 +10,8 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 
-/-! Effect inference for SIMD programs that pass their continuation through several control wrappers. -/
+/-! Effect inference for SIMD programs that pass their continuation through several control
+    wrappers. -/
 open Lean Meta Elab Tactic
 open IsaWitness.Std
 
@@ -56,7 +57,8 @@ private meta partial def expose (e : Expr) (fuel : Nat := 400) : MetaM Expr := d
     if value' == value then return e
     else return ← expose (.proj name field value') (fuel - 1)
   let some head := e.getAppFn.constName? | return e
-  if (wrapperSuffix head).isSome || LiftableCheck.stopHeads.contains head || head == ``List.foldr then return e
+  if (wrapperSuffix head).isSome || LiftableCheck.stopHeads.contains head || head == ``List.foldr
+      then return e
   if (← getEnv).isConstructor head || (← isMatcher head) then return e
   match ← withTransparency .all (unfoldDefinition? e) with
   | none => return e
@@ -93,7 +95,8 @@ macro "simd_effects_auto" : tactic =>
     | simd_effect_step
     | fp_close
     | kind_close
-    | (simp only [Call.kind, Mem.Call.kind, Exc.kind, List.mem_cons, List.mem_singleton, List.mem_append,
+    | (simp only [Call.kind, Mem.Call.kind, Exc.kind, List.mem_cons, List.mem_singleton,
+                  List.mem_append,
         or_true, true_or, reduceCtorEq]; done)
     | (intro _)
     | decide))

@@ -31,7 +31,10 @@ private theorem BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_pair_gen
     (datasize : Nat) (memop : MemOp) (n : Nat)
   (nontemporal : Bool) (offset : BitVec 64) (postindex rt_unknown is_signed : Bool) (t t2 : Nat)
   (tagchecked wb_unknown wback : Bool) :
-    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_memory_pair_general_post_idx datasize memop n nontemporal offset postindex rt_unknown is_signed t t2 tagchecked wb_unknown wback) := by
+    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_memory_pair_general_post_idx datasize
+             memop n nontemporal offset postindex rt_unknown is_signed t t2 tagchecked wb_unknown
+                 wback) :=
+      by
   unfold _root_.ArmFull.Functions.execute_aarch64_instrs_memory_pair_general_post_idx
   btt_free
 
@@ -50,7 +53,8 @@ theorem stpOffset_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (stack : LoadStackEntry x.Rn (pairBaseState (loadDecodeState form [] s)))
     (memory : let decoded := loadDecodeState form [] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        PairStoreReady x.Rn x.Rt x.Rt2 (dsz x) (offset x) (pairBaseState decoded) (pairStoreAccess (tc x) decoded))
+        PairStoreReady x.Rn x.Rt x.Rt2 (dsz x) (offset x) (pairBaseState decoded)
+            (pairStoreAccess (tc x) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [] s
@@ -58,7 +62,8 @@ theorem stpOffset_btt {real : Type} [SailReal real] (x : Fields) (s : State)
   let code := pairStoreProg (dsz x) x.Rn x.Rt x.Rt2 (offset x) false false false false (tc x)
   have regs : after.regs = Register.SEE.set form.seeIndex s.regs := BtiStep.bumpsState_regs _ _
   have feature : featureAt after.regs .FEAT_BTI = b := by rw [regs]; rfl
-  have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s = (EodCases.eodW b code).run after := by
+  have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
+      (EodCases.eodW b code).run after := by
     rw [decode_eq b real x _ s ready rfl]
     rfl
   refine decodeProgram_keepsBtt _ s step.off _ after dispatch (fun _ => step.btt)
@@ -104,7 +109,9 @@ theorem ldpOffset_btt {real : Type} [SailReal real] (x : Fields) (s : State)
   have frame : BttNotReset after.regs → BttNotReset cut.regs := fun hb => cutRegs.symm ▸ hb
   have hCut : AtEL0 cut := by unfold AtEL0; rw [cutRegs, regs]; exact ⟨step.user.el0, step.btt⟩
   have aCut : cut.regs.PSTATE.nRW = 0#1 := by rw [cutRegs, regs]; exact step.user.aarch64
-  have live (rtU : Bool) : KeepsBtt (EodCases.eodW b (code rtU)).run cut ∧ NoSee ((EodCases.eodW b (code rtU)).run cut) := by
+  have live (rtU : Bool) : KeepsBtt (EodCases.eodW b (code rtU)).run cut ∧ NoSee
+      ((EodCases.eodW b (code rtU)).run cut) :=
+    by
     refine eodProgram_keepsBtt b _ cut feature bti hCut aCut fun ordinary => ?_
     have checked := pairLoadProg_checked (dsz x) x.Rn x.Rt x.Rt2 (offset x) (tc x) rtU cut
       (by rw [cutRegs, regs]; exact lse) width stack (memory (by rwa [feature]))
@@ -126,27 +133,34 @@ theorem ldpOffset_btt {real : Type} [SailReal real] (x : Fields) (s : State)
   · let chooser : Undef Int := .range 0 2
     have safe : chooser.Safe := by change (0 : Int) ≤ 2; decide
     obtain ⟨v, draw⟩ := undef_pure chooser safe (nextLabel 1197 after) (bumpState 1197 after)
-    have atCut : cut = bumpState 1197 after := by simp only [cut, ldpEntryState, overlap, ite_true, after]
+    have atCut : cut = bumpState 1197 after :=
+      by simp only [cut, ldpEntryState, overlap, ite_true, after]
     have runEq : (D b x).run after =
         ((match Sail.Int.toNatChecked v with
           | 0 => EodCases.eodW b nopProg
           | 1 => EodCases.eodW b undefProg
           | _ => EodCases.eodW b (code true)).run cut) := by
-      simp only [D, ovWB, pairOverlapLD, Bool.false_eq_true, ite_false, ldpOverlap, overlap, ite_true,
+      simp only [D, ovWB, pairOverlapLD, Bool.false_eq_true, ite_false, ldpOverlap, overlap,
+                 ite_true,
         Prog.run_choose, atCut]
       rw [show (Undef.range 0 2) = chooser from rfl, draw]
       rfl
     refine keepsAndClean_of_eq runEq frame ?_
     cases selected : Sail.Int.toNatChecked v with
     | zero =>
-      exact eodProgram_keepsBtt b nopProg cut feature bti hCut aCut (fun _ => ⟨fun hb => hb, by first | trivial | rfl⟩)
+      exact eodProgram_keepsBtt b nopProg cut feature bti hCut aCut
+          (fun _ => ⟨fun hb => hb, by first
+          | trivial
+          | rfl⟩)
     | succ k =>
       cases k
       · exact eodProgram_keepsBtt b undefProg cut feature bti hCut aCut (fun _ => ⟨fun hb => hb, rfl⟩)
       · exact live true
   · have atCut : cut = after := by simp only [cut, ldpEntryState, ite_eq_right overlap, after]
-    apply keepsAndClean_of_eq (b := (EodCases.eodW b (code false)).run) (t := cut) ?_ frame (live false)
-    simp only [D, ovWB, pairOverlapLD, Bool.false_eq_true, ite_false, ldpOverlap, ite_eq_right overlap, atCut, code]
+    apply keepsAndClean_of_eq (b := (EodCases.eodW b (code false)).run) (t := cut) ?_ frame
+        (live false)
+    simp only [D, ovWB, pairOverlapLD, Bool.false_eq_true, ite_false, ldpOverlap,
+               ite_eq_right overlap, atCut, code]
 
 
 end IsaWitness.Std.UserView.Decode

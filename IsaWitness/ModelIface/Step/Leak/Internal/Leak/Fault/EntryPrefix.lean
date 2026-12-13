@@ -58,18 +58,22 @@ private theorem tail_log (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 6
   · exact finish sync u hur hue h
   · have huA64 : u.regs.PSTATE.nRW = 0#1 := hur ▸ hc.fromA64
     have hs := serror_preserves_of_a64 false u huA64
-    change ((TakeUnmaskedPhysicalSErrorInterrupts false >>= fun _ => afterSync el rec ret off false) u) = _ at h
+    change ((TakeUnmaskedPhysicalSErrorInterrupts false >>= fun _ => afterSync el rec ret off
+             false) u) = _ at h
     obtain ⟨_, v, hsRun, h⟩ := bind_user h hs.1
     have hsFrame := hs.2
     rw [hsRun] at hsFrame
-    exact finish false v ((congrArg Prod.fst hsFrame).trans hur) ((congrArg (fun q => q.2.2.2) hsFrame).trans hue) h
+    exact finish false v ((congrArg Prod.fst hsFrame).trans hur)
+        ((congrArg (fun q => q.2.2.2) hsFrame).trans hue) h
 
 /-- A successful AArch64 entry has the same observed registers, memory, tags and events
 as the ordinary segment ending without the final IESB check. -/
-public theorem takeException_segment_log (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int)
+public theorem takeException_segment_log (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64)
+    (off : Int)
     (s t : State) (hc : EntryCtx el s) (hq : CatchQuiet s) (e : exception)
     (h : AArch64_TakeException el rec ret off s = .error (.User e) t) :
-    ∃ s2 u w : State, s2.regs = s.regs ∧ s2.events = s.events ∧ MaybeZeroSVEUppers el s2 = .ok () u ∧
+    ∃ s2 u w : State, s2.regs = s.regs ∧ s2.events = s.events ∧ MaybeZeroSVEUppers el s2 = .ok () u
+        ∧
       seg2 el rec ret off false false u = .error (.User e) w ∧ rmte t = rmte w := by
   obtain ⟨sync, s2, hr, he, ht⟩ := tail_log el rec ret off s t hc e h
   have hn : s2.regs.PSTATE.nRW = 0#1 := hr ▸ hc.fromA64

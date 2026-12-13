@@ -3,7 +3,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -16,6 +15,16 @@ set_option autoImplicit false
 set_option linter.unusedSimpArgs false
 
 namespace IsaWitness.Std.LdstKit
+
+inductive PairAction where
+  | transfer (unknown : Bool)
+  | undefined
+  | stop
+
+def pairAction (rank : Int) : PairAction :=
+  if Sail.Int.toNatChecked rank == 0 then .stop
+  else if Sail.Int.toNatChecked rank == 1 then .undefined
+  else .transfer true
 
 def pairOverlap (overlap : Bool) (k : PairAction → Prog) : Prog :=
   if overlap then .choose 1197 (.range 0 2) (fun rank => k (pairAction rank))

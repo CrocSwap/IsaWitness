@@ -50,18 +50,21 @@ theorem pairedSpeStart : SuccessAppends (SPEStartCounter SPECounterPosTranslatio
     PairedSuccess (SPEStartCounter SPECounterPosTranslationLatency) := by
   refine pairedPublicStep (result := fun _ => ()) (step := fun r =>
     Register.SPESampleCounterPending.set
-      (vectorUpdate (Register.SPESampleCounterPending.get r) SPECounterPosTranslationLatency true) r)
+      (vectorUpdate (Register.SPESampleCounterPending.get r) SPECounterPosTranslationLatency true)
+          r)
     ?_ ?_
   · intro s
     rfl
   · intro r₁ r₂ h
     refine ⟨rfl, ?_⟩
     have value := congrArg Register.SPESampleCounterPending.get h
-    change Register.SPESampleCounterPending.get r₂ = Register.SPESampleCounterPending.get r₁ at value
+    change Register.SPESampleCounterPending.get r₂ = Register.SPESampleCounterPending.get r₁ at
+        value
     unfold UserContentRegsEq at h ⊢
     simp only [value]
     exact congrArg (Register.SPESampleCounterPending.set
-      (vectorUpdate (Register.SPESampleCounterPending.get r₁) SPECounterPosTranslationLatency true)) h
+      (vectorUpdate (Register.SPESampleCounterPending.get r₁) SPECounterPosTranslationLatency
+       true)) h
 
 
 theorem pairedSpeStop : SuccessAppends (SPEStopCounter SPECounterPosTranslationLatency) ∧
@@ -70,7 +73,8 @@ theorem pairedSpeStop : SuccessAppends (SPEStopCounter SPECounterPosTranslationL
     let r₁ := Register.SPESampleCounterValid.set
       (vectorUpdate (Register.SPESampleCounterValid.get r) SPECounterPosTranslationLatency true) r
     Register.SPESampleCounterPending.set
-      (vectorUpdate (Register.SPESampleCounterPending.get r₁) SPECounterPosTranslationLatency false) r₁)
+      (vectorUpdate (Register.SPESampleCounterPending.get r₁) SPECounterPosTranslationLatency false)
+          r₁)
     ?_ ?_
   · intro s
     rfl
@@ -78,7 +82,8 @@ theorem pairedSpeStop : SuccessAppends (SPEStopCounter SPECounterPosTranslationL
     refine ⟨rfl, ?_⟩
     have pending := congrArg Register.SPESampleCounterPending.get h
     have valid := congrArg Register.SPESampleCounterValid.get h
-    change Register.SPESampleCounterPending.get r₂ = Register.SPESampleCounterPending.get r₁ at pending
+    change Register.SPESampleCounterPending.get r₂ = Register.SPESampleCounterPending.get r₁ at
+        pending
     change Register.SPESampleCounterValid.get r₂ = Register.SPESampleCounterValid.get r₁ at valid
     have pending_same (r : Regs) (v : Vector Bool 32) :
         Register.SPESampleCounterPending.get (Register.SPESampleCounterValid.set v r) =
@@ -90,7 +95,8 @@ theorem pairedSpeStop : SuccessAppends (SPEStopCounter SPECounterPosTranslationL
     exact congrArg (fun r => Register.SPESampleCounterPending.set
       (vectorUpdate (Register.SPESampleCounterPending.get r₁) SPECounterPosTranslationLatency false)
       (Register.SPESampleCounterValid.set
-        (vectorUpdate (Register.SPESampleCounterValid.get r₁) SPECounterPosTranslationLatency true) r)) h
+        (vectorUpdate (Register.SPESampleCounterValid.get r₁) SPECounterPosTranslationLatency true)
+            r)) h
 end
 
 section
@@ -105,7 +111,8 @@ theorem checkedRegRead {α : Type} (reg : RegisterRef Regs α)
   pairedPublicStep (result := reg.get) (step := id) (fun _ => rfl) (fun h => ⟨same h, h⟩)
 
 theorem checkedRegWrite {α : Type} (reg : RegisterRef Regs α) (value : α)
-    (same : ∀ {a b}, UserContentRegsEq a b → UserContentRegsEq (reg.set value a) (reg.set value b)) :
+    (same : ∀ {a b}, UserContentRegsEq a b → UserContentRegsEq (reg.set value a) (reg.set value b))
+        :
     Checked (ArmFull.writeReg reg value : SailM Unit) :=
   pairedPublicStep (result := fun _ => ()) (step := reg.set value) (fun _ => rfl) (fun h => ⟨rfl, same h⟩)
 
@@ -126,8 +133,9 @@ theorem checkedClearActiveInterrupt (id : BitVec 32) :
       exact congrArg (Register.__GIC_Active.set none) h
     · exact pairedPure ()
 
-theorem checkedWriteGic (offset : BitVec 16) (data : BitVec 32) : Checked
-    (__WriteGIC offset data) := by
+theorem checkedWriteGic (offset : BitVec 16) (data : BitVec 32) : Checked (__WriteGIC offset data)
+    :=
+  by
   unfold __WriteGIC
   split <;> first
   | exact pairedPure _
@@ -157,12 +165,15 @@ theorem checkedReadGic (offset : BitVec 16) (ram : Checked (gic_read_ram 0x1C04#
   | exact pairedPure _
   | exact checkedBind ram fun _ => ram
   | exact checkedBind checkedAcknowledgeInterrupt fun value => pairedPure value
-  | exact checkedBind (checkedRegRead Register.GICC_CTLR (fun h => (congrArg Register.GICC_CTLR.get h).symm))
-      (fun _ => checkedRegRead Register.GICC_CTLR (fun h => (congrArg Register.GICC_CTLR.get h).symm))
+  | exact checkedBind
+        (checkedRegRead Register.GICC_CTLR (fun h => (congrArg Register.GICC_CTLR.get h).symm))
+      (fun _ => checkedRegRead Register.GICC_CTLR
+       (fun h => (congrArg Register.GICC_CTLR.get h).symm))
 
 
-theorem checkedAssert (test : Bool) (msg : String) : Checked
-    (ArmFull.assert test msg : SailM Unit) := by
+theorem checkedAssert (test : Bool) (msg : String) : Checked (ArmFull.assert test msg : SailM Unit)
+    :=
+  by
   cases test
   · exact checkedThrow (.Assertion msg)
   · exact pairedPure ()

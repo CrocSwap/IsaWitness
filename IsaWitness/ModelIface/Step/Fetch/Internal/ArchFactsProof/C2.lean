@@ -8,8 +8,10 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.
 /-!
 # C2: translation stability
 
-The configuration is register-local (C2a, `cfgAtControlLocal`), and a translation depends on memory only through
-the descriptors it reads (`Translate.readSetLocal`). With the table bytes of `va`'s walk agreeing, every EL0
+The configuration is register-local (C2a, `cfgAtControlLocal`), and a translation depends on memory
+    only through
+the descriptors it reads (`Translate.readSetLocal`). With the table bytes of `va`'s walk agreeing,
+    every EL0
 translation of `va` and the three EL0 views follow.
 -/
 
@@ -33,8 +35,8 @@ theorem translationStable : TranslationStable := by
     fun c acc h => readSetLocal c acc va (memOf s) (memOf s') (htab c acc h)
   have hm : ∀ {β : Type} (f : Cfg → PhysMem → Option β),
       (∀ c, cfgAt s va = some c → f c (memOf s') = f c (memOf s)) →
-      (cfgAt s' va).bind (fun c => f c (memOf s')) = (cfgAt s va).bind
-          (fun c => f c (memOf s)) := by
+      (cfgAt s' va).bind (fun c => f c (memOf s')) = (cfgAt s va).bind (fun c => f c (memOf s)) :=
+        by
     intro β f hf
     rw [hc]
     cases h : cfgAt s va with

@@ -23,7 +23,8 @@ theorem noME_a64_guarded_bti {F real : Type} [SailReal real] {form : Form}
       (reject x = false) → NoME (body x) after ∧ NoSee (body x after))
     (taken : let after := BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}
       featureAt after.regs .FEAT_BTI = true → btiFault after = true →
-      ∃ e t, AArch64_BranchTargetException (pcBits after) after = .error (.User e) t ∧ IsSEE e = false) :
+      ∃ e t, AArch64_BranchTargetException (pcBits after) after = .error (.User e) t ∧ IsSEE e =
+          false) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}
   have execution := dispatch real x (BitVec.toNat s.regs._PC) s (BtiStep.ready_see form s ready)
@@ -97,8 +98,9 @@ theorem guarded_scalar_a64_of_bti_program {F real : Type} [SailReal real] {form 
 private theorem logicalImmediate_returns (op : LogicalOp) (flags : Bool)
     (x : Forms.MaskImmediate.Fields)
     (s : State) : ∃ t, ((Forms.LogicalImm.execSpec op flags).prog x).run s = .ok () t ∨
-      ((Forms.LogicalImm.execSpec op flags).prog x).run s = .error
-          (.User (.Error_Undefined ())) t := by
+      ((Forms.LogicalImm.execSpec op flags).prog x).run s = .error (.User (.Error_Undefined ())) t
+          :=
+        by
   simp only [Forms.LogicalImm.execSpec, Forms.LogicalImm.execProg]
   split
   · exact ⟨_, Or.inr rfl⟩
@@ -108,8 +110,9 @@ private theorem logicalImmediate_returns (op : LogicalOp) (flags : Bool)
 
 private theorem bitfield_returns (extend inzero : Bool) (x : Forms.MaskImmediate.Fields)
     (s : State) : ∃ t, ((Forms.Bitfield.execSpec extend inzero).prog x).run s = .ok () t ∨
-      ((Forms.Bitfield.execSpec extend inzero).prog x).run s = .error
-          (.User (.Error_Undefined ())) t := by
+      ((Forms.Bitfield.execSpec extend inzero).prog x).run s = .error (.User (.Error_Undefined ()))
+          t :=
+        by
   simp only [Forms.Bitfield.execSpec, Forms.Bitfield.execProg]
   split
   · exact ⟨_, Or.inr rfl⟩
@@ -122,8 +125,10 @@ theorem andImm_decodeOutcomes {real : Type} [SailReal real] (x : Forms.MaskImmed
     (ready : UserReady Forms.LogicalImm.And.form s) (off : Debug.Off s) :
     (TakenBtiEdge (BtiStep.bumpsState [3944, 3945, 3946]
       {s with regs := Register.SEE.set Forms.LogicalImm.And.form.seeIndex s.regs}) → NoME (__DecodeExecute (real := real) .__A64 (Forms.LogicalImm.And.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.LogicalImm.And.encode x) : SailM Unit) s) :=
-  guarded_scalar_a64_of_bti_program Forms.LogicalImm.And.decode_eq (Forms.LogicalImm.exec_eq .LogicalOp_AND false)
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.LogicalImm.And.encode x) : SailM Unit) s) :=
+  guarded_scalar_a64_of_bti_program Forms.LogicalImm.And.decode_eq
+      (Forms.LogicalImm.exec_eq .LogicalOp_AND false)
     (logicalImmediate_returns .LogicalOp_AND false) x s ready off
 
 theorem andImm_noME_noFault {real : Type} [SailReal real] (x : Forms.MaskImmediate.Fields)
@@ -139,13 +144,15 @@ theorem bfm_decodeOutcomes {real : Type} [SailReal real] (x : Forms.MaskImmediat
     (ready : UserReady Forms.Bitfield.Bfm.form s) (off : Debug.Off s) :
     (TakenBtiEdge (BtiStep.bumpsState [3977, 3978, 3979, 3980]
       {s with regs := Register.SEE.set Forms.Bitfield.Bfm.form.seeIndex s.regs}) → NoME (__DecodeExecute (real := real) .__A64 (Forms.Bitfield.Bfm.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.Bitfield.Bfm.encode x) : SailM Unit) s) :=
-  guarded_scalar_a64_of_bti_program Forms.Bitfield.Bfm.decode_eq (Forms.Bitfield.exec_eq false false)
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.Bitfield.Bfm.encode x) : SailM Unit) s) :=
+  guarded_scalar_a64_of_bti_program Forms.Bitfield.Bfm.decode_eq
+      (Forms.Bitfield.exec_eq false false)
     (bitfield_returns false false) x s ready off
 
 theorem bfm_noME_noFault {real : Type} [SailReal real] (x : Forms.MaskImmediate.Fields) (s : State)
-    (ready : UserReady Forms.Bitfield.Bfm.form s) (off : Debug.Off s)
-        (noFault : btiFault s = false) :
+    (ready : UserReady Forms.Bitfield.Bfm.form s) (off : Debug.Off s) (noFault : btiFault s = false)
+        :
     NoME (__DecodeExecute (real := real) .__A64 (Forms.Bitfield.Bfm.encode x)) s :=
   (bfm_decodeOutcomes x s ready off).1
     (takenBtiEdge_after_of_noFault Forms.Bitfield.Bfm.form [3977, 3978, 3979, 3980] s noFault)
@@ -155,8 +162,10 @@ theorem ubfm_decodeOutcomes {real : Type} [SailReal real] (x : Forms.MaskImmedia
     (ready : UserReady Forms.Bitfield.Ubfm.form s) (off : Debug.Off s) :
     (TakenBtiEdge (BtiStep.bumpsState [3985, 3986, 3987, 3988]
       {s with regs := Register.SEE.set Forms.Bitfield.Ubfm.form.seeIndex s.regs}) → NoME (__DecodeExecute (real := real) .__A64 (Forms.Bitfield.Ubfm.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.Bitfield.Ubfm.encode x) : SailM Unit) s) :=
-  guarded_scalar_a64_of_bti_program Forms.Bitfield.Ubfm.decode_eq (Forms.Bitfield.exec_eq false true)
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.Bitfield.Ubfm.encode x) : SailM Unit) s) :=
+  guarded_scalar_a64_of_bti_program Forms.Bitfield.Ubfm.decode_eq
+      (Forms.Bitfield.exec_eq false true)
     (bitfield_returns false true) x s ready off
 
 theorem ubfm_noME_noFault {real : Type} [SailReal real] (x : Forms.MaskImmediate.Fields) (s : State)

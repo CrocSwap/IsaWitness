@@ -16,7 +16,9 @@ set_option autoImplicit false
 public section
 
 theorem Leaf.ArmFull.Functions.ID_AA64MMFR3_EL1_SysRegRead_a84482354ffb3943 :
-    prop_stmt% @_root_.ArmFull.Functions.ID_AA64MMFR3_EL1_SysRegRead_a84482354ffb3943 (@Agreement IsaWitness.Std.UserView.ConcreteSystemReadScope.direct) := by
+    prop_stmt% @_root_.ArmFull.Functions.ID_AA64MMFR3_EL1_SysRegRead_a84482354ffb3943
+        (@Agreement IsaWitness.Std.UserView.ConcreteSystemReadScope.direct) :=
+      by
   intros
   unfold _root_.ArmFull.Functions.ID_AA64MMFR3_EL1_SysRegRead_a84482354ffb3943
   systemReadStep

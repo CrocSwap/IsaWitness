@@ -10,14 +10,14 @@ import IsaWitness.ModelIface.Step.Decode.Memory.Internal.StrNoME
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.WbDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.WbDecode.Defs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem IsaWitness.Std.Regime
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem
+    IsaWitness.Std.Regime
 open IsaWitness.Std.Forms.AddSubShift (rd64)
 
 namespace IsaWitness.Std.UserView.Decode
@@ -43,7 +43,8 @@ theorem wbTail_checked (Rn : BitVec 5) (wb wbU : Bool) (address : BitVec 64) (s 
 
 private theorem indexReadTail_checked {n : Nat} {s : State} (action : SailM (BitVec n))
     (Rn Rt : BitVec 5) (value : BitVec n → BitVec 64) (wb wbU : Bool) (address : BitVec 64)
-    (read : (∃ data u, action s = .ok data u) ∨ ∃ u, action s = .error (.User (.Error_ExceptionTaken ())) u) :
+    (read : (∃ data u, action s = .ok data u) ∨ ∃ u, action s = .error
+     (.User (.Error_ExceptionTaken ())) u) :
     Checked ((action >>= fun d => (setX Rt (value d) (wbTail Rn wb wbU address)).run) s) := by
   rcases read with ⟨data, u, completed⟩ | ⟨u, taken⟩
   · rw [bind_okS completed]
@@ -56,14 +57,38 @@ private theorem indexWriteTail_checked {n : Nat} {s : State} (va : BitVec 64)
         (address : BitVec 64)
     (write : (∃ u, Mem_set__2 va n acc false false value s = .ok () u) ∨
       ∃ u, Mem_set__2 va n acc false false value s = .error (.User (.Error_ExceptionTaken ())) u) :
-    Checked ((.call (fun _ => .mem (.write va n acc value)) (fun _ => wbTail Rn wb false address) : Prog).run s) := by
-  change Checked (((Mem_set va n acc value : SailM Unit) >>= fun _ => (wbTail Rn wb false address).run) s)
+    Checked ((.call (fun _ => .mem (.write va n acc value)) (fun _ => wbTail Rn wb false address) :
+              Prog).run s) :=
+      by
+  change Checked (((Mem_set va n acc value : SailM Unit) >>= fun _ =>
+                   (wbTail Rn wb false address).run) s)
   unfold Mem_set
   simp only [Sail.BitVec.castWidth_eq]
   rcases write with ⟨u, completed⟩ | ⟨u, taken⟩
   · rw [bind_okS completed]
     exact wbTail_checked _ _ _ _ _
   · exact checkedOfTaken (state := u) (by simp only [bind, EStateM.bind, taken])
+
+/-- The stage-1 and backing premises at the actual pre- or post-indexed load address. -/
+def IndexedLoadReadReady (Rn : BitVec 5) (n : Nat) (offset : BitVec 64) (post : Bool)
+    (atBase : State) (acc : AccessDescriptor) : Prop :=
+  let atRead := if Rn.toNat = 31 then spCheckState atBase else atBase
+  let base := if Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 Rn atRead.regs
+  (Rn.toNat = 31 → spBad atBase.regs = false) →
+    ∃ c, PlainGprReadReady atRead (if post then base else base + offset) n acc c
+
+/-- The actual store may consume a source-register UNKNOWN draw before writing its payload. -/
+def IndexedStoreWriteReady (Rn : BitVec 5) (n : Nat) (offset : BitVec 64) (post rtU : Bool)
+    (atBase : State) (acc : AccessDescriptor) : Prop :=
+  let baseRead := if Rn.toNat = 31 then spCheckState atBase else atBase
+  let base := if Rn.toNat = 31 then baseRead.regs.SP_EL0 else rd64 Rn baseRead.regs
+  let atWrite := if rtU then bumpState 6 baseRead else baseRead
+  (Rn.toNat = 31 → spBad atBase.regs = false) →
+  ∀ value : BitVec (n * 8),
+    (∃ final, Mem_set__2 (if post then base else base + offset) n acc false false value atWrite =
+     .ok () final) ∨
+      ∃ final, Mem_set__2 (if post then base else base + offset) n acc false false value atWrite =
+        .error (.User (.Error_ExceptionTaken ())) final
 
 theorem indexLoadProg_noME {s : State} (first second : Nat) (dsz regsz : Nat) (signed : Bool)
     (Rn Rt : BitVec 5) (offset : BitVec 64) (post wb wbU tag : Bool)
@@ -79,7 +104,9 @@ theorem indexLoadProg_noME {s : State} (first second : Nat) (dsz regsz : Nat) (s
       let atBase := loadBaseState first second s
       let atRead := if Rn.toNat = 31 then spCheckState atBase else atBase
       let base := if Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 Rn atRead.regs
-      let action := (Mem.Call.read (if post then base else base + offset) (dbytes dsz) (loadAccess first second tag s)).run
+      let action :=
+          (Mem.Call.read (if post then base else base + offset) (dbytes dsz)
+           (loadAccess first second tag s)).run
       (∃ data u, action atRead = .ok data u) ∨
         ∃ u, action atRead = .error (.User (.Error_ExceptionTaken ())) u := by
     obtain ⟨_, readReady⟩ := memory spOK
@@ -88,7 +115,8 @@ theorem indexLoadProg_noME {s : State} (first second : Nat) (dsz regsz : Nat) (s
   refine baseProg_checked Rn _ (loadBaseState first second s) stack ?_ ?_
   · intro usesSP good
     refine indexReadTail_checked _ _ _ _ _ _ _ ?_
-    simpa only [usesSP, ite_true, loadAccess, loadDescriptorState, IsaWitness.Std.Call.run] using memoryRun (fun _ => good)
+    simpa only [usesSP, ite_true, loadAccess, loadDescriptorState,
+                IsaWitness.Std.Call.run] using memoryRun (fun _ => good)
   · intro usesGpr
     refine indexReadTail_checked _ _ _ _ _ _ _ ?_
     simpa only [ite_eq_right usesGpr, loadAccess, loadDescriptorState, IsaWitness.Std.Call.run]
@@ -100,7 +128,8 @@ private theorem storeDataAndTail_checked (dsz : Nat) (Rn Rt : BitVec 5) (base of
       let atWrite := if rtU then bumpState 6 s else s
       (∃ final, Mem_set__2 (if post then base else base + offset) (dbytes dsz) acc false false value atWrite =
         .ok () final) ∨
-      ∃ final, Mem_set__2 (if post then base else base + offset) (dbytes dsz) acc false false value atWrite =
+      ∃ final, Mem_set__2 (if post then base else base + offset) (dbytes dsz) acc false false value
+          atWrite =
         .error (.User (.Error_ExceptionTaken ())) final) :
     Checked ((storeDataProg dsz Rt rtU fun d =>
       .call (fun _ => .mem (.write (if post then base else base + offset) (dbytes dsz) acc
@@ -134,6 +163,11 @@ theorem indexStoreProg_noME {s : State} (first second : Nat) (dsz : Nat)
       using memory (fun impossible => False.elim (usesGpr impossible))
 
 
+/-- The EOD action starts after the constrained writeback-overlap choice when the registers overlap.
+    -/
+def indexedEodState (site : Nat) (overlap : Bool) (s : State) : State :=
+  if overlap then bumpState site s else s
+
 theorem indexedEodState_regs (site : Nat) (overlap : Bool) (s : State) :
     (indexedEodState site overlap s).regs = s.regs := by
   unfold indexedEodState
@@ -145,7 +179,8 @@ theorem loadIndexOverlap_noME (b overlap : Bool) (body : Bool → Bool → Prog)
     (feature : featureAt s.regs .FEAT_BTI = b)
     (bti : TakenBtiEdge (indexedEodState 1208 overlap s))
     (execute : ∀ wb wbU, let cut := indexedEodState 1208 overlap s
-      b = false ∨ btiFault cut = false → NoME (body wb wbU).run cut ∧ NoSee ((body wb wbU).run cut)) :
+      b = false ∨ btiFault cut = false → NoME (body wb wbU).run cut ∧ NoSee
+          ((body wb wbU).run cut)) :
     NoME (wbOverlapLD b overlap body).run s ∧ NoSee ((wbOverlapLD b overlap body).run s) := by
   let cut := indexedEodState 1208 overlap s
   have flag : featureAt cut.regs .FEAT_BTI = b := by rw [indexedEodState_regs]; exact feature
@@ -171,7 +206,8 @@ theorem loadIndexOverlap_noME (b overlap : Bool) (body : Bool → Bool → Prog)
         NoME (EodCases.eodW b (match k with
           | 0 => nopProg | 1 => undefProg | 2 => body true true | _ => body false false)).run cut ∧
         NoSee ((EodCases.eodW b (match k with
-          | 0 => nopProg | 1 => undefProg | 2 => body true true | _ => body false false)).run cut) := by
+          | 0 => nopProg | 1 => undefProg | 2 => body true true | _ => body false false)).run cut)
+          := by
       rcases k with _ | _ | _ | k
       · exact eodProgram_noME b nopProg cut flag bti (fun _ => noME_noSee_of_checked (by rfl))
       · exact eodProgram_noME b undefProg cut flag bti (fun _ => noME_noSee_of_checked (by rfl))
@@ -223,17 +259,21 @@ open Forms.LoadStore.LdrImmPost in
 theorem ldrPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1208 (overlap x) (loadDecodeState form [4465, 4466, 4467] s))))
-    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4465, 4466, 4467] s)
+      (loadBaseState 4463 4464
+       (indexedEodState 1208 (overlap x) (loadDecodeState form [4465, 4466, 4467] s))))
+    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4465, 4466, 4467]
+                                                           s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
         IndexedLoadReadReady x.Rn (dbytes (dsz x)) (offset x) true (loadBaseState 4463 4464 cut)
           (loadAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1208 (overlap x) (loadDecodeState form [4465, 4466, 4467] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1208 (overlap x) (loadDecodeState form [4465, 4466, 4467] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4465, 4466, 4467] s
   let flag := featureAt s.regs .FEAT_BTI
   let cut := indexedEodState 1208 (overlap x) after
-  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) true wb wbU true
+  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) true wb wbU
+      true
   have feature : featureAt after.regs .FEAT_BTI = flag := by
     dsimp only [after, loadDecodeState]
     rw [BtiStep.bumpsState_regs]
@@ -241,9 +281,11 @@ theorem ldrPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapLD flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (loadIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (loadIndexOverlap_noME flag _ body after feature bti ?_)
   intro wb wbU
   dsimp only
   intro ordinary
@@ -255,17 +297,21 @@ open Forms.LoadStore.LdrImmPre in
 theorem ldrPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1208 (overlap x) (loadDecodeState form [4468, 4469, 4470] s))))
-    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4468, 4469, 4470] s)
+      (loadBaseState 4463 4464
+       (indexedEodState 1208 (overlap x) (loadDecodeState form [4468, 4469, 4470] s))))
+    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4468, 4469, 4470]
+                                                           s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
         IndexedLoadReadReady x.Rn (dbytes (dsz x)) (offset x) false (loadBaseState 4463 4464 cut)
           (loadAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1208 (overlap x) (loadDecodeState form [4468, 4469, 4470] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1208 (overlap x) (loadDecodeState form [4468, 4469, 4470] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4468, 4469, 4470] s
   let flag := featureAt s.regs .FEAT_BTI
   let cut := indexedEodState 1208 (overlap x) after
-  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false wb wbU true
+  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false wb wbU
+      true
   have feature : featureAt after.regs .FEAT_BTI = flag := by
     dsimp only [after, loadDecodeState]
     rw [BtiStep.bumpsState_regs]
@@ -273,9 +319,11 @@ theorem ldrPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapLD flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (loadIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (loadIndexOverlap_noME flag _ body after feature bti ?_)
   intro wb wbU
   dsimp only
   intro ordinary
@@ -287,17 +335,21 @@ open Forms.LoadStore.LdrbImmPost in
 theorem ldrbPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1208 (overlap x) (loadDecodeState form [4474, 4475, 4476] s))))
-    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4474, 4475, 4476] s)
+      (loadBaseState 4463 4464
+       (indexedEodState 1208 (overlap x) (loadDecodeState form [4474, 4475, 4476] s))))
+    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4474, 4475, 4476]
+                                                           s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
         IndexedLoadReadReady x.Rn (dbytes (dsz x)) (offset x) true (loadBaseState 4463 4464 cut)
           (loadAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1208 (overlap x) (loadDecodeState form [4474, 4475, 4476] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1208 (overlap x) (loadDecodeState form [4474, 4475, 4476] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4474, 4475, 4476] s
   let flag := featureAt s.regs .FEAT_BTI
   let cut := indexedEodState 1208 (overlap x) after
-  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) true wb wbU true
+  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) true wb wbU
+      true
   have feature : featureAt after.regs .FEAT_BTI = flag := by
     dsimp only [after, loadDecodeState]
     rw [BtiStep.bumpsState_regs]
@@ -305,9 +357,11 @@ theorem ldrbPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapLD flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (loadIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (loadIndexOverlap_noME flag _ body after feature bti ?_)
   intro wb wbU
   dsimp only
   intro ordinary
@@ -319,17 +373,21 @@ open Forms.LoadStore.LdrbImmPre in
 theorem ldrbPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1208 (overlap x) (loadDecodeState form [4477, 4478, 4479] s))))
-    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4477, 4478, 4479] s)
+      (loadBaseState 4463 4464
+       (indexedEodState 1208 (overlap x) (loadDecodeState form [4477, 4478, 4479] s))))
+    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4477, 4478, 4479]
+                                                           s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
         IndexedLoadReadReady x.Rn (dbytes (dsz x)) (offset x) false (loadBaseState 4463 4464 cut)
           (loadAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1208 (overlap x) (loadDecodeState form [4477, 4478, 4479] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1208 (overlap x) (loadDecodeState form [4477, 4478, 4479] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4477, 4478, 4479] s
   let flag := featureAt s.regs .FEAT_BTI
   let cut := indexedEodState 1208 (overlap x) after
-  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false wb wbU true
+  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false wb wbU
+      true
   have feature : featureAt after.regs .FEAT_BTI = flag := by
     dsimp only [after, loadDecodeState]
     rw [BtiStep.bumpsState_regs]
@@ -337,9 +395,11 @@ theorem ldrbPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapLD flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (loadIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (loadIndexOverlap_noME flag _ body after feature bti ?_)
   intro wb wbU
   dsimp only
   intro ordinary
@@ -351,12 +411,15 @@ open Forms.LoadStore.StrImmPost in
 theorem strPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1209 (overlap x) (loadDecodeState form [4519, 4520, 4521] s))))
+      (loadBaseState 4463 4464
+       (indexedEodState 1209 (overlap x) (loadDecodeState form [4519, 4520, 4521] s))))
     (memory : ∀ rtU, let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4519, 4520, 4521] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) true rtU (loadBaseState 4463 4464 cut)
+        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) true rtU
+            (loadBaseState 4463 4464 cut)
           (storeAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1209 (overlap x) (loadDecodeState form [4519, 4520, 4521] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1209 (overlap x) (loadDecodeState form [4519, 4520, 4521] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4519, 4520, 4521] s
   let flag := featureAt s.regs .FEAT_BTI
@@ -369,9 +432,11 @@ theorem strPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapST flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (storeIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (storeIndexOverlap_noME flag _ body after feature bti ?_)
   intro rtU
   dsimp only
   intro ordinary
@@ -383,12 +448,15 @@ open Forms.LoadStore.StrImmPre in
 theorem strPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1209 (overlap x) (loadDecodeState form [4522, 4523, 4524] s))))
+      (loadBaseState 4463 4464
+       (indexedEodState 1209 (overlap x) (loadDecodeState form [4522, 4523, 4524] s))))
     (memory : ∀ rtU, let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4522, 4523, 4524] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) false rtU (loadBaseState 4463 4464 cut)
+        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) false rtU
+            (loadBaseState 4463 4464 cut)
           (storeAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1209 (overlap x) (loadDecodeState form [4522, 4523, 4524] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1209 (overlap x) (loadDecodeState form [4522, 4523, 4524] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4522, 4523, 4524] s
   let flag := featureAt s.regs .FEAT_BTI
@@ -401,9 +469,11 @@ theorem strPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapST flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (storeIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (storeIndexOverlap_noME flag _ body after feature bti ?_)
   intro rtU
   dsimp only
   intro ordinary
@@ -415,12 +485,15 @@ open Forms.LoadStore.StrbImmPost in
 theorem strbPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1209 (overlap x) (loadDecodeState form [4528, 4529, 4530] s))))
+      (loadBaseState 4463 4464
+       (indexedEodState 1209 (overlap x) (loadDecodeState form [4528, 4529, 4530] s))))
     (memory : ∀ rtU, let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4528, 4529, 4530] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) true rtU (loadBaseState 4463 4464 cut)
+        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) true rtU
+            (loadBaseState 4463 4464 cut)
           (storeAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1209 (overlap x) (loadDecodeState form [4528, 4529, 4530] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1209 (overlap x) (loadDecodeState form [4528, 4529, 4530] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4528, 4529, 4530] s
   let flag := featureAt s.regs .FEAT_BTI
@@ -433,9 +506,11 @@ theorem strbPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapST flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (storeIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (storeIndexOverlap_noME flag _ body after feature bti ?_)
   intro rtU
   dsimp only
   intro ordinary
@@ -447,12 +522,15 @@ open Forms.LoadStore.StrbImmPre in
 theorem strbPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1209 (overlap x) (loadDecodeState form [4531, 4532, 4533] s))))
+      (loadBaseState 4463 4464
+       (indexedEodState 1209 (overlap x) (loadDecodeState form [4531, 4532, 4533] s))))
     (memory : ∀ rtU, let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4531, 4532, 4533] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) false rtU (loadBaseState 4463 4464 cut)
+        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) false rtU
+            (loadBaseState 4463 4464 cut)
           (storeAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1209 (overlap x) (loadDecodeState form [4531, 4532, 4533] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1209 (overlap x) (loadDecodeState form [4531, 4532, 4533] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4531, 4532, 4533] s
   let flag := featureAt s.regs .FEAT_BTI
@@ -465,9 +543,11 @@ theorem strbPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapST flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (storeIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (storeIndexOverlap_noME flag _ body after feature bti ?_)
   intro rtU
   dsimp only
   intro ordinary
@@ -479,17 +559,21 @@ open Forms.LoadStore.LdrhImmPost in
 theorem ldrhPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1208 (overlap x) (loadDecodeState form [4483, 4484, 4485] s))))
-    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4483, 4484, 4485] s)
+      (loadBaseState 4463 4464
+       (indexedEodState 1208 (overlap x) (loadDecodeState form [4483, 4484, 4485] s))))
+    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4483, 4484, 4485]
+                                                           s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
         IndexedLoadReadReady x.Rn (dbytes (dsz x)) (offset x) true (loadBaseState 4463 4464 cut)
           (loadAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1208 (overlap x) (loadDecodeState form [4483, 4484, 4485] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1208 (overlap x) (loadDecodeState form [4483, 4484, 4485] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4483, 4484, 4485] s
   let flag := featureAt s.regs .FEAT_BTI
   let cut := indexedEodState 1208 (overlap x) after
-  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) true wb wbU true
+  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) true wb wbU
+      true
   have feature : featureAt after.regs .FEAT_BTI = flag := by
     dsimp only [after, loadDecodeState]
     rw [BtiStep.bumpsState_regs]
@@ -497,9 +581,11 @@ theorem ldrhPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapLD flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (loadIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (loadIndexOverlap_noME flag _ body after feature bti ?_)
   intro wb wbU
   dsimp only
   intro ordinary
@@ -511,17 +597,21 @@ open Forms.LoadStore.LdrhImmPre in
 theorem ldrhPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1208 (overlap x) (loadDecodeState form [4486, 4487, 4488] s))))
-    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4486, 4487, 4488] s)
+      (loadBaseState 4463 4464
+       (indexedEodState 1208 (overlap x) (loadDecodeState form [4486, 4487, 4488] s))))
+    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4486, 4487, 4488]
+                                                           s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
         IndexedLoadReadReady x.Rn (dbytes (dsz x)) (offset x) false (loadBaseState 4463 4464 cut)
           (loadAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1208 (overlap x) (loadDecodeState form [4486, 4487, 4488] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1208 (overlap x) (loadDecodeState form [4486, 4487, 4488] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4486, 4487, 4488] s
   let flag := featureAt s.regs .FEAT_BTI
   let cut := indexedEodState 1208 (overlap x) after
-  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false wb wbU true
+  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false wb wbU
+      true
   have feature : featureAt after.regs .FEAT_BTI = flag := by
     dsimp only [after, loadDecodeState]
     rw [BtiStep.bumpsState_regs]
@@ -529,9 +619,11 @@ theorem ldrhPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapLD flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (loadIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (loadIndexOverlap_noME flag _ body after feature bti ?_)
   intro wb wbU
   dsimp only
   intro ordinary
@@ -543,12 +635,15 @@ open Forms.LoadStore.LdrsbImmPost in
 theorem ldrsbPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1208 (overlap x) (loadDecodeState form [4492, 4493, 4494] s))))
-    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4492, 4493, 4494] s)
+      (loadBaseState 4463 4464
+       (indexedEodState 1208 (overlap x) (loadDecodeState form [4492, 4493, 4494] s))))
+    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4492, 4493, 4494]
+                                                           s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
         IndexedLoadReadReady x.Rn (dbytes (dsz x)) (offset x) true (loadBaseState 4463 4464 cut)
           (loadAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1208 (overlap x) (loadDecodeState form [4492, 4493, 4494] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1208 (overlap x) (loadDecodeState form [4492, 4493, 4494] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4492, 4493, 4494] s
   let flag := featureAt s.regs .FEAT_BTI
@@ -561,9 +656,11 @@ theorem ldrsbPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapLD flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (loadIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (loadIndexOverlap_noME flag _ body after feature bti ?_)
   intro wb wbU
   dsimp only
   intro ordinary
@@ -575,17 +672,21 @@ open Forms.LoadStore.LdrsbImmPre in
 theorem ldrsbPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1208 (overlap x) (loadDecodeState form [4495, 4496, 4497] s))))
-    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4495, 4496, 4497] s)
+      (loadBaseState 4463 4464
+       (indexedEodState 1208 (overlap x) (loadDecodeState form [4495, 4496, 4497] s))))
+    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4495, 4496, 4497]
+                                                           s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
         IndexedLoadReadReady x.Rn (dbytes (dsz x)) (offset x) false (loadBaseState 4463 4464 cut)
           (loadAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1208 (overlap x) (loadDecodeState form [4495, 4496, 4497] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1208 (overlap x) (loadDecodeState form [4495, 4496, 4497] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4495, 4496, 4497] s
   let flag := featureAt s.regs .FEAT_BTI
   let cut := indexedEodState 1208 (overlap x) after
-  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) true x.Rn x.Rt (offset x) false wb wbU true
+  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) true x.Rn x.Rt (offset x) false wb wbU
+      true
   have feature : featureAt after.regs .FEAT_BTI = flag := by
     dsimp only [after, loadDecodeState]
     rw [BtiStep.bumpsState_regs]
@@ -593,9 +694,11 @@ theorem ldrsbPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapLD flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (loadIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (loadIndexOverlap_noME flag _ body after feature bti ?_)
   intro wb wbU
   dsimp only
   intro ordinary
@@ -607,12 +710,15 @@ open Forms.LoadStore.LdrshImmPost in
 theorem ldrshPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1208 (overlap x) (loadDecodeState form [4501, 4502, 4503] s))))
-    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4501, 4502, 4503] s)
+      (loadBaseState 4463 4464
+       (indexedEodState 1208 (overlap x) (loadDecodeState form [4501, 4502, 4503] s))))
+    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4501, 4502, 4503]
+                                                           s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
         IndexedLoadReadReady x.Rn (dbytes (dsz x)) (offset x) true (loadBaseState 4463 4464 cut)
           (loadAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1208 (overlap x) (loadDecodeState form [4501, 4502, 4503] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1208 (overlap x) (loadDecodeState form [4501, 4502, 4503] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4501, 4502, 4503] s
   let flag := featureAt s.regs .FEAT_BTI
@@ -625,9 +731,11 @@ theorem ldrshPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapLD flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (loadIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (loadIndexOverlap_noME flag _ body after feature bti ?_)
   intro wb wbU
   dsimp only
   intro ordinary
@@ -639,12 +747,15 @@ open Forms.LoadStore.LdrswImmPost in
 theorem ldrswPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1208 (overlap x) (loadDecodeState form [4510, 4511, 4512] s))))
-    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4510, 4511, 4512] s)
+      (loadBaseState 4463 4464
+       (indexedEodState 1208 (overlap x) (loadDecodeState form [4510, 4511, 4512] s))))
+    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4510, 4511, 4512]
+                                                           s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
         IndexedLoadReadReady x.Rn (dbytes (dsz x)) (offset x) true (loadBaseState 4463 4464 cut)
           (loadAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1208 (overlap x) (loadDecodeState form [4510, 4511, 4512] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1208 (overlap x) (loadDecodeState form [4510, 4511, 4512] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4510, 4511, 4512] s
   let flag := featureAt s.regs .FEAT_BTI
@@ -657,9 +768,11 @@ theorem ldrswPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapLD flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (loadIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (loadIndexOverlap_noME flag _ body after feature bti ?_)
   intro wb wbU
   dsimp only
   intro ordinary
@@ -671,17 +784,21 @@ open Forms.LoadStore.LdrswImmPre in
 theorem ldrswPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1208 (overlap x) (loadDecodeState form [4513, 4514, 4515] s))))
-    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4513, 4514, 4515] s)
+      (loadBaseState 4463 4464
+       (indexedEodState 1208 (overlap x) (loadDecodeState form [4513, 4514, 4515] s))))
+    (memory : let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4513, 4514, 4515]
+                                                           s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
         IndexedLoadReadReady x.Rn (dbytes (dsz x)) (offset x) false (loadBaseState 4463 4464 cut)
           (loadAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1208 (overlap x) (loadDecodeState form [4513, 4514, 4515] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1208 (overlap x) (loadDecodeState form [4513, 4514, 4515] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4513, 4514, 4515] s
   let flag := featureAt s.regs .FEAT_BTI
   let cut := indexedEodState 1208 (overlap x) after
-  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) true x.Rn x.Rt (offset x) false wb wbU true
+  let body wb wbU := loadProg 4463 4464 (dsz x) (regsz x) true x.Rn x.Rt (offset x) false wb wbU
+      true
   have feature : featureAt after.regs .FEAT_BTI = flag := by
     dsimp only [after, loadDecodeState]
     rw [BtiStep.bumpsState_regs]
@@ -689,9 +806,11 @@ theorem ldrswPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapLD flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (loadIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (loadIndexOverlap_noME flag _ body after feature bti ?_)
   intro wb wbU
   dsimp only
   intro ordinary
@@ -703,12 +822,15 @@ open Forms.LoadStore.StrhImmPost in
 theorem strhPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1209 (overlap x) (loadDecodeState form [4537, 4538, 4539] s))))
+      (loadBaseState 4463 4464
+       (indexedEodState 1209 (overlap x) (loadDecodeState form [4537, 4538, 4539] s))))
     (memory : ∀ rtU, let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4537, 4538, 4539] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) true rtU (loadBaseState 4463 4464 cut)
+        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) true rtU
+            (loadBaseState 4463 4464 cut)
           (storeAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1209 (overlap x) (loadDecodeState form [4537, 4538, 4539] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1209 (overlap x) (loadDecodeState form [4537, 4538, 4539] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4537, 4538, 4539] s
   let flag := featureAt s.regs .FEAT_BTI
@@ -721,9 +843,11 @@ theorem strhPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapST flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (storeIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (storeIndexOverlap_noME flag _ body after feature bti ?_)
   intro rtU
   dsimp only
   intro ordinary
@@ -735,12 +859,15 @@ open Forms.LoadStore.StrhImmPre in
 theorem strhPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
     (stack : LoadStackEntry x.Rn
-      (loadBaseState 4463 4464 (indexedEodState 1209 (overlap x) (loadDecodeState form [4540, 4541, 4542] s))))
+      (loadBaseState 4463 4464
+       (indexedEodState 1209 (overlap x) (loadDecodeState form [4540, 4541, 4542] s))))
     (memory : ∀ rtU, let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4540, 4541, 4542] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) false rtU (loadBaseState 4463 4464 cut)
+        IndexedStoreWriteReady x.Rn (dbytes (dsz x)) (offset x) false rtU
+            (loadBaseState 4463 4464 cut)
           (storeAccess 4463 4464 true cut))
-    (bti : TakenBtiEdge (indexedEodState 1209 (overlap x) (loadDecodeState form [4540, 4541, 4542] s))) :
+    (bti : TakenBtiEdge
+     (indexedEodState 1209 (overlap x) (loadDecodeState form [4540, 4541, 4542] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4540, 4541, 4542] s
   let flag := featureAt s.regs .FEAT_BTI
@@ -753,9 +880,11 @@ theorem strhPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
   have atCut : featureAt cut.regs .FEAT_BTI = flag := by rw [indexedEodState_regs]; exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapST flag (overlap x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (storeIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (storeIndexOverlap_noME flag _ body after feature bti ?_)
   intro rtU
   dsimp only
   intro ordinary

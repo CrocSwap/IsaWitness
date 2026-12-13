@@ -103,7 +103,8 @@ private theorem fetch_cut_of_scope (equiv : TranslateEquiv)
       okResult (translate c (memOf s) fetchAccess s.regs._PC) = some (pa, u) ∧
       t.regs = fetchRegs s s.regs._PC ∧ t.mem = applyUpdate c.ee s.mem u := by
   obtain ⟨acc, c, descriptor, scope⟩ := sc.scope
-  obtain ⟨actualAcc, created, create, hacc, descFrame, fetch, tag, transaction⟩ := ifetchAcc_run descriptor
+  obtain ⟨actualAcc, created, create, hacc, descFrame, fetch, tag, transaction⟩ :=
+    ifetchAcc_run descriptor
   subst actualAcc
   obtain ⟨valid, nonsecure⟩ := scope_security scope
   obtain ⟨pa, u, _, _, _, _, ok, _, _, _, _, _, _⟩ :=
@@ -127,7 +128,8 @@ private theorem fetch_cut_of_scope (equiv : TranslateEquiv)
       rw [frame.1, cutRegs]
       exact congrArg (Register.__InstructionStep.set false) regsBit
     have memCut : afterStep.mem = s.mem := frame.2.1.trans descFrame.2.1
-    have memRun := fetchMemory_of_translate afterStep s.regs._PC acc sc.ready.aligned tag transaction word
+    have memRun := fetchMemory_of_translate afterStep s.regs._PC acc sc.ready.aligned tag
+        transaction word
       (fetchRegs s s.regs._PC) (applyUpdate c.ee s.mem u) (by
         intro atTranslate f
         have atRegs : atTranslate.regs = cutRegs s := f.1.trans regsCut
@@ -135,8 +137,10 @@ private theorem fetch_cut_of_scope (equiv : TranslateEquiv)
         have cut := scope_cut scope atRegs atMem
         have atView : fetchWord? atTranslate s.regs._PC = some word :=
           (fetchWord_prefix scope.cfg cut.cfg atMem sc.ready.aligned ok).trans view
-        obtain ⟨otherPa, otherU, address, tr, selected, eqRun, nf, off, finalRegs, finalMem, readPhys⟩ :=
-          fetchTranslate_of_equiv equiv atTranslate s.regs._PC acc c cut fetch sc.ready.aligned word atView
+        obtain ⟨otherPa, otherU, address, tr, selected, eqRun, nf, off, finalRegs, finalMem,
+                readPhys⟩ :=
+          fetchTranslate_of_equiv equiv atTranslate s.regs._PC acc c cut fetch sc.ready.aligned word
+              atView
         have raw : memOf atTranslate = memOf s := by unfold memOf; rw [atMem]
         rw [raw, ok] at selected
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj selected)
@@ -165,7 +169,8 @@ theorem fetchProducer_of_translateEquiv (equiv : TranslateEquiv) : FetchProducer
 theorem fetchProducer : FetchProducer :=
   fetchProducer_of_translateEquiv Translate.Proof.translateEquiv
 
-/-- A successful fetch preserves EL0 data bytes at addresses satisfying the leaf-store locality witness. -/
+/-- A successful fetch preserves EL0 data bytes at addresses satisfying the leaf-store locality
+    witness. -/
 theorem fetch_projMem {s t : State} {va : BitVec 64} {c : Cfg} {u : Option LeafUpdate}
     (scope : FetchScope s) (regs : t.regs = fetchRegs s s.regs._PC)
     (mem : t.mem = applyUpdate c.ee s.mem u) (locality : FetchReadLocal s va u) :
@@ -218,7 +223,8 @@ theorem userCtx_cutRegs {s t : State} (context : Debug.UserCtx s) (regs : t.regs
 
 theorem leafBase_abort_inputs {t : State} (acc : AccessDescriptor) (result : Result)
     (context : Debug.UserCtx t) (nv2 : featureAt t.regs .FEAT_NV2 = false) :
-    Debug.UserCtx (leafBase acc result t) ∧ featureAt (leafBase acc result t).regs .FEAT_NV2 = false ∧
+    Debug.UserCtx (leafBase acc result t) ∧ featureAt (leafBase acc result t).regs .FEAT_NV2 = false
+        ∧
       (leafBase acc result t).regs._PC = t.regs._PC := by
   unfold leafBase
   split
@@ -249,11 +255,13 @@ theorem fetch_abort_handoff_framed (s : State) (scope : FetchScope s) (c : Cfg)
       (tail : Unit → SailM (__InstrEnc × BitVec 32)),
       Exception.TranslationFaultShape ad.fault ∧ ad.fault.access.acctype = .AccessType_IFETCH ∧
       Exception.Drive.Same beforeAbort beforeEntry ∧ beforeAbort.regs._PC = s.regs._PC ∧
-      beforeEntry.regs.PSTATE.nRW = 0#1 ∧ beforeEntry.regs.Branchtypetaken = s.regs.Branchtypetaken ∧
+      beforeEntry.regs.PSTATE.nRW = 0#1 ∧ beforeEntry.regs.Branchtypetaken = s.regs.Branchtypetaken
+          ∧
       (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
         ((take_exception (some ad.fault) >>= fun _ =>
           AArch64_TakeException (Exception.abortTarget (el2Enabled beforeAbort).1
-            ((Register.HCR_EL2.get beforeAbort.regs).getLsbD 27) false) record s.regs._PC 0) >>= tail)
+            ((Register.HCR_EL2.get beforeAbort.regs).getLsbD 27)
+                false) record s.regs._PC 0) >>= tail)
           beforeEntry := by
   obtain ⟨acc, actualCfg, descriptor, initialScope⟩ := scope.scope
   have sameCfg := Option.some.inj (initialScope.cfg.symm.trans config)
@@ -314,8 +322,10 @@ theorem fetch_abort_handoff_framed (s : State) (scope : FetchScope s) (c : Cfg)
   obtain ⟨continuation, beforeEntry, ⟨record, rfl⟩, same, abortEq⟩ :=
     Exception.abort_handoff_target s.regs._PC ad.fault beforeAbort ctx shape nv2
   have a64 : beforeEntry.regs.PSTATE.nRW = 0#1 := by rw [same.1]; exact ctx.aarch64
-  have branch : beforeEntry.regs.Branchtypetaken = s.regs.Branchtypetaken := by rw [same.1]; exact btt
-  refine ⟨ad, beforeAbort, beforeEntry, record, tail, shape, access, same, pc, a64, branch, fetchEq.trans ?_⟩
+  have branch : beforeEntry.regs.Branchtypetaken = s.regs.Branchtypetaken :=
+    by rw [same.1]; exact btt
+  refine ⟨ad, beforeAbort, beforeEntry, record, tail, shape, access, same, pc, a64, branch,
+          fetchEq.trans ?_⟩
   simpa only [pc] using bind_eq_of_run_eq abortEq tail
 
 set_option maxHeartbeats 2000000 in
@@ -333,7 +343,8 @@ theorem fetch_abort_handoff (s : State) (scope : FetchScope s) (c : Cfg)
       (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
         ((take_exception (some ad.fault) >>= fun _ =>
           AArch64_TakeException (Exception.abortTarget (el2Enabled beforeAbort).1
-            ((Register.HCR_EL2.get beforeAbort.regs).getLsbD 27) false) record s.regs._PC 0) >>= tail)
+            ((Register.HCR_EL2.get beforeAbort.regs).getLsbD 27)
+                false) record s.regs._PC 0) >>= tail)
           beforeEntry := by
   obtain ⟨ad, beforeAbort, beforeEntry, record, tail, shape, access, same, pc, _, _, fetched⟩ :=
     fetch_abort_handoff_framed s scope c config allFaults context nv2Off

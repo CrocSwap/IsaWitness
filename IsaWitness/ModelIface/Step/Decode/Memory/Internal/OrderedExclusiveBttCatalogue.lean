@@ -6,7 +6,6 @@ public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchDecodeCatal
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.OrderedMemoryBtt
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ExclusiveMemoryBtt
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.OrderedTransferNoME
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -20,6 +19,58 @@ open IsaWitness.Std.LdstKit.ExclStoreCU
 namespace IsaWitness.Std.UserView.Decode
 
 set_option autoImplicit false
+
+/-- Stack entry and exact ordered memory outcomes at the architectural decoder cut. -/
+structure OrderedMemoryBranchScope (context : State → Prop)
+    (readBacking writeBacking : State → BitVec 64 → Nat → AccessDescriptor → Prop) : Prop where
+  takenBti : ∀ {form : Form} (s : State), UserReady form s →
+    Debug.Off s → ThisInstrA64 s.regs → context s → TakenBtiEdge (loadDecodeState form [] s)
+  stackEntry : ∀ {form : Form} (rn : BitVec 5) (s : State), UserReady form s →
+    Debug.Off s → ThisInstrA64 s.regs → context s →
+    LoadStackEntry rn (orderedBaseState (loadDecodeState form [] s))
+  read : ∀ {form : Form} (s : State) (rn : BitVec 5) (bits : Nat) (va : BitVec 64) (before : State),
+    UserReady form s → Debug.Off s → ThisInstrA64 s.regs → context s →
+    (dbytes bits = 1 ∨ dbytes bits = 2 ∨ dbytes bits = 4 ∨ dbytes bits = 8 ∨ dbytes bits = 16) →
+    let cut := loadDecodeState form [] s
+    SimdMemoryAddress rn (orderedBaseState cut) va before →
+    let access := orderedAccess .MemOp_LOAD (rn.toNat != 31) cut
+    readBacking before va (dbytes bits) access →
+    (∃ v t, Mem_read va (dbytes bits) access before = .ok v t) ∨
+      ∃ t, Mem_read va (dbytes bits) access before = .error (.User (.Error_ExceptionTaken ())) t
+  write : ∀ {form : Form} (s : State) (rn rt : BitVec 5) (bits : Nat) (va : BitVec 64)
+      (before : State),
+    UserReady form s → Debug.Off s → ThisInstrA64 s.regs → context s →
+    (dbytes bits = 1 ∨ dbytes bits = 2 ∨ dbytes bits = 4 ∨ dbytes bits = 8 ∨ dbytes bits = 16) →
+    let cut := loadDecodeState form [] s
+    SimdMemoryAddress rn (orderedBaseState cut) va before →
+    let access := orderedAccess .MemOp_STORE (rn.toNat != 31) cut
+    let address := BitVec.addInt va 0
+    writeBacking before address (dbytes bits) access →
+    let value := Sail.BitVec.castWidth (storeData bits rt before.regs)
+    (∃ t, Mem_set address (dbytes bits) access value before = .ok () t) ∨
+      ∃ t, Mem_set address (dbytes bits) access value before = .error
+          (.User (.Error_ExceptionTaken ())) t
+
+/-- Exact branch and memory outcomes after the exclusive monitor protocol. -/
+structure ExclusiveMemoryBranchScope (context : State → Prop)
+    (loadBacking : BitVec 5 → Nat → Bool → State → Prop)
+    (storeBacking : BitVec 5 → Nat → Bool → Bool → State → Prop) : Prop where
+  takenBti : ∀ {form : Form} (s cut : State), cut.regs = (loadDecodeState form [] s).regs →
+    UserReady form s → Debug.Off s → ThisInstrA64 s.regs → context s → TakenBtiEdge cut
+  load : ∀ {form : Form} (s cut : State) (rn rt : BitVec 5) (acquire : Bool) (dsz : Nat)
+    (_width : dbytes dsz = 4 ∨ dbytes dsz = 8)
+    (_decoded : cut.regs = (loadDecodeState form [] s).regs)
+    (_ready : UserReady form s) (_off : Debug.Off s)
+    (_encoding : ThisInstrA64 s.regs) (_matched : context s)
+    (_backing : loadBacking rn (dbytes dsz) acquire cut),
+    NoSee ((exclLoadSingleProg acquire dsz dsz rn rt).run cut)
+  store : ∀ {form : Form} (s cut : State) (rn rs rt : BitVec 5)
+    (release rnUnknown rtUnknown : Bool) (dsz : Nat) (_width : dbytes dsz = 4 ∨ dbytes dsz = 8)
+    (_decoded : cut.regs = (loadDecodeState form [] s).regs)
+    (_ready : UserReady form s) (_off : Debug.Off s)
+    (_encoding : ThisInstrA64 s.regs) (_matched : context s)
+    (_backing : storeBacking rn (dbytes dsz) release rnUnknown cut),
+    NoSee ((exclStoreSingleProg release dsz rnUnknown rtUnknown rn rs rt).run cut)
 
 variable {context : State → Prop}
     {readBacking writeBacking : State → BitVec 64 → Nat → AccessDescriptor → Prop}
@@ -121,8 +172,8 @@ theorem stlrb_branch_btt {real : Type} [SailReal real]
     width selected (backing guard va before selected)
 
 theorem ldxr_branch_btt {real : Type} [SailReal real]
-    (configuration : ExclusiveMemoryBranchScope context loadBacking storeBacking)
-        (x : LDXR.Fields) (s : State)
+    (configuration : ExclusiveMemoryBranchScope context loadBacking storeBacking) (x : LDXR.Fields)
+        (s : State)
     (ready : UserReady LDXR.form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
     (matched : context s)
     (backing : let cut := loadDecodeState LDXR.form [] s
@@ -133,15 +184,16 @@ theorem ldxr_branch_btt {real : Type} [SailReal real]
     unfold LDXR.dsz
     split <;> decide
   refine ldxr_btt x s ready step
-    (configuration.takenBti s (loadDecodeState LDXR.form [] s) rfl ready step.off encoding matched) ?_
+    (configuration.takenBti s (loadDecodeState LDXR.form [] s) rfl ready step.off encoding matched)
+        ?_
   dsimp only
   intro guard
   exact configuration.load s (loadDecodeState LDXR.form [] s) x.Rn x.Rt false (LDXR.dsz x)
     width rfl ready step.off encoding matched (backing guard)
 
 theorem ldaxr_branch_btt {real : Type} [SailReal real]
-    (configuration : ExclusiveMemoryBranchScope context loadBacking storeBacking)
-        (x : LDAXR.Fields) (s : State)
+    (configuration : ExclusiveMemoryBranchScope context loadBacking storeBacking) (x : LDAXR.Fields)
+        (s : State)
     (ready : UserReady LDAXR.form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
     (matched : context s)
     (backing : let cut := loadDecodeState LDAXR.form [] s
@@ -152,20 +204,22 @@ theorem ldaxr_branch_btt {real : Type} [SailReal real]
     unfold LDAXR.dsz
     split <;> decide
   refine ldaxr_btt x s ready step
-    (configuration.takenBti s (loadDecodeState LDAXR.form [] s) rfl ready step.off encoding matched) ?_
+    (configuration.takenBti s (loadDecodeState LDAXR.form [] s) rfl ready step.off encoding matched)
+        ?_
   dsimp only
   intro guard
   exact configuration.load s (loadDecodeState LDAXR.form [] s) x.Rn x.Rt true (LDAXR.dsz x)
     width rfl ready step.off encoding matched (backing guard)
 
 theorem stxr_branch_btt {real : Type} [SailReal real]
-    (configuration : ExclusiveMemoryBranchScope context loadBacking storeBacking)
-        (x : STXR.Fields) (s : State)
+    (configuration : ExclusiveMemoryBranchScope context loadBacking storeBacking) (x : STXR.Fields)
+        (s : State)
     (ready : UserReady STXR.form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
     (matched : context s)
     (backing : let decoded := loadDecodeState STXR.form [] s
       let afterRt := if x.Rs.toNat == x.Rt.toNat then bumpState 1193 decoded else decoded
-      let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else afterRt
+      let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt
+          else afterRt
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       storeBacking x.Rn (dbytes (STXR.dsz x)) false
         ((x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31)) cut) :
@@ -179,22 +233,25 @@ theorem stxr_branch_btt {real : Type} [SailReal real]
   intro guard
   let decoded := loadDecodeState STXR.form [] s
   let afterRt := if x.Rs.toNat == x.Rt.toNat then bumpState 1193 decoded else decoded
-  let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else afterRt
+  let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else
+      afterRt
   have regs : cut.regs = (loadDecodeState STXR.form [] s).regs := by
     dsimp only [cut, afterRt]
     split <;> split <;> rfl
-  exact configuration.store s cut x.Rn x.Rs x.Rt false ((x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31))
+  exact configuration.store s cut x.Rn x.Rs x.Rt false
+      ((x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31))
     (x.Rs.toNat == x.Rt.toNat) (STXR.dsz x) width regs ready step.off encoding matched
         (backing guard)
 
 theorem stlxr_branch_btt {real : Type} [SailReal real]
-    (configuration : ExclusiveMemoryBranchScope context loadBacking storeBacking)
-        (x : STLXR.Fields) (s : State)
+    (configuration : ExclusiveMemoryBranchScope context loadBacking storeBacking) (x : STLXR.Fields)
+        (s : State)
     (ready : UserReady STLXR.form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
     (matched : context s)
     (backing : let decoded := loadDecodeState STLXR.form [] s
       let afterRt := if x.Rs.toNat == x.Rt.toNat then bumpState 1193 decoded else decoded
-      let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else afterRt
+      let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt
+          else afterRt
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       storeBacking x.Rn (dbytes (STLXR.dsz x)) true
         ((x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31)) cut) :
@@ -208,11 +265,13 @@ theorem stlxr_branch_btt {real : Type} [SailReal real]
   intro guard
   let decoded := loadDecodeState STLXR.form [] s
   let afterRt := if x.Rs.toNat == x.Rt.toNat then bumpState 1193 decoded else decoded
-  let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else afterRt
+  let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else
+      afterRt
   have regs : cut.regs = (loadDecodeState STLXR.form [] s).regs := by
     dsimp only [cut, afterRt]
     split <;> split <;> rfl
-  exact configuration.store s cut x.Rn x.Rs x.Rt true ((x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31))
+  exact configuration.store s cut x.Rn x.Rs x.Rt true
+      ((x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31))
     (x.Rs.toNat == x.Rt.toNat) (STLXR.dsz x) width regs ready step.off encoding matched
         (backing guard)
 

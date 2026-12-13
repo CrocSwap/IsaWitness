@@ -53,11 +53,13 @@ theorem pacTrap_handoff (target : BitVec 2) (s : State)
       Bool.and_self, ↓reduceIte, PreSail.readReg_apply, pstate_get, el0, lower]
   unfold TrapPACUse
   refine lead_bindv ⟨s, gate, rfl, rfl, rfl, rfl⟩ fun t same => ?_
-  have passed : ArmFull.assert true "sail-inputs/03-v8_base.sail:21708.86-21708.87" t = .ok () t := rfl
+  have passed : ArmFull.assert true "sail-inputs/03-v8_base.sail:21708.86-21708.87" t = .ok () t :=
+    rfl
   refine lr_keep same ⟨t, passed, rfl, rfl, rfl, rfl⟩ fun u stable => ?_
   refine lr (x := ThisInstrAddr 64) stable (pcQuery s) fun v afterPC => ?_
   obtain ⟨record, produced, kind, noPa⟩ := pacRecord .Exception_PACTrap v
-  refine lr_keep (x := ExceptionSyndrome .Exception_PACTrap) (v := record) afterPC produced fun before _ => ?_
+  refine lr_keep (x := ExceptionSyndrome .Exception_PACTrap) (v := record) afterPC produced fun
+      before _ => ?_
   let action : SailM Unit := AArch64_TakeException target record s.regs._PC 0
   change Lead action before _
   exact lead_refl action before _ ⟨record, kind, noPa, rfl⟩
@@ -95,7 +97,8 @@ theorem pacFail_handoff (syndromeBits : BitVec 2) (s : State) (user : Debug.User
   · simpa only [bind_assoc, ite_bind_eq, pure_bind] using route
   refine lr (x := ThisInstrAddr 64) stable (pcQuery s) fun atPC afterPC => ?_
   obtain ⟨record, produced, kind, noPa⟩ := pacRecord .Exception_PACFail atPC
-  refine lr_keep (x := ExceptionSyndrome .Exception_PACFail) (v := record) afterPC produced fun u same => ?_
+  refine lr_keep (x := ExceptionSyndrome .Exception_PACFail) (v := record) afterPC produced fun u
+      same => ?_
   refine lr same (rq_read_pstate s) fun before _ => ?_
   have lower : (BitVec.toNat (0#2 : BitVec 2) >b BitVec.toNat EL0) = false := rfl
   simp only [user.el0, lower, Bool.false_eq_true, ite_false]

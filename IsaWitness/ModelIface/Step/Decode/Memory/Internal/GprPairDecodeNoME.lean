@@ -23,7 +23,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem
-open IsaWitness.Std.Regime IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof IsaWitness.Std.Mem.Store
+open IsaWitness.Std.Regime IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
+    IsaWitness.Std.Mem.Store
 open IsaWitness.Std.Exception
 open IsaWitness.Std.Forms.AddSubShift (rd64)
 
@@ -103,7 +104,8 @@ private theorem stpOffset_branch_noME {real : Type} [SailReal real]
   have regs : atWrite.regs = cut.regs :=
     (frame_bigEndState sampled).1.trans (pairTransfer_regs cut x.Rn)
   have gpr : (pairStoreAccess (tc x) cut).acctype = .AccessType_GPR := rfl
-  have acc : StoreAcc (pairStoreAccess (tc x) cut) := ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  have acc : StoreAcc (pairStoreAccess (tc x) cut) :=
+    ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   exact configuration.write s regs ready off encoding matched (scope ordinary spOK) acc gpr _
     (by unfold dsz; split <;> decide)
 
@@ -177,10 +179,13 @@ private theorem stpPre_branch_noME {real : Type} [SailReal real]
   let atWrite := bigEndState sampled
   have regs : atWrite.regs = before.regs :=
     (frame_bigEndState sampled).1.trans
-      ((pairStoreDataState_regs x.Rn x.Rt x.Rt2 rtU baseRead).trans ((pairTransfer_regs cut x.Rn).trans cutRegs))
+      ((pairStoreDataState_regs x.Rn x.Rt x.Rt2 rtU baseRead).trans
+       ((pairTransfer_regs cut x.Rn).trans cutRegs))
   have gpr : (pairStoreAccess (tc x) cut).acctype = .AccessType_GPR := rfl
-  have acc : StoreAcc (pairStoreAccess (tc x) cut) := ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-  exact configuration.write s regs ready off encoding matched (scope rtU ordinary spOK) acc gpr value
+  have acc : StoreAcc (pairStoreAccess (tc x) cut) :=
+    ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  exact configuration.write s regs ready off encoding matched (scope rtU ordinary spOK) acc gpr
+      value
     (by unfold dsz; split <;> decide)
 open Forms.LoadStore.LdpPre in
 private theorem ldpPre_branch_noME {real : Type} [SailReal real]
@@ -251,16 +256,19 @@ private theorem stpPost_branch_noME {real : Type} [SailReal real]
   let atWrite := bigEndState sampled
   have regs : atWrite.regs = before.regs :=
     (frame_bigEndState sampled).1.trans
-      ((pairStoreDataState_regs x.Rn x.Rt x.Rt2 rtU baseRead).trans ((pairTransfer_regs cut x.Rn).trans cutRegs))
+      ((pairStoreDataState_regs x.Rn x.Rt x.Rt2 rtU baseRead).trans
+       ((pairTransfer_regs cut x.Rn).trans cutRegs))
   have gpr : (pairStoreAccess (tc x) cut).acctype = .AccessType_GPR := rfl
-  have acc : StoreAcc (pairStoreAccess (tc x) cut) := ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-  exact configuration.write s regs ready off encoding matched (scope rtU ordinary spOK) acc gpr value
+  have acc : StoreAcc (pairStoreAccess (tc x) cut) :=
+    ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  exact configuration.write s regs ready off encoding matched (scope rtU ordinary spOK) acc gpr
+      value
     (by unfold dsz; split <;> decide)
 
 open Forms.LoadStore.LdpswOffset in
 private theorem ldpswOffset_branch_noME {real : Type} [SailReal real]
-    (configuration : GprPairBranchScope context readBacking writeBacking signedBacking)
-        (x : Fields) (s : State)
+    (configuration : GprPairBranchScope context readBacking writeBacking signedBacking) (x : Fields)
+        (s : State)
     (ready : UserReady form s) (off : Debug.Off s) (encoding : ThisInstrA64 s.regs)
     (matched : context s)
     (backing : let cut := ldpswEntryState x s
@@ -279,7 +287,8 @@ private theorem ldpswOffset_branch_noME {real : Type} [SailReal real]
   have bti : TakenBtiEdge cut := by
     rw [cutState]
     exact configuration.bti (if ovLDP x then [1197] else []) s ready off encoding matched
-  refine ldpswOffset_noME x s ready off (configuration.stackEntry s cut x.Rn regs ready off encoding matched) ?_ bti
+  refine ldpswOffset_noME x s ready off
+      (configuration.stackEntry s cut x.Rn regs ready off encoding matched) ?_ bti
   dsimp only
   intro ordinary base before selected
   have regsBefore := (selected.regs.trans (pairBaseState_regs cut)).trans regs

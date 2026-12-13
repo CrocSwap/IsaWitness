@@ -18,7 +18,8 @@ open IsaWitness.Std.UserView.Decode.CacheWalk
 set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 4000000
-set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.UserView.Decode.CacheWalk.stageTwo_snapshot"
+set_option isawitness.sourceFrame.projectionFacts
+    "IsaWitness.Std.UserView.Decode.CacheWalk.stageTwo_snapshot"
 
 source_footprint_frame S1WF.ArmFull.Functions.AArch64_S1Enabled :
   (fun (a0 : Regime) (a1 : AccessType) => AArch64_S1Enabled a0 a1) using walkSnapshot

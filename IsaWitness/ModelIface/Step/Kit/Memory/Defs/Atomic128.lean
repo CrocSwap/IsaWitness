@@ -43,8 +43,8 @@ def Lse128Op.toMem : Lse128Op → MemAtomicOp
 def bigEndCfg (s : State) := (s.regs.PSTATE.EL, s.regs.PSTATE.nRW, s.regs.FeatureImpl)
 
 /-- Shared 128-bit atomic execution program (`LDCLRP`, `LDSETP`, `SWPP`). -/
-def atomic128Prog (deadSite : Nat) (op : Lse128Op) (acquire release : Bool)
-    (Rn Rt Rt2 : BitVec 5) : Prog :=
+def atomic128Prog (deadSite : Nat) (op : Lse128Op) (acquire release : Bool) (Rn Rt Rt2 : BitVec 5) :
+    Prog :=
   .bump deadSite <|
   .peek (storeData 64 Rt) fun v1 =>
   .peek (storeData 64 Rt2) fun v2 =>

@@ -16,7 +16,9 @@ set_option autoImplicit false
 public section
 
 theorem Leaf.ArmFull.Functions.DBGDTR_EL0_read__1 :
-    prop_stmt% @_root_.ArmFull.Functions.DBGDTR_EL0_read__1 (@Agreement IsaWitness.Std.UserView.ConcreteSystemReadScope.direct) := by
+    prop_stmt% @_root_.ArmFull.Functions.DBGDTR_EL0_read__1
+        (@Agreement IsaWitness.Std.UserView.ConcreteSystemReadScope.direct) :=
+      by
   intros
   unfold _root_.ArmFull.Functions.DBGDTR_EL0_read__1
   systemReadStep

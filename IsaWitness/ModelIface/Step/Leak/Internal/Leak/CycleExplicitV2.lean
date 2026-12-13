@@ -4,7 +4,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSkeleton
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -12,9 +11,11 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleExplicitV2`: Layered explicit-access classifier (ASIMD + STXR/STLXR)
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleExplicitV2`: Layered explicit-access classifier
+    (ASIMD + STXR/STLXR)
 
-Layers the approved soundness corrections on top of `IsaWitness.Std.UserView.Leak.Internal.Leak` without modifying
+Layers the approved soundness corrections on top of `IsaWitness.Std.UserView.Leak.Internal.Leak`
+    without modifying
 `Leak.lean` (keeping `Leak.isExplicit` intact as the pre-fix reference control):
 1. `isExplicitV2`: classifies both `.AK_explicit _` (GPR) and `.AK_arch (.SAcc_ASIMD _)` (SIMD/FP)
    as explicit data accesses, with derived `nonDataReadBytesV2` and `dataVATraceV2`.
@@ -32,6 +33,14 @@ open IsaWitness.Std IsaWitness.Std.UserView
 
 set_option autoImplicit false
 
+/-- Corrected explicit-access classifier: GPR (`.AK_explicit _`) and SIMD/FP
+(`.AK_arch (.SAcc_ASIMD _)`) data accesses are explicit; instruction fetch, page-table walks,
+and other architectural accesses are non-explicit. -/
+def isExplicitV2 : Access_kind arm_acc_type → Bool
+  | .AK_explicit _ => true
+  | .AK_arch (.SAcc_ASIMD _) => true
+  | _ => false
+
 theorem isExplicitV2_explicit (ek : Explicit_access_kind) :
     isExplicitV2 (.AK_explicit ek) = true := by rfl
 
@@ -43,6 +52,21 @@ theorem isExplicitV2_ttw :
 
 theorem isExplicitV2_ifetch :
     isExplicitV2 (.AK_ifetch ()) = false := by rfl
+
+/-- Non-data read bytes under `isExplicitV2` (fetch, walk, and non-data architectural reads;
+excludes both GPR and ASIMD explicit data reads). -/
+def nonDataReadBytesV2 (es : List Event) : List Nat :=
+  es.flatMap fun
+    | e@(.memRead _ _ _ k _) => if isExplicitV2 k then [] else readBytes e
+    | _ => []
+
+/-- Virtual-address trace of explicit data accesses under `isExplicitV2` (includes both GPR and
+ASIMD explicit reads and writes). -/
+def dataVATraceV2 (es : List Event) : List (Option Nat × Nat × Bool) :=
+  es.filterMap fun
+    | .memRead _ n va k _ => if isExplicitV2 k then some (va, n, false) else none
+    | .memWrite _ n va k _ _ => if isExplicitV2 k then some (va, n, true) else none
+    | _ => none
 
 theorem nonDataReadBytesV2_nil : nonDataReadBytesV2 [] = [] := by rfl
 
@@ -137,7 +161,8 @@ theorem dataVATraceV2_memWrite (pa n : Nat) (va : Option Nat) (k : Access_kind a
 
 theorem nonDataReadBytesV2_memRead (pa n : Nat) (va : Option Nat) (k : Access_kind arm_acc_type)
     (tag : Bool) :
-    nonDataReadBytesV2 [.memRead pa n va k tag] = if isExplicitV2 k then [] else List.range' pa n := by
+    nonDataReadBytesV2 [.memRead pa n va k tag] = if isExplicitV2 k then [] else List.range' pa n :=
+      by
   simp only [nonDataReadBytesV2, List.flatMap_cons, List.flatMap_nil, List.append_nil, readBytes]
 
 theorem exclStoreAttempt_def (ea : BitVec 64) (width : Nat) :

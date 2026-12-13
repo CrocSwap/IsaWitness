@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak
-import all ArmFull
+import ArmFull
 
 /-! Paired successful execution, event deltas, and state invariants. -/
 
@@ -46,7 +46,8 @@ theorem eventDelta_of_appends {s t : State} {events : List Event}
   simp only [eventDelta, Array.toList_extract]
   rw [show t.events.size = t.events.toList.length from Array.length_toList.symm]
   rw [show t.events.toList = s.events.toList ++ events from h]
-  rw [List.extract, ← len, List.drop_left, List.length_append, Nat.add_sub_cancel_left, List.take_length]
+  rw [List.extract, ← len, List.drop_left, List.length_append, Nat.add_sub_cancel_left,
+      List.take_length]
 
 structure WalkPairAfter (s t u v : State) : Prop where
   pair : WalkPair u v
@@ -82,7 +83,8 @@ theorem PairedSuccess.bind {α β : Type} {x : SailM α} {f : α → SailM β}
   obtain ⟨l₂, e₃⟩ := ef c sSecond
   obtain ⟨r₂, e₄⟩ := ef d tSecond
   have hLeft := (eventDelta_of_appends leftAppend).symm.trans (eventDelta_of_appends (e₁.trans e₃))
-  have hRight := (eventDelta_of_appends rightAppend).symm.trans (eventDelta_of_appends (e₂.trans e₄))
+  have hRight := (eventDelta_of_appends rightAppend).symm.trans
+      (eventDelta_of_appends (e₂.trans e₄))
   subst left right
   have readsFirst : ReadsAgree s t l₁ := fun pa h =>
     read pa (by rw [List.flatMap_append]; exact List.mem_append_left _ h)
@@ -261,17 +263,21 @@ theorem checkedBindWhen {α β : Type} {first : SailM α} {next : α → SailM �
     obtain ⟨r₁, e₂⟩ := h.1 tFirst
     obtain ⟨l₂, e₃⟩ := (k c (project sFirst)).1 sSecond
     obtain ⟨r₂, e₄⟩ := (k d (project tFirst)).1 tSecond
-    have leftEq := (eventDelta_of_appends leftAppend).symm.trans (eventDelta_of_appends (e₁.trans e₃))
-    have rightEq := (eventDelta_of_appends rightAppend).symm.trans (eventDelta_of_appends (e₂.trans e₄))
+    have leftEq := (eventDelta_of_appends leftAppend).symm.trans
+        (eventDelta_of_appends (e₁.trans e₃))
+    have rightEq := (eventDelta_of_appends rightAppend).symm.trans
+        (eventDelta_of_appends (e₂.trans e₄))
     subst left right
     have readsFirst : ReadsAgree s t l₁ := fun pa hit =>
       read pa (by rw [List.flatMap_append]; exact List.mem_append_left _ hit)
     obtain ⟨rfl, sameFirst, afterFirst⟩ := h.2 views sFirst tFirst e₁ e₂ readsFirst
     have readsSecond : ReadsAgree s' t' l₂ := fun pa hit =>
-      afterFirst.memory pa (read pa (by rw [List.flatMap_append]; exact List.mem_append_right _ hit))
+      afterFirst.memory pa (read pa (by rw [List.flatMap_append]; exact List.mem_append_right _
+                                     hit))
     obtain ⟨result, sameSecond, afterSecond⟩ :=
       (k c (project sFirst)).2 afterFirst.pair sSecond tSecond e₃ e₄ readsSecond
-    refine ⟨result, ?_, afterSecond.pair, fun pa hit => afterSecond.memory pa (afterFirst.memory pa hit)⟩
+    refine ⟨result, ?_, afterSecond.pair,
+            fun pa hit => afterSecond.memory pa (afterFirst.memory pa hit)⟩
     simp only [List.map_append, sameFirst, sameSecond]
 end
 
@@ -319,17 +325,21 @@ theorem scopedBindWhen {α β : Type} {scope : State → Prop} {first : SailM α
     obtain ⟨canReachRight, scT'⟩ := project scT tFirst
     obtain ⟨l₂, e₃⟩ := (k c canReach).1 scS' sSecond
     obtain ⟨r₂, e₄⟩ := (k d canReachRight).1 scT' tSecond
-    have leftEq := (eventDelta_of_appends leftAppend).symm.trans (eventDelta_of_appends (e₁.trans e₃))
-    have rightEq := (eventDelta_of_appends rightAppend).symm.trans (eventDelta_of_appends (e₂.trans e₄))
+    have leftEq := (eventDelta_of_appends leftAppend).symm.trans
+        (eventDelta_of_appends (e₁.trans e₃))
+    have rightEq := (eventDelta_of_appends rightAppend).symm.trans
+        (eventDelta_of_appends (e₂.trans e₄))
     subst left right
     have readsFirst : ReadsAgree s t l₁ := fun pa hit =>
       read pa (by rw [List.flatMap_append]; exact List.mem_append_left _ hit)
     obtain ⟨rfl, sameFirst, afterFirst⟩ := h.2 scS scT views sFirst tFirst e₁ e₂ readsFirst
     have readsSecond : ReadsAgree s' t' l₂ := fun pa hit =>
-      afterFirst.memory pa (read pa (by rw [List.flatMap_append]; exact List.mem_append_right _ hit))
+      afterFirst.memory pa (read pa (by rw [List.flatMap_append]; exact List.mem_append_right _
+                                     hit))
     obtain ⟨result, sameSecond, afterSecond⟩ :=
       (k c canReach).2 scS' scT' afterFirst.pair sSecond tSecond e₃ e₄ readsSecond
-    refine ⟨result, ?_, afterSecond.pair, fun pa hit => afterSecond.memory pa (afterFirst.memory pa hit)⟩
+    refine ⟨result, ?_, afterSecond.pair,
+            fun pa hit => afterSecond.memory pa (afterFirst.memory pa hit)⟩
     simp only [List.map_append, sameFirst, sameSecond]
 
 
@@ -359,8 +369,10 @@ theorem walkLeak_of_scopedTranslator (release scope : State → Prop)
   obtain ⟨r, ergt⟩ := h.1 scT ranRight
   rw [eventDelta_of_appends elft] at reads ⊢
   rw [eventDelta_of_appends ergt]
-  obtain ⟨result, events, output⟩ := h.2 scS scT ⟨regs, oracle, occ⟩ ranLeft ranRight elft ergt reads
-  exact ⟨result, events, output.pair.regs, output.pair.oracle, output.pair.occurrences, output.memory⟩
+  obtain ⟨result, events, output⟩ :=
+    h.2 scS scT ⟨regs, oracle, occ⟩ ranLeft ranRight elft ergt reads
+  exact ⟨result, events, output.pair.regs, output.pair.oracle, output.pair.occurrences,
+         output.memory⟩
 end
 
 section
@@ -373,8 +385,8 @@ def KeepsScope {α : Type} (scope : State → Prop) (m : SailM α) : Prop :=
   ∀ {s t : State} {a : α}, scope s → m s = .ok a t → scope t
 
 theorem scopedBind {α β : Type} {scope : State → Prop} {m : SailM α} {k : α → SailM β}
-    (h : ScopedChecked scope m) (frame : KeepsScope scope m)
-        (next : ∀ a, ScopedChecked scope (k a)) :
+    (h : ScopedChecked scope m) (frame : KeepsScope scope m) (next : ∀ a, ScopedChecked scope (k a))
+        :
     ScopedChecked scope (m >>= k) :=
   scopedBindWhen (reachable := fun _ => True) (fun hs ran => ⟨trivial, frame hs ran⟩) h
     (fun a _ => next a)

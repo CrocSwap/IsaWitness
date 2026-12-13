@@ -5,7 +5,6 @@ module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.FormClass
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.FormClassTable
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -13,7 +12,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleSkeleton`: Generic paired-cycle skeleton for `UserCycleLeakDetermined`
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleSkeleton`: Generic paired-cycle skeleton for
+    `UserCycleLeakDetermined`
 
 Family-agnostic, `Std`-only skeleton for proving `IsaWitness.Std.Leak.UserCycleLeakDetermined`:
 * Append-only event-log prefix relation (`EventsPrefix`) and delta splitting (`eventDelta_append`).
@@ -55,6 +55,10 @@ theorem LowEq.choiceOcc {D : Nat → Prop} {s1 s2 : State} (h : LowEq D s1 s2) :
 
 /-! ## 2. Append-only event-log prefix and delta splitting -/
 
+/-- `t.events` extends `s.events` by an appended list of events `δ`. -/
+def EventsPrefix (s t : State) : Prop :=
+  ∃ δ : List Event, t.events.toList = s.events.toList ++ δ
+
 theorem EventsPrefix.refl (s : State) : EventsPrefix s s :=
   ⟨[], by simp⟩
 
@@ -80,7 +84,8 @@ theorem eventDelta_of_append {s t : State} {δ : List Event}
   have hsz : s.events.size = s.events.toList.length := rfl
   have htsz : t.events.size = (s.events.toList ++ δ).length := by
     rw [← Array.length_toList, h]
-  rw [htsz, hsz, List.extract_eq_take_drop, List.drop_left, List.length_append, Nat.add_sub_cancel_left]
+  rw [htsz, hsz, List.extract_eq_take_drop, List.drop_left, List.length_append,
+      Nat.add_sub_cancel_left]
   exact List.take_length
 
 theorem EventsPrefix.eventDelta_append {s m t : State}
@@ -126,6 +131,19 @@ theorem cycleLeak_of_split {s1 m1 t1 s2 m2 t2 : State}
 
 /-! ## 3. Paired-cycle step contracts and 7-bucket `EventShape` dispatch -/
 
+/-- Paired-cycle leakage and `LowEq` preservation contract for a `SailM Unit` action. -/
+def ActionLeakPreserved (act : SailM Unit) : Prop :=
+  ∀ (D : Nat → Prop) (s1 s2 t1 t2 : State),
+    LowEq D s1 s2 →
+    act s1 = .ok () t1 →
+    act s2 = .ok () t2 →
+    (∀ pa ∈ nonDataReadBytes (eventDelta s1 t1), ¬ D pa) →
+    dataVATrace (eventDelta s1 t1) = dataVATrace (eventDelta s2 t2) →
+    maintTrace (eventDelta s1 t1) = maintTrace (eventDelta s2 t2) →
+    t1.regs._PC = t2.regs._PC →
+    (eventDelta s1 t1).map eraseValue = (eventDelta s2 t2).map eraseValue ∧
+      LowEq (fun pa => D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 t1)) t1 t2
+
 /-- Paired-cycle terminal-edge leakage contract for actions ending in Sail `.error`
 (e.g. `Error_ExceptionTaken` or raw model errors, supporting `burn-5` `gap.c6-error`):
 equal erased pre-error delta and equal post-`PSTATE.EL`. -/
@@ -169,7 +187,8 @@ def ActionErrorLeakPreserved (act : SailM Unit) : Prop :=
 
 /-! ## 3b. Reached-state `Prog` safety (`ProgSafeOn`) -/
 
-/-- Pure syntactic safety of all `.choose` `Undef` leaves in a `Prog`, with zero state quantifiers. -/
+/-- Pure syntactic safety of all `.choose` `Undef` leaves in a `Prog`, with zero state quantifiers.
+    -/
 def ProgUndefSafe : Prog → Prop
   | .done => True
   | .setRegs _ _ _ k => ProgUndefSafe k
@@ -180,6 +199,34 @@ def ProgUndefSafe : Prog → Prop
   | .test _ t e => ProgUndefSafe t ∧ ProgUndefSafe e
   | .call _ k => ∀ v, ProgUndefSafe (k v)
   | .raise _ => True
+
+/-- Reached-state safety of a `Prog` from states satisfying `reach`:
+every `.choose` reached from `reach` uses a safe `Undef`, and every `.call` reached along
+actually taken `.test` branches from `reach` produces a defined `Outcome`. Unlike global
+`Prog.Safe`, `ProgSafeOn` never quantifies over untaken `.test` branches or raw states outside
+the reachable envelope. -/
+def ProgSafeOn : (State → Prop) → Prog → Prop
+  | _, .done => True
+  | reach, .setRegs g _ _ k =>
+      ProgSafeOn (fun s' => ∃ s, reach s ∧ s' = { s with regs := g s s.regs }) k
+  | reach, .bump site k =>
+      ProgSafeOn (fun s' => ∃ s l, reach s ∧ (PreSail.occLabel site : SailM ChoiceLabel) s = .ok l
+                  s') k
+  | reach, .skip ks k =>
+      ProgSafeOn (fun s' => ∃ s, reach s ∧ skipSites (ks s.regs) s = .ok () s') k
+  | reach, .peek f k =>
+      ∀ v, ProgSafeOn (fun s => reach s ∧ f s.regs = v) (k v)
+  | reach, .choose site u k =>
+      ((∃ s, reach s) → u.Safe) ∧
+      ∀ v, ProgSafeOn (fun s' => ∃ s l u0, reach s ∧
+        (PreSail.occLabel site : SailM ChoiceLabel) s = .ok l u0 ∧ u.run l u0 = .ok v s') (k v)
+  | reach, .test c t e =>
+      ProgSafeOn (fun s => reach s ∧ c s = true) t ∧
+      ProgSafeOn (fun s => reach s ∧ c s = false) e
+  | reach, .call c k =>
+      (∀ s, reach s → (Outcome.of ((c s).run s)).isSome) ∧
+      ∀ v, ProgSafeOn (fun s' => ∃ s, reach s ∧ (c s).run s = .ok v s') (k v)
+  | _, .raise _ => True
 
 theorem ProgSafeOn.mono {r1 r2 : State → Prop} {p : Prog}
     (hsub : ∀ s, r1 s → r2 s) (h : ProgSafeOn r2 p) : ProgSafeOn r1 p := by
@@ -216,11 +263,14 @@ theorem ProgSafeOn.of_false {p : Prog} : ProgSafeOn (fun _ => False) p := by
   | peek _ _ ih =>
     dsimp only [ProgSafeOn]; exact fun v => ProgSafeOn.mono (fun _ ⟨hf, _⟩ => hf) (ih v)
   | choose _ _ _ ih =>
-    dsimp only [ProgSafeOn]; exact ⟨fun ⟨_, hf⟩ => False.elim hf, fun v => ProgSafeOn.mono (fun _ ⟨_, _, _, hf, _, _⟩ => hf) (ih v)⟩
+    dsimp only [ProgSafeOn]
+    exact ⟨fun ⟨_, hf⟩ => False.elim hf, fun v => ProgSafeOn.mono (fun _ ⟨_, _, _, hf, _, _⟩ => hf) (ih v)⟩
   | test _ _ _ iht ihe =>
-    dsimp only [ProgSafeOn]; exact ⟨ProgSafeOn.mono (fun _ ⟨hf, _⟩ => hf) iht, ProgSafeOn.mono (fun _ ⟨hf, _⟩ => hf) ihe⟩
+    dsimp only [ProgSafeOn]
+    exact ⟨ProgSafeOn.mono (fun _ ⟨hf, _⟩ => hf) iht, ProgSafeOn.mono (fun _ ⟨hf, _⟩ => hf) ihe⟩
   | call _ _ ih =>
-    dsimp only [ProgSafeOn]; exact ⟨fun _ hf => False.elim hf, fun v => ProgSafeOn.mono (fun _ ⟨_, hf, _⟩ => hf) (ih v)⟩
+    dsimp only [ProgSafeOn]
+    exact ⟨fun _ hf => False.elim hf, fun v => ProgSafeOn.mono (fun _ ⟨_, hf, _⟩ => hf) (ih v)⟩
   | raise _ => trivial
 
 theorem ProgSafeOn.of_safe {reach : State → Prop} {p : Prog} (h : p.Safe) : ProgSafeOn reach p := by
@@ -271,7 +321,9 @@ theorem ProgSafeOn.of_ok {p : Prog} (hu : ProgUndefSafe p) {s t : State}
     by_cases hv : f s.regs = v
     · subst hv
       exact ProgSafeOn.mono (fun s0 ⟨hs0, _⟩ => hs0) (ih (f s.regs) (hu (f s.regs)) hrun)
-    · exact ProgSafeOn.mono (fun s0 ⟨hs0, hfv⟩ => by subst hs0; exact False.elim (hv hfv)) ProgSafeOn.of_false
+    · exact ProgSafeOn.mono (fun s0 ⟨hs0,
+                                     hfv⟩ => by subst hs0
+                                     exact False.elim (hv hfv)) ProgSafeOn.of_false
   | choose site u k ih =>
     dsimp only [ProgSafeOn]
     rcases hu with ⟨hus, huk⟩
@@ -291,7 +343,8 @@ theorem ProgSafeOn.of_ok {p : Prog} (hu : ProgUndefSafe p) {s t : State}
             subst hs0; rw [ho] at ho0; cases ho0; rw [hru] at hru0; cases hru0; rfl)
             (ih v0 (huk v0) hrun)
         · exact ProgSafeOn.mono (fun s' ⟨s0, l0, u0', hs0, ho0, hru0⟩ => by
-            subst hs0; rw [ho] at ho0; cases ho0; rw [hru] at hru0; cases hru0; exact False.elim (hv rfl))
+            subst hs0; rw [ho] at ho0; cases ho0; rw [hru] at hru0; cases hru0
+            exact False.elim (hv rfl))
             ProgSafeOn.of_false
   | test c t' e' iht ihe =>
     dsimp only [ProgSafeOn]
@@ -299,11 +352,15 @@ theorem ProgSafeOn.of_ok {p : Prog} (hu : ProgUndefSafe p) {s t : State}
     simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get] at hrun
     cases hc : c s
     · simp only [hc, Bool.false_eq_true, ↓reduceIte] at hrun
-      refine ⟨ProgSafeOn.mono (fun s0 ⟨hs0, hct⟩ => by subst hs0; rw [hc] at hct; cases hct) ProgSafeOn.of_false,
+      refine ⟨ProgSafeOn.mono (fun s0 ⟨hs0,
+                                       hct⟩ => by subst hs0; rw [hc] at hct
+                                       cases hct) ProgSafeOn.of_false,
               ProgSafeOn.mono (fun s0 ⟨hs0, _⟩ => hs0) (ihe hue hrun)⟩
     · simp only [hc, ↓reduceIte] at hrun
       refine ⟨ProgSafeOn.mono (fun s0 ⟨hs0, _⟩ => hs0) (iht hut hrun),
-              ProgSafeOn.mono (fun s0 ⟨hs0, hcf⟩ => by subst hs0; rw [hc] at hcf; cases hcf) ProgSafeOn.of_false⟩
+              ProgSafeOn.mono (fun s0 ⟨hs0,
+                                       hcf⟩ => by subst hs0; rw [hc] at hcf
+                                       cases hcf) ProgSafeOn.of_false⟩
   | call c k ih =>
     dsimp only [ProgSafeOn]
     simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get] at hrun
@@ -321,6 +378,26 @@ theorem ProgSafeOn.of_ok {p : Prog} (hu : ProgUndefSafe p) {s t : State}
   | raise e =>
     simp only [Prog.run] at hrun
     cases hrun
+
+/-- Per-form paired-cycle soundness extending `FormClassRow`: every case of `W` preserves
+paired-cycle leakage on any reached-safe execution pair `(s1, s2)` (scoped via `ProgSafeOn` to the
+actual starting states, never quantifying over untaken branches or raw non-release states). -/
+def FormStepSound {form : Form} (row : FormClassRow) (W : FormWitness form) : Prop :=
+  row = classifyForm W ∧
+  ∀ (c : Case W.spec.Fields), c ∈ W.spec.cases →
+    ∀ (real : Type) [SailReal real] (x : W.spec.Fields),
+      ∀ (D : Nat → Prop) (s1 s2 t1 t2 : State),
+        ProgSafeOn (fun s => s = s1) (c.prog real x) →
+        ProgSafeOn (fun s => s = s2) (c.prog real x) →
+        LowEq D s1 s2 →
+        (c.prog real x).run s1 = .ok () t1 →
+        (c.prog real x).run s2 = .ok () t2 →
+        (∀ pa ∈ nonDataReadBytes (eventDelta s1 t1), ¬ D pa) →
+        dataVATrace (eventDelta s1 t1) = dataVATrace (eventDelta s2 t2) →
+        maintTrace (eventDelta s1 t1) = maintTrace (eventDelta s2 t2) →
+        t1.regs._PC = t2.regs._PC →
+        (eventDelta s1 t1).map eraseValue = (eventDelta s2 t2).map eraseValue ∧
+          LowEq (fun pa => D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 t1)) t1 t2
 
 theorem FormStepSound.of_action {form : Form} {row : FormClassRow} {W : FormWitness form}
     (hrow : row = classifyForm W)

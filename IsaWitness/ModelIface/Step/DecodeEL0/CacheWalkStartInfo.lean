@@ -23,9 +23,10 @@ set_option maxRecDepth 12000
 set_option maxHeartbeats 1500000
 set_option Elab.async false
 
-source_projection_frame startInfo_regs : fun (regime : Regime) (ss : SecurityState) (acc : AccessDescriptor)
-  (va : BitVec 64)
-      (n : Int) => AArch64_GetTranslationStartInfo regime ss acc va n using SystemPhase.regsOf
+source_projection_frame startInfo_regs : fun (regime : Regime) (ss : SecurityState)
+    (acc : AccessDescriptor)
+  (va : BitVec 64) (n : Int) => AArch64_GetTranslationStartInfo regime ss acc va n
+      using SystemPhase.regsOf
 source_no_user startInfo_clean : fun (regime : Regime) (ss : SecurityState) (acc : AccessDescriptor)
   (va : BitVec 64) (n : Int) => AArch64_GetTranslationStartInfo regime ss acc va n
 

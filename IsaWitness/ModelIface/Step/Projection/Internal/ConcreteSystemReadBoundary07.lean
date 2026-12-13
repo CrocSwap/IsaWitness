@@ -17,7 +17,9 @@ set_option autoImplicit false
 public section
 
 theorem Leaf.ArmFull.Functions.PMSNEVFR_EL1_SysRegRead_be9e8b2bf9a915f4 :
-    prop_stmt% @_root_.ArmFull.Functions.PMSNEVFR_EL1_SysRegRead_be9e8b2bf9a915f4 (@Agreement IsaWitness.Std.UserView.ConcreteSystemReadScope.direct) := by
+    prop_stmt% @_root_.ArmFull.Functions.PMSNEVFR_EL1_SysRegRead_be9e8b2bf9a915f4
+        (@Agreement IsaWitness.Std.UserView.ConcreteSystemReadScope.direct) :=
+      by
   intros
   unfold _root_.ArmFull.Functions.PMSNEVFR_EL1_SysRegRead_be9e8b2bf9a915f4
   systemReadStep

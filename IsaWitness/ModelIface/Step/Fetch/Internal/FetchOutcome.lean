@@ -35,7 +35,8 @@ def FetchOutcome {α : Type} (s : State) (action : SailM α) (post : α → Prop
 theorem fetchOutcomeBind {α β : Type} {s : State} {step : SailM α}
     {tail : α → SailM β} {p : α → Prop} {q : β → Prop}
     (first : FetchOutcome s step p)
-    (next : ∀ value cut, fetchGuards cut = fetchGuards s → p value → FetchOutcome cut (tail value) q) :
+    (next : ∀ value cut, fetchGuards cut = fetchGuards s → p value → FetchOutcome cut (tail value)
+     q) :
     FetchOutcome s (EStateM.bind step tail) q := by
   cases h : step s with
   | error e t =>
@@ -105,7 +106,8 @@ theorem noActiveReady_of_fetchGuards {s t : State}
 private theorem fetchOutcomeIf {α β : Type} {s : State} {condition : Bool} {yes no : SailM α}
     {tail : α → SailM β} {p : α → Prop} {q : β → Prop}
     (first : FetchOutcome s (if condition then yes else no) p)
-    (next : ∀ value cut, fetchGuards cut = fetchGuards s → p value → FetchOutcome cut (tail value) q) :
+    (next : ∀ value cut, fetchGuards cut = fetchGuards s → p value → FetchOutcome cut (tail value)
+     q) :
     FetchOutcome s (if condition then EStateM.bind yes tail else EStateM.bind no tail) q := by
   cases condition <;> exact fetchOutcomeBind first next
 

@@ -17,7 +17,8 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem IsaWitness.Std.Regime
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem
+    IsaWitness.Std.Regime
 open IsaWitness.Std.Forms.AddSubShift (rd64 writeX64)
 
 namespace IsaWitness.Std.UserView.Decode
@@ -31,7 +32,9 @@ def MemoryBodyOutcome {α : Type} (normal : State → Prop)
 
 theorem MemoryBodyOutcome.checked {α : Type} {I : State → Prop}
     {action : SailM α} {s : State} (h : MemoryBodyOutcome I (action s)) :
-    AvoidsSErrorAt action s ∧ NoSee (action s) ∧ CycleOutcomeReady I CycleEpilogueReady (action s) := by
+    AvoidsSErrorAt action s ∧ NoSee (action s) ∧ CycleOutcomeReady I CycleEpilogueReady (action s)
+        :=
+      by
   rcases h with ⟨v, t, returned, ready⟩ | ⟨t, taken, ready⟩
   · exact cycleDecodeOutcome_of_ok returned ready
   · exact cycleDecodeOutcome_of_taken taken ready
@@ -48,14 +51,18 @@ theorem MemoryBodyOutcome.strengthen {α : Type} {I Extra : State → Prop}
 /-- The stack check can return to the selected memory operation or take its architectural abort. -/
 theorem baseProg_memoryOutcome {I : State → Prop} (rn : BitVec 5) (k : BitVec 64 → Prog) (s : State)
     (check : rn.toNat = 31 → spBad s.regs = true →
-      ∃ t, AArch64_SPAlignmentFault () (spCheckState s) = .error (.User (.Error_ExceptionTaken ())) t ∧
+      ∃ t, AArch64_SPAlignmentFault () (spCheckState s) = .error (.User (.Error_ExceptionTaken ()))
+          t ∧
         CycleEpilogueReady t)
-    (payload : ∀ va before, SimdMemoryAddress rn s va before → MemoryBodyOutcome I ((k va).run before)) :
+    (payload : ∀ va before, SimdMemoryAddress rn s va before → MemoryBodyOutcome I
+     ((k va).run before)) :
     MemoryBodyOutcome I ((baseProg rn k).run s) := by
   unfold baseProg
   by_cases useSP : rn.toNat = 31
   · simp only [useSP, ite_true]
-    have cut : skipState (regime0Sites (bumpState 1352 s).regs ++ [667]) (bumpState 1352 s) = spCheckState s := by
+    have cut : skipState (regime0Sites (bumpState 1352 s).regs ++ [667]) (bumpState 1352 s) =
+        spCheckState s :=
+      by
       rw [LdstKit.skipState_append]; rfl
     have regs : (spCheckState s).regs = s.regs := by simp [spCheckState, skipState_regs, bump_regs]
     simp only [spCheckProg, Prog.run_bump, Prog.run_skip, cut, Prog.run_test]
@@ -77,7 +84,9 @@ theorem loadNoWritebackProg_memoryOutcome (first second : Nat) (tag : Bool) (dsz
       Register.SPESampleInFlight.get before.regs = false ∧
         MemoryTransferOutcome (Mem_read (va + offset) (dbytes dsz) (loadAccess first second tag s))
           before CycleEpilogueReady) :
-    MemoryBodyOutcome CycleExecReady ((loadProg first second dsz regsize signed rn rt offset false false false tag).run s) := by
+    MemoryBodyOutcome CycleExecReady
+        ((loadProg first second dsz regsize signed rn rt offset false false false tag).run s) :=
+      by
   simp only [loadProg, Prog.run_bump, accGPRProg_run, wbTail, Bool.false_eq_true, ite_false]
   refine baseProg_memoryOutcome rn _ (loadBaseState first second s) check ?_
   intro va before selected
@@ -86,7 +95,8 @@ theorem loadNoWritebackProg_memoryOutcome (first second : Nat) (tag : Bool) (dsz
   simp only [Prog.run_call, Call.run, Mem.Call.run]
   rcases payload with ⟨value, t, read, regs⟩ | ⟨t, failed, ready⟩
   · let result := loadVal dsz regsize signed (Sail.BitVec.castWidth value)
-    have next := cycleExecReady_writeX64 t (cycleExecReady_sameRegs (regs.trans beforeRegs) phase) rt result
+    have next := cycleExecReady_writeX64 t (cycleExecReady_sameRegs (regs.trans beforeRegs) phase)
+        rt result
     have preservesSampling : Register.SPESampleInFlight.get (writeX64 rt result t.regs) =
         Register.SPESampleInFlight.get t.regs := by
       unfold writeX64
@@ -95,7 +105,8 @@ theorem loadNoWritebackProg_memoryOutcome (first second : Nat) (tag : Bool) (dsz
       preservesSampling.trans (regs ▸ noSPE)
     dsimp only [result] at sampling
     simp only [loadAccess, loadDescriptorState] at read
-    simp only [read, setX, Prog.run_setRegs, speTail, Prog.run_test, sampling, Bool.false_eq_true, ite_false]
+    simp only [read, setX, Prog.run_setRegs, speTail, Prog.run_test, sampling, Bool.false_eq_true,
+               ite_false]
     exact .inl ⟨(), _, rfl, next⟩
   · simp only [loadAccess, loadDescriptorState] at failed
     exact .inr ⟨t, by simp only [failed], ready⟩
@@ -110,8 +121,11 @@ theorem storeNoWritebackProg_memoryOutcome (first second : Nat) (tag : Bool) (ds
       Register.SPESampleInFlight.get before.regs = false ∧
         MemoryTransferOutcome (Mem_set (va + offset) (dbytes dsz) (storeAccess first second tag s)
           (Sail.BitVec.castWidth (storeData dsz rt before.regs))) before CycleEpilogueReady) :
-    MemoryBodyOutcome CycleExecReady ((storeProg first second dsz rn rt offset false false false false tag).run s) := by
-  simp only [storeProg, Prog.run_bump, accGPRProg_run, storeDataProg, wbTail, Bool.false_eq_true, ite_false]
+    MemoryBodyOutcome CycleExecReady
+        ((storeProg first second dsz rn rt offset false false false false tag).run s) :=
+      by
+  simp only [storeProg, Prog.run_bump, accGPRProg_run, storeDataProg, wbTail, Bool.false_eq_true,
+             ite_false]
   refine baseProg_memoryOutcome rn _ (loadBaseState first second s) check ?_
   intro va before selected
   have beforeRegs := selected.regs.trans (loadBaseState_regs first second s)

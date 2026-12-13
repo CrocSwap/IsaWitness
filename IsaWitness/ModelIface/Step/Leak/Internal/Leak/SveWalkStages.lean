@@ -74,7 +74,8 @@ private theorem wv3E_createTTEUpdate {ε α : Type} (acc : AccessDescriptor)
       Functor.map, EStateM.map] at h
     cases o : CreateAccDescTTEUpdate acc s with
     | error e u => rw [o] at h; cases h
-    | ok a0 u => have hta := createAccDescTTEUpdate_acctype acc s a0 u o; rw [o] at h; cases h; exact hta
+    | ok a0 u => have hta :=
+      createAccDescTTEUpdate_acctype acc s a0 u o; rw [o] at h; cases h; exact hta
   · exact wv3E_liftSnapshot (WalkEvents.ArmFull.Functions.CreateAccDescTTEUpdate acc)
       (S1WF.ArmFull.Functions.CreateAccDescTTEUpdate acc)
 
@@ -89,7 +90,8 @@ private theorem wv3E_createS1TTW {ε α : Type} (tl : Bool) (vr : VARange) (acc 
       Functor.map, EStateM.map] at h
     cases o : CreateAccDescS1TTW tl vr acc s with
     | error e u => rw [o] at h; cases h
-    | ok a0 u => have hta := createAccDescS1TTW_acctype tl vr acc s a0 u o; rw [o] at h; cases h; exact hta
+    | ok a0 u => have hta :=
+      createAccDescS1TTW_acctype tl vr acc s a0 u o; rw [o] at h; cases h; exact hta
   · exact wv3E_liftSnapshot (WalkEvents.ArmFull.Functions.CreateAccDescS1TTW tl vr acc)
       (S1WF.ArmFull.Functions.CreateAccDescS1TTW tl vr acc)
 
@@ -115,9 +117,14 @@ private theorem wv3E_returnedFault {n : Nat} {α : Type} (fault : FaultRecord) (
       ArmFull.SailME.throw (fault, address, walk, bits)
       pure fallback :
         SailME (FaultRecord × AddressDescriptor × TTWState × BitVec n) α) := by
-  refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
-  refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
-  refine wv3E_bind (wv3E_map _ (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF))) fun _ => ?_
+  refine wv3E_bind
+      (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
+  refine wv3E_bind
+      (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
+  refine wv3E_bind
+      (wv3E_map _
+       (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF))) fun _ =>
+       ?_
   exact wv3E_bind (wv3E_early _) (fun _ => wv3E_pure _)
 
 private theorem wv3E_faultValue (n : Nat) (fault : FaultRecord) :
@@ -128,9 +135,14 @@ private theorem wv3E_faultValue (n : Nat) (fault : FaultRecord) :
       pure (fault, address, walk, bits) :
         SailME (FaultRecord × AddressDescriptor × TTWState × BitVec n)
           (FaultRecord × AddressDescriptor × TTWState × BitVec n)) := by
-  refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
-  refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
-  refine wv3E_bind (wv3E_map _ (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF))) fun _ => ?_
+  refine wv3E_bind
+      (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
+  refine wv3E_bind
+      (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun _ => ?_
+  refine wv3E_bind
+      (wv3E_map _
+       (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF))) fun _ =>
+       ?_
   exact wv3E_pure _
 
 private theorem s1RetryCond_wne (n : Nat) (state : S1Retry n) :
@@ -146,7 +158,9 @@ private theorem s1TableCond_wne (n : Nat) (state : S1Table n) :
 private theorem s1RetryStep_wne (params : S1TTWParams) (va : BitVec 64) (acc : AccessDescriptor)
     (n : Nat) (table : FullAddress) (address : AddressDescriptor) (root : TTWState) (aligned : Bool)
     (values : S1Retry n) :
-    ScopedWalkQuietV3E WalkOff (s1_loop0_body params va .Regime_EL20 acc n table address root aligned values) := by
+    ScopedWalkQuietV3E WalkOff
+        (s1_loop0_body params va .Regime_EL20 acc n table address root aligned values) :=
+      by
   rcases values with ⟨a, oldAddress, desc, oldType, fault, newDesc, aarch64, s2fault, skl, state⟩
   unfold s1_loop0_body
   simp only []
@@ -164,8 +178,10 @@ private theorem s1RetryStep_wne (params : S1TTWParams) (va : BitVec 64) (acc : A
       · apply wv3E_ite
         · intro _; exact wv3E_bind (wv3E_assert _ _) (fun _ => wv3E_pure _)
         · exact fun _ => wv3E_pure _
-      refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun nextEntry => ?_
-      refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun outOfRange => ?_
+      refine wv3E_bind
+          (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun nextEntry => ?_
+      refine wv3E_bind
+          (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun outOfRange => ?_
       refine wv3E_bind ?_ (fun _ => wv3E_pure _)
       apply wv3E_ite
       · exact fun _ => wv3E_returnedFault _ _
@@ -257,30 +273,39 @@ private theorem s1Walk_wne (f : FaultRecord) (params : S1TTWParams) (va : BitVec
   refine wv3E_bind ?_ fun epd => ?_
   · apply wv3E_ite
     · intro _
-      exact wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) (fun _ => wv3E_pure _)
+      exact wv3E_bind
+          (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF))
+              (fun _ => wv3E_pure _)
     · exact fun _ => wv3E_pure _
   apply wv3E_ite
   · exact fun _ => wv3E_faultValue _ _
   · intro _
-    refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun initial => ?_
+    refine wv3E_bind
+        (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun initial => ?_
     refine wv3E_bind ?_ fun descriptor => ?_
     · refine wv3E_bind (wv3E_occ 1595) fun label => ?_
       exact wv3E_map _ (wv3E_unknownVec label _)
     refine wv3E_bind ?_ fun initialAddress => ?_
     · refine wv3E_bind (wv3E_occ 1596) fun label => ?_
       exact wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)
-    refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun mecid => ?_
-    refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun enabled => ?_
+    refine wv3E_bind
+        (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun mecid => ?_
+    refine wv3E_bind
+        (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun enabled => ?_
     refine wv3E_bind ?_ fun address => ?_
     · apply wv3E_ite
       · intro _
-        exact wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) (fun _ => wv3E_pure _)
+        exact wv3E_bind
+            (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF))
+                (fun _ => wv3E_pure _)
       · exact fun _ => wv3E_pure _
     refine wv3E_bind ?_ fun kind => ?_
     · refine wv3E_bind (wv3E_occ 1597) fun label => ?_
       exact wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)
-    refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun entry => ?_
-    refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun badAddress => ?_
+    refine wv3E_bind
+        (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun entry => ?_
+    refine wv3E_bind
+        (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun badAddress => ?_
     apply wv3E_ite
     · exact fun _ => wv3E_faultValue _ _
     · intro _
@@ -289,7 +314,8 @@ private theorem s1Walk_wne (f : FaultRecord) (params : S1TTWParams) (va : BitVec
           (s1TableStep_wne params va acc n initial) _) fun final => ?_
       rcases final with ⟨_, _, descriptor, descType, fault, _, _, _, walkAddress, walk⟩
       simp only []
-      refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun oa => ?_
+      refine wv3E_bind
+          (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun oa => ?_
       refine wv3E_bind ?_ fun contiguousFault => ?_
       · apply wv3E_ite
         · exact fun _ => wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)
@@ -306,11 +332,14 @@ private theorem s1Walk_wne (f : FaultRecord) (params : S1TTWParams) (va : BitVec
           · exact fun _ => wv3E_pure _
           · intro _
             refine wv3E_bind (wv3E_assert _ _) fun _ => ?_
-            refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun amec => ?_
+            refine wv3E_bind
+                (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun amec => ?_
             apply wv3E_ite
             · exact fun _ => wv3E_pure _
             · intro _
-              refine wv3E_bind (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents) (by ev_known S1WF)) fun badOutput => ?_
+              refine wv3E_bind
+                  (wv3E_liftSnapshot (by ev_known IsaWitness.Std.Leak.WalkEvents)
+                   (by ev_known S1WF)) fun badOutput => ?_
               apply wv3E_ite
               · exact fun _ => wv3E_pure _
               · intro _
@@ -320,7 +349,9 @@ private theorem s1Walk_wne (f : FaultRecord) (params : S1TTWParams) (va : BitVec
                   refine wv3E_bind ?_ (fun _ => wv3E_pure _)
                   apply wv3E_ite
                   · intro _
-                    exact wv3E_bind (wv3E_liftSnapshot (WalkEvents.ArmFull.Functions.__IMPDEF_boolean _) (by ev_known S1WF))
+                    exact wv3E_bind
+                        (wv3E_liftSnapshot (WalkEvents.ArmFull.Functions.__IMPDEF_boolean _)
+                         (by ev_known S1WF))
                       (fun _ => wv3E_pure _)
                   · exact fun _ => wv3E_pure _
                 · exact fun _ => wv3E_pure _

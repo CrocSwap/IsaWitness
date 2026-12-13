@@ -23,26 +23,42 @@ set_option autoImplicit false
 
 private noncomputable def inputs08Chunk00 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«ldset_aarch64_instrs_memory_atomicops_ld», ⟨IsaWitness.Std.Forms.LoadStore.Atomic.LDSET.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_normal», ⟨IsaWitness.Std.Forms.SimdFpImmediate.Ldur.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_normal», ⟨IsaWitness.Std.Forms.LoadStore.Ldur.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldurb_aarch64_instrs_memory_single_general_immediate_signed_offset_normal», ⟨IsaWitness.Std.Forms.LoadStore.Ldurb.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldurh_aarch64_instrs_memory_single_general_immediate_signed_offset_normal», ⟨IsaWitness.Std.Forms.LoadStore.Ldurh.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldursh_aarch64_instrs_memory_single_general_immediate_signed_offset_normal», ⟨IsaWitness.Std.Forms.LoadStore.Ldursh.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldursw_aarch64_instrs_memory_single_general_immediate_signed_offset_normal», ⟨IsaWitness.Std.Forms.LoadStore.Ldursw.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldxr_aarch64_instrs_memory_exclusive_single», ⟨IsaWitness.Std.Forms.LoadStore.Exclusive.LDXR.witness, by decide +kernel⟩⟩
+  ⟨Form.«ldset_aarch64_instrs_memory_atomicops_ld»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Atomic.LDSET.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldur_fpsimd_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_normal»,
+   ⟨IsaWitness.Std.Forms.SimdFpImmediate.Ldur.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldur_gen_aarch64_instrs_memory_single_general_immediate_signed_offset_normal»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Ldur.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldurb_aarch64_instrs_memory_single_general_immediate_signed_offset_normal»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Ldurb.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldurh_aarch64_instrs_memory_single_general_immediate_signed_offset_normal»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Ldurh.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldursh_aarch64_instrs_memory_single_general_immediate_signed_offset_normal»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Ldursh.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldursw_aarch64_instrs_memory_single_general_immediate_signed_offset_normal»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Ldursw.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldxr_aarch64_instrs_memory_exclusive_single»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Exclusive.LDXR.witness, by decide +kernel⟩⟩
 ]
 
 private noncomputable def inputs08Chunk01 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«lslv_aarch64_instrs_integer_shift_variable», ⟨IsaWitness.Std.Forms.VariableShift.Lslv.witness, by decide +kernel⟩⟩,
-  ⟨Form.«lsrv_aarch64_instrs_integer_shift_variable», ⟨IsaWitness.Std.Forms.VariableShift.Lsrv.witness, by decide +kernel⟩⟩,
-  ⟨Form.«madd_aarch64_instrs_integer_arithmetic_mul_uniform_add_sub», ⟨IsaWitness.Std.Forms.Multiply.Madd.witness, by decide +kernel⟩⟩,
-  ⟨Form.«movi_advsimd_aarch64_instrs_vector_logical», ⟨IsaWitness.Std.Forms.VectorLogical.Movi.witness, by decide +kernel⟩⟩,
-  ⟨Form.«movk_aarch64_instrs_integer_ins_ext_insert_movewide», ⟨IsaWitness.Std.Forms.MoveWide.Movk.witness, by decide +kernel⟩⟩,
-  ⟨Form.«movn_aarch64_instrs_integer_ins_ext_insert_movewide», ⟨IsaWitness.Std.Forms.MoveWide.Movn.witness, by decide +kernel⟩⟩,
-  ⟨Form.«movz_aarch64_instrs_integer_ins_ext_insert_movewide», ⟨IsaWitness.Std.Forms.MoveWide.Movz.witness, by decide +kernel⟩⟩,
-  ⟨Form.«mrs_aarch64_instrs_system_register_system», ⟨IsaWitness.Std.Forms.System.Mrs.fullWitness, by decide +kernel⟩⟩
+  ⟨Form.«lslv_aarch64_instrs_integer_shift_variable»,
+   ⟨IsaWitness.Std.Forms.VariableShift.Lslv.witness, by decide +kernel⟩⟩,
+  ⟨Form.«lsrv_aarch64_instrs_integer_shift_variable»,
+   ⟨IsaWitness.Std.Forms.VariableShift.Lsrv.witness, by decide +kernel⟩⟩,
+  ⟨Form.«madd_aarch64_instrs_integer_arithmetic_mul_uniform_add_sub»,
+   ⟨IsaWitness.Std.Forms.Multiply.Madd.witness, by decide +kernel⟩⟩,
+  ⟨Form.«movi_advsimd_aarch64_instrs_vector_logical»,
+   ⟨IsaWitness.Std.Forms.VectorLogical.Movi.witness, by decide +kernel⟩⟩,
+  ⟨Form.«movk_aarch64_instrs_integer_ins_ext_insert_movewide»,
+   ⟨IsaWitness.Std.Forms.MoveWide.Movk.witness, by decide +kernel⟩⟩,
+  ⟨Form.«movn_aarch64_instrs_integer_ins_ext_insert_movewide»,
+   ⟨IsaWitness.Std.Forms.MoveWide.Movn.witness, by decide +kernel⟩⟩,
+  ⟨Form.«movz_aarch64_instrs_integer_ins_ext_insert_movewide»,
+   ⟨IsaWitness.Std.Forms.MoveWide.Movz.witness, by decide +kernel⟩⟩,
+  ⟨Form.«mrs_aarch64_instrs_system_register_system», ⟨IsaWitness.Std.Forms.System.Mrs.fullWitness,
+                                                      by decide +kernel⟩⟩
 ]
 
 noncomputable def projectionInputs08 : List (Σ form : Form,

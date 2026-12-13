@@ -14,8 +14,10 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 open IsaWitness.Std.UserView
 set_option autoImplicit false
 
-theorem IsaWitness.Std.Forms.VectorTransfer.Tbx.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorTransfer.Tbx.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorTransfer.Tbx.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorTransfer.Tbx.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorTransfer.Tbx.witness.spec IsaWitness.Std.Forms.VectorTransfer.Tbx.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorTransfer.Umov.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorTransfer.Umov.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorTransfer.Umov.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorTransfer.Umov.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorTransfer.Umov.witness.spec IsaWitness.Std.Forms.VectorTransfer.Umov.witness.effects (by decide +kernel)

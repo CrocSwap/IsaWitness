@@ -21,14 +21,16 @@ namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 
 /-- A memory call preserves all registers on return or supplies its actual abort state. -/
-def MemoryTransferOutcome {α : Type} (action : SailM α) (s : State)
-    (terminal : State → Prop) : Prop :=
+def MemoryTransferOutcome {α : Type} (action : SailM α) (s : State) (terminal : State → Prop) : Prop
+    :=
   (∃ value final, action s = .ok value final ∧ final.regs = s.regs) ∨
     ∃ final, action s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final
 
 theorem memoryTransfer_cycleOutcome {α : Type} {action : SailM α} {s : State}
     (phase : CycleExecReady s) (actual : MemoryTransferOutcome action s CycleEpilogueReady) :
-    AvoidsSErrorAt action s ∧ NoSee (action s) ∧ CycleOutcomeReady CycleExecReady CycleEpilogueReady (action s) := by
+    AvoidsSErrorAt action s ∧ NoSee (action s) ∧ CycleOutcomeReady CycleExecReady CycleEpilogueReady
+        (action s) :=
+      by
   rcases actual with ⟨v, t, normal, regs⟩ | ⟨t, taken, terminal⟩
   · exact cycleDecodeOutcome_of_ok normal (cycleExecReady_sameRegs regs phase)
   · exact cycleDecodeOutcome_of_taken taken terminal
@@ -42,16 +44,21 @@ theorem PlainGprReadReady.transferOutcome {s : State} {va : BitVec 64} {n : Nat}
     (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith terminal t acc) :
     MemoryTransferOutcome (Mem_read va n acc) s terminal := by
   obtain ⟨scope, lanes, memory, little, wholeBacking, byteBacking, _⟩ := ready
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
+    by rw [gpr]; rfl
   by_cases quantity : inQuantity16 va n
-  · exact memRead_quantity_data_normal_or_fault_regs_with_terminal scope noHalves width data unordered
+  · exact memRead_quantity_data_normal_or_fault_regs_with_terminal scope noHalves width data
+      unordered
       quantity memory little (wholeBacking quantity) (entry s rfl)
   · obtain ⟨nonByte, misaligned⟩ := orderedCross_width width quantity
-    have raw := memRead2_dataByteCross_normal_or_fault_regs_with_terminal scope (lanes quantity) noHalves data
+    have raw := memRead2_dataByteCross_normal_or_fault_regs_with_terminal scope (lanes quantity)
+        noHalves data
       memory unordered nonByte false misaligned quantity
       (fun i hi aligned t regs stable alt member pa attrs ng gp result => by
-        obtain ⟨ordinary, bound, bytes⟩ := byteBacking quantity i hi aligned t regs stable alt member pa attrs ng gp result
-        exact ⟨fun j hj => by simpa only [show j = 0 by omega, Nat.add_zero] using ordinary, bound, bytes⟩)
+        obtain ⟨ordinary, bound, bytes⟩ :=
+          byteBacking quantity i hi aligned t regs stable alt member pa attrs ng gp result
+        exact ⟨fun j hj => by simpa only [show j = 0 by omega, Nat.add_zero] using ordinary,
+               bound, bytes⟩)
       (fun _ _ t regs _ => entry t regs)
     have sizeOK : (n == 1 || n == 2 || n == 4 || n == 8 || n == 16) = true := by
       rcases width with rfl | rfl | rfl | rfl | rfl <;> rfl
@@ -68,7 +75,8 @@ theorem plainStore_transferOutcome {s : State} {va : BitVec 64} {n : Nat}
     (memory : MemPremises s) (little : runVal (BigEndian acc.acctype) s = some false)
     (value : BitVec (n * 8)) (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
     (lanes : ¬ inQuantity16 va n → ∀ i < n, InScope s (va + BitVec.ofNat 64 i) acc c)
-    (whole : inQuantity16 va n → ∀ alt ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va n)) va).alts,
+    (whole : inQuantity16 va n → ∀ alt ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va n))
+                                          va).alts,
       ∀ pa a g p, alt.outcome = .ok pa a g p → (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56)
     (bytes : ¬ inQuantity16 va n → ∀ i < n, ∀ aligned t, t.regs = s.regs →
       CrossingReadMemory s c acc va n t.mem →
@@ -78,17 +86,22 @@ theorem plainStore_transferOutcome {s : State} {va : BitVec 64} {n : Nat}
             ∀ k < 8, pa ≠ a + k)
     (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith terminal t acc) :
     MemoryTransferOutcome (Mem_set va n acc value) s terminal := by
-  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false := by rw [gpr]; rfl
+  have noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false :=
+    by rw [gpr]; rfl
   unfold MemoryTransferOutcome Mem_set
   simp only [Sail.BitVec.castWidth_eq]
   have raw :
       (∃ final, Mem_set__2 va n acc false false value s = .ok () final ∧ final.regs = s.regs) ∨
-      ∃ final, Mem_set__2 va n acc false false value s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final := by
+      ∃ final, Mem_set__2 va n acc false false value s = .error (.User (.Error_ExceptionTaken ()))
+          final ∧ terminal final :=
+        by
     by_cases quantity : inQuantity16 va n
-    · exact memSet2_quantity_data_normal_or_fault_regs_with_terminal scope store memory noHalves value
+    · exact memSet2_quantity_data_normal_or_fault_regs_with_terminal scope store memory noHalves
+        value
         width quantity little (whole quantity) (entry s rfl)
     · obtain ⟨nonByte, misaligned⟩ := orderedCross_width width quantity
-      exact memSet2_dataByteCross_normal_or_fault_regs_with_terminal scope (lanes quantity) store memory noHalves
+      exact memSet2_dataByteCross_normal_or_fault_regs_with_terminal scope (lanes quantity) store
+          memory noHalves
         value nonByte false misaligned quantity little (bytes quantity) entry
   rcases raw with ⟨t, written, regs⟩ | taken
   · exact .inl ⟨(), t, written, regs⟩

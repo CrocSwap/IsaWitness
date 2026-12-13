@@ -21,8 +21,8 @@ set_option Elab.async false
 /-- Physical table accesses can fail with a Sail memory error. They never throw a user exception. -/
 def noUserTag (_ : ArmFull.exception) : Prop := False
 
-theorem readByte_noUser (a : Nat) : NoUserBut noUserTag
-    (PreSail.readByte a : SailM (BitVec 8)) := by
+theorem readByte_noUser (a : Nat) : NoUserBut noUserTag (PreSail.readByte a : SailM (BitVec 8)) :=
+  by
   intro s e t h
   simp only [PreSail.readByte, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get] at h
   cases hx : s.mem.get? a <;> rw [hx] at h <;> cases h
@@ -70,7 +70,8 @@ elab "cacheWalkPhysicalSource " stem:ident cuts:(ident)* : tactic => withMainCon
   let write := mkConst ``PreSail.writeBytes
   let writeProof ← forallBoundedTelescope (← inferType write) (some 7) fun xs _ =>
     mkLambdaFVars xs (mkAppN (mkConst ``writeBytes_noUser) #[xs[2]!,xs[5]!,xs[6]!])
-  let proof ← proveCore cache ((← getCurrNamespace) ++ stem.getId) pred action #[(read,readProof),(write,writeProof)]
+  let proof ← proveCore cache ((← getCurrNamespace) ++ stem.getId) pred action
+      #[(read,readProof),(write,writeProof)]
   goal.assign proof
   replaceMainGoal []
 

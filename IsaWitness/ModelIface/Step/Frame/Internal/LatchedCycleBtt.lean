@@ -27,13 +27,17 @@ variable {real : Type} [SailReal real]
 /-- The decode result contract is applied to the recorded word at the real fetch edge. -/
 theorem userBody_bttAt_latched {P I E Selected : State → Prop} (hR : LatchedCycleInv P I E Selected)
     (hDec : ∀ u, I u → Selected u → ThisInstrA64 u.regs →
-      KeepsBtt (__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get u.regs) : SailM Unit) u) (t : State) (it : P t) :
+      KeepsBtt (__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get u.regs) : SailM
+                Unit) u) (t : State) (it : P t) :
     KeepsBtt (userBody (real := real)) t := by
-  obtain ⟨-, -, -, -, -, -, -, prefixK, fetchAddrK, fetchScope, fetchK', midK', -, selected, -, -, -, -, -⟩ := (latchedCycleInv_iff P I E Selected).1 hR
+  obtain ⟨-, -, -, -, -, -, -, prefixK, fetchAddrK, fetchScope, fetchK', midK', -, selected, -, -,
+          -, -, -⟩ :=
+    (latchedCycleInv_iff P I E Selected).1 hR
   unfold userBody
   refine keeps_bindI (toKeeps userPrefixK t) fun d t3 h3 => ?_
   have i3 : P t3 := pres_ok prefixK it h3
-  refine keeps_bindI (keeps_tryCatchI ?_ fun ex t' => toKeeps (execHandlerK _ _ ex) t') fun _ t4 _ =>
+  refine keeps_bindI (keeps_tryCatchI ?_ fun ex t' => toKeeps (execHandlerK _ _ ex) t') fun _ t4 _
+      =>
     toKeeps userEndK t4
   refine keeps_bindI (toKeeps userFetchAddrK t3) fun pc t5 h5 => ?_
   have i5 : P t5 := pres_ok fetchAddrK i3 h5
@@ -53,8 +57,11 @@ theorem userBody_bttAt_latched {P I E Selected : State → Prop} (hR : LatchedCy
 theorem bttPreserved_at_latchedKeeps {P I E Selected : State → Prop}
     (hR : LatchedCycleInv P I E Selected)
     (hDec : ∀ u, I u → Selected u → ThisInstrA64 u.regs →
-      KeepsBtt (__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get u.regs) : SailM Unit) u) (s : State) (hs : P s) :
-    BttNotReset (Kit.Core.ObservationFrame.stateOf ((__TopLevel (real := real) () : SailM Unit) s)).regs := by
+      KeepsBtt (__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get u.regs) : SailM
+                Unit) u) (s : State) (hs : P s) :
+    BttNotReset
+        (Kit.Core.ObservationFrame.stateOf ((__TopLevel (real := real) () : SailM Unit) s)).regs :=
+            by
   obtain ⟨offI, -, -, bttI, entryI, drawsI, noIntI, -⟩ := (latchedCycleInv_iff P I E Selected).1 hR
   rw [topLevel_userBody cycleSplit userStep s (offI s (entryI s hs))]
   refine (?_ : KeepsBtt _ s) (bttI s (entryI s hs))
@@ -64,14 +71,18 @@ theorem bttPreserved_at_latchedKeeps {P I E Selected : State → Prop}
   refine keeps_bindI (toKeeps (tpiK req) t1) fun taken t2 h2 => ?_
   cases taken
   · have i2 := noIntI req t1 t2 i1 h2
-    have hb : (BEq.beq (Register.Branchtypetaken.get t2.regs) BranchType.BranchType_RESET) = false := by
+    have hb : (BEq.beq (Register.Branchtypetaken.get t2.regs) BranchType.BranchType_RESET) = false
+        :=
+      by
       have h := bttI t2 (entryI t2 i2)
       unfold BttNotReset at h
       revert h
       show ¬Register.Branchtypetaken.get t2.regs = _ → _
       cases Register.Branchtypetaken.get t2.regs <;> intro h <;> first | rfl | exact absurd rfl h
     refine keeps_bindI (x := (readReg Register.Branchtypetaken : SailM BranchType))
-      (fun hb' => by rw [show (readReg Register.Branchtypetaken : SailM BranchType) t2 = .ok _ t2 from rfl]; exact hb')
+      (fun hb' => by rw
+       [show (readReg Register.Branchtypetaken : SailM BranchType) t2 = .ok _ t2 from rfl]
+       exact hb')
       fun w t3 h3 => ?_
     injection h3 with hw ht
     subst hw ht
@@ -83,9 +94,11 @@ theorem bttPreserved_at_latchedKeeps {P I E Selected : State → Prop}
 theorem bttPreserved_at_latched {P I E Selected : State → Prop}
     (inv : LatchedCycleInv P I E Selected)
     (selectResult : ∀ t, I t → Selected t → ThisInstrA64 t.regs →
-      ResultOK ((__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs) : SailM Unit) t))
+      ResultOK ((__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs) : SailM
+                 Unit) t))
     (s : State) (start : P s) :
-    BttNotReset (Kit.Core.ObservationFrame.stateOf ((__TopLevel (real := real) () : SailM Unit) s)).regs :=
+    BttNotReset
+        (Kit.Core.ObservationFrame.stateOf ((__TopLevel (real := real) () : SailM Unit) s)).regs :=
   bttPreserved_at_latchedKeeps inv (fun t live selected enc =>
     resultKeepsBtt (selectResult t live selected enc)) s start
 

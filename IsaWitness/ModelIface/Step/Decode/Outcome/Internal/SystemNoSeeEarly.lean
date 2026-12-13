@@ -42,7 +42,8 @@ meta def explicitEarlyThrows (body : Expr) : MetaM Expr :=
     let e := xs[1]!
     let ok ← mkEqRefl (mkConst ``Bool.false)
     unless ← isDefEq (← inferType ok) (mkApp (mkConst ``nonSee) e) do return .continue
-    let replacement := mkAppN (mkConst ``earlyOuterThrow) #[error.getAppArgs[1]!, result.getAppArgs[1]!, e, ok]
+    let replacement := mkAppN (mkConst ``earlyOuterThrow)
+        #[error.getAppArgs[1]!, result.getAppArgs[1]!, e, ok]
     unless ← isDefEq a replacement do throwError "Unexpected outer throw type"
     return .done replacement)
 
@@ -69,7 +70,8 @@ elab "#system_nonsee_early " fn:ident : command => do
       let proof ← proveCore cache stem (mkConst ``nonSee) body cuts
       let ty ← mkForallFVars xs expected
       let term ← mkLambdaFVars xs (← instantiateMVars proof)
-      if term.hasMVar || term.hasFVar || term.hasSorry then throwError "Incomplete source proof for {root}"
+      if term.hasMVar || term.hasFVar || term.hasSorry then throwError "Incomplete source proof for
+          {root}"
       addDecl (.thmDecl {name := auxPrefix ++ root, levelParams := [], type := ty, value := term})
 
 #system_nonsee_early ArmFull.Functions.AArch64_UnallocatedSysRegAccess

@@ -23,9 +23,11 @@ namespace IsaWitness.Std.UserView.Decode
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std.Kit.Tools.NoUser
 
-/-- v10 (patch 012): the restoring wrapper raises only the user exceptions of the wrapped handler (the handler
+/-- v10 (patch 012): the restoring wrapper raises only the user exceptions of the wrapped handler
+    (the handler
 rethrows it; `X_set` raises no user exception, `xset_frame`). -/
-theorem nub_restoringXt {P : ArmFull.exception → Prop} {el op0 : BitVec 2} {op1 : BitVec 3} {crn : BitVec 4}
+theorem nub_restoringXt {P : ArmFull.exception → Prop} {el op0 : BitVec 2} {op1 : BitVec 3}
+    {crn : BitVec 4}
     {op2 : BitVec 3} {crm : BitVec 4} {t : Int} (b : Bool) (v : BitVec 64)
     (h : NoUserBut P (AArch64_AutoGen_SysRegWrite el op0 op1 crn op2 crm t)) :
     NoUserBut P (AArch64_AutoGen_SysRegWriteRestoringXt el op0 op1 crn op2 crm t b v) := by
@@ -42,7 +44,8 @@ theorem nub_restoringXt {P : ArmFull.exception → Prop} {el op0 : BitVec 2} {op
       have hu : e = u := by
         cases b with
         | false =>
-          simp only [ite_false, Bool.false_eq_true, bind, EStateM.bind, pure, EStateM.pure, ArmFull.sailThrow,
+          simp only [ite_false, Bool.false_eq_true, bind, EStateM.bind, pure, EStateM.pure,
+                     ArmFull.sailThrow,
             PreSail.sailThrow, EStateM.throw] at hr
           cases hr; rfl
         | true =>
@@ -58,12 +61,16 @@ theorem nub_restoringXt {P : ArmFull.exception → Prop} {el op0 : BitVec 2} {op
       subst hu; exact h _ _ _ hm
     | _ => simp only [EStateM.throw] at hr; cases hr
 
-/-- Seeds the `#system_nonsee` cache (names under `SystemNoSee._nu`), so the generator does not unfold the try. -/
-theorem SystemNoSee._nu.ArmFull.Functions.AArch64_AutoGen_SysRegWriteRestoringXt
-    (el op0 : BitVec 2) (op1 : BitVec 3)
+/-- Seeds the `#system_nonsee` cache (names under `SystemNoSee._nu`), so the generator does not
+    unfold the try. -/
+theorem SystemNoSee._nu.ArmFull.Functions.AArch64_AutoGen_SysRegWriteRestoringXt (el op0 : BitVec 2)
+    (op1 : BitVec 3)
     (crn : BitVec 4) (op2 : BitVec 3) (crm : BitVec 4) (t : Int) (b : Bool) (v : BitVec 64) :
-    NoUserBut nonSee (_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWriteRestoringXt el op0 op1 crn op2 crm t b v) :=
-  nub_restoringXt b v (SystemNoSee.ArmFull.Functions.AArch64_AutoGen_SysRegWrite el op0 op1 crn op2 crm t)
+    NoUserBut nonSee
+        (_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWriteRestoringXt el op0 op1 crn op2 crm t b
+         v) :=
+  nub_restoringXt b v
+      (SystemNoSee.ArmFull.Functions.AArch64_AutoGen_SysRegWrite el op0 op1 crn op2 crm t)
 
 end
 end IsaWitness.Std.UserView.Decode

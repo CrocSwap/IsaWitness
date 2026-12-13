@@ -21,8 +21,10 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Std.Mem
-open IsaWitness.Std.LdstKit IsaWitness.Std.LdstKit.ExclStoreCU IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
-open IsaWitness.Std.Mem.Store IsaWitness.Std.Mem.ExclusiveMonitor IsaWitness.Std.Exception IsaWitness.Std.Regime
+open IsaWitness.Std.LdstKit IsaWitness.Std.LdstKit.ExclStoreCU IsaWitness.Std.Translate
+    IsaWitness.Std.Translate.Proof
+open IsaWitness.Std.Mem.Store IsaWitness.Std.Mem.ExclusiveMonitor IsaWitness.Std.Exception
+    IsaWitness.Std.Regime
 open IsaWitness.Std.Forms.LoadStore.Exclusive
 
 namespace IsaWitness.Std.UserView.Decode
@@ -32,8 +34,8 @@ open IsaWitness.Std.UserView.Btt IsaWitness.Std.MemStep
 set_option maxHeartbeats 1600000
 private theorem exclusiveLoadDecodeBtt {F real : Type} [SailReal real] {form : Form}
     {encode : F → BitVec 32} {body : F → SailM Unit} {spec : BtiStep.ExecSpec F}
-    (dispatch : BtiStep.DecodeEq encode body form.seeIndex [])
-        (execute : MemStep.ExecEqM body spec) (source : ∀ x, BttKeep (body x))
+    (dispatch : BtiStep.DecodeEq encode body form.seeIndex []) (execute : MemStep.ExecEqM body spec)
+        (source : ∀ x, BttKeep (body x))
     (x : F) (s : State) (rn rt : BitVec 5) (acquire : Bool) (dsz : Nat)
     (program : spec.prog x = exclLoadSingleProg acquire dsz dsz rn rt)
     (ready : UserReady form s) (step : StepReady s)
@@ -110,7 +112,8 @@ private theorem exclusiveStoreDecodeBtt {F real : Type} [SailReal real] {form : 
   let decoded := loadDecodeState form [] s
   let afterRt := if rs.toNat == rt.toNat then bumpState 1193 decoded else decoded
   let cut := if (rs.toNat == rn.toNat) && (rn.toNat != 31) then bumpState 1190 afterRt else afterRt
-  have result : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s = (decode flag x).run decoded := by
+  have result : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s = (decode flag x).run
+      decoded := by
     simpa only [decoded, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
       using dispatch flag real x s.regs._PC.toNat s ready rfl
   refine decodeProgram_keepsBtt _ s step.off _ decoded result (fun h => h) ?_
@@ -124,25 +127,30 @@ private theorem exclusiveStoreDecodeBtt {F real : Type} [SailReal real] {form : 
   unfold exclStoreCUProg
   let rtUnknown := rs.toNat == rt.toNat
   let rnUnknown := (rs.toNat == rn.toNat) && (rn.toNat != 31)
-  refine exclusiveCuBtt _ rtUnknown flag _ decoded decodedFeature taken ⟨step.user.el0, step.btt⟩ step.user.aarch64 ?_
+  refine exclusiveCuBtt _ rtUnknown flag _ decoded decodedFeature taken ⟨step.user.el0, step.btt⟩
+      step.user.aarch64 ?_
   dsimp only
   refine exclusiveCuBtt _ rnUnknown flag _ afterRt (rtRegs ▸ decodedFeature)
-    (fun t same => taken t (same.trans rtRegs))
-        (by unfold AtEL0; rw [rtRegs]; exact ⟨step.user.el0, step.btt⟩)
-            (rtRegs.symm ▸ step.user.aarch64) ?_
+    (fun t same => taken t (same.trans rtRegs)) (by unfold AtEL0; rw [rtRegs]; exact
+                                                 ⟨step.user.el0,
+                                                  step.btt⟩) (rtRegs.symm ▸ step.user.aarch64) ?_
   dsimp only
   have same := endRegs.trans rtRegs
   have ctl : AtEL0 cut := by unfold AtEL0; rw [same]; exact ⟨step.user.el0, step.btt⟩
-  refine eodProgram_keepsBtt flag _ cut ((endRegs.trans rtRegs) ▸ decodedFeature) (taken cut same) ctl (same.symm ▸ step.user.aarch64) ?_
+  refine eodProgram_keepsBtt flag _ cut ((endRegs.trans rtRegs) ▸ decodedFeature) (taken cut same)
+      ctl (same.symm ▸ step.user.aarch64) ?_
   intro guard
   have feature := (endRegs.trans rtRegs) ▸ decodedFeature
   have ds : dsz = 32 ∨ dsz = 64 := dszValid
   have hm : MemReady cut := memReady_regs same (memReady_decode _ _ (memReady_of ready))
-  have executed := exclStoreSingle_run release dsz dsz dsz (by omega) rnUnknown rtUnknown rn rs rt 31#5 cut hm
+  have executed := exclStoreSingle_run release dsz dsz dsz (by omega) rnUnknown rtUnknown rn rs rt
+      31#5 cut hm
   refine ⟨?_, ordinary (guard.imp (fun no => feature.trans no) id)⟩
   intro started
   rw [← executed]
-  exact toKeeps (BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_exclusive_single _ _ _ _ _ _ _ _ _ _ _ _ _) cut started
+  exact toKeeps
+      (BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_exclusive_single _ _ _ _ _ _ _ _ _ _
+       _ _ _) cut started
 
 theorem ldxr_btt {real : Type} [SailReal real] (x : LDXR.Fields) (s : State)
     (ready : UserReady LDXR.form s) (step : StepReady s)
@@ -152,7 +160,8 @@ theorem ldxr_btt {real : Type} [SailReal real] (x : LDXR.Fields) (s : State)
       NoSee ((exclLoadSingleProg false (LDXR.dsz x) (LDXR.dsz x) x.Rn x.Rt).run cut)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (LDXR.encode x)) s :=
   exclusiveLoadDecodeBtt LDXR.decode_eq LDXR.exec_eq
-    (fun _ => BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_exclusive_single _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (fun _ => BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_exclusive_single _ _ _ _ _ _
+     _ _ _ _ _ _ _)
     x s x.Rn x.Rt false (LDXR.dsz x) rfl ready step taken ordinary
 
 theorem ldaxr_btt {real : Type} [SailReal real] (x : LDAXR.Fields) (s : State)
@@ -163,7 +172,8 @@ theorem ldaxr_btt {real : Type} [SailReal real] (x : LDAXR.Fields) (s : State)
       NoSee ((exclLoadSingleProg true (LDAXR.dsz x) (LDAXR.dsz x) x.Rn x.Rt).run cut)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (LDAXR.encode x)) s :=
   exclusiveLoadDecodeBtt LDAXR.decode_eq LDAXR.exec_eq
-    (fun _ => BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_exclusive_single _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (fun _ => BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_exclusive_single _ _ _ _ _ _
+     _ _ _ _ _ _ _)
     x s x.Rn x.Rt true (LDAXR.dsz x) rfl ready step taken ordinary
 
 theorem stxr_btt {real : Type} [SailReal real] (x : STXR.Fields) (s : State)
@@ -174,7 +184,8 @@ theorem stxr_btt {real : Type} [SailReal real] (x : STXR.Fields) (s : State)
       let rnUnknown := (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31)
       let cut := if rnUnknown then bumpState 1190 afterRt else afterRt
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-      NoSee ((exclStoreSingleProg false (STXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs x.Rt).run cut)) :
+      NoSee ((exclStoreSingleProg false (STXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs
+              x.Rt).run cut)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (STXR.encode x)) s := by
   have bits : STXR.dsz x = 32 ∨ STXR.dsz x = 64 := by
     unfold STXR.dsz
@@ -190,7 +201,8 @@ theorem stlxr_btt {real : Type} [SailReal real] (x : STLXR.Fields) (s : State)
       let rnUnknown := (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31)
       let cut := if rnUnknown then bumpState 1190 afterRt else afterRt
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-      NoSee ((exclStoreSingleProg true (STLXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs x.Rt).run cut)) :
+      NoSee ((exclStoreSingleProg true (STLXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs
+              x.Rt).run cut)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (STLXR.encode x)) s := by
   have bits : STLXR.dsz x = 32 ∨ STLXR.dsz x = 64 := by
     unfold STLXR.dsz

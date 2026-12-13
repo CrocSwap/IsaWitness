@@ -16,6 +16,7 @@ set_option autoImplicit false
 set_option maxRecDepth 20000
 set_option maxHeartbeats 4000000
 
-source_projection_frame sp_keep : fun (_ : Unit) => StatisticalProfilingEnabled () using IsaWitness.Std.Exception.rmte
+source_projection_frame sp_keep : fun (_ : Unit) => StatisticalProfilingEnabled ()
+    using IsaWitness.Std.Exception.rmte
 end IsaWitness.Std.UserView.CycleReads
 end

@@ -32,7 +32,8 @@ elab "#system_el0_undefined " handler:ident : command => do
           (IsFeatureImplemented feature >>= rest) s = rest (featureAt s.regs feature) s :=
         Regime.bind_okS (feature_run feature s)
       unfold $handler
-      simp only [readBind, featureBind, ite_self, Regime.bind_okS (edscr_read_run s), Std.pstate_get, atEl0,
+      simp only [readBind, featureBind, ite_self, Regime.bind_okS (edscr_read_run s),
+                 Std.pstate_get, atEl0,
         show ((0#2 : BitVec 2) == EL0) = true from rfl, ↓reduceIte] <;> rfl))
 
 end IsaWitness.Std.UserView.Decode.SystemEl0Undefined

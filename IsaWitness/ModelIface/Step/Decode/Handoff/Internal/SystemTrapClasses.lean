@@ -35,10 +35,12 @@ private theorem scalarSystemSyndrome_keeps (word : BitVec 32) (ec : Int) (s : St
     obtain ⟨discarded, draw⟩ : ∃ v,
         (do let l ← ArmFull.occLabel 2414; undefined_ExceptionRecord l () : SailM ExceptionRecord) s =
         .ok v t := ⟨_, rfl⟩
-    obtain ⟨report, made, kind, noPa⟩ : ∃ r, ExceptionSyndrome .Exception_AdvSIMDFPAccessTrap t = .ok r after ∧
+    obtain ⟨report, made, kind, noPa⟩ : ∃ r, ExceptionSyndrome .Exception_AdvSIMDFPAccessTrap t =
+        .ok r after ∧
         r.exceptype = .Exception_AdvSIMDFPAccessTrap ∧ r.pavalid = false := ⟨_, rfl, rfl, rfl⟩
     obtain ⟨cv, cond⟩ : ∃ v, undefined_bitvector_at (nextLabel 725 after) 4 c = .ok v c := ⟨_, rfl⟩
-    obtain ⟨sv, synd⟩ : ∃ v, undefined_bitvector_at (nextLabel 726 c) 5 final = .ok v final := ⟨_, rfl⟩
+    obtain ⟨sv, synd⟩ : ∃ v, undefined_bitvector_at (nextLabel 726 c) 5 final = .ok v final :=
+      ⟨_, rfl⟩
     let value := Sail.BitVec.updateSubrange (BitVec.update sv 4 (Bit 1#1)) 3 0 0b1110#4
     let actual := { report with syndrome := Sail.BitVec.updateSubrange report.syndrome 24 20 value }
     have state64 := usingAArch32_run final
@@ -80,13 +82,16 @@ theorem systemTrapClasses_handoff (target : BitVec 2) (ec : Int) (s : State)
       Bool.and_self, ↓reduceIte, PreSail.readReg_apply, pstate_get, el0, lower]
   unfold AArch64_SystemAccessTrap
   refine lead_bindv ⟨s, gate, rfl, rfl, rfl, rfl⟩ fun t same => ?_
-  have passed : ArmFull.assert true "sail-inputs/03-v8_base.sail:33923.86-33923.87" t = .ok () t := rfl
+  have passed : ArmFull.assert true "sail-inputs/03-v8_base.sail:33923.86-33923.87" t = .ok () t :=
+    rfl
   refine lr_keep same ⟨t, passed, rfl, rfl, rfl, rfl⟩ fun u stable => ?_
   refine lr (x := ThisInstrAddr 64) stable (pcQuery s) fun v afterPC => ?_
   refine lr (x := ThisInstr ()) afterPC (wordQuery s) fun u stable => ?_
-  obtain ⟨record, produced, kind, noPa⟩ := scalarSystemSyndrome_keeps (Register.«__ThisInstr».get s.regs) ec u
+  obtain ⟨record, produced, kind, noPa⟩ :=
+    scalarSystemSyndrome_keeps (Register.«__ThisInstr».get s.regs) ec u
     (stable.1.symm ▸ a64) (stable.1.symm ▸ aa64) supported
-  refine lr_keep (x := AArch64_SystemAccessTrapSyndrome (Register.«__ThisInstr».get s.regs) ec) (v := record)
+  refine lr_keep (x := AArch64_SystemAccessTrapSyndrome (Register.«__ThisInstr».get s.regs) ec)
+      (v := record)
     stable produced fun before _ => ?_
   let action : SailM Unit := AArch64_TakeException target record s.regs._PC 0
   change Lead action before _

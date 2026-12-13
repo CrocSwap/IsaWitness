@@ -18,9 +18,11 @@ open IsaWitness.Std.UserView.Decode.CacheWalk
 set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 4000000
-set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.UserView.Decode.CacheWalk.stageTwo_snapshot"
+set_option isawitness.sourceFrame.projectionFacts
+    "IsaWitness.Std.UserView.Decode.CacheWalk.stageTwo_snapshot"
 
 source_footprint_frame S1WF.ArmFull.Functions.StageOA :
-  (fun (a0 : BitVec 64) (a1 : BitVec 1) (a2 : TGx) (a3 : TTWState) => StageOA a0 a1 a2 a3) using walkSnapshot
+  (fun (a0 : BitVec 64) (a1 : BitVec 1) (a2 : TGx) (a3 : TTWState) => StageOA a0 a1 a2 a3)
+      using walkSnapshot
 
 end

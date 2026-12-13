@@ -20,7 +20,8 @@ open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof IsaW
 
 namespace IsaWitness.Std.Mem.Store.Atomic
 set_option autoImplicit false
-public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
+public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
     (compare operand : BitVec (8 * n)) (I : InScope s va acc c) (A : AtomicAcc acc)
     (memory : MemPremises s) (noStoreOnly : featureAt s.regs .FEAT_MTE_STORE_ONLY = false)
     (littleEndian : LdstKit.bigEnd s.regs = false)
@@ -29,7 +30,9 @@ public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Pro
       ∀ pa a g p, alt.outcome = .ok pa a g p → DataChunk (applyUpdate c.ee s.mem alt.update) pa n)
     (entry : DataAbortEntryWith terminal s acc) :
     (∃ old final, MemAtomic va compare operand acc s = .ok old final ∧ final.regs = s.regs) ∨
-      ∃ final, MemAtomic va compare operand acc s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final := by
+      ∃ final, MemAtomic va compare operand acc s = .error (.User (.Error_ExceptionTaken ())) final
+          ∧ terminal final :=
+        by
   change NormalOrTakenWith terminal _ _ (fun _ final => final.regs = s.regs)
   have gpr := A.gpr
   have atomic := A.atomic
@@ -37,22 +40,27 @@ public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Pro
   have noLs64 := I.plain.2.2.2.1
   unfold MemAtomic
   simp only [narrowWord]
-  refine normalOrTakenWith_bind (normalOrTakenWith_of_run (Runs.assert atomic (P := fun _ t => t = s) rfl)) ?_
+  refine normalOrTakenWith_bind
+      (normalOrTakenWith_of_run (Runs.assert atomic (P := fun _ t => t = s) rfl)) ?_
   intro _ t eq
   subst t
   have supported : (n == 1 || (n == 2 || (n == 4 || (n == 8 || n == 16)))) = true := by
     rcases size with rfl | rfl | rfl | rfl | rfl <;> rfl
-  refine normalOrTakenWith_bind (normalOrTakenWith_of_run (Runs.assert supported (P := fun _ t => t = s) rfl)) ?_
+  refine normalOrTakenWith_bind
+      (normalOrTakenWith_of_run (Runs.assert supported (P := fun _ t => t = s) rfl)) ?_
   intro _ t eq
   subst t
-  refine normalOrTakenWith_bind (normalOrTakenWith_of_run (Runs.frameOk (deadWord 1654 (8 * n)) (fun _ _ f => f)))
+  refine normalOrTakenWith_bind
+      (normalOrTakenWith_of_run (Runs.frameOk (deadWord 1654 (8 * n)) (fun _ _ f => f)))
     fun _ p f1 => ?_
-  refine normalOrTakenWith_bind (normalOrTakenWith_of_run (Runs.frameOk (deadWord 1655 (8 * n)) (fun _ _ f => f)))
+  refine normalOrTakenWith_bind
+      (normalOrTakenWith_of_run (Runs.frameOk (deadWord 1655 (8 * n)) (fun _ _ f => f)))
     fun _ q f2 => ?_
   have first := f1.trans f2
   have mq : featureAt q.regs .FEAT_MTE2 = false := first.1 ▸ noMte
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
-    (Runs.bind (Runs.ofOk (v := false) (by unfold HaveMTE2Ext; rw [Exception.isFeatureImplemented_run, mq])
+    (Runs.bind (Runs.ofOk (v := false) (by unfold HaveMTE2Ext; rw
+                                        [Exception.isFeatureImplemented_run, mq])
       (Runs.pure (P := fun b t => b = false ∧ t = q) ⟨rfl, rfl⟩)))) fun _ t eq => ?_
   obtain ⟨rfl, rfl⟩ := eq
   simp only [Bool.false_eq_true, ↓reduceIte, pure_bind]
@@ -73,7 +81,8 @@ public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Pro
       obtain ⟨alt, member, walkEvents, agree, walk, _⟩ := h
       rw [hm, singleton, List.mem_singleton] at member
       subst alt
-      have chunk := chunks only (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp okay
+      have chunk := chunks only (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp
+          okay
       rw [okay] at agree
       obtain ⟨_, faultInfo, physical, _, _⟩ := agree
       have good : IsFault ad = false := by unfold IsFault; rw [faultInfo]; rfl
@@ -97,10 +106,15 @@ public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Pro
       have dchunk : DataChunk d.mem ad.paddress.address.toNat n := by
         rw [dwalk.2.1, physical]; exact chunk
 
-      refine Runs.bind (Runs.assert (beq_iff_eq.mpr (by simp only [Sail.BitVec.length, Int.natCast_mul]; omega)) ?_)
+      refine Runs.bind
+          (Runs.assert (beq_iff_eq.mpr (by simp only [Sail.BitVec.length,
+                                                      Int.natCast_mul]; omega)) ?_)
       rw [narrowWord operand]
-      refine Runs.bind (runs_map ((dataRead (acc := acc) sizePositive dchunk).mono fun read r info => ?_))
-      obtain ⟨readOkay, readBytes, readMem, readRegs, readChoice, readCycles, readOutput, readEvents⟩ := info
+      refine Runs.bind
+          (runs_map ((dataRead (acc := acc) sizePositive dchunk).mono fun read r info => ?_))
+      obtain ⟨readOkay, readBytes, readMem, readRegs, readChoice, readCycles, readOutput,
+              readEvents⟩ :=
+        info
       simp only [readOkay, Bool.false_eq_true, ↓reduceIte]
       have rend := bigEndFalse I gpr littleEndian (readRegs.trans dwalk.1)
       refine Runs.bind ⟨false, _, rend, ?_⟩
@@ -111,8 +125,8 @@ public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Pro
       have es : featureAt e.regs .FEAT_MTE_STORE_ONLY = false := er ▸ noStoreOnly
       simp only [Bool.false_eq_true, ↓reduceIte]
       refine Runs.bind (Runs.bind (Runs.ofOk (v := false)
-        (by unfold HaveMTEStoreOnlyExt; rw [Exception.isFeatureImplemented_run, es])
-            (Runs.pure ?_)))
+        (by unfold HaveMTEStoreOnlyExt; rw [Exception.isFeatureImplemented_run,
+                                            es]) (Runs.pure ?_)))
       simp only [Bool.false_eq_true, ↓reduceIte, pure_bind]
       -- Reduce the two result representations and finish the physical write branch.
       have hm0 : isMMIO ad.paddress.address.toNat = false := by
@@ -124,17 +138,23 @@ public theorem memAtomic_normal_or_fault_with_terminal {terminal : State → Pro
       have intermediate : 8 * Sail.Int.toNatChecked (n : Int) = 8 * n := by
         rw [Int.toNatChecked_of_nonneg _ (Int.natCast_nonneg n), Int.toNat_natCast]
       simp only [Sail.BitVec.castWidth_eq, castWord intermediate]
-      simpa only [result, modelResultMatcher, Sail.BitVec.length, bind_assoc] using (dataAfterRead (op := acc.modop) (compare := compare) (operand := operand)
+      simpa only [result, modelResultMatcher, Sail.BitVec.length,
+                  bind_assoc] using (dataAfterRead (op := acc.modop) (compare := compare)
+                      (operand := operand)
         readBytes (eframe.2.1.trans readMem) (eframe.1.trans readRegs)
         (eframe.2.2.2.1.trans readChoice) (eframe.2.2.2.2.1.trans readCycles)
-        (eframe.2.2.2.2.2.1.trans readOutput) exEvents hm0 eEnd
-            (dwalk.1 ▸ I.noSPE)).mono fun old t data => by
+        (eframe.2.2.2.2.2.1.trans readOutput) exEvents hm0 eEnd (dwalk.1 ▸ I.noSPE)).mono fun old t
+        data => by
           rw [physical] at data
           exact data.2.2.1.trans dwalk.1
     · obtain ⟨ad, before, translated, checked, final, taken, endReady⟩ :=
         translateData_fault_taken_with_terminal I (.inl gpr) aligned faults entry cut f
-      exact .inr ⟨final, by rw [bind_okS translated]; simp only [checked, ite_true, bind, EStateM.bind, taken], endReady⟩
-  · obtain ⟨final, taken, endReady⟩ := alignmentAbort_taken_with_terminal acc va noLs64 (fun address fault before shape access same => entry address fault before shape access (same.trans f.1))
+      exact .inr ⟨final, by rw [bind_okS translated]; simp only [checked, ite_true, bind,
+                  EStateM.bind, taken], endReady⟩
+  · obtain ⟨final, taken,
+            endReady⟩ := alignmentAbort_taken_with_terminal acc va noLs64
+            (fun address fault before shape access same => entry address fault before shape access
+             (same.trans f.1))
     refine .inr ⟨final, ?_, endReady⟩
     simp only [ite_true]
     change EStateM.bind (AlignmentFault acc >>= AArch64_Abort va) _ cut = _

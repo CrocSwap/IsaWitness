@@ -206,7 +206,10 @@ def group7 : List Loc :=
   group0 ++ group1 ++ group2 ++ group3 ++ group4 ++ group5 ++ group6 ++ group7
 
 private theorem inGroup0 {l : Loc} (h : l ∈ group0) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (h)))))))
+    (List.mem_append_left _
+     (List.mem_append_left _
+      (List.mem_append_left _
+       (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (h)))))))
 theorem named_BRBIDR0_EL1 : .bBitVec_64 .BRBIDR0_EL1 ∈ direct := inGroup0 (by decide)
 theorem named_BRBINFINJ_EL1 : .bBitVec_64 .BRBINFINJ_EL1 ∈ direct := inGroup0 (by decide)
 theorem named_BRBSRCINJ_EL1 : .bBitVec_64 .BRBSRCINJ_EL1 ∈ direct := inGroup0 (by decide)
@@ -233,7 +236,10 @@ theorem named_GCSPR_EL1 : .bBitVec_64 .GCSPR_EL1 ∈ direct := inGroup0 (by deci
 theorem named_GCSPR_EL2 : .bBitVec_64 .GCSPR_EL2 ∈ direct := inGroup0 (by decide)
 
 private theorem inGroup1 {l : Loc} (h : l ∈ group1) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))
+    (List.mem_append_left _
+     (List.mem_append_left _
+      (List.mem_append_left _
+       (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))
 theorem named_GCSPR_EL3 : .bBitVec_64 .GCSPR_EL3 ∈ direct := inGroup1 (by decide)
 theorem named_GPCCR_EL3 : .bBitVec_64 .GPCCR_EL3 ∈ direct := inGroup1 (by decide)
 theorem named_GPTBR_EL3 : .bBitVec_64 .GPTBR_EL3 ∈ direct := inGroup1 (by decide)
@@ -260,7 +266,9 @@ theorem named_MPAM2_EL2 : .bBitVec_64 .MPAM2_EL2 ∈ direct := inGroup1 (by deci
 theorem named_MPAMHCR_EL2 : .bBitVec_64 .MPAMHCR_EL2 ∈ direct := inGroup1 (by decide)
 
 private theorem inGroup2 {l : Loc} (h : l ∈ group2) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))
+    (List.mem_append_left _
+     (List.mem_append_left _
+      (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))
 theorem named_MPAMIDR_EL1 : .bBitVec_64 .MPAMIDR_EL1 ∈ direct := inGroup2 (by decide)
 theorem named_MPAMSM_EL1 : .bBitVec_64 .MPAMSM_EL1 ∈ direct := inGroup2 (by decide)
 theorem named_MPAMVPM0_EL2 : .bBitVec_64 .MPAMVPM0_EL2 ∈ direct := inGroup2 (by decide)
@@ -287,7 +295,8 @@ theorem named_PMBSR_EL1 : .bBitVec_64 .PMBSR_EL1 ∈ direct := inGroup2 (by deci
 theorem named_PMSCR_EL1 : .bBitVec_64 .PMSCR_EL1 ∈ direct := inGroup2 (by decide)
 
 private theorem inGroup3 {l : Loc} (h : l ∈ group3) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))
+    (List.mem_append_left _
+     (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))
 theorem named_PMSCR_EL2 : .bBitVec_64 .PMSCR_EL2 ∈ direct := inGroup3 (by decide)
 theorem named_POR_EL0 : .bBitVec_64 .POR_EL0 ∈ direct := inGroup3 (by decide)
 theorem named_POR_EL1 : .bBitVec_64 .POR_EL1 ∈ direct := inGroup3 (by decide)
@@ -311,17 +320,17 @@ theorem named_SCTLR_S : .bBitVec_32 .SCTLR_S ∈ direct := inGroup3 (by decide)
 theorem named_SMCR_EL1 : .bBitVec_64 .SMCR_EL1 ∈ direct := inGroup3 (by decide)
 theorem named_SMCR_EL2 : .bBitVec_64 .SMCR_EL2 ∈ direct := inGroup3 (by decide)
 theorem named_SMCR_EL3 : .bBitVec_64 .SMCR_EL3 ∈ direct := inGroup3 (by decide)
-theorem named_SPESampleAddress : .bVector_BitVec_64_32 .SPESampleAddress ∈ direct := inGroup3
-    (by decide)
+theorem named_SPESampleAddress : .bVector_BitVec_64_32 .SPESampleAddress ∈ direct :=
+  inGroup3 (by decide)
 
 private theorem inGroup4 {l : Loc} (h : l ∈ group4) : l ∈ direct := List.mem_append_left _
     (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))
-theorem named_SPESampleAddressValid : .bVector_Bool_32 .SPESampleAddressValid ∈ direct := inGroup4
-    (by decide)
+theorem named_SPESampleAddressValid : .bVector_Bool_32 .SPESampleAddressValid ∈ direct :=
+  inGroup4 (by decide)
 theorem named_SPESampleInFlight : .bBool .SPESampleInFlight ∈ direct := inGroup4 (by decide)
 theorem named_SPESampleSubclass : .bBitVec_8 .SPESampleSubclass ∈ direct := inGroup4 (by decide)
-theorem named_SPESampleSubclassValid : .bBool .SPESampleSubclassValid ∈ direct := inGroup4
-    (by decide)
+theorem named_SPESampleSubclassValid : .bBool .SPESampleSubclassValid ∈ direct :=
+  inGroup4 (by decide)
 theorem named_SPSR_EL1 : .bBitVec_64 .SPSR_EL1 ∈ direct := inGroup4 (by decide)
 theorem named_SPSR_EL2 : .bBitVec_64 .SPSR_EL2 ∈ direct := inGroup4 (by decide)
 theorem named_SPSR_EL3 : .bBitVec_64 .SPSR_EL3 ∈ direct := inGroup4 (by decide)
@@ -343,8 +352,8 @@ theorem named_TSTATE : .field .TSTATE ∈ direct := inGroup4 (by decide)
 theorem named_TTBCR2_S : .bBitVec_32 .TTBCR2_S ∈ direct := inGroup4 (by decide)
 theorem named_TTBCR_S : .bBitVec_32 .TTBCR_S ∈ direct := inGroup4 (by decide)
 
-private theorem inGroup5 {l : Loc} (h : l ∈ group5) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _ (List.mem_append_right _ h))
+private theorem inGroup5 {l : Loc} (h : l ∈ group5) : l ∈ direct :=
+  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))
 theorem named_TTBR0_EL3 : .bBitVec_64 .TTBR0_EL3 ∈ direct := inGroup5 (by decide)
 theorem named_TTBR0_NS : .bBitVec_64 .TTBR0_NS ∈ direct := inGroup5 (by decide)
 theorem named_TTBR0_S : .bBitVec_64 .TTBR0_S ∈ direct := inGroup5 (by decide)
@@ -370,8 +379,8 @@ theorem named__HCR2 : .bBitVec_32 ._HCR2 ∈ direct := inGroup5 (by decide)
 theorem named__HMAIR0 : .bBitVec_32 ._HMAIR0 ∈ direct := inGroup5 (by decide)
 theorem named__HMAIR1 : .bBitVec_32 ._HMAIR1 ∈ direct := inGroup5 (by decide)
 
-private theorem inGroup6 {l : Loc} (h : l ∈ group6) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_right _ h)
+private theorem inGroup6 {l : Loc} (h : l ∈ group6) : l ∈ direct :=
+  List.mem_append_left _ (List.mem_append_right _ h)
 theorem named__HSCTLR : .bBitVec_32 ._HSCTLR ∈ direct := inGroup6 (by decide)
 theorem named__HTCR : .bBitVec_32 ._HTCR ∈ direct := inGroup6 (by decide)
 theorem named__MAIR0_NS : .bBitVec_32 ._MAIR0_NS ∈ direct := inGroup6 (by decide)
@@ -395,10 +404,12 @@ theorem named__TTBR1_EL1 : .bBitVec_128 ._TTBR1_EL1 ∈ direct := inGroup6 (by d
 theorem named__VTCR : .bBitVec_32 ._VTCR ∈ direct := inGroup6 (by decide)
 theorem named__VTTBR_EL2 : .bBitVec_128 ._VTTBR_EL2 ∈ direct := inGroup6 (by decide)
 theorem named___ThisInstr : .bBitVec_32 .__ThisInstr ∈ direct := inGroup6 (by decide)
-theorem named___max_implemented_smeveclen : .bInt .__max_implemented_smeveclen ∈ direct := inGroup6 (by decide)
+theorem named___max_implemented_smeveclen : .bInt .__max_implemented_smeveclen ∈ direct :=
+  inGroup6 (by decide)
 
 private theorem inGroup7 {l : Loc} (h : l ∈ group7) : l ∈ direct := List.mem_append_right _ h
-theorem named___max_implemented_sveveclen : .bInt .__max_implemented_sveveclen ∈ direct := inGroup7 (by decide)
+theorem named___max_implemented_sveveclen : .bInt .__max_implemented_sveveclen ∈ direct :=
+  inGroup7 (by decide)
 theorem named___num_ctx_breakpoints : .bInt .__num_ctx_breakpoints ∈ direct := inGroup7 (by decide)
 theorem named___tlb_enabled : .bBool .__tlb_enabled ∈ direct := inGroup7 (by decide)
 
@@ -406,10 +417,12 @@ elab "system_instr_member" : tactic => withMainContext do
   let goal ← getMainGoal
   let target ← instantiateMVars (← goal.getType)
   let some loc := target.getAppArgs.find? (fun x =>
-      x.getAppNumArgs == 1 && x.getAppFn.constName?.any (fun n => (`IsaWitness.Std.Loc).isPrefixOf n)) |
+      x.getAppNumArgs == 1 && x.getAppFn.constName?.any (fun n => (`IsaWitness.Std.Loc).isPrefixOf
+                                                         n)) |
     throwError "No literal typed location"
   let some key := loc.getAppArgs.back?.bind Expr.constName? | throwError "No literal register key"
-  let lemma := Name.str `IsaWitness.Std.UserView.ConcreteSystemInstrScope ("named_" ++ key.getString!)
+  let lemma := Name.str `IsaWitness.Std.UserView.ConcreteSystemInstrScope
+      ("named_" ++ key.getString!)
   unless (← getEnv).contains lemma do throwError "Register key is outside this direct scope: {key}"
   let proof ← mkAppM ``ConcreteSystemAgreement.directIn #[mkConst lemma]
   goal.assign proof

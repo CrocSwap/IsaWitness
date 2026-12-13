@@ -20,22 +20,33 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 /-!
 # Liftability of a form to the user view
 
-`liftable P S E` decides whether the generic projection theorem applies to the form specification `S` with
-effects `E` (v2.3.1 `FormEffects`): every location a program reads is a user-view location, a location named by
-one of `S`'s context atoms, or a configuration location of the profile `P`; every location it writes is a
-user-view location or a kept location of `P`; every call has a kind `P` allows. It is a `Bool` over the lists
-`S.reads`, `E.writes` and `E.calls`, so the gate computes it per form. `liftable_sound` turns `= true` into the
+`liftable P S E` decides whether the generic projection theorem applies to the form specification
+    `S` with
+effects `E` (v2.3.1 `FormEffects`): every location a program reads is a user-view location, a
+    location named by
+one of `S`'s context atoms, or a configuration location of the profile `P`
+every location it writes is a
+user-view location or a kept location of `P`
+every call has a kind `P` allows. It is a `Bool` over the lists
+`S.reads`, `E.writes` and `E.calls`, so the gate computes it per form. `liftable_sound` turns `=
+    true` into the
 program facts (`Prog.Reads`, `Prog.Writes`, `Prog.Calls`) over the named lists.
 
-Calls: `liftable` checks only that each call's kind is allowed. A call's register effect is not in `E.writes`; it is
-the call interpretation's obligation (`Interp.call` in `ProjStep`: congruence on agreeing states), not a
-`CallFootprint`. The schema's remark that a form whose calls lack a `CallFootprint` "is not liftable" refers to a
+Calls: `liftable` checks only that each call's kind is allowed. A call's register effect is not in
+    `E.writes`
+it is
+the call interpretation's obligation (`Interp.call` in `ProjStep`: congruence on agreeing states),
+    not a
+`CallFootprint`. The schema's remark that a form whose calls lack a `CallFootprint` "is not
+    liftable" refers to a
 footprint-based notion; this one discharges calls through the interpretation instead.
 
-Clause 4 (residuals) is the ledger's residual classification. Clause 5 (exceptions) is the profile's allowed
+Clause 4 (residuals) is the ledger's residual classification. Clause 5 (exceptions) is the profile's
+    allowed
 exception call kinds: each one an entry the L1 exception library consumes.
 
-`v1Profile` is the profile proposed from the liftability run over the ledger's 154 proved and residual forms
+`v1Profile` is the profile proposed from the liftability run over the ledger's 154 proved and
+    residual forms
 (2026-12-04). It names every non-user location those forms touch; see its docstring for each class.
 -/
 
@@ -54,7 +65,8 @@ theorem Prog.Reads.mono {ls ls' : List Loc} (h : ∀ l ∈ ls, l ∈ ls') {p : P
     p.Reads ls' := by
   induction hp with
   | done => exact .done
-  | setRegs hg _ ih => exact .setRegs (fun s s' r r' a b => hg s s' r r' (agree_mono h a) (agree_mono h b)) ih
+  | setRegs hg _ ih => exact .setRegs (fun s s' r r' a b => hg s s' r r' (agree_mono h a)
+                                       (agree_mono h b)) ih
   | bump _ ih => exact .bump ih
   | skip hks _ ih => exact .skip (fun r r' a => hks r r' (agree_mono h a)) ih
   | peek hf _ ih => exact .peek (fun r r' a => hf r r' (agree_mono h a)) ih

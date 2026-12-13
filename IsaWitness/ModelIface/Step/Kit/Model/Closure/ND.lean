@@ -13,11 +13,16 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 /-!
 # Closure WITHOUT memory accesses or event logging
 
-A renamed copy of `IsaWitness.Std.Model.Closure.MK` (itself a copy of `Core` without writes and anonymous draws), with the
-`logEvent` and `memRead` fields (and their head / primitive rules) also REMOVED. So a `ClosedND` property need not hold
-for `PreSail.logEvent` or `sail_mem_read`, and the generator (`#prop_gen` with `nd_heads` / `nd_prims`) FAILS at any
-reachable function that reads or writes memory, or logs an event. The callers of such functions use hand lemmas
-(e.g. the event-kind-conditional memory lemmas of `Leak/FetchND`). The `ev_*` tactics and `#prop_gen` are reused unchanged.
+A renamed copy of `IsaWitness.Std.Model.Closure.MK`
+    (itself a copy of `Core` without writes and anonymous draws), with the
+`logEvent` and `memRead` fields (and their head / primitive rules) also REMOVED. So a `ClosedND`
+    property need not hold
+for `PreSail.logEvent` or `sail_mem_read`, and the generator
+    (`#prop_gen` with `nd_heads` / `nd_prims`) FAILS at any
+reachable function that reads or writes memory, or logs an event. The callers of such functions use
+    hand lemmas
+(e.g. the event-kind-conditional memory lemmas of `Leak/FetchND`). The `ev_*` tactics and
+    `#prop_gen` are reused unchanged.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -29,7 +34,8 @@ set_option autoImplicit false
 
 open IsaWitness.Std.Kit.Closure (St M goalProgram)
 
-/-- A program property closed under `pure`, `bind`, `throw` and the Sail library primitives other than the
+/-- A program property closed under `pure`, `bind`, `throw` and the Sail library primitives other
+    than the
 anonymous `choose`. -/
 structure ClosedND (P : ∀ {α : Type}, M α → Prop) : Prop where
   pure : ∀ {α : Type} (a : α), P (pure a : M α)
@@ -37,8 +43,10 @@ structure ClosedND (P : ∀ {α : Type}, M α → Prop) : Prop where
   throw : ∀ {α : Type} (e : Sail.Error ArmFull.exception), P (EStateM.throw e : M α)
   readReg : ∀ {α : Type} (r : RegisterRef ArmFull.Regs α), P (readReg r : M α)
   occLabel : ∀ (n : Nat), P (occLabel n : M ChoiceLabel)
-  chooseAt : ∀ (q : Sail.Primitive) (l : ChoiceLabel), P (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect)
-  /-- exception handling (`sailTryCatch`: the instruction-level handler of `ExecuteA64`/`ExecuteA32`/`ExecuteT32`) -/
+  chooseAt : ∀ (q : Sail.Primitive) (l : ChoiceLabel), P
+      (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect)
+  /-- exception handling (`sailTryCatch`: the instruction-level handler of
+      `ExecuteA64`/`ExecuteA32`/`ExecuteT32`) -/
   tryCatch : ∀ {α : Type} (p : M α) (h : Sail.Error ArmFull.exception → M α), P p → (∀ e, P (h e)) →
     P (EStateM.tryCatch p h : M α)
 
@@ -52,11 +60,14 @@ theorem sailTryCatchG {α : Type} (p : M α) (h : ArmFull.exception → M α) (h
   unfold Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch
   exact C.tryCatch _ _ hp (fun e => by cases e <;> first | exact hh _ | exact C.throw _)
 
-/-- Well-founded recursion on a `Nat` measure (`f._unary` of a Sail function with `termination_by`): the
-property holds for the fixpoint if each unfolding step keeps it given it for every recursive call. -/
+/-- Well-founded recursion on a `Nat` measure (`f._unary` of a Sail function with `termination_by`):
+    the
+property holds for the fixpoint if each unfolding step keeps it given it for every recursive call.
+    -/
 theorem natFixG {α : Sort _} {β : Type} (h : α → Nat)
     (F : (x : α) → ((y : α) → InvImage (· < ·) h y x → M β) → M β)
-    (hF : ∀ x (rec : (y : α) → InvImage (· < ·) h y x → M β), (∀ y hy, P (rec y hy)) → P (F x rec)) (x : α) :
+    (hF : ∀ x (rec : (y : α) → InvImage (· < ·) h y x → M β), (∀ y hy, P (rec y hy)) → P (F x rec))
+        (x : α) :
     P (WellFounded.Nat.fix (motive := fun _ => M β) h F x) := by
   suffices H : ∀ n x, h x < n → P (WellFounded.Nat.fix (motive := fun _ => M β) h F x) from
     H _ x (Nat.lt_succ_self _)
@@ -147,19 +158,22 @@ theorem runME {α : Type} (m : PreSailME ArmFull.Regs oracleChoiceSource ArmFull
   · exact C.pure _
 
 theorem runSME {α : Type} (m : ArmFull.SailME α α) (hm : P (ExceptT.run m)) : P
-    (ArmFull.SailME.run m) := by
+    (ArmFull.SailME.run m) :=
+  by
   unfold ArmFull.SailME.run
   exact runME C m hm
 
 theorem throwSME {ε α : Type} (e : ε) : P
-    (ExceptT.run (ArmFull.SailME.throw e : ArmFull.SailME ε α)) := by
+    (ExceptT.run (ArmFull.SailME.throw e : ArmFull.SailME ε α)) :=
+  by
   unfold ArmFull.SailME.throw Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.throw
   exact C.pure _
 
 /-! ### Library functions built from the primitives -/
 
 theorem assertG (b : Bool) (msg : String) : P
-    (Sail.ConcurrencyInterfaceV1.PreSail.assert b msg : M Unit) := by
+    (Sail.ConcurrencyInterfaceV1.PreSail.assert b msg : M Unit) :=
+  by
   unfold Sail.ConcurrencyInterfaceV1.PreSail.assert
   cases b
   · exact C.throw _
@@ -170,7 +184,8 @@ theorem pickG {α : Type} (l : ChoiceLabel) (xs : List α) :
   cases xs with
   | nil => exact C.throw _
   | cons a rest =>
-    show P (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt (.fin rest.length) l >>= fun idx => pure ((a :: rest).get idx))
+    show P (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt (.fin rest.length) l >>= fun idx => pure
+            ((a :: rest).get idx))
     exact C.bind _ _ (C.chooseAt _ _) (fun _ => C.pure _)
 
 theorem rangeG (l : ChoiceLabel) (lo hi : Int) :
@@ -179,8 +194,8 @@ theorem rangeG (l : ChoiceLabel) (lo hi : Int) :
   refine iteG C _ _ _ ?_ (C.throw _)
   exact C.bind _ _ (C.chooseAt _ _) (fun _ => C.pure _)
 
-theorem forMG {β : Type} (l : List β) (f : β → M PUnit) (hf : ∀ b, P (f b)) : P
-    (List.forM l f) := by
+theorem forMG {β : Type} (l : List β) (f : β → M PUnit) (hf : ∀ b, P (f b)) : P (List.forM l f) :=
+  by
   induction l with
   | nil => exact C.pure _
   | cons b bs ih => exact C.bind _ _ (hf b) (fun _ => ih)
@@ -279,7 +294,8 @@ theorem untilE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (in
   | zero => rw [ArmFull.sailUntilFuelM]; exact monadLiftE C _ (fuelOutG C)
   | succ n ih =>
     rw [ArmFull.sailUntilFuelM]
-    exact bindE C _ _ (hf _) (fun x => bindE C _ _ (hc x) (fun _ => iteE C _ _ _ (pureE C _) (ih _)))
+    exact bindE C _ _ (hf _)
+        (fun x => bindE C _ _ (hc x) (fun _ => iteE C _ _ _ (pureE C _) (ih _)))
 
 theorem whileG {α : Type} (fuel : Nat) (cond : α → M Bool) (init : α) (f : α → M α)
     (hc : ∀ a, P (cond a)) (hf : ∀ a, P (f a)) : P (ArmFull.sailWhileFuelM fuel cond init f) := by
@@ -297,13 +313,16 @@ theorem whileE {ε α : Type} (fuel : Nat) (cond : α → ExceptT ε M Bool) (in
   | zero => rw [ArmFull.sailWhileFuelM]; exact monadLiftE C _ (fuelOutG C)
   | succ n ih =>
     rw [ArmFull.sailWhileFuelM]
-    exact bindE C _ _ (hc _) (fun _ => iteE C _ _ _ (bindE C _ _ (hf _) (fun y => ih y)) (pureE C _))
+    exact bindE C _ _ (hc _)
+        (fun _ => iteE C _ _ _ (bindE C _ _ (hf _) (fun y => ih y)) (pureE C _))
 
 end Generic
 
 open Lean Elab Tactic Meta in
-/-- `pure x` closed by `C.pure` at the goal's OWN type argument (assigned without unification: after a match in
-a type has been compiled to `dite`/`Eq.rec`, `x`'s type and the goal's type argument are defeq but the
+/-- `pure x` closed by `C.pure` at the goal's OWN type argument (assigned without unification: after
+    a match in
+a type has been compiled to `dite`/`Eq.rec`, `x`'s type and the goal's type argument are defeq but
+    the
 elaborator's unifier can give up on them; the kernel checks the assignment). -/
 elab "nd_pure " c:term:max : tactic => withMainContext do
   let g ← getMainGoal
@@ -328,7 +347,8 @@ macro_rules
       | ev_hyp
       | (ev_head Bind.bind; refine ($C).bind _ _ ?_ (fun _ => ?_))
       | (ev_head ite; refine iteG $C _ _ _ ?_ ?_)
-      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch; refine sailTryCatchG $C _ _ ?_ (fun _ => ?_))
+      | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.sailTryCatch;
+         refine sailTryCatchG $C _ _ ?_ (fun _ => ?_))
       | (ev_head ArmFull.sailTryCatch; refine armTryCatchG $C _ _ ?_ (fun _ => ?_))
       | (ev_head WellFounded.Nat.fix; refine natFixG $C _ _ (fun _ _ _ => ?_) _)
       | (ev_head dite; refine diteG $C _ _ _ (fun _ => ?_) (fun _ => ?_))
@@ -356,9 +376,13 @@ macro_rules
       | (ev_head ArmFull.sailUntilFuelM; refine untilG $C _ _ _ _ (fun _ => ?_) (fun _ => ?_))
       | (ev_head ArmFull.sailWhileFuelM; refine whileG $C _ _ _ _ (fun _ => ?_) (fun _ => ?_))
       | (ev_head run ForIn.forIn;
-          first | refine forInIntE $C _ _ _ (fun _ _ => ?_) | refine forInListE $C _ _ _ (fun _ _ => ?_))
+          first
+              | refine forInIntE $C _ _ _ (fun _ _ => ?_)
+              | refine forInListE $C _ _ _ (fun _ _ => ?_))
       | (ev_head ForIn.forIn;
-          first | refine forInIntG $C _ _ _ (fun _ _ => ?_) | refine forInListG $C _ _ _ (fun _ _ => ?_))
+          first
+              | refine forInIntG $C _ _ _ (fun _ _ => ?_)
+              | refine forInListG $C _ _ _ (fun _ _ => ?_))
       | (ev_casesOn)
       | (ev_cases)
       | (ev_head ArmFull.SailME.run; refine runSME $C _ ?_)

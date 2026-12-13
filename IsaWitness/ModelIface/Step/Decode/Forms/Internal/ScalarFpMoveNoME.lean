@@ -58,18 +58,22 @@ private theorem formatDecode_noME (ftype : BitVec 2) (valid : Format → Prog) (
     · cases hp : featureAt s.regs .FEAT_FP16
       · exact outcomes_of_eq
           (show (testRegs (fun r => featureAt r .FEAT_FP16) (valid .half) invalid).run s =
-            invalid.run s by simp only [testRegs, Prog.run_test, hp, Bool.false_eq_true, ↓reduceIte]) reject
+            invalid.run s by simp only [testRegs, Prog.run_test, hp, Bool.false_eq_true,
+                                        ↓reduceIte]) reject
       · exact outcomes_of_eq
           (show (testRegs (fun r => featureAt r .FEAT_FP16) (valid .half) invalid).run s =
-            (valid .half).run s by simp only [testRegs, Prog.run_test, hp, ↓reduceIte]) (accept .half)
+            (valid .half).run s by simp only [testRegs, Prog.run_test, hp,
+                                              ↓reduceIte]) (accept .half)
     · exact accept .single
     · exact accept .double
 
 theorem fmov_noME {real : Type} [SailReal real] (x : Fmov.Fields) (s : State)
     (ready : UserReady Fmov.form s) (off : Debug.Off s)
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs})
-    (validTaken : TakenBtiEdge (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs}))
-    (access : FpAccessEdge (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs})) :
+    (validTaken : TakenBtiEdge
+     (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs}))
+    (access : FpAccessEdge
+     (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (Fmov.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
   let t : State := {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs}
@@ -140,7 +144,8 @@ theorem fmovGenProgram_noME (kind : FmovGen.Kind) (itoF : Bool) (dst src : BitVe
     simp only [Prog.run_peek, askMerging_run, BtiStep.run_bumps, start, after]
   apply outcomes_of_eq exactRun
   cases itoF
-  · have outcome : ∃ finish, (FmovGen.movBody kind false dst src).run after = .ok () finish := ⟨_, rfl⟩
+  · have outcome : ∃ finish, (FmovGen.movBody kind false dst src).run after = .ok () finish :=
+    ⟨_, rfl⟩
     obtain ⟨finish, out⟩ := outcome
     exact ⟨noME_of_ok out, by rw [out]; trivial⟩
   · let value := Sail.BitVec.castWidth (m := kind.fw)
@@ -152,9 +157,11 @@ theorem fmovGenProgram_noME (kind : FmovGen.Kind) (itoF : Bool) (dst src : BitVe
 theorem fmovGen_noME {real : Type} [SailReal real] [SailReal.Laws real]
     (x : FmovGen.Fields) (s : State) (ready : UserReady FmovGen.form s) (off : Debug.Off s)
     (access : FpAccessEdge
-      (BtiStep.bumpsState FmovGen.sites {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs}))
+      (BtiStep.bumpsState FmovGen.sites
+       {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState FmovGen.sites {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState FmovGen.sites
+       {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (FmovGen.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
   let decoded : State := {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs}
@@ -162,7 +169,8 @@ theorem fmovGen_noME {real : Type} [SailReal real] [SailReal.Laws real]
   have dispatch : (__DecodeA64 (real := real) s.regs._PC.toNat (FmovGen.encode x) : SailM Unit) s =
       (FmovGen.tail bti x).run t := by
     rw [(FmovGen.binding x).dispatch real _ s (BtiStep.ready_see FmovGen.form s ready)]
-    have runBody := FmovGen.decode_run real bti x decoded rfl (ReadyBtiStep.preparedConfig ready _ [])
+    have runBody := FmovGen.decode_run real bti x decoded rfl
+        (ReadyBtiStep.preparedConfig ready _ [])
     rw [FmovGen.body, Case.ofLawful_prog, BtiStep.run_bumps] at runBody
     exact runBody
   apply decodeProgram_noME (FmovGen.encode x) s off _ t dispatch
@@ -177,7 +185,8 @@ theorem fmovGen_noME {real : Type} [SailReal real] [SailReal.Laws real]
   have reject : NoME (FmovGen.invalid bti).run t ∧ NoSee ((FmovGen.invalid bti).run t) :=
     eodProgram_noME bti _ t enabled taken (fun _ => undefinedProgram_noME t)
   let kind := if x.sf == 1#1 then FmovGen.Kind.halfX else FmovGen.Kind.halfW
-  let half := testRegs (fun r => featureAt r .FEAT_FP16) (FmovGen.valid bti kind x) (FmovGen.invalid bti)
+  let half := testRegs (fun r => featureAt r .FEAT_FP16) (FmovGen.valid bti kind x)
+      (FmovGen.invalid bti)
   have halfChecked : NoME half.run t ∧ NoSee (half.run t) := by
     cases h : featureAt t.regs .FEAT_FP16
     · have exactRun : half.run t = (FmovGen.invalid bti).run t := by

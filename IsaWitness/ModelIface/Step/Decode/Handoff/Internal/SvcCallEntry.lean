@@ -40,7 +40,8 @@ private theorem ssAdvance_keeps_el0 (s : State) (user : Debug.UserCtx s)
     user.noAArch32Above user.aa64el0 below el2 off
   cases v
   have framed := ssAdvance_memory s () after advanced
-  exact ⟨after, advanced, regs, congrArg (·.1) framed, congrArg (·.2.1) framed, congrArg (·.2.2) framed⟩
+  exact ⟨after, advanced, regs, congrArg (·.1) framed, congrArg (·.2.1) framed,
+         congrArg (·.2.2) framed⟩
 
 private theorem svc_record (s : State) :
     ∃ r : ExceptionRecord, Keeps (ExceptionSyndrome .Exception_SupervisorCall) s r ∧
@@ -106,13 +107,15 @@ theorem svc_handoff_with_record (imm : BitVec 16) (s : State)
   · simp only [Bool.false_eq_true, ↓reduceIte]
     have is1 : target = EL1 := by simp only [targetEq, route, Bool.false_eq_true, ↓reduceIte]
     exact lead_refl _ ready _ ⟨updated, kind, noPa, by
-      have fixed : undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27) = EL1 := is1
+      have fixed : undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27) = EL1 :=
+        is1
       rw [fixed]
       rfl⟩
   · simp only [↓reduceIte]
     have is2 : target = EL2 := by simp only [targetEq, route, ↓reduceIte]
     exact lead_refl _ ready _ ⟨updated, kind, noPa, by
-      have fixed : undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27) = EL2 := is2
+      have fixed : undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27) = EL2 :=
+        is2
       rw [fixed]
       rfl⟩
 

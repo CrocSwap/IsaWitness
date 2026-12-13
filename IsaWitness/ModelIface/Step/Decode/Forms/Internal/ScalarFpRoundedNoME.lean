@@ -83,7 +83,8 @@ local elab "fp_value_step" : tactic => withMainContext do
     else if head.toString.contains ".match_" then evalTactic (← `(tactic| split))
     else if head == ``round then evalTactic (← `(tactic| exact round_raises _ _ _ _ _ _))
     else if head == ``unpack then evalTactic (← `(tactic| exact unpack_raises _ _ _))
-    else if head == ``unpackWithExceptions then evalTactic (← `(tactic| exact unpackWithExceptions_raises _ _ _ _))
+    else if head == ``unpackWithExceptions then evalTactic
+        (← `(tactic| exact unpackWithExceptions_raises _ _ _ _))
     else if head == ``defaultNaN then evalTactic (← `(tactic| exact defaultNaN_raises _ _))
     else if head == ``processDenorms then evalTactic (← `(tactic| exact denorms_raises _ _ _ _))
     else
@@ -267,7 +268,8 @@ theorem fmadd_noME {real : Type} [SailReal real] [SailReal.Laws real] (x : Fmadd
   exact calculation_noME fmt (Fmadd.dst x) (Fmadd.srcA x)
     (fusedOperands fmt (Fmadd.srcA x) (Fmadd.srcN x) (Fmadd.srcM x))
     (fun args ctrl => fpMulAdd (real := real) fmt args.1 args.2.1 args.2.2 ctrl true)
-    t cfg access edges scope (fun args ctrl => fpMulAdd_raises fmt args.1 args.2.1 args.2.2 ctrl true)
+    t cfg access edges scope (fun args ctrl => fpMulAdd_raises fmt args.1 args.2.1 args.2.2 ctrl
+                              true)
 
 
 
@@ -325,14 +327,17 @@ theorem fcvt_noME {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvt.F
 private theorem intToFloatAt_raises {real : Type} [SailReal real] [SailReal.Laws real]
     (fmt : Format) (size : Convert.IntSize) (unsigned : Bool) (value : BitVec size.bits)
     (ctrl : BitVec 64) (fraction : Convert.Fraction size) :
-    RaisesNoSee (Convert.integerToFloatAt (real := real) fmt size unsigned value ctrl fraction) := by
+    RaisesNoSee (Convert.integerToFloatAt (real := real) fmt size unsigned value ctrl fraction) :=
+        by
   unfold Convert.integerToFloatAt
   repeat' fp_value_step
 
 private theorem convertWriteback_noME (fmt : Format) (dst : Fin 32) (merge : Bool)
     (seed : BitVec 128)
     (value : BitVec fmt.bits) (s : State) :
-    NoME (Convert.writeback fmt dst merge seed value).run s ∧ NoSee ((Convert.writeback fmt dst merge seed value).run s) := by
+    NoME (Convert.writeback fmt dst merge seed value).run s ∧ NoSee
+        ((Convert.writeback fmt dst merge seed value).run s) :=
+      by
   cases merge
   · simp only [Convert.writeback, Bool.false_eq_true, ↓reduceIte]
     exact vectorWrite_noME _ _ _
@@ -362,7 +367,8 @@ theorem convertProgram_noME {real : Type} [SailReal real] [SailReal.Laws real]
       askMerging (fun _ => fpcr) (fun merge => Convert.transfer (real := real) fmt size dst src unsigned
         merge fpcr 4196 4197 (Convert.zeroFraction size))).run t =
         (value.lower (Convert.writeback fmt dst plan.1 seed)).run u := by
-    simp only [Prog.run_peek, askMerging_run, Convert.transfer, BtiStep.run_bumps, value, ctrl, after, u, plan, seed]
+    simp only [Prog.run_peek, askMerging_run, Convert.transfer, BtiStep.run_bumps, value, ctrl,
+               after, u, plan, seed]
   exact outcomes_of_eq eq (Effects.lower_noME value _ u cfgU edges (uRegs ▸ scope)
     (intToFloatAt_raises _ _ _ _ _ _) (fun v w _ => convertWriteback_noME fmt dst plan.1 seed v w))
 

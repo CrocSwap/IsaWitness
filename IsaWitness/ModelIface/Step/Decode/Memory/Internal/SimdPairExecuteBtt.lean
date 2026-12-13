@@ -20,7 +20,9 @@ theorem BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_pair_simdfp_post
     (datasize : Nat) (memop : MemOp) (n : Nat)
   (nontemporal : Bool) (offset : BitVec 64) (postindex rt_unknown : Bool) (t t2 : Nat)
       (tagchecked wback : Bool) :
-    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_memory_pair_simdfp_post_idx datasize memop n nontemporal offset postindex rt_unknown t t2 tagchecked wback) := by
+    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_memory_pair_simdfp_post_idx datasize
+             memop n nontemporal offset postindex rt_unknown t t2 tagchecked wback) :=
+      by
   unfold _root_.ArmFull.Functions.execute_aarch64_instrs_memory_pair_simdfp_post_idx
   btt_free
 
@@ -29,7 +31,9 @@ theorem BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_pair_simdfp_no_a
     (datasize : Nat) (memop : MemOp) (n : Nat)
   (nontemporal : Bool) (offset : BitVec 64) (postindex rt_unknown : Bool) (t t2 : Nat)
       (tagchecked wback : Bool) :
-    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_memory_pair_simdfp_no_alloc datasize memop n nontemporal offset postindex rt_unknown t t2 tagchecked wback) := by
+    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_memory_pair_simdfp_no_alloc datasize
+             memop n nontemporal offset postindex rt_unknown t t2 tagchecked wback) :=
+      by
   unfold _root_.ArmFull.Functions.execute_aarch64_instrs_memory_pair_simdfp_no_alloc
   btt_free
 

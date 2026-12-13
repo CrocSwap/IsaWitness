@@ -23,7 +23,8 @@ set_option Elab.async false
 
 private theorem scoped_fetch_prefix (s : State) (sc : FetchScope s) :
     ∃ acc created u, CreateAccDescIFetch () s = .ok acc created ∧
-      CheckSoftwareStep () {created with regs := Register.BTypeCompatible.set false created.regs} = .ok () u ∧
+      CheckSoftwareStep () {created with regs :=
+        Register.BTypeCompatible.set false created.regs} = .ok () u ∧
       u.regs.PSTATE.nRW = 0#1 := by
   obtain ⟨acc, c, descriptor, scope⟩ := sc.scope
   obtain ⟨actualAcc, created, create, _, descFrame, _⟩ := ifetchAcc_run descriptor
@@ -47,7 +48,8 @@ private theorem scoped_fetch_prefix (s : State) (sc : FetchScope s) :
   cases value
   exact ⟨actualAcc, created, u, create, advance, a64⟩
 
-/-- Every successful fetch in the A64 scope returns the A64 encoding, even when the word view has no answer. -/
+/-- Every successful fetch in the A64 scope returns the A64 encoding, even when the word view has no
+    answer. -/
 theorem scoped_fetch_encoding {s t : State} {pc : BitVec 64} {enc : __InstrEnc} {w : BitVec 32}
     (sc : FetchScope s)
         (result : (__FetchInstr pc : SailM (__InstrEnc × BitVec 32)) s = .ok (enc, w) t) :

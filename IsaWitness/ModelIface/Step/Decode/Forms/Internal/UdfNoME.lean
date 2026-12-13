@@ -34,7 +34,8 @@ theorem udf_decodeOutcomes {real : Type} [SailReal real] (x : Fields) (s : State
     EodCases.eod_bind enabled undefined _ after rfl ready.aarch64 ready.aa64el0 rfl
   have dispatch : instr s = EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => undefined) after :=
     decoded.trans split.symm
-  have checked := scalarOutcome_of_ok_or_undefined (body := undefined) (s := after) ⟨after, Or.inr rfl⟩
+  have checked := scalarOutcome_of_ok_or_undefined (body := undefined) (s := after)
+      ⟨after, Or.inr rfl⟩
   exact ⟨fun taken => noME_a64_bti_at (body := fun _ => undefined) (sites := []) x s ready off dispatch
       ⟨checked.1, checked.2.1⟩ ((takenBtiEdge_iff after).1 taken),
     fun btt => noSError_a64_bti_at (body := fun _ => undefined) (sites := []) x s ready off btt dispatch

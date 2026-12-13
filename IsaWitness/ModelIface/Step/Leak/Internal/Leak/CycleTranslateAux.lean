@@ -12,7 +12,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleTranslateAux`: Auxiliary & release-control preservation for `AArch64_TranslateAddress`
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleTranslateAux`: Auxiliary & release-control
+    preservation for `AArch64_TranslateAddress`
 
 Proves in a single `source_projection_frame` (G7-compliant: 1 frame per file) that
 `AArch64_TranslateAddress` preserves `auxExtObs = (s.tags, s.cycleCount, s.sailOutput,
@@ -49,13 +50,16 @@ theorem sail_mem_read_auxExt {n : Nat}
     change (PreSail.sail_mem_read req : SailM _) s = .error e t at h
     rw [PreSail.sail_mem_read_eq] at h
     simp only [Bind.bind, EStateM.bind, Pure.pure, EStateM.pure, PreSail.logEvent_apply] at h
-    let s' : State := { s with events := s.events.push (.memRead req.pa.toNat n (req.va.map (·.toNat)) req.access_kind req.tag) }
+    let s' : State :=
+        { s with events :=
+          s.events.push (.memRead req.pa.toNat n (req.va.map (·.toNat)) req.access_kind req.tag) }
     cases hb : (PreSail.readBytes n req.pa.toNat : SailM _) s' with
     | ok v u => change _ = _ at h; rw [hb] at h; cases h
     | error e' u =>
       change _ = _ at h; rw [hb] at h; cases h
       have hrb : ∀ k addr (st st' : State) (err : Error exception),
-          (PreSail.readBytes k addr : SailM _) st = .error err st' → auxExtObs st' = auxExtObs st := by
+          (PreSail.readBytes k addr : SailM _) st = .error err st' → auxExtObs st' = auxExtObs st :=
+            by
         intro k; induction k with
         | zero => intro addr st st' err hr; cases hr
         | succ m ih =>
@@ -63,15 +67,19 @@ theorem sail_mem_read_auxExt {n : Nat}
           cases m with
           | zero =>
             rw [PreSail.readBytes.eq_2] at hr
-            simp only [Bind.bind, EStateM.bind, PreSail.readByte, get, getThe, MonadStateOf.get, EStateM.get] at hr
+            simp only [Bind.bind, EStateM.bind, PreSail.readByte, get, getThe, MonadStateOf.get,
+                       EStateM.get] at hr
             cases hm : st.mem.get? addr with
-            | none => simp only [hm, throw, MonadExcept.throw, throwThe, MonadExceptOf.throw, EStateM.throw] at hr; cases hr; rfl
+            | none => simp only [hm, throw, MonadExcept.throw, throwThe, MonadExceptOf.throw,
+                                 EStateM.throw] at hr; cases hr; rfl
             | some b => simp only [hm, pure, EStateM.pure] at hr; cases hr
           | succ m' =>
             rw [PreSail.readBytes.eq_3 addr (m' + 1) (by omega)] at hr
-            simp only [Bind.bind, EStateM.bind, PreSail.readByte, get, getThe, MonadStateOf.get, EStateM.get] at hr
+            simp only [Bind.bind, EStateM.bind, PreSail.readByte, get, getThe, MonadStateOf.get,
+                       EStateM.get] at hr
             cases hm : st.mem.get? addr with
-            | none => simp only [hm, throw, MonadExcept.throw, throwThe, MonadExceptOf.throw, EStateM.throw] at hr; cases hr; rfl
+            | none => simp only [hm, throw, MonadExcept.throw, throwThe, MonadExceptOf.throw,
+                                 EStateM.throw] at hr; cases hr; rfl
             | some b =>
               simp only [hm, pure, EStateM.pure] at hr
               cases hr2 : (PreSail.readBytes (m' + 1) (addr + 1) : SailM _) st with
@@ -94,7 +102,8 @@ theorem sail_mem_write_auxExt {n : Nat}
     rw [Mem.Store.sailMemWrite_run req v hv s]
     rfl
 
-set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_auxExt,IsaWitness.Std.Leak.sail_mem_read_auxExt,IsaWitness.Std.Leak.sail_mem_write_auxExt" in
+set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_auxExt,\
+  IsaWitness.Std.Leak.sail_mem_read_auxExt,IsaWitness.Std.Leak.sail_mem_write_auxExt" in
 source_projection_frame translateAddress_auxExt :
   (fun (va : BitVec 64) (acc : AccessDescriptor) (aligned : Bool) (size : Int) =>
     AArch64_TranslateAddress va acc aligned size) using auxExtObs

@@ -18,7 +18,8 @@ abbrev InScope {α : Type} (p : SailM α) := Agreement ConcreteSystemAuxScope.di
 
 macro "systemAuxStep" : tactic =>
   `(tactic| repeat' first
-  | ev_system_known IsaWitness.Std.UserView.ConcreteSystemUnallocatedAgreement.Leaf using ConcreteSystemAuxScope.direct
+  | ev_system_known IsaWitness.Std.UserView.ConcreteSystemUnallocatedAgreement.Leaf
+      using ConcreteSystemAuxScope.direct
   | scoped_system_step ConcreteSystemAuxScope.direct
       leaf IsaWitness.Std.UserView.ConcreteSystemAux.Leaf member system_aux_member)
 

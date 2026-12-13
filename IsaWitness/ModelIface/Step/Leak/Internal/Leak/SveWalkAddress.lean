@@ -36,7 +36,8 @@ private theorem WSK.pure {α : Type} (a : α) : WSK (Pure.pure a : SailM α) :=
 private theorem WSK.bind {α β : Type} {m : SailM α} {k : α → SailM β} (h : WSK m)
     (next : ∀ a, WSK (k a)) :
     WSK (m >>= k) :=
-  ⟨ScopedWalkQuietV3.bind h.wn h.ks (fun a => (next a).wn), keepsScopeBind h.ks (fun a => (next a).ks)⟩
+  ⟨ScopedWalkQuietV3.bind h.wn h.ks (fun a => (next a).wn),
+   keepsScopeBind h.ks (fun a => (next a).ks)⟩
 
 private theorem WSK.bindWhen {α β : Type} {m : SailM α} {k : α → SailM β} {reachable : α → Prop}
     (project : ∀ {s t : State} {a : α}, TScope s → m s = .ok a t → reachable a ∧ TScope t)
@@ -67,18 +68,29 @@ macro "wsk3_step" : tactic => `(tactic| repeat'
       | rw [ite_eq_right Bool.false_ne_true]
       | refine WSK.ite _ (fun _ => ?_) (fun _ => ?_))
   | (ev_head ArmFull.readReg; exact ⟨wv3_readReg _, keepsReadRegAny _⟩)
-  | (ev_head ArmFull.occLabel; exact ⟨ScopedWalkQuietV3.occLabel _, keepsT (S1WF.ArmFull.occLabel _)⟩)
-  | (ev_head ArmFull.undefined_bool_at; exact ⟨wv3_unknownBool _, keepsT (S1WF.ArmFull.undefined_bool_at _ _)⟩)
+  | (ev_head ArmFull.occLabel;
+     exact ⟨ScopedWalkQuietV3.occLabel _, keepsT (S1WF.ArmFull.occLabel _)⟩)
+  | (ev_head ArmFull.undefined_bool_at;
+     exact ⟨wv3_unknownBool _, keepsT (S1WF.ArmFull.undefined_bool_at _ _)⟩)
   | (ev_head ArmFull.assert; exact ⟨ScopedWalkQuietV3.assert _ _, keepsAssertT _ _⟩)
-  | (ev_head SPEStartCounter; exact ⟨ScopedWalkQuietV3.of_preserves_events (speStart_events _), skSpeStart.ks⟩)
-  | (ev_head SPEStopCounter; exact ⟨ScopedWalkQuietV3.of_preserves_events (speStop_events (Int.ofNat _)), skSpeStop.ks⟩)
-  | (ev_head start_translation; exact ⟨wv3_startTranslation _, keepsT (S1WF.ArmFull.Functions.start_translation _)⟩)
-  | (ev_head end_translation; exact ⟨wv3_endTranslation _, keepsT (S1WF.ArmFull.Functions.end_translation _)⟩)
-  | (ev_head AArch64_CheckDebug; exact ⟨ScopedWalkQuietV3.of_preserves_events (checkDebug_events _ _ _), (skCheckDebug _ _ _).ks⟩)
-  | (ev_head AArch64_S1Translate; exact ⟨ScopedWalkQuietV3.mono (fun _ hs => hs.1) (s1Translate_wne _ _ _ _), keepsT (stageOne_snapshot _ _ _ _ _)⟩)
+  | (ev_head SPEStartCounter;
+     exact ⟨ScopedWalkQuietV3.of_preserves_events (speStart_events _), skSpeStart.ks⟩)
+  | (ev_head SPEStopCounter;
+     exact ⟨ScopedWalkQuietV3.of_preserves_events (speStop_events (Int.ofNat _)), skSpeStop.ks⟩)
+  | (ev_head start_translation;
+     exact ⟨wv3_startTranslation _, keepsT (S1WF.ArmFull.Functions.start_translation _)⟩)
+  | (ev_head end_translation;
+     exact ⟨wv3_endTranslation _, keepsT (S1WF.ArmFull.Functions.end_translation _)⟩)
+  | (ev_head AArch64_CheckDebug;
+     exact ⟨ScopedWalkQuietV3.of_preserves_events (checkDebug_events _ _ _),
+            (skCheckDebug _ _ _).ks⟩)
+  | (ev_head AArch64_S1Translate;
+     exact ⟨ScopedWalkQuietV3.mono (fun _ hs => hs.1) (s1Translate_wne _ _ _ _),
+            keepsT (stageOne_snapshot _ _ _ _ _)⟩)
   | ev_casesOn
   | ev_cases
-  | exact ⟨ScopedWalkQuietV3.of_preserves_events (by ev_known IsaWitness.Std.Leak.WalkEvents), keepsT (by ev_known S1WF)⟩)
+  | exact ⟨ScopedWalkQuietV3.of_preserves_events (by ev_known IsaWitness.Std.Leak.WalkEvents),
+           keepsT (by ev_known S1WF)⟩)
 
 private theorem fullTranslate_wsk (va : BitVec 64) (acc : AccessDescriptor) (aligned : Bool)
     (el : acc.el = EL0) :
@@ -86,7 +98,8 @@ private theorem fullTranslate_wsk (va : BitVec 64) (acc : AccessDescriptor) (ali
   unfold AArch64_FullTranslate
   refine WSK.bind ?_ (fun _ => ?_)
   · wsk3_step
-  refine WSK.bindWhen (reachable := fun r => r = .Regime_EL20) (fun hs ran => regimeStep acc el hs ran)
+  refine WSK.bindWhen (reachable := fun r => r = .Regime_EL20)
+      (fun hs ran => regimeStep acc el hs ran)
     ⟨ScopedWalkQuietV3.of_preserves_events (WalkEvents.ArmFull.Functions.TranslationRegime _),
      keepsT (S1WF.ArmFull.Functions.TranslationRegime _)⟩ ?_
   rintro _ rfl
@@ -103,7 +116,8 @@ private theorem translateAddress_wsk (va : BitVec 64) (acc : AccessDescriptor) (
   ev_jp
   rotate_left
   · wsk3_step
-  refine WSK.bindWhen (reachable := fun r => r = .Regime_EL20) (fun hs ran => regimeStep acc el hs ran)
+  refine WSK.bindWhen (reachable := fun r => r = .Regime_EL20)
+      (fun hs ran => regimeStep acc el hs ran)
     ⟨ScopedWalkQuietV3.of_preserves_events (WalkEvents.ArmFull.Functions.TranslationRegime _),
      keepsT (S1WF.ArmFull.Functions.TranslationRegime _)⟩ ?_
   rintro _ rfl

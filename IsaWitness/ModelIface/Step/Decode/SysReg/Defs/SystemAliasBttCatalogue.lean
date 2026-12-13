@@ -5,7 +5,6 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Forms.Defs.ControlBttCatalogue
 public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemExceptionBtt
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.SeeRetryProofs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -16,6 +15,39 @@ open IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.Std.Forms.System IsaWitness.Std.Forms.Branch
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
+
+structure SystemExceptionBranchScope (context : State → Prop) : Prop where
+  bti : BranchBtiScope context
+  breakpoint : ∀ (x : Brk.Fields) (s : State), UserReady Brk.form s → StepReady s →
+    ThisInstrA64 s.regs → context s →
+    let t := {s with regs := Register.SEE.set Brk.form.seeIndex s.regs}
+    let u := if featureAt t.regs .FEAT_BTI then
+      {t with regs := Register.BTypeCompatible.set true t.regs} else t
+    NoSee (AArch64_SoftwareBreakpoint x.imm16 u)
+  supervisorCall : ∀ (x : Svc.Fields) (s : State), UserReady Svc.form s → StepReady s →
+    ThisInstrA64 s.regs → context s → NonSecureCycle s.regs →
+    let after := {s with regs := Register.SEE.set Svc.form.seeIndex s.regs}
+    ∃ final, execute_aarch64_instrs_system_exceptions_runtime_svc x.imm16 after =
+      .error (.User (.Error_ExceptionTaken ())) final
+
+structure SystemAliasBranchScope (context authConfiguration : State → Prop) : Prop where
+  bti : BranchBtiScope context
+  compatibleBranch : ∀ (x : BTI.Fields) (s : State), UserReady BTI.form s → StepReady s →
+    ThisInstrA64 s.regs → context s →
+    let t := bumpState 4011 {s with regs := Register.SEE.set BTI.form.seeIndex s.regs}
+    TakenBtiEdge {t with regs := Register.BTypeCompatible.set (BTI.compatible x.hint t.regs) t.regs}
+  hintCall : ∀ (x : Hint.Fields) (s : State), UserReady Hint.form s → StepReady s →
+    ThisInstrA64 s.regs → context s → ∀ op, Hint.kind x.CRm x.op2 = .call op →
+    NoSee (execute_aarch64_instrs_system_hints op
+      (bumpState 4018 {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}))
+  msrImmediateBody : ∀ (x : MsrImmediate.Fields) (s : State), UserReady MsrImmediate.form s →
+    StepReady s → ThisInstrA64 s.regs → context s →
+    NoSee ((do __ArmCertEndOfDecode (); MsrImmediate.body x : SailM Unit)
+      {s with regs := Register.SEE.set MsrImmediate.form.seeIndex s.regs})
+  authBti : BranchBtiScope authConfiguration
+  authenticate : ∀ {form : Form} (s : State) (keyA : Bool) (mode : PacHint.Mode),
+    UserReady form s → Debug.Off s → ThisInstrA64 s.regs → authConfiguration s →
+    NoSee ((PacHint.program keyA mode).run {s with regs := Register.SEE.set form.seeIndex s.regs})
 
 /-- Selected barrier and synchronous exception forms under architectural entry conditions. -/
 @[expose] def exceptionBranchForms {context : State → Prop}
@@ -38,8 +70,9 @@ set_option autoImplicit false
 
 /-- Selected hint and system aliases under architectural access and exception conditions. -/
 @[expose] def aliasBranchForms {context authConfiguration : State → Prop}
-    (execution : SystemAliasBranchScope context authConfiguration) : List
-        (BranchDecodeForm context) := [
+    (execution : SystemAliasBranchScope context authConfiguration) : List (BranchDecodeForm context)
+        :=
+      [
   scopedBranchForm BTI.form BTI.encode (fun _ _ => True)
     (fun real _ x s ready step latch configured _ => bti_btt (real := real) x s ready step step.off
       (execution.compatibleBranch x s ready step latch configured)),

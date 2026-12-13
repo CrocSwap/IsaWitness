@@ -83,7 +83,8 @@ theorem exceptionEntry_ctx_of_halted (s before : State) (same : Drive.Same s bef
     (target : BitVec 2) (targetLevels : target = EL1 ∨ target = EL2)
     (targetEnabled : target = EL2 → (el2Enabled s).1 = true) :
     Iesb.EntryCtx target before := by
-  apply exceptionEntry_ctx_of_available s before same user halted noRme noTme target ?_ ?_ targetEnabled
+  apply exceptionEntry_ctx_of_available s before same user halted noRme noTme target ?_ ?_
+      targetEnabled
   · rcases targetLevels with level | level <;> rw [level] <;> decide
   · rcases targetLevels with level | level
     · rw [level]
@@ -96,7 +97,8 @@ theorem branchTargetEntry_ctx_of_halted (s before : State) (same : Drive.Same s 
     (user : Debug.UserCtx s) (halted : haltedAt s.regs = false)
     (noRme : featureAt s.regs .FEAT_RME = false)
     (noTme : featureAt s.regs .FEAT_TME = false) :
-    Iesb.EntryCtx (undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27)) before :=
+    Iesb.EntryCtx (undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27)) before
+        :=
   exceptionEntry_ctx_of_halted s before same user halted noRme noTme _
     (undefTarget_levels _ _) (undefTarget_el2 _ _)
 
@@ -105,7 +107,8 @@ theorem branchTargetEntry_ctx (s before : State) (same : Drive.Same s before)
     (user : Debug.UserCtx s) (off : Debug.Off s)
     (noRme : featureAt s.regs .FEAT_RME = false)
     (noTme : featureAt s.regs .FEAT_TME = false) :
-    Iesb.EntryCtx (undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27)) before :=
+    Iesb.EntryCtx (undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27)) before
+        :=
   branchTargetEntry_ctx_of_halted s before same user (haltedAt_of_off off) noRme noTme
 
 /-- Connect a checked exception-entry liveness theorem to the source BTI arm.
@@ -119,7 +122,8 @@ theorem branchTargetException_taken_of_ordinaryEntry (va : BitVec 52) (s : State
         record.exceptype = .Exception_BranchTarget →
         Iesb.EntryCtx target before → CatchQuiet before →
         NoME (AArch64_TakeException target record s.regs._PC 0) before) :
-    ∃ after, AArch64_BranchTargetException va s = .error (.User (.Error_ExceptionTaken ())) after := by
+    ∃ after, AArch64_BranchTargetException va s = .error (.User (.Error_ExceptionTaken ())) after :=
+      by
   apply branchTargetException_taken_of_entryNoME va s user nonReset
   intro before same record kind
   exact entry before same record kind (branchTargetEntry_ctx s before same user off noRme noTme)
@@ -135,11 +139,13 @@ theorem branchTargetException_taken_of_report (va : BitVec 52) (s : State)
     (noTme : featureAt s.regs .FEAT_TME = false)
     (report : let target := undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27)
       ∀ before, Drive.Same s before → ∀ record : ExceptionRecord,
-        record.exceptype = .Exception_BranchTarget → record.ipavalid = false → record.pavalid = false →
+        record.exceptype = .Exception_BranchTarget → record.ipavalid = false → record.pavalid =
+            false →
         Iesb.EntryCtx target before → CatchQuiet before →
         ∃ final, AArch64_TakeException target record s.regs._PC 0 before =
           .error (.User (.Error_ExceptionTaken ())) final) :
-    ∃ after, AArch64_BranchTargetException va s = .error (.User (.Error_ExceptionTaken ())) after := by
+    ∃ after, AArch64_BranchTargetException va s = .error (.User (.Error_ExceptionTaken ())) after :=
+      by
   obtain ⟨_, before, ⟨record, kind, noIpa, noPa, rfl⟩, same, routed⟩ :=
     branchTargetException_handoff_with_record va s user.el0 user.noAArch32Above.2.2
   have beforeQuiet : CatchQuiet before := by
@@ -166,7 +172,8 @@ theorem takenBtiEdge_of_profileReport {form : Form} (sites : List Nat) (s : Stat
         Iesb.EntryCtx target before → CatchQuiet before → ThisInstrA64 before.regs →
         ∃ final, AArch64_TakeException target record after.regs._PC 0 before =
           .error (.User (.Error_ExceptionTaken ())) final) :
-    TakenBtiEdge (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}) := by
+    TakenBtiEdge (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs})
+        := by
   let after := BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}
   have regs : after.regs = Register.SEE.set form.seeIndex s.regs := BtiStep.bumpsState_regs _ _
   have user : Debug.UserCtx after := by
@@ -184,7 +191,8 @@ theorem takenBtiEdge_of_profileReport {form : Form} (sites : List Nat) (s : Stat
     exact (thisInstrA64_iff (r := s.regs)).1 encoding
   apply (takenBtiEdge_iff after).2
   intro _ _
-  obtain ⟨final, actual⟩ := branchTargetException_taken_of_report (pcBits after) after user halted quiet
+  obtain ⟨final, actual⟩ :=
+    branchTargetException_taken_of_report (pcBits after) after user halted quiet
     (by rw [regs]; exact noRme) (by rw [regs]; exact noTme) (by
       dsimp only
       intro before same record kind _ noPa ctx catchQuiet

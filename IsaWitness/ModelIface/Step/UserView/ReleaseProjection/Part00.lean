@@ -19,26 +19,42 @@ set_option autoImplicit false
 
 private noncomputable def inputs00Chunk00 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«adc_aarch64_instrs_integer_arithmetic_add_sub_carry», ⟨IsaWitness.Std.Forms.AddSubCarry.Adc.witness, by decide +kernel⟩⟩,
-  ⟨Form.«adcs_aarch64_instrs_integer_arithmetic_add_sub_carry», ⟨IsaWitness.Std.Forms.AddSubCarry.Adcs.witness, by decide +kernel⟩⟩,
-  ⟨Form.«add_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg», ⟨IsaWitness.Std.Forms.AddSubExtend.Add.witness, by decide +kernel⟩⟩,
-  ⟨Form.«add_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate», ⟨IsaWitness.Std.Forms.AddSubImm.Add.witness, by decide +kernel⟩⟩,
-  ⟨Form.«add_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg», ⟨IsaWitness.Std.Forms.AddSubShift.Add.witness, by decide +kernel⟩⟩,
-  ⟨Form.«add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd», ⟨IsaWitness.Std.Forms.VectorArithmetic.AddVector.witness, by decide +kernel⟩⟩,
-  ⟨Form.«addp_advsimd_pair_aarch64_instrs_vector_reduce_add_sisd», ⟨IsaWitness.Std.Forms.VectorArithmetic.AddpScalar.witness, by decide +kernel⟩⟩,
-  ⟨Form.«addp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair», ⟨IsaWitness.Std.Forms.VectorArithmetic.AddpVector.witness, by decide +kernel⟩⟩
+  ⟨Form.«adc_aarch64_instrs_integer_arithmetic_add_sub_carry»,
+   ⟨IsaWitness.Std.Forms.AddSubCarry.Adc.witness, by decide +kernel⟩⟩,
+  ⟨Form.«adcs_aarch64_instrs_integer_arithmetic_add_sub_carry»,
+   ⟨IsaWitness.Std.Forms.AddSubCarry.Adcs.witness, by decide +kernel⟩⟩,
+  ⟨Form.«add_addsub_ext_aarch64_instrs_integer_arithmetic_add_sub_extendedreg»,
+   ⟨IsaWitness.Std.Forms.AddSubExtend.Add.witness, by decide +kernel⟩⟩,
+  ⟨Form.«add_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate»,
+   ⟨IsaWitness.Std.Forms.AddSubImm.Add.witness, by decide +kernel⟩⟩,
+  ⟨Form.«add_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg»,
+   ⟨IsaWitness.Std.Forms.AddSubShift.Add.witness, by decide +kernel⟩⟩,
+  ⟨Form.«add_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_single_simd»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.AddVector.witness, by decide +kernel⟩⟩,
+  ⟨Form.«addp_advsimd_pair_aarch64_instrs_vector_reduce_add_sisd»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.AddpScalar.witness, by decide +kernel⟩⟩,
+  ⟨Form.«addp_advsimd_vec_aarch64_instrs_vector_arithmetic_binary_uniform_add_wrapping_pair»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.AddpVector.witness, by decide +kernel⟩⟩
 ]
 
 private noncomputable def inputs00Chunk01 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«adds_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate», ⟨IsaWitness.Std.Forms.AddSubImm.Adds.witness, by decide +kernel⟩⟩,
-  ⟨Form.«adds_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg», ⟨IsaWitness.Std.Forms.AddSubShift.Adds.witness, by decide +kernel⟩⟩,
-  ⟨Form.«addv_advsimd_aarch64_instrs_vector_reduce_add_simd», ⟨IsaWitness.Std.Forms.VectorArithmetic.Addv.witness, by decide +kernel⟩⟩,
-  ⟨Form.«adr_aarch64_instrs_integer_arithmetic_address_pc_rel», ⟨IsaWitness.Std.Forms.AddressRelative.Adr.witness, by decide +kernel⟩⟩,
-  ⟨Form.«adrp_aarch64_instrs_integer_arithmetic_address_pc_rel», ⟨IsaWitness.Std.Forms.AddressRelative.Adrp.witness, by decide +kernel⟩⟩,
-  ⟨Form.«and_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr», ⟨IsaWitness.Std.Forms.VectorLogical.And.witness, by decide +kernel⟩⟩,
-  ⟨Form.«and_log_imm_aarch64_instrs_integer_logical_immediate», ⟨IsaWitness.Std.Forms.LogicalImm.And.witness, by decide +kernel⟩⟩,
-  ⟨Form.«and_log_shift_aarch64_instrs_integer_logical_shiftedreg», ⟨IsaWitness.Std.Forms.LogicalShift.And.witness, by decide +kernel⟩⟩
+  ⟨Form.«adds_addsub_imm_aarch64_instrs_integer_arithmetic_add_sub_immediate»,
+   ⟨IsaWitness.Std.Forms.AddSubImm.Adds.witness, by decide +kernel⟩⟩,
+  ⟨Form.«adds_addsub_shift_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg»,
+   ⟨IsaWitness.Std.Forms.AddSubShift.Adds.witness, by decide +kernel⟩⟩,
+  ⟨Form.«addv_advsimd_aarch64_instrs_vector_reduce_add_simd»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Addv.witness, by decide +kernel⟩⟩,
+  ⟨Form.«adr_aarch64_instrs_integer_arithmetic_address_pc_rel»,
+   ⟨IsaWitness.Std.Forms.AddressRelative.Adr.witness, by decide +kernel⟩⟩,
+  ⟨Form.«adrp_aarch64_instrs_integer_arithmetic_address_pc_rel»,
+   ⟨IsaWitness.Std.Forms.AddressRelative.Adrp.witness, by decide +kernel⟩⟩,
+  ⟨Form.«and_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_and_orr»,
+   ⟨IsaWitness.Std.Forms.VectorLogical.And.witness, by decide +kernel⟩⟩,
+  ⟨Form.«and_log_imm_aarch64_instrs_integer_logical_immediate»,
+   ⟨IsaWitness.Std.Forms.LogicalImm.And.witness, by decide +kernel⟩⟩,
+  ⟨Form.«and_log_shift_aarch64_instrs_integer_logical_shiftedreg»,
+   ⟨IsaWitness.Std.Forms.LogicalShift.And.witness, by decide +kernel⟩⟩
 ]
 
 noncomputable def projectionInputs00 : List (Σ form : Form,

@@ -35,8 +35,10 @@ theorem effectiveMTX_instr_el0 (address : BitVec 64) (s : State)
   have frame : a64.2.regs = s.regs := (elUsing_regs stage.1 stage.2).trans drawnRegs
   refine ⟨a64.2, ?_, frame⟩
   unfold EffectiveMTX
-  simp only [bind, EStateM.bind, occLabel_run, PreSail.undefined_bitvector_at, PreSail.chooseAt, get, getThe,
-    MonadStateOf.get, EStateM.get, pure, EStateM.pure, IsaWitness.Std.Regime.haveEL_run, haveEL, beq_self_eq_true, Bool.true_or,
+  simp only [bind, EStateM.bind, occLabel_run, PreSail.undefined_bitvector_at, PreSail.chooseAt,
+             get, getThe,
+    MonadStateOf.get, EStateM.get, pure, EStateM.pure, IsaWitness.Std.Regime.haveEL_run, haveEL,
+        beq_self_eq_true, Bool.true_or,
     ↓reduceIte, ArmFull.assert, PreSail.assert, sail_ite_apply]
   have rule : S1TranslationRegime EL0 drawn = .ok stage.1 stage.2 := s1Regime0_run drawn
   have executionMode : ELUsingAArch32 stage.1 stage.2 = .ok false a64.2 := by

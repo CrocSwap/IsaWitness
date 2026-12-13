@@ -52,15 +52,20 @@ theorem checkDebug_of_clearHDE_MDE (base : State)
     (hde : _get_EDSCR_Type_HDE (Exception.edscrB base.regs) = 0#1)
     (mde : _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get base.regs) = 0#1) (va : BitVec 64)
     (acc : AccessDescriptor) (size : Int) (nv : (acc.acctype == .AccessType_NV2) = false) :
-    Reads base (fun f => f.statuscode = .Fault_None ∧ f.access = acc) (AArch64_CheckDebug va acc size) := by
+    Reads base (fun f => f.statuscode = .Fault_None ∧ f.access = acc) (AArch64_CheckDebug va acc size) :=
+      by
   unfold AArch64_CheckDebug
-  refine bindQ (ofFrameOk (FrameOk.bind (FrameOk.occ _) (fun _ => FrameOk.undefBvAt _ _))) (fun _ _ => ?_)
-  refine bindQ (ofFrameOk (FrameOk.bind (FrameOk.occ _) (fun _ => FrameOk.undefSS _))) (fun _ _ => ?_)
+  refine bindQ (ofFrameOk (FrameOk.bind (FrameOk.occ _) (fun _ => FrameOk.undefBvAt _ _)))
+      (fun _ _ => ?_)
+  refine bindQ (ofFrameOk (FrameOk.bind (FrameOk.occ _) (fun _ => FrameOk.undefSS _)))
+      (fun _ _ => ?_)
   refine bindQ (ofRegsQ (noFault1_q acc base)) (fun fault hf => ?_)
-  refine bindQ (ofFrameOk (FrameOk.bind (FrameOk.occ _) (fun _ => FrameOk.undefBool _))) (fun _ _ => ?_)
+  refine bindQ (ofFrameOk (FrameOk.bind (FrameOk.occ _) (fun _ => FrameOk.undefBool _)))
+      (fun _ _ => ?_)
   refine bindQ (p := fun v => v = false) ?_ (fun gen hg => ?_)
   · simp only [nv, Bool.false_eq_true, ↓reduceIte]
-    refine bindQ (a := AArch64_GenerateDebugExceptions ()) (fromFrame debugRegs debugNoUser) (fun on _ => ?_)
+    refine bindQ (a := AArch64_GenerateDebugExceptions ()) (fromFrame debugRegs debugNoUser)
+        (fun on _ => ?_)
     cases on <;> simp only [Bool.false_eq_true, ↓reduceIte]
     · exact pureQ false rfl
     · refine bindQ (regQ base Register.MDSCR_EL1) (fun r hr => ?_)

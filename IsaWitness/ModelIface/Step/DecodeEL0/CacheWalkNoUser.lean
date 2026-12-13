@@ -41,7 +41,8 @@ elab "#cache_walk_no_user " fn:ident : command => do
       let proof ← instantiateMVars proof
       let ty ← mkForallFVars xs expected
       let term ← mkLambdaFVars xs proof
-      if term.hasMVar || term.hasFVar || term.hasSorry then throwError "Incomplete source proof for {root}"
+      if term.hasMVar || term.hasFVar || term.hasSorry then throwError "Incomplete source proof for
+          {root}"
       addDecl (.thmDecl {name := result, levelParams := [], type := ty, value := term})
       logInfo m!"{result}"
 end

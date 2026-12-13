@@ -47,7 +47,8 @@ theorem systemCallAction
     (sys : SysOp → List Loc) (user : UserSysOp → List Loc)
     (profile : ProfOp → List Loc) (pac : PacOp → List Loc)
     (systemAgrees : ∀ op, (Call.sys op).kind ∈ systemProfile.calls → ActionRequires (sys op) op.run)
-    (userAgrees : ∀ op, (Call.userSys op).kind ∈ systemProfile.calls → ActionRequires (user op) op.run)
+    (userAgrees : ∀ op, (Call.userSys op).kind ∈ systemProfile.calls → ActionRequires (user op)
+     op.run)
     (profileAgrees : ∀ op, ActionRequires (profile op) op.run)
     (pacAgrees : ∀ op, ActionRequires (pac op) op.run)
     {α : Type} (c : Call α) (h : c.kind ∈ systemProfile.calls) :
@@ -63,7 +64,8 @@ theorem systemCallAction
   | pac op => exact pacAgrees op
   | query q => exact False.elim ((by decide : CallKind.query ∉ systemProfile.calls) h)
   | debug _ => exact False.elim ((by decide : CallKind.debug ∉ systemProfile.calls) h)
-  | failDsbTransaction => exact False.elim ((by decide : CallKind.failDsbTransaction ∉ systemProfile.calls) h)
+  | failDsbTransaction => exact False.elim ((by decide : CallKind.failDsbTransaction ∉
+                                             systemProfile.calls) h)
   | defect d =>
     cases d <;> simp [Call.kind, systemProfile, v1Profile, v1Calls] at h
 

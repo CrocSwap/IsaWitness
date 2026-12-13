@@ -89,12 +89,14 @@ theorem wfxTrap_handoff (event : Bool) (target : BitVec 2) (s : State)
   have query := el2Query_run t (tRegs.symm ▸ cfg.noAArch32Above) (tRegs.symm ▸ cfg.aa64el0)
   change EL2Enabled () t = .ok (el2At t.regs) (BtiStep.bumpsState (el2Sites t.regs) t) at query
   rw [tRegs] at query
-  have assertOK : (BitVec.toNat target >b BitVec.toNat (Register.PSTATE.get s.regs).EL) = true := by rw [pstate_get, cfg.el0]; exact limit
+  have assertOK : (BitVec.toNat target >b BitVec.toNat (Register.PSTATE.get s.regs).EL) = true :=
+    by rw [pstate_get, cfg.el0]; exact limit
   have pc := thisInstrAddr_run s
   cases ev : event <;> cases routed : target == EL1 <;>
     cases enabled : el2At s.regs <;> cases tge : hcrTge s.regs <;>
     simp only [AArch64_WFxTrap, Bind.bind, EStateM.bind, PreSail.readReg_apply, assertOK,
-      ArmFull.assert, PreSail.assert, ↓reduceIte, pure, EStateM.pure, pc, syndrome, conditionOut, wfxType, ev,
+      ArmFull.assert, PreSail.assert, ↓reduceIte, pure, EStateM.pure, pc, syndrome, conditionOut,
+          wfxType, ev,
       Bool.false_eq_true, routed, query, BtiStep.bumpsState_regs, tRegs, enabled, tgeDef, tge,
       before, el, route, reported, Bool.false_and, Bool.true_and] <;> rfl
 

@@ -19,7 +19,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode
-open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdReg IsaWitness.Std.SimdLength IsaWitness.Std.VectorEnable
+open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdReg IsaWitness.Std.SimdLength
+    IsaWitness.Std.VectorEnable
 
 namespace IsaWitness.Std.UserView
 
@@ -86,8 +87,8 @@ theorem cycleExecReady_sameRegs {s t : State} (same : t.regs = s.regs) (phase : 
   obtain ⟨step, security⟩ := (cycleExecReady_iff s).1 phase
   exact (cycleExecReady_iff t).2 ⟨CycleReads.stepReady_same_regs same step, same.symm ▸ security⟩
 
-theorem cycleExecReady_updateZ (s : State) (phase : CycleExecReady s) (d : Fin 32)
-    (v : BitVec 2048) :
+theorem cycleExecReady_updateZ (s : State) (phase : CycleExecReady s) (d : Fin 32) (v : BitVec 2048)
+    :
     CycleExecReady {s with regs := updateZ d v s.regs} := by
   have eq : (Loc.z d).copy (updateZ d v s.regs) s.regs = updateZ d v s.regs := by
     simp [Loc.copy, updateZ]
@@ -105,7 +106,9 @@ theorem cycleExecReady_writeV {n : Nat} (dst : Fin 32) (value : Regs → BitVec 
       ∃ u, (storeWith dst (fun q => value q.regs) vlen).run t = .ok () u ∧ CycleExecReady u := by
     obtain ⟨z, took⟩ := undef_pure .bool trivial (nextLabel 514 t) (bumpState 514 t)
     simp only [storeWith, Prog.run_choose, took]
-    exact ⟨_, rfl, cycleExecReady_updateZ (bumpState 514 t) (cycleExecReady_sameRegs (s := t) (t := bumpState 514 t) rfl valid) _ _⟩
+    exact ⟨_, rfl,
+           cycleExecReady_updateZ (bumpState 514 t)
+               (cycleExecReady_sameRegs (s := t) (t := bumpState 514 t) rfl valid) _ _⟩
   simp only [writeV, testRegs, Prog.run_test]
   split
   · rw [lengthSetup_run, askEnabled_run]

@@ -20,7 +20,8 @@ public section
 epilogue unchanged. The entry receipt supplies the actual target exception level. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Mem IsaWitness.Std.Regime IsaWitness.Std.SimdAccess
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Mem IsaWitness.Std.Regime
+    IsaWitness.Std.SimdAccess
 open IsaWitness.Std.Exception
 open IsaWitness.Std.UserView.LocAlg
 set_option autoImplicit false
@@ -31,7 +32,7 @@ set_option Elab.async false
 namespace IsaWitness.Std.UserView
 
 private def savedControls (r : Regs) :=
-    (r.FeatureImpl, Register.SCR_EL3.get r, Register.MDSCR_EL1.get r,
+  (r.FeatureImpl, Register.SCR_EL3.get r, Register.MDSCR_EL1.get r,
   Register.SPESampleInFlight.get r)
 
 private def changesControls (loc : Loc) : Bool :=
@@ -68,7 +69,9 @@ private theorem restore_controls (fp : Footprint) (s t : Regs)
 
 private theorem modelControls_restore {el : BitVec 2} (target : el = EL1 ∨ el = EL2 ∨ el = EL3)
     (r t : Regs) :
-    savedControls ((entryFootprint el (Iesb.entrySub.sve ++ Iesb.entrySub.brbe ++ Iesb.entrySub.spe)).restore r t) =
+    savedControls
+        ((entryFootprint el (Iesb.entrySub.sve ++ Iesb.entrySub.brbe ++ Iesb.entrySub.spe)).restore
+         r t) =
       savedControls t := by
   apply restore_controls
   intro loc member
@@ -84,7 +87,8 @@ private theorem pstateEL (q : EntryQ) (el : BitVec 2) (p : ProcState) :
   repeat' split <;> rfl
 
 /-- An observed EL1, EL2 or EL3 entry receipt supplies readiness for the cycle epilogue. -/
-theorem entry_epilogue_ready_at {s t : State} {el : BitVec 2} {rec : ExceptionRecord} {ret : BitVec 64} {off : Int}
+theorem entry_epilogue_ready_at {s t : State} {el : BitVec 2} {rec : ExceptionRecord}
+    {ret : BitVec 64} {off : Int}
     (receipt : Iesb.Receipt Iesb.entrySub el rec ret off s t)
     (target : el = EL1 ∨ el = EL2 ∨ el = EL3)
     (noRme : featureAt s.regs .FEAT_RME = false)
@@ -99,10 +103,13 @@ theorem entry_epilogue_ready_at {s t : State} {el : BitVec 2} {rec : ExceptionRe
   have saved := modelControls_restore target s.regs t.regs
   rw [fp] at saved
   have feats : t.regs.FeatureImpl = s.regs.FeatureImpl := (congrArg Prod.fst saved).symm
-  have scr : Register.SCR_EL3.get t.regs = Register.SCR_EL3.get s.regs := (congrArg (fun p => p.2.1) saved).symm
-  have mdscr : Register.MDSCR_EL1.get t.regs = Register.MDSCR_EL1.get s.regs := (congrArg (fun p => p.2.2.1) saved).symm
+  have scr : Register.SCR_EL3.get t.regs = Register.SCR_EL3.get s.regs :=
+    (congrArg (fun p => p.2.1) saved).symm
+  have mdscr : Register.MDSCR_EL1.get t.regs = Register.MDSCR_EL1.get s.regs :=
+    (congrArg (fun p => p.2.2.1) saved).symm
   have now : t.regs.PSTATE.EL = el := by rw [ps]; exact pstateEL q el s.regs.PSTATE
-  have feat (f : Feature) : featureAt t.regs f = featureAt s.regs f := by unfold featureAt; rw [feats]
+  have feat (f : Feature) : featureAt t.regs f = featureAt s.regs f :=
+    by unfold featureAt; rw [feats]
   have at2 : el2At t.regs = el2At s.regs := by
     simp only [el2At, hasEL2, hasEL3, nonSecure, secureEL2, secureEL2Allowed, feat, scr]
   refine (cycleEpilogueReady_iff t).2 ⟨(congrArg (fun p => p.2.2.2) saved).symm.trans idle,

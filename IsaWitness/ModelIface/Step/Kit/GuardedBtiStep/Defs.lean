@@ -5,7 +5,6 @@ module
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -25,6 +24,15 @@ namespace IsaWitness.Std.GuardedBtiStep
 open BtiStep
 
 variable {F : Type}
+
+def DecodeEq (enc : F → BitVec 32) (body : F → SailM Unit) (reject : F → Bool)
+    (see : Int) (ks : List Nat) : Prop :=
+  ∀ (real : Type) [SailReal real] (x : F) (pc : Int) (s : State),
+    (Register.SEE.get s.regs <b see) = true →
+    __DecodeA64 (real := real) pc (enc x) s =
+      (if reject x then sailThrow (.Error_Undefined ())
+       else EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => body x))
+        (bumpsState ks { s with regs := Register.SEE.set see s.regs })
 
 def undef : Prog := .raise (fun _ => .Error_Undefined ())
 

@@ -26,7 +26,8 @@ public theorem data_walk {s u : State} {va : BitVec 64} {acc : AccessDescriptor}
     {al : Bool} {n : Int} {ad : AddressDescriptor}
     (h : AArch64_TranslateAddress va acc al n s = .ok ad u) :
     EventsPrefix s u ∧ dataVATraceV2 (eventDelta s u) = [] ∧ u.regs = s.regs ∧
-    (∃ alt ∈ (translate c (memOf s) (accessOf acc al) va).alts, u.mem = applyUpdate c.ee s.mem alt.update) ∧
+    (∃ alt ∈ (translate c (memOf s) (accessOf acc al) va).alts, u.mem = applyUpdate c.ee s.mem
+     alt.update) ∧
     (IsFault ad = true → Exception.TranslationFaultShape ad.fault ∧ ad.fault.access = acc) := by
   obtain ⟨a, t, eqn, alt, hm, es, _, frame, accesses, shape⟩ :=
     Exception.translateAddress_with_fault_shape scope al n

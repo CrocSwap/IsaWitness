@@ -11,7 +11,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemPrim`: Secret-value explicit memory primitives for `proof.cycle`
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemPrim`: Secret-value explicit memory primitives
+    for `proof.cycle`
 
 Extends paired physical memory reasoning to **secret-value explicit data** reads and writes
 where `s1.mem` and `s2.mem` may differ on `D` (`v1 ≠ v2`):
@@ -116,11 +117,13 @@ theorem sail_mem_read_state_eq {n : Nat}
     (s t : State)
     (out : Sail.Result (BitVec (8 * n) × Option Bool) Fault)
     (hrun : (PreSail.sail_mem_read req : SailM _) s = .ok out t) :
-    t = { s with events := s.events.push (.memRead req.pa.toNat n (req.va.map (·.toNat)) req.access_kind req.tag) } := by
+    t = { s with events :=
+      s.events.push (.memRead req.pa.toNat n (req.va.map (·.toNat)) req.access_kind req.tag) } := by
   rw [PreSail.sail_mem_read_eq] at hrun
   simp only [Bind.bind, EStateM.bind, Pure.pure, EStateM.pure, PreSail.logEvent_apply] at hrun
   cases hb : (PreSail.readBytes n req.pa.toNat : SailM _)
-      { s with events := s.events.push (.memRead req.pa.toNat n (req.va.map (·.toNat)) req.access_kind req.tag) } with
+      { s with events := s.events.push (.memRead req.pa.toNat n (req.va.map (·.toNat))
+                                        req.access_kind req.tag) } with
   | error e u =>
     rw [hb] at hrun
     cases hrun
@@ -181,15 +184,19 @@ theorem explicit_sail_mem_write_pair {n : Nat}
   rw [Mem.Store.sailMemWrite_run req2 v2 hv2 s2] at h2
   cases h1
   cases h2
-  let ev1 : Event := .memWrite req1.pa.toNat n (req1.va.map (·.toNat)) req1.access_kind req1.value req1.tag
-  let ev2 : Event := .memWrite req2.pa.toNat n (req2.va.map (·.toNat)) req2.access_kind req2.value req2.tag
+  let ev1 : Event :=
+    .memWrite req1.pa.toNat n (req1.va.map (·.toNat)) req1.access_kind req1.value req1.tag
+  let ev2 : Event :=
+    .memWrite req2.pa.toNat n (req2.va.map (·.toNat)) req2.access_kind req2.value req2.tag
   let u1 : State :=
     { s1 with events := s1.events.push ev1,
-              mem := (List.ofFn fun i : Fin n => (req1.pa.toNat + i.val, v1.extractLsb' (8 * i.val) 8)).foldl
+              mem := (List.ofFn fun i : Fin n =>
+                      (req1.pa.toNat + i.val, v1.extractLsb' (8 * i.val) 8)).foldl
                 (fun m p => m.insert p.1 p.2) s1.mem }
   let u2 : State :=
     { s2 with events := s2.events.push ev2,
-              mem := (List.ofFn fun i : Fin n => (req2.pa.toNat + i.val, v2.extractLsb' (8 * i.val) 8)).foldl
+              mem := (List.ofFn fun i : Fin n =>
+                      (req2.pa.toNat + i.val, v2.extractLsb' (8 * i.val) 8)).foldl
                 (fun m p => m.insert p.1 p.2) s2.mem }
   have ha1 : u1.events.toList = s1.events.toList ++ [ev1] := by
     simp [u1, Array.toList_push]
@@ -204,7 +211,8 @@ theorem explicit_sail_mem_write_pair {n : Nat}
     intro pa hnd
     rw [hd1] at hnd
     have hcwb : contentWrittenBytes [ev1] = List.range' req1.pa.toNat n := by
-      simp only [ev1, hak, contentWrittenBytes, writeBytes, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+      simp only [ev1, hak, contentWrittenBytes, writeBytes, List.flatMap_cons, List.flatMap_nil,
+                 List.append_nil]
     rw [hcwb] at hnd
     have hnotD : ¬ D pa := fun hd => hnd (.inl hd)
     have hnotR1 : pa ∉ List.range' req1.pa.toNat n := fun hr => hnd (.inr hr)
@@ -245,11 +253,13 @@ theorem explicit_physMemRead_pair (ad : AddressDescriptor) (n : Nat) (acc : Acce
     rw [this, hU]
   have hPM : PhysMemRead ad n acc ti =
       (do
-        let w__1 ← ConcurrencyInterfaceV1.sail_mem_read (read_request acc ti n ad.vaddress ad.paddress.address)
+        let w__1 ← ConcurrencyInterfaceV1.sail_mem_read
+            (read_request acc ti n ad.vaddress ad.paddress.address)
         pure (match w__1 with
           | Sail.Result.Ok (value, _) => (CreatePhysMemRetStatus Fault.Fault_None, value)
           | Sail.Result.Err statuscode =>
-            (CreatePhysMemRetStatus statuscode, Sail.BitVec.castWidth (BitVec.zero (Int.toNatChecked (8 * ↑n)))))) := by
+            (CreatePhysMemRetStatus statuscode, Sail.BitVec.castWidth
+             (BitVec.zero (Int.toNatChecked (8 * ↑n)))))) := by
     unfold PhysMemRead
     dsimp only
     split
@@ -258,11 +268,15 @@ theorem explicit_physMemRead_pair (ad : AddressDescriptor) (n : Nat) (acc : Acce
       · next hc => exact absurd (hU'.symm.trans hc) Bool.false_ne_true
       · rfl
   rw [hPM] at h1 h2
-  cases o1 : (ConcurrencyInterfaceV1.sail_mem_read (read_request acc ti n ad.vaddress ad.paddress.address) : SailM _) s1 with
+  cases o1 :
+      (ConcurrencyInterfaceV1.sail_mem_read (read_request acc ti n ad.vaddress ad.paddress.address)
+       : SailM _) s1 with
   | error e u =>
     simp only [Bind.bind, EStateM.bind, o1] at h1; cases h1
   | ok v1 u1 =>
-    cases o2 : (ConcurrencyInterfaceV1.sail_mem_read (read_request acc ti n ad.vaddress ad.paddress.address) : SailM _) s2 with
+    cases o2 :
+        (ConcurrencyInterfaceV1.sail_mem_read
+         (read_request acc ti n ad.vaddress ad.paddress.address) : SailM _) s2 with
     | error e u =>
       simp only [Bind.bind, EStateM.bind, o2] at h2; cases h2
     | ok v2 u2 =>
@@ -319,12 +333,14 @@ theorem explicit_physMemWrite_pair (ad : AddressDescriptor) (n : Nat) (acc : Acc
   rw [hPM v1] at h1
   rw [hPM v2] at h2
   cases o1 : (ConcurrencyInterfaceV1.sail_mem_write
-      (write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v1)) : SailM _) s1 with
+      (write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v1)) : SailM
+          _) s1 with
   | error e u =>
     simp only [Bind.bind, EStateM.bind, o1] at h1; cases h1
   | ok res1 u1 =>
     cases o2 : (ConcurrencyInterfaceV1.sail_mem_write
-        (write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v2)) : SailM _) s2 with
+        (write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v2)) : SailM
+            _) s2 with
     | error e u =>
       simp only [Bind.bind, EStateM.bind, o2] at h2; cases h2
     | ok res2 u2 =>

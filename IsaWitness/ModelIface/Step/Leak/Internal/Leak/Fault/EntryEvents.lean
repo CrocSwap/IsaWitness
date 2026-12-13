@@ -74,10 +74,12 @@ private theorem seg2_log (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 6
     exact a5.trans (a4.trans (a3.trans (a2.trans a1)))
 
 /-- Entry after the exception marker preserves the event log, including the IESB paths. -/
-public theorem takeException_events (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int)
+public theorem takeException_events (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64)
+    (off : Int)
     (s t : State) (hc : Iesb.EntryCtx el s) (hq : CatchQuiet s) (e : exception)
     (h : AArch64_TakeException el rec ret off s = .error (.User e) t) : t.events = s.events := by
-  obtain ⟨s2, u, w, hr, he, hm, hw, ht⟩ := Iesb.takeException_segment_log el rec ret off s t hc hq e h
+  obtain ⟨s2, u, w, hr, he, hm, hw, ht⟩ :=
+    Iesb.takeException_segment_log el rec ret off s t hc hq e h
   have ho := mz_osec el s2
   rw [hm] at ho
   change osec u = osec s2 at ho
@@ -88,5 +90,6 @@ public theorem takeException_events (el : BitVec 2) (rec : ExceptionRecord) (ret
   have hu := mz_log el s2
   rw [hm] at hu
   have tw : t.events = w.events := congrArg (fun q => q.2.2.2) ht
-  exact tw.trans ((seg2_log el rec ret off u w e hqU hw).trans ((show u.events = s2.events from hu).trans he))
+  exact tw.trans
+      ((seg2_log el rec ret off u w e hqU hw).trans ((show u.events = s2.events from hu).trans he))
 end IsaWitness.Std.Exception

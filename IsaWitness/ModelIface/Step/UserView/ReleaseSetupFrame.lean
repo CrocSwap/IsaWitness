@@ -19,8 +19,8 @@ open IsaWitness.Std.Kit.Core.ObservationFrame IsaWitness.Std.UserView.CycleExecu
 namespace IsaWitness.Std.UserView
 
 private theorem setup_pmu {α : Sort _} {p : Regs → α} (stable : SetupStable p) {s t : State}
-    (h : StepReady s) (ev : BitVec 16)
-        (actual : PMUEvent ev s = .ok () t) : p t.regs = p s.regs := by
+    (h : StepReady s) (ev : BitVec 16) (actual : PMUEvent ev s = .ok () t) : p t.regs = p s.regs :=
+      by
   obtain ⟨t', result, _, _, _, _, regs⟩ := Debug.Off.pmu_quiet s h.off h.user ev
   rw [actual] at result
   cases result
@@ -43,7 +43,9 @@ theorem userMid_stable {α : Sort _} {p : Regs → α} (stable : SetupStable p)
     (s : State) (enc : __InstrEnc) (w : BitVec 32) (step : StepReady s) {t : State}
     (actual : userMid enc w s = .ok () t) : p t.regs = p s.regs := by
   have emulator : __CheckForEmulatorTermination enc w s = .ok () s := by
-    have off : (readReg Register.__emulator_termination_opcode : SailM (Option (BitVec 32))) s = .ok none s := by
+    have off : (readReg Register.__emulator_termination_opcode : SailM (Option (BitVec 32))) s = .ok
+        none s :=
+      by
       change EStateM.Result.ok (Register.__emulator_termination_opcode.get s.regs) s = _
       rw [show Register.__emulator_termination_opcode.get s.regs = none from step.cycle.emulatorOff]
     simp only [__CheckForEmulatorTermination, bind, EStateM.bind, off, pure, EStateM.pure]
@@ -57,7 +59,8 @@ theorem userMid_stable {α : Sort _} {p : Regs → α} (stable : SetupStable p)
   have details : __SetThisInstrDetails enc w c b = .ok () (recordInstr b enc w c) := rfl
   rw [details] at actual
   exact (setup_spe stable (recordInstr_ready b enc w c hb) actual).trans
-    ((stable.record ..).trans ((congrArg p regsB).trans ((stable.flags a).trans (setup_pmu stable step _ pmu))))
+    ((stable.record ..).trans
+     ((congrArg p regsB).trans ((stable.flags a).trans (setup_pmu stable step _ pmu))))
 
 theorem fetchMid_stable {α : Sort _} {p : Regs → α} (stable : SetupStable p)
     (s : State) (w : BitVec 32) (h : StepReady s) (scope : FetchScope s)
@@ -68,7 +71,8 @@ theorem fetchMid_stable {α : Sort _} {p : Regs → α} (stable : SetupStable p)
   rw [got] at actual
   cases actual
   have ready := CycleReads.stepReady_same_regs regs (fetchRegs_ready s s.regs._PC h)
-  exact (userMid_stable stable fetched _ w ready mid).trans ((congrArg p regs).trans (stable.fetch _ _))
+  exact (userMid_stable stable fetched _ w ready mid).trans
+      ((congrArg p regs).trans (stable.fetch _ _))
 
 end IsaWitness.Std.UserView
 end

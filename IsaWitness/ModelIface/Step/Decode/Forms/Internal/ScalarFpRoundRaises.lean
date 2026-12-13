@@ -5,7 +5,6 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpSafeRaises
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpSafeRaises
 meta import Lean.Elab.Tactic
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -19,6 +18,18 @@ namespace IsaWitness.Std.UserView.Decode.ScalarFpSafety
 set_option autoImplicit false
 set_option maxRecDepth 14000
 set_option maxHeartbeats 4000000
+
+private theorem earlySafeRaises_bind {r α β : Type} (m : Early r α) (k : α → Early r β)
+    (first : SafeRaises m.run) (rest : ∀ a, SafeRaises (k a).run) :
+    SafeRaises (m >>= k).run := by
+  change SafeRaises (m.run >>= fun result => match result with
+    | .ok v => (k v).run
+    | .error e => pure (.error e))
+  apply safeRaises_bind _ _ first
+  intro result
+  cases result with
+  | ok v => exact rest v
+  | error e => exact True.intro
 
 private theorem earlySafeRaises_map {r α β : Type} (f : α → β) (m : Early r α)
     (checked : SafeRaises m.run) : SafeRaises (f <$> m).run := by
@@ -120,8 +131,8 @@ local elab "fp_round_safe_step" : tactic => withMainContext do
   | .lam .. => focused action
   | _ => throwError "round effect head needs an explicit rule"
 
-theorem round_safe {real : Type} [SailReal real] [SailReal.Laws real] (fmt : Format)
-    (value : real) (input : RoundInput value)
+theorem round_safe {real : Type} [SailReal real] [SailReal.Laws real] (fmt : Format) (value : real)
+    (input : RoundInput value)
     (ctrl : BitVec 64) (mode : FPRounding) (except : Bool) :
     SafeRaises (round fmt value input ctrl mode except) := by
   unfold round roundEarly

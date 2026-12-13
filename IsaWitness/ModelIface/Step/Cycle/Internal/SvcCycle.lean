@@ -28,7 +28,8 @@ theorem cycleDraws_pending_classes :
       pure (allPendingClasses request)) := by
   rfl
 
-/-- The observer takes the original prefix and fetch, with an absent observation on pending EDESR. -/
+/-- The observer takes the original prefix and fetch, with an absent observation on pending EDESR.
+    -/
 theorem svcFetchRun_eq :
     svcFetchRun = (do
       let _ ← userPrefixA
@@ -40,7 +41,8 @@ theorem svcFetchRun_eq :
         pure (some fetched)) := by
   simp only [svcFetchRun, userPrefixA, userFetchAddr, bind_assoc, pure_bind, ite_bind']
 
-/-- A reported A64 word requires the halted test, interrupt check, and fetch to succeed in sequence. -/
+/-- A reported A64 word requires the halted test, interrupt check, and fetch to succeed in sequence.
+    -/
 theorem cycleA64Word_iff {s : State} {word : BitVec 32} :
     cycleA64Word s = some word ↔
       ∃ request pending checked fetched,
@@ -167,7 +169,8 @@ private theorem topLevel_at_instruction {real : Type} [SailReal real]
   simp [bind, EStateM.bind, hpending, readReg, PreSail.readReg_apply, hbtt]
 
 /-- A word returned by the cycle observer is the A64 word at Sail's fetch boundary.
-The final equation resumes both original handlers and instruction execution from that fetch state. -/
+The final equation resumes both original handlers and instruction execution from that fetch state.
+    -/
 theorem topLevel_of_cycleA64Word {real : Type} [SailReal real] {s : State} {word : BitVec 32}
     (hoff : Debug.Off s) (h : cycleA64Word s = some word) :
     ∃ request pending checked drawn prefixState fetchedState,
@@ -186,7 +189,8 @@ theorem topLevel_of_cycleA64Word {real : Type} [SailReal real] {s : State} {word
                 (execHandler drawn.1 drawn.2)
               userEnd)
             topHandler fetchedState) := by
-  obtain ⟨request, pending, checked, fetchedState, hreach, hpending, hfetch⟩ := cycleA64Word_iff.mp h
+  obtain ⟨request, pending, checked, fetchedState, hreach, hpending, hfetch⟩ :=
+    cycleA64Word_iff.mp h
   obtain ⟨drawn, prefixState, hprefix, hword⟩ := svcFetchRun_some hfetch
   have hdraw := cycleDraws_of_reachesPending hreach
   refine ⟨allPendingClasses request, pending, checked, drawn, prefixState, fetchedState,

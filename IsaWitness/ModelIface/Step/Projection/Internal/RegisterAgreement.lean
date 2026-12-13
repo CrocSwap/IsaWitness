@@ -71,7 +71,8 @@ end
 open Lean Elab Tactic Meta in
 private meta def regLoc (ref : Expr) : TacticM (TSyntax `term) := do
   let some reg := ref.getAppFn.constName? | throwError "register reference is not a named register"
-  unless (`ArmFull.Register).isPrefixOf reg do throwError "register reference is not a model register"
+  unless (`ArmFull.Register).isPrefixOf reg do throwError "register reference is not a model
+      register"
   let info ← getConstInfoDefn reg
   if let some bank := info.value.getAppFn.constName? then
     if bank == `ArmFull.Regs.ref_gpr then
@@ -80,7 +81,8 @@ private meta def regLoc (ref : Expr) : TacticM (TSyntax `term) := do
       let n : TSyntax `num := ⟨Syntax.mkNumLit (toString ix)⟩
       return ← `(term| IsaWitness.Std.Loc.gpr ⟨$n:num, by decide⟩)
     if bank.getPrefix == `ArmFull.Regs && bank.getString!.startsWith "ref_" then
-      let loc := mkIdent (Name.str `IsaWitness.Std.Loc ("b" ++ String.ofList (bank.getString!.toList.drop 4)))
+      let loc := mkIdent
+          (Name.str `IsaWitness.Std.Loc ("b" ++ String.ofList (bank.getString!.toList.drop 4)))
       let some key := info.value.getAppArgs.back?.bind Expr.constName? |
         throwError "register bank has no concrete key for {reg}"
       return ← `(term| $loc $(mkIdent key))
@@ -101,7 +103,9 @@ elab "raw_register_with" " pstate_subset " subset:term " resolving " membership:
       evalTactic (← `(tactic| exact pstateRead $subset))
     else
       let loc ← regLoc ref
-      evalTactic (← `(tactic| exact wholeRead $loc _ (by $membership) (fun _ _ => by first | rfl | simp [Loc.copy, Regs.ref_gpr])))
+      evalTactic (← `(tactic| exact wholeRead $loc _ (by $membership) (fun _ _ => by first
+          | rfl
+          | simp [Loc.copy, Regs.ref_gpr])))
   else if head.isConstOf ``ArmFull.writeReg || head.isConstOf ``PreSail.writeReg then
     let ref := args[args.size - 2]!
     if ref.isConstOf ``Register.PSTATE then

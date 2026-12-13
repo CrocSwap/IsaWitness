@@ -8,7 +8,6 @@ public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpRemaining
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -22,6 +21,18 @@ open IsaWitness.Std.Forms.ScalarFP
 namespace IsaWitness.Std.UserView.Decode
 
 set_option autoImplicit false
+
+/-- Exact floating-point access entry at the decoder prefix. -/
+abbrev BranchFpAccessScope (context : State → Prop) : Prop :=
+  ∀ {form : Form} (sites : List Nat) (s : State), UserReady form s →
+    Debug.Off s → ThisInstrA64 s.regs → context s →
+    FpAccessEdge (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs})
+
+/-- The decoder tag retains the control scope for floating-point exception entry. -/
+abbrev BranchFpExceptionScope (context : State → Prop) (scope : Regs → Prop) : Prop :=
+  ∀ {form : Form} (s : State), UserReady form s →
+    Debug.Off s → ThisInstrA64 s.regs → context s →
+    scope (Register.SEE.set form.seeIndex s.regs)
 
 @[expose] def fpConversionBranchForms {context : State → Prop} {P : Regs → Prop}
     (bti : BranchBtiScope context) (access : BranchFpAccessScope context)

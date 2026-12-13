@@ -17,7 +17,9 @@ set_option autoImplicit false
 public section
 
 theorem Leaf.ArmFull.Functions.FPCR_SysRegWrite_b4b7f4f4f63e39e4 :
-    prop_stmt% @_root_.ArmFull.Functions.FPCR_SysRegWrite_b4b7f4f4f63e39e4 (@Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct) := by
+    prop_stmt% @_root_.ArmFull.Functions.FPCR_SysRegWrite_b4b7f4f4f63e39e4
+        (@Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct) :=
+      by
   intros
   unfold _root_.ArmFull.Functions.FPCR_SysRegWrite_b4b7f4f4f63e39e4
   systemWriteStep

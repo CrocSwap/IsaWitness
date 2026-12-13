@@ -14,26 +14,34 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 open IsaWitness.Std.UserView
 set_option autoImplicit false
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.Ushll.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.Ushll.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.Ushll.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.Ushll.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.Ushll.witness.spec IsaWitness.Std.Forms.VectorArithmetic.Ushll.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.UshrScalar.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.UshrScalar.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.UshrScalar.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.UshrScalar.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UshrScalar.witness.spec IsaWitness.Std.Forms.VectorArithmetic.UshrScalar.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.UshrVector.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.UshrVector.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.UshrVector.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.UshrVector.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UshrVector.witness.spec IsaWitness.Std.Forms.VectorArithmetic.UshrVector.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.Usmmla.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.Usmmla.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.Usmmla.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.Usmmla.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.Usmmla.witness.spec IsaWitness.Std.Forms.VectorArithmetic.Usmmla.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.UsqaddScalar.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.UsqaddScalar.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.UsqaddScalar.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.UsqaddScalar.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UsqaddScalar.witness.spec IsaWitness.Std.Forms.VectorArithmetic.UsqaddScalar.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.UsqaddVector.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.UsqaddVector.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.UsqaddVector.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.UsqaddVector.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UsqaddVector.witness.spec IsaWitness.Std.Forms.VectorArithmetic.UsqaddVector.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.UsraScalar.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.UsraScalar.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.UsraScalar.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.UsraScalar.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UsraScalar.witness.spec IsaWitness.Std.Forms.VectorArithmetic.UsraScalar.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.UsraVector.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.UsraVector.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.UsraVector.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.UsraVector.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.UsraVector.witness.spec IsaWitness.Std.Forms.VectorArithmetic.UsraVector.witness.effects (by decide +kernel)

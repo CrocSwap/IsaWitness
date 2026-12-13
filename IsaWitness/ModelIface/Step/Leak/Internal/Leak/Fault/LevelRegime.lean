@@ -36,7 +36,8 @@ theorem regimeLevel (s : State) (user : s.regs.PSTATE.EL = EL0)
   rw [runVal_regime s off] at host
   rw [runVal_regime _ (show featureAt (W level v s).regs .FEAT_RME = false from off)]
   have enabled := hostEnabled _ host
-  have eq : secV (W level v s).regs.PSTATE.EL (W level v s).regs = secV s.regs.PSTATE.EL s.regs := by
+  have eq : secV (W level v s).regs.PSTATE.EL (W level v s).regs = secV s.regs.PSTATE.EL s.regs :=
+    by
     rw [user]
     change secV v s.regs = secV EL0 s.regs
     rcases target with rfl | rfl <;> simp [secV, enabled, EL0, EL1, EL2, EL3]

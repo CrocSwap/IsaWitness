@@ -18,7 +18,9 @@ set_option maxRecDepth 4096
 
 set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_events" in
 source_projection_frame createAccDescGPR_events :
-  (fun (op : MemOp) (acqrel tagchecked unpriv : Bool) => CreateAccDescGPR op acqrel tagchecked unpriv) using eventsObs
+  (fun (op : MemOp) (acqrel tagchecked unpriv : Bool) => CreateAccDescGPR op acqrel tagchecked
+   unpriv)
+      using eventsObs
 
 end IsaWitness.Std.Leak
 end

@@ -19,7 +19,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.LdstKit IsaWitness.Std.UserView IsaWitness.Std.Regime
-open IsaWitness.Std.Mem IsaWitness.Std.Mem.Store IsaWitness.Std.SimdReg IsaWitness.Std.SimdLength IsaWitness.Std.VectorEnable IsaWitness.Std.SimdAccess
+open IsaWitness.Std.Mem IsaWitness.Std.Mem.Store IsaWitness.Std.SimdReg IsaWitness.Std.SimdLength
+    IsaWitness.Std.VectorEnable IsaWitness.Std.SimdAccess
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
@@ -27,8 +28,9 @@ set_option autoImplicit false
 /-- Erase the SIMD vector data while retaining the complete non-vector register state. -/
 def withoutVectorRegs (r : Regs) : Regs := {r with _Z := default}
 
-private theorem bumpsState_mem (sites : List Nat) (s : State) :
-    (BtiStep.bumpsState sites s).mem = s.mem := by
+private theorem bumpsState_mem (sites : List Nat) (s : State) : (BtiStep.bumpsState sites s).mem =
+    s.mem :=
+  by
   induction sites generalizing s with
   | nil => rfl
   | cons site rest ih =>
@@ -50,12 +52,17 @@ theorem vectorWriter_frame {bits : Nat} (rt : Fin 32) (value : Regs → BitVec b
       let t := BtiStep.bumpsState (lengthSites stream s.regs) s
       let u := BtiStep.bumpsState (activePlan t.regs).2 t
       ∃ final,
-        (storeWith rt (fun st => value st.regs) (fun r => if (activePlan t.regs).1 then lengthAt r else 128)).run u =
-          .ok () final ∧ final.mem = s.mem ∧ withoutVectorRegs final.regs = withoutVectorRegs s.regs := by
+        (storeWith rt (fun st => value st.regs)
+         (fun r => if (activePlan t.regs).1 then lengthAt r else 128)).run u =
+          .ok () final ∧ final.mem = s.mem ∧ withoutVectorRegs final.regs = withoutVectorRegs s.regs
+              :=
+            by
     intro t u
     obtain ⟨final, completed, memory, regs⟩ := storeVectorFrame rt value _ u
     exact ⟨final, completed, memory.trans ((bumpsState_mem _ _).trans (bumpsState_mem _ _)),
-      regs.trans (congrArg withoutVectorRegs ((BtiStep.bumpsState_regs _ _).trans (BtiStep.bumpsState_regs _ _)))⟩
+      regs.trans
+          (congrArg withoutVectorRegs
+           ((BtiStep.bumpsState_regs _ _).trans (BtiStep.bumpsState_regs _ _)))⟩
   simp only [writeV, testRegs, Prog.run_test]
   split
   · rw [lengthSetup_run, askEnabled_run]
@@ -78,20 +85,24 @@ theorem structureElement_checked (sz : StructureSize) (load : Bool) (base : BitV
     (acc : AccessDescriptor) (e : Nat) (cursor : StructureCursor) (k : StructureCursor → Prog)
     (s : State) (Stable : State → Prop)
     (access : StructureLaneOutcome sz load (base + cursor.1) acc e cursor.2 s Stable)
-    (vectorFrame : ∀ t u, Stable t → u.mem = t.mem → withoutVectorRegs u.regs = withoutVectorRegs t.regs → Stable u)
+    (vectorFrame : ∀ t u, Stable t → u.mem = t.mem → withoutVectorRegs u.regs = withoutVectorRegs
+     t.regs → Stable u)
     (next : ∀ t, Stable t → Checked
       ((k (BitVec.addInt cursor.1 sz.lane.bytes, rotateRegister cursor.2 1)).run t)) :
     Checked ((elementProg sz load base acc e cursor k).run s) := by
   cases load
-  · simp only [elementProg, Bool.false_eq_true, ite_false, storeStructureLane, Prog.run_peek, Prog.run_call, Call.run, Mem.Call.run]
+  · simp only [elementProg, Bool.false_eq_true, ite_false, storeStructureLane, Prog.run_peek,
+               Prog.run_call, Call.run, Mem.Call.run]
     rcases access with ⟨t, completed, valid⟩ | ⟨t, fault⟩
     · simpa only [completed] using next t valid
     · exact checkedOfTaken (state := t) (by simp only [fault])
-  · simp only [elementProg, ite_true, loadStructureLane, Prog.run_peek, Prog.run_call, Call.run, Mem.Call.run]
+  · simp only [elementProg, ite_true, loadStructureLane, Prog.run_peek, Prog.run_call, Call.run,
+               Mem.Call.run]
     rcases access with ⟨lane, t, completed, valid⟩ | ⟨t, fault⟩
     · obtain ⟨u, written, mem, regs⟩ := vectorWriter_frame cursor.2
         (fun _ => structureElemPut sz e (SimdReg.readV cursor.2 sz.bits s.regs) lane) t
-      simpa only [completed, Prog.thenProg_run, bind_okS written] using next u (vectorFrame t u valid mem regs)
+      simpa only [completed, Prog.thenProg_run,
+                  bind_okS written] using next u (vectorFrame t u valid mem regs)
     · exact checkedOfTaken (state := t) (by simp only [fault])
 
 
@@ -109,7 +120,8 @@ private theorem structureRegisterRange_checked (sz : StructureSize) (load : Bool
     (Stable : State → Prop)
     (read : ∀ i < limit, ∀ rt t, Stable t →
       StructureLaneOutcome sz load (base + structureLaneOffset sz i) acc e rt t Stable)
-    (vectorFrame : ∀ t u, Stable t → u.mem = t.mem → withoutVectorRegs u.regs = withoutVectorRegs t.regs → Stable u)
+    (vectorFrame : ∀ t u, Stable t → u.mem = t.mem → withoutVectorRegs u.regs = withoutVectorRegs
+     t.regs → Stable u)
     (count start i : Nat) (rt : Fin 32) (k : StructureCursor → Prog) (s : State)
     (stable : Stable s) (bound : i + count ≤ limit)
     (finish : ∀ r t, Stable t → Checked ((k (structureLaneOffset sz (i + count), r)).run t)) :
@@ -135,12 +147,15 @@ private theorem structureElementRange_checked (sz : StructureSize) (load : Bool)
     (acc : AccessDescriptor) (registers limit : Nat) (rt : Fin 32) (Stable : State → Prop)
     (read : ∀ i < limit, ∀ e r t, Stable t →
       StructureLaneOutcome sz load (base + structureLaneOffset sz i) acc e r t Stable)
-    (vectorFrame : ∀ t u, Stable t → u.mem = t.mem → withoutVectorRegs u.regs = withoutVectorRegs t.regs → Stable u)
+    (vectorFrame : ∀ t u, Stable t → u.mem = t.mem → withoutVectorRegs u.regs = withoutVectorRegs
+     t.regs → Stable u)
     (count start i : Nat) (k : BitVec 64 → Prog) (s : State) (stable : Stable s)
     (bound : i + count * registers ≤ limit)
-    (finish : ∀ t, Stable t → Checked ((k (structureLaneOffset sz (i + count * registers))).run t)) :
+    (finish : ∀ t, Stable t → Checked ((k (structureLaneOffset sz (i + count * registers))).run t))
+        :
     Checked ((RangeTransfer.programFrom start count
-      (fun e a rest => structureRegisters sz load base acc registers e (a, rt) (fun cursor => rest cursor.1))
+      (fun e a rest => structureRegisters sz load base acc registers e (a, rt)
+       (fun cursor => rest cursor.1))
       (structureLaneOffset sz i) k).run s) := by
   induction count generalizing start i s with
   | zero => simpa only [RangeTransfer.programFrom, Nat.zero_mul, Nat.add_zero] using finish s stable
@@ -160,10 +175,12 @@ private theorem structureRepeatRange_checked (sz : StructureSize) (load : Bool) 
     (acc : AccessDescriptor) (registers limit : Nat) (rt : Fin 32) (Stable : State → Prop)
     (read : ∀ i < limit, ∀ e r t, Stable t →
       StructureLaneOutcome sz load (base + structureLaneOffset sz i) acc e r t Stable)
-    (vectorFrame : ∀ t u, Stable t → u.mem = t.mem → withoutVectorRegs u.regs = withoutVectorRegs t.regs → Stable u)
+    (vectorFrame : ∀ t u, Stable t → u.mem = t.mem → withoutVectorRegs u.regs = withoutVectorRegs
+     t.regs → Stable u)
     (count start i : Nat) (k : BitVec 64 → Prog) (s : State) (stable : Stable s)
     (bound : i + count * (sz.elements * registers) ≤ limit)
-    (finish : ∀ t, Stable t → Checked ((k (structureLaneOffset sz (i + count * (sz.elements * registers)))).run t)) :
+    (finish : ∀ t, Stable t → Checked
+     ((k (structureLaneOffset sz (i + count * (sz.elements * registers)))).run t)) :
     Checked ((RangeTransfer.programFrom start count
       (fun r a rest => structureElements sz load base acc registers (rotateRegister rt r) a rest)
       (structureLaneOffset sz i) k).run s) := by
@@ -171,10 +188,12 @@ private theorem structureRepeatRange_checked (sz : StructureSize) (load : Bool) 
   | zero => simpa only [RangeTransfer.programFrom, Nat.zero_mul, Nat.add_zero] using finish s stable
   | succ count ih =>
     simp only [RangeTransfer.programFrom, structureElements, RangeTransfer.program]
-    refine structureElementRange_checked sz load base acc registers limit (rotateRegister rt start) Stable
+    refine structureElementRange_checked sz load base acc registers limit (rotateRegister rt start)
+        Stable
       read vectorFrame sz.elements 0 i _ s stable (by rw [Nat.succ_mul] at bound; omega) ?_
     intro t valid
-    refine ih (start + 1) (i + sz.elements * registers) t valid (by rw [Nat.succ_mul] at bound; omega) ?_
+    refine ih (start + 1) (i + sz.elements * registers) t valid
+        (by rw [Nat.succ_mul] at bound; omega) ?_
     intro u kept
     simpa only [show i + sz.elements * registers + count * (sz.elements * registers) =
       i + (count + 1) * (sz.elements * registers) by rw [Nat.succ_mul]; omega] using finish u kept
@@ -186,7 +205,8 @@ theorem structureTransfers_noME (sz : StructureSize) (shape : StructureShape) (l
     (stable : Stable s)
     (read : ∀ i < shape.repeats * (sz.elements * shape.registers), ∀ e r t, Stable t →
       StructureLaneOutcome sz load (base + structureLaneOffset sz i) acc e r t Stable)
-    (vectorFrame : ∀ t u, Stable t → u.mem = t.mem → withoutVectorRegs u.regs = withoutVectorRegs t.regs → Stable u)
+    (vectorFrame : ∀ t u, Stable t → u.mem = t.mem → withoutVectorRegs u.regs = withoutVectorRegs
+     t.regs → Stable u)
     (finish : ∀ addr t, Stable t → ∃ u, (k addr).run t = .ok () u) :
     NoME (structureTransfers sz shape load base acc rt 0#64 k).run s ∧
       NoSee ((structureTransfers sz shape load base acc rt 0#64 k).run s) := by
@@ -221,7 +241,9 @@ theorem structureBase_noME (sites : List Nat) (load : Bool) (rn : BitVec 5) (tag
       SimdMemoryAddress rn (structureAccessBaseState sites t) address before →
       let p := k (structureAccessDescriptor sites load tag t) address
       NoME p.run before ∧ NoSee (p.run before)) :
-    NoME (structureBaseProg sites load rn tag k).run s ∧ NoSee ((structureBaseProg sites load rn tag k).run s) := by
+    NoME (structureBaseProg sites load rn tag k).run s ∧ NoSee
+        ((structureBaseProg sites load rn tag k).run s) :=
+      by
   unfold structureBaseProg
   refine outcomes_of_eq (checkAdvSimd_run _ s cfg.el0 cfg.noAArch32Above cfg.aa64el0).symm
     (sailBind_noME_noSee _ _ _ ((advSimdAccessEdge_iff s).1 fp) ?_)
@@ -230,7 +252,8 @@ theorem structureBase_noME (sites : List Nat) (load : Bool) (rn : BitVec 5) (tag
   apply noME_noSee_of_checked
   simp only [BtiStep.run_bumps, accASIMDProg_run]
   exact baseProg_checked rn _ (structureAccessBaseState sites t) (stack t enabled)
-    (fun isSP aligned => checked_of_noME_noSee (payload t _ _ enabled (.inl ⟨isSP, aligned, rfl, rfl⟩)))
+    (fun isSP aligned => checked_of_noME_noSee
+     (payload t _ _ enabled (.inl ⟨isSP, aligned, rfl, rfl⟩)))
     (fun isGPR => checked_of_noME_noSee (payload t _ _ enabled (.inr ⟨isGPR, rfl, rfl⟩)))
 
 theorem structureExit_returns (rn : BitVec 5) (post : Option (BitVec 5)) (base stride : BitVec 64)

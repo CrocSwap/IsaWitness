@@ -11,7 +11,8 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Exception.Drive IsaWitness.Std.Translate.Proof
+open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Exception.Drive
+    IsaWitness.Std.Translate.Proof
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
@@ -83,13 +84,15 @@ private theorem qarma3Sub_returns (value : BitVec 64) (s : State) : Returns (PAC
   intro i acc current
   exact returns_pure _ _
 
-private theorem shuffle_returns (value : BitVec 64) (s : State) : Returns
-    (PACCellShuffle value) s := by
+private theorem shuffle_returns (value : BitVec 64) (s : State) : Returns (PACCellShuffle value) s
+    :=
+  by
   unfold PACCellShuffle
   exact returns_bind (returns_draw 1276 64 s) fun _ _ => returns_pure _ _
 
 private theorem invShuffle_returns (value : BitVec 64) (s : State) : Returns
-    (PACCellInvShuffle value) s := by
+    (PACCellInvShuffle value) s :=
+  by
   unfold PACCellInvShuffle
   exact returns_bind (returns_draw 1275 64 s) fun _ _ => returns_pure _ _
 
@@ -120,8 +123,9 @@ private theorem tweak_returns (value : BitVec 64) (s : State) : Returns (TweakSh
   repeat (refine returns_bind (tweakRotate_returns _ _) fun _ _ => ?_)
   exact returns_pure _ _
 
-private theorem tweakInv_returns (value : BitVec 64) (s : State) : Returns
-    (TweakInvShuffle value) s := by
+private theorem tweakInv_returns (value : BitVec 64) (s : State) : Returns (TweakInvShuffle value) s
+    :=
+  by
   unfold TweakInvShuffle
   refine returns_bind (returns_draw 1287 64 s) fun _ t => ?_
   repeat (refine returns_bind (tweakInvRotate_returns _ _) fun _ _ => ?_)
@@ -196,8 +200,11 @@ theorem computePACQARMA3_frame (data modifier key0 key1 value : BitVec 64) (s t 
     Register.RC.set (Vector.replicate 5 0#64) s.regs at regs
   calc
     Register.RC.set (Register.RC.get s.regs) t.regs =
-        Register.RC.set (Register.RC.get s.regs) (Register.RC.set (Vector.replicate 5 0#64) t.regs) := rfl
-    _ = Register.RC.set (Register.RC.get s.regs) (Register.RC.set (Vector.replicate 5 0#64) s.regs) :=
+        Register.RC.set (Register.RC.get s.regs) (Register.RC.set (Vector.replicate 5 0#64) t.regs)
+            :=
+          rfl
+    _ = Register.RC.set (Register.RC.get s.regs) (Register.RC.set (Vector.replicate 5 0#64) s.regs)
+        :=
       congrArg (Register.RC.set (Register.RC.get s.regs)) regs
     _ = s.regs := by cases s.regs; rfl
 
@@ -206,7 +213,8 @@ non-generic pointer-authentication computation. -/
 theorem computePAC_auth_qarma3 (data modifier key0 key1 : BitVec 64) (s : State)
     (noImp : featureAt s.regs .FEAT_PACIMP = false)
         (qarma3 : featureAt s.regs .FEAT_PACQARMA3 = true) :
-    ComputePAC data modifier key0 key1 false s = ComputePACQARMA data modifier key0 key1 true s := by
+    ComputePAC data modifier key0 key1 false s = ComputePACQARMA data modifier key0 key1 true s :=
+      by
   simp only [ComputePAC, UsePACIMP, HavePACIMPAuth, UsePACQARMA3, HavePACQARMA3Auth,
     feature_run, noImp, qarma3, Bind.bind, EStateM.bind, Bool.false_eq_true, ↓reduceIte]
 

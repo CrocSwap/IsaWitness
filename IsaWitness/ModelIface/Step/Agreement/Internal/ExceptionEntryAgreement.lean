@@ -20,7 +20,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionEntryAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 open IsaWitness.Std.SimdAccess IsaWitness.Std.Regime
 open IsaWitness.Std.UserView (ResRel agree_mono')
 set_option autoImplicit false
@@ -115,7 +116,8 @@ private structure EntryActions (V : List Loc) : Prop where
   report : ∀ e el, ActionAgreement V SameNonRegs (AArch64_ReportException e el)
   vbar : ∀ el, ActionAgreement V SameNonRegs (VBAR_read el)
   vbarCurrent : ActionAgreement V SameNonRegs (VBAR_read__1 ())
-  brbe : ∀ e ret target el syscall, ActionAgreement V SameNonRegs (BRBEException e ret target el syscall)
+  brbe : ∀ e ret target el syscall, ActionAgreement V SameNonRegs
+      (BRBEException e ret target el syscall)
   exlock : ActionAgreement V SameNonRegs (GetCurrentEXLOCKEN ())
   spsr : ∀ w : BitVec 64, ActionAgreement V SameNonRegs (SPSR_set w)
   elr : ∀ w, ActionAgreement V SameNonRegs (ELR_set__1 w)
@@ -130,7 +132,8 @@ private theorem takeExceptionSource_agreement {V : List Loc}
     (a : EntryActions V) (el : BitVec 2) (e : ExceptionRecord) (pc : BitVec 64) (offset : Int) :
     ActionAgreement V SameNonRegs (AArch64_TakeException el e pc offset) := by
   have c := agreeClosed V
-  have feature (f : Feature) : ActionAgreement V SameNonRegs (IsFeatureImplemented f) := feature_agreement feat f
+  have feature (f : Feature) : ActionAgreement V SameNonRegs (IsFeatureImplemented f) :=
+    feature_agreement feat f
   have query (w : Unpredictable) : ActionAgreement V SameNonRegs (ConstrainUnpredictableBool w) :=
     drawZeroUpper_agreement
   have endAction : ActionAgreement V SameNonRegs (EndOfInstruction ()) := ActionAgreement.throw _
@@ -184,8 +187,12 @@ private theorem takeExceptionSource_agreement {V : List Loc}
         | exact checkpointRead_agree tx hr
         | exact agree_b64 hr .SCR_EL3 scr
         | exact agree_b64 hr .HCR_EL2 hcr)
-    | (ev_head ArmFull.writeReg; first | exact writePstate_agreement _ | exact entryBType_agreement _)
-    | (ev_head PreSail.writeReg; first | exact writePstate_agreement _ | exact entryBType_agreement _)
+    | (ev_head ArmFull.writeReg; first
+        | exact writePstate_agreement _
+        | exact entryBType_agreement _)
+    | (ev_head PreSail.writeReg; first
+        | exact writePstate_agreement _
+        | exact entryBType_agreement _)
     | (ev_head ArmFull.assert; exact assert_agreement _ _)
     | (ev_head undefined_bool_at; exact c.chooseAt .bool _)
     | ev_unfold_head
@@ -211,9 +218,11 @@ public theorem takeException_agreement {V : List Loc} (mem : ∀ l ∈ reads, l 
   have branch : ∀ l ∈ branchReads, l ∈ V := fun l h => tx l (List.mem_append_right _ h)
   have checkpoint : ∀ l ∈ checkpointReads, l ∈ V := fun l h => tx l (List.mem_append_left _ h)
   have txState : Loc.field .TSTATE ∈ V :=
-    checkpoint _ (List.mem_append_right _ (List.mem_append_left _ (List.mem_append_left _ (by decide))))
+    checkpoint _ (List.mem_append_right _
+                  (List.mem_append_left _ (List.mem_append_left _ (by decide))))
   have usingArch32 := ExceptionDebugAgreement.usingA32 dm
-  refine takeExceptionSource_agreement pst (rg _ (by decide)) txState (rg _ (by decide)) (rg _ (by decide))
+  refine takeExceptionSource_agreement pst (rg _ (by decide)) txState (rg _ (by decide))
+      (rg _ (by decide))
       ?_ el er pc off
   exact {
     haveEl := haveEl_agreement rg

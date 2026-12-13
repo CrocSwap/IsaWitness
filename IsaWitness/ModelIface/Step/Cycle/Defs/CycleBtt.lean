@@ -1,4 +1,5 @@
-/- BttPreserved B1: cycle pieces with the premise-gated calls cut out (roots for source_projection_frame). -/
+/- BttPreserved B1: cycle pieces with the premise-gated calls cut out
+    (roots for source_projection_frame). -/
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleStmt
 

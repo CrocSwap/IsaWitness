@@ -44,9 +44,12 @@ private theorem hintUnallocated (op : BitVec 3) (s : State)
   obtain ⟨value, picked⟩ : ∃ v, undefined_SystemHintOp (nextLabel 4018 s) () (bumpState 4018 s) =
       .ok v (bumpState 4018 s) := ⟨_, rfl⟩
   rcases other with rfl | rfl <;>
-    simp (config := {decide := true}) only [decode_hint_aarch64_instrs_system_hints, ArmFull.occLabel,
-      occLabel_run, picked, Sail.BitVec.castWidth_eq, Sail.BitVec.extractLsb, Sail.BitVec.slice, BitVec.extractLsb,
-      BitVec.setWidth_eq, Nat.reduceSub, Nat.reduceAdd, BitVec.reduceBEq, Bool.false_eq_true, ↓reduceIte,
+    simp (config := {decide := true}) only [decode_hint_aarch64_instrs_system_hints,
+                                            ArmFull.occLabel,
+      occLabel_run, picked, Sail.BitVec.castWidth_eq, Sail.BitVec.extractLsb, Sail.BitVec.slice,
+          BitVec.extractLsb,
+      BitVec.setWidth_eq, Nat.reduceSub, Nat.reduceAdd, BitVec.reduceBEq, Bool.false_eq_true,
+          ↓reduceIte,
       bind, EStateM.bind, EndOfInstruction, sailThrow, PreSail.sailThrow, throw, throwThe,
       MonadExceptOf.throw, EStateM.throw]
   all_goals cases __ArmCertEndOfDecode () (bumpState 4018 s) <;> rfl
@@ -64,8 +67,10 @@ local macro "unallocated_hint_dispatch" : tactic =>
       Sail.BitVec.slice, Sail.BitVec.access, Sail.BitVec.join1, BitVec.extractLsb,
       BitVec.reduceBEq, Nat.reduceSub, Nat.reduceAdd, Nat.reduceMod, Bool.and_true, Bool.and_false,
       Bool.true_and, Bool.false_and, Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or,
-      Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte, ↓reduceDIte, pure, EStateM.pure,
-      pure_bind, EStateM.bind, bind, PreSail.readReg_apply, PreSail.writeReg_apply, see63, see65, seeOverwrite,
+      Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte, ↓reduceDIte, pure,
+          EStateM.pure,
+      pure_bind, EStateM.bind, bind, PreSail.readReg_apply, PreSail.writeReg_apply, see63, see65,
+          seeOverwrite,
       autiaHintSlices.1, autiaHintSlices.2, autibHintSlices.1, autibHintSlices.2]
     all_goals try rfl))
 
@@ -90,11 +95,13 @@ theorem autiaAlias_exact {real : Type} [SailReal real] (s : State)
     (__DecodeExecute (real := real) .__A64 (Autia.encode ⟨0#1,1#1⟩)) s =
       EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => EndOfInstruction ()) (BtiStep.bumpsState [4018] {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}) := by
   let retry : State := {s with regs := Register.SEE.set 63 s.regs}
-  have raw := Autia.decode_eq (featureAt s.regs .FEAT_BTI) real ⟨0#1,1#1⟩ s.regs._PC.toNat s ready rfl
+  have raw := Autia.decode_eq (featureAt s.regs .FEAT_BTI) real ⟨0#1,1#1⟩ s.regs._PC.toNat s ready
+      rfl
   have see : __DecodeA64 (real := real) s.regs._PC.toNat (Autia.encode ⟨0#1,1#1⟩) s =
       .error (.User (.Error_See "HINT")) retry := raw
   rw [decodeExecute_eq_of_see _ s retry off "HINT" see]
-  rw [executeA64_whenNotHalted _ _ (show haltedAt retry.regs = false from (show haltedAt s.regs = false from haltedAt_of_off off))]
+  rw [executeA64_whenNotHalted _ _ (show haltedAt retry.regs = false from
+                                    (show haltedAt s.regs = false from haltedAt_of_off off))]
   have source : __DecodeA64 (real := real) retry.regs._PC.toNat (Autia.encode ⟨0#1,1#1⟩) retry =
       decode_hint_aarch64_instrs_system_hints 5#3 1#4
         {s with regs := Register.SEE.set 104 s.regs} := autiaAlias_dispatch s
@@ -108,11 +115,13 @@ theorem autibAlias_exact {real : Type} [SailReal real] (s : State)
     (__DecodeExecute (real := real) .__A64 (Autib.encode ⟨0#1,1#1⟩)) s =
       EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => EndOfInstruction ()) (BtiStep.bumpsState [4018] {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}) := by
   let retry : State := {s with regs := Register.SEE.set 65 s.regs}
-  have raw := Autib.decode_eq (featureAt s.regs .FEAT_BTI) real ⟨0#1,1#1⟩ s.regs._PC.toNat s ready rfl
+  have raw := Autib.decode_eq (featureAt s.regs .FEAT_BTI) real ⟨0#1,1#1⟩ s.regs._PC.toNat s ready
+      rfl
   have see : __DecodeA64 (real := real) s.regs._PC.toNat (Autib.encode ⟨0#1,1#1⟩) s =
       .error (.User (.Error_See "HINT")) retry := raw
   rw [decodeExecute_eq_of_see _ s retry off "HINT" see]
-  rw [executeA64_whenNotHalted _ _ (show haltedAt retry.regs = false from (show haltedAt s.regs = false from haltedAt_of_off off))]
+  rw [executeA64_whenNotHalted _ _ (show haltedAt retry.regs = false from
+                                    (show haltedAt s.regs = false from haltedAt_of_off off))]
   have source : __DecodeA64 (real := real) retry.regs._PC.toNat (Autib.encode ⟨0#1,1#1⟩) retry =
       decode_hint_aarch64_instrs_system_hints 7#3 1#4
         {s with regs := Register.SEE.set 104 s.regs} := autibAlias_dispatch s

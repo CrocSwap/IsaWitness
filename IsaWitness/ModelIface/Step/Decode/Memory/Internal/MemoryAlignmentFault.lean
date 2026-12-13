@@ -16,7 +16,8 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Mem.Store IsaWitness.Std.Translate IsaWitness.Std.Regime IsaWitness.Std.LdstKit
+open IsaWitness.Std IsaWitness.Std.Mem.Store IsaWitness.Std.Translate IsaWitness.Std.Regime
+    IsaWitness.Std.LdstKit
 
 namespace IsaWitness.Std.Translate.Proof
 set_option autoImplicit false
@@ -47,7 +48,8 @@ theorem unalignedLse2_run {s : State} {va : BitVec 64} {acc : AccessDescriptor} 
         else if (acc.acqsc || acc.acqpc || acc.relsc) && (_get_SCTLRType_nAA (sctlr0 s.regs) == 0#1)
         then !inQuantity16Flag va n else false) ∧ Frame s t) := by
   unfold AArch64_UnalignedAccessFaults
-  refine Runs.bind (runs_of_runVal (alignmentEnforced_det s el0) memory.noAlignCheck rfl fun t frame => ?_)
+  refine Runs.bind
+      (runs_of_runVal (alignmentEnforced_det s el0) memory.noAlignCheck rfl fun t frame => ?_)
   have notGcs : (acc.acctype == .AccessType_GCS) = false := by rw [gpr]; rfl
   simp only [Bool.false_eq_true, ite_false, notGcs, noRcw, noLs64]
   have lse : HaveLSE2Ext () t = .ok true t := by
@@ -61,12 +63,14 @@ theorem unalignedLse2_run {s : State} {va : BitVec 64} {acc : AccessDescriptor} 
       simp only [Bool.not_true, Bool.false_eq_true, ite_false, pure_bind]
       let after := bumpState 667 (skipState (regime0Sites t.regs) t)
       have query := sctlr1_run t (frame.1.symm ▸ el0) (frame.1.symm ▸ no32) (frame.1.symm ▸ aa64)
-      have afterFrame : Frame s after := frame.trans ((frame_skip _ _).trans (IsaWitness.Std.Mem.Store.frame_bump _ _))
+      have afterFrame : Frame s after :=
+        frame.trans ((frame_skip _ _).trans (IsaWitness.Std.Mem.Store.frame_bump _ _))
       refine Runs.bind ⟨sctlr0 t.regs, after, query, ?_⟩
       simp only [frame.1]
       cases check : _get_SCTLRType_nAA (sctlr0 s.regs) == 0#1
       · exact Runs.pure ⟨rfl, afterFrame⟩
-      · exact Runs.bind ⟨inQuantity16Flag va n, after, quantity16_run va n bound after, Runs.pure ⟨rfl, afterFrame⟩⟩
+      · exact Runs.bind ⟨inQuantity16Flag va n, after, quantity16_run va n bound after,
+                         Runs.pure ⟨rfl, afterFrame⟩⟩
   · simp only [ite_true]
     refine Runs.bind ⟨true, t, lse, ?_⟩
     simp only [Bool.not_true, Bool.false_eq_true, ite_false, pure_bind]
@@ -86,16 +90,21 @@ theorem alignmentFault_record (acc : AccessDescriptor) (s : State) (noLs64 : acc
     Runs (AlignmentFault acc) s (fun fault t =>
       Exception.TranslationFaultShape fault ∧ fault.access = acc ∧ Frame s t) := by
   unfold AlignmentFault
-  refine Runs.bind (Runs.frameOk (FrameOk.bind (FrameOk.occ 1251) FrameOk.undefFR) fun _ t outer => ?_)
+  refine Runs.bind
+      (Runs.frameOk (FrameOk.bind (FrameOk.occ 1251) FrameOk.undefFR) fun _ t outer => ?_)
   dsimp only
   refine Runs.bind ((alignmentGpc_record t).mono fun gpc u effect => ?_)
-  exact Runs.pure ⟨⟨Or.inr (Or.inr (Or.inr (Or.inr rfl))), by change (0 : Int) ≤ 0; decide, by change (0 : Int) ≤ 3; decide, rfl, effect.1, noLs64⟩,
+  exact Runs.pure
+      ⟨⟨Or.inr (Or.inr (Or.inr (Or.inr rfl))), by change (0 : Int) ≤ 0; decide,
+        by change (0 : Int) ≤ 3; decide, rfl, effect.1, noLs64⟩,
     rfl, outer.trans effect.2⟩
 
 theorem alignmentAbort_taken {s : State} (acc : AccessDescriptor) (va : BitVec 64)
     (noLs64 : acc.ls64 = false)
     (entry : DataAbortEntry s acc) :
-    ∃ final, (AlignmentFault acc >>= AArch64_Abort va) s = .error (.User (.Error_ExceptionTaken ())) final := by
+    ∃ final, (AlignmentFault acc >>= AArch64_Abort va) s = .error (.User (.Error_ExceptionTaken ()))
+        final :=
+      by
   obtain ⟨fault, before, record, shape, access, frame⟩ := alignmentFault_record acc s noLs64
   obtain ⟨final, taken⟩ := entry va fault before shape access frame.1
   exact ⟨final, (bind_okS record).trans taken⟩
@@ -112,7 +121,9 @@ private theorem memRead2_alignmentFault_taken {s : State} {va : BitVec 64} {n : 
     {acc : AccessDescriptor} (pair highFirst : Bool)
     (guard : alignmentAbortGuard s va n acc pair)
     (noLs64 : acc.ls64 = false) (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
-    ∃ final, Mem_read__2 va n acc pair highFirst s = .error (.User (.Error_ExceptionTaken ())) final := by
+    ∃ final, Mem_read__2 va n acc pair highFirst s = .error (.User (.Error_ExceptionTaken ())) final
+        :=
+      by
   let Taken (result : EStateM.Result (Sail.Error exception) State (BitVec (n * 8))) :=
     ∃ final, result = .error (.User (.Error_ExceptionTaken ())) final
   change Taken (Mem_read__2 va n acc pair highFirst s)
@@ -149,7 +160,9 @@ theorem memSet2_alignmentFault_taken {s : State} {va : BitVec 64} {n : Nat} {acc
     (pair highFirst : Bool) (value : BitVec (n * 8))
     (guard : alignmentAbortGuard s va n acc pair)
     (noLs64 : acc.ls64 = false) (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
-    ∃ final, Mem_set__2 va n acc pair highFirst value s = .error (.User (.Error_ExceptionTaken ())) final := by
+    ∃ final, Mem_set__2 va n acc pair highFirst value s = .error (.User (.Error_ExceptionTaken ()))
+        final :=
+      by
   let Taken (result : EStateM.Result (Sail.Error exception) State Unit) :=
     ∃ final, result = .error (.User (.Error_ExceptionTaken ())) final
   change Taken (Mem_set__2 va n acc pair highFirst value s)

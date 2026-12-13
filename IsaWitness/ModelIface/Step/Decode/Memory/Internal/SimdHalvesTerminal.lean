@@ -22,15 +22,16 @@ set_option autoImplicit false
 set_option maxHeartbeats 2200000
 set_option maxRecDepth 18000
 
-private theorem normalOrTakenWith_map {terminal : State → Prop} {α β : Type}
-    (f : α → β) {m : SailM α} {s : State}
+private theorem normalOrTakenWith_map {terminal : State → Prop} {α β : Type} (f : α → β)
+    {m : SailM α} {s : State}
     {P : α → State → Prop} (read : NormalOrTakenWith terminal m s P) :
     NormalOrTakenWith terminal (f <$> m) s (fun b t => ∃ a, b = f a ∧ P a t) := by
   rcases read with ⟨a, t, completed, h⟩ | ⟨t, fault, ended⟩
   · exact Or.inl ⟨f a, t, by simp only [Functor.map, EStateM.map, completed], a, rfl, h⟩
   · exact Or.inr ⟨t, by simp only [Functor.map, EStateM.map, fault], ended⟩
 
-private theorem read2_simdHalves_normal_or_taken_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64}
+private theorem read2_simdHalves_normal_or_taken_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c) (data : DataLoadAcc acc)
     (memory : MemPremises s) (pair : Bool) (eightAligned : va.toNat % 8 = 0)
     (simd : acc.acctype = .AccessType_ASIMD)
@@ -38,15 +39,18 @@ private theorem read2_simdHalves_normal_or_taken_with_terminal {terminal : State
     (unordered : (acc.acqsc || acc.acqpc || acc.relsc) = false)
     (Stable : State → Prop)
     (first : ∀ t, Frame s t →
-      NormalOrTakenWith terminal (AArch64_MemSingle_read__1 va 8 acc (IsAligned__1 va (if pair then 8 else 16)) pair) t
+      NormalOrTakenWith terminal
+          (AArch64_MemSingle_read__1 va 8 acc (IsAligned__1 va (if pair then 8 else 16)) pair) t
         (fun _ u => u.regs = s.regs ∧ Stable u))
     (second : ∀ t, t.regs = s.regs → Stable t →
       NormalOrTakenWith terminal (AArch64_MemSingle_read__1 (BitVec.addInt va 8) 8 acc
         (IsAligned__1 va (if pair then 8 else 16)) pair) t (fun _ u => u.regs = s.regs)) :
-    NormalOrTakenWith terminal (Mem_read__2 va 16 acc pair false) s (fun _ t => t.regs = s.regs) := by
+    NormalOrTakenWith terminal (Mem_read__2 va 16 acc pair false) s (fun _ t => t.regs = s.regs) :=
+      by
   let aligned := IsAligned__1 va (if pair then 8 else 16)
   have h8 : IsAligned__1 va 8 = true := isAligned1_of va 8 (by decide) eightAligned
-  have two : (acc.acctype == .AccessType_ASIMD && (16 : Nat) == 16 && IsAligned__1 va 8) = true := by
+  have two : (acc.acctype == .AccessType_ASIMD && (16 : Nat) == 16 && IsAligned__1 va 8) = true :=
+    by
     rw [simd, h8]; rfl
   have hbe : LdstKit.bigEnd s.regs = false := by
     rw [data.be] at little
@@ -62,7 +66,8 @@ private theorem read2_simdHalves_normal_or_taken_with_terminal {terminal : State
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
     (Runs.frameOk (FrameOk.bind (FrameOk.occ 1641)
       (fun label => FrameOk.map (Sail.BitVec.castWidth (m := 16 * 8))
-        (FrameOk.undefBvAt label (Sail.Int.toNatChecked ((16 : Int) * 8))))) (fun _ _ f => f))) fun _ u f2 => ?_
+        (FrameOk.undefBvAt label (Sail.Int.toNatChecked ((16 : Int) * 8))))) (fun _ _ f => f))) fun
+        _ u f2 => ?_
   have beforeGate := f1.trans f2
   have gate : Runs (if !aligned then AArch64_UnalignedAccessFaults acc va 16 else pure false)
       u (fun flag next => flag = false ∧ Frame u next) :=
@@ -75,7 +80,8 @@ private theorem read2_simdHalves_normal_or_taken_with_terminal {terminal : State
   refine normalOrTakenWith_bind (P := fun _ t => t.regs = s.regs) ?_ fun _ after finalRegs => ?_
   · refine normalOrTakenWith_bind (normalOrTakenWith_map _ (first before ready)) fun low midway lowPost => ?_
     obtain ⟨_, _, midRegs, stable⟩ := lowPost
-    refine normalOrTakenWith_bind (normalOrTakenWith_map _ (second midway midRegs stable)) fun high finish highPost => ?_
+    refine normalOrTakenWith_bind (normalOrTakenWith_map _ (second midway midRegs stable)) fun high
+        finish highPost => ?_
     obtain ⟨_, _, sameRegs⟩ := highPost
     exact Or.inl ⟨_, _, rfl, sameRegs⟩
   rw [data.be]
@@ -90,22 +96,27 @@ private theorem read2_simdHalves_normal_or_taken_with_terminal {terminal : State
   obtain ⟨rfl, rfl⟩ := result
   exact Or.inl ⟨_, _, rfl, (frame_bigEndState after).1.trans finalRegs⟩
 
-private theorem set2_simdHalves_normal_or_taken_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64}
+private theorem set2_simdHalves_normal_or_taken_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c) (store : StoreAcc acc)
     (memory : MemPremises s) (pair : Bool) (eightAligned : va.toNat % 8 = 0)
     (simd : acc.acctype = .AccessType_ASIMD)
         (little : runVal (BigEndian acc.acctype) s = some false)
     (v : BitVec 128) (Stable : State → Prop)
     (first : ∀ (value : BitVec 64) t, Frame s t →
-      NormalOrTakenWith terminal (AArch64_MemSingle_set__1 va 8 acc (IsAligned__1 va (if pair then 8 else 16)) pair value) t
+      NormalOrTakenWith terminal
+          (AArch64_MemSingle_set__1 va 8 acc (IsAligned__1 va (if pair then 8 else 16)) pair value)
+              t
         (fun _ u => u.regs = s.regs ∧ Stable u))
     (second : ∀ (value : BitVec 64) t, t.regs = s.regs → Stable t →
       NormalOrTakenWith terminal (AArch64_MemSingle_set__1 (BitVec.addInt va 8) 8 acc
         (IsAligned__1 va (if pair then 8 else 16)) pair value) t (fun _ t => t.regs = s.regs)) :
-    NormalOrTakenWith terminal (Mem_set__2 va 16 acc pair false v) s (fun _ t => t.regs = s.regs) := by
+    NormalOrTakenWith terminal (Mem_set__2 va 16 acc pair false v) s (fun _ t => t.regs = s.regs) :=
+      by
   let aligned := IsAligned__1 va (if pair then 8 else 16)
   have h8 : IsAligned__1 va 8 = true := isAligned1_of va 8 (by decide) eightAligned
-  have two : (acc.acctype == .AccessType_ASIMD && (16 : Nat) == 16 && IsAligned__1 va 8) = true := by
+  have two : (acc.acctype == .AccessType_ASIMD && (16 : Nat) == 16 && IsAligned__1 va 8) = true :=
+    by
     rw [simd, h8]; rfl
   have hbe : LdstKit.bigEnd s.regs = false := by
     rw [store.be] at little
@@ -139,7 +150,8 @@ private theorem set2_simdHalves_normal_or_taken_with_terminal {terminal : State 
   rw [littleAt] at endian
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run
     (⟨false, LdstKit.bigEndState before, endian, rfl, rfl⟩ :
-      Runs (BigEndian .AccessType_GPR) before (fun big t => big = false ∧ t = LdstKit.bigEndState before)))
+      Runs (BigEndian .AccessType_GPR) before (fun big t => big = false ∧ t = LdstKit.bigEndState
+                                               before)))
     fun _ endianState endianPost => ?_
   obtain ⟨rfl, rfl⟩ := endianPost
   simp only [Bool.false_eq_true, ite_false, pure_bind]
@@ -163,7 +175,8 @@ private theorem set2_simdHalves_normal_or_taken_with_terminal {terminal : State 
   exact second _ middle firstPost.1 firstPost.2
 
 
-private theorem readSimdHalf_normal_or_fault_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
+private theorem readSimdHalf_normal_or_fault_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
     (scope : InScope s va acc c) (data : DataLoadAcc acc)
     (memory : MemPremises s) (simd : acc.acctype = .AccessType_ASIMD) (aligned pair : Bool)
     (quantity : inQuantity16 va 8) (unordered : (acc.acqsc || acc.acqpc || acc.relsc) = false)
@@ -185,23 +198,29 @@ private theorem readSimdHalf_normal_or_fault_with_terminal {terminal : State →
     subst selected
     obtain ⟨ordinary, bound, bytes⟩ :=
       backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome
-    exact ⟨pa, attrs, ng, gp, outcome, ordinary, bound, fun i hi => Option.isSome_iff_exists.mpr (bytes i hi)⟩
-  · exact Or.inr (memSingleRead_fault_taken_with_terminal terminal s va 8 acc aligned pair width quantity memory.lse2 memory.noMTE2
+    exact ⟨pa, attrs, ng, gp, outcome, ordinary, bound,
+           fun i hi => Option.isSome_iff_exists.mpr (bytes i hi)⟩
+  · exact Or.inr
+      (memSingleRead_fault_taken_with_terminal terminal s va 8 acc aligned pair width quantity memory.lse2 memory.noMTE2
       (translateData_fault_taken_with_terminal scope data.data aligned faults entry))
 
 /-- A 16-byte AdvSIMD load on an 8-byte boundary executes the two actual model reads.
 The scope and RAM requirements for the second half apply after the first one completes. -/
-theorem memRead2_simdHalves_normal_or_fault_regs_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
+theorem memRead2_simdHalves_normal_or_fault_regs_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
     (scope : InScope s va acc c) (data : DataLoadAcc acc) (memory : MemPremises s)
     (pair : Bool) (eightAligned : va.toNat % 8 = 0) (simd : acc.acctype = .AccessType_ASIMD)
     (little : runVal (BigEndian acc.acctype) s = some false)
     (unordered : (acc.acqsc || acc.acqpc || acc.relsc) = false)
-    (firstBacking : ∀ alt ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va (if pair then 8 else 16))) va).alts,
+    (firstBacking : ∀ alt ∈ (translate c (memOf s)
+                             (accessOf acc (IsAligned__1 va (if pair then 8 else 16))) va).alts,
       ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
         (∀ i < 8, isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56 ∧
           ReadBacked 8 pa {s with mem := applyUpdate c.ee s.mem alt.update})
     (secondBacking : ∀ low t,
-      ReadPost s (translate c (memOf s) (accessOf acc (IsAligned__1 va (if pair then 8 else 16))) va) c.ee 8 low t →
+      ReadPost s
+          (translate c (memOf s) (accessOf acc (IsAligned__1 va (if pair then 8 else 16))) va) c.ee
+              8 low t →
       InScope t (BitVec.addInt va 8) acc c ∧
         ∀ alt ∈ (translate c (memOf t) (accessOf acc (IsAligned__1 va (if pair then 8 else 16)))
           (BitVec.addInt va 8)).alts, ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
@@ -209,20 +228,25 @@ theorem memRead2_simdHalves_normal_or_fault_regs_with_terminal {terminal : State
               ReadBacked 8 pa {t with mem := applyUpdate c.ee t.mem alt.update})
     (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith terminal t acc) :
     (∃ value final, Mem_read__2 va 16 acc pair false s = .ok value final ∧ final.regs = s.regs) ∨
-      ∃ final, Mem_read__2 va 16 acc pair false s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final := by
+      ∃ final, Mem_read__2 va 16 acc pair false s = .error (.User (.Error_ExceptionTaken ())) final
+          ∧ terminal final :=
+        by
   let aligned := IsAligned__1 va (if pair then 8 else 16)
   obtain ⟨firstQuantity, secondQuantity⟩ := simdHalf_quantities eightAligned
-  have raw := read2_simdHalves_normal_or_taken_with_terminal (terminal := terminal) scope data memory pair eightAligned simd little unordered
+  have raw := read2_simdHalves_normal_or_taken_with_terminal (terminal := terminal) scope data
+      memory pair eightAligned simd little unordered
     (fun t => ∃ low, ReadPost s (translate c (memOf s) (accessOf acc aligned) va) c.ee 8 low t) ?_ ?_
   case refine_1 =>
     intro t frame
     have here := inScope_same_regs_mem scope frame.1 frame.2.1
     have sameMem : memOf t = memOf s := by unfold memOf; rw [frame.2.1]
-    rcases readSimdHalf_normal_or_fault_with_terminal here data (simdHalf_memPremises scope memory frame.1)
+    rcases readSimdHalf_normal_or_fault_with_terminal here data
+        (simdHalf_memPremises scope memory frame.1)
       simd aligned pair firstQuantity unordered
       (by rw [sameMem]; intro alt member pa attrs ng gp outcome
           obtain ⟨ordinary, wrap, bytes⟩ := firstBacking alt member pa attrs ng gp outcome
-          exact ⟨ordinary, wrap, by unfold ReadBacked at bytes ⊢; simpa only [frame.2.1] using bytes⟩)
+          exact ⟨ordinary, wrap,
+                 by unfold ReadBacked at bytes ⊢; simpa only [frame.2.1] using bytes⟩)
       (entry t frame.1) with ⟨val, u, completed, post⟩ | fault
     · rw [sameMem] at post
       have same : u.regs = t.regs := by obtain ⟨_, _, _, _, _, _, _, regs, _⟩ := post; exact regs
@@ -231,8 +255,10 @@ theorem memRead2_simdHalves_normal_or_fault_regs_with_terminal {terminal : State
   case refine_2 =>
     intro t regs ⟨low, post⟩
     obtain ⟨here, backing⟩ := secondBacking low t post
-    rcases readSimdHalf_normal_or_fault_with_terminal here data (simdHalf_memPremises scope memory regs)
-      simd aligned pair secondQuantity unordered backing (entry t regs) with ⟨val, u, completed, post⟩ | fault
+    rcases readSimdHalf_normal_or_fault_with_terminal here data
+        (simdHalf_memPremises scope memory regs)
+      simd aligned pair secondQuantity unordered backing (entry t regs) with
+          ⟨val, u, completed, post⟩ | fault
     · obtain ⟨_, _, _, _, _, _, _, same, _⟩ := post
       exact Or.inl ⟨val, u, completed, same.trans regs⟩
     · exact Or.inr fault
@@ -241,7 +267,8 @@ theorem memRead2_simdHalves_normal_or_fault_regs_with_terminal {terminal : State
   · exact Or.inr fault
 
 set_option maxHeartbeats 1000000 in
-private theorem storeSimdHalf_normal_or_fault_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
+private theorem storeSimdHalf_normal_or_fault_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
     (scope : InScope s va acc c) (store : StoreAcc acc) (memory : MemPremises s)
     (simd : acc.acctype = .AccessType_ASIMD) (aligned pair : Bool) (value : BitVec 64)
     (pairAligned : pair = true → aligned = true) (quantity : inQuantity16 va 8)
@@ -261,51 +288,64 @@ private theorem storeSimdHalf_normal_or_fault_with_terminal {terminal : State �
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      exact ⟨pa, attrs, ng, gp, outcome, ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
+      exact ⟨pa, attrs, ng, gp, outcome,
+             ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
     cases pair
-    · refine normalOrTakenWith_of_run ((storeSingle_run (n := 8) aligned value scope store memory.lse2 memory.noMTE2
+    · refine normalOrTakenWith_of_run
+        ((storeSingle_run (n := 8) aligned value scope store memory.lse2 memory.noMTE2
         width quantity good).mono ?_)
       intro _ t post
       obtain ⟨selected, member, p, a, ng, gp, ran, regs, mem, _, _, other⟩ := post
       exact ⟨selected, member, p, a, ng, gp, ran, regs, mem, other⟩
     · have h : aligned = true := pairAligned rfl
       subst aligned
-      exact normalOrTakenWith_of_run (storePair_run (n := 8) value scope store memory.lse2 memory.noMTE2
+      exact normalOrTakenWith_of_run
+          (storePair_run (n := 8) value scope store memory.lse2 memory.noMTE2
         (.inl rfl) quantity good)
-  · exact Or.inr (memSingleSet_fault_taken_with_terminal terminal s va 8 acc aligned pair value width quantity
-      memory.lse2 memory.noMTE2 (translateData_fault_taken_with_terminal scope store.gpr aligned faults entry))
+  · exact Or.inr
+      (memSingleSet_fault_taken_with_terminal terminal s va 8 acc aligned pair value width quantity
+      memory.lse2 memory.noMTE2
+          (translateData_fault_taken_with_terminal scope store.gpr aligned faults entry))
 
 /-- A 16-byte AdvSIMD store on an 8-byte boundary executes two actual model writes.
 The second translation is scoped from the post-state of the first write. -/
-theorem memSet2_simdHalves_normal_or_fault_regs_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
+theorem memSet2_simdHalves_normal_or_fault_regs_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
     (scope : InScope s va acc c) (store : StoreAcc acc) (memory : MemPremises s)
     (pair : Bool) (eightAligned : va.toNat % 8 = 0) (simd : acc.acctype = .AccessType_ASIMD)
     (little : runVal (BigEndian acc.acctype) s = some false) (value : BitVec 128)
-    (firstRam : ∀ alt ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va (if pair then 8 else 16))) va).alts,
+    (firstRam : ∀ alt ∈ (translate c (memOf s)
+                         (accessOf acc (IsAligned__1 va (if pair then 8 else 16))) va).alts,
       ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
         (∀ i < 8, isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56)
     (secondRam : ∀ low t,
-      PairPost s (translate c (memOf s) (accessOf acc (IsAligned__1 va (if pair then 8 else 16))) va) c.ee 8 low t →
+      PairPost s
+          (translate c (memOf s) (accessOf acc (IsAligned__1 va (if pair then 8 else 16))) va) c.ee
+              8 low t →
       InScope t (BitVec.addInt va 8) acc c ∧
         ∀ alt ∈ (translate c (memOf t) (accessOf acc (IsAligned__1 va (if pair then 8 else 16)))
           (BitVec.addInt va 8)).alts, ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
             (∀ i < 8, isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56)
     (entry : ∀ t, t.regs = s.regs → DataAbortEntryWith terminal t acc) :
     (∃ final, Mem_set__2 va 16 acc pair false value s = .ok () final ∧ final.regs = s.regs) ∨
-      ∃ final, Mem_set__2 va 16 acc pair false value s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final := by
+      ∃ final, Mem_set__2 va 16 acc pair false value s = .error (.User (.Error_ExceptionTaken ()))
+          final ∧ terminal final :=
+        by
   let aligned := IsAligned__1 va (if pair then 8 else 16)
   have pairAligned : pair = true → aligned = true := by
     intro h
     subst pair
     exact isAligned1_of va 8 (by decide) eightAligned
   obtain ⟨firstQuantity, secondQuantity⟩ := simdHalf_quantities eightAligned
-  have raw := set2_simdHalves_normal_or_taken_with_terminal (terminal := terminal) scope store memory pair eightAligned simd little value
+  have raw := set2_simdHalves_normal_or_taken_with_terminal (terminal := terminal) scope store
+      memory pair eightAligned simd little value
     (fun t => ∃ low, PairPost s (translate c (memOf s) (accessOf acc aligned) va) c.ee 8 low t) ?_ ?_
   case refine_1 =>
     intro low t frame
     have here := inScope_same_regs_mem scope frame.1 frame.2.1
     have sameMem : memOf t = memOf s := by unfold memOf; rw [frame.2.1]
-    rcases storeSimdHalf_normal_or_fault_with_terminal here store (simdHalf_memPremises scope memory frame.1)
+    rcases storeSimdHalf_normal_or_fault_with_terminal here store
+        (simdHalf_memPremises scope memory frame.1)
       simd aligned pair low pairAligned firstQuantity (by rw [sameMem]; exact firstRam)
       (entry t frame.1) with ⟨out, u, completed, post⟩ | fault
     · rw [sameMem] at post
@@ -317,8 +357,10 @@ theorem memSet2_simdHalves_normal_or_fault_regs_with_terminal {terminal : State 
   case refine_2 =>
     intro high t regs ⟨low, post⟩
     obtain ⟨here, ram⟩ := secondRam low t post
-    rcases storeSimdHalf_normal_or_fault_with_terminal here store (simdHalf_memPremises scope memory regs)
-      simd aligned pair high pairAligned secondQuantity ram (entry t regs) with ⟨out, u, completed, post⟩ | fault
+    rcases storeSimdHalf_normal_or_fault_with_terminal here store
+        (simdHalf_memPremises scope memory regs)
+      simd aligned pair high pairAligned secondQuantity ram (entry t regs) with
+          ⟨out, u, completed, post⟩ | fault
     · obtain ⟨_, _, _, _, _, _, _, same, _⟩ := post
       exact Or.inl ⟨out, u, completed, same.trans regs⟩
     · exact Or.inr fault

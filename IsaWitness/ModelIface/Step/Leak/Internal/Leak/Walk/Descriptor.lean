@@ -60,7 +60,8 @@ set_option maxHeartbeats 800000
 
 def fetchOff (ee : BitVec 1) (wa : AddressDescriptor) (acc : AccessDescriptor)
     (fault : FaultRecord) (n : Nat) (ti : TranslationInfo) : SailM (FaultRecord × BitVec n) := do
-  ArmFull.assert (((n == 32) || (n == 64)) || (n == 128)) "sail-inputs/03-v8_base.sail:19945.41-19945.42"
+  ArmFull.assert (((n == 32) || (n == 64)) || (n == 128))
+      "sail-inputs/03-v8_base.sail:19945.41-19945.42"
   let _ ← PreSail.occLabel 1244
   let _ ← PreSail.occLabel 1245
   let read ← PhysMemRead wa (Sail.Int.toNatChecked (Int.ediv n 8)) acc (some ti)
@@ -75,16 +76,21 @@ theorem fetchOff_run (ee : BitVec 1) (wa : AddressDescriptor) (acc : AccessDescr
   have rme (t : IsaWitness.Std.State) (hr : t.regs = s.regs) : HaveRME () t = .ok false t :=
     rmeOffRun (by simpa only [WalkOff, hr] using off)
   unfold FetchDescriptor fetchOff
-  simp only [SailME.run, PreSail.PreSailME.run, ExceptT.run, ExceptT.mk, ExceptT.lift, ExceptT.bindCont,
-    Bind.bind, EStateM.bind, ExceptT.bind, liftM, monadLift, MonadLift.monadLift, assert, PreSail.assert,
+  simp only [SailME.run, PreSail.PreSailME.run, ExceptT.run, ExceptT.mk, ExceptT.lift,
+             ExceptT.bindCont,
+    Bind.bind, EStateM.bind, ExceptT.bind, liftM, monadLift, MonadLift.monadLift, assert,
+        PreSail.assert,
     Pure.pure, EStateM.pure, ExceptT.pure, Functor.map, EStateM.map, ExceptT.map]
   by_cases sizeOk : (((n == 32) || (n == 64)) || (n == 128)) = true
   · simp only [sizeOk, ite_true, EStateM.pure]
-    simp only [PreSail.occLabel, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, EStateM.bind, EStateM.map,
-      EStateM.pure, ExceptT.bindCont, undefined_bitvector_at, PreSail.undefined_bitvector_at, PreSail.chooseAt,
+    simp only [PreSail.occLabel, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet,
+               EStateM.bind, EStateM.map,
+      EStateM.pure, ExceptT.bindCont, undefined_bitvector_at, PreSail.undefined_bitvector_at,
+          PreSail.chooseAt,
       get, getThe, MonadStateOf.get, EStateM.get, Bind.bind, Pure.pure, pure]
     simp (disch := rfl) only [rme]
-    simp only [Bool.false_eq_true, ite_false, EStateM.bind, EStateM.map, EStateM.pure, ExceptT.bindCont,
+    simp only [Bool.false_eq_true, ite_false, EStateM.bind, EStateM.map, EStateM.pure,
+               ExceptT.bindCont,
       EStateM.modifyGet, (Quiet.physMemRetStatus _).eq]
     let occ := s.choiceOcc.insert 1244 (s.choiceOcc.getD 1244 0 + 1)
     generalize hr : PhysMemRead wa (Sail.Int.toNatChecked (Int.ediv n 8)) acc (some ti)
@@ -121,7 +127,8 @@ set_option maxHeartbeats 850000
 
 def swapOff {n : Nat} (f : FaultRecord) (old new : BitVec n) (ee : BitVec 1)
     (acc : AccessDescriptor) (ad : AddressDescriptor) (ti : TranslationInfo) : SailM
-        (FaultRecord × BitVec n) := do
+        (FaultRecord × BitVec n) :=
+      do
   let _ ← PreSail.occLabel 1406
   let _ ← PreSail.occLabel 1407
   let _ ← PreSail.occLabel 1408
@@ -145,15 +152,19 @@ theorem swapOff_run {n : Nat} (f : FaultRecord) (old new : BitVec n) (ee : BitVe
   have rme (t : IsaWitness.Std.State) (hr : t.regs = s.regs) : HaveRME () t = .ok false t :=
     rmeOffRun (by simpa only [WalkOff, hr] using off)
   unfold AArch64_MemSwapTableDesc swapOff
-  simp only [SailME.run, PreSail.PreSailME.run, ExceptT.run, ExceptT.mk, ExceptT.lift, ExceptT.bindCont,
+  simp only [SailME.run, PreSail.PreSailME.run, ExceptT.run, ExceptT.mk, ExceptT.lift,
+             ExceptT.bindCont,
     Bind.bind, EStateM.bind, ExceptT.bind, liftM, monadLift, MonadLift.monadLift,
     Pure.pure, ExceptT.pure, Functor.map, EStateM.map, ExceptT.map]
-  simp only [PreSail.occLabel, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, EStateM.bind, EStateM.map,
-    EStateM.pure, ExceptT.bindCont, undefined_bitvector_at, PreSail.undefined_bitvector_at, undefined_bool_at, PreSail.undefined_bool_at,
+  simp only [PreSail.occLabel, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet, EStateM.bind,
+             EStateM.map,
+    EStateM.pure, ExceptT.bindCont, undefined_bitvector_at, PreSail.undefined_bitvector_at,
+        undefined_bool_at, PreSail.undefined_bool_at,
     PreSail.chooseAt,
     get, getThe, MonadStateOf.get, EStateM.get, Bind.bind, Pure.pure, pure]
   simp (disch := rfl) only [rme]
-  simp only [Bool.false_eq_true, ite_false, EStateM.bind, EStateM.map, EStateM.pure, ExceptT.bindCont,
+  simp only [Bool.false_eq_true, ite_false, EStateM.bind, EStateM.map, EStateM.pure,
+             ExceptT.bindCont,
     EStateM.modifyGet, EStateM.get, (Quiet.physMemRetStatus _).eq]
   let c₁ := s.choiceOcc.insert 1406 (s.choiceOcc.getD 1406 0 + 1)
   let c₂ := c₁.insert 1407 (c₁.getD 1407 0 + 1)
@@ -178,13 +189,15 @@ theorem swapOff_run {n : Nat} (f : FaultRecord) (old new : BitVec n) (ee : BitVe
     | true =>
       simp only [ite_true, EStateM.bind, EStateM.map]
       let ordered := if ee == 1#1 then reverse_endianness new else new
-      generalize hw : PhysMemWrite ad size acc (some ti) (Sail.BitVec.castWidth ordered) t = response
+      generalize hw : PhysMemWrite ad size acc (some ti) (Sail.BitVec.castWidth ordered) t =
+          response
       cases response with
       | error e u => rfl
       | ok status u =>
         have clean := physMemWrite_success_status hw
         subst status
-        simp only [EStateM.pure, EStateM.bind, ExceptT.bindCont, clear, Bool.false_eq_true, ite_false]
+        simp only [EStateM.pure, EStateM.bind, ExceptT.bindCont, clear, Bool.false_eq_true,
+                   ite_false]
     | false => simp only [Bool.false_eq_true, ite_false, EStateM.pure]
 
 theorem checkedSwapTableDescriptor {n : Nat} (f : FaultRecord) (old new : BitVec n) (ee : BitVec 1)
@@ -233,8 +246,8 @@ open IsaWitness.Std.Kit.Core.ObservationFrame
 set_option autoImplicit false
 set_option maxHeartbeats 450000
 
-theorem keepsAssert (test : Bool) (msg : String) : KeepsScope WalkOff
-    (ArmFull.assert test msg) := by
+theorem keepsAssert (test : Bool) (msg : String) : KeepsScope WalkOff (ArmFull.assert test msg) :=
+  by
   cases test
   · intro s t v h ran
     cases ran
@@ -247,12 +260,14 @@ theorem keepsOcc (site : Nat) : KeepsScope WalkOff (PreSail.occLabel site : Sail
 
 theorem keepsRead (address : AddressDescriptor) (n : Nat) (access : AccessDescriptor)
     (info : Option TranslationInfo) : KeepsScope WalkOff (PhysMemRead address n access info) :=
-  fun h ran => h.keep (success_projection walkSnapshot _ (cacheRead_snapshot address n access info) _ _ _ ran)
+  fun h ran => h.keep (success_projection walkSnapshot _ (cacheRead_snapshot address n access info)
+                       _ _ _ ran)
 
 theorem keepsWrite (address : AddressDescriptor) (n : Nat) (access : AccessDescriptor)
     (info : Option TranslationInfo) (value : BitVec (8 * n)) :
     KeepsScope WalkOff (PhysMemWrite address n access info value) :=
-  fun h ran => h.keep (success_projection walkSnapshot _ (cacheWrite_snapshot address n access info value) _ _ _ ran)
+  fun h ran => h.keep (success_projection walkSnapshot _
+                       (cacheWrite_snapshot address n access info value) _ _ _ ran)
 
 theorem keepsWalkFetch (ee : BitVec 1) (address : AddressDescriptor) (access : AccessDescriptor)
     (fault : FaultRecord) (n : Nat) (info : TranslationInfo) :
@@ -287,14 +302,18 @@ theorem keepsWalkSwap {n : Nat} (fault : FaultRecord) (old new : BitVec n) (ee :
 theorem scopedFetchE {ε : Type} (ee : BitVec 1) (address : AddressDescriptor)
     (access : AccessDescriptor)
     (fault : FaultRecord) (n : Nat) (info : TranslationInfo) :
-    ScopedE WalkOff (liftM (FetchDescriptor ee address access fault n info) : SailME ε (FaultRecord × BitVec n)) :=
-  scopedLiftE (walkFetchDescriptor ee address access fault n info) (keepsWalkFetch ee address access fault n info)
+    ScopedE WalkOff
+        (liftM (FetchDescriptor ee address access fault n info) : SailME ε (FaultRecord × BitVec n))
+            :=
+  scopedLiftE (walkFetchDescriptor ee address access fault n info)
+      (keepsWalkFetch ee address access fault n info)
 
 theorem scopedSwapE {ε : Type} {n : Nat} (fault : FaultRecord) (old new : BitVec n) (ee : BitVec 1)
     (access : AccessDescriptor) (address : AddressDescriptor) (info : TranslationInfo) :
     ScopedE WalkOff (liftM (AArch64_MemSwapTableDesc fault old new ee access address info) :
       SailME ε (FaultRecord × BitVec n)) :=
-  scopedLiftE (walkSwapDescriptor fault old new ee access address info) (keepsWalkSwap fault old new ee access address info)
+  scopedLiftE (walkSwapDescriptor fault old new ee access address info)
+      (keepsWalkSwap fault old new ee access address info)
 end
 
 section
@@ -311,8 +330,8 @@ theorem scopedLiftSnapshot {ε α : Type} {m : SailM α}
     off.keep (success_projection walkSnapshot _ frame _ _ _ actual))
 
 theorem scopedECongr {ε α : Type} {scope : IsaWitness.Std.State → Prop}
-    {m n : SailME ε α} (eq : ∀ s, scope s → ExceptT.run m s = ExceptT.run n s)
-        (h : ScopedE scope n) :
+    {m n : SailME ε α} (eq : ∀ s, scope s → ExceptT.run m s = ExceptT.run n s) (h : ScopedE scope n)
+        :
     ScopedE scope m := by
   refine ⟨scopedCongr eq h.1, ?_⟩
   intro s t value hs ran
@@ -327,7 +346,9 @@ theorem scopedRmeOffE {ε α : Type} (yes no : SailME ε α) (h : ScopedE WalkOf
     Bool.false_eq_true, ite_false]
 
 theorem scopedTlbOffE {ε α : Type} (yes no : SailME ε α) (h : ScopedE WalkOff no) :
-    ScopedE WalkOff (do if ← liftM (ArmFull.readReg Register.__tlb_enabled : SailM Bool) then yes else no) := by
+    ScopedE WalkOff
+        (do if ← liftM (ArmFull.readReg Register.__tlb_enabled : SailM Bool) then yes else no) :=
+      by
   refine scopedECongr (n := no) (fun s off => ?_) h
   simp only [Bind.bind, ExceptT.bind, ExceptT.bindCont, ExceptT.run, ExceptT.mk, EStateM.bind,
     liftM, monadLift, MonadLift.monadLift, ExceptT.lift, Functor.map, EStateM.map, tlbOffRun off,

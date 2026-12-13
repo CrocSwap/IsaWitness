@@ -25,7 +25,8 @@ theorem memSingleSet_fault_taken_with_terminal (terminal : State → Prop) (s : 
     (mte : featureAt s.regs .FEAT_MTE2 = false)
     (translateFault : ∀ st, Frame s st → ∃ ad u,
       AArch64_TranslateAddress va acc aligned n st = .ok ad u ∧ IsFault ad = true ∧
-      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final) :
+      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧
+          terminal final) :
     ∃ final, AArch64_MemSingle_set__1 va n acc aligned pair value s =
       .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final := by
   let taken (result : EStateM.Result (Sail.Error exception) State Unit) :=
@@ -75,13 +76,15 @@ theorem memSingleSet_fault_taken_with_terminal (terminal : State → Prop) (s : 
   refine result_after_ok (P := taken)
     (⟨ad, u, completed, fault, abort⟩ : Runs (AArch64_TranslateAddress va acc aligned n) t
       (fun result state => IsFault result = true ∧
-        ∃ final, AArch64_Abort va result.fault state = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final)) ?_
+        ∃ final, AArch64_Abort va result.fault state = .error (.User (.Error_ExceptionTaken ()))
+            final ∧ terminal final)) ?_
   intro result state post
   obtain ⟨faulty, final, stops, terminalAt⟩ := post
   simp only [faulty, ite_true]
   exact ⟨final, by simp only [bind, EStateM.bind, stops], terminalAt⟩
 
-theorem memSet2_data_quantity_fault_taken_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
+theorem memSet2_data_quantity_fault_taken_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     {c : Cfg} (scope : InScope s va acc c) (store : StoreAcc acc) (memory : MemPremises s)
     (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
         (v : BitVec (n * 8)) (pair : Bool)
@@ -89,9 +92,14 @@ theorem memSet2_data_quantity_fault_taken_with_terminal {terminal : State → Pr
     (quantity : inQuantity16 va n)
     (little : runVal (BigEndian acc.acctype) s = some false)
     (translateFault : ∀ st, Frame s st → ∃ ad u,
-      AArch64_TranslateAddress va acc (IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))) n st = .ok ad u ∧ IsFault ad = true ∧
-      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final) :
-    ∃ final, Mem_set__2 va n acc pair false v s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final := by
+      AArch64_TranslateAddress va acc
+          (IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))) n st =
+              .ok ad u ∧ IsFault ad = true ∧
+      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧
+          terminal final) :
+    ∃ final, Mem_set__2 va n acc pair false v s = .error (.User (.Error_ExceptionTaken ())) final ∧
+        terminal final :=
+      by
   let taken (result : EStateM.Result (Sail.Error exception) State Unit) :=
     ∃ final, result = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final
   change taken (Mem_set__2 va n acc pair false v s)
@@ -110,13 +118,18 @@ theorem memSet2_data_quantity_fault_taken_with_terminal {terminal : State → Pr
     (Runs.frameOk (FrameOk.bind (FrameOk.occ 1647) (fun label => FrameOk.undefBool label))
       (fun _ _ draw => draw)) fun _ u draw => ?_
   have init := frame.trans draw
-  have alignGuard : Runs (if !IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) then AArch64_UnalignedAccessFaults acc va n else pure false)
+  have alignGuard : Runs
+      (if !IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) then
+       AArch64_UnalignedAccessFaults acc va n else pure false)
       u (fun b before => b = false ∧ Frame u before) := by
-    cases aligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
+    cases aligned : IsAligned__1 va
+        (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
     · simpa only [aligned, Bool.not_false, ite_true] using
         (unalignedFaults_run scope store memory init.1 (n := (n : Int)))
     · simpa only [aligned, Bool.not_true, Bool.false_eq_true, ite_false] using
-        (Runs.pure ⟨rfl, Frame.refl u⟩ : Runs (pure false) u (fun b before => b = false ∧ Frame u before))
+        (Runs.pure ⟨rfl,
+                    Frame.refl u⟩ : Runs (pure false) u (fun b before => b = false ∧ Frame u
+                                                         before))
   refine result_after_ok (P := taken) alignGuard fun _ before alignPost => ?_
   obtain ⟨rfl, alignFrame⟩ := alignPost
   simp only [Bool.false_eq_true, ite_false, pure_bind]
@@ -134,9 +147,11 @@ theorem memSet2_data_quantity_fault_taken_with_terminal {terminal : State → Pr
     rcases width with rfl | rfl | rfl | rfl | rfl <;> rfl
   have inQuantity : AllInAlignedQuantity va n 16 atStore = .ok true atStore := by
     unfold AllInAlignedQuantity
-    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16]; rfl)]
+    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16];
+                  rfl)]
     exact congrArg (fun result => EStateM.Result.ok result atStore) quantity
-  have query : (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false : SailM Bool)
+  have query :
+      (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false : SailM Bool)
       atStore = .ok true atStore := by
     rw [bind_okS lseOn]
     simpa only [ite_true] using inQuantity
@@ -146,11 +161,13 @@ theorem memSet2_data_quantity_fault_taken_with_terminal {terminal : State → Pr
       "sail-inputs/03-v8_base.sail:28292.52-28292.53" atStore = .ok () atStore := by
     rcases width with rfl | rfl | rfl | rfl | rfl <;> rfl
   rw [bind_okS sizeOk]
-  exact memSingleSet_fault_taken_with_terminal terminal atStore va n acc (IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))) pair
+  exact memSingleSet_fault_taken_with_terminal terminal atStore va n acc
+      (IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))) pair
     (Sail.BitVec.castWidth v) width quantity (by rw [total.1]; exact memory.lse2)
     (by rw [total.1]; exact memory.noMTE2) (fun cut last => translateFault cut (total.trans last))
 
-theorem memSet2_quantity_data_normal_or_fault_regs_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
+theorem memSet2_quantity_data_normal_or_fault_regs_with_terminal {terminal : State → Prop}
+    {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {c : Cfg}
     (scope : InScope s va acc c) (store : StoreAcc acc) (memory : MemPremises s)
     (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
         (value : BitVec (n * 8))
@@ -161,7 +178,9 @@ theorem memSet2_quantity_data_normal_or_fault_regs_with_terminal {terminal : Sta
         (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56)
     (entry : DataAbortEntryWith terminal s acc) :
     (∃ final, Mem_set__2 va n acc false false value s = .ok () final ∧ final.regs = s.regs) ∨
-    (∃ final, Mem_set__2 va n acc false false value s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final) := by
+    (∃ final, Mem_set__2 va n acc false false value s = .error (.User (.Error_ExceptionTaken ()))
+     final ∧ terminal final) :=
+      by
   have data : (accessOf acc (IsAligned__1 va n)).fetch = false := by
     unfold accessOf
     rcases store.gpr with kind | kind <;> rw [kind] <;> rfl
@@ -173,21 +192,25 @@ theorem memSet2_quantity_data_normal_or_fault_regs_with_terminal {terminal : Sta
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      exact ⟨pa, attrs, ng, gp, outcome, ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
+      exact ⟨pa, attrs, ng, gp, outcome,
+             ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
     cases aligned : isAligned va n
     · have modelAligned := isAligned1_false va n width aligned
-      obtain ⟨_, final, completed, post⟩ := memSet2_unalignedQ_run false value scope store memory width aligned quantity
+      obtain ⟨_, final, completed, post⟩ :=
+        memSet2_unalignedQ_run false value scope store memory width aligned quantity
         little (by simpa only [modelAligned] using chunks) noHalves
       obtain ⟨_, _, _, _, _, _, _, regs, _⟩ := post
       exact Or.inl ⟨final, completed, regs⟩
     · have modelAligned : IsAligned__1 va n = true :=
         isAligned1_of va n (by omega) (by unfold isAligned at aligned; simpa using aligned)
-      obtain ⟨_, final, completed, post⟩ := memSet2_alignedTransfer_run false false value scope store.gpr
+      obtain ⟨_, final, completed, post⟩ :=
+        memSet2_alignedTransfer_run false false value scope store.gpr
         store.plain.2.1 memory width aligned quantity (by simp)
         little (by simpa only [modelAligned] using chunks) noHalves
       obtain ⟨_, _, _, _, _, _, _, regs, _⟩ := post
       exact Or.inl ⟨final, completed, regs⟩
-  · exact Or.inr (memSet2_data_quantity_fault_taken_with_terminal scope store memory noHalves value false width quantity little
+  · exact Or.inr
+      (memSet2_data_quantity_fault_taken_with_terminal scope store memory noHalves value false width quantity little
       (translateData_fault_taken_with_terminal scope store.gpr (IsAligned__1 va n) faults entry))
 
 end IsaWitness.Std.Translate.Proof

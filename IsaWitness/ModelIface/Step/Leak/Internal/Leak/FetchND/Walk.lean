@@ -10,12 +10,16 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkTranslate
 /-!
 # The fetch translation appends no explicit-data event (A49(b), decision 277)
 
-Under `Translate.InScope` (the fetch's `FetchTranslationOutcome` carries it) the translation equivalence
-(`translateEquiv`) says `AArch64_TranslateAddress` succeeds and its memory accesses are exactly the spec's:
-the descriptor reads, then the leaf update at the leaf descriptor's address (itself a descriptor read,
-`translate_update_mem`). `InScope.descMem` puts every descriptor read outside the GIC page, so the walk
-lemma `translateAddress_nonGicNonExplicit`
-    (every walk event is a GIC read or non-explicit) leaves an empty
+Under `Translate.InScope` (the fetch's `FetchTranslationOutcome` carries it) the translation
+    equivalence
+(`translateEquiv`) says `AArch64_TranslateAddress` succeeds and its memory accesses are exactly the
+    spec's:
+the descriptor reads, then the leaf update at the leaf descriptor's address
+    (itself a descriptor read,
+`translate_update_mem`). `InScope.descMem` puts every descriptor read outside the GIC page, so the
+walk
+lemma `translateAddress_nonGicNonExplicit` (every walk event is a GIC read or non-explicit) leaves
+    an empty
 explicit-data trace.
 -/
 
@@ -94,7 +98,8 @@ theorem translate_update_mem (c : Cfg) (m : PhysMem) (acc : Access) (va : BitVec
         repeat' split
         all_goals
           intro halt
-          simp only [List.mem_append, List.mem_flatMap, List.mem_map, List.mem_singleton, List.mem_cons,
+          simp only [List.mem_append, List.mem_flatMap, List.mem_map, List.mem_singleton,
+                     List.mem_cons,
             List.not_mem_nil, or_false] at halt
         all_goals first
           | (obtain ⟨af, -, db, -, rfl⟩ := halt; exact ⟨af, db, rfl⟩; done)
@@ -129,7 +134,8 @@ private theorem accessesOf_mem {c : Cfg} {m : PhysMem} {acc : Access} {va : BitV
       simp only [List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at h
       rcases h with ⟨-, rfl, -⟩ | ⟨-, rfl, -⟩ <;> exact hm
 
-/-- The EL0 instruction-fetch translation (`aligned = true`) succeeds and appends events with an empty
+/-- The EL0 instruction-fetch translation (`aligned = true`) succeeds and appends events with an
+    empty
 explicit-data trace, under the translation scope and the release walk controls. -/
 theorem translateAddress_noData {st : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
     (size : Int) (scope : InScope st va acc c)
@@ -162,7 +168,9 @@ theorem translateAddress_noData {st : State} {va : BitVec 64} {acc : AccessDescr
     refine (nonGicNonExplicit_to_dataVATraceV2_nil hng ?_).2.2
     intro e he pa n v k tag hev
     subst hev
-    have hm : (false, pa, n) ∈ accessesOf (translate c (memOf st) (accessOf acc true) va) alt.update := by
+    have hm : (false, pa, n) ∈ accessesOf (translate c (memOf st) (accessOf acc true) va) alt.update
+        :=
+      by
       rw [← hacc, hdrop]; exact mem_memAccesses he
     have hr := accessesOf_mem halt hm
     have := (scope.descMem pa hr 0 (by decide)).2.1

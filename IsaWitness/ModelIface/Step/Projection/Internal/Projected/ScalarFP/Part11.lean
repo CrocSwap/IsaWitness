@@ -14,26 +14,34 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 open IsaWitness.Std.UserView
 set_option autoImplicit false
 
-theorem IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32x.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32x.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32x.projStep : ProjectedForm
+    v1Profile IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32x.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32x.witness.spec IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32x.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32z.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32z.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32z.projStep : ProjectedForm
+    v1Profile IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32z.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32z.witness.spec IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint32z.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64x.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64x.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64x.projStep : ProjectedForm
+    v1Profile IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64x.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64x.witness.spec IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64x.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64z.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64z.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64z.projStep : ProjectedForm
+    v1Profile IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64z.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64z.witness.spec IsaWitness.Std.Forms.ScalarFP.ScalarRoundIntegralN.Frint64z.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.Scvtf.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.Scvtf.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.Scvtf.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.ScalarFP.Scvtf.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.Scvtf.witness.spec IsaWitness.Std.Forms.ScalarFP.Scvtf.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAHalf.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAHalf.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAHalf.projStep : ProjectedForm
+    v1Profile IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAHalf.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAHalf.witness.spec IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAHalf.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAVector.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAVector.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAVector.projStep : ProjectedForm
+    v1Profile IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAVector.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAVector.witness.spec IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintAVector.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintIHalf.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintIHalf.witness.spec :=
+theorem IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintIHalf.projStep : ProjectedForm
+    v1Profile IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintIHalf.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintIHalf.witness.spec IsaWitness.Std.Forms.ScalarFP.SimdRoundIntegral.FrintIHalf.witness.effects (by decide +kernel)

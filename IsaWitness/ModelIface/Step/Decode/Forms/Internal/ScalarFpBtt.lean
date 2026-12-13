@@ -61,7 +61,8 @@ private theorem Effects.sail_controls {α : Type} (m : Effects α) (s : State)
   | pure v => exact ⟨start, a64⟩
   | alternate next ih =>
     have h := IsaWitness.Std.Forms.ScalarFP.Effects.alternateModel_run s cfg
-    have outcome : (Effects.alternate next).sail s = (next (featureAt s.regs .FEAT_AFP)).sail s := by
+    have outcome : (Effects.alternate next).sail s = (next (featureAt s.regs .FEAT_AFP)).sail s :=
+      by
       simp only [IsaWitness.Std.Forms.ScalarFP.Effects.sail, Bind.bind, EStateM.bind, h]
     rw [outcome]
     exact ih _ s cfg start a64
@@ -105,7 +106,8 @@ private theorem Effects.sail_controls {α : Type} (m : Effects α) (s : State)
     obtain ⟨v, out⟩ := h (nextLabel site s) (bumpState site s)
     have outcome : (Effects.choose site generator h recorded next).sail s =
         (next v).sail (bumpState site s) := by
-      simp only [IsaWitness.Std.Forms.ScalarFP.Effects.sail, Bind.bind, EStateM.bind, occLabel_run, out]
+      simp only [IsaWitness.Std.Forms.ScalarFP.Effects.sail, Bind.bind, EStateM.bind,
+                 occLabel_run, out]
     rw [outcome]
     exact ih v _ cfg start a64
   | fpException except fpcr next ih =>
@@ -124,7 +126,8 @@ private theorem Effects.sail_controls {α : Type} (m : Effects α) (s : State)
 
 private theorem Effects.lower_controls {α : Type} (m : Effects α) (k : α → Prog) (s : State)
     (cfg : ReadyBtiStep.ExecutionConfig s.regs) (start : AtEL0 s) (a64 : s.regs.PSTATE.nRW = 0#1)
-    (rest : ∀ v t, m.sail s = .ok v t → AtEL0 t → t.regs.PSTATE.nRW = 0#1 → A64EL0OK ((k v).run t)) :
+    (rest : ∀ v t, m.sail s = .ok v t → AtEL0 t → t.regs.PSTATE.nRW = 0#1 → A64EL0OK ((k v).run t))
+        :
     A64EL0OK ((m.lower k).run s) := by
   rw [IsaWitness.Std.Forms.ScalarFP.Effects.lower_run m k s cfg]
   have preserved := Effects.sail_controls m s cfg start a64
@@ -220,10 +223,12 @@ private theorem formatDecode_controls (ftype : BitVec 2) (valid : Format → Pro
     · cases hp : featureAt s.regs .FEAT_FP16
       · exact controls_of_eq
           (show (testRegs (fun r => featureAt r .FEAT_FP16) (valid .half) invalid).run s =
-            invalid.run s by simp only [testRegs, Prog.run_test, hp, Bool.false_eq_true, ↓reduceIte]) reject
+            invalid.run s by simp only [testRegs, Prog.run_test, hp, Bool.false_eq_true,
+                                        ↓reduceIte]) reject
       · exact controls_of_eq
           (show (testRegs (fun r => featureAt r .FEAT_FP16) (valid .half) invalid).run s =
-            (valid .half).run s by simp only [testRegs, Prog.run_test, hp, ↓reduceIte]) (accept .half)
+            (valid .half).run s by simp only [testRegs, Prog.run_test, hp,
+                                              ↓reduceIte]) (accept .half)
     · exact accept .single
     · exact accept .double
 
@@ -237,9 +242,11 @@ private theorem calculation_controls {α : Type} (fmt : Format) (dst mergeSource
     (h0 : AtEL0 s) (hn : s.regs.PSTATE.nRW = 0#1) :
     A64EL0OK ((calculation fmt dst mergeSource operands arith).run s) ∧
       NoSee ((calculation fmt dst mergeSource operands arith).run s) := by
-  refine ⟨?_, (calculation_noME fmt dst mergeSource operands arith s cfg access edges scope raises).2⟩
+  refine ⟨?_,
+          (calculation_noME fmt dst mergeSource operands arith s cfg access edges scope raises).2⟩
   have ran := checkFpen_run
-    (Prog.peek operands fun args => .peek fpcrAt fun control => accumulate fmt dst control mergeSource (arith args))
+    (Prog.peek operands fun args => .peek fpcrAt fun control => accumulate fmt dst control
+     mergeSource (arith args))
     s cfg.el0 cfg.noAArch32Above cfg.aa64el0
   have sameRun : (calculation fmt dst mergeSource operands arith).run s = _ := ran.symm
   rw [sameRun]
@@ -284,7 +291,8 @@ private theorem formatProgram_controls (ftype : BitVec 2) (p : Format → Prog) 
 private theorem fpMove_controls (fmt : Format) (dst : Fin 32) (source : Move.Source)
     (s : State) (cfg : ReadyBtiStep.ExecutionConfig s.regs) (access : FpAccessEdge s)
     (h0 : AtEL0 s) (hn : s.regs.PSTATE.nRW = 0#1) :
-    A64EL0OK ((Move.program fmt dst source).run s) ∧ NoSee ((Move.program fmt dst source).run s) := by
+    A64EL0OK ((Move.program fmt dst source).run s) ∧ NoSee ((Move.program fmt dst source).run s) :=
+      by
   apply fpCheckProgram_controls _ s cfg access h0 hn
   intro t _ stable a64
   have regs := BtiStep.bumpsState_regs (Move.sites source) t
@@ -305,8 +313,10 @@ private theorem fmovCheck_controls (fmt : Format) (dst src : Fin 32)
 theorem fabs_btt {real : Type} [SailReal real] (x : Fabs.Fields) (s : State)
     (ready : UserReady Fabs.form s) (step : StepReady s)
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs})
-    (validTaken : TakenBtiEdge (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
-    (access : FpAccessEdge (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
+    (validTaken : TakenBtiEdge
+     (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
+    (access : FpAccessEdge
+     (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fabs.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fabs.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -316,19 +326,25 @@ theorem fabs_btt {real : Type} [SailReal real] (x : Fabs.Fields) (s : State)
   apply formatDecode_controls x.ftype (Fabs.valid real bti · x) (Fabs.invalid bti) t
   · intro fmt
     apply controls_of_eq (BtiStep.run_bumps [4107] _ t)
-    apply eodProgram_controls bti _ (bumpState 4107 t) rfl validTaken ⟨step.user.el0, step.btt⟩ step.user.aarch64
+    apply eodProgram_controls bti _ (bumpState 4107 t) rfl validTaken ⟨step.user.el0, step.btt⟩
+        step.user.aarch64
     intro _
     exact calculation_controls fmt (Fabs.dst x) (Fabs.dst x) (SimdReg.readV (Fabs.src x) fmt.bits)
       (Sign.value real false fmt) _ (ReadyBtiStep.preparedConfig ready _ [4107]) access edges scope
       (fun operands ctrl => sign_raises real false fmt operands ctrl) ⟨step.user.el0, step.btt⟩ step.user.aarch64
-  · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0, step.btt⟩ step.user.aarch64 (fun _ => undefinedProgram_check t ⟨step.user.el0, step.btt⟩)
+  · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0,
+                                                 step.btt⟩ step.user.aarch64
+                                                 (fun _ => undefinedProgram_check t
+                                                  ⟨step.user.el0, step.btt⟩)
 
 
 theorem fneg_btt {real : Type} [SailReal real] (x : Fneg.Fields) (s : State)
     (ready : UserReady Fneg.form s) (step : StepReady s)
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs})
-    (validTaken : TakenBtiEdge (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
-    (access : FpAccessEdge (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
+    (validTaken : TakenBtiEdge
+     (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
+    (access : FpAccessEdge
+     (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fneg.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fneg.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -338,12 +354,16 @@ theorem fneg_btt {real : Type} [SailReal real] (x : Fneg.Fields) (s : State)
   apply formatDecode_controls x.ftype (Fneg.valid real bti · x) (Fneg.invalid bti) t
   · intro fmt
     apply controls_of_eq (BtiStep.run_bumps [4109] _ t)
-    apply eodProgram_controls bti _ (bumpState 4109 t) rfl validTaken ⟨step.user.el0, step.btt⟩ step.user.aarch64
+    apply eodProgram_controls bti _ (bumpState 4109 t) rfl validTaken ⟨step.user.el0, step.btt⟩
+        step.user.aarch64
     intro _
     exact calculation_controls fmt (Fneg.dst x) (Fneg.dst x) (SimdReg.readV (Fneg.src x) fmt.bits)
       (Sign.value real true fmt) _ (ReadyBtiStep.preparedConfig ready _ [4109]) access edges scope
       (fun operands ctrl => sign_raises real true fmt operands ctrl) ⟨step.user.el0, step.btt⟩ step.user.aarch64
-  · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0, step.btt⟩ step.user.aarch64 (fun _ => undefinedProgram_check t ⟨step.user.el0, step.btt⟩)
+  · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0,
+                                                 step.btt⟩ step.user.aarch64
+                                                 (fun _ => undefinedProgram_check t
+                                                  ⟨step.user.el0, step.btt⟩)
 
 
 theorem fadd_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fadd.Fields) (s : State)
@@ -352,7 +372,8 @@ theorem fadd_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fadd.Fi
     (access : FpAccessEdge {s with regs := Register.SEE.set Fadd.form.seeIndex s.regs})
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fadd.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fadd.encode x)) s := by
-  refine btt_of_decodedProgram x s ready step (Fadd.decode_eq real x s.regs._PC.toNat s ready) taken ?_
+  refine btt_of_decodedProgram x s ready step (Fadd.decode_eq real x s.regs._PC.toNat s ready) taken
+      ?_
   let t : State := {s with regs := Register.SEE.set Fadd.form.seeIndex s.regs}
   have cfg : ReadyBtiStep.ExecutionConfig t.regs := ReadyBtiStep.preparedConfig ready _ []
   apply controls_of_eq (Fadd.program_run real x t cfg)
@@ -371,7 +392,8 @@ theorem fsub_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fsub.Fi
     (access : FpAccessEdge {s with regs := Register.SEE.set Fsub.form.seeIndex s.regs})
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fsub.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fsub.encode x)) s := by
-  refine btt_of_decodedProgram x s ready step (Fsub.decode_eq real x s.regs._PC.toNat s ready) taken ?_
+  refine btt_of_decodedProgram x s ready step (Fsub.decode_eq real x s.regs._PC.toNat s ready) taken
+      ?_
   let t : State := {s with regs := Register.SEE.set Fsub.form.seeIndex s.regs}
   have cfg : ReadyBtiStep.ExecutionConfig t.regs := ReadyBtiStep.preparedConfig ready _ []
   apply controls_of_eq (Fsub.program_run real x t cfg)
@@ -390,7 +412,8 @@ theorem fmul_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fmul.Fi
     (access : FpAccessEdge {s with regs := Register.SEE.set Fmul.form.seeIndex s.regs})
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fmul.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fmul.encode x)) s := by
-  refine btt_of_decodedProgram x s ready step (Fmul.decode_eq real x s.regs._PC.toNat s ready) taken ?_
+  refine btt_of_decodedProgram x s ready step (Fmul.decode_eq real x s.regs._PC.toNat s ready) taken
+      ?_
   let t : State := {s with regs := Register.SEE.set Fmul.form.seeIndex s.regs}
   have cfg : ReadyBtiStep.ExecutionConfig t.regs := ReadyBtiStep.preparedConfig ready _ []
   apply controls_of_eq (Fmul.program_run real x t cfg)
@@ -409,7 +432,8 @@ theorem fdiv_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fdiv.Fi
     (access : FpAccessEdge {s with regs := Register.SEE.set Fdiv.form.seeIndex s.regs})
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fdiv.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fdiv.encode x)) s := by
-  refine btt_of_decodedProgram x s ready step (Fdiv.decode_eq real x s.regs._PC.toNat s ready) taken ?_
+  refine btt_of_decodedProgram x s ready step (Fdiv.decode_eq real x s.regs._PC.toNat s ready) taken
+      ?_
   let t : State := {s with regs := Register.SEE.set Fdiv.form.seeIndex s.regs}
   have cfg : ReadyBtiStep.ExecutionConfig t.regs := ReadyBtiStep.preparedConfig ready _ []
   apply controls_of_eq (Fdiv.program_run real x t cfg)
@@ -428,7 +452,8 @@ theorem fmadd_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fmadd.
     (access : FpAccessEdge {s with regs := Register.SEE.set Fmadd.form.seeIndex s.regs})
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fmadd.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fmadd.encode x)) s := by
-  refine btt_of_decodedProgram x s ready step (Fmadd.decode_eq real x s.regs._PC.toNat s ready) taken ?_
+  refine btt_of_decodedProgram x s ready step (Fmadd.decode_eq real x s.regs._PC.toNat s ready)
+      taken ?_
   let t : State := {s with regs := Register.SEE.set Fmadd.form.seeIndex s.regs}
   have cfg : ReadyBtiStep.ExecutionConfig t.regs := ReadyBtiStep.preparedConfig ready _ []
   apply controls_of_eq (Fmadd.program_run real x t cfg)
@@ -438,14 +463,17 @@ theorem fmadd_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fmadd.
   exact calculation_controls fmt (Fmadd.dst x) (Fmadd.srcA x)
     (fusedOperands fmt (Fmadd.srcA x) (Fmadd.srcN x) (Fmadd.srcM x))
     (fun args ctrl => fpMulAdd (real := real) fmt args.1 args.2.1 args.2.2 ctrl true)
-    t cfg access edges scope (fun args ctrl => fpMulAdd_raises fmt args.1 args.2.1 args.2.2 ctrl true) ⟨step.user.el0, step.btt⟩ step.user.aarch64
+    t cfg access edges scope (fun args ctrl => fpMulAdd_raises fmt args.1 args.2.1 args.2.2 ctrl
+                              true) ⟨step.user.el0, step.btt⟩ step.user.aarch64
 
 
 theorem fmov_btt {real : Type} [SailReal real] (x : Fmov.Fields) (s : State)
     (ready : UserReady Fmov.form s) (step : StepReady s)
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs})
-    (validTaken : TakenBtiEdge (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs}))
-    (access : FpAccessEdge (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs})) :
+    (validTaken : TakenBtiEdge
+     (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs}))
+    (access : FpAccessEdge
+     (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fmov.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
   let t : State := {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs}
@@ -454,11 +482,16 @@ theorem fmov_btt {real : Type} [SailReal real] (x : Fmov.Fields) (s : State)
   apply formatDecode_controls x.ftype (Fmov.valid bti · x) (Fmov.invalid bti) t
   · intro fmt
     apply controls_of_eq (BtiStep.run_bumps [4108] _ t)
-    apply eodProgram_controls bti _ (bumpState 4108 t) rfl validTaken ⟨step.user.el0, step.btt⟩ step.user.aarch64
+    apply eodProgram_controls bti _ (bumpState 4108 t) rfl validTaken ⟨step.user.el0, step.btt⟩
+        step.user.aarch64
     intro _
     exact fmovCheck_controls fmt (Fmov.dst x) (Fmov.src x) _
-      (ReadyBtiStep.preparedConfig ready _ [4108]) access ⟨step.user.el0, step.btt⟩ step.user.aarch64
-  · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0, step.btt⟩ step.user.aarch64 (fun _ => undefinedProgram_check t ⟨step.user.el0, step.btt⟩)
+      (ReadyBtiStep.preparedConfig ready _ [4108]) access ⟨step.user.el0,
+                                                           step.btt⟩ step.user.aarch64
+  · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0,
+                                                 step.btt⟩ step.user.aarch64
+                                                 (fun _ => undefinedProgram_check t
+                                                  ⟨step.user.el0, step.btt⟩)
 
 
 theorem fcsel_btt {real : Type} [SailReal real] (x : Fcsel.Fields) (s : State)
@@ -476,7 +509,10 @@ theorem fcsel_btt {real : Type} [SailReal real] (x : Fcsel.Fields) (s : State)
     intro _
     exact fpMove_controls fmt (Fcsel.dst x) (Fcsel.source x) t
       (ReadyBtiStep.preparedConfig ready _ []) access ⟨step.user.el0, step.btt⟩ step.user.aarch64
-  · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0, step.btt⟩ step.user.aarch64 (fun _ => undefinedProgram_check t ⟨step.user.el0, step.btt⟩)
+  · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0,
+                                                 step.btt⟩ step.user.aarch64
+                                                 (fun _ => undefinedProgram_check t
+                                                  ⟨step.user.el0, step.btt⟩)
 
 
 theorem fmovImm_btt {real : Type} [SailReal real] (x : FmovImm.Fields) (s : State)
@@ -494,7 +530,10 @@ theorem fmovImm_btt {real : Type} [SailReal real] (x : FmovImm.Fields) (s : Stat
     intro _
     exact fpMove_controls fmt (FmovImm.dst x) (FmovImm.source x) t
       (ReadyBtiStep.preparedConfig ready _ []) access ⟨step.user.el0, step.btt⟩ step.user.aarch64
-  · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0, step.btt⟩ step.user.aarch64 (fun _ => undefinedProgram_check t ⟨step.user.el0, step.btt⟩)
+  · exact eodProgram_controls bti _ t rfl taken ⟨step.user.el0,
+                                                 step.btt⟩ step.user.aarch64
+                                                 (fun _ => undefinedProgram_check t
+                                                  ⟨step.user.el0, step.btt⟩)
 
 
 

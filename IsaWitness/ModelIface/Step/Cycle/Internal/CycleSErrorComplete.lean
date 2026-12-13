@@ -65,7 +65,8 @@ theorem fetchAbortHandoff_of_ramBacked (s : State) (c : Cfg)
         ((take_exception (some ad.fault) >>= fun _ =>
           AArch64_TakeException (Exception.abortTarget
             (Regime.el2Enabled beforeAbort).1
-            ((Register.HCR_EL2.get beforeAbort.regs).getLsbD 27) false) record s.regs._PC 0) >>= tail)
+            ((Register.HCR_EL2.get beforeAbort.regs).getLsbD 27)
+                false) record s.regs._PC 0) >>= tail)
           beforeEntry :=
   fetch_abort_handoff s scope c config
     (fetchNone_fault_of_ramBacked scope config backed absent) context nv2Off

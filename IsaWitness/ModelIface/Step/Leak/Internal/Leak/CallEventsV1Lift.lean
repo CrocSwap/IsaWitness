@@ -14,16 +14,22 @@ The real observation of a cycle is the byte set of its explicit data events
 (`traceBytes (dataVATraceV2 (eventDelta s t))`; `traceBytes` is CertiFFI's `realBytes`, `accBytes` its `imBytes`,
 both over `Bool × Option Nat`). This module lifts a per-call fact to a whole program run:
 
-* `accLog H A p s`: the accesses `A` of the calls a run of `p` under handler `H` makes, in order. It has
-  the same recursion as `Prog.runWith` (and as CertiFFI's `callLog`); a call whose handler fails still contributes
+* `accLog H A p s`: the accesses `A` of the calls a run of `p` under handler `H` makes, in order. It
+    has
+  the same recursion as `Prog.runWith` (and as CertiFFI's `callLog`)
+  a call whose handler fails still contributes
   its accesses.
-* `CallBytes A c s`: one call's events, against its accesses. On `.ok` the events only append, and their bytes are
-  exactly the accesses' bytes (as sets). On an error they are a subset: a fault on a later page comes after an
+* `CallBytes A c s`: one call's events, against its accesses. On `.ok` the events only append, and
+    their bytes are
+  exactly the accesses' bytes (as sets). On an error they are a subset: a fault on a later page
+      comes after an
   earlier page's events.
-* `CallsBytes A p s`: `CallBytes` holds at every call the real run reaches, and every draw it reaches is safe.
+* `CallsBytes A p s`: `CallBytes` holds at every call the real run reaches, and every draw it
+    reaches is safe.
 * `prog_callBytes`: then the whole run's bytes are the log's bytes (`.ok`: equal sets; error: a subset).
 
-The per-call facts for the memory call kinds are separate (they depend on the decisions about atomics, DC ZVA and
+The per-call facts for the memory call kinds are separate
+    (they depend on the decisions about atomics, DC ZVA and
 the memory type).
 -/
 
@@ -38,7 +44,8 @@ set_option autoImplicit false
 
 @[expose] public section
 
-/-- A byte of an observation: write flag and address (`none`: an access without a virtual address). -/
+/-- A byte of an observation: write flag and address (`none`: an access without a virtual address).
+    -/
 abbrev VByte := Bool × Option Nat
 
 /-- The bytes of a real data-access trace `(va?, size, isWrite)` (CertiFFI's `realBytes`). -/
@@ -49,7 +56,8 @@ def traceBytes (tr : List (Option Nat × Nat × Bool)) : List VByte :=
 
 /-- The bytes of an access list `(isWrite, va, len)` (CertiFFI's `imBytes`). -/
 def accBytes (accs : List (Bool × BitVec 64 × Nat)) : List VByte :=
-  accs.flatMap fun a => (List.range a.2.2).map fun i => (a.1, some (a.2.1 + BitVec.ofNat 64 i).toNat)
+  accs.flatMap fun a => (List.range a.2.2).map fun i => (a.1, some
+                                                         (a.2.1 + BitVec.ofNat 64 i).toNat)
 
 /-- The bytes of the explicit data events from `s` to `t`. -/
 def runBytes (s t : State) : List VByte := traceBytes (dataVATraceV2 (eventDelta s t))
@@ -57,7 +65,8 @@ def runBytes (s t : State) : List VByte := traceBytes (dataVATraceV2 (eventDelta
 /-- The accesses of one call, from the registers when it is made. -/
 abbrev AccFn := ∀ {α : Type}, Regs → Call α → List (Bool × BitVec 64 × Nat)
 
-/-- The accesses of the calls a run of `p` under `H` makes, in order (the recursion of `Prog.runWith`). -/
+/-- The accesses of the calls a run of `p` under `H` makes, in order (the recursion of
+    `Prog.runWith`). -/
 noncomputable def accLog (H : Handler) (A : AccFn) : Prog → State → List (Bool × BitVec 64 × Nat)
   | .done, _ => []
   | .setRegs g _ _ k, s => accLog H A k { s with regs := g s s.regs }
@@ -75,13 +84,17 @@ noncomputable def accLog (H : Handler) (A : AccFn) : Prog → State → List (Bo
       | .error _ _ => []
   | .raise _, _ => []
 
-/-- One call's events against its accesses: on `.ok`, appended events with exactly the accesses' bytes; on an
+/-- One call's events against its accesses: on `.ok`, appended events with exactly the accesses'
+    bytes; on an
 error, appended events with a subset of them. -/
 def CallBytes (A : AccFn) {α : Type} (c : Call α) (s : State) : Prop :=
-  (∀ v t, c.run s = .ok v t → EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ b ∈ accBytes (A s.regs c)) ∧
-  (∀ e t, c.run s = .error e t → EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t → b ∈ accBytes (A s.regs c))
+  (∀ v t, c.run s = .ok v t → EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ b ∈ accBytes (A s.regs c))
+      ∧
+  (∀ e t, c.run s = .error e t → EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t → b ∈ accBytes
+   (A s.regs c))
 
-/-- `CallBytes` at every call the real run of `p` from `s` reaches, and every reached draw is safe. -/
+/-- `CallBytes` at every call the real run of `p` from `s` reaches, and every reached draw is safe.
+    -/
 noncomputable def CallsBytes (A : AccFn) : Prog → State → Prop
   | .done, _ => True
   | .setRegs g _ _ k, s => CallsBytes A k { s with regs := g s s.regs }
@@ -140,12 +153,16 @@ theorem skip_events (ks : List Nat) (s : State) : (skipState ks s).events = s.ev
   | cons k ks ih => exact (ih (bumpState k s)).trans (bump_events k s)
 
 theorem tr_ok {s s' t : State} (h : s'.events = s.events) {L : List VByte}
-    (r : EventsPrefix s' t ∧ ∀ b, b ∈ runBytes s' t ↔ b ∈ L) : EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ b ∈ L := by
+    (r : EventsPrefix s' t ∧ ∀ b, b ∈ runBytes s' t ↔ b ∈ L) : EventsPrefix s t ∧ ∀ b, b ∈ runBytes
+        s t ↔ b ∈ L :=
+      by
   rw [runBytes_congr_left t h] at r
   exact ⟨prefix_congr_left h r.1, r.2⟩
 
 private theorem tr_err {s s' t : State} (h : s'.events = s.events) {L : List VByte}
-    (r : EventsPrefix s' t ∧ ∀ b, b ∈ runBytes s' t → b ∈ L) : EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t → b ∈ L := by
+    (r : EventsPrefix s' t ∧ ∀ b, b ∈ runBytes s' t → b ∈ L) : EventsPrefix s t ∧ ∀ b, b ∈ runBytes
+        s t → b ∈ L :=
+      by
   rw [runBytes_congr_left t h] at r
   exact ⟨prefix_congr_left h r.1, r.2⟩
 
@@ -153,7 +170,8 @@ private theorem tr_err {s s' t : State} (h : s'.events = s.events) {L : List VBy
 
 @[expose] public section
 
-/-- **The lift.** If every call the real run reaches meets `CallBytes`, the run's explicit data bytes are the bytes
+/-- **The lift.** If every call the real run reaches meets `CallBytes`, the run's explicit data
+    bytes are the bytes
 of its call log: the same set on `.ok`, a subset on an error. Events are only appended. -/
 theorem prog_callBytes (A : AccFn) (p : Prog) (s : State) (h : CallsBytes A p s) :
     (∀ t, Prog.runWith (fun c => c.run) p s = .ok () t →
@@ -170,15 +188,18 @@ theorem prog_callBytes (A : AccFn) (p : Prog) (s : State) (h : CallsBytes A p s)
   | setRegs g fp frames k ih =>
     have hk := ih { s with regs := g s s.regs } h
     simp only [Prog.runWith, accLog]
-    exact ⟨fun t ht => tr_ok (s' := { s with regs := g s s.regs }) rfl (hk.1 t ht), fun e t ht => tr_err (s' := { s with regs := g s s.regs }) rfl (hk.2 e t ht)⟩
+    exact ⟨fun t ht => tr_ok (s' := { s with regs := g s s.regs }) rfl (hk.1 t ht),
+           fun e t ht => tr_err (s' := { s with regs := g s s.regs }) rfl (hk.2 e t ht)⟩
   | bump site k ih =>
     have hk := ih (bumpState site s) h
     simp only [Prog.runWith, accLog]
-    exact ⟨fun t ht => tr_ok (bump_events site s) (hk.1 t ht), fun e t ht => tr_err (bump_events site s) (hk.2 e t ht)⟩
+    exact ⟨fun t ht => tr_ok (bump_events site s) (hk.1 t ht),
+           fun e t ht => tr_err (bump_events site s) (hk.2 e t ht)⟩
   | skip ks k ih =>
     have hk := ih (skipState (ks s.regs) s) h
     simp only [Prog.runWith, accLog]
-    exact ⟨fun t ht => tr_ok (skip_events _ s) (hk.1 t ht), fun e t ht => tr_err (skip_events _ s) (hk.2 e t ht)⟩
+    exact ⟨fun t ht => tr_ok (skip_events _ s) (hk.1 t ht),
+           fun e t ht => tr_err (skip_events _ s) (hk.2 e t ht)⟩
   | peek f k ih =>
     simp only [Prog.runWith, accLog]
     exact ih (f s.regs) s h
@@ -189,7 +210,8 @@ theorem prog_callBytes (A : AccFn) (p : Prog) (s : State) (h : CallsBytes A p s)
     simp only [hv] at hk
     have r := ih v (bumpState site s) hk
     simp only [Prog.runWith, accLog, hv]
-    exact ⟨fun t ht => tr_ok (bump_events site s) (r.1 t ht), fun e t ht => tr_err (bump_events site s) (r.2 e t ht)⟩
+    exact ⟨fun t ht => tr_ok (bump_events site s) (r.1 t ht),
+           fun e t ht => tr_err (bump_events site s) (r.2 e t ht)⟩
   | test c t' e' iht ihe =>
     simp only [CallsBytes] at h
     simp only [Prog.runWith, accLog]

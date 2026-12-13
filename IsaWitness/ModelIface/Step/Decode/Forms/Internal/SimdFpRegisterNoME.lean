@@ -7,7 +7,6 @@ public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdFpMemoryNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdFpMemoryNoME
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -21,8 +20,17 @@ open IsaWitness.Std.Forms.AddSubShift (rd64)
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 
+/-- The exact state of the FP check after successful register-offset extension. -/
+noncomputable def simdRegisterFpState (s : State) : State :=
+  BtiStep.bumpsState Forms.AddSubExtend.extendSites s
+
 theorem simdRegisterFpState_regs (s : State) : (simdRegisterFpState s).regs = s.regs :=
   BtiStep.bumpsState_regs _ _
+
+def simdRegisterOffset (size : VectorTransferSize) (rm : BitVec 5) (optionBits : BitVec 3)
+    (scaleBit : BitVec 1) (s : State) : BitVec 64 :=
+  Forms.AddSubExtend.regValue (Forms.AddSubExtend.kind optionBits)
+    (registerShift size (scaleBit == 1#1)) (rd64 rm s.regs)
 
 /-- The actual register-offset payload after extension, FP enablement and base selection. -/
 def registerSimdMemory (load : Bool) (size : VectorTransferSize) (rt : BitVec 5)
@@ -30,18 +38,21 @@ def registerSimdMemory (load : Bool) (size : VectorTransferSize) (rt : BitVec 5)
   let acc := simdMemoryAccess 4578 4579 (registerMemOp load) true enabled
   if load then
     (∃ value final, Mem_read address size.bytes acc before = .ok value final) ∨
-      ∃ final, Mem_read address size.bytes acc before = .error (.User (.Error_ExceptionTaken ())) final
+      ∃ final, Mem_read address size.bytes acc before = .error (.User (.Error_ExceptionTaken ()))
+          final
   else
     let action := Mem_set address size.bytes acc (SimdReg.readV (target rt) size.bits before.regs)
     (∃ final, action before = .ok () final) ∨
       ∃ final, action before = .error (.User (.Error_ExceptionTaken ())) final
 
-theorem registerVector_decode_noME {F real : Type} [SailReal real] {form : Form} {encode : F → BitVec 32}
+theorem registerVector_decode_noME {F real : Type} [SailReal real] {form : Form}
+    {encode : F → BitVec 32}
     (load : Bool) (rn rm rt : BitVec 5) (options : BitVec 3) (scale : BitVec 1)
     (size : Option VectorTransferSize) (x : F) (s : State) (ready : UserReady form s)
         (off : Debug.Off s)
     (dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
-      EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => registerModel load rn rm rt options scale size)
+      EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => registerModel load rn rm rt options scale
+                                              size)
         (loadDecodeState form [] s))
     (fp : FpAccessEdge (simdRegisterFpState (loadDecodeState form [] s)))
     (bti : TakenBtiEdge (loadDecodeState form [] s))
@@ -50,9 +61,11 @@ theorem registerVector_decode_noME {F real : Type} [SailReal real] {form : Form}
     (memory : ∀ w t address before, size = some w → optionInvalid options = false →
       AArch64_CheckFPEnabled () (simdRegisterFpState (loadDecodeState form [] s)) = .ok () t →
       SimdMemoryAddress rn (simdMemoryBaseState 4578 4579 t) address before →
-      registerSimdMemory load w rt (address + simdRegisterOffset w rm options scale (loadDecodeState form [] s)) t before) :
+      registerSimdMemory load w rt
+          (address + simdRegisterOffset w rm options scale (loadDecodeState form [] s)) t before) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
-  refine noME_a64_bti_at (body := fun _ => registerModel load rn rm rt options scale size) (sites := [])
+  refine noME_a64_bti_at (body := fun _ => registerModel load rn rm rt options scale size)
+      (sites := [])
     x s ready off dispatch ?_ ((takenBtiEdge_iff _).1 bti)
   let decoded := loadDecodeState form [] s
   refine outcomes_of_eq (registerProg_run load rn rm rt options scale size decoded
@@ -68,11 +81,13 @@ theorem registerVector_decode_noME {F real : Type} [SailReal real] {form : Form}
         rw [simdRegisterFpState_regs]
         exact ReadyBtiStep.preparedConfig ready _ _
       let tail (acc : AccessDescriptor) (base : BitVec 64) :=
-        if load then loadVector w (target rt) (base + offset) acc else storeVector w (target rt) (base + offset) acc
+        if load then loadVector w (target rt) (base + offset) acc else storeVector w (target rt)
+            (base + offset) acc
       have runEq : (registerVectorProg w load rn rm (target rt) (Forms.AddSubExtend.kind options)
-          (scale == 1#1)).run decoded = (vectorImmediatePrefix 4578 4579
-              (registerMemOp load) rn true tail).run t := by
-        simp only [registerVectorProg, Prog.run_peek, BtiStep.run_bumps, tail, offset, simdRegisterOffset]
+          (scale == 1#1)).run decoded = (vectorImmediatePrefix 4578 4579 (registerMemOp load) rn
+              true tail).run t := by
+        simp only [registerVectorProg, Prog.run_peek, BtiStep.run_bumps, tail, offset,
+                   simdRegisterOffset]
         rfl
       refine outcomes_of_eq runEq (fpCheckProgram_noME _ t cfg fp ?_)
       intro enabled on

@@ -29,7 +29,8 @@ theorem leVal_digits (f : Nat → BitVec 8) :
   | 0, _, x, _ => by simp [leVal, Nat.mod_one]
   | n + 1, va, x, h => by
     rw [leVal_succ, leVal_digits f n (va + 1) (x / 256) (fun i hi => by
-      rw [show va + 1 + i = va + (i + 1) by omega, h (i + 1) (by omega), Nat.pow_succ, Nat.mul_comm (256 ^ i) 256,
+      rw [show va + 1 + i = va + (i + 1) by omega, h (i + 1) (by omega), Nat.pow_succ,
+          Nat.mul_comm (256 ^ i) 256,
         ← Nat.div_div_eq_div_mul])]
     have h0 := h 0 (by omega)
     simp only [Nat.add_zero, Nat.pow_zero, Nat.div_one] at h0
@@ -42,7 +43,8 @@ theorem toNat_eq_leVal {n : Nat} (v : BitVec (n * 8)) (f : Nat → BitVec 8) (va
     rw [← h i hi, BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow,
       show (2 : Nat) ^ (8 * i) = 256 ^ i by rw [Nat.pow_mul]])]
   have hlt := v.isLt
-  exact (Nat.mod_eq_of_lt (by rw [show (256 : Nat) ^ n = 2 ^ (n * 8) by rw [Nat.mul_comm, Nat.pow_mul]]; exact hlt)).symm
+  exact (Nat.mod_eq_of_lt (by rw [show (256 : Nat) ^ n = 2 ^ (n * 8) by rw [Nat.mul_comm,
+                                  Nat.pow_mul]]; exact hlt)).symm
 
 end
 

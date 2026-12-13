@@ -51,12 +51,14 @@ theorem scalar_a64_of_bti_program {F real : Type} [SailReal real] {form : Form}
     rw [BtiStep.bumpsState_regs]
     exact ready.el0
   have bodyResult := (bodyEq x after el0)
-  have checked := scalarOutcome_of_ok_or_undefined (body := body x) (s := after) (by simpa only [bodyResult] using ordinary x after)
+  have checked := scalarOutcome_of_ok_or_undefined (body := body x) (s := after)
+      (by simpa only [bodyResult] using ordinary x after)
   have atDispatch := dispatch real x (BitVec.toNat s.regs._PC) s (BtiStep.ready_see form s ready)
   refine ⟨?_, fun nonReset =>
     noSError_a64_bti_at x s ready off nonReset atDispatch (fun _ => ⟨checked.2.2, checked.2.1⟩)⟩
   intro taken
-  exact noME_a64_bti_at x s ready off atDispatch ⟨checked.1, checked.2.1⟩ ((takenBtiEdge_iff after).1 taken)
+  exact noME_a64_bti_at x s ready off atDispatch ⟨checked.1, checked.2.1⟩
+      ((takenBtiEdge_iff after).1 taken)
 
 private theorem decodePrefix_btiFault (f : Form) (sites : List Nat) (s : State) :
     btiFault (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}) =
@@ -67,7 +69,8 @@ private theorem decodePrefix_btiFault (f : Form) (sites : List Nat) (s : State) 
 
 theorem takenBtiEdge_after_of_noFault (form : Form) (sites : List Nat) (s : State)
     (noFault : btiFault s = false) :
-    TakenBtiEdge (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}) := by
+    TakenBtiEdge (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs})
+        := by
   apply (takenBtiEdge_iff _).2
   intro _ fault
   rw [decodePrefix_btiFault, noFault] at fault
@@ -83,7 +86,8 @@ theorem noME_a64_of_bti_program {F real : Type} [SailReal real] {form : Form}
     (x : F) (s : State) (ready : UserReady form s) (off : Debug.Off s)
     (taken : let after := BtiStep.bumpsState sites { s with regs := Register.SEE.set form.seeIndex s.regs }
       featureAt after.regs .FEAT_BTI = true → btiFault after = true →
-      ∃ t, AArch64_BranchTargetException (pcBits after) after = .error (.User (.Error_ExceptionTaken ())) t) :
+      ∃ t, AArch64_BranchTargetException (pcBits after) after = .error
+          (.User (.Error_ExceptionTaken ())) t) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine noME_a64_bti dispatch x s ready off ?_ ?_
   · let after := BtiStep.bumpsState sites { s with regs := Register.SEE.set form.seeIndex s.regs }
@@ -92,7 +96,8 @@ theorem noME_a64_of_bti_program {F real : Type} [SailReal real] {form : Form}
       rw [BtiStep.bumpsState_regs]
       exact ready.el0
     have bodyResult := bodyEq x after el0
-    have checked := scalarOutcome_of_ok_or_undefined (body := body x) (s := after) (by simpa only [bodyResult] using ordinary x after)
+    have checked := scalarOutcome_of_ok_or_undefined (body := body x) (s := after)
+        (by simpa only [bodyResult] using ordinary x after)
     exact ⟨checked.1, checked.2.1⟩
   · intro after bti fault
     obtain ⟨t, outcome⟩ := taken bti fault
@@ -108,7 +113,8 @@ theorem noME_a64_of_bti_program_noFault {F real : Type} [SailReal real] {form : 
     (noFault : btiFault s = false) : NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine noME_a64_of_bti_program dispatch bodyEq ordinary x s ready off ?_
   intro after _ fault
-  change btiFault (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}) =
+  change btiFault (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs})
+      =
     true at fault
   rw [decodePrefix_btiFault, noFault] at fault
   cases fault
@@ -117,7 +123,8 @@ private theorem addSubImmediate_returns (flags subtract : Bool) (x : Forms.AddSu
     (s : State) :
     ∃ t, ((Forms.AddSubImm.execSpec flags subtract).prog x).run s = .ok () t ∨
       ((Forms.AddSubImm.execSpec flags subtract).prog x).run s = .error
-          (.User (.Error_Undefined ())) t := by
+          (.User (.Error_Undefined ())) t :=
+        by
   simp only [Forms.AddSubImm.execSpec, Forms.AddSubImm.execProg]
   exact ⟨_, Or.inl rfl⟩
 
@@ -125,7 +132,8 @@ private theorem addSubShift_returns (flags subtract : Bool) (x : Forms.AddSubShi
     (s : State) :
     ∃ t, ((Forms.AddSubShift.execSpec flags subtract).prog x).run s = .ok () t ∨
       ((Forms.AddSubShift.execSpec flags subtract).prog x).run s = .error
-          (.User (.Error_Undefined ())) t := by
+          (.User (.Error_Undefined ())) t :=
+        by
   simp only [Forms.AddSubShift.execSpec, Forms.AddSubShift.execProg]
   split
   · exact ⟨_, Or.inr rfl⟩
@@ -144,7 +152,8 @@ private theorem logicalShift_returns {F : Type} (op : LogicalOp)
     (x : F) (s : State) :
     ∃ t, ((Forms.LogicalShift.execSpec op false false operands).prog x).run s = .ok () t ∨
       ((Forms.LogicalShift.execSpec op false false operands).prog x).run s = .error
-          (.User (.Error_Undefined ())) t := by
+          (.User (.Error_Undefined ())) t :=
+        by
   simp only [Forms.LogicalShift.execSpec, Forms.LogicalShift.execProg]
   split
   · exact ⟨_, Or.inr rfl⟩
@@ -154,16 +163,19 @@ private theorem logicalShift_returns {F : Type} (op : LogicalOp)
 private theorem multiply_returns {F : Type} (op : F → Forms.Multiply.Operation)
     (operands : F → Forms.Multiply.Operands) (x : F) (s : State) :
     ∃ t, ((Forms.Multiply.execSpec op operands).prog x).run s = .ok () t ∨
-      ((Forms.Multiply.execSpec op operands).prog x).run s = .error
-          (.User (.Error_Undefined ())) t := by
+      ((Forms.Multiply.execSpec op operands).prog x).run s = .error (.User (.Error_Undefined ())) t
+          :=
+        by
   simp only [Forms.Multiply.execSpec, Forms.Multiply.execProg, BtiStep.run_bumps]
   exact ⟨_, Or.inl rfl⟩
 
 theorem addImm_decodeOutcomes {real : Type} [SailReal real] (x : Forms.AddSubImm.Fields) (s : State)
     (ready : UserReady Forms.AddSubImm.Add.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [3924] {s with regs := Register.SEE.set Forms.AddSubImm.Add.form.seeIndex s.regs}) →
+    (TakenBtiEdge (BtiStep.bumpsState [3924]
+                   {s with regs := Register.SEE.set Forms.AddSubImm.Add.form.seeIndex s.regs}) →
       NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Add.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Add.encode x) : SailM Unit) s) :=
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Add.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.AddSubImm.Add.decode_eq
     (Forms.AddSubImm.execSpec_eq false false) (addSubImmediate_returns false false) x s ready off
 
@@ -177,9 +189,11 @@ theorem addImm_noME_noFault {real : Type} [SailReal real] (x : Forms.AddSubImm.F
 theorem addsImm_decodeOutcomes {real : Type} [SailReal real] (x : Forms.AddSubImm.Fields)
     (s : State)
     (ready : UserReady Forms.AddSubImm.Adds.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [3925] {s with regs := Register.SEE.set Forms.AddSubImm.Adds.form.seeIndex s.regs}) →
+    (TakenBtiEdge (BtiStep.bumpsState [3925]
+                   {s with regs := Register.SEE.set Forms.AddSubImm.Adds.form.seeIndex s.regs}) →
       NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Adds.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Adds.encode x) : SailM Unit) s) :=
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Adds.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.AddSubImm.Adds.decode_eq
     (Forms.AddSubImm.execSpec_eq true false) (addSubImmediate_returns true false) x s ready off
 
@@ -192,9 +206,11 @@ theorem addsImm_noME_noFault {real : Type} [SailReal real] (x : Forms.AddSubImm.
 
 theorem subImm_decodeOutcomes {real : Type} [SailReal real] (x : Forms.AddSubImm.Fields) (s : State)
     (ready : UserReady Forms.AddSubImm.Sub.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [3926] {s with regs := Register.SEE.set Forms.AddSubImm.Sub.form.seeIndex s.regs}) →
+    (TakenBtiEdge (BtiStep.bumpsState [3926]
+                   {s with regs := Register.SEE.set Forms.AddSubImm.Sub.form.seeIndex s.regs}) →
       NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Sub.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Sub.encode x) : SailM Unit) s) :=
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Sub.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.AddSubImm.Sub.decode_eq
     (Forms.AddSubImm.execSpec_eq false true) (addSubImmediate_returns false true) x s ready off
 
@@ -208,9 +224,11 @@ theorem subImm_noME_noFault {real : Type} [SailReal real] (x : Forms.AddSubImm.F
 theorem subsImm_decodeOutcomes {real : Type} [SailReal real] (x : Forms.AddSubImm.Fields)
     (s : State)
     (ready : UserReady Forms.AddSubImm.Subs.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [3927] {s with regs := Register.SEE.set Forms.AddSubImm.Subs.form.seeIndex s.regs}) →
+    (TakenBtiEdge (BtiStep.bumpsState [3927]
+                   {s with regs := Register.SEE.set Forms.AddSubImm.Subs.form.seeIndex s.regs}) →
       NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Subs.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Subs.encode x) : SailM Unit) s) :=
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.AddSubImm.Subs.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.AddSubImm.Subs.decode_eq
     (Forms.AddSubImm.execSpec_eq true true) (addSubImmediate_returns true true) x s ready off
 
@@ -224,9 +242,12 @@ theorem subsImm_noME_noFault {real : Type} [SailReal real] (x : Forms.AddSubImm.
 theorem addShift_decodeOutcomes {real : Type} [SailReal real] (x : Forms.AddSubShift.Fields)
     (s : State)
     (ready : UserReady Forms.AddSubShift.Add.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Forms.AddSubShift.Add.form.seeIndex s.regs}) →
-      NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Add.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Add.encode x) : SailM Unit) s) :=
+    (TakenBtiEdge (BtiStep.bumpsState []
+                   {s with regs := Register.SEE.set Forms.AddSubShift.Add.form.seeIndex s.regs}) →
+      NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Add.encode x) : SailM Unit)
+          s) ∧
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Add.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.AddSubShift.Add.decode_eq
     (Forms.AddSubShift.execSpec_eq false false) (addSubShift_returns false false) x s ready off
 
@@ -241,9 +262,12 @@ theorem addShift_noME_noFault {real : Type} [SailReal real] (x : Forms.AddSubShi
 theorem addsShift_decodeOutcomes {real : Type} [SailReal real] (x : Forms.AddSubShift.Fields)
     (s : State)
     (ready : UserReady Forms.AddSubShift.Adds.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Forms.AddSubShift.Adds.form.seeIndex s.regs}) →
-      NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Adds.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Adds.encode x) : SailM Unit) s) :=
+    (TakenBtiEdge (BtiStep.bumpsState []
+                   {s with regs := Register.SEE.set Forms.AddSubShift.Adds.form.seeIndex s.regs}) →
+      NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Adds.encode x) : SailM Unit)
+          s) ∧
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Adds.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.AddSubShift.Adds.decode_eq
     (Forms.AddSubShift.execSpec_eq true false) (addSubShift_returns true false) x s ready off
 
@@ -258,9 +282,12 @@ theorem addsShift_noME_noFault {real : Type} [SailReal real] (x : Forms.AddSubSh
 theorem subShift_decodeOutcomes {real : Type} [SailReal real] (x : Forms.AddSubShift.Fields)
     (s : State)
     (ready : UserReady Forms.AddSubShift.Sub.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Forms.AddSubShift.Sub.form.seeIndex s.regs}) →
-      NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Sub.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Sub.encode x) : SailM Unit) s) :=
+    (TakenBtiEdge (BtiStep.bumpsState []
+                   {s with regs := Register.SEE.set Forms.AddSubShift.Sub.form.seeIndex s.regs}) →
+      NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Sub.encode x) : SailM Unit)
+          s) ∧
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Sub.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.AddSubShift.Sub.decode_eq
     (Forms.AddSubShift.execSpec_eq false true) (addSubShift_returns false true) x s ready off
 
@@ -275,9 +302,12 @@ theorem subShift_noME_noFault {real : Type} [SailReal real] (x : Forms.AddSubShi
 theorem subsShift_decodeOutcomes {real : Type} [SailReal real] (x : Forms.AddSubShift.Fields)
     (s : State)
     (ready : UserReady Forms.AddSubShift.Subs.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Forms.AddSubShift.Subs.form.seeIndex s.regs}) →
-      NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Subs.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Subs.encode x) : SailM Unit) s) :=
+    (TakenBtiEdge (BtiStep.bumpsState []
+                   {s with regs := Register.SEE.set Forms.AddSubShift.Subs.form.seeIndex s.regs}) →
+      NoME (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Subs.encode x) : SailM Unit)
+          s) ∧
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.AddSubShift.Subs.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.AddSubShift.Subs.decode_eq
     (Forms.AddSubShift.execSpec_eq true true) (addSubShift_returns true true) x s ready off
 
@@ -291,9 +321,11 @@ theorem subsShift_noME_noFault {real : Type} [SailReal real] (x : Forms.AddSubSh
 
 theorem movk_decodeOutcomes {real : Type} [SailReal real] (x : Forms.MoveWide.Fields) (s : State)
     (ready : UserReady Forms.MoveWide.Movk.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [4659] {s with regs := Register.SEE.set Forms.MoveWide.Movk.form.seeIndex s.regs}) →
+    (TakenBtiEdge (BtiStep.bumpsState [4659]
+                   {s with regs := Register.SEE.set Forms.MoveWide.Movk.form.seeIndex s.regs}) →
       NoME (__DecodeExecute (real := real) .__A64 (Forms.MoveWide.Movk.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.MoveWide.Movk.encode x) : SailM Unit) s) :=
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.MoveWide.Movk.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.MoveWide.Movk.decode_eq
     (Forms.MoveWide.exec_eq .MoveWideOp_K) (moveWide_returns .MoveWideOp_K) x s ready off
 
@@ -306,9 +338,11 @@ theorem movk_noME_noFault {real : Type} [SailReal real] (x : Forms.MoveWide.Fiel
 
 theorem movz_decodeOutcomes {real : Type} [SailReal real] (x : Forms.MoveWide.Fields) (s : State)
     (ready : UserReady Forms.MoveWide.Movz.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [4661] {s with regs := Register.SEE.set Forms.MoveWide.Movz.form.seeIndex s.regs}) →
+    (TakenBtiEdge (BtiStep.bumpsState [4661]
+                   {s with regs := Register.SEE.set Forms.MoveWide.Movz.form.seeIndex s.regs}) →
       NoME (__DecodeExecute (real := real) .__A64 (Forms.MoveWide.Movz.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.MoveWide.Movz.encode x) : SailM Unit) s) :=
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.MoveWide.Movz.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.MoveWide.Movz.decode_eq
     (Forms.MoveWide.exec_eq .MoveWideOp_Z) (moveWide_returns .MoveWideOp_Z) x s ready off
 
@@ -322,9 +356,13 @@ theorem movz_noME_noFault {real : Type} [SailReal real] (x : Forms.MoveWide.Fiel
 theorem andShift_decodeOutcomes {real : Type} [SailReal real] (x : Forms.LogicalShift.And.Fields)
     (s : State)
     (ready : UserReady Forms.LogicalShift.And.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [3958, 3959] {s with regs := Register.SEE.set Forms.LogicalShift.And.form.seeIndex s.regs}) →
-      NoME (__DecodeExecute (real := real) .__A64 (Forms.LogicalShift.And.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.LogicalShift.And.encode x) : SailM Unit) s) :=
+    (TakenBtiEdge (BtiStep.bumpsState [3958,
+                                       3959] {s with regs := Register.SEE.set
+                                           Forms.LogicalShift.And.form.seeIndex s.regs}) →
+      NoME (__DecodeExecute (real := real) .__A64 (Forms.LogicalShift.And.encode x) : SailM Unit)
+          s) ∧
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.LogicalShift.And.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.LogicalShift.And.decode_eq
     (Forms.LogicalShift.exec_eq .LogicalOp_AND false false Forms.LogicalShift.And.operands)
     (logicalShift_returns .LogicalOp_AND Forms.LogicalShift.And.operands) x s ready off
@@ -341,9 +379,13 @@ theorem andShift_noME_noFault {real : Type} [SailReal real] (x : Forms.LogicalSh
 theorem orrShift_decodeOutcomes {real : Type} [SailReal real] (x : Forms.LogicalShift.Orr.Fields)
     (s : State)
     (ready : UserReady Forms.LogicalShift.Orr.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [3972, 3973] {s with regs := Register.SEE.set Forms.LogicalShift.Orr.form.seeIndex s.regs}) →
-      NoME (__DecodeExecute (real := real) .__A64 (Forms.LogicalShift.Orr.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.LogicalShift.Orr.encode x) : SailM Unit) s) :=
+    (TakenBtiEdge (BtiStep.bumpsState [3972,
+                                       3973] {s with regs := Register.SEE.set
+                                           Forms.LogicalShift.Orr.form.seeIndex s.regs}) →
+      NoME (__DecodeExecute (real := real) .__A64 (Forms.LogicalShift.Orr.encode x) : SailM Unit)
+          s) ∧
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.LogicalShift.Orr.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.LogicalShift.Orr.decode_eq
     (Forms.LogicalShift.exec_eq .LogicalOp_ORR false false Forms.LogicalShift.Orr.operands)
     (logicalShift_returns .LogicalOp_ORR Forms.LogicalShift.Orr.operands) x s ready off
@@ -360,9 +402,11 @@ theorem orrShift_noME_noFault {real : Type} [SailReal real] (x : Forms.LogicalSh
 theorem madd_decodeOutcomes {real : Type} [SailReal real] (x : Forms.Multiply.Madd.Fields)
     (s : State)
     (ready : UserReady Forms.Multiply.Madd.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Forms.Multiply.Madd.form.seeIndex s.regs}) →
+    (TakenBtiEdge (BtiStep.bumpsState []
+                   {s with regs := Register.SEE.set Forms.Multiply.Madd.form.seeIndex s.regs}) →
       NoME (__DecodeExecute (real := real) .__A64 (Forms.Multiply.Madd.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.Multiply.Madd.encode x) : SailM Unit) s) :=
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.Multiply.Madd.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.Multiply.Madd.decode_eq
     (Forms.Multiply.exec_eq Forms.Multiply.Madd.op Forms.Multiply.Madd.operands)
     (multiply_returns Forms.Multiply.Madd.op Forms.Multiply.Madd.operands) x s ready off
@@ -378,9 +422,12 @@ theorem madd_noME_noFault {real : Type} [SailReal real] (x : Forms.Multiply.Madd
 theorem umaddl_decodeOutcomes {real : Type} [SailReal real] (x : Forms.Multiply.Umaddl.Fields)
     (s : State)
     (ready : UserReady Forms.Multiply.Umaddl.form s) (off : Debug.Off s) :
-    (TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Forms.Multiply.Umaddl.form.seeIndex s.regs}) →
-      NoME (__DecodeExecute (real := real) .__A64 (Forms.Multiply.Umaddl.encode x) : SailM Unit) s) ∧
-    (BttNotReset s.regs → AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Forms.Multiply.Umaddl.encode x) : SailM Unit) s) :=
+    (TakenBtiEdge (BtiStep.bumpsState []
+                   {s with regs := Register.SEE.set Forms.Multiply.Umaddl.form.seeIndex s.regs}) →
+      NoME (__DecodeExecute (real := real) .__A64 (Forms.Multiply.Umaddl.encode x) : SailM Unit)
+          s) ∧
+    (BttNotReset s.regs → AvoidsSErrorAt
+     (__DecodeExecute (real := real) .__A64 (Forms.Multiply.Umaddl.encode x) : SailM Unit) s) :=
   scalar_a64_of_bti_program Forms.Multiply.Umaddl.decode_eq
     (Forms.Multiply.exec_eq Forms.Multiply.Umaddl.op Forms.Multiply.Umaddl.operands)
     (multiply_returns Forms.Multiply.Umaddl.op Forms.Multiply.Umaddl.operands) x s ready off

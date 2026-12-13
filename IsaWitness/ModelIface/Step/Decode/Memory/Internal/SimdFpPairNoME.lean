@@ -11,7 +11,6 @@ import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdFpMemoryNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorResultNoME
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -43,9 +42,23 @@ private theorem pairUnknown_returns (size : VectorTransferSize) (unknown : Bool)
   cases unknown
   · exact finish left right s
   · obtain ⟨v, first⟩ := undef_pure (.bits size.bits) trivial (nextLabel 6 s) (bumpState 6 s)
-    obtain ⟨w, second⟩ := undef_pure (.bits size.bits) trivial (nextLabel 6 (bumpState 6 s)) (bumpState 6 (bumpState 6 s))
+    obtain ⟨w,
+            second⟩ := undef_pure (.bits size.bits) trivial (nextLabel 6 (bumpState 6 s)) (bumpState
+                6 (bumpState 6 s))
     simp only [pairUnknown, ite_true, Prog.run_choose, first, second]
     exact finish v w _
+
+/-- The actual two scalar reads of a SIMD/FP pair. The second begins in the first read's post-state.
+    -/
+def SimdPairReadOutcomes (size : VectorTransferSize) (va : BitVec 64) (acc : AccessDescriptor)
+    (s : State) : Prop :=
+  let first := Mem_read (BitVec.addInt va 0) size.bytes acc
+  let second := Mem_read (BitVec.addInt va (size.bytes : Int)) size.bytes acc
+  ((∃ value t, first s = .ok value t) ∨ ∃ t, first s = .error (.User (.Error_ExceptionTaken ())) t)
+      ∧
+    (∀ value t, first s = .ok value t →
+      (∃ other u, second t = .ok other u) ∨ ∃ u, second t = .error
+          (.User (.Error_ExceptionTaken ())) u)
 
 private theorem readVectorPair_checked (size : VectorTransferSize) (va : BitVec 64)
     (acc : AccessDescriptor)
@@ -63,6 +76,16 @@ private theorem readVectorPair_checked (size : VectorTransferSize) (va : BitVec 
     · exact checkedOfTaken (state := u) (by simp only [right])
   · exact checkedOfTaken (state := t) (by simp only [left])
 
+/-- The actual ordered writes of a SIMD/FP pair, with both source values captured at entry. -/
+def SimdPairStoreOutcomes (size : VectorTransferSize) (rt rt2 : Fin 32) (va : BitVec 64)
+    (acc : AccessDescriptor) (s : State) : Prop :=
+  let first := Mem_set (BitVec.addInt va 0) size.bytes acc (SimdReg.readV rt size.bits s.regs)
+  let second := Mem_set (BitVec.addInt va (size.bytes : Int)) size.bytes acc
+      (SimdReg.readV rt2 size.bits s.regs)
+  ((∃ t, first s = .ok () t) ∨ ∃ t, first s = .error (.User (.Error_ExceptionTaken ())) t) ∧
+    (∀ t, first s = .ok () t →
+      (∃ u, second t = .ok () u) ∨ ∃ u, second t = .error (.User (.Error_ExceptionTaken ())) u)
+
 private theorem storeVectorPair_checked (size : VectorTransferSize) (rt rt2 : Fin 32)
     (va : BitVec 64)
     (acc : AccessDescriptor) (tail : Prog) (s : State)
@@ -79,14 +102,30 @@ private theorem storeVectorPair_checked (size : VectorTransferSize) (rt rt2 : Fi
     · exact checkedOfTaken (state := u) (by simp only [right])
   · exact checkedOfTaken (state := t) (by simp only [left])
 
+/-- The post-FP descriptor draw state for an AdvSIMD pair. -/
+noncomputable def vectorPairDescriptorState (mode : VectorPairAddressing) (s : State) : State :=
+  BtiStep.bumpsState mode.sites s
+
+/-- The actual SIMD/FP pair descriptor, including its temporal hint and SP tag-check choice. -/
+noncomputable def vectorPairAccess (mode : VectorPairAddressing) (op : MemOp) (rn : BitVec 5)
+    (s : State) : AccessDescriptor :=
+  let desc := vectorPairDescriptorState mode s
+  accASIMD0 op mode.nonTemp (mode.writeback || rn.toNat != 31) (adDraw desc) desc.regs
+
+noncomputable def vectorPairBaseState (mode : VectorPairAddressing) (s : State) : State :=
+  let desc := vectorPairDescriptorState mode s
+  skipState (accVectorSites desc.regs) (bumpState 769 desc)
+
 theorem vectorPairBaseState_regs (mode : VectorPairAddressing) (s : State) :
     (vectorPairBaseState mode s).regs = s.regs := by
-  simp only [vectorPairBaseState, vectorPairDescriptorState, skipState_regs, bump_regs, BtiStep.bumpsState_regs]
+  simp only [vectorPairBaseState, vectorPairDescriptorState, skipState_regs, bump_regs,
+             BtiStep.bumpsState_regs]
 
 private theorem simdPairPrefix_noME (mode : VectorPairAddressing) (op : MemOp) (rn : BitVec 5)
     (k : AccessDescriptor → BitVec 64 → Prog) (s : State)
     (cfg : ReadyBtiStep.ExecutionConfig s.regs) (fp : FpAccessEdge s)
-    (stack : ∀ t, AArch64_CheckFPEnabled () s = .ok () t → LoadStackEntry rn (vectorPairBaseState mode t))
+    (stack : ∀ t, AArch64_CheckFPEnabled () s = .ok () t → LoadStackEntry rn
+     (vectorPairBaseState mode t))
     (memory : ∀ t address before, AArch64_CheckFPEnabled () s = .ok () t →
       SimdMemoryAddress rn (vectorPairBaseState mode t) address before →
       Checked ((k (vectorPairAccess mode op rn t) address).run before)) :
@@ -105,10 +144,12 @@ private theorem simdPairPrefix_noME (mode : VectorPairAddressing) (op : MemOp) (
 theorem ldrVectorPair_noME (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5)
     (rt rt2 : Fin 32) (offset : BitVec 64) (unknown : Bool) (s : State)
     (cfg : ReadyBtiStep.ExecutionConfig s.regs) (fp : FpAccessEdge s)
-    (stack : ∀ t, AArch64_CheckFPEnabled () s = .ok () t → LoadStackEntry rn (vectorPairBaseState mode t))
+    (stack : ∀ t, AArch64_CheckFPEnabled () s = .ok () t → LoadStackEntry rn
+     (vectorPairBaseState mode t))
     (memory : ∀ t address before, AArch64_CheckFPEnabled () s = .ok () t →
       SimdMemoryAddress rn (vectorPairBaseState mode t) address before →
-      SimdPairReadOutcomes size.transfer (mode.accessAddress address offset) (vectorPairAccess mode .MemOp_LOAD rn t) before) :
+      SimdPairReadOutcomes size.transfer (mode.accessAddress address offset)
+          (vectorPairAccess mode .MemOp_LOAD rn t) before) :
     NoME (ldrVectorPairProg mode size rn rt rt2 offset unknown).run s ∧
       NoSee ((ldrVectorPairProg mode size rn rt rt2 offset unknown).run s) := by
   apply simdPairPrefix_noME mode .MemOp_LOAD rn _ s cfg fp stack
@@ -122,10 +163,12 @@ theorem ldrVectorPair_noME (mode : VectorPairAddressing) (size : VectorPairSize)
 theorem strVectorPair_noME (mode : VectorPairAddressing) (size : VectorPairSize) (rn : BitVec 5)
     (rt rt2 : Fin 32) (offset : BitVec 64) (s : State) (cfg : ReadyBtiStep.ExecutionConfig s.regs)
         (fp : FpAccessEdge s)
-    (stack : ∀ t, AArch64_CheckFPEnabled () s = .ok () t → LoadStackEntry rn (vectorPairBaseState mode t))
+    (stack : ∀ t, AArch64_CheckFPEnabled () s = .ok () t → LoadStackEntry rn
+     (vectorPairBaseState mode t))
     (memory : ∀ t address before, AArch64_CheckFPEnabled () s = .ok () t →
       SimdMemoryAddress rn (vectorPairBaseState mode t) address before →
-      SimdPairStoreOutcomes size.transfer rt rt2 (mode.accessAddress address offset) (vectorPairAccess mode .MemOp_STORE rn t) before) :
+      SimdPairStoreOutcomes size.transfer rt rt2 (mode.accessAddress address offset)
+          (vectorPairAccess mode .MemOp_STORE rn t) before) :
     NoME (strVectorPairProg mode size rn rt rt2 offset).run s ∧
       NoSee ((strVectorPairProg mode size rn rt rt2 offset).run s) := by
   apply simdPairPrefix_noME mode .MemOp_STORE rn _ s cfg fp stack
@@ -142,6 +185,59 @@ theorem vectorPairDecodeState_regs (rt rt2 : BitVec 5) (s : State) :
     (vectorPairDecodeState rt rt2 s).regs = s.regs := by
   unfold vectorPairDecodeState
   split <;> rfl
+
+theorem vectorPairLoadDecode_noME {real : Type} [SailReal real]
+    (word : BitVec 32) (s : State) (off : Debug.Off s) (decoded : State)
+    (mode : VectorPairAddressing) (rn rt rt2 : BitVec 5) (imm : BitVec 7) (opc : BitVec 2)
+    (dispatch : __DecodeA64 (real := real) s.regs._PC.toNat word s =
+      (pairDecodeProg mode rn rt rt2 imm opc (featureAt decoded.regs .FEAT_BTI)).run decoded)
+    (cfg : ReadyBtiStep.ExecutionConfig decoded.regs)
+    (btiInvalid : TakenBtiEdge decoded)
+    (btiValid : TakenBtiEdge (vectorPairDecodeState rt rt2 decoded))
+    (fp : FpAccessEdge (vectorPairDecodeState rt rt2 decoded))
+    (stack : ∀ t, AArch64_CheckFPEnabled () (vectorPairDecodeState rt rt2 decoded) = .ok () t →
+      LoadStackEntry rn (vectorPairBaseState mode t))
+    (memory : ∀ size t address before, pairSize opc = some size →
+      AArch64_CheckFPEnabled () (vectorPairDecodeState rt rt2 decoded) = .ok () t →
+      SimdMemoryAddress rn (vectorPairBaseState mode t) address before →
+      SimdPairReadOutcomes size.transfer (mode.accessAddress address (pairOffset size imm))
+        (vectorPairAccess mode .MemOp_LOAD rn t) before) :
+    NoME (__DecodeExecute (real := real) .__A64 word) s := by
+  apply decodeProgram_noME word s off _ decoded dispatch
+  unfold pairDecodeProg
+  cases width : pairSize opc with
+  | none => exact eodProgram_noME _ _ decoded rfl btiInvalid (fun _ => undefinedProgram_noME decoded)
+  | some size =>
+    let flag := featureAt decoded.regs .FEAT_BTI
+    let after := vectorPairDecodeState rt rt2 decoded
+    have regs : after.regs = decoded.regs := vectorPairDecodeState_regs rt rt2 decoded
+    have enabled : featureAt after.regs .FEAT_BTI = flag := by rw [regs]
+    have casesAt (action : PairAction) :
+        let body := match action with
+          | .transfer unknown => ldrVectorPairProg mode size rn (pairRegister rt) (pairRegister rt2) (pairOffset size imm) unknown
+          | .undefined => .raise (fun _ => .Error_Undefined ())
+          | .stop => .raise (fun _ => .Error_ExceptionTaken ())
+        NoME (EodCases.eodW flag body).run after ∧ NoSee ((EodCases.eodW flag body).run after) := by
+      apply eodProgram_noME flag _ after enabled btiValid
+      intro _
+      cases action with
+      | transfer unknown =>
+        exact ldrVectorPair_noME mode size rn _ _ _ unknown after (regs.symm ▸ cfg) fp stack
+          (fun t a before pass base => memory size t a before width pass base)
+      | undefined => exact undefinedProgram_noME after
+      | stop => exact noME_noSee_of_checked (checkedOfTaken (state := after) rfl)
+    cases overlap : duplicates rt rt2
+    · simp only [pairOverlap, Bool.false_eq_true, ite_false]
+      exact outcomes_of_eq
+          (by simp only [after, vectorPairDecodeState, overlap, Bool.false_eq_true, ite_false,
+                         flag])
+        (casesAt (.transfer false))
+    · have choose := undef_pure (.range 0 2) (by change (0 : Int) ≤ 2; decide) (nextLabel 1197 decoded) (bumpState 1197 decoded)
+      obtain ⟨rank, draw⟩ := choose
+      refine outcomes_of_eq (s := decoded) (t := after) ?_ (casesAt (pairAction rank))
+      simp only [pairOverlap, overlap, ite_true, Prog.run_choose, draw, after,
+                 vectorPairDecodeState]
+      cases pairAction rank <;> rfl
 
 /-- The execute program after selecting a SIMD/FP pair store width. -/
 def vectorPairStoreProgram (mode : VectorPairAddressing) (rn rt rt2 : BitVec 5)
@@ -163,12 +259,14 @@ theorem vectorPairStoreDecode_noME {F real : Type} [SailReal real] {form : Form}
     (memory : ∀ size t address before, pairSize opc = some size →
       AArch64_CheckFPEnabled () (loadDecodeState form [] s) = .ok () t →
       SimdMemoryAddress rn (vectorPairBaseState mode t) address before →
-      SimdPairStoreOutcomes size.transfer (pairRegister rt) (pairRegister rt2) (mode.accessAddress address (pairOffset size imm))
+      SimdPairStoreOutcomes size.transfer (pairRegister rt) (pairRegister rt2)
+          (mode.accessAddress address (pairOffset size imm))
         (vectorPairAccess mode .MemOp_STORE rn t) before) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine noME_a64_bti dispatch x s ready off ?_ ((takenBtiEdge_iff _).1 bti)
   let decoded := loadDecodeState form [] s
-  refine outcomes_of_eq (programRun decoded (MemStep.memReady_decode _ _ (MemStep.memReady_of ready))) ?_
+  refine outcomes_of_eq
+      (programRun decoded (MemStep.memReady_decode _ _ (MemStep.memReady_of ready))) ?_
   unfold vectorPairStoreProgram
   cases width : pairSize opc with
   | none => exact undefinedProgram_noME decoded

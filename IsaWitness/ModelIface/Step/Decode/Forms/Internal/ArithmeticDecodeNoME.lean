@@ -69,11 +69,13 @@ local macro "vector_noME " proof:term : tactic =>
 
 local macro "guarded_vector_noME " proof:term : tactic =>
   `(tactic| refine decodeRows_noME_cons (vectorArithmeticBranchForm_noModelError _ _ _ _ _ _
-    (fun real _ x s ready off access edge => $proof (real := real) x s ready off (fun _ => access) edge)) ?_)
+    (fun real _ x s ready off access edge => $proof (real := real) x s ready off (fun _ => access)
+     edge)) ?_)
 
 set_option maxRecDepth 3000 in
 set_option maxHeartbeats 3000000 in
-/-- Every scalar and vector arithmetic row excludes internal model errors under the same prefix scope. -/
+/-- Every scalar and vector arithmetic row excludes internal model errors under the same prefix
+    scope. -/
 theorem arithmeticForms_noModelError {context : State → Prop}
     (bti : BranchBtiScope context) (simd : BranchAdvSimdScope context) :
     ∀ row ∈ arithmeticBranchForms bti simd, row.NoModelError := by

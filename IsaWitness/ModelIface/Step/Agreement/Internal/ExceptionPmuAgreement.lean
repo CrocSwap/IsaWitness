@@ -7,7 +7,6 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Copy
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -15,7 +14,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionPmuAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 open IsaWitness.Std.SimdAccess IsaWitness.Std.Regime
 open IsaWitness.Std.UserView (ResRel agree_mono')
 set_option autoImplicit false
@@ -23,6 +23,17 @@ set_option maxHeartbeats 3500000
 set_option maxRecDepth 24000
 
 public section
+
+@[expose] def enableReads : List Loc :=
+  regimeReads ++ Mem.CallFootprintCore.allPStateLocs ++
+    [.bBool .SPESampleInFlight,
+     .bBitVec_64 .SPESampleEvents,
+     .bBitVec_64 .MDCR_EL2,
+     .bBitVec_64 .PMCR_EL0,
+     .bInt .NUM_PMU_COUNTERS,
+     .field .PMUEventAccumulator,
+     .bVector_BitVec_64_32 .PMEVTYPER_EL0,
+     .bVector_BitVec_32_31 ._PMEVTYPER]
 
 def EnableAgreement {α : Type} (p : SailM α) : Prop := ActionRequires enableReads p
 
@@ -52,7 +63,8 @@ theorem EnableAuto.ArmFull.Functions.EL2Enabled (u : Unit) : EnableAgreement (EL
   exact el2Enabled_agreement (useEnableRegimeReads mem)
 
 theorem EnableAuto.ArmFull.Functions.ELUsingAArch32 (el : BitVec 2) : EnableAgreement
-    (ELUsingAArch32 el) := by
+    (ELUsingAArch32 el) :=
+  by
   show ActionRequires enableReads _
   unfold ActionRequires
   intro V mem
@@ -83,9 +95,11 @@ macro "enable_read" : tactic => `(tactic| (
       Register.NUM_PMU_COUNTERS.get (ha _ (by decide)))
   | exact (@congrArg Regs (Vector Int 31) ((Loc.field .PMUEventAccumulator).copy a b) b
       Register.PMUEventAccumulator.get (ha _ (by decide)))
-  | exact (@congrArg Regs (Vector (BitVec 64) 32) ((Loc.bVector_BitVec_64_32 .PMEVTYPER_EL0).copy a b) b
+  | exact (@congrArg Regs (Vector (BitVec 64) 32) ((Loc.bVector_BitVec_64_32 .PMEVTYPER_EL0).copy a
+                                                   b) b
       Register.PMEVTYPER_EL0.get (ha _ (by decide)))
-  | exact (@congrArg Regs (Vector (BitVec 32) 31) ((Loc.bVector_BitVec_32_31 ._PMEVTYPER).copy a b) b
+  | exact (@congrArg Regs (Vector (BitVec 32) 31) ((Loc.bVector_BitVec_32_31 ._PMEVTYPER).copy a
+                                                   b) b
       Register._PMEVTYPER.get (ha _ (by decide)))))
 
 macro "enable_step" : tactic => `(tactic| repeat'
@@ -176,8 +190,8 @@ theorem EnableAuto.ArmFull.Functions.HaveAArch64 (u : Unit) : EnableAgreement (H
   unfold _root_.ArmFull.Functions.HaveAArch64
   enable_step
 
-theorem EnableAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : EnableAgreement
-    (UsingAArch32 u) := by
+theorem EnableAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : EnableAgreement (UsingAArch32 u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.UsingAArch32
   enable_step
@@ -257,8 +271,9 @@ theorem EnableAuto.ArmFull.Functions.GetNumEventCounters (u : Unit) :
   rw [getCounterExact]
   pmu_step
 
-theorem EnableAuto.ArmFull.Functions.PMEVTYPER_read (n : Nat) : EnableAgreement
-    (PMEVTYPER_read n) := by
+theorem EnableAuto.ArmFull.Functions.PMEVTYPER_read (n : Nat) : EnableAgreement (PMEVTYPER_read n)
+    :=
+  by
   unfold _root_.ArmFull.Functions.PMEVTYPER_read
   pmu_step
 
@@ -323,7 +338,8 @@ private theorem brbInstrDisabled :
         pure false
       else pure false : SailM Bool) = pure false := by
   funext st
-  simp only [HavePMUv3ICNTR, haveAArch64_run, bind, EStateM.bind, pure_apply, feature_run, sail_ite_apply]
+  simp only [HavePMUv3ICNTR, haveAArch64_run, bind, EStateM.bind, pure_apply, feature_run,
+             sail_ite_apply]
   cases haveAArch64 st.regs <;> rfl
 
 private theorem pmuUnitSuffix (p : SailM Unit) : (p >>= fun _ => pure ()) = p := by

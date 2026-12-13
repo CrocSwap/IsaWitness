@@ -52,11 +52,13 @@ private theorem write_shape {t : State} {va : BitVec 64} {n : Nat} {w : BitVec (
     (f : Nat → BitVec 8)
     (hbytes : ∀ i < n, el0ReadByte? t (va + BitVec.ofNat 64 i) =
       some ((w.cast (Nat.mul_comm n 8)).extractLsb' (8 * i) 8)) :
-    ∀ va' ∈ (List.range n).map (va.toNat + ·), RealByte t va' (leStore f va.toNat n w.toNat va') := by
+    ∀ va' ∈ (List.range n).map (va.toNat + ·), RealByte t va' (leStore f va.toNat n w.toNat va') :=
+      by
   intro va' h
   obtain ⟨i, hi, rfl⟩ := accVAs_mem h
   unfold RealByte leStore
-  rw [ofNat_add_toNat, hbytes i hi, if_pos (by omega), byte_eq, show va.toNat + i - va.toNat = i by omega]
+  rw [ofNat_add_toNat, hbytes i hi, if_pos (by omega), byte_eq,
+      show va.toNat + i - va.toNat = i by omega]
 
 public section
 
@@ -77,7 +79,8 @@ theorem memCallFlatV1_data {α : Type} (c : Mem.Call α) (hc : MemV1 c) (hd : Me
     (∀ va ∈ accVAs false c, ∃ b, RealByte s va b) ∧
     ∀ f : Nat → BitVec 8, (∀ va ∈ accVAs false c, RealByte s va (f va)) →
       ∃ f', FlatStep c f v f' ∧ (∀ va ∈ accVAs true c, RealByte t va (f' va)) ∧
-        (∀ va : BitVec 64, va.getLsbD 55 = false → (∀ x ∈ accVAs true c, va.toNat % 2 ^ 56 ≠ x % 2 ^ 56) →
+        (∀ va : BitVec 64, va.getLsbD 55 = false → (∀ x ∈ accVAs true c, va.toNat % 2 ^ 56 ≠ x % 2
+                                                    ^ 56) →
           el0ReadByte? t va = el0ReadByte? s va) := by
   cases c with
   | read va n acc =>
@@ -105,7 +108,8 @@ theorem memCallFlatV1_data {α : Type} (c : Mem.Call α) (hc : MemV1 c) (hd : Me
     rw [hA, hB]
     exact ⟨by simp, fun f _ => ⟨_, rfl, write_shape f hW.1, hW.2⟩⟩
   | writeP va n acc pair w =>
-    have hB : accVAs true (Mem.Call.writeP va n acc pair w) = (List.range n).map (va.toNat + ·) := by
+    have hB : accVAs true (Mem.Call.writeP va n acc pair w) = (List.range n).map (va.toNat + ·) :=
+      by
       simp [accVAs, memAccs]
     have hA : accVAs false (Mem.Call.writeP va n acc pair w) = [] := by simp [accVAs, memAccs]
     rw [hB] at hinj
@@ -113,7 +117,9 @@ theorem memCallFlatV1_data {α : Type} (c : Mem.Call α) (hc : MemV1 c) (hd : Me
     rw [hA, hB]
     exact ⟨by simp, fun f _ => ⟨_, rfl, write_shape f hW.1, hW.2⟩⟩
   | writePO va n acc pair hi w =>
-    have hB : accVAs true (Mem.Call.writePO va n acc pair hi w) = (List.range n).map (va.toNat + ·) := by
+    have hB : accVAs true (Mem.Call.writePO va n acc pair hi w) = (List.range n).map (va.toNat + ·)
+        :=
+      by
       simp [accVAs, memAccs]
     have hA : accVAs false (Mem.Call.writePO va n acc pair hi w) = [] := by simp [accVAs, memAccs]
     rw [hB] at hinj
@@ -135,11 +141,14 @@ theorem memCallFlatV1 : MemCallFlatV1 := by
     cases v
     have hA : ∀ w, accVAs w (Mem.Call.setExclusive va sz) = [] := by intro w; simp [accVAs, memAccs]
     rw [hA, hA]
-    exact ⟨by simp, fun f _ => ⟨f, rfl, by simp, fun y hy _ => FlatMon.setExclusive_flat hready hdis hrun y hy⟩⟩
+    exact ⟨by simp, fun f _ => ⟨f, rfl, by simp,
+                                fun y hy _ => FlatMon.setExclusive_flat hready hdis hrun y hy⟩⟩
   | exclusivePass va sz =>
-    have hA : ∀ w, accVAs w (Mem.Call.exclusivePass va sz) = [] := by intro w; simp [accVAs, memAccs]
+    have hA : ∀ w, accVAs w (Mem.Call.exclusivePass va sz) = [] :=
+      by intro w; simp [accVAs, memAccs]
     rw [hA, hA]
-    exact ⟨by simp, fun f _ => ⟨f, rfl, by simp, fun y hy _ => FlatMon.exclusivePass_flat hready hdis hrun y hy⟩⟩
+    exact ⟨by simp, fun f _ => ⟨f, rfl, by simp,
+                                fun y hy _ => FlatMon.exclusivePass_flat hready hdis hrun y hy⟩⟩
   | _ => exact hc.elim
 
 end

@@ -26,7 +26,8 @@ set_option maxRecDepth 30000
 set_option maxHeartbeats 1000000
 
 def fetchAbortRoute (onEntry : BitVec 2 → ExceptionRecord → BitVec 64 → Int → SailM Unit)
-    (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
+    (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit :=
+  do
   let w__0 ← (( do (IsDebugException fault) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -77,7 +78,9 @@ theorem fetchAbortRoute_agrees : fetchAbortRoute AArch64_TakeException = AArch64
 private theorem fetchChecked (va : BitVec 64) (fault : FaultRecord) (s : State)
     (user : Debug.UserCtx s) (hp : featureAt s.regs .FEAT_PFAR = false)
     (fetch : fault.access.acctype = .AccessType_IFETCH) (shape : TranslationFaultShape fault) :
-    ∃ out, fetchAbortRoute (checkCut (CutFacts s .Exception_InstructionAbort)) va fault s = .ok () out := by
+    ∃ out, fetchAbortRoute (checkCut (CutFacts s .Exception_InstructionAbort)) va fault s = .ok ()
+        out :=
+      by
   let next := checkCut (CutFacts s .Exception_InstructionAbort)
   obtain ⟨u, hDebug, uRegs, _, _, _⟩ := rq_isDebugException s fault shape s (same_refl' s)
   have hKind : (fault.access.acctype == .AccessType_IFETCH) = true := by rw [fetch]; rfl
@@ -104,7 +107,8 @@ private theorem fetchChecked (va : BitVec 64) (fault : FaultRecord) (s : State)
     ⟨congrArg noSS (logRegs.trans (ts.1.trans uRegs)), rKind, rPa⟩
   refine ⟨final, ?_⟩
   rw [ht, y]
-  simp only [bind, EStateM.bind, hLog, show ∀ el ret off, next el rec ret off final = .ok () final from
+  simp only [bind, EStateM.bind, hLog, show ∀ el ret off,
+             next el rec ret off final = .ok () final from
     fun el ret off => checkCut_of_facts checked el ret off]
 
 
@@ -120,7 +124,8 @@ theorem fetchAbortRoute_taken (f : Form) (va : BitVec 64) (fault : FaultRecord) 
   have facts := checkedCut (fun k => fetchAbortRoute k va fault) s entry el rec ret off routed _
     (fetchChecked va fault s (Debug.UserCtx.of_ready ready) noPfar fetch shape)
   obtain ⟨t, ht⟩ := take_at_known_cut f s entry .Exception_InstructionAbort el rec ret off
-    ready configuration ctx quiet facts ((entryLivenessKind_iff _).mpr (.inl (.inr (.inr (.inl rfl))))) (by
+    ready configuration ctx quiet facts
+        ((entryLivenessKind_iff _).mpr (.inl (.inr (.inr (.inl rfl))))) (by
       intro h
       simp [entryReportReadsLength_iff] at h)
   exact ⟨t, by rw [← fetchAbortRoute_agrees, routed, ht]⟩

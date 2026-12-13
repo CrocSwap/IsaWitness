@@ -13,7 +13,8 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Translate
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Translate
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemCallDischarge`: Discharging `MemCallPairSound` & `ProfileCallPairSound`
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemCallDischarge`: Discharging `MemCallPairSound`
+    & `ProfileCallPairSound`
 
 Discharges the restated paired-execution contracts for the release `Mem.Call` constructors
 and release `ProfOp`s under `DataMemRelease`.
@@ -67,10 +68,11 @@ macro "nook_step" : tactic => `(tactic| repeat'
   | ev_hyp
   | (ev_head Bind.bind; refine noOk_bind_r fun _ => ?_)
   | (ev_head ite; refine noOk_ite _ (fun _ => ?_) (fun _ => ?_))
-  | (ev_head ArmFull.Functions.AArch64_TakeException; exact ⟨IsaWitness.Std.UserView.Decode.takeException_noOk _ _ _ _⟩))
+  | (ev_head ArmFull.Functions.AArch64_TakeException;
+     exact ⟨IsaWitness.Std.UserView.Decode.takeException_noOk _ _ _ _⟩))
 
-private theorem abort_noOk_struct (va : BitVec 64) (f : FaultRecord) : NoOk
-    (AArch64_Abort va f) := by
+private theorem abort_noOk_struct (va : BitVec 64) (f : FaultRecord) : NoOk (AArch64_Abort va f) :=
+  by
   unfold AArch64_Abort
   refine noOk_bind_r fun b => noOk_ite _ (fun _ => ?_) (fun _ => ?_)
   · refine noOk_ite _ (fun _ => ?_) (fun _ => ?_)
@@ -110,14 +112,16 @@ def DataMemCtrl (s : State) : Prop :=
       u.mem = s.mem → acc.el = EL0 →
       AArch64_TranslateAddress va acc aligned size u = .ok ad m →
       ∀ (off : Int), 0 ≤ off → off < 16 →
-        (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb (BitVec.addInt ad.paddress.address off) 55 16) ==
+        (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb
+                                          (BitVec.addInt ad.paddress.address off) 55 16) ==
           Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false) ∧
   (∀ (u : State) (va : BitVec 64) (acc : AccessDescriptor) (aligned : Bool) (size : Int)
       (ad : AddressDescriptor) (m : State),
       u.mem = s.mem → acc.el = EL0 →
       AArch64_TranslateAddress va acc aligned size u = .ok ad m →
       ∀ (off : Int), 0 ≤ off → off < 16 →
-        (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb (BitVec.addInt ad.paddress.address off) 55 16) ==
+        (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb
+                                          (BitVec.addInt ad.paddress.address off) 55 16) ==
           Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = false) ∧
   (∀ (u : State) (va : BitVec 64) (acc : AccessDescriptor) (aligned : Bool) (size : Int)
       (ad : AddressDescriptor) (m : State),
@@ -125,8 +129,8 @@ def DataMemCtrl (s : State) : Prop :=
       AArch64_TranslateAddress va acc aligned size u = .ok ad m →
       ∀ e ∈ eventDelta u m, ∀ pa n v k tag, e = .memRead pa n v k tag → pa >>> 16 ≠ GIC_BASE.toNat)
 
-theorem DataMemCtrl.tlbOff {s}
-    (h : DataMemCtrl s) : Register.__tlb_enabled.get s.regs = false := h.1
+theorem DataMemCtrl.tlbOff {s} (h : DataMemCtrl s) : Register.__tlb_enabled.get s.regs = false :=
+  h.1
 theorem DataMemCtrl.rmeOff {s} (h : DataMemCtrl s) : featureAt s.regs .FEAT_RME = false := h.2.1
 theorem DataMemCtrl.regimeEL20 {s} (h : DataMemCtrl s) :
     IsaWitness.Std.Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20 := h.2.2.1
@@ -134,12 +138,12 @@ theorem DataMemCtrl.mdeZero {s} (h : DataMemCtrl s) :
     _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1 := h.2.2.2.1
 theorem DataMemCtrl.hdeZero {s} (h : DataMemCtrl s) :
     _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1 := h.2.2.2.2.1
-theorem DataMemCtrl.atEL0 {s} (h : DataMemCtrl s) :
-    (Register.PSTATE.get s.regs).EL = EL0 := h.2.2.2.2.2.1
-theorem DataMemCtrl.tmeOff {s}
-    (h : DataMemCtrl s) : featureAt s.regs .FEAT_TME = false := h.2.2.2.2.2.2.1
-theorem DataMemCtrl.mte2Off {s}
-    (h : DataMemCtrl s) : featureAt s.regs .FEAT_MTE2 = false := h.2.2.2.2.2.2.2.1
+theorem DataMemCtrl.atEL0 {s} (h : DataMemCtrl s) : (Register.PSTATE.get s.regs).EL = EL0 :=
+  h.2.2.2.2.2.1
+theorem DataMemCtrl.tmeOff {s} (h : DataMemCtrl s) : featureAt s.regs .FEAT_TME = false :=
+  h.2.2.2.2.2.2.1
+theorem DataMemCtrl.mte2Off {s} (h : DataMemCtrl s) : featureAt s.regs .FEAT_MTE2 = false :=
+  h.2.2.2.2.2.2.2.1
 theorem DataMemCtrl.mteStoreOnlyOff {s} (h : DataMemCtrl s) :
     featureAt s.regs .FEAT_MTE_STORE_ONLY = false := h.2.2.2.2.2.2.2.2.1
 theorem DataMemCtrl.speNotInFlight {s} (h : DataMemCtrl s) :
@@ -150,24 +154,31 @@ theorem DataMemCtrl.noGicTrans {s} (h : DataMemCtrl s) :
       u.mem = s.mem → acc.el = EL0 →
       AArch64_TranslateAddress va acc aligned size u = .ok ad m →
       ∀ (off : Int), 0 ≤ off → off < 16 →
-        (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb (BitVec.addInt ad.paddress.address off) 55 16) ==
-          Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false := h.2.2.2.2.2.2.2.2.2.2.1
+        (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb
+                                          (BitVec.addInt ad.paddress.address off) 55 16) ==
+          Sail.BitVec.castWidth (m := 40)
+              (ZeroExtend1 (m := 40) GIC_BASE)) = false := h.2.2.2.2.2.2.2.2.2.2.1
 theorem DataMemCtrl.noUartTrans {s} (h : DataMemCtrl s) :
     ∀ (u : State) (va : BitVec 64) (acc : AccessDescriptor) (aligned : Bool) (size : Int)
       (ad : AddressDescriptor) (m : State),
       u.mem = s.mem → acc.el = EL0 →
       AArch64_TranslateAddress va acc aligned size u = .ok ad m →
       ∀ (off : Int), 0 ≤ off → off < 16 →
-        (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb (BitVec.addInt ad.paddress.address off) 55 16) ==
-          Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = false := h.2.2.2.2.2.2.2.2.2.2.2.1
+        (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb
+                                          (BitVec.addInt ad.paddress.address off) 55 16) ==
+          Sail.BitVec.castWidth (m := 40)
+              (ZeroExtend1 (m := 40) UART_BASE)) = false := h.2.2.2.2.2.2.2.2.2.2.2.1
 theorem DataMemCtrl.noGicWalk {s} (h : DataMemCtrl s) :
     ∀ (u : State) (va : BitVec 64) (acc : AccessDescriptor) (aligned : Bool) (size : Int)
       (ad : AddressDescriptor) (m : State),
       u.mem = s.mem → acc.el = EL0 →
       AArch64_TranslateAddress va acc aligned size u = .ok ad m →
-      ∀ e ∈ eventDelta u m, ∀ pa n v k tag, e = .memRead pa n v k tag → pa >>> 16 ≠ GIC_BASE.toNat := h.2.2.2.2.2.2.2.2.2.2.2.2
+      ∀ e ∈ eventDelta u m, ∀ pa n v k tag, e = .memRead pa n v k tag → pa >>> 16 ≠ GIC_BASE.toNat
+          :=
+        h.2.2.2.2.2.2.2.2.2.2.2.2
 
-/-- One EL0 `MemSingle` (or pure regs/mem-preserving) sub-step inside a multi-single `Mem_read__2`/`Mem_set__2`. -/
+/-- One EL0 `MemSingle` (or pure regs/mem-preserving) sub-step inside a multi-single
+    `Mem_read__2`/`Mem_set__2`. -/
 def MemSingleStep (s t : State) : Prop :=
   (t.regs = s.regs ∧ t.mem = s.mem) ∨
   (∃ (va : BitVec 64) (sz : Nat) (acc : AccessDescriptor) (al ip : Bool) (v : BitVec (sz * 8)),
@@ -210,7 +221,9 @@ theorem MemSingleReach.trans {s u t : State} (h1 : MemSingleReach s u) (h2 : Mem
 /-- Release predicate for discharging EL0 `Mem.Call` paired execution (closed across multi-single
 sub-steps, with EL0 data writes disjoint from page tables read by subsequent EL0 walks).
 
-**UNSATISFIABLE (decision 278): lane-a2 proved that no state satisfies `DataMemRelease`, so every statement assuming it, `RelWB` included, is vacuous. Use the repaired copy in namespace `IsaWitness.Std.Leak.Rel2` (module `Leak/Internal/Leak/CycleMemCallDischargeRel2`).** -/
+**UNSATISFIABLE (decision 278): lane-a2 proved that no state satisfies `DataMemRelease`, so every
+    statement assuming it, `RelWB` included, is vacuous. Use the repaired copy in namespace
+        `IsaWitness.Std.Leak.Rel2` (module `Leak/Internal/Leak/CycleMemCallDischargeRel2`).** -/
 def DataMemRelease (s : State) : Prop :=
   (∀ u, MemSingleReach s u → DataMemCtrl u) ∧
   (∀ u1 u2 u3,
@@ -240,7 +253,8 @@ def isReleaseAccType (acc : AccessDescriptor) : Prop :=
 
 /-- `WalkLeakDetermined DataMemRelease` follows immediately from `walkLeak_of_releaseControls`. -/
 theorem walkLeak_of_dataMemRelease : WalkLeakDetermined DataMemRelease :=
-  walkLeak_of_releaseControls DataMemRelease (fun _ h => ⟨h.ctrl.regimeEL20, h.ctrl.mdeZero, h.ctrl.hdeZero⟩)
+  walkLeak_of_releaseControls DataMemRelease (fun _ h => ⟨h.ctrl.regimeEL20, h.ctrl.mdeZero,
+                                                          h.ctrl.hdeZero⟩)
 
 end
 
@@ -295,7 +309,8 @@ theorem physMemRead_nonGic_pair (ad : AddressDescriptor) (n : Nat) (acc : Access
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE))) = false := by
     have : Int.toNatChecked (↑(BitVec.length ad.paddress.address) - 1) = 55 := rfl
     rw [this, hG, Bool.and_false]
-  by_cases hU : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
+  by_cases hU :
+      (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = true
   · have hU' : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address
         (Int.toNatChecked (↑(BitVec.length ad.paddress.address) - 1)) 16) ==
@@ -364,7 +379,9 @@ theorem physMemRead_nonGic_pair (ad : AddressDescriptor) (n : Nat) (acc : Access
 and both RAM and UART). -/
 theorem physMemWrite_nonGic_pair (ad : AddressDescriptor) (n : Nat) (acc : AccessDescriptor)
     (ti : Option TranslationInfo) (v1 v2 : BitVec (8 * n))
-    (hnonTtw : ∀ u, (write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v1)).access_kind ≠ .AK_ttw u)
+    (hnonTtw : ∀ u,
+     (write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v1)).access_kind
+         ≠ .AK_ttw u)
     (hG : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false)
     (D : Nat → Prop) (s1 s2 t1 t2 : State)
@@ -383,7 +400,8 @@ theorem physMemWrite_nonGic_pair (ad : AddressDescriptor) (n : Nat) (acc : Acces
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE))) = false := by
     have : Int.toNatChecked (↑(BitVec.length ad.paddress.address) - 1) = 55 := rfl
     rw [this, hG, Bool.and_false]
-  by_cases hU : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
+  by_cases hU :
+      (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = true
   · have hU' : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address
         (Int.toNatChecked (↑(BitVec.length ad.paddress.address) - 1)) 16) ==
@@ -436,16 +454,24 @@ theorem physMemWrite_nonGic_pair (ad : AddressDescriptor) (n : Nat) (acc : Acces
     have h2o : (PreSail.sail_mem_write req2 : SailM _) s2 = .ok w2 t2 := o2
     rw [hr1] at h1o; rw [hr2] at h2o
     cases h1o; cases h2o
-    let ev1 : Event := .memWrite req1.pa.toNat n (req1.va.map (·.toNat)) req1.access_kind req1.value req1.tag
-    let ev2 : Event := .memWrite req2.pa.toNat n (req2.va.map (·.toNat)) req2.access_kind req2.value req2.tag
+    let ev1 : Event :=
+      .memWrite req1.pa.toNat n (req1.va.map (·.toNat)) req1.access_kind req1.value req1.tag
+    let ev2 : Event :=
+      .memWrite req2.pa.toNat n (req2.va.map (·.toNat)) req2.access_kind req2.value req2.tag
     have ha1 : ({ s1 with
         events := s1.events.push ev1,
-        mem := (List.ofFn fun i : Fin n => (req1.pa.toNat + i.val, (Sail.BitVec.castWidth v1 : BitVec (8 * n)).extractLsb' (8 * i.val) 8)).foldl
-          (fun m p => m.insert p.1 p.2) s1.mem } : State).events.toList = s1.events.toList ++ [ev1] := by simp
+        mem := (List.ofFn fun i : Fin n =>
+                (req1.pa.toNat + i.val, (Sail.BitVec.castWidth v1 : BitVec (8 * n)).extractLsb'
+                 (8 * i.val) 8)).foldl
+          (fun m p => m.insert p.1 p.2) s1.mem } : State).events.toList = s1.events.toList ++ [ev1]
+          := by simp
     have ha2 : ({ s2 with
         events := s2.events.push ev2,
-        mem := (List.ofFn fun i : Fin n => (req2.pa.toNat + i.val, (Sail.BitVec.castWidth v2 : BitVec (8 * n)).extractLsb' (8 * i.val) 8)).foldl
-          (fun m p => m.insert p.1 p.2) s2.mem } : State).events.toList = s2.events.toList ++ [ev2] := by simp
+        mem := (List.ofFn fun i : Fin n =>
+                (req2.pa.toNat + i.val, (Sail.BitVec.castWidth v2 : BitVec (8 * n)).extractLsb'
+                 (8 * i.val) 8)).foldl
+          (fun m p => m.insert p.1 p.2) s2.mem } : State).events.toList = s2.events.toList ++ [ev2]
+          := by simp
     have hd1 := eventDelta_of_append ha1
     have hd2 := eventDelta_of_append ha2
     refine ⟨rfl, rfl, EventsPrefix.of_append ha1, EventsPrefix.of_append ha2, ?_, ?_⟩
@@ -455,9 +481,13 @@ theorem physMemWrite_nonGic_pair (ad : AddressDescriptor) (n : Nat) (acc : Acces
       · intro pa hpa
         have hnotD : ¬ D pa := fun h => hpa (.inl h)
         have hnotW : pa ∉ List.range' req1.pa.toNat n := fun h => hpa (.inr h)
-        change ((List.ofFn fun i : Fin n => (req1.pa.toNat + i.val, (Sail.BitVec.castWidth v1 : BitVec (8 * n)).extractLsb' (8 * i.val) 8)).foldl
+        change ((List.ofFn fun i : Fin n =>
+                 (req1.pa.toNat + i.val, (Sail.BitVec.castWidth v1 : BitVec (8 * n)).extractLsb'
+                  (8 * i.val) 8)).foldl
             (fun m p => m.insert p.1 p.2) s1.mem).get? pa =
-          ((List.ofFn fun i : Fin n => (req2.pa.toNat + i.val, (Sail.BitVec.castWidth v2 : BitVec (8 * n)).extractLsb' (8 * i.val) 8)).foldl
+          ((List.ofFn fun i : Fin n =>
+            (req2.pa.toNat + i.val, (Sail.BitVec.castWidth v2 : BitVec (8 * n)).extractLsb'
+             (8 * i.val) 8)).foldl
             (fun m p => m.insert p.1 p.2) s2.mem).get? pa
         rw [foldl_insert_get?_of_not_mem _ s1.mem pa (ofFn_writes_not_mem req1.pa.toNat pa _ hnotW)]
         rw [foldl_insert_get?_of_not_mem _ s2.mem pa (ofFn_writes_not_mem req2.pa.toNat pa _ hnotW)]
@@ -493,7 +523,8 @@ theorem setExclusive_pair
       { s2 with regs := Register.__ExclusiveMonitorSet.set true s2.regs } := by
     refine ⟨?_, hlow.mem, ?_⟩
     · have eq := congrArg (Register.__ExclusiveMonitorSet.set true) hlow.regs
-      simpa [UserContentRegsEq, userContentOf, Register.__ExclusiveMonitorSet, Regs.ref_Bool] using eq
+      simpa [UserContentRegsEq, userContentOf, Register.__ExclusiveMonitorSet,
+             Regs.ref_Bool] using eq
     · have hr := hlow.rest
       cases s1; cases s2; simp only at hr ⊢; cases hr; rfl
   have hts_a : TScope { s1 with regs := Register.__ExclusiveMonitorSet.set true s1.regs } :=
@@ -501,14 +532,19 @@ theorem setExclusive_pair
   obtain ⟨acc1, s1b, oc1, h1⟩ := bind_ok_elim h1
   obtain ⟨acc2, s2b, oc2, h2⟩ := bind_ok_elim h2
   obtain ⟨rfl, he1b, he2b, hr1b, hr2b, hm1b, hm2b, hlow_b⟩ :=
-    (LQPLeaf.ArmFull.Functions.CreateAccDescExLDST .MemOp_LOAD false false).ok D _ _ s1b s2b acc1 acc2 hlow_a oc1 oc2
-  have hacc_el : acc1.el = EL0 := createAccDescExLDST_el0 .MemOp_LOAD false false (s := { s1 with regs := Register.__ExclusiveMonitorSet.set true s1.regs }) (show (Register.PSTATE.get _).EL = EL0 from hrel.ctrl.atEL0) oc1
+    (LQPLeaf.ArmFull.Functions.CreateAccDescExLDST .MemOp_LOAD false false).ok D _ _ s1b s2b acc1
+        acc2 hlow_a oc1 oc2
+  have hacc_el : acc1.el = EL0 := createAccDescExLDST_el0 .MemOp_LOAD false false
+      (s := { s1 with regs := Register.__ExclusiveMonitorSet.set true s1.regs })
+          (show (Register.PSTATE.get _).EL = EL0 from hrel.ctrl.atEL0) oc1
   have hts_b : TScope s1b := tscope_of_regs_eq hts_a hr1b
   obtain ⟨ua1, s1c, ou1, h1⟩ := bind_ok_elim h1
   obtain ⟨ua2, s2c, ou2, h2⟩ := bind_ok_elim h2
-  have hu_lqp : LowEqPureAction (if !IsAligned__1 va sz then AArch64_UnalignedAccessFaults acc1 va sz else pure false) :=
+  have hu_lqp : LowEqPureAction
+      (if !IsAligned__1 va sz then AArch64_UnalignedAccessFaults acc1 va sz else pure false) :=
     lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults acc1 va sz) (fun _ => lqp_pure false)
-  obtain ⟨rfl, he1c, he2c, hr1c, hr2c, hm1c, hm2c, hlow_c⟩ := hu_lqp.ok D s1b s2b s1c s2c ua1 ua2 hlow_b ou1 ou2
+  obtain ⟨rfl, he1c, he2c, hr1c, hr2c, hm1c, hm2c, hlow_c⟩ :=
+    hu_lqp.ok D s1b s2b s1c s2c ua1 ua2 hlow_b ou1 ou2
   have hts_c : TScope s1c := tscope_of_regs_eq hts_b hr1c
   cases ua1 with
   | true =>
@@ -559,14 +595,18 @@ theorem exclusivePass_pair
   obtain ⟨acc1, s1b, oc1, h1⟩ := bind_ok_elim h1
   obtain ⟨acc2, s2b, oc2, h2⟩ := bind_ok_elim h2
   obtain ⟨rfl, he1b, he2b, hr1b, hr2b, hm1b, hm2b, hlow_b⟩ :=
-    (LQPLeaf.ArmFull.Functions.CreateAccDescExLDST .MemOp_STORE false false).ok D s1 s2 s1b s2b acc1 acc2 hlow oc1 oc2
-  have hacc_el : acc1.el = EL0 := createAccDescExLDST_el0 .MemOp_STORE false false hrel.ctrl.atEL0 oc1
+    (LQPLeaf.ArmFull.Functions.CreateAccDescExLDST .MemOp_STORE false false).ok D s1 s2 s1b s2b acc1
+        acc2 hlow oc1 oc2
+  have hacc_el : acc1.el = EL0 :=
+    createAccDescExLDST_el0 .MemOp_STORE false false hrel.ctrl.atEL0 oc1
   have hts_b : TScope s1b := tscope_of_regs_eq hts_a hr1b
   obtain ⟨ua1, s1c, ou1, h1⟩ := bind_ok_elim h1
   obtain ⟨ua2, s2c, ou2, h2⟩ := bind_ok_elim h2
-  have hu_lqp : LowEqPureAction (if !IsAligned__1 va sz then AArch64_UnalignedAccessFaults acc1 va sz else pure false) :=
+  have hu_lqp : LowEqPureAction
+      (if !IsAligned__1 va sz then AArch64_UnalignedAccessFaults acc1 va sz else pure false) :=
     lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults acc1 va sz) (fun _ => lqp_pure false)
-  obtain ⟨rfl, he1c, he2c, hr1c, hr2c, hm1c, hm2c, hlow_c⟩ := hu_lqp.ok D s1b s2b s1c s2c ua1 ua2 hlow_b ou1 ou2
+  obtain ⟨rfl, he1c, he2c, hr1c, hr2c, hm1c, hm2c, hlow_c⟩ :=
+    hu_lqp.ok D s1b s2b s1c s2c ua1 ua2 hlow_b ou1 ou2
   have hts_c : TScope s1c := tscope_of_regs_eq hts_b hr1c
   cases ua1 with
   | true =>
@@ -603,7 +643,8 @@ theorem exclusivePass_pair
                 IsExclusiveGlobal ad.paddress (ProcessorID ()) sz
               else pure passed) :=
           lqp_bind (LQPLeaf.ArmFull.Functions.IsExclusiveLocal ad.paddress (ProcessorID ()) sz) fun passed =>
-            lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.IsExclusiveGlobal ad.paddress (ProcessorID ()) sz)
+            lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.IsExclusiveGlobal ad.paddress
+                       (ProcessorID ()) sz)
               (fun _ => lqp_pure passed)
         have he1_tail : t1.events = s1d.events := by
           have hl := (htail_lqp ad1).ok D s1d s1d t1 t1 v1 v1
@@ -625,7 +666,8 @@ theorem exclusivePass_pair
           exact readBytes_subset_nonDataReadBytesV2 hnon1 pa hpa
         obtain ⟨rfl, hp1, hp2, hev, hlow_d⟩ :=
           translateAddress_lowEq_pair walkLeak_of_tscope D s1c s2c s1d s2d va acc1
-            (IsAligned__1 va sz) sz ad1 ad2 hts_c hts_c.1.1 hts_c.1.2 hacc_el hlow_c ot1 ot2 hwalkPub
+            (IsAligned__1 va sz) sz ad1 ad2 hts_c hts_c.1.1 hts_c.1.2 hacc_el hlow_c ot1 ot2
+                hwalkPub
         simp only [hf, Bool.false_eq_true, ↓reduceIte] at h2
         obtain ⟨rfl, _, he2_tail, _, _, _, _, hlow_e⟩ :=
           (htail_lqp ad1).ok D s1d s2d t1 t2 v1 v2 hlow_d h1 h2
@@ -701,7 +743,8 @@ theorem haveTME_false {s t : State} {b : Bool}
   unfold featureAt at ht
   simp only [ArmFull.readReg, PreSail.readReg, get, getThe, MonadStateOf.get,
     Bind.bind, EStateM.bind, EStateM.get, EStateM.pure, pure] at h
-  change EStateM.Result.ok (s.regs.FeatureImpl[Sail.Int.toNatChecked (num_of_Feature .FEAT_TME)]!) s = .ok b t at h
+  change EStateM.Result.ok (s.regs.FeatureImpl[Sail.Int.toNatChecked (num_of_Feature .FEAT_TME)]!) s
+      = .ok b t at h
   rw [ht] at h; cases h; exact ⟨rfl, rfl⟩
 
 theorem haveMTE2Ext_false {s t : State} {b : Bool}
@@ -711,7 +754,8 @@ theorem haveMTE2Ext_false {s t : State} {b : Bool}
   unfold featureAt at ht
   simp only [ArmFull.readReg, PreSail.readReg, get, getThe, MonadStateOf.get,
     Bind.bind, EStateM.bind, EStateM.get, EStateM.pure, pure] at h
-  change EStateM.Result.ok (s.regs.FeatureImpl[Sail.Int.toNatChecked (num_of_Feature .FEAT_MTE2)]!) s = .ok b t at h
+  change EStateM.Result.ok (s.regs.FeatureImpl[Sail.Int.toNatChecked (num_of_Feature .FEAT_MTE2)]!)
+      s = .ok b t at h
   rw [ht] at h; cases h; exact ⟨rfl, rfl⟩
 
 theorem haveMTEStoreOnlyExt_false {s t : State} {b : Bool}
@@ -721,7 +765,9 @@ theorem haveMTEStoreOnlyExt_false {s t : State} {b : Bool}
   unfold featureAt at ht
   simp only [ArmFull.readReg, PreSail.readReg, get, getThe, MonadStateOf.get,
     Bind.bind, EStateM.bind, EStateM.get, EStateM.pure, pure] at h
-  change EStateM.Result.ok (s.regs.FeatureImpl[Sail.Int.toNatChecked (num_of_Feature .FEAT_MTE_STORE_ONLY)]!) s = .ok b t at h
+  change EStateM.Result.ok
+      (s.regs.FeatureImpl[Sail.Int.toNatChecked (num_of_Feature .FEAT_MTE_STORE_ONLY)]!) s = .ok b t
+          at h
   rw [ht] at h; cases h; exact ⟨rfl, rfl⟩
 
 theorem readReg_speInFlight_false {s t : State} {b : Bool}
@@ -761,7 +807,8 @@ theorem lqp_constrainUnpredictable_devpage2 :
   exact lqp_bind (lqp_bind (lqp_occLabel 1195) fun l => lqp_map _ (lqp_choose_range l 0 1))
     fun _ => lqp_pure _
 
-/-- Paired post-walk execution contract: no walk/TTW reads, only pure helpers + non-GIC `PhysMemRead`
+/-- Paired post-walk execution contract: no walk/TTW reads, only pure helpers + non-GIC
+    `PhysMemRead`
 and non-GIC non-TTW `PhysMemWrite`. Composes cleanly across `bind`, `ite`, and `IntRange.forIn`. -/
 private structure PostWalkPair {α : Type} (m1 m2 : SailM α) : Prop where
   ok : ∀ (D : Nat → Prop) (s1 s2 t1 t2 : State) (v1 v2 : α),
@@ -879,7 +926,8 @@ private theorem pwp_physMemWrite_checked (ad : AddressDescriptor) (n : Nat) (acc
     obtain ⟨ms2, u2, ow2, ok2⟩ := bind_ok_elim h2
     obtain ⟨hf1, hf2, hp1a, hp2a, heva, hlowa⟩ :=
       physMemWrite_nonGic_pair ad n acc none v1 v2
-        (isReleaseAccType_nonTtw hrelAcc none n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v1))
+        (isReleaseAccType_nonTtw hrelAcc none n ad.vaddress ad.paddress.address
+         (Sail.BitVec.castWidth v1))
         hG D s1 s2 u1 u2 ms1 ms2 hlow ow1 ow2
     rw [hf1, isFault2_none] at ok1
     rw [hf2, isFault2_none] at ok2
@@ -901,10 +949,13 @@ private theorem pwp_bind_physMemRead_map (ad : AddressDescriptor) (n : Nat) (acc
     (hG : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false)
     {m : Nat} {β : Type} (k1 k2 : PhysMemRetStatus × BitVec m → SailM β)
-    (hk : ∀ v1 v2, PostWalkPair (k1 (CreatePhysMemRetStatus .Fault_None, v1)) (k2 (CreatePhysMemRetStatus .Fault_None, v2))) :
+    (hk : ∀ v1 v2, PostWalkPair (k1 (CreatePhysMemRetStatus .Fault_None, v1))
+     (k2 (CreatePhysMemRetStatus .Fault_None, v2))) :
     PostWalkPair
-      (((fun (x0, x1) => (x0, (Sail.BitVec.castWidth x1 : BitVec m))) <$> PhysMemRead ad n acc none) >>= k1)
-      (((fun (x0, x1) => (x0, (Sail.BitVec.castWidth x1 : BitVec m))) <$> PhysMemRead ad n acc none) >>= k2) :=
+      (((fun (x0, x1) => (x0, (Sail.BitVec.castWidth x1 : BitVec m))) <$> PhysMemRead ad n acc
+        none) >>= k1)
+      (((fun (x0, x1) => (x0, (Sail.BitVec.castWidth x1 : BitVec m))) <$> PhysMemRead ad n acc
+        none) >>= k2) :=
   ⟨fun D s1 s2 t1 t2 b1 b2 hlow h1 h2 => by
     obtain ⟨w1, u1, om1, ok1⟩ := bind_ok_elim h1
     obtain ⟨w2, u2, om2, ok2⟩ := bind_ok_elim h2
@@ -935,7 +986,8 @@ private theorem pwp_bind_physMemRead (ad : AddressDescriptor) (n : Nat) (acc : A
     (hG : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false)
     {β : Type} (k1 k2 : PhysMemRetStatus × BitVec (8 * n) → SailM β)
-    (hk : ∀ v1 v2, PostWalkPair (k1 (CreatePhysMemRetStatus .Fault_None, v1)) (k2 (CreatePhysMemRetStatus .Fault_None, v2))) :
+    (hk : ∀ v1 v2, PostWalkPair (k1 (CreatePhysMemRetStatus .Fault_None, v1))
+     (k2 (CreatePhysMemRetStatus .Fault_None, v2))) :
     PostWalkPair
       (PhysMemRead ad n acc none >>= k1)
       (PhysMemRead ad n acc none >>= k2) :=
@@ -966,7 +1018,8 @@ private theorem pwp_bind_physMemWrite (ad : AddressDescriptor) (n : Nat) (acc : 
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false)
     (hrelAcc : isReleaseAccType acc)
     {β : Type} (k1 k2 : PhysMemRetStatus → SailM β)
-    (hk : PostWalkPair (k1 (CreatePhysMemRetStatus .Fault_None)) (k2 (CreatePhysMemRetStatus .Fault_None))) :
+    (hk : PostWalkPair (k1 (CreatePhysMemRetStatus .Fault_None))
+     (k2 (CreatePhysMemRetStatus .Fault_None))) :
     PostWalkPair
       (PhysMemWrite ad n acc none v1 >>= k1)
       (PhysMemWrite ad n acc none v2 >>= k2) :=
@@ -975,7 +1028,8 @@ private theorem pwp_bind_physMemWrite (ad : AddressDescriptor) (n : Nat) (acc : 
     obtain ⟨ms2, u2, ow2, ok2⟩ := bind_ok_elim h2
     obtain ⟨hf1, hf2, hp1a, hp2a, heva, hlowa⟩ :=
       physMemWrite_nonGic_pair ad n acc none v1 v2
-        (isReleaseAccType_nonTtw hrelAcc none n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v1))
+        (isReleaseAccType_nonTtw hrelAcc none n ad.vaddress ad.paddress.address
+         (Sail.BitVec.castWidth v1))
         hG D s1 s2 u1 u2 ms1 ms2 hlow ow1 ow2
     rw [hf1] at ok1; rw [hf2] at ok2
     obtain ⟨hp1b, hp2b, hevb, hlowb⟩ :=
@@ -1115,33 +1169,40 @@ private theorem uc_pstate_el {r1 r2 : Regs} (h : UserContentRegsEq r1 r2) :
 private theorem uc_speInFlight {r1 r2 : Regs} (h : UserContentRegsEq r1 r2) :
     Register.SPESampleInFlight.get r2 = Register.SPESampleInFlight.get r1 := by
   have h' : r2 = userContentOf r1 r2 := h
-  simpa [userContentOf, Register.SPESampleInFlight, Regs.ref_Bool] using congrArg Register.SPESampleInFlight.get h'
+  simpa [userContentOf, Register.SPESampleInFlight,
+         Regs.ref_Bool] using congrArg Register.SPESampleInFlight.get h'
 
 private theorem uc_speAddr {r1 r2 : Regs} (h : UserContentRegsEq r1 r2) :
     Register.SPESampleAddress.get r2 = Register.SPESampleAddress.get r1 := by
   have h' : r2 = userContentOf r1 r2 := h
-  simpa [userContentOf, Register.SPESampleAddress, Regs.ref_Vector_BitVec_64_32] using congrArg Register.SPESampleAddress.get h'
+  simpa [userContentOf, Register.SPESampleAddress,
+         Regs.ref_Vector_BitVec_64_32] using congrArg Register.SPESampleAddress.get h'
 
 private theorem uc_speAddrValid {r1 r2 : Regs} (h : UserContentRegsEq r1 r2) :
     Register.SPESampleAddressValid.get r2 = Register.SPESampleAddressValid.get r1 := by
   have h' : r2 = userContentOf r1 r2 := h
-  simpa [userContentOf, Register.SPESampleAddressValid, Regs.ref_Vector_Bool_32] using congrArg Register.SPESampleAddressValid.get h'
+  simpa [userContentOf, Register.SPESampleAddressValid,
+         Regs.ref_Vector_Bool_32] using congrArg Register.SPESampleAddressValid.get h'
 
 private theorem uc_pmcr {r1 r2 : Regs} (h : UserContentRegsEq r1 r2) :
     Register.PMCR_EL0.get r2 = Register.PMCR_EL0.get r1 := by
   have h' : r2 = userContentOf r1 r2 := h
-  simpa [userContentOf, Register.PMCR_EL0, Register.TPIDR_EL0, Register.TPIDR2_EL0, Register.SPSR_EL1, Register.SPSR_EL2, Regs.ref_BitVec_64, RegMap.set] using congrArg Register.PMCR_EL0.get h'
+  simpa [userContentOf, Register.PMCR_EL0, Register.TPIDR_EL0, Register.TPIDR2_EL0,
+         Register.SPSR_EL1, Register.SPSR_EL2, Regs.ref_BitVec_64, RegMap.set]
+             using congrArg Register.PMCR_EL0.get h'
 
 private theorem uc_mdcr {r1 r2 : Regs} (h : UserContentRegsEq r1 r2) :
     Register.MDCR_EL2.get r2 = Register.MDCR_EL2.get r1 := by
   have h' : r2 = userContentOf r1 r2 := h
-  simpa [userContentOf, Register.MDCR_EL2, Register.TPIDR_EL0, Register.TPIDR2_EL0, Register.SPSR_EL1, Register.SPSR_EL2, Regs.ref_BitVec_64, RegMap.set] using congrArg Register.MDCR_EL2.get h'
+  simpa [userContentOf, Register.MDCR_EL2, Register.TPIDR_EL0, Register.TPIDR2_EL0,
+         Register.SPSR_EL1, Register.SPSR_EL2, Regs.ref_BitVec_64, RegMap.set]
+             using congrArg Register.MDCR_EL2.get h'
 
 theorem lqp_impdef_lse2 : LowEqPureAction (__IMPDEF_boolean "FEAT_LSE2: access is atomic") :=
   lqp_impdef_bool _
 
-private theorem lqp_impdef_spe_nontbi : LowEqPureAction
-    (__IMPDEF_boolean "SPE non-tbi tag is zero") :=
+private theorem lqp_impdef_spe_nontbi : LowEqPureAction (__IMPDEF_boolean "SPE non-tbi tag is zero")
+    :=
   lqp_impdef_bool _
 
 theorem jp_ite_unit_ok_elim {α : Type} {c : Bool} {m : SailM Unit} {k : Unit → SailM α}
@@ -1149,7 +1210,8 @@ theorem jp_ite_unit_ok_elim {α : Type} {c : Bool} {m : SailM Unit} {k : Unit �
     (h : (if c then m >>= k else k ()) s = .ok v t) :
     ∃ u, (if c then m else pure ()) s = .ok () u ∧ k () u = .ok v t := by
   cases c with
-  | true => simp only [↓reduceIte] at h ⊢; obtain ⟨_, u, om, hk⟩ := bind_ok_elim h; exact ⟨u, om, hk⟩
+  | true => simp only [↓reduceIte] at h ⊢; obtain ⟨_, u, om, hk⟩ :=
+    bind_ok_elim h; exact ⟨u, om, hk⟩
   | false => simp only [Bool.false_eq_true, ↓reduceIte] at h ⊢; exact ⟨s, rfl, h⟩
 
 theorem jp_lse_ok_elim {α : Type} {c : Bool} {k1 k2 : PUnit → SailM α}
@@ -1201,7 +1263,9 @@ theorem memSingle_read_pair
   obtain ⟨val0_1, s1b, ou1, h1⟩ := bind_ok_elim h1
   obtain ⟨val0_2, s2b, ou2, h2⟩ := bind_ok_elim h2
   have hlqp_ubv : LowEqPureAction
-      (do (Sail.BitVec.castWidth) <$> (undefined_bitvector_at (← occLabel 1631) (Sail.Int.toNatChecked (size *i 8))) : SailM (BitVec (size * 8))) :=
+      (do (Sail.BitVec.castWidth) <$>
+       (undefined_bitvector_at (← occLabel 1631) (Sail.Int.toNatChecked (size *i 8))) : SailM
+           (BitVec (size * 8))) :=
     lqp_bind (lqp_occLabel 1631) fun lbl => lqp_map _ (lqp_choose_bv lbl _)
   obtain ⟨rfl, he1b, he2b, hr1b, hr2b, hm1b, hm2b, hlow_b⟩ :=
     hlqp_ubv.ok D s1 s2 s1b s2b val0_1 val0_2 hlow ou1 ou2
@@ -1252,20 +1316,28 @@ theorem memSingle_read_pair
       exact (abort_noOk _ _ _ _ _ hab).elim
   rw [hnf1] at h1; simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨tme1, s1i, otme1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1i⟩ := haveTME_false (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.tmeOff) otme1; subst s1i
+  obtain ⟨rfl, hs1i⟩ := haveTME_false (by rw [featureAt_congr haux_g.1,
+                                              featureAt_congr (congrArg Regs.FeatureImpl hr1_e)];
+                                              exact hrel.ctrl.tmeOff) otme1; subst s1i
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨mte1b, s1j, om1b, h1⟩ := bind_ok_elim h1
   have hmte1b : mte1b = false ∧ s1j = s1g := by
     obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om1b
-    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.mte2Off) omb
+    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1,
+                                                   featureAt_congr
+                                                     (congrArg Regs.FeatureImpl hr1_e)]; exact
+                                                     hrel.ctrl.mte2Off) omb
     obtain ⟨rfl, rfl⟩ := pure_ok_elim op; exact ⟨rfl, rfl⟩
   obtain ⟨rfl, hs1j⟩ := hmte1b; subst s1j
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨spe1, s1k, ospe1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1k⟩ := readReg_speInFlight_false (by rw [haux_g.2, hr1_e]; exact hrel.ctrl.speNotInFlight) ospe1; subst s1k
+  obtain ⟨rfl, hs1k⟩ := readReg_speInFlight_false (by rw [haux_g.2,
+                                                          hr1_e]; exact hrel.ctrl.speNotInFlight)
+                                                          ospe1; subst s1k
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   have hG_off : ∀ (off : Int), 0 ≤ off → off < 16 →
-      (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb (BitVec.addInt ad1.paddress.address off) 55 16) ==
+      (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb
+                                        (BitVec.addInt ad1.paddress.address off) 55 16) ==
         Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false :=
     hrel.ctrl.noGicTrans s1e va acc aligned size ad1 s1g hm1_e hel ot1
   have hG0 : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55 16) ==
@@ -1274,14 +1346,19 @@ theorem memSingle_read_pair
   have hlqp_atomic_init : LowEqPureAction (do undefined_bool_at (← occLabel 1632) ()) :=
     lqp_bind (lqp_occLabel 1632) fun lbl => lqp_choose_bool lbl
   have hlqp_atomic : ∀ (at0 : Bool), LowEqPureAction (
-      if (((BEq.beq ad1.memattrs.memtype MemType.MemType_Normal) && (ad1.memattrs.inner.attrs == MemAttr_WB)) && (ad1.memattrs.outer.attrs == MemAttr_WB))
+      if (((BEq.beq ad1.memattrs.memtype MemType.MemType_Normal) &&
+           (ad1.memattrs.inner.attrs == MemAttr_WB)) && (ad1.memattrs.outer.attrs == MemAttr_WB))
       then (pure true : SailM Bool)
       else
         if ((((acc.exclusive || acc.atomicop) || acc.acqsc) || acc.acqpc) || acc.relsc)
         then
           (do
-            let w__13 ← (if (! aligned) then (do let w__12 ← ConstrainUnpredictableBool Unpredictable.Unpredictable_MISALIGNEDATOMIC; pure (! w__12)) else pure false)
-            if w__13 then (do let w__14 ← AlignmentFault acc; AArch64_Abort va w__14; pure at0) else pure true)
+            let w__13 ← (if (! aligned) then
+                         (do let w__12 ← ConstrainUnpredictableBool
+                          Unpredictable.Unpredictable_MISALIGNEDATOMIC
+                          pure (! w__12)) else pure false)
+            if w__13 then (do let w__14 ← AlignmentFault acc; AArch64_Abort va w__14; pure at0) else
+              pure true)
         else
           if aligned then pure (! ispair) else __IMPDEF_boolean "FEAT_LSE2: access is atomic") := by
     intro at0
@@ -1310,14 +1387,17 @@ theorem memSingle_read_pair
     cases at1 with
     | true =>
       refine pwp_bind_physMemRead_map ad1 size acc hG0 _ _ fun _ _ => ?_
-      dsimp only; rw [isFault2_none]; simp only [Bool.false_eq_true, ↓reduceIte]; (try rw [sailM_pure_bind]); (try dsimp +zeta only); exact pwp_pure _ _
+      dsimp only; rw [isFault2_none]; simp only [Bool.false_eq_true,
+                                                 ↓reduceIte]; (try rw [sailM_pure_bind]);
+                                                 (try dsimp +zeta only); exact pwp_pure _ _
     | false =>
       cases hap : (aligned && ispair) with
       | true =>
         refine pwp_bind_lqp (lqp_assert _ _) fun _ => ?_
         have hhs := memSingle_halfsize_lt_16 hsz
         have hG_hi := hG_off _ hhs.1 hhs.2
-        refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1634) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+        refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1634) fun l => lqp_map _ (lqp_choose_bv l _))
+            fun _ =>
           pwp_bind_lqp (lqp_bind (lqp_occLabel 1635) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
           ⟨fun D' s1' s2' t1' t2' r1' r2' hlow' hb1 hb2 => by
             obtain ⟨w1a, u1a, om1a, hb1⟩ := bind_ok_elim hb1
@@ -1332,7 +1412,8 @@ theorem memSingle_read_pair
               | ok pr2a _ =>
                 rw [or1a] at om1a; rw [or2a] at om2a; cases om1a; cases om2a
                 obtain ⟨hf1a, hf2a, hp1a, hp2a, heva, hlowa⟩ :=
-                  physMemRead_nonGic_pair ad1 hs0 acc none hG0 D' s1' s2' u1a u2a pr1a pr2a hlow' or1a or2a
+                  physMemRead_nonGic_pair ad1 hs0 acc none hG0 D' s1' s2' u1a u2a pr1a pr2a hlow'
+                      or1a or2a
                 dsimp +zeta only at hb1 hb2
                 rw [hf1a, isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
                 rw [hf2a, isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
@@ -1340,7 +1421,9 @@ theorem memSingle_read_pair
                 obtain ⟨w2b, u2b, om2b, hb2⟩ := bind_ok_elim hb2
                 simp only [Functor.map, EStateM.map] at om1b om2b
                 let hs : Nat := Sail.Int.toNatChecked (Int.ediv (↑size) 2)
-                let ad_hi : AddressDescriptor := { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
+                let ad_hi : AddressDescriptor :=
+                    { ad1 with paddress :=
+                      { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
                 cases or1b : PhysMemRead ad_hi hs acc none u1a with
                 | error _ _ => rw [or1b] at om1b; cases om1b
                 | ok pr1b _ =>
@@ -1349,22 +1432,29 @@ theorem memSingle_read_pair
                   | ok pr2b _ =>
                     rw [or1b] at om1b; rw [or2b] at om2b; cases om1b; cases om2b
                     obtain ⟨hf1b, hf2b, hp1b, hp2b, hevb, hlowb⟩ :=
-                      physMemRead_nonGic_pair ad_hi hs acc none hG_hi D' u1a u2a u1b u2b pr1b pr2b hlowa or1b or2b
+                      physMemRead_nonGic_pair ad_hi hs acc none hG_hi D' u1a u2a u1b u2b pr1b pr2b
+                          hlowa or1b or2b
                     dsimp +zeta only at hb1 hb2
-                    rw [hf1b, isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
-                    rw [hf2b, isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
+                    rw [hf1b, isFault2_none] at hb1
+                    simp only [Bool.false_eq_true, ↓reduceIte] at hb1
+                    rw [hf2b, isFault2_none] at hb2
+                    simp only [Bool.false_eq_true, ↓reduceIte] at hb2
                     obtain ⟨_, rfl⟩ := pure_ok_elim hb1
                     obtain ⟨_, rfl⟩ := pure_ok_elim hb2
-                    refine ⟨hp1a.trans hp1b, hp2a.trans hp2b, ?_, LowEq.mono (fun _ h => .inl h) hlowb⟩
-                    rw [eventDelta_concat hp1a hp1b, eventDelta_concat hp2a hp2b, List.map_append, List.map_append, heva, hevb]⟩
+                    refine ⟨hp1a.trans hp1b, hp2a.trans hp2b, ?_,
+                            LowEq.mono (fun _ h => .inl h) hlowb⟩
+                    rw [eventDelta_concat hp1a hp1b, eventDelta_concat hp2a hp2b, List.map_append,
+                        List.map_append, heva, hevb]⟩
       | false =>
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure _ _)
         let rng : IntRange := [0 : Sail.Int.toNatChecked (size -i 1) : 1]i
         let R : Int → (AddressDescriptor × PhysMemRetStatus × BitVec (size * 8)) →
             (AddressDescriptor × PhysMemRetStatus × BitVec (size * 8)) → Prop :=
           fun i x y =>
-            x.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
-            y.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
+            x.1 = { ad1 with paddress :=
+              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
+            y.1 = { ad1 with paddress :=
+              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
         have hR0 : R rng.start (ad1, ms0, val0_1) (ad1, ms0, val0_1) := by
           simp [R, rng, bv_addInt_zero]
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure _ _)
@@ -1374,7 +1464,8 @@ theorem memSingle_read_pair
         have hi0 : 0 ≤ i := hi'.1
         have hstop := memSingle_stop_lt_16 hsz
         have hi16 : i < 16 := by omega
-        have hGi : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb x.1.paddress.address 55 16) ==
+        have hGi :
+            (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb x.1.paddress.address 55 16) ==
             Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false := by
           rw [hR.1]; exact hG_off i hi0 hi16
         have hxy : y.1 = x.1 := hR.2.trans hR.1.symm
@@ -1418,19 +1509,27 @@ theorem memSingle_read_pair
       hts_e hts_e.1.1 hts_e.1.2 hel hlow_e ot1 ot2 hwalkPub
   rw [hnf1] at h2; simp only [Bool.false_eq_true, ↓reduceIte] at h2
   have hfe2 : s2g.regs.FeatureImpl = s1g.regs.FeatureImpl := uc_featureImpl hlow_g.regs
-  have hspe2 : Register.SPESampleInFlight.get s2g.regs = Register.SPESampleInFlight.get s1g.regs := uc_speInFlight hlow_g.regs
+  have hspe2 : Register.SPESampleInFlight.get s2g.regs = Register.SPESampleInFlight.get s1g.regs :=
+    uc_speInFlight hlow_g.regs
   obtain ⟨tme2, s2i, otme2, h2⟩ := bind_ok_elim h2
-  obtain ⟨rfl, hs2i⟩ := haveTME_false (by rw [featureAt_congr hfe2, featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.tmeOff) otme2; subst s2i
+  obtain ⟨rfl, hs2i⟩ := haveTME_false (by rw [featureAt_congr hfe2, featureAt_congr haux_g.1,
+                                              featureAt_congr (congrArg Regs.FeatureImpl hr1_e)];
+                                              exact hrel.ctrl.tmeOff) otme2; subst s2i
   simp only [Bool.false_eq_true, ↓reduceIte] at h2
   obtain ⟨mte2b, s2j, om2b, h2⟩ := bind_ok_elim h2
   have hmte2b : mte2b = false ∧ s2j = s2g := by
     obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om2b
-    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr hfe2, featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.mte2Off) omb
+    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr hfe2, featureAt_congr haux_g.1,
+                                                   featureAt_congr
+                                                     (congrArg Regs.FeatureImpl hr1_e)]; exact
+                                                     hrel.ctrl.mte2Off) omb
     obtain ⟨rfl, rfl⟩ := pure_ok_elim op; exact ⟨rfl, rfl⟩
   obtain ⟨rfl, hs2j⟩ := hmte2b; subst s2j
   simp only [Bool.false_eq_true, ↓reduceIte] at h2
   obtain ⟨spe2, s2k, ospe2, h2⟩ := bind_ok_elim h2
-  obtain ⟨rfl, hs2k⟩ := readReg_speInFlight_false (by rw [hspe2, haux_g.2, hr1_e]; exact hrel.ctrl.speNotInFlight) ospe2; subst s2k
+  obtain ⟨rfl, hs2k⟩ := readReg_speInFlight_false (by rw [hspe2, haux_g.2,
+                                                          hr1_e]; exact hrel.ctrl.speNotInFlight)
+                                                          ospe2; subst s2k
   simp only [Bool.false_eq_true, ↓reduceIte] at h2
   have htail_res : EventsPrefix s1g t1 ∧ EventsPrefix s2g t2 ∧
       (eventDelta s1g t1).map eraseValue = (eventDelta s2g t2).map eraseValue ∧
@@ -1442,14 +1541,17 @@ theorem memSingle_read_pair
     cases at1 with
     | true =>
       refine pwp_bind_physMemRead_map ad1 size acc hG0 _ _ fun _ _ => ?_
-      dsimp only; rw [isFault2_none]; simp only [Bool.false_eq_true, ↓reduceIte]; (try rw [sailM_pure_bind]); (try dsimp +zeta only); exact pwp_pure _ _
+      dsimp only; rw [isFault2_none]; simp only [Bool.false_eq_true,
+                                                 ↓reduceIte]; (try rw [sailM_pure_bind]);
+                                                 (try dsimp +zeta only); exact pwp_pure _ _
     | false =>
       cases hap : (aligned && ispair) with
       | true =>
         refine pwp_bind_lqp (lqp_assert _ _) fun _ => ?_
         have hhs := memSingle_halfsize_lt_16 hsz
         have hG_hi := hG_off _ hhs.1 hhs.2
-        refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1634) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+        refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1634) fun l => lqp_map _ (lqp_choose_bv l _))
+            fun _ =>
           pwp_bind_lqp (lqp_bind (lqp_occLabel 1635) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
           ⟨fun D' s1' s2' t1' t2' r1' r2' hlow' hb1 hb2 => by
             obtain ⟨w1a, u1a, om1a, hb1⟩ := bind_ok_elim hb1
@@ -1464,7 +1566,8 @@ theorem memSingle_read_pair
               | ok pr2a _ =>
                 rw [or1a] at om1a; rw [or2a] at om2a; cases om1a; cases om2a
                 obtain ⟨hf1a, hf2a, hp1a, hp2a, heva, hlowa⟩ :=
-                  physMemRead_nonGic_pair ad1 hs0 acc none hG0 D' s1' s2' u1a u2a pr1a pr2a hlow' or1a or2a
+                  physMemRead_nonGic_pair ad1 hs0 acc none hG0 D' s1' s2' u1a u2a pr1a pr2a hlow'
+                      or1a or2a
                 dsimp +zeta only at hb1 hb2
                 rw [hf1a, isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
                 rw [hf2a, isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
@@ -1472,7 +1575,9 @@ theorem memSingle_read_pair
                 obtain ⟨w2b, u2b, om2b, hb2⟩ := bind_ok_elim hb2
                 simp only [Functor.map, EStateM.map] at om1b om2b
                 let hs : Nat := Sail.Int.toNatChecked (Int.ediv (↑size) 2)
-                let ad_hi : AddressDescriptor := { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
+                let ad_hi : AddressDescriptor :=
+                    { ad1 with paddress :=
+                      { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
                 cases or1b : PhysMemRead ad_hi hs acc none u1a with
                 | error _ _ => rw [or1b] at om1b; cases om1b
                 | ok pr1b _ =>
@@ -1481,22 +1586,29 @@ theorem memSingle_read_pair
                   | ok pr2b _ =>
                     rw [or1b] at om1b; rw [or2b] at om2b; cases om1b; cases om2b
                     obtain ⟨hf1b, hf2b, hp1b, hp2b, hevb, hlowb⟩ :=
-                      physMemRead_nonGic_pair ad_hi hs acc none hG_hi D' u1a u2a u1b u2b pr1b pr2b hlowa or1b or2b
+                      physMemRead_nonGic_pair ad_hi hs acc none hG_hi D' u1a u2a u1b u2b pr1b pr2b
+                          hlowa or1b or2b
                     dsimp +zeta only at hb1 hb2
-                    rw [hf1b, isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
-                    rw [hf2b, isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
+                    rw [hf1b, isFault2_none] at hb1
+                    simp only [Bool.false_eq_true, ↓reduceIte] at hb1
+                    rw [hf2b, isFault2_none] at hb2
+                    simp only [Bool.false_eq_true, ↓reduceIte] at hb2
                     obtain ⟨_, rfl⟩ := pure_ok_elim hb1
                     obtain ⟨_, rfl⟩ := pure_ok_elim hb2
-                    refine ⟨hp1a.trans hp1b, hp2a.trans hp2b, ?_, LowEq.mono (fun _ h => .inl h) hlowb⟩
-                    rw [eventDelta_concat hp1a hp1b, eventDelta_concat hp2a hp2b, List.map_append, List.map_append, heva, hevb]⟩
+                    refine ⟨hp1a.trans hp1b, hp2a.trans hp2b, ?_,
+                            LowEq.mono (fun _ h => .inl h) hlowb⟩
+                    rw [eventDelta_concat hp1a hp1b, eventDelta_concat hp2a hp2b, List.map_append,
+                        List.map_append, heva, hevb]⟩
       | false =>
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure _ _)
         let rng : IntRange := [0 : Sail.Int.toNatChecked (size -i 1) : 1]i
         let R : Int → (AddressDescriptor × PhysMemRetStatus × BitVec (size * 8)) →
             (AddressDescriptor × PhysMemRetStatus × BitVec (size * 8)) → Prop :=
           fun i x y =>
-            x.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
-            y.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
+            x.1 = { ad1 with paddress :=
+              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
+            y.1 = { ad1 with paddress :=
+              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
         have hR0 : R rng.start (ad1, ms0, val0_1) (ad1, ms0, val0_1) := by
           simp [R, rng, bv_addInt_zero]
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure _ _)
@@ -1506,7 +1618,8 @@ theorem memSingle_read_pair
         have hi0 : 0 ≤ i := hi'.1
         have hstop := memSingle_stop_lt_16 hsz
         have hi16 : i < 16 := by omega
-        have hGi : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb x.1.paddress.address 55 16) ==
+        have hGi :
+            (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb x.1.paddress.address 55 16) ==
             Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false := by
           rw [hR.1]; exact hG_off i hi0 hi16
         have hxy : y.1 = x.1 := hR.2.trans hR.1.symm
@@ -1552,7 +1665,8 @@ theorem memSingle_read_pair
     · exact .inl hD
     · exact .inr (List.mem_append_right _ hW)
 
-/-- Paired soundness for `AArch64_MemSingle_set__1` under `DataMemRelease` (covers both GPR and ASIMD). -/
+/-- Paired soundness for `AArch64_MemSingle_set__1` under `DataMemRelease` (covers both GPR and
+    ASIMD). -/
 theorem memSingle_set_pair
     (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) (aligned ispair : Bool)
     (v1 v2 : BitVec (size * 8))
@@ -1619,34 +1733,47 @@ theorem memSingle_set_pair
       exact (abort_noOk _ _ _ _ _ hab).elim
   rw [hnf1] at h1; simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨tme1, s1i, otme1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1i⟩ := haveTME_false (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.tmeOff) otme1; subst s1i
+  obtain ⟨rfl, hs1i⟩ := haveTME_false (by rw [featureAt_congr haux_g.1,
+                                              featureAt_congr (congrArg Regs.FeatureImpl hr1_e)];
+                                              exact hrel.ctrl.tmeOff) otme1; subst s1i
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨mte1b, s1j, om1b, h1⟩ := bind_ok_elim h1
   have hmte1b : mte1b = false ∧ s1j = s1g := by
     obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om1b
-    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.mte2Off) omb
+    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1,
+                                                   featureAt_congr
+                                                     (congrArg Regs.FeatureImpl hr1_e)]; exact
+                                                     hrel.ctrl.mte2Off) omb
     obtain ⟨rfl, rfl⟩ := pure_ok_elim op; exact ⟨rfl, rfl⟩
   obtain ⟨rfl, hs1j⟩ := hmte1b; subst s1j
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   obtain ⟨spe1, s1k, ospe1, h1⟩ := bind_ok_elim h1
-  obtain ⟨rfl, hs1k⟩ := readReg_speInFlight_false (by rw [haux_g.2, hr1_e]; exact hrel.ctrl.speNotInFlight) ospe1; subst s1k
+  obtain ⟨rfl, hs1k⟩ := readReg_speInFlight_false (by rw [haux_g.2,
+                                                          hr1_e]; exact hrel.ctrl.speNotInFlight)
+                                                          ospe1; subst s1k
   simp only [Bool.false_eq_true, ↓reduceIte] at h1
   have hG_off : ∀ (off : Int), 0 ≤ off → off < 16 →
-      (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb (BitVec.addInt ad1.paddress.address off) 55 16) ==
+      (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb
+                                        (BitVec.addInt ad1.paddress.address off) 55 16) ==
         Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false :=
     hrel.ctrl.noGicTrans s1e va acc aligned size ad1 s1g hm1_e hel ot1
   have hG0 : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55 16) ==
       Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false := by
     simpa [bv_addInt_zero] using hG_off 0 (by omega) (by omega)
   have hlqp_atomic : ∀ (at0 : Bool), LowEqPureAction (
-      if (((BEq.beq ad1.memattrs.memtype MemType.MemType_Normal) && (ad1.memattrs.inner.attrs == MemAttr_WB)) && (ad1.memattrs.outer.attrs == MemAttr_WB))
+      if (((BEq.beq ad1.memattrs.memtype MemType.MemType_Normal) &&
+           (ad1.memattrs.inner.attrs == MemAttr_WB)) && (ad1.memattrs.outer.attrs == MemAttr_WB))
       then (pure true : SailM Bool)
       else
         if ((((acc.exclusive || acc.atomicop) || acc.acqsc) || acc.acqpc) || acc.relsc)
         then
           (do
-            let w__13 ← (if (! aligned) then (do let w__12 ← ConstrainUnpredictableBool Unpredictable.Unpredictable_MISALIGNEDATOMIC; pure (! w__12)) else pure false)
-            if w__13 then (do let w__14 ← AlignmentFault acc; AArch64_Abort va w__14; pure at0) else pure true)
+            let w__13 ← (if (! aligned) then
+                         (do let w__12 ← ConstrainUnpredictableBool
+                          Unpredictable.Unpredictable_MISALIGNEDATOMIC
+                          pure (! w__12)) else pure false)
+            if w__13 then (do let w__14 ← AlignmentFault acc; AArch64_Abort va w__14; pure at0) else
+              pure true)
         else
           if aligned then pure (! ispair) else __IMPDEF_boolean "FEAT_LSE2: access is atomic") := by
     intro at0
@@ -1669,7 +1796,8 @@ theorem memSingle_set_pair
   have hp_tail1 : EventsPrefix s1g t1 := by
     refine ((?_ : PostWalkPair _ _).ok (fun _ => False) s1g s1g t1 t1 () ()
       ⟨UserContentRegsEq.refl _, fun _ _ => rfl, rfl⟩ h1 h1).1
-    refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1636) fun l => lqp_undefined_PhysMemRetStatus l) fun ms0 =>
+    refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1636) fun l => lqp_undefined_PhysMemRetStatus l) fun
+        ms0 =>
       pwp_bind_lqp (lqp_bind (lqp_occLabel 1637) fun l => lqp_choose_bool l) fun at0 =>
       pwp_bind_lqp (hlqp_atomic at0) fun at1 => ?_
     cases at1 with
@@ -1678,7 +1806,8 @@ theorem memSingle_set_pair
         obtain ⟨ms1', u1', ow1', hb1⟩ := bind_ok_elim hb1
         obtain ⟨ms2', u2', ow2', hb2⟩ := bind_ok_elim hb2
         obtain ⟨hf1', hf2', hp1', hp2', hev', hlow''⟩ :=
-          physMemWrite_nonGic_pair ad1 size acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG0 D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
+          physMemWrite_nonGic_pair ad1 size acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _)
+              hG0 D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
         rw [hf1', isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
         rw [hf2', isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
         obtain ⟨_, rfl⟩ := pure_ok_elim hb1
@@ -1690,27 +1819,35 @@ theorem memSingle_set_pair
         refine pwp_bind_lqp (lqp_assert _ _) fun _ => ?_
         have hhs := memSingle_halfsize_lt_16 hsz
         have hG_hi := hG_off _ hhs.1 hhs.2
-        refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1638) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+        refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1638) fun l => lqp_map _ (lqp_choose_bv l _))
+            fun _ =>
           pwp_bind_lqp (lqp_bind (lqp_occLabel 1639) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
           ⟨fun D' s1' s2' t1' t2' r1' r2' hlow' hb1 hb2 => by
             obtain ⟨ms1a, u1a, ow1a, hb1⟩ := bind_ok_elim hb1
             obtain ⟨ms2a, u2a, ow2a, hb2⟩ := bind_ok_elim hb2
             let hs : Nat := Sail.Int.toNatChecked (Int.ediv (↑size) 2)
-            let ad_hi : AddressDescriptor := { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
+            let ad_hi : AddressDescriptor :=
+                { ad1 with paddress :=
+                  { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
             obtain ⟨hf1a, hf2a, hp1a, hp2a, heva, hlowa⟩ :=
-              physMemWrite_nonGic_pair ad1 hs acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG0 D' s1' s2' u1a u2a ms1a ms2a hlow' ow1a ow2a
+              physMemWrite_nonGic_pair ad1 hs acc none _ _
+                  (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG0 D' s1' s2' u1a u2a ms1a ms2a hlow'
+                      ow1a ow2a
             rw [hf1a, isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
             rw [hf2a, isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
             obtain ⟨ms1b, u1b, ow1b, hb1⟩ := bind_ok_elim hb1
             obtain ⟨ms2b, u2b, ow2b, hb2⟩ := bind_ok_elim hb2
             obtain ⟨hf1b, hf2b, hp1b, hp2b, hevb, hlowb⟩ :=
-              physMemWrite_nonGic_pair ad_hi hs acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG_hi _ u1a u2a u1b u2b ms1b ms2b hlowa ow1b ow2b
+              physMemWrite_nonGic_pair ad_hi hs acc none _ _
+                  (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG_hi _ u1a u2a u1b u2b ms1b ms2b
+                      hlowa ow1b ow2b
             rw [hf1b, isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
             rw [hf2b, isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
             obtain ⟨_, rfl⟩ := pure_ok_elim hb1
             obtain ⟨_, rfl⟩ := pure_ok_elim hb2
             refine ⟨hp1a.trans hp1b, hp2a.trans hp2b, ?_, ?_⟩
-            · rw [eventDelta_concat hp1a hp1b, eventDelta_concat hp2a hp2b, List.map_append, List.map_append, heva, hevb]
+            · rw [eventDelta_concat hp1a hp1b, eventDelta_concat hp2a hp2b, List.map_append,
+                  List.map_append, heva, hevb]
             · refine LowEq.mono (fun pa h => ?_) hlowb
               rw [eventDelta_concat hp1a hp1b, contentWrittenBytes_append]
               rcases h with (hD | hW1) | hW2
@@ -1720,10 +1857,13 @@ theorem memSingle_set_pair
       | false =>
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure () ())
         let rng : IntRange := [0 : Sail.Int.toNatChecked (size -i 1) : 1]i
-        let R : Int → (AddressDescriptor × PhysMemRetStatus) → (AddressDescriptor × PhysMemRetStatus) → Prop :=
+        let R : Int → (AddressDescriptor × PhysMemRetStatus) →
+            (AddressDescriptor × PhysMemRetStatus) → Prop :=
           fun i x y =>
-            x.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
-            y.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
+            x.1 = { ad1 with paddress :=
+              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
+            y.1 = { ad1 with paddress :=
+              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
         have hR0 : R rng.start (ad1, ms0) (ad1, ms0) := by
           simp [R, rng, bv_addInt_zero]
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure _ _)
@@ -1733,7 +1873,8 @@ theorem memSingle_set_pair
         have hi0 : 0 ≤ i := hi'.1
         have hstop := memSingle_stop_lt_16 hsz
         have hi16 : i < 16 := by omega
-        have hGi : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb x.1.paddress.address 55 16) ==
+        have hGi :
+            (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb x.1.paddress.address 55 16) ==
             Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false := by
           rw [hR.1]; exact hG_off i hi0 hi16
         have hxy : y.1 = x.1 := hR.2.trans hR.1.symm
@@ -1742,7 +1883,8 @@ theorem memSingle_set_pair
           obtain ⟨ms1', u1', ow1', hb1⟩ := bind_ok_elim hb1
           obtain ⟨ms2', u2', ow2', hb2⟩ := bind_ok_elim hb2
           obtain ⟨hf1', hf2', hp1', hp2', hev', hlow''⟩ :=
-            physMemWrite_nonGic_pair x.1 1 acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hGi D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
+            physMemWrite_nonGic_pair x.1 1 acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _)
+                hGi D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
           rw [hf1', isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
           rw [hf2', isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
           obtain ⟨_, rfl⟩ := pure_ok_elim hb1
@@ -1752,7 +1894,8 @@ theorem memSingle_set_pair
         obtain ⟨ms1', u1', ow1', ok1'⟩ := bind_ok_elim hb1
         obtain ⟨ms2', u2', ow2', ok2'⟩ := bind_ok_elim hb2
         obtain ⟨hf1', hf2', _, _, _, _⟩ :=
-          physMemWrite_nonGic_pair x.1 1 acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hGi D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
+          physMemWrite_nonGic_pair x.1 1 acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _)
+              hGi D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
         rw [hf1', isFault2_none] at ok1'; simp only [Bool.false_eq_true, ↓reduceIte] at ok1'
         rw [hf2', isFault2_none] at ok2'; simp only [Bool.false_eq_true, ↓reduceIte] at ok2'
         obtain ⟨rfl, _⟩ := pure_ok_elim ok1'
@@ -1777,25 +1920,34 @@ theorem memSingle_set_pair
       hts_e hts_e.1.1 hts_e.1.2 hel hlow_e ot1 ot2 hwalkPub
   rw [hnf1] at h2; simp only [Bool.false_eq_true, ↓reduceIte] at h2
   have hfe2 : s2g.regs.FeatureImpl = s1g.regs.FeatureImpl := uc_featureImpl hlow_g.regs
-  have hspe2 : Register.SPESampleInFlight.get s2g.regs = Register.SPESampleInFlight.get s1g.regs := uc_speInFlight hlow_g.regs
+  have hspe2 : Register.SPESampleInFlight.get s2g.regs = Register.SPESampleInFlight.get s1g.regs :=
+    uc_speInFlight hlow_g.regs
   obtain ⟨tme2, s2i, otme2, h2⟩ := bind_ok_elim h2
-  obtain ⟨rfl, hs2i⟩ := haveTME_false (by rw [featureAt_congr hfe2, featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.tmeOff) otme2; subst s2i
+  obtain ⟨rfl, hs2i⟩ := haveTME_false (by rw [featureAt_congr hfe2, featureAt_congr haux_g.1,
+                                              featureAt_congr (congrArg Regs.FeatureImpl hr1_e)];
+                                              exact hrel.ctrl.tmeOff) otme2; subst s2i
   simp only [Bool.false_eq_true, ↓reduceIte] at h2
   obtain ⟨mte2b, s2j, om2b, h2⟩ := bind_ok_elim h2
   have hmte2b : mte2b = false ∧ s2j = s2g := by
     obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om2b
-    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr hfe2, featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.mte2Off) omb
+    obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr hfe2, featureAt_congr haux_g.1,
+                                                   featureAt_congr
+                                                     (congrArg Regs.FeatureImpl hr1_e)]; exact
+                                                     hrel.ctrl.mte2Off) omb
     obtain ⟨rfl, rfl⟩ := pure_ok_elim op; exact ⟨rfl, rfl⟩
   obtain ⟨rfl, hs2j⟩ := hmte2b; subst s2j
   simp only [Bool.false_eq_true, ↓reduceIte] at h2
   obtain ⟨spe2, s2k, ospe2, h2⟩ := bind_ok_elim h2
-  obtain ⟨rfl, hs2k⟩ := readReg_speInFlight_false (by rw [hspe2, haux_g.2, hr1_e]; exact hrel.ctrl.speNotInFlight) ospe2; subst s2k
+  obtain ⟨rfl, hs2k⟩ := readReg_speInFlight_false (by rw [hspe2, haux_g.2,
+                                                          hr1_e]; exact hrel.ctrl.speNotInFlight)
+                                                          ospe2; subst s2k
   simp only [Bool.false_eq_true, ↓reduceIte] at h2
   have htail_res : EventsPrefix s1g t1 ∧ EventsPrefix s2g t2 ∧
       (eventDelta s1g t1).map eraseValue = (eventDelta s2g t2).map eraseValue ∧
       LowEq (fun pa => D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1g t1)) t1 t2 := by
     refine (?_ : PostWalkPair _ _).ok D s1g s2g t1 t2 () () hlow_g h1 h2
-    refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1636) fun l => lqp_undefined_PhysMemRetStatus l) fun ms0 =>
+    refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1636) fun l => lqp_undefined_PhysMemRetStatus l) fun
+        ms0 =>
       pwp_bind_lqp (lqp_bind (lqp_occLabel 1637) fun l => lqp_choose_bool l) fun at0 =>
       pwp_bind_lqp (hlqp_atomic at0) fun at1 => ?_
     cases at1 with
@@ -1804,7 +1956,8 @@ theorem memSingle_set_pair
         obtain ⟨ms1', u1', ow1', hb1⟩ := bind_ok_elim hb1
         obtain ⟨ms2', u2', ow2', hb2⟩ := bind_ok_elim hb2
         obtain ⟨hf1', hf2', hp1', hp2', hev', hlow''⟩ :=
-          physMemWrite_nonGic_pair ad1 size acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG0 D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
+          physMemWrite_nonGic_pair ad1 size acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _)
+              hG0 D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
         rw [hf1', isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
         rw [hf2', isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
         obtain ⟨_, rfl⟩ := pure_ok_elim hb1
@@ -1816,27 +1969,35 @@ theorem memSingle_set_pair
         refine pwp_bind_lqp (lqp_assert _ _) fun _ => ?_
         have hhs := memSingle_halfsize_lt_16 hsz
         have hG_hi := hG_off _ hhs.1 hhs.2
-        refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1638) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+        refine pwp_bind_lqp (lqp_bind (lqp_occLabel 1638) fun l => lqp_map _ (lqp_choose_bv l _))
+            fun _ =>
           pwp_bind_lqp (lqp_bind (lqp_occLabel 1639) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
           ⟨fun D' s1' s2' t1' t2' r1' r2' hlow' hb1 hb2 => by
             obtain ⟨ms1a, u1a, ow1a, hb1⟩ := bind_ok_elim hb1
             obtain ⟨ms2a, u2a, ow2a, hb2⟩ := bind_ok_elim hb2
             let hs : Nat := Sail.Int.toNatChecked (Int.ediv (↑size) 2)
-            let ad_hi : AddressDescriptor := { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
+            let ad_hi : AddressDescriptor :=
+                { ad1 with paddress :=
+                  { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
             obtain ⟨hf1a, hf2a, hp1a, hp2a, heva, hlowa⟩ :=
-              physMemWrite_nonGic_pair ad1 hs acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG0 D' s1' s2' u1a u2a ms1a ms2a hlow' ow1a ow2a
+              physMemWrite_nonGic_pair ad1 hs acc none _ _
+                  (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG0 D' s1' s2' u1a u2a ms1a ms2a hlow'
+                      ow1a ow2a
             rw [hf1a, isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
             rw [hf2a, isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
             obtain ⟨ms1b, u1b, ow1b, hb1⟩ := bind_ok_elim hb1
             obtain ⟨ms2b, u2b, ow2b, hb2⟩ := bind_ok_elim hb2
             obtain ⟨hf1b, hf2b, hp1b, hp2b, hevb, hlowb⟩ :=
-              physMemWrite_nonGic_pair ad_hi hs acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG_hi _ u1a u2a u1b u2b ms1b ms2b hlowa ow1b ow2b
+              physMemWrite_nonGic_pair ad_hi hs acc none _ _
+                  (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG_hi _ u1a u2a u1b u2b ms1b ms2b
+                      hlowa ow1b ow2b
             rw [hf1b, isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
             rw [hf2b, isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
             obtain ⟨_, rfl⟩ := pure_ok_elim hb1
             obtain ⟨_, rfl⟩ := pure_ok_elim hb2
             refine ⟨hp1a.trans hp1b, hp2a.trans hp2b, ?_, ?_⟩
-            · rw [eventDelta_concat hp1a hp1b, eventDelta_concat hp2a hp2b, List.map_append, List.map_append, heva, hevb]
+            · rw [eventDelta_concat hp1a hp1b, eventDelta_concat hp2a hp2b, List.map_append,
+                  List.map_append, heva, hevb]
             · refine LowEq.mono (fun pa h => ?_) hlowb
               rw [eventDelta_concat hp1a hp1b, contentWrittenBytes_append]
               rcases h with (hD | hW1) | hW2
@@ -1846,10 +2007,13 @@ theorem memSingle_set_pair
       | false =>
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure () ())
         let rng : IntRange := [0 : Sail.Int.toNatChecked (size -i 1) : 1]i
-        let R : Int → (AddressDescriptor × PhysMemRetStatus) → (AddressDescriptor × PhysMemRetStatus) → Prop :=
+        let R : Int → (AddressDescriptor × PhysMemRetStatus) →
+            (AddressDescriptor × PhysMemRetStatus) → Prop :=
           fun i x y =>
-            x.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
-            y.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
+            x.1 = { ad1 with paddress :=
+              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
+            y.1 = { ad1 with paddress :=
+              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
         have hR0 : R rng.start (ad1, ms0) (ad1, ms0) := by
           simp [R, rng, bv_addInt_zero]
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure _ _)
@@ -1859,7 +2023,8 @@ theorem memSingle_set_pair
         have hi0 : 0 ≤ i := hi'.1
         have hstop := memSingle_stop_lt_16 hsz
         have hi16 : i < 16 := by omega
-        have hGi : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb x.1.paddress.address 55 16) ==
+        have hGi :
+            (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb x.1.paddress.address 55 16) ==
             Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false := by
           rw [hR.1]; exact hG_off i hi0 hi16
         have hxy : y.1 = x.1 := hR.2.trans hR.1.symm
@@ -1868,7 +2033,8 @@ theorem memSingle_set_pair
           obtain ⟨ms1', u1', ow1', hb1⟩ := bind_ok_elim hb1
           obtain ⟨ms2', u2', ow2', hb2⟩ := bind_ok_elim hb2
           obtain ⟨hf1', hf2', hp1', hp2', hev', hlow''⟩ :=
-            physMemWrite_nonGic_pair x.1 1 acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hGi D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
+            physMemWrite_nonGic_pair x.1 1 acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _)
+                hGi D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
           rw [hf1', isFault2_none] at hb1; simp only [Bool.false_eq_true, ↓reduceIte] at hb1
           rw [hf2', isFault2_none] at hb2; simp only [Bool.false_eq_true, ↓reduceIte] at hb2
           obtain ⟨_, rfl⟩ := pure_ok_elim hb1
@@ -1878,7 +2044,8 @@ theorem memSingle_set_pair
         obtain ⟨ms1', u1', ow1', ok1'⟩ := bind_ok_elim hb1
         obtain ⟨ms2', u2', ow2', ok2'⟩ := bind_ok_elim hb2
         obtain ⟨hf1', hf2', _, _, _, _⟩ :=
-          physMemWrite_nonGic_pair x.1 1 acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hGi D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
+          physMemWrite_nonGic_pair x.1 1 acc none _ _ (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _)
+              hGi D' s1' s2' u1' u2' ms1' ms2' hlow' ow1' ow2'
         rw [hf1', isFault2_none] at ok1'; simp only [Bool.false_eq_true, ↓reduceIte] at ok1'
         rw [hf2', isFault2_none] at ok2'; simp only [Bool.false_eq_true, ↓reduceIte] at ok2'
         obtain ⟨rfl, _⟩ := pure_ok_elim ok1'
@@ -1910,7 +2077,8 @@ theorem memSingle_set_pair
 /-- Paired soundness for `MemAtomic` under `DataMemRelease` and equal per-call `dataVATraceV2`. -/
 theorem ite_memWrite_info (cond : Bool) (m : SailM Unit) (s t : State)
     (h : (if cond then m else pure ()) s = .ok () t)
-    (hm : cond = true → m s = .ok () t → EventsPrefix s t ∧ t.regs = s.regs ∧ (dataVATraceV2 (eventDelta s t)).length = 1) :
+    (hm : cond = true → m s = .ok () t → EventsPrefix s t ∧ t.regs = s.regs ∧
+     (dataVATraceV2 (eventDelta s t)).length = 1) :
     EventsPrefix s t ∧ t.regs = s.regs ∧
       (cond = true → (dataVATraceV2 (eventDelta s t)).length = 1) ∧
       (cond = false → eventDelta s t = []) := by
@@ -1928,8 +2096,10 @@ private theorem ite_cond_eq_of_info (c1 c2 : Bool)
     (m1 m2 : SailM Unit) (s1 s2 t1 t2 : State)
     (h1 : (if c1 then m1 else pure ()) s1 = .ok () t1)
     (h2 : (if c2 then m2 else pure ()) s2 = .ok () t2)
-    (hi1 : (c1 = true → (dataVATraceV2 (eventDelta s1 t1)).length = 1) ∧ (c1 = false → eventDelta s1 t1 = []))
-    (hi2 : (c2 = true → (dataVATraceV2 (eventDelta s2 t2)).length = 1) ∧ (c2 = false → eventDelta s2 t2 = []))
+    (hi1 : (c1 = true → (dataVATraceV2 (eventDelta s1 t1)).length = 1) ∧
+     (c1 = false → eventDelta s1 t1 = []))
+    (hi2 : (c2 = true → (dataVATraceV2 (eventDelta s2 t2)).length = 1) ∧
+     (c2 = false → eventDelta s2 t2 = []))
     (hva : dataVATraceV2 (eventDelta s1 t1) = dataVATraceV2 (eventDelta s2 t2)) :
     (s1 = t1 ∧ s2 = t2) ∨ (m1 s1 = .ok () t1 ∧ m2 s2 = .ok () t2) := by
   cases c1 <;> cases c2
@@ -1971,14 +2141,18 @@ theorem memAtomic_pair {k : Nat}
   obtain ⟨_, s1b, ou1, h1⟩ := bind_ok_elim h1
   obtain ⟨_, s2b, ou2, h2⟩ := bind_ok_elim h2
   have hlqp_ov : LowEqPureAction
-      (do (Sail.BitVec.castWidth) <$> (undefined_bitvector_at (← occLabel 1654) (Sail.Int.toNatChecked (Sail.BitVec.length op1))) : SailM (BitVec k)) :=
+      (do (Sail.BitVec.castWidth) <$>
+       (undefined_bitvector_at (← occLabel 1654) (Sail.Int.toNatChecked (Sail.BitVec.length op1))) :
+           SailM (BitVec k)) :=
     lqp_bind (lqp_occLabel 1654) fun l => lqp_map _ (lqp_choose_bv l _)
   obtain ⟨_, he1b, he2b, hr1b, hr2b, hm1b, hm2b, hlow_b⟩ :=
     hlqp_ov.ok D s1 s2 s1b s2b _ _ hlow ou1 ou2
   obtain ⟨_, s1c, ou1c, h1⟩ := bind_ok_elim h1
   obtain ⟨_, s2c, ou2c, h2⟩ := bind_ok_elim h2
   have hlqp_nv : LowEqPureAction
-      (do (Sail.BitVec.castWidth) <$> (undefined_bitvector_at (← occLabel 1655) (Sail.Int.toNatChecked (Sail.BitVec.length op1))) : SailM (BitVec k)) :=
+      (do (Sail.BitVec.castWidth) <$>
+       (undefined_bitvector_at (← occLabel 1655) (Sail.Int.toNatChecked (Sail.BitVec.length op1))) :
+           SailM (BitVec k)) :=
     lqp_bind (lqp_occLabel 1655) fun l => lqp_map _ (lqp_choose_bv l _)
   obtain ⟨_, he1c, he2c, hr1c, hr2c, hm1c, hm2c, hlow_c⟩ :=
     hlqp_nv.ok D s1b s2b s1c s2c _ _ hlow_b ou1c ou2c
@@ -2007,7 +2181,11 @@ theorem memAtomic_pair {k : Nat}
   -- 3. Unaligned access faults check
   obtain ⟨w4_1, s1d2, ow4_1, h1⟩ := bind_ok_elim h1
   obtain ⟨w4_2, s2d2, ow4_2, h2⟩ := bind_ok_elim h2
-  have hlqp_uaf : LowEqPureAction (if (!IsAligned__1 va (Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op1) 8))) then AArch64_UnalignedAccessFaults acc va (Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op1) 8)) else pure false) := by
+  have hlqp_uaf : LowEqPureAction
+      (if (!IsAligned__1 va (Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op1) 8))) then
+       AArch64_UnalignedAccessFaults acc va
+           (Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op1) 8)) else pure false) :=
+    by
     split
     · exact LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults _ _ _
     · exact lqp_pure false
@@ -2047,7 +2225,10 @@ theorem memAtomic_pair {k : Nat}
     obtain ⟨m1b, s1i, om1b, h1⟩ := bind_ok_elim h1
     have hm1b : m1b = false ∧ s1i = s1g := by
       obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om1b
-      obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_d)]; exact hrel.ctrl.mte2Off) omb
+      obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1,
+                                                     featureAt_congr
+                                                       (congrArg Regs.FeatureImpl hr1_d)]; exact
+                                                       hrel.ctrl.mte2Off) omb
       obtain ⟨b, u', op1, op2⟩ := bind_ok_elim op
       obtain ⟨rfl, rfl⟩ := pure_ok_elim op1
       simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte] at op2
@@ -2059,19 +2240,24 @@ theorem memAtomic_pair {k : Nat}
     obtain ⟨_, s1j', oas1, h1⟩ := bind_ok_elim h1
     obtain ⟨_, hs1j'⟩ := assert_ok_elim _ _ oas1; subst s1j'
     obtain ⟨r1, s1k, or1m, h1⟩ := bind_ok_elim h1
-    have hG0 : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55 16) ==
+    have hG0 :
+        (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55 16) ==
         Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false := by
-      simpa [bv_addInt_zero] using hrel.ctrl.noGicTrans s1d2 va acc _ _ ad1 s1g hm1_d hel ot1 0 (by omega) (by omega)
-    have hU0 : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55 16) ==
+      simpa [bv_addInt_zero]
+          using hrel.ctrl.noGicTrans s1d2 va acc _ _ ad1 s1g hm1_d hel ot1 0 (by omega) (by omega)
+    have hU0 :
+        (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55 16) ==
         Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = false := by
-      simpa [bv_addInt_zero] using hrel.ctrl.noUartTrans s1d2 va acc _ _ ad1 s1g hm1_d hel ot1 0 (by omega) (by omega)
+      simpa [bv_addInt_zero]
+          using hrel.ctrl.noUartTrans s1d2 va acc _ _ ad1 s1g hm1_d hel ot1 0 (by omega) (by omega)
     have hlqp_ms : LowEqPureAction (do undefined_PhysMemRetStatus (← occLabel 1656) ()) :=
       lqp_bind (lqp_occLabel 1656) fun l => lqp_undefined_PhysMemRetStatus l
     obtain ⟨_, he1j, _, hr1j, _, _, _, _⟩ :=
       hlqp_ms.ok (fun _ => False) s1g s1g s1j s1j ms0_1 ms0_1 ⟨UserContentRegsEq.refl _, fun _ _ => rfl, rfl⟩ oms1 oms1
     -- Unpack PhysMemRead on s1j
     simp only [Functor.map, EStateM.map] at or1m
-    cases or1 : PhysMemRead ad1 (Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op1) 8)) acc none s1j with
+    cases or1 : PhysMemRead ad1 (Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op1) 8)) acc
+        none s1j with
     | error e u => rw [or1] at or1m; cases or1m
     | ok pr1 s1k' =>
       rw [or1] at or1m; cases or1m
@@ -2092,7 +2278,10 @@ theorem memAtomic_pair {k : Nat}
       have hmso1 : mso1 = false ∧ s1m = s1l := by
         obtain ⟨b, u, ob, op⟩ := bind_ok_elim omso1
         obtain ⟨rfl, rfl⟩ := haveMTEStoreOnlyExt_false
-          (by rw [featureAt_congr (congrArg Regs.FeatureImpl hr1l), featureAt_congr (congrArg Regs.FeatureImpl hr1_rd), featureAt_congr (congrArg Regs.FeatureImpl hr1j), featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_d)]; exact hrel.ctrl.mteStoreOnlyOff) ob
+          (by rw [featureAt_congr (congrArg Regs.FeatureImpl hr1l),
+                  featureAt_congr (congrArg Regs.FeatureImpl hr1_rd), featureAt_congr
+                    (congrArg Regs.FeatureImpl hr1j), featureAt_congr haux_g.1, featureAt_congr
+                      (congrArg Regs.FeatureImpl hr1_d)]; exact hrel.ctrl.mteStoreOnlyOff) ob
         simp only [Bool.false_eq_true, ↓reduceIte] at op
         obtain ⟨rfl, rfl⟩ := pure_ok_elim op; exact ⟨rfl, rfl⟩
       obtain ⟨hmso1_f, hs1m⟩ := hmso1
@@ -2113,7 +2302,8 @@ theorem memAtomic_pair {k : Nat}
             (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address
               (Sail.Int.toNatChecked (((Sail.BitVec.length ad1.paddress.address) -i 1))) 16) ==
             Sail.BitVec.castWidth (m := 40) (ZeroExtend1
-              (m := (Sail.Int.toNatChecked ((((56 -i 1) -i 16) +i 1)))) GIC_BASE))) = false := fun n => by
+              (m := (Sail.Int.toNatChecked ((((56 -i 1) -i 16) +i 1)))) GIC_BASE))) = false := fun n
+              => by
           change ((n == 4) && (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55 16) ==
             Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE))) = false
           rw [hG0, Bool.and_false]
@@ -2121,7 +2311,8 @@ theorem memAtomic_pair {k : Nat}
             (Sail.Int.toNatChecked (((Sail.BitVec.length ad1.paddress.address) -i 1))) 16) ==
             Sail.BitVec.castWidth (m := 40) (ZeroExtend1
               (m := (Sail.Int.toNatChecked ((((56 -i 1) -i 16) +i 1)))) UART_BASE)) = false := by
-          change (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55 16) ==
+          change (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55
+                                                   16) ==
             Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = false
           exact hU0
         unfold PhysMemWrite at opw1; dsimp +zeta only at opw1
@@ -2139,7 +2330,8 @@ theorem memAtomic_pair {k : Nat}
       have ht1_eq : t1 = s1n := by
         obtain ⟨sp, u, osp, h1⟩ := bind_ok_elim h1
         obtain ⟨rfl, rfl⟩ := readReg_speInFlight_false
-          (by rw [hwrite1_info.2.1, hr1l, hr1_rd, hr1j, haux_g.2, hr1_d]; exact hrel.ctrl.speNotInFlight) osp
+          (by rw [hwrite1_info.2.1, hr1l, hr1_rd, hr1j, haux_g.2,
+                  hr1_d]; exact hrel.ctrl.speNotInFlight) osp
         simp only [Bind.bind, EStateM.bind, Pure.pure] at h1
         rw [osp] at h1
         simp only [Bool.false_eq_true, ↓reduceIte] at h1
@@ -2149,7 +2341,8 @@ theorem memAtomic_pair {k : Nat}
       have hp1_post : EventsPrefix s1g s1n :=
         (EventsPrefix.of_eq he1j).trans
             (hp1_rd.trans ((EventsPrefix.of_eq he1l).trans hwrite1_info.1))
-      have ⟨hp_walk1, hng1⟩ := translateAddress_nonGicNonExplicit va acc (IsAligned__1 va _) _ hel s1d2 s1g ad1
+      have ⟨hp_walk1, hng1⟩ := translateAddress_nonGicNonExplicit va acc (IsAligned__1 va _) _ hel
+          s1d2 s1g ad1
         hts_d.1.1 hts_d.1.2 hts_d.2.1 hts_d.2.2.1 hts_d.2.2.2 ot1
       have hnon1 := (nonGicNonExplicit_to_dataVATraceV2_nil hng1
         (hrel.ctrl.noGicWalk s1d2 va acc (IsAligned__1 va _) _ ad1 s1g hm1_d hel ot1)).1
@@ -2163,16 +2356,23 @@ theorem memAtomic_pair {k : Nat}
         exact List.mem_append_left _ (readBytes_subset_nonDataReadBytesV2 hnon1 pa hpa)
       -- Discharge paired AArch64_TranslateAddress!
       obtain ⟨rfl, hp1w, hp2w, hevw, hlow_g⟩ :=
-        translateAddress_lowEq_pair walkLeak_of_tscope D s1d2 s2d2 s1g s2g va acc (IsAligned__1 va _) _ ad1 ad2
+        translateAddress_lowEq_pair walkLeak_of_tscope D s1d2 s2d2 s1g s2g va acc
+            (IsAligned__1 va _) _ ad1 ad2
           hts_d hts_d.1.1 hts_d.1.2 hel hlow_d2 ot1 ot2 hwalkPub
-      -- Step s2g through Fault, MTE2, undefined_PhysMemRetStatus, assert, PhysMemRead, BigEndian, MTEStoreOnly
+      -- Step s2g through Fault, MTE2, undefined_PhysMemRetStatus, assert, PhysMemRead, BigEndian,
+      -- MTEStoreOnly
       rw [hnf1] at h2; simp only [Bool.false_eq_true, ↓reduceIte] at h2
       have hfe2 : s2g.regs.FeatureImpl = s1g.regs.FeatureImpl := uc_featureImpl hlow_g.regs
-      have hspe2 : Register.SPESampleInFlight.get s2g.regs = Register.SPESampleInFlight.get s1g.regs := uc_speInFlight hlow_g.regs
+      have hspe2 : Register.SPESampleInFlight.get s2g.regs = Register.SPESampleInFlight.get s1g.regs
+          :=
+        uc_speInFlight hlow_g.regs
       obtain ⟨m2b, s2i, om2b, h2⟩ := bind_ok_elim h2
       have hm2b : m2b = false ∧ s2i = s2g := by
         obtain ⟨mb, u, omb, op⟩ := bind_ok_elim om2b
-        obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr hfe2, featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_d)]; exact hrel.ctrl.mte2Off) omb
+        obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr hfe2,
+                                                       featureAt_congr haux_g.1, featureAt_congr
+                                                         (congrArg Regs.FeatureImpl hr1_d)]; exact
+                                                         hrel.ctrl.mte2Off) omb
         obtain ⟨b, u', op1, op2⟩ := bind_ok_elim op
         obtain ⟨rfl, rfl⟩ := pure_ok_elim op1
         simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte] at op2
@@ -2186,7 +2386,8 @@ theorem memAtomic_pair {k : Nat}
       obtain ⟨_, hs2j'⟩ := assert_ok_elim _ _ oas2; subst s2j'
       obtain ⟨r2, s2k, or2m, h2⟩ := bind_ok_elim h2
       simp only [Functor.map, EStateM.map] at or2m
-      cases or2 : PhysMemRead ad1 (Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op2) 8)) acc none s2j with
+      cases or2 : PhysMemRead ad1 (Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op2) 8)) acc
+          none s2j with
       | error e u => rw [or2] at or2m; cases or2m
       | ok pr2 s2k' =>
         rw [or2] at or2m; cases or2m
@@ -2196,14 +2397,20 @@ theorem memAtomic_pair {k : Nat}
         rw [hpr2f, isFault2_none] at h2; simp only [Bool.false_eq_true, ↓reduceIte] at h2
         obtain ⟨be2, s2l, obe2, h2⟩ := bind_ok_elim h2
         obtain ⟨rfl, _, he2l, _, hr2l, _, _, hlow_l⟩ :=
-          (LQPLeaf.ArmFull.Functions.BigEndian acc.acctype).ok D s1k s2k s1l s2l be1 be2 hlow_k obe1 obe2
+          (LQPLeaf.ArmFull.Functions.BigEndian acc.acctype).ok D s1k s2k s1l s2l be1 be2 hlow_k obe1
+              obe2
         have hfe2l : s2l.regs.FeatureImpl = s1l.regs.FeatureImpl := uc_featureImpl hlow_l.regs
-        have hspe2l : Register.SPESampleInFlight.get s2l.regs = Register.SPESampleInFlight.get s1l.regs := uc_speInFlight hlow_l.regs
+        have hspe2l : Register.SPESampleInFlight.get s2l.regs = Register.SPESampleInFlight.get
+            s1l.regs :=
+          uc_speInFlight hlow_l.regs
         obtain ⟨mso2, s2m, omso2, h2⟩ := bind_ok_elim h2
         have hmso2 : mso2 = false ∧ s2m = s2l := by
           obtain ⟨b, u, ob, op⟩ := bind_ok_elim omso2
           obtain ⟨rfl, rfl⟩ := haveMTEStoreOnlyExt_false
-            (by rw [featureAt_congr hfe2l, featureAt_congr (congrArg Regs.FeatureImpl hr1l), featureAt_congr (congrArg Regs.FeatureImpl hr1_rd), featureAt_congr (congrArg Regs.FeatureImpl hr1j), featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_d)]; exact hrel.ctrl.mteStoreOnlyOff) ob
+            (by rw [featureAt_congr hfe2l, featureAt_congr (congrArg Regs.FeatureImpl hr1l),
+                    featureAt_congr (congrArg Regs.FeatureImpl hr1_rd), featureAt_congr
+                      (congrArg Regs.FeatureImpl hr1j), featureAt_congr haux_g.1, featureAt_congr
+                        (congrArg Regs.FeatureImpl hr1_d)]; exact hrel.ctrl.mteStoreOnlyOff) ob
           simp only [Bool.false_eq_true, ↓reduceIte] at op
           obtain ⟨rfl, rfl⟩ := pure_ok_elim op; exact ⟨rfl, rfl⟩
         obtain ⟨hmso2_f, hs2m⟩ := hmso2
@@ -2223,7 +2430,8 @@ theorem memAtomic_pair {k : Nat}
               (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address
                 (Sail.Int.toNatChecked (((Sail.BitVec.length ad1.paddress.address) -i 1))) 16) ==
               Sail.BitVec.castWidth (m := 40) (ZeroExtend1
-                (m := (Sail.Int.toNatChecked ((((56 -i 1) -i 16) +i 1)))) GIC_BASE))) = false := fun n => by
+                (m := (Sail.Int.toNatChecked ((((56 -i 1) -i 16) +i 1)))) GIC_BASE))) = false := fun
+                n => by
             change ((n == 4) && (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55 16) ==
               Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE))) = false
             rw [hG0, Bool.and_false]
@@ -2231,7 +2439,8 @@ theorem memAtomic_pair {k : Nat}
               (Sail.Int.toNatChecked (((Sail.BitVec.length ad1.paddress.address) -i 1))) 16) ==
               Sail.BitVec.castWidth (m := 40) (ZeroExtend1
                 (m := (Sail.Int.toNatChecked ((((56 -i 1) -i 16) +i 1)))) UART_BASE)) = false := by
-            change (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55 16) ==
+            change (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad1.paddress.address 55
+                                                     16) ==
               Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = false
             exact hU0
           unfold PhysMemWrite at opw2; dsimp +zeta only at opw2
@@ -2250,32 +2459,46 @@ theorem memAtomic_pair {k : Nat}
         have ht2_eq : t2 = s2n := by
           obtain ⟨sp, u, osp, h2⟩ := bind_ok_elim h2
           obtain ⟨rfl, rfl⟩ := readReg_speInFlight_false
-            (by rw [hwrite2_info.2.1, hspe2l, hr1l, hr1_rd, hr1j, haux_g.2, hr1_d]; exact hrel.ctrl.speNotInFlight) osp
+            (by rw [hwrite2_info.2.1, hspe2l, hr1l, hr1_rd, hr1j, haux_g.2,
+                    hr1_d]; exact hrel.ctrl.speNotInFlight) osp
           simp only [Bind.bind, EStateM.bind, Pure.pure] at h2
           rw [osp] at h2
           simp only [Bool.false_eq_true, ↓reduceIte] at h2
           injection h2 with _ ht; exact ht.symm
         subst t2
         -- Split eventDelta s1 s1n and eventDelta s2 s2n into walk ++ read ++ write
-        have hd1_full : eventDelta s1 s1n = eventDelta s1d2 s1g ++ eventDelta s1j s1k ++ eventDelta s1l s1n := by
+        have hd1_full : eventDelta s1 s1n = eventDelta s1d2 s1g ++ eventDelta s1j s1k ++ eventDelta
+            s1l s1n :=
+          by
           have h1e : eventDelta s1 s1n = eventDelta s1d2 s1n := by simp [eventDelta, he1_d]
           have h1j : eventDelta s1g s1k = eventDelta s1j s1k := by simp [eventDelta, he1j]
           have h1l : eventDelta s1k s1n = eventDelta s1l s1n := by simp [eventDelta, he1l]
-          rw [h1e, eventDelta_concat hp1w ((EventsPrefix.of_eq he1j).trans (hp1_rd.trans ((EventsPrefix.of_eq he1l).trans hwrite1_info.1))),
-              eventDelta_concat ((EventsPrefix.of_eq he1j).trans hp1_rd) ((EventsPrefix.of_eq he1l).trans hwrite1_info.1),
+          rw [h1e,
+              eventDelta_concat hp1w
+                  ((EventsPrefix.of_eq he1j).trans
+                   (hp1_rd.trans ((EventsPrefix.of_eq he1l).trans hwrite1_info.1))),
+              eventDelta_concat ((EventsPrefix.of_eq he1j).trans hp1_rd)
+                  ((EventsPrefix.of_eq he1l).trans hwrite1_info.1),
               h1j, h1l, List.append_assoc]
-        have hd2_full : eventDelta s2 s2n = eventDelta s2d2 s2g ++ eventDelta s2j s2k ++ eventDelta s2l s2n := by
+        have hd2_full : eventDelta s2 s2n = eventDelta s2d2 s2g ++ eventDelta s2j s2k ++ eventDelta
+            s2l s2n :=
+          by
           have h2e : eventDelta s2 s2n = eventDelta s2d2 s2n := by simp [eventDelta, he2_d]
           have h2j : eventDelta s2g s2k = eventDelta s2j s2k := by simp [eventDelta, he2j]
           have h2l : eventDelta s2k s2n = eventDelta s2l s2n := by simp [eventDelta, he2l]
-          rw [h2e, eventDelta_concat hp2w ((EventsPrefix.of_eq he2j).trans (hp2_rd.trans ((EventsPrefix.of_eq he2l).trans hwrite2_info.1))),
-              eventDelta_concat ((EventsPrefix.of_eq he2j).trans hp2_rd) ((EventsPrefix.of_eq he2l).trans hwrite2_info.1),
+          rw [h2e,
+              eventDelta_concat hp2w
+                  ((EventsPrefix.of_eq he2j).trans
+                   (hp2_rd.trans ((EventsPrefix.of_eq he2l).trans hwrite2_info.1))),
+              eventDelta_concat ((EventsPrefix.of_eq he2j).trans hp2_rd)
+                  ((EventsPrefix.of_eq he2l).trans hwrite2_info.1),
               h2j, h2l, List.append_assoc]
         -- Deduce cmpfail1 = cmpfail2 from hva!
         have hva_w : dataVATraceV2 (eventDelta s1l s1n) = dataVATraceV2 (eventDelta s2l s2n) := by
           rw [hd1_full, hd2_full, dataVATraceV2_append, dataVATraceV2_append,
               dataVATraceV2_append, dataVATraceV2_append,
-              dataVATraceV2_eq_of_eraseValue_eq hevw, dataVATraceV2_eq_of_eraseValue_eq hev_rd] at hva
+              dataVATraceV2_eq_of_eraseValue_eq hevw, dataVATraceV2_eq_of_eraseValue_eq
+                  hev_rd] at hva
           exact List.append_cancel_left hva
         have hpwp_wr : EventsPrefix s1l s1n ∧ EventsPrefix s2l s2n ∧
             (eventDelta s1l s1n).map eraseValue = (eventDelta s2l s2n).map eraseValue ∧
@@ -2286,14 +2509,17 @@ theorem memAtomic_pair {k : Nat}
               LowEq.mono (fun _ h => .inl h) hlow_l⟩
           · refine (pwp_bind_lqp (LQPLeaf.ArmFull.Functions.BigEndian acc.acctype) fun _ =>
               pwp_bind_physMemWrite ad1 _ acc _ _ hG0 hrelAcc _ _ (by
-                (try dsimp only); rw [isFault2_none]; simp only [Bool.false_eq_true, ↓reduceIte];
-                    (try rw [sailM_pure_bind]); (try dsimp +zeta only); exact pwp_pure _ _)).ok
+                (try dsimp only); rw [isFault2_none]; simp only [Bool.false_eq_true, ↓reduceIte]
+                (try rw [sailM_pure_bind]); (try dsimp +zeta only); exact pwp_pure _ _)).ok
               D s1l s2l s1n s2n () () hlow_l ow1' ow2'
         refine ⟨(EventsPrefix.of_eq he1_d).trans (hp1w.trans hp1_post),
           (EventsPrefix.of_eq he2_d).trans
-              (hp2w.trans ((EventsPrefix.of_eq he2j).trans (hp2_rd.trans ((EventsPrefix.of_eq he2l).trans hwrite2_info.1)))),
+              (hp2w.trans
+               ((EventsPrefix.of_eq he2j).trans
+                (hp2_rd.trans ((EventsPrefix.of_eq he2l).trans hwrite2_info.1)))),
           ?_, ?_⟩
-        · rw [hd1_full, hd2_full, List.map_append, List.map_append, List.map_append, List.map_append,
+        · rw [hd1_full, hd2_full, List.map_append, List.map_append, List.map_append,
+              List.map_append,
               hevw, hev_rd, hpwp_wr.2.2.1]
         · refine LowEq.mono (fun pa h => ?_) hpwp_wr.2.2.2
           rw [hd1_full, contentWrittenBytes_append, contentWrittenBytes_append]
@@ -2339,7 +2565,8 @@ private theorem msp_bind_lqp {α β : Type} {x : SailM α} {k1 k2 : α → SailM
   ⟨fun s1 t1 b1 hrel h1 => by
     obtain ⟨a1, u1, ox1, ok1⟩ := bind_ok_elim h1
     obtain ⟨_, he1, _, hr1, _, hm1, _, _⟩ :=
-      hx.ok (fun _ => False) s1 s1 u1 u1 a1 a1 ⟨UserContentRegsEq.refl _, fun _ _ => rfl, rfl⟩ ox1 ox1
+      hx.ok (fun _ => False) s1 s1 u1 u1 a1 a1 ⟨UserContentRegsEq.refl _, fun _ _ => rfl,
+                                                rfl⟩ ox1 ox1
     have hreach1 : MemSingleReach s1 u1 := .step (.pure_rm hr1 hm1) (.refl _)
     obtain ⟨hreach2, hp1b⟩ := (hk a1).single1 u1 t1 b1 (hrel.afterReach hreach1) ok1
     exact ⟨hreach1.trans hreach2, (EventsPrefix.of_eq he1).trans hp1b⟩,
@@ -2381,7 +2608,8 @@ private theorem msp_bind_any {α β : Type} {x1 x2 : SailM α} {k1 k2 : α → S
         ¬ (D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 u1)) := by
       intro pa hpa hD
       rcases hD with hD | hW
-      · exact hpub pa (by rw [eventDelta_concat hp1a hp1b, nonDataReadBytesV2_append]; exact List.mem_append_right _ hpa) hD
+      · exact hpub pa (by rw [eventDelta_concat hp1a hp1b,
+                              nonDataReadBytesV2_append]; exact List.mem_append_right _ hpa) hD
       · exact hrel.noDataInLaterWalk s1 u1 t1 (.refl _) hreach1 hreach2 pa hW hpa
     obtain ⟨_, _, hp2b, hevb, hlowb⟩ :=
       (hk a1 a2).ok (fun pa => D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 u1))
@@ -2461,7 +2689,8 @@ private theorem msp_forIn_yield {β : Type} (range : IntRange) (init1 init2 : β
             ¬ (D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 u1)) := by
           intro pa hpa hD
           rcases hD with hD | hW
-          · exact hpub pa (by rw [eventDelta_concat hp1a hp1b, nonDataReadBytesV2_append]; exact List.mem_append_right _ hpa) hD
+          · exact hpub pa (by rw [eventDelta_concat hp1a hp1b,
+                                  nonDataReadBytesV2_append]; exact List.mem_append_right _ hpa) hD
           · exact hrel.noDataInLaterWalk s1 u1 t1 (.refl _) hreach1 hreach2 pa hW hpa
         obtain ⟨_, _, hp2b, hevb, hlowb⟩ :=
           (ih y1 y2).ok (fun pa => D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 u1))
@@ -2478,7 +2707,8 @@ private theorem msp_forIn_yield {β : Type} (range : IntRange) (init1 init2 : β
     | case2 v1 idx al out =>
       intro v2
       rw [IntRange.forIn'.loop.eq_1, dite_eq_right out]
-      refine ⟨fun s1 t1 r1 _ h1 => by obtain ⟨rfl, rfl⟩ := pure_ok_elim h1; exact ⟨.refl _, EventsPrefix.refl _⟩,
+      refine ⟨fun s1 t1 r1 _ h1 => by obtain ⟨rfl, rfl⟩ :=
+        pure_ok_elim h1; exact ⟨.refl _, EventsPrefix.refl _⟩,
        fun D s1 s2 t1 t2 r1 r2 _ hlow h1 h2 _ => ?_⟩
       rw [IntRange.forIn'.loop.eq_1, dite_eq_right out] at h2
       obtain ⟨rfl, rfl⟩ := pure_ok_elim h1
@@ -2489,13 +2719,15 @@ private theorem msp_forIn_yield {β : Type} (range : IntRange) (init1 init2 : β
 
 private theorem msp_memSingle_read (va : BitVec 64) (sz : Nat) (acc : AccessDescriptor)
     (al ip : Bool) (hel : acc.el = EL0) :
-    MemStepPair (AArch64_MemSingle_read__1 va sz acc al ip) (AArch64_MemSingle_read__1 va sz acc al ip) :=
+    MemStepPair (AArch64_MemSingle_read__1 va sz acc al ip)
+        (AArch64_MemSingle_read__1 va sz acc al ip) :=
   ⟨fun s1 t1 v1 hrel h1 =>
     ⟨.step (.read va sz acc al ip s1 t1 v1 hel h1) (.refl _),
      (memSingle_read_pair va sz acc al ip (fun _ => False) s1 s1 t1 t1 v1 v1 hel hrel
        ⟨UserContentRegsEq.refl _, fun _ _ => rfl, rfl⟩ h1 h1 (fun _ _ => id)).1⟩,
    fun D s1 s2 t1 t2 v1 v2 hrel hlow h1 h2 hpub =>
-    let ⟨hp1, hp2, hev, hlow'⟩ := memSingle_read_pair va sz acc al ip D s1 s2 t1 t2 v1 v2 hel hrel hlow h1 h2 hpub
+    let ⟨hp1, hp2, hev, hlow'⟩ := memSingle_read_pair va sz acc al ip D s1 s2 t1 t2 v1 v2 hel hrel
+        hlow h1 h2 hpub
     ⟨.step (.read va sz acc al ip s1 t1 v1 hel h1) (.refl _), hp1, hp2, hev, hlow'⟩⟩
 
 private theorem msp_memSingle_read0 (va : BitVec 64) (sz : Nat) (acc : AccessDescriptor)
@@ -2506,24 +2738,28 @@ private theorem msp_memSingle_read0 (va : BitVec 64) (sz : Nat) (acc : AccessDes
 
 private theorem msp_memSingle_set (va : BitVec 64) (sz : Nat) (acc : AccessDescriptor)
     (al ip : Bool) (v1 v2 : BitVec (sz * 8)) (hel : acc.el = EL0) (hrelAcc : isReleaseAccType acc) :
-    MemStepPair (AArch64_MemSingle_set__1 va sz acc al ip v1) (AArch64_MemSingle_set__1 va sz acc al ip v2) :=
+    MemStepPair (AArch64_MemSingle_set__1 va sz acc al ip v1)
+        (AArch64_MemSingle_set__1 va sz acc al ip v2) :=
   ⟨fun s1 t1 _ hrel h1 =>
     ⟨.step (.write va sz acc al ip v1 s1 t1 hel h1) (.refl _),
      (memSingle_set_pair va sz acc al ip v1 v1 hel hrelAcc (fun _ => False) s1 s1 t1 t1 hrel
        ⟨UserContentRegsEq.refl _, fun _ _ => rfl, rfl⟩ h1 h1 (fun _ _ => id)).1⟩,
    fun D s1 s2 t1 t2 _ _ hrel hlow h1 h2 hpub =>
-    let ⟨hp1, hp2, hev, hlow'⟩ := memSingle_set_pair va sz acc al ip v1 v2 hel hrelAcc D s1 s2 t1 t2 hrel hlow h1 h2 hpub
+    let ⟨hp1, hp2, hev, hlow'⟩ := memSingle_set_pair va sz acc al ip v1 v2 hel hrelAcc D s1 s2 t1 t2
+        hrel hlow h1 h2 hpub
     ⟨.step (.write va sz acc al ip v1 s1 t1 hel h1) (.refl _), hp1, hp2, hev, hlow'⟩⟩
 
 private theorem msp_memSingle_set0 (va : BitVec 64) (sz : Nat) (acc : AccessDescriptor)
     (al : Bool) (v1 v2 : BitVec (sz * 8)) (hel : acc.el = EL0) (hrelAcc : isReleaseAccType acc) :
-    MemStepPair (AArch64_MemSingle_set va sz acc al v1) (AArch64_MemSingle_set va sz acc al v2) := by
+    MemStepPair (AArch64_MemSingle_set va sz acc al v1) (AArch64_MemSingle_set va sz acc al v2) :=
+      by
   unfold AArch64_MemSingle_set
   exact msp_memSingle_set va sz acc al false _ _ hel hrelAcc
 
 @[expose] public section
 
-/-- Paired soundness for `Mem_read__2` (covers `Mem_read` and `Mem_read__1`) under `DataMemRelease`. -/
+/-- Paired soundness for `Mem_read__2` (covers `Mem_read` and `Mem_read__1`) under `DataMemRelease`.
+    -/
 theorem memRead2_pair
     (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) (ispair hi : Bool)
     (hel : acc.el = EL0)
@@ -2535,11 +2771,14 @@ theorem memRead2_pair
     EventsPrefix s1 t1 ∧ EventsPrefix s2 t2 ∧
       (eventDelta s1 t1).map eraseValue = (eventDelta s2 t2).map eraseValue ∧
       LowEq (fun pa => D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 t1)) t1 t2 := by
-  have hmsp : MemStepPair (Mem_read__2 va size acc ispair hi) (Mem_read__2 va size acc ispair hi) := by
+  have hmsp : MemStepPair (Mem_read__2 va size acc ispair hi) (Mem_read__2 va size acc ispair hi) :=
+    by
     unfold Mem_read__2
     refine msp_bind_lqp (lqp_bind (lqp_occLabel 1640) fun l => lqp_undefined_Constraint l) fun _ =>
       msp_bind_lqp (lqp_bind (lqp_occLabel 1641) fun l => lqp_map _ (lqp_choose_bv l _)) fun val0 =>
-      msp_bind_lqp (lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults _ _ _) (fun _ => lqp_pure false)) fun unf => ?_
+      msp_bind_lqp (lqp_ite _
+                    (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults _ _ _)
+                      (fun _ => lqp_pure false)) fun unf => ?_
     cases unf with
     | true =>
       dsimp only
@@ -2549,17 +2788,22 @@ theorem memRead2_pair
         exact abort_noOk _ _ _ _ _ hab
     | false =>
       dsimp only
-      refine msp_bind_any ?_ (fun _ _ => msp_bind_lqp (LQPLeaf.ArmFull.Functions.BigEndian acc.acctype) fun _ => msp_pure _ _)
+      refine msp_bind_any ?_
+          (fun _ _ => msp_bind_lqp (LQPLeaf.ArmFull.Functions.BigEndian acc.acctype) fun _ =>
+           msp_pure _ _)
       refine msp_ite _ (fun _ =>
       msp_bind_any (msp_map _ (msp_memSingle_read _ _ _ _ _ hel)) fun _ _ =>
       msp_bind_any (msp_map _ (msp_memSingle_read _ _ _ _ _ hel)) fun _ _ => msp_pure _ _) fun _ =>
-      msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLSE2Ext ()) fun b => lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AllInAlignedQuantity _ _ _) (fun _ => lqp_pure false)) fun lse =>
+      msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLSE2Ext ()) fun b => lqp_ite _
+                    (fun _ => LQPLeaf.ArmFull.Functions.AllInAlignedQuantity _ _ _)
+                      (fun _ => lqp_pure false)) fun lse =>
       msp_ite _ (fun _ => msp_map _ (msp_memSingle_read _ _ _ _ _ hel)) fun _ =>
       msp_ite _ (fun _ =>
         msp_bind_lqp (lqp_assert _ _) fun _ =>
         msp_bind_lqp (lqp_bind (lqp_occLabel 1644) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
         msp_bind_lqp (lqp_bind (lqp_occLabel 1645) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
-        msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure (b && hi)) fun lr =>
+        msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure
+                      (b && hi)) fun lr =>
         msp_bind_any (msp_ite _
           (fun _ => msp_bind_any (msp_map _ (msp_memSingle_read0 _ _ _ _ hel)) fun _ _ =>
             msp_bind_any (msp_map _ (msp_memSingle_read0 _ _ _ _ hel)) fun _ _ => msp_pure _ _)
@@ -2571,30 +2815,44 @@ theorem memRead2_pair
       msp_bind_lqp (lqp_assert _ _) fun _ =>
       msp_bind_lqp (lqp_bind (lqp_occLabel 1642) fun l => lqp_map _ (lqp_choose_bv l _)) fun hh0 =>
       msp_bind_lqp (lqp_bind (lqp_occLabel 1643) fun l => lqp_map _ (lqp_choose_bv l _)) fun lh0 =>
-      msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_bind (lqp_pure (b && ispair)) fun b2 => lqp_pure (b2 && hi)) fun lr =>
+      msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_bind
+                    (lqp_pure (b && ispair)) fun b2 => lqp_pure (b2 && hi)) fun lr =>
       msp_ite _
         (fun _ =>
           msp_bind_any (msp_bind_any (msp_forIn_yield _ hh0 hh0 _ _
-            (fun _ _ _ => msp_bind_any (msp_memSingle_read0 _ _ _ _ hel) fun _ _ => msp_bind_lqp (lqp_pure _) fun _ => msp_pure _ _)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure _ _) fun _ _ =>
+            (fun _ _ _ => msp_bind_any (msp_memSingle_read0 _ _ _ _ hel) fun _ _ => msp_bind_lqp
+             (lqp_pure _) fun _ => msp_pure _ _)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ :=
+             bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ :=
+             bind_ok_elim h; obtain ⟨rfl, _⟩ :=
+               pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure _ _) fun _ _ =>
           msp_bind_any (msp_bind_any (msp_forIn_yield _ lh0 lh0 _ _
-            (fun _ _ _ => msp_bind_any (msp_memSingle_read0 _ _ _ _ hel) fun _ _ => msp_bind_lqp (lqp_pure _) fun _ => msp_pure _ _)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure _ _) fun _ _ =>
+            (fun _ _ _ => msp_bind_any (msp_memSingle_read0 _ _ _ _ hel) fun _ _ => msp_bind_lqp
+             (lqp_pure _) fun _ => msp_pure _ _)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ :=
+             bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ :=
+             bind_ok_elim h; obtain ⟨rfl, _⟩ :=
+               pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure _ _) fun _ _ =>
           msp_pure _ _)
         (fun _ =>
           msp_bind_any (msp_memSingle_read0 _ _ _ _ hel) fun _ _ =>
           msp_bind_lqp lqp_constrainUnpredictable_devpage2 fun c =>
           msp_bind_lqp (lqp_assert _ _) fun _ =>
           msp_bind_any (msp_forIn_yield _ _ _ _ _
-            (fun _ _ _ => msp_bind_any (msp_memSingle_read0 _ _ _ _ hel) fun _ _ => msp_bind_lqp (lqp_pure _) fun _ => msp_pure _ _)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure _ _)
+            (fun _ _ _ => msp_bind_any (msp_memSingle_read0 _ _ _ _ hel) fun _ _ => msp_bind_lqp
+             (lqp_pure _) fun _ => msp_pure _ _)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ :=
+             bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨_, _, _, h⟩ :=
+             bind_ok_elim h; obtain ⟨rfl, _⟩ :=
+               pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure _ _)
   let ⟨_, hp1, hp2, hev, hlow'⟩ := hmsp.ok D s1 s2 t1 t2 v1 v2 hrel hlow h1 h2 hpub
   exact ⟨hp1, hp2, hev, hlow'⟩
 
-/-- Paired soundness for `Mem_set__2` (covers `Mem_set`, `Mem_set__1`, `Mem_set__2`) under `DataMemRelease`. -/
+/-- Paired soundness for `Mem_set__2` (covers `Mem_set`, `Mem_set__1`, `Mem_set__2`) under
+    `DataMemRelease`. -/
 theorem memSet2_pair
     (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) (ispair hi : Bool)
     (v1 v2 : BitVec (size * 8))
@@ -2607,11 +2865,15 @@ theorem memSet2_pair
     EventsPrefix s1 t1 ∧ EventsPrefix s2 t2 ∧
       (eventDelta s1 t1).map eraseValue = (eventDelta s2 t2).map eraseValue ∧
       LowEq (fun pa => D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 t1)) t1 t2 := by
-  have hmsp : MemStepPair (Mem_set__2 va size acc ispair hi v1) (Mem_set__2 va size acc ispair hi v2) := by
+  have hmsp : MemStepPair (Mem_set__2 va size acc ispair hi v1)
+      (Mem_set__2 va size acc ispair hi v2) :=
+    by
     unfold Mem_set__2
     refine msp_bind_lqp (lqp_bind (lqp_occLabel 1646) fun l => lqp_undefined_Constraint l) fun _ =>
       msp_bind_lqp (lqp_bind (lqp_occLabel 1647) fun l => lqp_choose_bool l) fun jp =>
-      msp_bind_lqp (lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults _ _ _) (fun _ => lqp_pure false)) fun unf => ?_
+      msp_bind_lqp (lqp_ite _
+                    (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults _ _ _)
+                      (fun _ => lqp_pure false)) fun unf => ?_
     cases unf with
     | true =>
       dsimp only
@@ -2622,7 +2884,8 @@ theorem memSet2_pair
     | false =>
       dsimp only
       refine msp_bind_lqp (LQPLeaf.ArmFull.Functions.BigEndian acc.acctype) fun be =>
-      msp_bind_any (msp_ite _ (fun _ => msp_bind_lqp (lqp_assert _ _) fun _ => msp_pure _ _) (fun _ => msp_pure _ _)) fun w1 w2 =>
+      msp_bind_any (msp_ite _ (fun _ => msp_bind_lqp (lqp_assert _ _) fun _ => msp_pure _ _)
+                    (fun _ => msp_pure _ _)) fun w1 w2 =>
       msp_ite _
         (fun _ =>
           msp_bind_lqp (lqp_assert _ _) fun _ =>
@@ -2631,9 +2894,12 @@ theorem memSet2_pair
           msp_bind_any (msp_memSingle_set _ _ _ _ _ _ _ hel hrelAcc) fun _ _ =>
           msp_memSingle_set _ _ _ _ _ _ _ hel hrelAcc)
         fun _ =>
-      msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLSE2Ext ()) fun b => lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AllInAlignedQuantity _ _ _) (fun _ => lqp_pure false)) fun lse =>
+      msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLSE2Ext ()) fun b => lqp_ite _
+                    (fun _ => LQPLeaf.ArmFull.Functions.AllInAlignedQuantity _ _ _)
+                      (fun _ => lqp_pure false)) fun lse =>
       msp_ite _
-        (fun _ => msp_bind_lqp (lqp_assert _ _) fun _ => msp_memSingle_set _ _ _ _ _ _ _ hel hrelAcc)
+        (fun _ => msp_bind_lqp (lqp_assert _ _) fun _ => msp_memSingle_set _ _ _ _ _ _ _ hel
+         hrelAcc)
         fun _ =>
       msp_ite _
         (fun _ =>
@@ -2641,7 +2907,8 @@ theorem memSet2_pair
           msp_bind_lqp (lqp_bind (lqp_occLabel 1650) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
           msp_bind_lqp (lqp_bind (lqp_occLabel 1651) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
           msp_bind_lqp (lqp_assert _ _) fun _ =>
-          msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure (b && hi)) fun lr =>
+          msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure
+                        (b && hi)) fun lr =>
           msp_ite _
             (fun _ =>
               msp_bind_lqp (lqp_assert _ _) fun _ =>
@@ -2653,37 +2920,49 @@ theorem memSet2_pair
               msp_memSingle_set _ _ _ _ _ _ _ hel hrelAcc))
         fun _ =>
       msp_ite _
-        (fun _ => msp_bind_lqp (lqp_assert _ _) fun _ => msp_memSingle_set _ _ _ _ _ _ _ hel hrelAcc)
+        (fun _ => msp_bind_lqp (lqp_assert _ _) fun _ => msp_memSingle_set _ _ _ _ _ _ _ hel
+         hrelAcc)
         fun _ =>
       msp_bind_lqp (lqp_assert _ _) fun _ =>
       msp_bind_lqp (lqp_bind (lqp_occLabel 1648) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
       msp_bind_lqp (lqp_bind (lqp_occLabel 1649) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
-      msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_bind (lqp_pure (b && ispair)) fun b2 => lqp_pure (b2 && hi)) fun lr =>
+      msp_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_bind
+                    (lqp_pure (b && ispair)) fun b2 => lqp_pure (b2 && hi)) fun lr =>
       msp_ite _
         (fun _ =>
           msp_bind_lqp (lqp_assert _ _) fun _ =>
           msp_bind_any (msp_bind_any (msp_forIn_yield _ () () _ _
-            (fun _ _ _ => msp_bind_any (msp_memSingle_set0 _ _ _ _ _ _ hel hrelAcc) fun _ _ => msp_pure _ _)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure () ()) fun _ _ =>
+            (fun _ _ _ => msp_bind_any (msp_memSingle_set0 _ _ _ _ _ _ hel hrelAcc) fun _ _ =>
+             msp_pure _ _)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ :=
+             pure_ok_elim h; exact ⟨_, rfl⟩)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ :=
+             pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure () ()) fun _ _ =>
           msp_bind_any (msp_forIn_yield _ () () _ _
-            (fun _ _ _ => msp_bind_any (msp_memSingle_set0 _ _ _ _ _ _ hel hrelAcc) fun _ _ => msp_pure _ _)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure () ())
+            (fun _ _ _ => msp_bind_any (msp_memSingle_set0 _ _ _ _ _ _ hel hrelAcc) fun _ _ =>
+             msp_pure _ _)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ :=
+             pure_ok_elim h; exact ⟨_, rfl⟩)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ :=
+             pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure () ())
         (fun _ =>
           msp_bind_any (msp_memSingle_set0 _ _ _ _ _ _ hel hrelAcc) fun _ _ =>
           msp_bind_lqp lqp_constrainUnpredictable_devpage2 fun c =>
           msp_bind_lqp (lqp_assert _ _) fun _ =>
           msp_bind_any (msp_forIn_yield _ () () _ _
-            (fun _ _ _ => msp_bind_any (msp_memSingle_set0 _ _ _ _ _ _ hel hrelAcc) fun _ _ => msp_pure _ _)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)
-            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure () ())
+            (fun _ _ _ => msp_bind_any (msp_memSingle_set0 _ _ _ _ _ _ hel hrelAcc) fun _ _ =>
+             msp_pure _ _)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ :=
+             pure_ok_elim h; exact ⟨_, rfl⟩)
+            (fun _ _ _ _ _ h => by obtain ⟨_, _, _, h⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ :=
+             pure_ok_elim h; exact ⟨_, rfl⟩)) fun _ _ => msp_pure () ())
   let ⟨_, hp1, hp2, hev, hlow'⟩ := hmsp.ok D s1 s2 t1 t2 () () hrel hlow h1 h2 hpub
   exact ⟨hp1, hp2, hev, hlow'⟩
 
 /-! ## 9. Release `Mem.Call` and `ProfOp` paired-soundness discharge -/
 
-/-- The 8 release `Mem.Call` constructors (with `isReleaseAccType` for `AccessDescriptor`-bearing calls)
+/-- The 8 release `Mem.Call` constructors (with `isReleaseAccType` for `AccessDescriptor`-bearing
+    calls)
 covering all 85 `.explicitDataMem` forms. -/
 def isReleaseMemCall {α : Type} : Mem.Call α → Prop
   | .read _ _ acc => isReleaseAccType acc
@@ -2734,7 +3013,8 @@ private theorem releaseMemCallPairSound_het
         | error _ _ => rw [om2] at h2; cases h2
         | ok w2 u2 =>
           rw [om1] at h1; rw [om2] at h2; cases h1; cases h2
-          exact memRead2_pair va1 sz1 acc1 false false hel0 D s1 s2 t1 t2 w1 w2 hrel hlow om1 om2 hpub
+          exact memRead2_pair va1 sz1 acc1 false false hel0 D s1 s2 t1 t2 w1 w2 hrel hlow om1 om2
+              hpub
     | _ => simp [callShape] at hpubEq
   | readP va1 sz1 acc1 p1 =>
     cases c2 with
@@ -2763,7 +3043,8 @@ private theorem releaseMemCallPairSound_het
     | write va2 sz2 acc2 w2 =>
       simp only [callShape, Prod.mk.injEq, Option.some.injEq, Int.ofNat_inj] at hpubEq
       obtain ⟨_, rfl, rfl, rfl, _⟩ := hpubEq
-      exact memSet2_pair va1 sz1 acc1 false false (Sail.BitVec.castWidth w1) (Sail.BitVec.castWidth w2)
+      exact memSet2_pair va1 sz1 acc1 false false (Sail.BitVec.castWidth w1)
+          (Sail.BitVec.castWidth w2)
         hel0 hrelCall D s1 s2 t1 t2 hrel hlow h1 h2 hpub
     | _ => simp [callShape] at hpubEq
   | writeP va1 sz1 acc1 p1 w1 =>
@@ -2786,7 +3067,8 @@ private theorem releaseMemCallPairSound_het
     | atomic va2 cmp2 op2 acc2 =>
       simp only [callShape, Prod.mk.injEq, Option.some.injEq, Int.ofNat_inj] at hpubEq
       obtain ⟨_, rfl, rfl, rfl, _⟩ := hpubEq
-      exact memAtomic_pair va1 cmp1 op1 cmp2 op2 acc1 hel0 hrelCall D s1 s2 t1 t2 v1 v2 hrel hlow h1 h2 hpub hva
+      exact memAtomic_pair va1 cmp1 op1 cmp2 op2 acc1 hel0 hrelCall D s1 s2 t1 t2 v1 v2 hrel hlow h1
+          h2 hpub hva
     | _ => simp [callShape] at hpubEq
   | setExclusive va1 sz1 =>
     cases c2 with
@@ -2808,7 +3090,8 @@ private theorem releaseMemCallPairSound_het
 
 @[expose] public section
 
-/-- Discharges restated `MemCallPairSound` for all 8 release `Mem.Call` constructors under `DataMemRelease`. -/
+/-- Discharges restated `MemCallPairSound` for all 8 release `Mem.Call` constructors under
+    `DataMemRelease`. -/
 theorem releaseMemCallPairSound
     {α : Type} (c1 c2 : Mem.Call α) (D : Nat → Prop) (s1 s2 t1 t2 : State) (v1 v2 : α)
     (hrelCall : isReleaseMemCall c1)
@@ -2823,9 +3106,11 @@ theorem releaseMemCallPairSound
     EventsPrefix s1 t1 ∧ EventsPrefix s2 t2 ∧
       (eventDelta s1 t1).map eraseValue = (eventDelta s2 t2).map eraseValue ∧
       LowEq (fun pa => D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 t1)) t1 t2 :=
-  releaseMemCallPairSound_het c1 c2 D s1 s2 t1 t2 v1 v2 hrelCall hpubEq hel0 hrel hlow h1 h2 hpub hva
+  releaseMemCallPairSound_het c1 c2 D s1 s2 t1 t2 v1 v2 hrelCall hpubEq hel0 hrel hlow h1 h2 hpub
+      hva
 
-/-- Paired soundness for `SPESampleExtendedLoadStore` (identical arguments): zero events, preserves `LowEq D`. -/
+/-- Paired soundness for `SPESampleExtendedLoadStore` (identical arguments): zero events, preserves
+    `LowEq D`. -/
 theorem speSampleExtendedLoadStore_pair (ar excl at' : BitVec 1) (isLoad : Bool)
     (D : Nat → Prop) (s1 s2 t1 t2 : State)
     (hlow : LowEq D s1 s2)
@@ -2835,15 +3120,34 @@ theorem speSampleExtendedLoadStore_pair (ar excl at' : BitVec 1) (isLoad : Bool)
   have hwr_eq : ∀ (r1 r2 : Regs) (c : BitVec 2) (sc : BitVec 8) (v : Bool) (ot : OpType),
       UserContentRegsEq r1 r2 →
       UserContentRegsEq
-        (Register.SPESampleOpType.set ot (Register.SPESampleSubclassValid.set v (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c r1))))
-        (Register.SPESampleOpType.set ot (Register.SPESampleSubclassValid.set v (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c r2)))) := by
+        (Register.SPESampleOpType.set ot
+         (Register.SPESampleSubclassValid.set v
+          (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c r1))))
+        (Register.SPESampleOpType.set ot
+         (Register.SPESampleSubclassValid.set v
+          (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c r2)))) :=
+          by
     intro r1 r2 c sc v ot hr
     change _ = userContentOf _ _
     have h2 : r2 = userContentOf r1 r2 := hr
-    calc Register.SPESampleOpType.set ot (Register.SPESampleSubclassValid.set v (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c r2)))
-        = Register.SPESampleOpType.set ot (Register.SPESampleSubclassValid.set v (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c (userContentOf r1 r2)))) := congrArg (fun r => Register.SPESampleOpType.set ot (Register.SPESampleSubclassValid.set v (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c r)))) h2
-      _ = userContentOf (Register.SPESampleOpType.set ot (Register.SPESampleSubclassValid.set v (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c r1))))
-            (Register.SPESampleOpType.set ot (Register.SPESampleSubclassValid.set v (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c r2)))) := rfl
+    calc Register.SPESampleOpType.set ot
+        (Register.SPESampleSubclassValid.set v
+         (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c r2)))
+        = Register.SPESampleOpType.set ot (Register.SPESampleSubclassValid.set v
+                                           (Register.SPESampleSubclass.set sc
+                                            (Register.SPESampleClass.set c (userContentOf r1 r2))))
+                                            := congrArg (fun r => Register.SPESampleOpType.set ot
+                                                         (Register.SPESampleSubclassValid.set v
+                                                          (Register.SPESampleSubclass.set sc
+                                                           (Register.SPESampleClass.set c r)))) h2
+      _ = userContentOf
+          (Register.SPESampleOpType.set ot
+           (Register.SPESampleSubclassValid.set v
+            (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c r1))))
+            (Register.SPESampleOpType.set ot
+             (Register.SPESampleSubclassValid.set v
+              (Register.SPESampleSubclass.set sc (Register.SPESampleClass.set c r2)))) :=
+              rfl
   unfold SPESampleExtendedLoadStore at h1 h2
   simp only [ArmFull.writeReg, PreSail.writeReg, modify,
     Bind.bind, EStateM.bind] at h1 h2
@@ -2855,13 +3159,15 @@ theorem speSampleExtendedLoadStore_pair (ar excl at' : BitVec 1) (isLoad : Bool)
     have hr := hlow.rest; cases s1; cases s2; simp only at hr ⊢; cases hr; rfl
   | true =>
     simp only [↓reduceIte] at h1 h2
-    cases hb : (at' == 1#1) <;> (rw [hb] at h1 h2; simp only [Bool.false_eq_true, ↓reduceIte] at h1 h2; cases h1; cases h2)
+    cases hb : (at' == 1#1) <;> (rw [hb] at h1 h2; simp only [Bool.false_eq_true, ↓reduceIte] at h1
+                                 h2; cases h1; cases h2)
     · refine ⟨rfl, rfl, hwr_eq _ _ _ _ _ _ hlow.regs, hlow.mem, ?_⟩
       have hr := hlow.rest; cases s1; cases s2; simp only at hr ⊢; cases hr; rfl
     · refine ⟨rfl, rfl, hwr_eq _ _ _ _ _ _ hlow.regs, hlow.mem, ?_⟩
       have hr := hlow.rest; cases s1; cases s2; simp only at hr ⊢; cases hr; rfl
 
-/-- Paired soundness for `SPESetDataVirtualAddress` (identical VA): zero events, preserves `LowEq D`. -/
+/-- Paired soundness for `SPESetDataVirtualAddress` (identical VA): zero events, preserves `LowEq
+    D`. -/
 theorem speSetDataVA_pair (va : BitVec 64)
     (D : Nat → Prop) (s1 s2 t1 t2 : State)
     (hlow : LowEq D s1 s2)
@@ -2877,21 +3183,37 @@ theorem speSetDataVA_pair (va : BitVec 64)
     change _ = userContentOf _ _
     have h2 : r2 = userContentOf r1 r2 := hr
     calc Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a r2)
-        = Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a (userContentOf r1 r2)) := congrArg (fun r => Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a r)) h2
+        = Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a
+                                                (userContentOf r1 r2)) := congrArg
+                                                (fun r => Register.SPESampleAddressValid.set v
+                                                 (Register.SPESampleAddress.set a r)) h2
       _ = userContentOf (Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a r1))
             (Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a r2)) := rfl
   have hwr_eq2 : ∀ (r1 r2 : Regs) (a1 a2 : Vector (BitVec 64) 32) (v : Vector Bool 32),
       UserContentRegsEq r1 r2 →
       UserContentRegsEq
-        (Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 r1)))
-        (Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 r2))) := by
+        (Register.SPESampleAddressValid.set v
+         (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 r1)))
+        (Register.SPESampleAddressValid.set v
+         (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 r2))) :=
+          by
     intro r1 r2 a1 a2 v hr
     change _ = userContentOf _ _
     have h2 : r2 = userContentOf r1 r2 := hr
-    calc Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 r2))
-        = Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 (userContentOf r1 r2))) := congrArg (fun r => Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 r))) h2
-      _ = userContentOf (Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 r1)))
-            (Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 r2))) := rfl
+    calc Register.SPESampleAddressValid.set v
+        (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 r2))
+        = Register.SPESampleAddressValid.set v (Register.SPESampleAddress.set a2
+                                                (Register.SPESampleAddress.set a1
+                                                 (userContentOf r1 r2))) := congrArg (fun r =>
+                                                 Register.SPESampleAddressValid.set v
+                                                     (Register.SPESampleAddress.set a2
+                                                      (Register.SPESampleAddress.set a1 r))) h2
+      _ = userContentOf
+          (Register.SPESampleAddressValid.set v
+           (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 r1)))
+            (Register.SPESampleAddressValid.set v
+             (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 r2))) :=
+              rfl
   unfold SPESetDataVirtualAddress at h1 h2
   have hpst : (Register.PSTATE.get s2.regs).EL = (Register.PSTATE.get s1.regs).EL :=
     uc_pstate_el hlow.regs
@@ -2904,14 +3226,16 @@ theorem speSetDataVA_pair (va : BitVec 64)
   obtain ⟨tbi2, u2, ot2, h2⟩ := bind_ok_elim h2
   rw [hpst] at ot2
   obtain ⟨rfl, he1a, he2a, _, _, _, _, hlow_a⟩ :=
-    (LQPLeaf.ArmFull.Functions.EffectiveTBI va false (Register.PSTATE.get s1.regs).EL).ok D s1 s2 u1 u2 tbi1 tbi2 hlow ot1 ot2
+    (LQPLeaf.ArmFull.Functions.EffectiveTBI va false (Register.PSTATE.get s1.regs).EL).ok D s1 s2 u1
+        u2 tbi1 tbi2 hlow ot1 ot2
   obtain ⟨nt1, u1b, on1, h1⟩ := bind_ok_elim h1
   obtain ⟨nt2, u2b, on2, h2⟩ := bind_ok_elim h2
   obtain ⟨rfl, he1b, he2b, _, _, _, _, hlow_b⟩ :=
     lqp_impdef_spe_nontbi.ok D u1 u2 u1b u2b nt1 nt2 hlow_a on1 on2
   have haddr : Register.SPESampleAddress.get u2b.regs = Register.SPESampleAddress.get u1b.regs :=
     uc_speAddr hlow_b.regs
-  have hval : Register.SPESampleAddressValid.get u2b.regs = Register.SPESampleAddressValid.get u1b.regs :=
+  have hval : Register.SPESampleAddressValid.get u2b.regs = Register.SPESampleAddressValid.get
+      u1b.regs :=
     uc_speAddrValid hlow_b.regs
   cases hb : (tbi1 == 1#1 || !nt1) with
   | true =>
@@ -2921,22 +3245,33 @@ theorem speSetDataVA_pair (va : BitVec 64)
       Bind.bind, EStateM.bind, EStateM.get, Pure.pure, EStateM.pure] at h1 h2
     cases h1; cases h2
     refine ⟨he1b.trans he1a, he2b.trans he2a, ?_, hlow_b.mem, ?_⟩
-    · have hval' : ∀ a, Register.SPESampleAddressValid.get (Register.SPESampleAddress.set a u2b.regs) = Register.SPESampleAddressValid.get (Register.SPESampleAddress.set a u1b.regs) := fun _ => hval
+    · have hval' : ∀ a, Register.SPESampleAddressValid.get
+        (Register.SPESampleAddress.set a u2b.regs) = Register.SPESampleAddressValid.get
+            (Register.SPESampleAddress.set a u1b.regs) :=
+      fun _ => hval
       simp only [haddr, hval']; exact hwr_eq _ _ _ _ hlow_b.regs
     · have hr := hlow_b.rest; cases u1b; cases u2b; simp only at hr ⊢; cases hr; rfl
   | false =>
     rw [hb] at h1 h2
-    simp only [Bool.false_eq_true, ↓reduceIte, ArmFull.readReg, PreSail.readReg, ArmFull.writeReg, PreSail.writeReg,
+    simp only [Bool.false_eq_true, ↓reduceIte, ArmFull.readReg, PreSail.readReg, ArmFull.writeReg,
+               PreSail.writeReg,
       get, getThe, MonadStateOf.get, modify,
       Bind.bind, EStateM.bind, EStateM.get, Pure.pure, EStateM.pure] at h1 h2
     cases h1; cases h2
     refine ⟨he1b.trans he1a, he2b.trans he2a, ?_, hlow_b.mem, ?_⟩
-    · have hval' : ∀ a1 a2, Register.SPESampleAddressValid.get (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 u2b.regs)) = Register.SPESampleAddressValid.get (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 u1b.regs)) := fun _ _ => hval
-      have haddr' : ∀ a1, Register.SPESampleAddress.get (Register.SPESampleAddress.set a1 u2b.regs) = Register.SPESampleAddress.get (Register.SPESampleAddress.set a1 u1b.regs) := fun _ => rfl
+    · have hval' : ∀ a1 a2, Register.SPESampleAddressValid.get
+        (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 u2b.regs)) =
+            Register.SPESampleAddressValid.get
+                (Register.SPESampleAddress.set a2 (Register.SPESampleAddress.set a1 u1b.regs)) :=
+      fun _ _ => hval
+      have haddr' : ∀ a1, Register.SPESampleAddress.get (Register.SPESampleAddress.set a1 u2b.regs)
+          = Register.SPESampleAddress.get (Register.SPESampleAddress.set a1 u1b.regs) :=
+        fun _ => rfl
       simp only [haddr, haddr', hval']; exact hwr_eq2 _ _ _ _ _ hlow_b.regs
     · have hr := hlow_b.rest; cases u1b; cases u2b; simp only at hr ⊢; cases hr; rfl
 
-/-- Paired soundness for `PMUEvent` when SPE is not in flight and PMU is disabled (`PMCR_EL0.E = 0`, `MDCR_EL2.HPME = 0`). -/
+/-- Paired soundness for `PMUEvent` when SPE is not in flight and PMU is disabled (`PMCR_EL0.E = 0`,
+    `MDCR_EL2.HPME = 0`). -/
 theorem pmuEvent_pair (ev : BitVec 16)
     (D : Nat → Prop) (s1 s2 t1 t2 : State)
     (hspe : Register.SPESampleInFlight.get s1.regs = false)
@@ -2955,7 +3290,8 @@ theorem pmuEvent_pair (ev : BitVec 16)
   unfold PMUEvent PMUEvent__1 at h1 h2
   simp only [ArmFull.readReg, PreSail.readReg, get, getThe, MonadStateOf.get,
     Bind.bind, EStateM.bind, EStateM.get, Pure.pure, EStateM.pure,
-    hspe, hspe2, hpmcr, hpmcr2, hmdcr, hmdcr2, beq_self_eq_true, Bool.false_eq_true, ↓reduceIte] at h1 h2
+    hspe, hspe2, hpmcr, hpmcr2, hmdcr, hmdcr2, beq_self_eq_true, Bool.false_eq_true,
+        ↓reduceIte] at h1 h2
   cases h1; cases h2
   exact ⟨rfl, rfl, hlow⟩
 

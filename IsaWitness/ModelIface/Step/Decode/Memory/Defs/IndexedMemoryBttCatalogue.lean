@@ -43,7 +43,8 @@ set_option autoImplicit false
       let base := if x.Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 x.Rn atRead.regs
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atRead (base + Forms.LoadStore.LdrImmPre.offset x) (dbytes (Forms.LoadStore.LdrImmPre.dsz x))
+        readBacking atRead (base + Forms.LoadStore.LdrImmPre.offset x)
+            (dbytes (Forms.LoadStore.LdrImmPre.dsz x))
           (loadAccess 4463 4464 true cut))
     (fun real _ x s ready step latch configured backing =>
       ldrPre_branch_btt (real := real) configuration x s ready step latch configured backing),
@@ -65,7 +66,8 @@ set_option autoImplicit false
       let base := if x.Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 x.Rn atRead.regs
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atRead (base + Forms.LoadStore.LdrbImmPre.offset x) (dbytes (Forms.LoadStore.LdrbImmPre.dsz x))
+        readBacking atRead (base + Forms.LoadStore.LdrbImmPre.offset x)
+            (dbytes (Forms.LoadStore.LdrbImmPre.dsz x))
           (loadAccess 4463 4464 true cut))
     (fun real _ x s ready step latch configured backing =>
       ldrbPre_branch_btt (real := real) configuration x s ready step latch configured backing),
@@ -89,7 +91,8 @@ set_option autoImplicit false
       let atWrite := if rtU then bumpState 6 baseRead else baseRead
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        writeBacking atWrite (base + Forms.LoadStore.StrImmPre.offset x) (dbytes (Forms.LoadStore.StrImmPre.dsz x))
+        writeBacking atWrite (base + Forms.LoadStore.StrImmPre.offset x)
+            (dbytes (Forms.LoadStore.StrImmPre.dsz x))
           (storeAccess 4463 4464 true cut))
     (fun real _ x s ready step latch configured backing =>
       strPre_branch_btt (real := real) configuration x s ready step latch configured backing),
@@ -113,7 +116,8 @@ set_option autoImplicit false
       let atWrite := if rtU then bumpState 6 baseRead else baseRead
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        writeBacking atWrite (base + Forms.LoadStore.StrbImmPre.offset x) (dbytes (Forms.LoadStore.StrbImmPre.dsz x))
+        writeBacking atWrite (base + Forms.LoadStore.StrbImmPre.offset x)
+            (dbytes (Forms.LoadStore.StrbImmPre.dsz x))
           (storeAccess 4463 4464 true cut))
     (fun real _ x s ready step latch configured backing =>
       strbPre_branch_btt (real := real) configuration x s ready step latch configured backing),
@@ -135,7 +139,8 @@ set_option autoImplicit false
       let base := if x.Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 x.Rn atRead.regs
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atRead (base + Forms.LoadStore.LdrhImmPre.offset x) (dbytes (Forms.LoadStore.LdrhImmPre.dsz x))
+        readBacking atRead (base + Forms.LoadStore.LdrhImmPre.offset x)
+            (dbytes (Forms.LoadStore.LdrhImmPre.dsz x))
           (loadAccess 4463 4464 true cut))
     (fun real _ x s ready step latch configured backing =>
       ldrhPre_branch_btt (real := real) configuration x s ready step latch configured backing),
@@ -157,7 +162,8 @@ set_option autoImplicit false
       let base := if x.Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 x.Rn atRead.regs
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atRead (base + Forms.LoadStore.LdrsbImmPre.offset x) (dbytes (Forms.LoadStore.LdrsbImmPre.dsz x))
+        readBacking atRead (base + Forms.LoadStore.LdrsbImmPre.offset x)
+            (dbytes (Forms.LoadStore.LdrsbImmPre.dsz x))
           (loadAccess 4463 4464 true cut))
     (fun real _ x s ready step latch configured backing =>
       ldrsbPre_branch_btt (real := real) configuration x s ready step latch configured backing),
@@ -190,7 +196,8 @@ set_option autoImplicit false
       let base := if x.Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 x.Rn atRead.regs
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atRead (base + Forms.LoadStore.LdrswImmPre.offset x) (dbytes (Forms.LoadStore.LdrswImmPre.dsz x))
+        readBacking atRead (base + Forms.LoadStore.LdrswImmPre.offset x)
+            (dbytes (Forms.LoadStore.LdrswImmPre.dsz x))
           (loadAccess 4463 4464 true cut))
     (fun real _ x s ready step latch configured backing =>
       ldrswPre_branch_btt (real := real) configuration x s ready step latch configured backing),
@@ -214,7 +221,8 @@ set_option autoImplicit false
       let atWrite := if rtU then bumpState 6 baseRead else baseRead
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        writeBacking atWrite (base + Forms.LoadStore.StrhImmPre.offset x) (dbytes (Forms.LoadStore.StrhImmPre.dsz x))
+        writeBacking atWrite (base + Forms.LoadStore.StrhImmPre.offset x)
+            (dbytes (Forms.LoadStore.StrhImmPre.dsz x))
           (storeAccess 4463 4464 true cut))
     (fun real _ x s ready step latch configured backing =>
       strhPre_branch_btt (real := real) configuration x s ready step latch configured backing)

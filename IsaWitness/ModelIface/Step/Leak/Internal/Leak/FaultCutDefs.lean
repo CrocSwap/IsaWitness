@@ -5,16 +5,19 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSkeleton
 
 /-! # The memory fault cut (D369, definitions only)
 
-`MemFaultCut s t L n Wr` describes a run from `s` to `t` that performed the first `n` bytes of the flat, chronological
+`MemFaultCut s t L n Wr` describes a run from `s` to `t` that performed the first `n` bytes of the
+    flat, chronological
 access list `L` (`accBytes`):
 - the events only grow;
 - the explicit data bytes of the run are exactly (as a set) the first `n` access bytes;
 - `Wr` lists the committed writes `(VA, value)` in order, one per write byte of that prefix;
-- every EL0-readable byte afterwards holds the value of its last committed write, or its old value if none.
+- every EL0-readable byte afterwards holds the value of its last committed write, or its old value
+    if none.
 
 The view is virtual (`el0ReadByte?`), so translation-table AF / dirty updates made by the walks are absorbed. A
 successful access is a `MemDoneCut` (`n` = full length; a read has `Wr = []`). An abort (`Error_ExceptionTaken`) is a
-`MemAbortCut` (`n` < full length). The two are separate: an abort is never inferred from an access log. -/
+`MemAbortCut` (`n` < full length). The two are separate: an abort is never inferred from an access
+    log. -/
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -34,7 +37,8 @@ def writeVAs (bs : List VByte) : List (Option Nat) :=
 def lastWrite (Wr : List (BitVec 64 × BitVec 8)) (q : BitVec 64) : Option (BitVec 8) :=
   (Wr.reverse.find? fun w => w.1 == q).map (·.2)
 
-/-- A run from `s` to `t` performed exactly the first `n` bytes of `L` and committed the writes `Wr`, in order. -/
+/-- A run from `s` to `t` performed exactly the first `n` bytes of `L` and committed the writes
+    `Wr`, in order. -/
 structure MemFaultCut (s t : State) (L : List (Bool × BitVec 64 × Nat)) (n : Nat)
     (Wr : List (BitVec 64 × BitVec 8)) : Prop where
   events : EventsPrefix s t

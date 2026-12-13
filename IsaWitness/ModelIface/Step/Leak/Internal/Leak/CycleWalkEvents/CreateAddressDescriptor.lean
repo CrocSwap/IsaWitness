@@ -18,7 +18,9 @@ set_option maxRecDepth 4096
 
 set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_events" in
 source_projection_frame WalkEvents.ArmFull.Functions.CreateAddressDescriptor :
-  (fun (a0 : BitVec 64) (a1 : FullAddress) (a2 : MemoryAttributes) => CreateAddressDescriptor a0 a1 a2) using eventsObs
+  (fun (a0 : BitVec 64) (a1 : FullAddress) (a2 : MemoryAttributes) => CreateAddressDescriptor a0 a1
+   a2)
+      using eventsObs
 
 end IsaWitness.Std.Leak
 end

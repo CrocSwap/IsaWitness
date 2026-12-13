@@ -26,13 +26,15 @@ theorem branchTargetException_taken_of_entryNoME (va : BitVec 52) (s : State)
       record.exceptype = .Exception_BranchTarget →
       NoME (AArch64_TakeException (undefTarget (el2Enabled s).1
         ((Register.HCR_EL2.get s.regs).getLsbD 27)) record s.regs._PC 0) before) :
-    ∃ after, AArch64_BranchTargetException va s = .error (.User (.Error_ExceptionTaken ())) after := by
+    ∃ after, AArch64_BranchTargetException va s = .error (.User (.Error_ExceptionTaken ())) after :=
+      by
   have routed := branchTargetException_handoff va s user.el0 user.noAArch32Above.2.2
   obtain ⟨_, before, ⟨record, kind, rfl⟩, frame, outcome⟩ := routed
   let target := undefTarget (el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27)
   have safe := entryNoME before frame record kind
   cases entered : AArch64_TakeException target record s.regs._PC 0 before with
-  | ok value after => exact False.elim (takeException_noOk target record s.regs._PC 0 before value after entered)
+  | ok value after => exact False.elim (takeException_noOk target record s.regs._PC 0 before value
+                                        after entered)
   | error error after =>
     obtain ⟨architectural, rfl⟩ := noME_iff.1 safe error after entered
     have classified := (takeException_user_eq target record s.regs._PC 0 before architectural after
@@ -55,8 +57,10 @@ theorem branchTargetException_noSee (va : BitVec 52) (s : State)
     NoSee (AArch64_BranchTargetException va s) := by
   obtain ⟨_, before, ⟨record, _, rfl⟩, frame, actual⟩ :=
     Exception.branchTargetException_handoff va s user.el0 user.noAArch32Above.2.2
-  let target := Exception.undefTarget (Regime.el2Enabled s).1 ((Register.HCR_EL2.get s.regs).getLsbD 27)
-  change AArch64_BranchTargetException va s = AArch64_TakeException target record s.regs._PC 0 before at actual
+  let target := Exception.undefTarget (Regime.el2Enabled s).1
+      ((Register.HCR_EL2.get s.regs).getLsbD 27)
+  change AArch64_BranchTargetException va s = AArch64_TakeException target record s.regs._PC 0
+      before at actual
   rw [actual]
   cases observed : AArch64_TakeException target record s.regs._PC 0 before with
   | ok value final => trivial

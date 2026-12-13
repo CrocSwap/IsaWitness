@@ -43,7 +43,8 @@ private theorem ldrPost_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4465, 4466, 4467] s)
   have regs := indexedEodState_regs 1208 (overlap x) (loadDecodeState form [4465, 4466, 4467] s)
   refine ldrPost_noME x s ready off
-    (configuration.stackEntry [4465, 4466, 4467] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4465, 4466,
+                               4467] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4465, 4466, 4467] s cut regs ready off encoding matched)
   dsimp only
   intro ordinary
@@ -69,7 +70,8 @@ private theorem ldrPre_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4468, 4469, 4470] s)
   have regs := indexedEodState_regs 1208 (overlap x) (loadDecodeState form [4468, 4469, 4470] s)
   refine ldrPre_noME x s ready off
-    (configuration.stackEntry [4468, 4469, 4470] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4468, 4469,
+                               4470] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4468, 4469, 4470] s cut regs ready off encoding matched)
   dsimp only
   intro ordinary
@@ -95,7 +97,8 @@ private theorem ldrbPost_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4474, 4475, 4476] s)
   have regs := indexedEodState_regs 1208 (overlap x) (loadDecodeState form [4474, 4475, 4476] s)
   refine ldrbPost_noME x s ready off
-    (configuration.stackEntry [4474, 4475, 4476] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4474, 4475,
+                               4476] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4474, 4475, 4476] s cut regs ready off encoding matched)
   dsimp only
   intro ordinary
@@ -121,7 +124,8 @@ private theorem ldrbPre_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4477, 4478, 4479] s)
   have regs := indexedEodState_regs 1208 (overlap x) (loadDecodeState form [4477, 4478, 4479] s)
   refine ldrbPre_noME x s ready off
-    (configuration.stackEntry [4477, 4478, 4479] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4477, 4478,
+                               4479] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4477, 4478, 4479] s cut regs ready off encoding matched)
   dsimp only
   intro ordinary
@@ -148,12 +152,14 @@ private theorem strPost_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4519, 4520, 4521] s)
   have regs := indexedEodState_regs 1209 (overlap x) (loadDecodeState form [4519, 4520, 4521] s)
   refine strPost_noME x s ready off
-    (configuration.stackEntry [4519, 4520, 4521] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4519, 4520,
+                               4521] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4519, 4520, 4521] s cut regs ready off encoding matched)
   intro rtU
   dsimp only
   intro ordinary
-  exact configuration.storeWrite [4519, 4520, 4521] s cut 4463 4464 true true rtU x.Rn (dbytes (dsz x))
+  exact configuration.storeWrite [4519, 4520, 4521] s cut 4463 4464 true true rtU x.Rn
+      (dbytes (dsz x))
     (offset x) regs (by unfold dbytes dsz; first | decide | split <;> decide)
     ready off encoding matched (scope rtU ordinary)
 
@@ -175,12 +181,14 @@ private theorem strPre_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4522, 4523, 4524] s)
   have regs := indexedEodState_regs 1209 (overlap x) (loadDecodeState form [4522, 4523, 4524] s)
   refine strPre_noME x s ready off
-    (configuration.stackEntry [4522, 4523, 4524] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4522, 4523,
+                               4524] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4522, 4523, 4524] s cut regs ready off encoding matched)
   intro rtU
   dsimp only
   intro ordinary
-  exact configuration.storeWrite [4522, 4523, 4524] s cut 4463 4464 true false rtU x.Rn (dbytes (dsz x))
+  exact configuration.storeWrite [4522, 4523, 4524] s cut 4463 4464 true false rtU x.Rn
+      (dbytes (dsz x))
     (offset x) regs (by unfold dbytes dsz; first | decide | split <;> decide)
     ready off encoding matched (scope rtU ordinary)
 
@@ -202,12 +210,14 @@ private theorem strbPost_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4528, 4529, 4530] s)
   have regs := indexedEodState_regs 1209 (overlap x) (loadDecodeState form [4528, 4529, 4530] s)
   refine strbPost_noME x s ready off
-    (configuration.stackEntry [4528, 4529, 4530] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4528, 4529,
+                               4530] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4528, 4529, 4530] s cut regs ready off encoding matched)
   intro rtU
   dsimp only
   intro ordinary
-  exact configuration.storeWrite [4528, 4529, 4530] s cut 4463 4464 true true rtU x.Rn (dbytes (dsz x))
+  exact configuration.storeWrite [4528, 4529, 4530] s cut 4463 4464 true true rtU x.Rn
+      (dbytes (dsz x))
     (offset x) regs (by unfold dbytes dsz; first | decide | split <;> decide)
     ready off encoding matched (scope rtU ordinary)
 
@@ -229,12 +239,14 @@ private theorem strbPre_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4531, 4532, 4533] s)
   have regs := indexedEodState_regs 1209 (overlap x) (loadDecodeState form [4531, 4532, 4533] s)
   refine strbPre_noME x s ready off
-    (configuration.stackEntry [4531, 4532, 4533] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4531, 4532,
+                               4533] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4531, 4532, 4533] s cut regs ready off encoding matched)
   intro rtU
   dsimp only
   intro ordinary
-  exact configuration.storeWrite [4531, 4532, 4533] s cut 4463 4464 true false rtU x.Rn (dbytes (dsz x))
+  exact configuration.storeWrite [4531, 4532, 4533] s cut 4463 4464 true false rtU x.Rn
+      (dbytes (dsz x))
     (offset x) regs (by unfold dbytes dsz; first | decide | split <;> decide)
     ready off encoding matched (scope rtU ordinary)
 
@@ -255,7 +267,8 @@ private theorem ldrhPost_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4483, 4484, 4485] s)
   have regs := indexedEodState_regs 1208 (overlap x) (loadDecodeState form [4483, 4484, 4485] s)
   refine ldrhPost_noME x s ready off
-    (configuration.stackEntry [4483, 4484, 4485] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4483, 4484,
+                               4485] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4483, 4484, 4485] s cut regs ready off encoding matched)
   dsimp only
   intro ordinary
@@ -281,7 +294,8 @@ private theorem ldrhPre_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4486, 4487, 4488] s)
   have regs := indexedEodState_regs 1208 (overlap x) (loadDecodeState form [4486, 4487, 4488] s)
   refine ldrhPre_noME x s ready off
-    (configuration.stackEntry [4486, 4487, 4488] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4486, 4487,
+                               4488] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4486, 4487, 4488] s cut regs ready off encoding matched)
   dsimp only
   intro ordinary
@@ -307,7 +321,8 @@ private theorem ldrsbPost_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4492, 4493, 4494] s)
   have regs := indexedEodState_regs 1208 (overlap x) (loadDecodeState form [4492, 4493, 4494] s)
   refine ldrsbPost_noME x s ready off
-    (configuration.stackEntry [4492, 4493, 4494] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4492, 4493,
+                               4494] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4492, 4493, 4494] s cut regs ready off encoding matched)
   dsimp only
   intro ordinary
@@ -333,7 +348,8 @@ private theorem ldrsbPre_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4495, 4496, 4497] s)
   have regs := indexedEodState_regs 1208 (overlap x) (loadDecodeState form [4495, 4496, 4497] s)
   refine ldrsbPre_noME x s ready off
-    (configuration.stackEntry [4495, 4496, 4497] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4495, 4496,
+                               4497] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4495, 4496, 4497] s cut regs ready off encoding matched)
   dsimp only
   intro ordinary
@@ -359,7 +375,8 @@ private theorem ldrshPost_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4501, 4502, 4503] s)
   have regs := indexedEodState_regs 1208 (overlap x) (loadDecodeState form [4501, 4502, 4503] s)
   refine ldrshPost_noME x s ready off
-    (configuration.stackEntry [4501, 4502, 4503] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4501, 4502,
+                               4503] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4501, 4502, 4503] s cut regs ready off encoding matched)
   dsimp only
   intro ordinary
@@ -385,7 +402,8 @@ private theorem ldrswPost_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4510, 4511, 4512] s)
   have regs := indexedEodState_regs 1208 (overlap x) (loadDecodeState form [4510, 4511, 4512] s)
   refine ldrswPost_noME x s ready off
-    (configuration.stackEntry [4510, 4511, 4512] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4510, 4511,
+                               4512] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4510, 4511, 4512] s cut regs ready off encoding matched)
   dsimp only
   intro ordinary
@@ -411,7 +429,8 @@ private theorem ldrswPre_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1208 (overlap x) (loadDecodeState form [4513, 4514, 4515] s)
   have regs := indexedEodState_regs 1208 (overlap x) (loadDecodeState form [4513, 4514, 4515] s)
   refine ldrswPre_noME x s ready off
-    (configuration.stackEntry [4513, 4514, 4515] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4513, 4514,
+                               4515] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4513, 4514, 4515] s cut regs ready off encoding matched)
   dsimp only
   intro ordinary
@@ -438,12 +457,14 @@ private theorem strhPost_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4537, 4538, 4539] s)
   have regs := indexedEodState_regs 1209 (overlap x) (loadDecodeState form [4537, 4538, 4539] s)
   refine strhPost_noME x s ready off
-    (configuration.stackEntry [4537, 4538, 4539] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4537, 4538,
+                               4539] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4537, 4538, 4539] s cut regs ready off encoding matched)
   intro rtU
   dsimp only
   intro ordinary
-  exact configuration.storeWrite [4537, 4538, 4539] s cut 4463 4464 true true rtU x.Rn (dbytes (dsz x))
+  exact configuration.storeWrite [4537, 4538, 4539] s cut 4463 4464 true true rtU x.Rn
+      (dbytes (dsz x))
     (offset x) regs (by unfold dbytes dsz; first | decide | split <;> decide)
     ready off encoding matched (scope rtU ordinary)
 
@@ -465,12 +486,14 @@ private theorem strhPre_branch_noME {real : Type} [SailReal real]
   let cut := indexedEodState 1209 (overlap x) (loadDecodeState form [4540, 4541, 4542] s)
   have regs := indexedEodState_regs 1209 (overlap x) (loadDecodeState form [4540, 4541, 4542] s)
   refine strhPre_noME x s ready off
-    (configuration.stackEntry [4540, 4541, 4542] s cut 4463 4464 x.Rn regs ready off encoding matched)
+    (configuration.stackEntry [4540, 4541,
+                               4542] s cut 4463 4464 x.Rn regs ready off encoding matched)
     ?_ (configuration.takenBti [4540, 4541, 4542] s cut regs ready off encoding matched)
   intro rtU
   dsimp only
   intro ordinary
-  exact configuration.storeWrite [4540, 4541, 4542] s cut 4463 4464 true false rtU x.Rn (dbytes (dsz x))
+  exact configuration.storeWrite [4540, 4541, 4542] s cut 4463 4464 true false rtU x.Rn
+      (dbytes (dsz x))
     (offset x) regs (by unfold dbytes dsz; first | decide | split <;> decide)
     ready off encoding matched (scope rtU ordinary)
 

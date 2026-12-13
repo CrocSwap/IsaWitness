@@ -30,13 +30,16 @@ private theorem alignBits_toNat (x : BitVec 64) (n : Nat) :
   have below : x.toNat / n * n < 2 ^ 64 := Nat.lt_of_le_of_lt (Nat.div_mul_le_self _ _) x.isLt
   unfold Align_bits Align_int
   rw [show Sail.BitVec.toNatInt x = Int.ofNat x.toNat from rfl, fdiv]
-  change (Sail.BitVec.castWidth (Slice_int (Int.ofNat (x.toNat / n * n)) 0 64) : BitVec 64).toNat = _
+  change (Sail.BitVec.castWidth (Slice_int (Int.ofNat (x.toNat / n * n)) 0 64) : BitVec 64).toNat =
+      _
   simp only [Slice_int]
   rw [castWidth_toNat _ rfl, castWidth_toNat _ rfl]
   have below65 : x.toNat / n * n < 2 ^ 65 := Nat.lt_trans below (by decide)
-  simp only [get_slice_int, show Int.toNatChecked 0 = 0 by decide, BitVec.extractLsb'_toNat, Nat.shiftRight_zero]
+  simp only [get_slice_int, show Int.toNatChecked 0 = 0 by decide, BitVec.extractLsb'_toNat,
+             Nat.shiftRight_zero]
   change (BitVec.ofInt 65 ((x.toNat / n * n : Nat) : Int)).toNat % 2 ^ 64 = _
-  simp only [BitVec.ofInt_natCast, BitVec.toNat_ofNat, Nat.mod_eq_of_lt below65, Nat.mod_eq_of_lt below]
+  simp only [BitVec.ofInt_natCast, BitVec.toNat_ofNat, Nat.mod_eq_of_lt below65,
+             Nat.mod_eq_of_lt below]
 
 private theorem aligned4_ok (va : BitVec 64) (ha : va.toNat % 4 = 0) :
     IsAligned__1 va 4 = true := by
@@ -59,7 +62,9 @@ private theorem within16_ok (va : BitVec 64) (ha : va.toNat % 4 = 0) (s : State)
     simp only [BitVec.toNat_add, show (3 : BitVec 64).toNat = 3 from rfl, Nat.reducePow]
     simp only [Nat.reducePow] at bound
     exact Nat.mod_eq_of_lt (by omega)
-  have alignedEnd : Align_bits (Sail.BitVec.subInt (Sail.BitVec.addInt va 4) 1) 16 = Align_bits va 16 := by
+  have alignedEnd : Align_bits (Sail.BitVec.subInt (Sail.BitVec.addInt va 4) 1) 16 = Align_bits va
+      16 :=
+    by
     apply BitVec.eq_of_toNat_eq
     change (Align_bits _ (Int.ofNat 16)).toNat = (Align_bits va (Int.ofNat 16)).toNat
     rw [alignBits_toNat _ 16, alignBits_toNat _ 16, endByte]
@@ -135,10 +140,12 @@ theorem fetchMemory_of_translate (s : State) (va : BitVec 64) (acc : AccessDescr
         refine Runs.frameOk (FrameOk.undefBool l) fun _ y j => ?_
         have f4 := f3.trans (h.trans j)
         -- The aligned, nonsplit access is atomic in every cache-attribute case.
-        simp only [Bool.not_true, Bool.false_eq_true, ite_false, ite_true, Bool.not_false, pure_bind, ite_self]
+        simp only [Bool.not_true, Bool.false_eq_true, ite_false, ite_true, Bool.not_false,
+                   pure_bind, ite_self]
         refine Runs.bind (Runs.bind (Runs.frameOk (FrameOk.occ 1633) fun l _ h => ?_))
         refine Runs.frameOk (FrameOk.ofQuiet (Quiet.physMemRetStatus l)) fun _ readState k => ?_
-        refine Runs.bind (mapRuns _ (Runs.mono (phys readState (f4.trans (h.trans k))) fun p final hp => ?_))
+        refine Runs.bind
+            (mapRuns _ (Runs.mono (phys readState (f4.trans (h.trans k))) fun p final hp => ?_))
         obtain ⟨rfl, hr, hm⟩ := hp
         dsimp only
         have status : IsFault__2 (CreatePhysMemRetStatus Fault.Fault_None) = false := rfl
@@ -184,7 +191,8 @@ theorem fetchMemory_abort_of_translate (s : State) (va : BitVec 64) (acc : Acces
       first
       | refine result_after_ok (P := stopsAtAbort)
           (Runs.assert (aligned4_ok va aligned) rfl :
-            Runs (ArmFull.assert (IsAligned__1 va 4) "sail-inputs/03-v8_base.sail:27993.42-27993.43") t
+            Runs (ArmFull.assert (IsAligned__1 va 4)
+                  "sail-inputs/03-v8_base.sail:27993.42-27993.43") t
               (fun _ u => u = t)) fun _ u hu => ?_
       | refine result_after_ok (P := stopsAtAbort)
           (Runs.bind ⟨true, t, within16_ok va aligned t, Runs.assert rfl rfl⟩ :

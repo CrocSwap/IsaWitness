@@ -70,7 +70,8 @@ theorem bl_body_ready (imm : BitVec 26) (s : State)
   have regs : after.regs = s.regs := skipState_regs _ _
   have afterCfg : ReadyBtiStep.ExecutionConfig after.regs := regs.symm ▸ cfg
   have hGate : gcsPushAt after.regs = false := regs.symm ▸ gcsGate_off s.regs gcs
-  let linked : State := {after with regs := Register.R30.set (BL.returnAddress after.regs) after.regs}
+  let linked : State :=
+    {after with regs := Register.R30.set (BL.returnAddress after.regs) after.regs}
   have linkedCfg : ReadyBtiStep.ExecutionConfig linked.regs :=
     ⟨afterCfg.el0, afterCfg.aarch64, afterCfg.aa64el0, afterCfg.noAArch32Above,
       afterCfg.implementationParameters⟩
@@ -123,11 +124,13 @@ theorem br_body_ready (x : BR.Fields) (s : State)
   have cfgNext : ReadyBtiStep.ExecutionConfig next.regs :=
     ⟨cfg.el0, cfg.aarch64, cfg.aa64el0, cfg.noAArch32Above, cfg.implementationParameters⟩
   have readyNext : CycleExecReady next :=
-    cycleExecReady_branchTypeNext before bits (cycleExecReady_sameRegs (s := s) (t := before) rfl phase)
+    cycleExecReady_branchTypeNext before bits
+        (cycleExecReady_sameRegs (s := s) (t := before) rfl phase)
   have exactRun : (Indirect.program x.Rn).run s =
       (branchProg address .BranchType_INDIR false).run next := rfl
   rw [exactRun, branchProg_run _ _ _ next cfgNext]
-  exact branchTo_cycleReady next address .BranchType_INDIR false cfgNext readyNext (by intro h; cases h)
+  exact branchTo_cycleReady next address .BranchType_INDIR false cfgNext readyNext
+      (by intro h; cases h)
 
 theorem blr_body_ready (x : BLR.Fields) (s : State)
     (cfg : ReadyBtiStep.ExecutionConfig s.regs) (phase : CycleExecReady s)
@@ -145,7 +148,8 @@ theorem blr_body_ready (x : BLR.Fields) (s : State)
   let next : State := {linked with regs := Register.BTypeNext.set 2#2 linked.regs}
   have exactRun : (Indirect.callProgram x.Rn).run s = (Indirect.linkTarget address).run before := by
     have beginRun := Prog.run_bump 4004 (.peek (Indirect.target x.Rn) Indirect.pushThenLink) s
-    refine beginRun.trans ((Prog.run_peek (Indirect.target x.Rn) Indirect.pushThenLink before).trans ?_)
+    refine beginRun.trans
+        ((Prog.run_peek (Indirect.target x.Rn) Indirect.pushThenLink before).trans ?_)
     unfold Indirect.pushThenLink
     rw [Prog.run_skip, sites]
     change (testRegs gcsPushAt (BL.pushRecord (Indirect.linkTarget address))
@@ -161,7 +165,8 @@ theorem blr_body_ready (x : BLR.Fields) (s : State)
     cycleExecReady_writeR30 before lr (cycleExecReady_sameRegs (s := s) (t := before) rfl phase)
   have readyNext : CycleExecReady next := cycleExecReady_branchTypeNext linked 2#2 readyLink
   rw [modeled, exactRun, linkRun, branchProg_run _ _ _ next cfgNext]
-  exact branchTo_cycleReady next address .BranchType_INDCALL false cfgNext readyNext (by intro h; cases h)
+  exact branchTo_cycleReady next address .BranchType_INDCALL false cfgNext readyNext
+      (by intro h; cases h)
 
 end IsaWitness.Std.UserView.Decode
 end

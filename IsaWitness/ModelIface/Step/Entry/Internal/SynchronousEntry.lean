@@ -32,8 +32,9 @@ set_option maxRecDepth 30000
 set_option linter.unusedSimpArgs false
 
 def supervisorCallRoute {α : Type}
-    (onEntry : BitVec 2 → ExceptionRecord → BitVec 64 → Int → SailM α)
-        (immediate_in : (BitVec 16)) : SailM α := do
+    (onEntry : BitVec 2 → ExceptionRecord → BitVec 64 → Int → SailM α) (immediate_in : (BitVec 16))
+        : SailM α :=
+  do
   let immediate : (BitVec 16) := immediate_in
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   if (w__0 : Bool)
@@ -81,7 +82,8 @@ def supervisorCallRoute {α : Type}
 abbrev EntryContinuation := BitVec 2 → ExceptionRecord → BitVec 64 → Int → SailM Unit
 
 def undefinedFaultRoute (onEntry : BitVec 2 → ExceptionRecord → BitVec 64 → Int → SailM Unit)
-    (_ : Unit) : SailM Unit := do
+    (_ : Unit) : SailM Unit :=
+  do
   let route_to_el2 ← (( do
     if ((← do
          if ((← do
@@ -129,7 +131,9 @@ def noSS (r : Regs) : Regs :=
   { r with PSTATE := { r.PSTATE with SS := 0#1 } }
 
 set_option isawitness.sourceFrame.projectionFacts
-  "IsaWitness.Std.Exception.Iesb.currentSecurity_regs,IsaWitness.Std.Exception.Iesb.elUsingAArch32_regs,IsaWitness.Std.Exception.Iesb.el2Enabled_regs" in
+  "IsaWitness.Std.Exception.Iesb.currentSecurity_regs,\
+    IsaWitness.Std.Exception.Iesb.elUsingAArch32_regs,IsaWitness.Std.Exception.Iesb.el2Enabled_regs"
+        in
 source_projection_frame debugTarget_regs : DebugTarget () using (fun s : State => s.regs)
 
 private theorem ssAdvance_keeps {s out : State} (h : SSAdvance () s = .ok () out) :
@@ -147,9 +151,11 @@ private theorem ssAdvance_keeps {s out : State} (h : SSAdvance () s = .ok () out
     change w.regs = u.regs at wu
     cases mode
     · have r : readReg Register.MDSCR_EL1 w = .ok (Register.MDSCR_EL1.get w.regs) w := rfl
-      simp only [Bool.not_false, ite_true, bind, EStateM.bind, r, pure_apply, EStateM.Result.ok.injEq] at hv
+      simp only [Bool.not_false, ite_true, bind, EStateM.bind, r, pure_apply,
+                 EStateM.Result.ok.injEq] at hv
       exact (congrArg SequentialState.regs hv.2).symm.trans wu
-    · simp only [Bool.not_true, Bool.false_eq_true, ite_false, bind, EStateM.bind, pure_apply, EStateM.Result.ok.injEq] at hv
+    · simp only [Bool.not_true, Bool.false_eq_true, ite_false, bind, EStateM.bind, pure_apply,
+                 EStateM.Result.ok.injEq] at hv
       exact (congrArg SequentialState.regs hv.2).symm.trans wu
   obtain ⟨active, w, hw, h⟩ := Exception.bind_ok h
   have wv : w.regs = v.regs := by
@@ -157,7 +163,8 @@ private theorem ssAdvance_keeps {s out : State} (h : SSAdvance () s = .ok () out
     · simp only [Bool.false_eq_true, ite_false, pure_apply, EStateM.Result.ok.injEq] at hw
       exact (congrArg SequentialState.regs hw.2).symm
     · have r : readReg Register.PSTATE v = .ok v.regs.PSTATE v := rfl
-      simp only [Bool.true_eq, ite_true, bind, EStateM.bind, r, pure_apply, EStateM.Result.ok.injEq] at hw
+      simp only [Bool.true_eq, ite_true, bind, EStateM.bind, r, pure_apply,
+                 EStateM.Result.ok.injEq] at hw
       exact (congrArg SequentialState.regs hw.2).symm
   have ws := wv.trans (vu.trans ut)
   cases active
@@ -190,7 +197,9 @@ private theorem entryConfig_sameWithoutSingleStep {s t : State}
   · simpa only [featureAt, features] using noPfar
   · simpa only [featureAt, features] using noBrbe
   · simpa only [featureAt, features] using noGcs
-  · have key (r : Regs) : ImplementationParametersWellFormed (noSS r) = ImplementationParametersWellFormed r := rfl
+  · have key (r : Regs) : ImplementationParametersWellFormed (noSS r) =
+      ImplementationParametersWellFormed r :=
+    rfl
     rw [← key, same, key]
     exact vectorLengths
 
@@ -222,8 +231,11 @@ theorem checkCut_of_facts {s t : State} {kind : Exception} {rec : ExceptionRecor
 private theorem svcChecked (imm : BitVec 16) (s entry : State) (el : BitVec 2)
     (rec : ExceptionRecord) (ret : BitVec 64) (off : Int) (f : Form)
     (ready : UserReady f s) (enc : UserView.ThisInstrA64 s.regs)
-    (routed : ∀ next : EntryContinuation, supervisorCallRoute next imm s = next el rec ret off entry) :
-    ∃ out, supervisorCallRoute (checkCut (CutFacts s .Exception_SupervisorCall)) imm s = .ok () out := by
+    (routed : ∀ next : EntryContinuation, supervisorCallRoute next imm s = next el rec ret off
+     entry) :
+    ∃ out, supervisorCallRoute (checkCut (CutFacts s .Exception_SupervisorCall)) imm s = .ok () out
+        :=
+      by
   have hMode : UsingAArch32 () s = .ok false s :=
     usingAArch32_false s ready.aarch64 (by simp [ready.aa64el0])
   cases hStep : SSAdvance () s with
@@ -261,24 +273,28 @@ private theorem svcChecked (imm : BitVec 16) (s entry : State) (el : BitVec 2)
     have zero : Int.ofNat (0#4).toNat = 0 := rfl
     refine ⟨t, ?_⟩
     cases is2 : (el2Enabled u).1
-    · simp only [supervisorCallRoute, bind, EStateM.bind, hMode, Bool.false_eq_true, ite_false, pure_apply, hStep,
+    · simp only [supervisorCallRoute, bind, EStateM.bind, hMode, Bool.false_eq_true, ite_false,
+                 pure_apply, hStep,
         ua, uEL, beq_self_eq_true, ite_true, hEL2, is2, hW, ht, ta, hBelow, zero, rewrite]
       exact check EL1
     · by_cases tge : (_get_HCR_EL2_Type_TGE (Register.HCR_EL2.get v.regs) == 1#1) = true <;>
-        simp only [supervisorCallRoute, bind, EStateM.bind, hMode, Bool.false_eq_true, ite_false, pure_apply, hStep,
+        simp only [supervisorCallRoute, bind, EStateM.bind, hMode, Bool.false_eq_true, ite_false,
+                   pure_apply, hStep,
           ua, uEL, beq_self_eq_true, ite_true, hEL2, is2, hH, hW, ht, ta, hBelow, tge]
       · exact check EL2
       · exact check EL1
 
 private theorem undefChecked (s : State) (el0 : s.regs.PSTATE.EL = EL0) :
-    ∃ out, undefinedFaultRoute (checkCut (CutFacts s .Exception_Uncategorized)) () s = .ok () out := by
+    ∃ out, undefinedFaultRoute (checkCut (CutFacts s .Exception_Uncategorized)) () s = .ok () out :=
+      by
   let u := (el2Enabled s).2
   have hEL2 : EL2Enabled () s = .ok (el2Enabled s).1 u := el2Enabled_run s
   have ur : u.regs = s.regs := el2Enabled_regs s
   have hPC := thisInstrAddr_run u
   obtain ⟨rec, t, ht, tr, hKind, hPa⟩ := excSyndrome_fields .Exception_Uncategorized u
   have hBelow : (t.regs.PSTATE.EL.toNat >b EL1.toNat) = false := by rw [tr, ur, el0]; rfl
-  have facts : CutFacts s .Exception_Uncategorized rec t := ⟨congrArg noSS (tr.trans ur), hKind, hPa⟩
+  have facts : CutFacts s .Exception_Uncategorized rec t :=
+    ⟨congrArg noSS (tr.trans ur), hKind, hPa⟩
   have read : readReg Register.PSTATE s = .ok s.regs.PSTATE s := rfl
   have tread : readReg Register.PSTATE t = .ok t.regs.PSTATE t := rfl
   have hH : readReg Register.HCR_EL2 u = .ok (Register.HCR_EL2.get u.regs) u := rfl
@@ -288,11 +304,13 @@ private theorem undefChecked (s : State) (el0 : s.regs.PSTATE.EL = EL0) :
   have zero : Int.ofNat (0#4).toNat = 0 := rfl
   refine ⟨t, ?_⟩
   cases is2 : (el2Enabled s).1
-  · simp only [undefinedFaultRoute, bind, EStateM.bind, read, el0, beq_self_eq_true, ite_true, hEL2, is2,
+  · simp only [undefinedFaultRoute, bind, EStateM.bind, read, el0, beq_self_eq_true, ite_true,
+               hEL2, is2,
       Bool.false_eq_true, ite_false, pure_apply, hPC, ht, tread, hBelow, zero, check]
     exact check EL1
   · by_cases tge : (_get_HCR_EL2_Type_TGE (Register.HCR_EL2.get u.regs) == 1#1) = true <;>
-      simp only [undefinedFaultRoute, bind, EStateM.bind, read, el0, beq_self_eq_true, ite_true, hEL2, is2,
+      simp only [undefinedFaultRoute, bind, EStateM.bind, read, el0, beq_self_eq_true, ite_true,
+                 hEL2, is2,
         Bool.false_eq_true, ite_false, pure_apply, hH, hPC, ht, tread, hBelow, tge]
     · exact check EL2
     · exact check EL1
@@ -304,7 +322,8 @@ theorem take_at_known_cut (f : Form) (s entry : State) (kind : Exception)
     (ctx : Iesb.EntryCtx el entry) (quiet : CatchQuiet entry)
     (facts : CutFacts s kind rec entry) (hk : EntryLivenessKind kind)
     (enc : EntryReportReadsLength kind → s.regs.«__ThisInstrEnc» ≠ .__T16) :
-    ∃ t, AArch64_TakeException el rec ret off entry = .error (.User (.Error_ExceptionTaken ())) t := by
+    ∃ t, AArch64_TakeException el rec ret off entry = .error (.User (.Error_ExceptionTaken ())) t :=
+      by
   obtain ⟨same, actualKind, pa⟩ := facts
   have sameEl : entry.regs.PSTATE.EL = s.regs.PSTATE.EL :=
     congrArg (fun r => r.PSTATE.EL) same

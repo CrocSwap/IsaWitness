@@ -16,7 +16,9 @@ set_option autoImplicit false
 public section
 
 theorem Leaf.ArmFull.Functions.DBGDTR_EL0_write :
-    prop_stmt% @_root_.ArmFull.Functions.DBGDTR_EL0_write (@Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct) := by
+    prop_stmt% @_root_.ArmFull.Functions.DBGDTR_EL0_write
+        (@Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct) :=
+      by
   intros
   unfold _root_.ArmFull.Functions.DBGDTR_EL0_write
   systemWriteStep

@@ -114,7 +114,8 @@ private theorem securityEL3 (s : State) (noRme : featureAt s.regs .FEAT_RME = fa
   refine ⟨_, first, ?_, rfl, same⟩
   unfold SecurityStateAtEL SailME.run
   refine (runME_bind_ok (t' := first)
-    (a := oracleChoiceSource.chooseAt (.bitvector 2) (nextLabel 503 s) first.choiceState) ?_).trans ?_
+    (a := oracleChoiceSource.chooseAt (.bitvector 2) (nextLabel 503 s) first.choiceState)
+        ?_).trans ?_
   · exact (bindME_ok (lift_ok _ _ _ _ (occLabel_run 503 s))).trans (lift_ok _ _ _ _ rfl)
   refine (runME_bind_ok (a := false) (t' := first) ?_).trans ?_
   · exact lift_ok _ _ _ _ (by simp only [HaveRME, feature_run, same, noRme])
@@ -209,7 +210,8 @@ private theorem ssAdvance_off_el3 (s : State)
     rw [level]
     refine Runs.mono (securityEL3 s noRme has3) fun acc t info => ?_
     obtain ⟨rfl, same⟩ := info
-    exact Runs.mono (debugRouteSecure t (same.symm ▸ h32)) fun _ _ fact => ⟨fact.1, fact.2.trans same⟩
+    exact Runs.mono (debugRouteSecure t (same.symm ▸ h32)) fun _ _ fact =>
+        ⟨fact.1, fact.2.trans same⟩
   unfold SSAdvance
   refine Runs.bind (Runs.mono target fun el t info => ?_)
   obtain ⟨u, eqRun, kept⟩ := elUsingA64 t el (info.2.symm ▸ h32) info.1

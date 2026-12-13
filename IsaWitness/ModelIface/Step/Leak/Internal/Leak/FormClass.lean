@@ -6,7 +6,6 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 public import IsaWitness.ModelIface.Step.UserView.ReleaseProjection
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -14,15 +13,18 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.FormClass`: Per-form dependence classification for `UserCycleLeakDetermined`
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.FormClass`: Per-form dependence classification for
+    `UserCycleLeakDetermined`
 
 Family-agnostic, generated classification of every admitted EL0 instruction form from its
 kernel-checked L1 `FormWitness` (`FormSpec` + `FormEffects`) and Sail's `UserContentRegsEq`
 (`IsaWitness.Std.Leak.userContentOf`).
 
 Format coordinated with `burn-5` (cycle owner, `8b22`):
-* `addrDeps : List Loc` — locations whose values feed effective addresses (and thus walks / cache sets).
-* `ctrlDeps : List Loc` — locations that feed next PC or fault/exception decisions; `hasDataDepNonContentControl`
+* `addrDeps : List Loc` — locations whose values feed effective addresses
+    (and thus walks / cache sets).
+* `ctrlDeps : List Loc` — locations that feed next PC or fault/exception decisions
+`hasDataDepNonContentControl`
   is derived directly from `ctrlDeps`.
 * `intrinsicNonContentWrites`, `speProfileWrites`, `branchControlWrites`, `hasSysRegWrite`,
   `eventShape`, `isCacheMaintOperandForm` (feeds `gap.c6-maint`).
@@ -40,6 +42,122 @@ set_option autoImplicit false
 
 /-! ## 1. Register location classification (matching `userContentOf`) -/
 
+/-- Decidable check whether `l : Loc` is inside `userContentOf` (EL0 user-content registers:
+GPRs, SP_EL0, NZCV, PSTATE.{DIT,TCO,SSBS}, Z/V/P/ZA/FFR/ZT0, FPSR, FPCR, TPIDR_EL0, TPIDR2_EL0).
+Note: `SPSR_EL1`/`SPSR_EL2` are partially masked by `userPstateMask` in `userContentOf`, so a full
+write to `SPSR_EL1`/`SPSR_EL2` is conservatively classified as non-user-content (`false`). -/
+def isUserContentLoc : Loc → Bool
+  | .gpr _ => true
+  | .nzcv => true
+  | .pstate .DIT => true
+  | .pstate .TCO => true
+  | .pstate .SSBS => true
+  | .z _ => true
+  | .vlow _ => true
+  | .p _ => true
+  | .field .SP_EL0 => true
+  | .field .«_ZT0» => true
+  | .field .«_ZA» => true
+  | .field .«_FFR» => true
+  | .field .FPSR => true
+  | .field .FPCR => true
+  | .bBitVec_64 .TPIDR_EL0 => true
+  | .bBitVec_64 .TPIDR2_EL0 => true
+  | _ => false
+
+/-- Shared decode-wrapper / exception-entry boilerplate locations that appear in L1
+    `FormEffects.writes`
+because of the `EndOfDecode` BTI/FP-trap/SEE envelope rather than intrinsic normal-path writes. -/
+def isEntryTrapBoilerplateLoc : Loc → Bool
+  | .field .«_PC» => true
+  | .pstate .EL => true
+  | .bBitVec_64 .TPIDRRO_EL0 => true
+  | .bBitVec_64 .ELR_EL1 => true
+  | .bBitVec_64 .ELR_EL2 => true
+  | .bBitVec_64 .ELR_EL3 => true
+  | .bBitVec_64 .SPSR_EL1 => true
+  | .bBitVec_64 .SPSR_EL2 => true
+  | .bBitVec_64 .SPSR_EL3 => true
+  | .bInt .SEE => true
+  | _ => false
+
+/-- Statistical Profiling Extension (SPE) scratch registers written by conditional/compare/SIMD
+    forms. -/
+def isSpeProfileLoc : Loc → Bool
+  | .bBitVec_64 .SPESampleEvents => true
+  | .bBitVec_8 .SPESampleSubclass => true
+  | .bBitVec_2 .SPESampleClass => true
+  | .bBool .SPESampleSubclassValid => true
+  | .field .SPESampleOpType => true
+  | _ => false
+
+/-- Intrinsic branch/BTI/GCS control-flow register locations. -/
+def isBranchControlLoc : Loc → Bool
+  | .field .Branchtypetaken => true
+  | .field .«__BranchTaken» => true
+  | .field .BTypeCompatible => true
+  | .field .BTypeNext => true
+  | .pstate .BTYPE => true
+  | .bBitVec_64 .GCSPR_EL0 => true
+  | .field .ShouldAdvanceSS => true
+  | .field .ShouldAdvanceIT => true
+  | _ => false
+
+/-- Intrinsic system-register locations outside user content, entry-trap boilerplate, SPE scratch,
+and branch/BTI/GCS control. -/
+def isIntrinsicSysRegLoc (l : Loc) : Bool :=
+  !isUserContentLoc l && !isEntryTrapBoilerplateLoc l && !isSpeProfileLoc l && !isBranchControlLoc l
+
+/-- All 31 architectural general-purpose register locations `X0..X30` (used as conservative
+operand dependence for opaque `.sys` cache-maintenance forms such as `SYS`/`DC`/`IC`). -/
+def allGprLocs : List Loc :=
+  (List.finRange 31).map .gpr
+
+/-! ## 2. Call-kind & erased-event shape classification -/
+
+/-- Entry-guard trap calls emitted by the `EndOfDecode` wrapper (BTI check, FP-access check,
+generic exception entry). Every such call always unwinds via `AArch64_TakeException` and never
+returns `.ok`. -/
+def isEntryGuardCall : CallKind → Bool
+  | .branchTargetException | .fpAccessTrap | .takeException => true
+  | _ => false
+
+/-- Explicit data-memory call kinds (governed by `dataVATrace` + `WalkLeakDetermined`). -/
+def isExplicitMemCall : CallKind → Bool
+  | .read | .readP | .write | .writeP | .writePO | .atomic | .atomicRCW
+  | .tagRead | .tagWrite | .load64B | .store64B | .store64BRet
+  | .setExclusive | .exclusivePass => true
+  | _ => false
+
+/-- Guarded Control Stack (GCS) shadow-stack call kinds (`BL`, `BLR`, `RET`). -/
+def isGcsCall : CallKind → Bool
+  | .gcsPush | .gcsPop => true
+  | _ => false
+
+/-- Barrier call kinds (`DMB`). -/
+def isBarrierCall : CallKind → Bool
+  | .barrier | .barrierExt => true
+  | _ => false
+
+/-- Explicit trap/exception call kinds outside the shared entry-guard envelope. -/
+def isExplicitTrapCall : CallKind → Bool
+  | .callSupervisor | .softwareBreakpoint | .spAlignmentFault | .undefinedFault
+  | .systemAccessTrap | .checkSupervisorTrap | .alignmentAbort => true
+  | _ => false
+
+/-- Erased-event shape of an admitted EL0 form, derived from `FormEffects.calls` and `raises`. -/
+inductive EventShape where
+  | pureNoEvents
+  | pureEntryGuardOnly
+  | branchControl
+  | explicitDataMem
+  | barrier
+  | userSysOrHint
+  | sysRegOrMaint
+  | trapOnly
+  | mixed
+  deriving DecidableEq, Repr
+
 def EventShape.label : EventShape → String
   | .pureNoEvents => "pureNoEvents"
   | .pureEntryGuardOnly => "pureEntryGuardOnly"
@@ -51,10 +169,149 @@ def EventShape.label : EventShape → String
   | .trapOnly => "trapOnly"
   | .mixed => "mixed"
 
+/-- Helper for forms that have at least one call outside `isEntryGuardCall`. -/
+def classifyNonGuard (hasMem hasBranch hasBar hasUserSys hasSys hasTrap : Bool) : EventShape :=
+  let majorCount :=
+    (if hasMem then 1 else 0) +
+    (if hasBranch && !hasMem then 1 else 0) +
+    (if hasBar then 1 else 0) +
+    (if hasUserSys then 1 else 0) +
+    (if hasSys then 1 else 0)
+  if majorCount > 1 then .mixed
+  else if hasMem then .explicitDataMem
+  else if hasBranch then .branchControl
+  else if hasUserSys then .userSysOrHint
+  else if hasSys then .sysRegOrMaint
+  else if hasBar then .barrier
+  else if hasTrap then .trapOnly
+  else .mixed
+
 private theorem classifyNonGuard_ne_pure (a b c d e f : Bool) :
     classifyNonGuard a b c d e f ≠ .pureNoEvents ∧
     classifyNonGuard a b c d e f ≠ .pureEntryGuardOnly := by
   cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;> decide
+
+/-- Classify erased-event shape from `calls` and `raises`. -/
+def classifyEventShape (calls : List CallKind) (raises : Bool) : EventShape :=
+  if calls.isEmpty && !raises then
+    .pureNoEvents
+  else if calls.all isEntryGuardCall then
+    .pureEntryGuardOnly
+  else
+    classifyNonGuard
+      (calls.any isExplicitMemCall)
+      (calls.any (fun c => c == .profile || isGcsCall c))
+      (calls.any isBarrierCall)
+      (calls.any (fun c => c == .userSys || c == .pac))
+      (calls.any (· == .sys))
+      (calls.any isExplicitTrapCall)
+
+/-- Check whether `form` is a cache-maintenance operand form (AArch64 `SYS`, which carries
+EL0 `DC`/`IC` cache-maintenance ops with a register-held VA operand feeding `gap.c6-maint`). -/
+def isCacheMaintForm : Form → Bool
+  | .«sys_aarch64_instrs_system_sysops» => true
+  | _ => false
+
+/-- Check whether `form` is `MRS` (system-register read, not a system-register write). -/
+def isSysRegReadOnlyForm : Form → Bool
+  | .«mrs_aarch64_instrs_system_register_system» => true
+  | _ => false
+
+/-! ## 3. Per-form dependence classification record -/
+
+/-- Generated dependence-classification row for one admitted EL0 form, consumable by the
+paired-cycle proof (`UserCycleLeakDetermined`) and audit tables. -/
+structure FormClassRow where
+  form : Form
+  readsUserContent : Bool
+  /-- Locations whose values may feed effective addresses (walks and cache sets). -/
+  addrDeps : List Loc
+  /-- Locations whose values may feed next PC or fault/exception decisions. -/
+  ctrlDeps : List Loc
+  /-- All non-user-content locations in `FormEffects.writes` (including entry-trap boilerplate). -/
+  nonContentWrites : List Loc
+  /-- Non-user-content writes excluding the shared `EndOfDecode` entry-trap boilerplate. -/
+  intrinsicNonContentWrites : List Loc
+  /-- SPE statistical-profiling scratch writes. -/
+  speProfileWrites : List Loc
+  /-- Intrinsic branch/BTI/GCS control-flow writes. -/
+  branchControlWrites : List Loc
+  hasNonContentWrite : Bool
+  hasSysRegWrite : Bool
+  /-- Derived from `ctrlDeps`: whether any user-content register can influence non-content control.
+      -/
+  hasDataDepNonContentControl : Bool
+  eventShape : EventShape
+  /-- Flags cache-maintenance operand forms feeding `gap.c6-maint` / `maintTrace`. -/
+  isCacheMaintOperandForm : Bool
+  calls : List CallKind
+  raises : Bool
+  choiceCount : Nat
+  invisibleChoiceCount : Nat
+
+/-- Pure, computable per-form classifier over a kernel-checked `FormWitness`. -/
+def classifyForm {form : Form} (W : FormWitness form) : FormClassRow :=
+  let userReads := W.spec.reads.filter isUserContentLoc
+  let readsUC := !userReads.isEmpty
+  let nonContentW := W.effects.writes.filter (fun l => !isUserContentLoc l)
+  let intrinsicNCW := nonContentW.filter (fun l => !isEntryTrapBoilerplateLoc l)
+  let speW := intrinsicNCW.filter isSpeProfileLoc
+  let branchW := intrinsicNCW.filter isBranchControlLoc
+  let hasNonContentW := !intrinsicNCW.isEmpty
+  let hasSysRegW := W.effects.writes.any isIntrinsicSysRegLoc ||
+    (W.effects.calls.any (· == .sys) && !isSysRegReadOnlyForm form)
+  let shape := classifyEventShape W.effects.calls W.effects.raises
+  let isCacheMaint :=
+    isCacheMaintForm form &&
+      W.effects.calls.any (fun c => c == .sys || c == .userSys)
+  let hasMem := W.effects.calls.any isExplicitMemCall
+  let hasPac := W.effects.calls.any (· == .pac)
+  let addrDeps :=
+    if isCacheMaint then allGprLocs
+    else if hasMem then userReads
+    else []
+  let ctrlDeps :=
+    if isCacheMaint then allGprLocs
+    else if hasMem || shape == .branchControl || hasPac then userReads
+    else []
+  let hasDataDepCtrl := ctrlDeps.any isUserContentLoc
+  { form := form
+    readsUserContent := readsUC
+    addrDeps := addrDeps
+    ctrlDeps := ctrlDeps
+    nonContentWrites := nonContentW
+    intrinsicNonContentWrites := intrinsicNCW
+    speProfileWrites := speW
+    branchControlWrites := branchW
+    hasNonContentWrite := hasNonContentW
+    hasSysRegWrite := hasSysRegW
+    hasDataDepNonContentControl := hasDataDepCtrl
+    eventShape := shape
+    isCacheMaintOperandForm := isCacheMaint
+    calls := W.effects.calls
+    raises := W.effects.raises
+    choiceCount := W.effects.choices.length
+    invisibleChoiceCount := W.effects.invisible.length }
+
+/-! ## 4. Soundness interface & kernel-checked `pureEntryGuardOnly` theorems -/
+
+/-- Paired-cycle soundness contract for a classification row (format requested by `burn-5`, `8b22`):
+two states agreeing on `addrDeps`, `ctrlDeps`, non-content registers (`UserContentRegsEq`), memory,
+and oracle state produce equal `cycleLeak` on any `Prog.Safe` execution of the form. -/
+def FormClassSound {form : Form} (row : FormClassRow) (W : FormWitness form) : Prop :=
+  row = classifyForm W ∧
+  ∀ (c : Case W.spec.Fields), c ∈ W.spec.cases →
+    ∀ (real : Type) [SailReal real] (x : W.spec.Fields) (s1 s2 t1 t2 : State),
+      (c.prog real x).Safe →
+      UserContentRegsEq s1.regs s2.regs →
+      Agree row.addrDeps s1.regs s2.regs →
+      Agree row.ctrlDeps s1.regs s2.regs →
+      s1.mem = s2.mem →
+      s1.choiceState = s2.choiceState →
+      s1.choiceOcc = s2.choiceOcc →
+      (c.prog real x).run s1 = .ok () t1 →
+      (c.prog real x).run s2 = .ok () t2 →
+      cycleLeak s1 t1 = cycleLeak s2 t2
 
 /-- `UserContentRegsEq` implies equal `_PC` (since `_PC` is outside `userContentOf`). -/
 theorem userContentRegsEq_pc {r1 r2 : Regs} (h : UserContentRegsEq r1 r2) : r1._PC = r2._PC := by
@@ -93,7 +350,8 @@ private theorem noOk_bind_r {α β : Type} {x : SailM α} {k : α → SailM β}
   | error e u => simp only [EStateM.bind, ox] at h; cases h
   | ok a u => simp only [EStateM.bind, ox] at h; exact hk a u b t h
 
-/-- `AArch64_BranchTargetException` always unwinds via `AArch64_TakeException` and never returns `.ok`. -/
+/-- `AArch64_BranchTargetException` always unwinds via `AArch64_TakeException` and never returns
+    `.ok`. -/
 theorem branchTargetException_noOk (va : BitVec 52) :
     ∀ s a t, AArch64_BranchTargetException va s ≠ .ok a t := by
   unfold AArch64_BranchTargetException
@@ -101,7 +359,8 @@ theorem branchTargetException_noOk (va : BitVec 52) :
     noOk_bind_r fun _ => noOk_bind_r fun target_el =>
       IsaWitness.Std.UserView.Decode.takeException_noOk target_el _ _ _
 
-/-- `AArch64_AdvSIMDFPAccessTrap` always unwinds via `AArch64_TakeException` and never returns `.ok`. -/
+/-- `AArch64_AdvSIMDFPAccessTrap` always unwinds via `AArch64_TakeException` and never returns
+    `.ok`. -/
 theorem fpAccessTrap_noOk (target : BitVec 2) :
     ∀ s a t, AArch64_AdvSIMDFPAccessTrap target s ≠ .ok a t := by
   unfold AArch64_AdvSIMDFPAccessTrap

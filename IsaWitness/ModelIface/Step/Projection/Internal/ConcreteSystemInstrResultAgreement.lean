@@ -16,7 +16,9 @@ set_option autoImplicit false
 public section
 
 theorem runAgreement (op0 op1 crn crm op2 t : Int) :
-    ActionRequires (reads IsaWitness.Std.UserView.ConcreteSystemInstrResultScope.direct) (AArch64_SysInstrWithResult op0 op1 crn crm op2 t) := by
+    ActionRequires (reads IsaWitness.Std.UserView.ConcreteSystemInstrResultScope.direct)
+        (AArch64_SysInstrWithResult op0 op1 crn crm op2 t) :=
+      by
   apply toRequires
   unfold AArch64_SysInstrWithResult
   systemInstrResultStep

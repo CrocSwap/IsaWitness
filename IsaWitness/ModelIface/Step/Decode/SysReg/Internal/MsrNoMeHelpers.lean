@@ -15,7 +15,8 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 
-/-! Complete EL0 no-model-error / no-SEE / no-SError (`KeepsEl0Read` / `KeepsEl0User` / `KeepsEl0Sys`)
+/-! Complete EL0 no-model-error / no-SEE / no-SError
+    (`KeepsEl0Read` / `KeepsEl0User` / `KeepsEl0Sys`)
 lemmas and O(n) join-point tactics for every helper reachable at EL0 across all 667
 `AArch64_AutoGen_SysRegWrite` handlers. -/
 
@@ -156,7 +157,8 @@ private theorem lift_ok_sailME {ε α : Type} {x : SailM α} {s s' : State} {a :
   simp only [EStateM.bind, hx, pure, EStateM.pure]
 
 private theorem run_sailME_ok_ex {α : Type} {m : SailME α α} {s : State}
-    (h : ∃ v t, (m : SailM (Except (Error exception ⊕ α) α)) s = .ok (Except.ok v) t ∧ t.regs = s.regs) :
+    (h : ∃ v t, (m : SailM (Except (Error exception ⊕ α) α)) s = .ok (Except.ok v) t ∧ t.regs =
+     s.regs) :
     ∃ v t, SailME.run m s = .ok v t ∧ t.regs = s.regs := by
   obtain ⟨v, t, hok, hregs⟩ := h
   refine ⟨v, t, ?_, hregs⟩
@@ -175,8 +177,11 @@ theorem securityStateAtEL0_ok (s : State) (hrme : featureAt s.regs .FEAT_RME = f
     unfold SecureOnlyImplementation __IMPDEF_boolean; exact Regime.secureOnly_run s1
   have ha32 : ELUsingAArch32 EL3 s1 = .ok (Regime.elUsing EL3 s1).1 (Regime.elUsing EL3 s1).2 :=
     Regime.elUsing_run EL3 s1 Regime.el3_ne
-  have hstep0 : ((do let l ← liftM (occLabel 503); liftM (undefined_bitvector_at l 2) : SailME SecurityState (BitVec 2)) : SailM _) s =
-      .ok (.ok (oracleChoiceSource.chooseAt (.bitvector 2) (ChoiceLabel.occ 503 (s.choiceOcc.getD 503 0)) s.choiceState)) s1 := rfl
+  have hstep0 : ((do let l ← liftM (occLabel 503); liftM (undefined_bitvector_at l 2) : SailME
+                  SecurityState (BitVec 2)) : SailM _) s =
+      .ok (.ok (oracleChoiceSource.chooseAt (.bitvector 2)
+                (ChoiceLabel.occ 503 (s.choiceOcc.getD 503 0)) s.choiceState)) s1 :=
+        rfl
   unfold SecurityStateAtEL
   apply run_sailME_ok_ex
   rw [bind_ok_sailME hstep0, bind_ok_sailME (lift_ok_sailME hrme1)]
@@ -191,17 +196,23 @@ theorem securityStateAtEL0_ok (s : State) (hrme : featureAt s.regs .FEAT_RME = f
     have h3 : (EL0 == EL3) = false := rfl
     have h2 : (EL0 != EL2) = true := rfl
     simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, h3, h2]
-    rw [bind_ok_sailME (show ((pure true : SailME SecurityState Bool) : SailM _) s1 = .ok (.ok true) s1 from rfl)]
-    rw [bind_ok_sailME (lift_ok_sailME (show ArmFull.assert true "sail-inputs/03-v8_base.sail:4136.39-4136.40" s1 = .ok () s1 from rfl))]
+    rw [bind_ok_sailME (show ((pure true : SailME SecurityState Bool) : SailM _) s1 = .ok
+                        (.ok true) s1 from rfl)]
+    rw [bind_ok_sailME (lift_ok_sailME
+                        (show ArmFull.assert true "sail-inputs/03-v8_base.sail:4136.39-4136.40" s1
+                         = .ok () s1 from rfl))]
     rw [bind_ok_sailME (lift_ok_sailME ha32)]
     cases (Regime.elUsing EL3 s1).1 with
     | false =>
       simp only [Bool.not_false, ↓reduceIte]
-      rw [bind_ok_sailME (lift_ok_sailME (show (readReg Register.SCR_EL3 : SailM (BitVec 64)) _ = .ok _ _ from rfl))]
+      rw [bind_ok_sailME (lift_ok_sailME
+                          (show (readReg Register.SCR_EL3 : SailM (BitVec 64)) _ = .ok _ _ from
+                           rfl))]
       exact ⟨_, _, rfl, (Regime.elUsing_regs EL3 s1).trans hr1⟩
     | true =>
       simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-      rw [bind_ok_sailME (lift_ok_sailME (show (readReg Register.SCR : SailM (BitVec 32)) _ = .ok _ _ from rfl))]
+      rw [bind_ok_sailME (lift_ok_sailME
+                          (show (readReg Register.SCR : SailM (BitVec 32)) _ = .ok _ _ from rfl))]
       exact ⟨_, _, rfl, (Regime.elUsing_regs EL3 s1).trans hr1⟩
 
 theorem kr_securityStateAtEL0_at (s : State) (hrme : featureAt s.regs .FEAT_RME = false) :
@@ -216,7 +227,8 @@ theorem currentSecurityState_ok (s : State) (h0 : s.regs.PSTATE.EL = 0#2)
     (hrme : featureAt s.regs .FEAT_RME = false) :
     ∃ v t, CurrentSecurityState () s = .ok v t ∧ t.regs = s.regs := by
   unfold CurrentSecurityState
-  rw [Regime.bind_okS (show (readReg Register.PSTATE : SailM ProcState) s = .ok s.regs.PSTATE s from rfl)]
+  rw [Regime.bind_okS (show (readReg Register.PSTATE : SailM ProcState) s = .ok s.regs.PSTATE s
+                       from rfl)]
   rw [h0]
   exact securityStateAtEL0_ok s hrme
 
@@ -252,7 +264,9 @@ theorem kr_icc_sre_el1_read_at (s : State) (h0 : s.regs.PSTATE.EL = 0#2)
   let s2 := (Regime.elUsing EL3 s1).2
   have hr2 : s2.regs = s.regs := (Regime.elUsing_regs EL3 s1).trans hr1
   have hstep0 : (do let l ← occLabel 2386; undefined_ICC_SRE_EL1_Type l () : SailM (BitVec 64)) s =
-      .ok (oracleChoiceSource.chooseAt (.bitvector 64) ((ChoiceLabel.occ 2386 (s.choiceOcc.getD 2386 0)).child 0) s.choiceState) s1 := rfl
+      .ok (oracleChoiceSource.chooseAt (.bitvector 64)
+           ((ChoiceLabel.occ 2386 (s.choiceOcc.getD 2386 0)).child 0) s.choiceState) s1 :=
+        rfl
   have hrun : ∃ v t, ICC_SRE_EL1_read () s = .ok v t ∧ t.regs = s.regs := by
     unfold ICC_SRE_EL1_read
     rw [Regime.bind_okS hstep0]
@@ -267,7 +281,8 @@ theorem kr_icc_sre_el1_read_at (s : State) (h0 : s.regs.PSTATE.EL = 0#2)
       rw [Regime.bind_okS hmid]
       exact ⟨_, _, rfl, hr2⟩
     | true =>
-      obtain ⟨v, t, hcs, htr⟩ := currentSecurityState_ok s2 (by rw [hr2]; exact h0) (by rw [hr2]; exact hrme)
+      obtain ⟨v, t, hcs, htr⟩ :=
+        currentSecurityState_ok s2 (by rw [hr2]; exact h0) (by rw [hr2]; exact hrme)
       have hmid : (do
         if (← ELUsingAArch32 EL3) then do
           let w__1 ← CurrentSecurityState ()
@@ -341,8 +356,8 @@ theorem kr_impdef_sysRegWrite (op0 : BitVec 2) (op1 : BitVec 3) (crn crm : BitVe
 theorem kr_impdef_bool_am_fixed : KeepsEl0Read (__IMPDEF_boolean "AMEVCNTR1_EL0[m] is fixed") :=
   fun _ _ _ => rfl
 
-theorem kr_impdef_bool_el3_sdd : KeepsEl0Read
-    (__IMPDEF_boolean "EL3 trap priority when SDD == '1'") :=
+theorem kr_impdef_bool_el3_sdd : KeepsEl0Read (__IMPDEF_boolean "EL3 trap priority when SDD == '1'")
+    :=
   fun _ _ _ => rfl
 
 theorem kr_impdef_bool_tdosa2 : KeepsEl0Read (__IMPDEF_boolean "Trapped by MDCR_EL2.TDOSA") :=
@@ -351,8 +366,8 @@ theorem kr_impdef_bool_tdosa2 : KeepsEl0Read (__IMPDEF_boolean "Trapped by MDCR_
 theorem kr_impdef_bool_tdosa3 : KeepsEl0Read (__IMPDEF_boolean "Trapped by MDCR_EL3.TDOSA") :=
   fun _ _ _ => rfl
 
-theorem kr_impdef_bool_fpscr : KeepsEl0Read
-    (__IMPDEF_boolean "IMPLEMENTED_FPSCR.LEN,STRIDE as RAZ") :=
+theorem kr_impdef_bool_fpscr : KeepsEl0Read (__IMPDEF_boolean "IMPLEMENTED_FPSCR.LEN,STRIDE as RAZ")
+    :=
   fun _ _ _ => rfl
 
 theorem kr_impdef_bool_read : KeepsEl0Read (__IMPDEF_boolean "read") :=
@@ -371,7 +386,8 @@ macro "ku_step_no_unfold" : tactic => `(tactic| first
   | (ev_head ArmFull.readReg; exact kr_to_ku (kr_readReg _))
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.readReg; exact kr_to_ku (kr_readReg _))
   | (ev_head ArmFull.writeReg; exact ku_writeReg_nonPstate _ _ (fun _ => rfl))
-  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; exact ku_writeReg_nonPstate _ _ (fun _ => rfl))
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg;
+     exact ku_writeReg_nonPstate _ _ (fun _ => rfl))
   | (ev_head ArmFull.Functions.IsFeatureImplemented; exact kr_to_ku (kr_isFeatureImplemented _))
   | (ev_head ArmFull.Functions.HaveEL; exact kr_to_ku (kr_haveEL _))
   | (ev_head ArmFull.Functions.EL2Enabled; exact kr_to_ku kr_el2Enabled)

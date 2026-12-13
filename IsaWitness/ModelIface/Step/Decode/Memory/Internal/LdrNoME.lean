@@ -13,7 +13,6 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.WbDec
 import IsaWitness.ModelIface.Step.Kit.Memory.Internal.AccDesc
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.UserOnly.Contracts
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -28,6 +27,9 @@ open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof IsaWitness.Std.Mem.
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
+
+abbrev Checked {α : Type} :=
+  @Allowed α (fun _ _ => True) (fun e _ => IsSEE e = false)
 
 theorem checkedOfOk {α : Type} {outcome : EStateM.Result (Sail.Error exception) State α}
     {value : α} {state : State} (normal : outcome = .ok value state) : Checked outcome := by
@@ -80,12 +82,14 @@ private theorem loadSuffix_checked {n : Nat} (action : SailM (BitVec n)) (s : St
       cases error <;> first | trivial | exact safe
   let commit (data : BitVec n) := (setX Rt (value data) .done).run
   have commitOk (data : BitVec n) (t : State) :
-      commit data t = .ok () {t with regs := Forms.AddSubShift.writeX64 Rt (value data) t.regs} := by
+      commit data t = .ok () {t with regs :=
+        Forms.AddSubShift.writeX64 Rt (value data) t.regs} := by
     simp only [commit, setX, Prog.run_setRegs, Prog.run_done]
   have commitSafe (data : BitVec n) : UserOnly (commit data) :=
     ofAlwaysOk fun t => ⟨(), _, commitOk data t⟩
   have generated := (userOnly_iff _).1
-    (Auto.IsaWitness.Std.UserView.Decode.loadUModelContinuation memory memorySafe commit commitSafe) s trivial
+    (Auto.IsaWitness.Std.UserView.Decode.loadUModelContinuation memory memorySafe commit commitSafe)
+        s trivial
   have sameRun : loadUModelContinuation memory memorySafe commit commitSafe s =
       (action >>= fun data => (setX Rt (value data) speTail).run) s := by
     unfold loadUModelContinuation
@@ -140,6 +144,24 @@ theorem baseProg_checked (Rn : BitVec 5) (k : BitVec 64 → Prog) (s : State)
       exact checkedOfTaken (state := u) (by rw [taken])
   · simpa only [ite_eq_right useSP, Prog.run_peek] using general useSP
 
+def loadDescriptorState (first second : Nat) (s : State) : State :=
+  bumpState second (bumpState first s)
+
+/-- The descriptor of the actual unsigned-offset GPR load. -/
+def loadAccess (first second : Nat) (tag : Bool) (s : State) : AccessDescriptor :=
+  let atDescriptor := loadDescriptorState first second s
+  accGPR0 .MemOp_LOAD false false tag (adDraw atDescriptor) atDescriptor.regs
+
+/-- The state after the load has built its access descriptor. -/
+def loadBaseState (first second : Nat) (s : State) : State :=
+  let atDescriptor := loadDescriptorState first second s
+  skipState (accSites atDescriptor.regs) (bumpState 769 atDescriptor)
+
+def loadUAccess (Rn : BitVec 5) (s : State) : AccessDescriptor :=
+  loadAccess 4463 4464 (Rn.toNat != 31) s
+
+def loadUBaseState (s : State) : State := loadBaseState 4463 4464 s
+
 theorem loadNoWritebackProg_checked (first second : Nat) (tag : Bool) (dsz regsize : Nat)
     (signed : Bool) (Rn Rt : BitVec 5)
     (offset : BitVec 64) (s : State)
@@ -148,26 +170,35 @@ theorem loadNoWritebackProg_checked (first second : Nat) (tag : Bool) (dsz regsi
         .error (.User (.Error_ExceptionTaken ())) u)
     (stackRead : Rn.toNat = 31 → spBad (loadBaseState first second s).regs = false →
       let atRead := spCheckState (loadBaseState first second s)
-      Checked ((Mem.Call.read (atRead.regs.SP_EL0 + offset) (dbytes dsz) (loadAccess first second tag s)).run atRead))
+      Checked ((Mem.Call.read (atRead.regs.SP_EL0 + offset) (dbytes dsz)
+                (loadAccess first second tag s)).run atRead))
     (gprRead : Rn.toNat ≠ 31 →
       let atRead := loadBaseState first second s
-      Checked ((Mem.Call.read (rd64 Rn atRead.regs + offset) (dbytes dsz) (loadAccess first second tag s)).run atRead)) :
-    Checked ((loadProg first second dsz regsize signed Rn Rt offset false false false tag).run s) := by
+      Checked ((Mem.Call.read (rd64 Rn atRead.regs + offset) (dbytes dsz)
+                (loadAccess first second tag s)).run atRead)) :
+    Checked ((loadProg first second dsz regsize signed Rn Rt offset false false false tag).run s) :=
+      by
   simp only [loadProg, Prog.run_bump, accGPRProg_run, wbTail, Bool.false_eq_true, ite_false]
   refine baseProg_checked Rn _ (loadBaseState first second s) spFault ?_ ?_
   · intro isSP goodSP
     let atRead := spCheckState (loadBaseState first second s)
-    change Checked (((Mem.Call.read (atRead.regs.SP_EL0 + offset) (dbytes dsz) (loadAccess first second tag s)).run >>=
-      fun data => (setX Rt (loadVal dsz regsize signed (Sail.BitVec.castWidth data)) speTail).run) atRead)
+    change Checked
+        (((Mem.Call.read (atRead.regs.SP_EL0 + offset) (dbytes dsz) (loadAccess first second tag s)).run >>=
+      fun data => (setX Rt (loadVal dsz regsize signed (Sail.BitVec.castWidth data)) speTail).run)
+      atRead)
     exact loadSuffix_checked _ _ Rt _ (stackRead isSP goodSP)
   · intro isGPR
     let atRead := loadBaseState first second s
-    change Checked (((Mem.Call.read (rd64 Rn atRead.regs + offset) (dbytes dsz) (loadAccess first second tag s)).run >>=
-      fun data => (setX Rt (loadVal dsz regsize signed (Sail.BitVec.castWidth data)) speTail).run) atRead)
+    change Checked
+        (((Mem.Call.read (rd64 Rn atRead.regs + offset) (dbytes dsz)
+           (loadAccess first second tag s)).run >>=
+      fun data => (setX Rt (loadVal dsz regsize signed (Sail.BitVec.castWidth data)) speTail).run)
+      atRead)
     exact loadSuffix_checked _ _ Rt _ (gprRead isGPR)
 
-theorem loadBaseState_regs (first second : Nat) (s : State) :
-    (loadBaseState first second s).regs = s.regs := by
+theorem loadBaseState_regs (first second : Nat) (s : State) : (loadBaseState first second s).regs =
+    s.regs :=
+  by
   simp only [loadBaseState, loadDescriptorState, skipState_regs, bump_regs]
 
 theorem checkedOfRead {n : Nat} {action : SailM (BitVec n)} {s : State}
@@ -176,6 +207,29 @@ theorem checkedOfRead {n : Nat} {action : SailM (BitVec n)} {s : State}
   rcases readRun with ⟨data, u, completed⟩ | ⟨u, taken⟩
   · exact checkedOfOk completed
   · exact checkedOfTaken taken
+
+/-- Data-translation scope and physical backing for the model's ordinary GPR read.
+A single request is backed inside one quantity. A split request uses the byte
+states preserved by the preceding successful translations. -/
+def PlainGprReadReady (s : State) (va : BitVec 64) (n : Nat) (acc : AccessDescriptor) (c : Cfg) :
+    Prop :=
+  InScope s va acc c ∧
+  (¬ inQuantity16 va n → ∀ i < n, InScope s (va + BitVec.ofNat 64 i) acc c) ∧
+  MemPremises s ∧
+  runVal (BigEndian acc.acctype) s = some false ∧
+  (inQuantity16 va n →
+    ∀ alt ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va n)) va).alts,
+      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+        (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
+          ReadBacked n pa {s with mem := applyUpdate c.ee s.mem alt.update}) ∧
+  (¬ inQuantity16 va n →
+    ∀ i < n, ∀ aligned (t : State), t.regs = s.regs →
+      CrossingReadMemory s c acc va n t.mem →
+        ∀ alt ∈ (translate c (memOf t) (accessOf acc aligned) (va + BitVec.ofNat 64 i)).alts,
+          ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
+            isMMIO pa = false ∧ pa + 1 ≤ 2 ^ 56 ∧
+              ReadBacked 1 pa {t with mem := applyUpdate c.ee t.mem alt.update}) ∧
+  (∀ state, state.regs = s.regs → DataReadAbortEntry state acc)
 
 theorem PlainGprReadReady.normalOrFault_ofWidth {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (ready : PlainGprReadReady s va n acc c)
@@ -195,7 +249,8 @@ theorem PlainGprReadReady.normalOrFault_ofWidth {s : State} {va : BitVec 64} {n 
     refine memRead_cross_normal_or_fault scope (lanes quantity) gpr data memory unordered
       (width.resolve_left nonByte) quantity ?_ ?_
     · intro i hi aligned t regs stable alt member pa attrs ng gp result
-      obtain ⟨ram, wrap, bytes⟩ := byteBacking quantity i hi aligned t regs stable alt member pa attrs ng gp result
+      obtain ⟨ram, wrap, bytes⟩ :=
+        byteBacking quantity i hi aligned t regs stable alt member pa attrs ng gp result
       refine ⟨fun k hk => ?_, wrap, bytes⟩
       have zero : k = 0 := by omega
       simpa only [zero, Nat.add_zero] using ram
@@ -209,6 +264,30 @@ theorem PlainGprReadReady.normalOrFault {s : State} {va : BitVec 64} {n : Nat}
     (∃ value final, Mem_read va n acc s = .ok value final) ∨
       ∃ final, Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) final :=
   ready.normalOrFault_ofWidth gpr data unordered (.inr width)
+
+/-- The actual SP-alignment edge of the non-writeback GPR load. -/
+def LoadStackEntry (Rn : BitVec 5) (atBase : State) : Prop :=
+  Rn.toNat = 31 → spBad atBase.regs = true →
+    ∃ final, AArch64_SPAlignmentFault () (spCheckState atBase) =
+      .error (.User (.Error_ExceptionTaken ())) final
+
+def LoadUStackEntry (Rn : BitVec 5) (decoded : State) : Prop :=
+  LoadStackEntry Rn (loadUBaseState decoded)
+
+/-- The load's physical readiness is needed only after its base register is accepted. -/
+def LoadReadReady (Rn : BitVec 5) (n : Nat) (offset : BitVec 64)
+    (atBase : State) (acc : AccessDescriptor) : Prop :=
+  let atRead := if Rn.toNat = 31 then spCheckState atBase else atBase
+  let base := if Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 Rn atRead.regs
+  (Rn.toNat = 31 → spBad atBase.regs = false) →
+    ∃ c, PlainGprReadReady atRead (base + offset) n acc c
+
+def LoadUReadReady (Rn : BitVec 5) (n : Nat) (offset : BitVec 64) (decoded : State) : Prop :=
+  LoadReadReady Rn n offset (loadUBaseState decoded) (loadUAccess Rn decoded)
+
+/-- A memory-form decoder state after its exact SEE and draw prefix. -/
+noncomputable def loadDecodeState (form : Form) (sites : List Nat) (s : State) : State :=
+  BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}
 
 /-- Share the generated non-writeback GPR load across decoders that select
 the same family core. The exact execute equation is the form-specific input. -/
@@ -226,7 +305,8 @@ theorem loadNoWriteback_decode_noME {real : Type} [SailReal real] {form : Form} 
     (stackEntry : LoadStackEntry Rn (loadBaseState first second (loadDecodeState form sites s)))
     (memoryReady : let decoded := loadDecodeState form sites s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady Rn (dbytes dsz) offset (loadBaseState first second decoded) (loadAccess first second tag decoded))
+        LoadReadReady Rn (dbytes dsz) offset (loadBaseState first second decoded)
+            (loadAccess first second tag decoded))
     (bti : TakenBtiEdge (loadDecodeState form sites s)) :
     NoME (__DecodeExecute (real := real) .__A64 word) s := by
   refine noME_a64_bti_at_of_guard (encode := fun _ => word) (body := fun _ => body)
@@ -242,20 +322,23 @@ theorem loadNoWriteback_decode_noME {real : Type} [SailReal real] {form : Form} 
       let atBase := loadBaseState first second decoded
       let atRead := if Rn.toNat = 31 then spCheckState atBase else atBase
       let base := if Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 Rn atRead.regs
-      let action := (Mem.Call.read (base + offset) (dbytes dsz) (loadAccess first second tag decoded)).run
+      let action :=
+        (Mem.Call.read (base + offset) (dbytes dsz) (loadAccess first second tag decoded)).run
       (∃ data u, action atRead = .ok data u) ∨
         ∃ u, action atRead = .error (.User (.Error_ExceptionTaken ())) u := by
     obtain ⟨_, readReady⟩ := leaf spOK
     exact readReady.normalOrFault_ofWidth rfl ⟨Or.inl rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl width
   refine noME_noSee_of_checked (s := decoded) (act := body) ?_
   rw [execution]
-  refine loadNoWritebackProg_checked first second tag dsz regsize signed Rn Rt offset decoded spFault ?_ ?_
+  refine loadNoWritebackProg_checked first second tag dsz regsize signed Rn Rt offset decoded
+      spFault ?_ ?_
   · intro useSP goodSP
     apply checkedOfRead
     simpa only [useSP, ite_true] using memoryRun (fun _ => goodSP)
   · intro useGPR
     apply checkedOfRead
-    simpa only [ite_eq_right useGPR] using memoryRun (fun impossible => False.elim (useGPR impossible))
+    simpa only [ite_eq_right useGPR]
+        using memoryRun (fun impossible => False.elim (useGPR impossible))
 
 theorem loadU_decode_noME {real : Type} [SailReal real] {form : Form} {s : State}
     {sites : List Nat} {word : BitVec 32} {body : SailM Unit}
@@ -304,7 +387,8 @@ theorem ldrImmU_noME {real : Type} [SailReal real]
       dbytes (dsz x) = 8 ∨ dbytes (dsz x) = 16 := by
     unfold dsz
     split <;> decide
-  exact loadU_decode_noME (sites := [4471, 4472, 4473]) ready off (dsz x) (regsz x) false x.Rn x.Rt (offset x)
+  exact loadU_decode_noME (sites := [4471, 4472, 4473]) ready off (dsz x) (regsz x) false x.Rn x.Rt
+      (offset x)
     (.inr width) (decode_eq real x _ s (BtiStep.ready_see form s ready))
     (exec_eq x _ (memReady_decode form.seeIndex [4471, 4472, 4473] (memReady_of ready)))
     stackEntry memory (by
@@ -324,9 +408,10 @@ theorem ldrhImmU_noME {real : Type} [SailReal real]
         LoadUReadReady x.Rn (dbytes (dsz x)) (offset x) decoded)
     (bti : TakenBtiEdge (loadDecodeState form [4489, 4490, 4491] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s :=
-  loadU_decode_noME (sites := [4489, 4490, 4491]) ready off (dsz x) (regsz x) false x.Rn x.Rt (offset x)
-    (.inr (.inl (by unfold dbytes dsz; decide +kernel)))
-        (decode_eq real x _ s (BtiStep.ready_see form s ready))
+  loadU_decode_noME (sites := [4489, 4490,
+                               4491]) ready off (dsz x) (regsz x) false x.Rn x.Rt (offset x)
+    (.inr (.inl (by unfold dbytes dsz; decide +kernel))) (decode_eq real x _ s
+                                                          (BtiStep.ready_see form s ready))
     (exec_eq x _ (memReady_decode form.seeIndex [4489, 4490, 4491] (memReady_of ready)))
     stack memory bti
 
@@ -334,7 +419,8 @@ open Forms.LoadStore.Ldur in
 /-- Signed, unscaled LDUR reaches the same generated GPR load core after its own decode draws. -/
 theorem ldur_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4614 4615 (loadDecodeState form [4616, 4617, 4618] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4614 4615 (loadDecodeState form [4616, 4617, 4618] s)))
     (memory : let decoded := loadDecodeState form [4616, 4617, 4618] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
         LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4614 4615 decoded)
@@ -342,7 +428,8 @@ theorem ldur_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (loadDecodeState form [4616, 4617, 4618] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4616, 4617, 4618] s
-  let code := loadProg 4614 4615 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false false false (tc x)
+  let code := loadProg 4614 4615 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false false false
+      (tc x)
   let b := featureAt s.regs .FEAT_BTI
   have config : MemReady after := memReady_decode form.seeIndex _ (memReady_of ready)
   have feature : featureAt after.regs .FEAT_BTI = b := by
@@ -360,7 +447,8 @@ theorem ldur_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     unfold dsz
     split <;> decide
   exact loadNoWriteback_decode_noME (sites := [4616, 4617, 4618]) ready off
-    4614 4615 (tc x) (dsz x) (regsz x) false x.Rn x.Rt (offset x) (.inr width) dispatch rfl stack memory bti
+    4614 4615 (tc x) (dsz x) (regsz x) false x.Rn x.Rt (offset x) (.inr width) dispatch rfl stack
+        memory bti
 
 
 end IsaWitness.Std.UserView.Decode

@@ -53,13 +53,15 @@ theorem a64Undef_noSError (s : State) (user : Debug.UserCtx s) (nonReset : BttNo
 
 /-- The actual cycle uses the checked Undefined handler. The remaining
 exception-class exclusions belong to fetch, decode and pending interrupts. -/
-theorem cycleTry_noSError_of_selected_decode {real : Type} [SailReal real] {P I Selected : State → Prop}
+theorem cycleTry_noSError_of_selected_decode {real : Type} [SailReal real]
+    {P I Selected : State → Prop}
     (ready : LatchedCycleInv P I CycleEpilogueReady Selected)
     (pending : ∀ req t, P t → AvoidsSErrorAt (TakePendingInterrupts req) t)
     (fetch : ∀ t, P t → FetchScope t → fetchWord? t t.regs._PC = none →
       AvoidsSErrorAt (__FetchInstr t.regs._PC : SailM (__InstrEnc × BitVec 32)) t)
     (decode : ∀ t, I t → Selected t → ThisInstrA64 t.regs →
-      AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs)) t) :
+      AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs))
+          t) :
     NoSErrorStep (real := real) P := by
   apply cycleTry_noSError_of_latched_cuts (real := real) ready pending
   apply userBody_noSError_of_selected_decode (real := real) ready fetch decode
@@ -77,7 +79,8 @@ theorem cycleTry_noSError_of_latched_decode {real : Type} [SailReal real] {P I :
     (fetch : ∀ t, P t → FetchScope t → fetchWord? t t.regs._PC = none →
       AvoidsSErrorAt (__FetchInstr t.regs._PC : SailM (__InstrEnc × BitVec 32)) t)
     (decode : ∀ t, I t → ThisInstrA64 t.regs →
-      AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs)) t) :
+      AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs))
+          t) :
     NoSErrorStep (real := real) P :=
   cycleTry_noSError_of_selected_decode ready.atLatch pending fetch (fun t live _ => decode t live)
 

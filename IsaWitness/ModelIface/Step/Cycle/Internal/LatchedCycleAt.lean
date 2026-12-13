@@ -29,7 +29,8 @@ private structure LatchedCycleAtFrames (P I E Selected Decode : State → Prop) 
   prefixK : Pres P userPrefix
   fetchAddrK : Pres P userFetchAddr
   fetchScope : ∀ t pc u, P t → userFetchAddr t = .ok pc u → FetchScope u
-  fetchK : ∀ pc t, P t → CycleOutcomeReady I E ((__FetchInstr pc : SailM (__InstrEnc × BitVec 32)) t)
+  fetchK : ∀ pc t, P t → CycleOutcomeReady I E
+      ((__FetchInstr pc : SailM (__InstrEnc × BitVec 32)) t)
   midK : ∀ enc w, Pres I (userMid enc w)
   midQ : ∀ enc w t, I t → NoME (userMid enc w) t
   selected : ∀ s w fetched t, P s →
@@ -77,11 +78,13 @@ theorem latchedCycleInvAt_iff {real : Type} [SailReal real] (P I E Selected : St
     LatchedCycleInvAt (real := real) P I E Selected ↔
       LatchedCycleInvFor P I E Selected (fun t =>
         CycleOutcomeReady I E
-          ((__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs) : SailM Unit) t)) :=
+          ((__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs) : SailM Unit)
+           t)) :=
   Iff.rfl
 
 private theorem LatchedCycleInvFor.toS {P I E Selected Decode : State → Prop}
-    (inv : LatchedCycleInvFor P I E Selected Decode) : LatchedCycleAtFrames P I E Selected Decode := by
+    (inv : LatchedCycleInvFor P I E Selected Decode) : LatchedCycleAtFrames P I E Selected Decode :=
+      by
   unfold LatchedCycleInvFor at inv
   obtain ⟨off, user, cycle, btt, entry, draws, noInt, pf, addr, scope, fetch, midK,
     midQ, selected, decK, pmu, ending, handler, epilogue⟩ := inv
@@ -101,12 +104,14 @@ theorem LatchedCycleInvAt.decode_ready {real : Type} [SailReal real] {P I E Sele
     (inv : LatchedCycleInvAt (real := real) P I E Selected)
     {s fetched t : State} {word : BitVec 32}
     (start : P s)
-        (fetchedWord : (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, word) fetched)
+        (fetchedWord : (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok
+         (.__A64, word) fetched)
     (setup : userMid .__A64 word fetched = .ok () t) (execution : I t) :
     CycleOutcomeReady I E ((__DecodeExecute (real := real) .__A64 word : SailM Unit) t) := by
   obtain ⟨encoding, recorded⟩ := userMid_instruction_of_ok word setup
   have frames := LatchedCycleInvFor.toS inv
-  have outcome := frames.decK t execution (frames.selected s word fetched t start fetchedWord setup) encoding
+  have outcome := frames.decK t execution (frames.selected s word fetched t start fetchedWord setup)
+      encoding
   rwa [recorded] at outcome
 
 set_option maxHeartbeats 2500000 in
@@ -129,9 +134,11 @@ theorem concrete_latched_cycleInvFor {P Extra Selected Decode : State → Prop}
     (pmuExtra : Pres Extra (PMUEvent PMU_EVENT_INST_RETIRED))
     (undef : ∀ s, CycleExecReady s ∧ Extra s →
       CycleEpilogueReady (stateOf (AArch64_UndefinedFault () s))) :
-    LatchedCycleInvFor P (fun t => CycleExecReady t ∧ Extra t) CycleEpilogueReady Selected Decode := by
+    LatchedCycleInvFor P (fun t => CycleExecReady t ∧ Extra t) CycleEpilogueReady Selected Decode :=
+      by
   unfold LatchedCycleInvFor
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, noInterrupt, preparedPrefix, address, ?_, ?_, ?_, ?_, selected, decode, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, noInterrupt, preparedPrefix, address, ?_, ?_, ?_, ?_, selected,
+          decode, ?_, ?_, ?_, ?_⟩
   · exact fun _ h => h.1.1.off
   · exact fun _ h => h.1.1.user
   · exact fun _ h => h.1.1.cycle
@@ -169,7 +176,8 @@ theorem concrete_latched_cycleInvFor {P Extra Selected Decode : State → Prop}
       Exception.usingAArch32_false s ready.1.1.user.aarch64 (by simp [ready.1.1.user.aa64el0])
     unfold execHandler
     by_cases trapped : ((IsSEE ex || IsUNDEFINED ex) || IsUNPREDICTABLE ex) = true
-    · simpa only [trapped, ite_true, bind, EStateM.bind, a64, Bool.false_eq_true, ite_false] using undef s ready
+    · simpa only [trapped, ite_true, bind, EStateM.bind, a64, Bool.false_eq_true,
+                  ite_false] using undef s ready
     · rw [ite_eq_right trapped]
       by_cases taken : IsExceptionTaken ex = true
       · rw [ite_eq_left taken]
@@ -179,7 +187,8 @@ theorem concrete_latched_cycleInvFor {P Extra Selected Decode : State → Prop}
   · exact fun _ h => userEnd_noModelError h
 
 /-- Only actual cycle paths need an SError exclusion for the side-effecting phases. -/
-theorem userBody_noSError_of_selected_decode_at {real : Type} [SailReal real] {P I E Selected : State → Prop}
+theorem userBody_noSError_of_selected_decode_at {real : Type} [SailReal real]
+    {P I E Selected : State → Prop}
     (ready : LatchedCycleInvAt (real := real) P I E Selected)
     (fetch : ∀ t, P t → FetchScope t → fetchWord? t t.regs._PC = none →
       AvoidsSErrorAt (__FetchInstr t.regs._PC : SailM (__InstrEnc × BitVec 32)) t)
@@ -203,19 +212,22 @@ theorem userBody_noSError_of_selected_decode_at {real : Type} [SailReal real] {P
     PMUEvent PMU_EVENT_INST_RETIRED
   change AvoidsSErrorAt (sailTryCatch step (execHandler draw.1 draw.2) >>= fun _ => userEnd) start
   have stepReady : CycleOutcomeReady I E (step start) := by
-    have address := presCycleReady_of_pres hR.fetchAddrK (fun u pu => hR.toEnd u (hR.entry u pu)) start ps
+    have address := presCycleReady_of_pres hR.fetchAddrK (fun u pu => hR.toEnd u (hR.entry u pu))
+        start ps
     refine cycleOutcomeReady_bind hR.entry address fun pc u addr pu => ?_
     have scope := hR.fetchScope start pc u ps addr
     have pcAtFetch := userFetchAddr_val addr
     subst pc
-    refine cycleOutcomeReady_bind (fun _ h => h) (hR.fetchK u.regs._PC u pu) fun fetched v actual iv => ?_
+    refine cycleOutcomeReady_bind (fun _ h => h) (hR.fetchK u.regs._PC u pu) fun fetched v actual iv
+        => ?_
     obtain ⟨enc, opcode⟩ := fetched
     have a64 := scoped_fetch_encoding scope actual
     subst enc
     refine cycleOutcomeReady_bind (fun _ h => h)
       (presCycleReady_of_pres (hR.midK .__A64 opcode) hR.toEnd v iv) fun normal w setup iw => ?_
     cases normal
-    exact cycleOutcomeReady_bind (fun _ h => h) (ready.decode_ready pu actual setup iw) fun _ z _ iz =>
+    exact cycleOutcomeReady_bind (fun _ h => h) (ready.decode_ready pu actual setup iw) fun _ z _ iz
+        =>
       presCycleReady_of_pres hR.pmuK hR.toEnd z iz
   have stepSafe : AvoidsSErrorAt step start := by
     unfold step
@@ -245,7 +257,8 @@ theorem userBody_noSError_of_selected_decode_at {real : Type} [SailReal real] {P
     have decoderReady := ready.decode_ready p5 h6 h7 i7
     rw [h8] at decoderReady
     have i8 := cycleOutcomeReady_ok_iff.1 decoderReady
-    obtain ⟨u, hu, -⟩ := Debug.Off.pmu_quiet t8 (hR.off t8 i8) (hR.user t8 i8) PMU_EVENT_INST_RETIRED
+    obtain ⟨u, hu, -⟩ :=
+      Debug.Off.pmu_quiet t8 (hR.off t8 i8) (hR.user t8 i8) PMU_EVENT_INST_RETIRED
     exact avoidsSErrorOfOk hu
   have finish (after : State) (he : E after) : AvoidsSErrorAt userEnd after := by
     obtain ⟨final, normal⟩ := userEnd_ok_of_ready (endReady after he)
@@ -267,11 +280,13 @@ theorem userBody_noSError_of_selected_decode_at {real : Type} [SailReal real] {P
         have same := (EStateM.Result.ok.inj handled).2
         rw [← same]
         simpa only [CycleOutcomeReady, ite_eq_left taken] using atError
-      · have atHandler : I before := by simpa only [CycleOutcomeReady, ite_eq_right taken] using atError
+      · have atHandler : I before :=
+        by simpa only [CycleOutcomeReady, ite_eq_right taken] using atError
         have phase := hR.handlerE draw.1 draw.2 ex before atHandler
         rwa [handled] at phase
 
-theorem cycleTry_noSError_of_cycle_frames {real : Type} [SailReal real] {P I E Selected Decode : State → Prop}
+theorem cycleTry_noSError_of_cycle_frames {real : Type} [SailReal real]
+    {P I E Selected Decode : State → Prop}
     (ready : LatchedCycleInvFor P I E Selected Decode)
     (pending : ∀ req s, P s → AvoidsSErrorAt (TakePendingInterrupts req) s)
     (body : ∀ s, P s → AvoidsSErrorAt (userBody (real := real)) s) :
@@ -289,7 +304,8 @@ theorem cycleTry_noSError_of_cycle_frames {real : Type} [SailReal real] {P I E S
     have hp := frames.noInterrupt req t after ht intr
     have noReset := branchType_ne_reset_bool (frames.btt after (frames.entry after hp))
     simp only [Bool.not_false, ↓reduceIte]
-    refine avoidsSErrorBindAt (avoidsSErrorReadAt Register.Branchtypetaken after) fun old state read => ?_
+    refine avoidsSErrorBindAt (avoidsSErrorReadAt Register.Branchtypetaken after) fun old state read
+        => ?_
     have performed : (readReg Register.Branchtypetaken : SailM BranchType) after =
         .ok (Register.Branchtypetaken.get after.regs) after := rfl
     rw [performed] at read
@@ -298,13 +314,15 @@ theorem cycleTry_noSError_of_cycle_frames {real : Type} [SailReal real] {P I E S
 
 /-- The actual cycle uses the checked Undefined handler. The remaining
 exception-class exclusions belong to fetch, decode and pending interrupts. -/
-theorem cycleTry_noSError_of_selected_decode_at {real : Type} [SailReal real] {P I Selected : State → Prop}
+theorem cycleTry_noSError_of_selected_decode_at {real : Type} [SailReal real]
+    {P I Selected : State → Prop}
     (ready : LatchedCycleInvAt (real := real) P I CycleEpilogueReady Selected)
     (pending : ∀ req t, P t → AvoidsSErrorAt (TakePendingInterrupts req) t)
     (fetch : ∀ t, P t → FetchScope t → fetchWord? t t.regs._PC = none →
       AvoidsSErrorAt (__FetchInstr t.regs._PC : SailM (__InstrEnc × BitVec 32)) t)
     (decode : ∀ t, I t → Selected t → ThisInstrA64 t.regs →
-      AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs)) t) :
+      AvoidsSErrorAt (__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs))
+          t) :
     NoSErrorStep (real := real) P := by
   apply cycleTry_noSError_of_cycle_frames (real := real) ready pending
   apply userBody_noSError_of_selected_decode_at (real := real) ready fetch decode

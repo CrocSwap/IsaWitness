@@ -2,10 +2,13 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Frames.CacheWalkFaultLeaves
-public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Frames.CacheWalkFaultLeaves
+public import
+    IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Frames.CacheWalkFaultLeaves
+public import
+    IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Frames.CacheWalkFaultLeaves
 public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultFrames
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Frames.CacheWalkFaultFlow
+public import
+    IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Frames.CacheWalkFaultFlow
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Frames.CacheWalkFaultFlow
 import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkReadiness
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.AFDB
@@ -112,7 +115,8 @@ private theorem snapshotRme {s t : State} (h : Snapshot s t) :
 
 private def FaultCode (f : FaultRecord) : Prop :=
   f.statuscode = .Fault_Translation ∨ f.statuscode = .Fault_AddressSize ∨
-  f.statuscode = .Fault_AccessFlag ∨ f.statuscode = .Fault_Permission ∨ f.statuscode = .Fault_Alignment
+  f.statuscode = .Fault_AccessFlag ∨ f.statuscode = .Fault_Permission ∨ f.statuscode =
+      .Fault_Alignment
 
 private def LoopFault (acc : AccessDescriptor) (f : FaultRecord) : Prop :=
   FaultFields acc f ∧ (f.statuscode = .Fault_None ∨ FaultLevel f.level ∧ FaultCode f)
@@ -200,15 +204,18 @@ private theorem s1_loop_fault_step_with_leaf (leaf : TTWState → Prop) (wp : S1
         refine OkE.bind (frameLift (cacheAlign_snapshot acc aligned wp.ntlsmd st.memattrs)
           (fun _ _ _ => trivial)) ?_
         rintro misaligned u ⟨alignFrame, _⟩
-        let current := if misaligned then { fault with statuscode := Fault.Fault_Alignment } else fault
+        let current := if misaligned then { fault with statuscode := Fault.Fault_Alignment } else
+            fault
         have safe := good.align misaligned
         change WalkResult acc current at safe
         refine OkE.bind (p := fun f next => WalkOff next ∧ WalkResult acc f) ?_ ?_
         · apply OkE.ite
           · refine OkE.lift fun f v actual => ?_
-            have retain := success_projection walkSnapshot _ (cachePerm_snapshot current st wp acc) u v f actual
+            have retain := success_projection walkSnapshot _ (cachePerm_snapshot current st wp acc)
+                u v f actual
             obtain ⟨level, fields, code⟩ :=
-              permission_fault_fields current .Regime_EL20 st wp acc safe.1.2.1 safe.1.2.2 noFetch u f v actual
+              permission_fault_fields current .Regime_EL20 st wp acc safe.1.2.1 safe.1.2.2 noFetch u
+                  f v actual
             exact ⟨frame.keep (retain.trans alignFrame), safe.permission level fields code⟩
           · exact OkE.pure ⟨frame.keep alignFrame, safe⟩
         · rintro next v ⟨nextFrame, nextSafe⟩
@@ -220,7 +227,8 @@ private theorem s1_loop_fault_step_with_leaf (leaf : TTWState → Prop) (wp : S1
           · intro af q qFrame
             refine OkE.bind (p := fun _ after => Snapshot q after) ?_ ?_
             · apply OkE.ofRunsE
-              refine RunsE.bind (RunsE.lift (Runs.regsRuns (dbAllowed_ok next q) rfl fun _ _ g _ => ?_))
+              refine RunsE.bind
+                  (RunsE.lift (Runs.regsRuns (dbAllowed_ok next q) rfl fun _ _ g _ => ?_))
               exact RunsE.pure (snapRegs g.1)
             · intro db w wFrame
               have beforeCas := nextFrame.keep (wFrame.trans qFrame)
@@ -258,7 +266,8 @@ private theorem s1_loop_fault_step (wp : S1TTWParams) (acc : AccessDescriptor)
     (vals : S1Tup) (s : State) (input : LoopInvariant acc vals s) :
     OkE (s1_loop0_body .Regime_EL20 va aligned acc wp wp.txsz.toNat wp.txsz.toNat vals) s
       (LoopInvariant acc) (fun r _ => HostStageOnePost acc r) := by
-  have stronger := s1_loop_fault_step_with_leaf (fun _ => True) wp acc va aligned noFetch noLs64 d128
+  have stronger := s1_loop_fault_step_with_leaf (fun _ => True) wp acc va aligned noFetch noLs64
+      d128
     (fun f t controls carry out u actual =>
       let h := walk f t controls carry out u actual
       ⟨h.1, h.2, fun _ => True.intro⟩) vals s input

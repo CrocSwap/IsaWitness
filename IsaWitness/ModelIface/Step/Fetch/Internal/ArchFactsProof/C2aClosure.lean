@@ -13,17 +13,21 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdVectorStore
 # C2a, part 1: each configuration query reads only `translationControlLocs`
 
 `ActionRequires translationControlLocs` for every model query `cfgAt` makes (`q_*`), by the syntactic read
-closure of `Kit.Closure.RL`. Leaves: the regime queries (`UserView.RegimeAgreement`), a `PSTATE` read whose
-continuation uses only `EL` and `nRW` (`pstate_bind`), and register reads in the list (`c2_read`). Dead
+closure of `Kit.Closure.RL`. Leaves: the regime queries (`UserView.RegimeAgreement`), a `PSTATE`
+    read whose
+continuation uses only `EL` and `nRW` (`pstate_bind`), and register reads in the list (`c2_read`).
+    Dead
 IMPLEMENTATION DEFINED dispatch branches are pruned by deciding their closed string conditions. `S1TTBR` is
-covered for the two regimes `cfgAt` admits (EL1&0, EL2&0); the walk parameters are in `C2aWalkParams`.
+covered for the two regimes `cfgAt` admits (EL1&0, EL2&0)
+the walk parameters are in `C2aWalkParams`.
 -/
 
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.LocAlg
+    IsaWitness.Std.Kit.Closure
 open IsaWitness.Std.Kit.Closure.RL
 
 @[expose] public section
@@ -37,8 +41,9 @@ theorem closed : ClosedRL (Agree translationControlLocs)
     (fun {α : Type} (p : SailM α) => ActionRequires translationControlLocs p) :=
   actionRequires_closed translationControlLocs
 
-private theorem useRegime {V : List Loc}
-    (mem : ∀ l ∈ translationControlLocs, l ∈ V) : ∀ l ∈ regimeReads, l ∈ V := by
+private theorem useRegime {V : List Loc} (mem : ∀ l ∈ translationControlLocs, l ∈ V) : ∀ l ∈
+    regimeReads, l ∈ V :=
+  by
   intro l hl
   exact mem l (by revert l; decide)
 
@@ -46,7 +51,8 @@ private theorem useRegime {V : List Loc}
 theorem pstate_bind {α : Type} (k : ProcState → SailM α)
     (hk : ∀ p q : ProcState, p.EL = q.EL → p.nRW = q.nRW → k p = k q)
     (h : ∀ p, ActionRequires translationControlLocs (k p)) : ActionRequires translationControlLocs
-        (readReg Register.PSTATE >>= k) := by
+        (readReg Register.PSTATE >>= k) :=
+      by
   unfold ActionRequires
   intro V mem s t ha hm
   have e1 := SimdAccess.agree_pstateField ha .EL (mem _ (by decide))
@@ -83,29 +89,33 @@ theorem Leaf.ArmFull.Functions.IsFeatureImplemented (f : Feature) :
   exact feature_agreement (mem _ (by decide)) f
 
 theorem Leaf.ArmFull.Functions.HaveEL (el : BitVec 2) : ActionRequires translationControlLocs
-    (HaveEL el) := by
+    (HaveEL el) :=
+  by
   show ActionRequires translationControlLocs _
   unfold ActionRequires
   intro V mem
   exact haveEl_agreement (useRegime mem) el
 
 theorem Leaf.ArmFull.Functions.EL2Enabled (u : Unit) : ActionRequires translationControlLocs
-    (EL2Enabled u) := by
+    (EL2Enabled u) :=
+  by
   cases u
   show ActionRequires translationControlLocs _
   unfold ActionRequires
   intro V mem
   exact el2Enabled_agreement (useRegime mem)
 
-theorem Leaf.ArmFull.Functions.ELUsingAArch32
-    (el : BitVec 2) : ActionRequires translationControlLocs (ELUsingAArch32 el) := by
+theorem Leaf.ArmFull.Functions.ELUsingAArch32 (el : BitVec 2) : ActionRequires
+    translationControlLocs (ELUsingAArch32 el) :=
+  by
   show ActionRequires translationControlLocs _
   unfold ActionRequires
   intro V mem
   exact elUsingAny_agreement (useRegime mem) el
 
 theorem Leaf.ArmFull.Functions.IsInHost (u : Unit) : ActionRequires translationControlLocs
-    (IsInHost u) := by
+    (IsInHost u) :=
+  by
   cases u
   show ActionRequires translationControlLocs _
   unfold ActionRequires
@@ -115,7 +125,8 @@ theorem Leaf.ArmFull.Functions.IsInHost (u : Unit) : ActionRequires translationC
 scoped macro "c2_route" : tactic => `(tactic| repeat'
   first
   | (ev_head Bind.bind; refine pstate_bind _ (fun p q h1 h2 => by simp only [h1, h2]) (fun _ => ?_))
-  | (ev_head ite; simp (config := { decide := true }) only [ite_true, ite_false, Bool.false_eq_true, ↓reduceIte])
+  | (ev_head ite;
+     simp (config := { decide := true }) only [ite_true, ite_false, Bool.false_eq_true, ↓reduceIte])
   | rl_heads closed resolving c2_read
   | ev_known IsaWitness.Std.ArchFacts.C2a.Leaf
   | rl_prims closed resolving c2_read
@@ -127,7 +138,8 @@ theorem q_regime : ActionRequires translationControlLocs (TranslationRegime EL0)
   c2_route
 
 theorem q_s1en (r : Regime) : ActionRequires translationControlLocs
-    (AArch64_S1Enabled r AccessType.AccessType_GPR) := by
+    (AArch64_S1Enabled r AccessType.AccessType_GPR) :=
+  by
   unfold AArch64_S1Enabled
   c2_route
 
@@ -140,12 +152,14 @@ theorem q_tg (tg : TGx) : ActionRequires translationControlLocs (AArch64_HaveS1T
   c2_route
 
 theorem q_poe (r : Regime) (nv : BitVec 1) : ActionRequires translationControlLocs
-    (AArch64_S1E0POEnabled r nv) := by
+    (AArch64_S1E0POEnabled r nv) :=
+  by
   unfold AArch64_S1E0POEnabled
   c2_route
 
 theorem q_mintx (r : Regime) (a b : BitVec 1) (tg : TGx) : ActionRequires translationControlLocs
-    (AArch64_S1MinTxSZ r a b tg) := by
+    (AArch64_S1MinTxSZ r a b tg) :=
+  by
   unfold AArch64_S1MinTxSZ
   c2_route
 
@@ -154,18 +168,21 @@ theorem q_maxtx (tg : TGx) : ActionRequires translationControlLocs (AArch64_MaxT
   c2_route
 
 theorem q_resmair (b : BitVec 8) : ActionRequires translationControlLocs
-    (S1ConstrainUnpredictableRESMAIR b true) := by
+    (S1ConstrainUnpredictableRESMAIR b true) :=
+  by
   unfold S1ConstrainUnpredictableRESMAIR
   c2_route
 
 theorem q_epd (r : Regime) (va : BitVec 64) : ActionRequires translationControlLocs
-    (AArch64_S1EPD r va) := by
+    (AArch64_S1EPD r va) :=
+  by
   unfold AArch64_S1EPD
   c2_route
 
 theorem q_ttbr (r : Regime) (va : BitVec 64) (h : Translate.isV1Regime r = true) :
     ActionRequires translationControlLocs (AArch64_S1TTBR r va) := by
-  cases r <;> simp only [Translate.isV1Regime, Bool.false_eq_true] at h <;> (unfold AArch64_S1TTBR; c2_route)
+  cases r <;> simp only [Translate.isV1Regime,
+                         Bool.false_eq_true] at h <;> (unfold AArch64_S1TTBR; c2_route)
 
 theorem q_lpa : ActionRequires translationControlLocs (Have52BitPAExt ()) := by
   unfold Have52BitPAExt
@@ -176,7 +193,8 @@ theorem q_pamax : ActionRequires translationControlLocs (AArch64_PAMax ()) := by
   c2_route
 
 theorem q_pasize (a : BitVec 1) (ps : BitVec 3) (tg : TGx) : ActionRequires translationControlLocs
-    (AArch64_PhysicalAddressSize a ps tg) := by
+    (AArch64_PhysicalAddressSize a ps tg) :=
+  by
   unfold AArch64_PhysicalAddressSize
   c2_route
 
@@ -189,12 +207,14 @@ theorem q_ic (r : Regime) : ActionRequires translationControlLocs (AArch64_S1ICa
   c2_route
 
 theorem q_impdef : ActionRequires translationControlLocs
-    (__IMPDEF_boolean "Translation fault on misprogrammed contiguous bit") := by
+    (__IMPDEF_boolean "Translation fault on misprogrammed contiguous bit") :=
+  by
   unfold __IMPDEF_boolean
   c2_route
 
-theorem q_nt (x : BitVec 64) : ActionRequires translationControlLocs
-    (AArch64_BlocknTFaults 0#1 x) := by
+theorem q_nt (x : BitVec 64) : ActionRequires translationControlLocs (AArch64_BlocknTFaults 0#1 x)
+    :=
+  by
   unfold AArch64_BlocknTFaults
   c2_route
 

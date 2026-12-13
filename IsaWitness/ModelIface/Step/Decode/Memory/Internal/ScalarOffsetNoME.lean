@@ -25,110 +25,143 @@ open Forms.LoadStore.LdrbImmU in
 /-- Actual decode and memory outcomes for the unsigned-immediate LDRB form. -/
 theorem ldrbImmU_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4480, 4481, 4482] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4480, 4481, 4482] s)))
     (memory : let decoded := loadDecodeState form [4480, 4481, 4482] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded)
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4480, 4481, 4482] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
-  refine loadNoWriteback_decode_noME (sites := [4480, 4481, 4482]) ready off 4463 4464 (x.Rn.toNat != 31)
+  refine loadNoWriteback_decode_noME (sites := [4480, 4481, 4482]) ready off 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) (regsz x) false x.Rn x.Rt (offset x) (by unfold dbytes dsz; decide)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4480, 4481, 4482] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4480, 4481, 4482] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true,
+              ite_false] using executed
 
 open Forms.LoadStore.LdrsbImmU in
 /-- Actual decode and memory outcomes for the unsigned-immediate LDRSB form. -/
 theorem ldrsbImmU_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4498, 4499, 4500] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4498, 4499, 4500] s)))
     (memory : let decoded := loadDecodeState form [4498, 4499, 4500] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded)
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4498, 4499, 4500] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
-  refine loadNoWriteback_decode_noME (sites := [4498, 4499, 4500]) ready off 4463 4464 (x.Rn.toNat != 31)
+  refine loadNoWriteback_decode_noME (sites := [4498, 4499, 4500]) ready off 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) (regsz x) true x.Rn x.Rt (offset x) (by unfold dbytes dsz; decide)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4498, 4499, 4500] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4498, 4499, 4500] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true,
+              ite_false] using executed
 
 open Forms.LoadStore.LdrshImmU in
 /-- Actual decode and memory outcomes for the unsigned-immediate LDRSH form. -/
 theorem ldrshImmU_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4507, 4508, 4509] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4507, 4508, 4509] s)))
     (memory : let decoded := loadDecodeState form [4507, 4508, 4509] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded)
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4507, 4508, 4509] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
-  refine loadNoWriteback_decode_noME (sites := [4507, 4508, 4509]) ready off 4463 4464 (x.Rn.toNat != 31)
+  refine loadNoWriteback_decode_noME (sites := [4507, 4508, 4509]) ready off 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) (regsz x) true x.Rn x.Rt (offset x) (by unfold dbytes dsz; decide)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4507, 4508, 4509] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4507, 4508, 4509] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true,
+              ite_false] using executed
 
 open Forms.LoadStore.LdrswImmU in
 /-- Actual decode and memory outcomes for the unsigned-immediate LDRSW form. -/
 theorem ldrswImmU_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4516, 4517, 4518] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4516, 4517, 4518] s)))
     (memory : let decoded := loadDecodeState form [4516, 4517, 4518] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded)
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4516, 4517, 4518] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
-  refine loadNoWriteback_decode_noME (sites := [4516, 4517, 4518]) ready off 4463 4464 (x.Rn.toNat != 31)
+  refine loadNoWriteback_decode_noME (sites := [4516, 4517, 4518]) ready off 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) (regsz x) true x.Rn x.Rt (offset x) (by unfold dbytes dsz; decide)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4516, 4517, 4518] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4516, 4517, 4518] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true,
+              ite_false] using executed
 
 open Forms.LoadStore.StrbImmU in
 /-- Actual decode and memory outcomes for the unsigned-immediate STRB form. -/
 theorem strbImmU_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4534, 4535, 4536] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4534, 4535, 4536] s)))
     (memory : let decoded := loadDecodeState form [4534, 4535, 4536] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4463 4464 decoded) (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4463 4464 decoded)
+            (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4534, 4535, 4536] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
-  refine storeNoWriteback_decode_noME (sites := [4534, 4535, 4536]) ready off 4463 4464 (x.Rn.toNat != 31)
+  refine storeNoWriteback_decode_noME (sites := [4534, 4535, 4536]) ready off 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) x.Rn x.Rt (offset x)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4534, 4535, 4536] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, storeUProg, storeProg, storeDataProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4534, 4535, 4536] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, storeUProg, storeProg, storeDataProg, wbTail,
+              Bool.false_eq_true, ite_false] using executed
 
 open Forms.LoadStore.StrhImmU in
 /-- Actual decode and memory outcomes for the unsigned-immediate STRH form. -/
 theorem strhImmU_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4543, 4544, 4545] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4543, 4544, 4545] s)))
     (memory : let decoded := loadDecodeState form [4543, 4544, 4545] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4463 4464 decoded) (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4463 4464 decoded)
+            (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4543, 4544, 4545] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
-  refine storeNoWriteback_decode_noME (sites := [4543, 4544, 4545]) ready off 4463 4464 (x.Rn.toNat != 31)
+  refine storeNoWriteback_decode_noME (sites := [4543, 4544, 4545]) ready off 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) x.Rn x.Rt (offset x)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4543, 4544, 4545] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, storeUProg, storeProg, storeDataProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4543, 4544, 4545] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, storeUProg, storeProg, storeDataProg, wbTail,
+              Bool.false_eq_true, ite_false] using executed
 
 open Forms.LoadStore.Ldurb in
 /-- Actual decode and memory outcomes for the signed-offset unscaled LDURB form. -/
 theorem ldurb_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4614 4615 (loadDecodeState form [4619, 4620, 4621] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4614 4615 (loadDecodeState form [4619, 4620, 4621] s)))
     (memory : let decoded := loadDecodeState form [4619, 4620, 4621] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4614 4615 decoded) (loadAccess 4614 4615 (tc x) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4614 4615 decoded)
+            (loadAccess 4614 4615 (tc x) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4619, 4620, 4621] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4619, 4620, 4621] s
-  let code := loadProg 4614 4615 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false false false (tc x)
+  let code := loadProg 4614 4615 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false false false
+      (tc x)
   let flag := featureAt s.regs .FEAT_BTI
   have prepared : MemReady after := memReady_decode form.seeIndex _ (memReady_of ready)
   have feature : featureAt after.regs .FEAT_BTI = flag := by
@@ -149,14 +182,17 @@ open Forms.LoadStore.Ldurh in
 /-- Actual decode and memory outcomes for the signed-offset unscaled LDURH form. -/
 theorem ldurh_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4614 4615 (loadDecodeState form [4622, 4623, 4624] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4614 4615 (loadDecodeState form [4622, 4623, 4624] s)))
     (memory : let decoded := loadDecodeState form [4622, 4623, 4624] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4614 4615 decoded) (loadAccess 4614 4615 (tc x) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4614 4615 decoded)
+            (loadAccess 4614 4615 (tc x) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4622, 4623, 4624] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4622, 4623, 4624] s
-  let code := loadProg 4614 4615 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false false false (tc x)
+  let code := loadProg 4614 4615 (dsz x) (regsz x) false x.Rn x.Rt (offset x) false false false
+      (tc x)
   let flag := featureAt s.regs .FEAT_BTI
   have prepared : MemReady after := memReady_decode form.seeIndex _ (memReady_of ready)
   have feature : featureAt after.regs .FEAT_BTI = flag := by
@@ -177,14 +213,17 @@ open Forms.LoadStore.Ldursh in
 /-- Actual decode and memory outcomes for the signed-offset unscaled LDURSH form. -/
 theorem ldursh_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4614 4615 (loadDecodeState form [4628, 4629, 4630] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4614 4615 (loadDecodeState form [4628, 4629, 4630] s)))
     (memory : let decoded := loadDecodeState form [4628, 4629, 4630] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4614 4615 decoded) (loadAccess 4614 4615 (tc x) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4614 4615 decoded)
+            (loadAccess 4614 4615 (tc x) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4628, 4629, 4630] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4628, 4629, 4630] s
-  let code := loadProg 4614 4615 (dsz x) (regsz x) true x.Rn x.Rt (offset x) false false false (tc x)
+  let code := loadProg 4614 4615 (dsz x) (regsz x) true x.Rn x.Rt (offset x) false false false
+      (tc x)
   let flag := featureAt s.regs .FEAT_BTI
   have prepared : MemReady after := memReady_decode form.seeIndex _ (memReady_of ready)
   have feature : featureAt after.regs .FEAT_BTI = flag := by
@@ -205,14 +244,17 @@ open Forms.LoadStore.Ldursw in
 /-- Actual decode and memory outcomes for the signed-offset unscaled LDURSW form. -/
 theorem ldursw_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4614 4615 (loadDecodeState form [4631, 4632, 4633] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4614 4615 (loadDecodeState form [4631, 4632, 4633] s)))
     (memory : let decoded := loadDecodeState form [4631, 4632, 4633] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4614 4615 decoded) (loadAccess 4614 4615 (tc x) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4614 4615 decoded)
+            (loadAccess 4614 4615 (tc x) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4631, 4632, 4633] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4631, 4632, 4633] s
-  let code := loadProg 4614 4615 (dsz x) (regsz x) true x.Rn x.Rt (offset x) false false false (tc x)
+  let code := loadProg 4614 4615 (dsz x) (regsz x) true x.Rn x.Rt (offset x) false false false
+      (tc x)
   let flag := featureAt s.regs .FEAT_BTI
   have prepared : MemReady after := memReady_decode form.seeIndex _ (memReady_of ready)
   have feature : featureAt after.regs .FEAT_BTI = flag := by
@@ -233,10 +275,12 @@ open Forms.LoadStore.Sturb in
 /-- Actual decode and memory outcomes for the signed-offset unscaled STURB form. -/
 theorem sturb_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4614 4615 (loadDecodeState form [4640, 4641, 4642] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4614 4615 (loadDecodeState form [4640, 4641, 4642] s)))
     (memory : let decoded := loadDecodeState form [4640, 4641, 4642] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4614 4615 decoded) (storeAccess 4614 4615 (tc x) decoded))
+        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4614 4615 decoded)
+            (storeAccess 4614 4615 (tc x) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4640, 4641, 4642] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4640, 4641, 4642] s
@@ -260,10 +304,12 @@ open Forms.LoadStore.Sturh in
 /-- Actual decode and memory outcomes for the signed-offset unscaled STURH form. -/
 theorem sturh_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (off : Debug.Off s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4614 4615 (loadDecodeState form [4643, 4644, 4645] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4614 4615 (loadDecodeState form [4643, 4644, 4645] s)))
     (memory : let decoded := loadDecodeState form [4643, 4644, 4645] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4614 4615 decoded) (storeAccess 4614 4615 (tc x) decoded))
+        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4614 4615 decoded)
+            (storeAccess 4614 4615 (tc x) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4643, 4644, 4645] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [4643, 4644, 4645] s

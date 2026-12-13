@@ -5,7 +5,6 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.EodProgramNoME
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorAccessNoME
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -16,6 +15,9 @@ open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.SimdAccess
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
+
+def FpAccessEdge (s : State) : Prop :=
+  NoME (AArch64_CheckFPEnabled ()) s ∧ NoSee (AArch64_CheckFPEnabled () s)
 
 theorem fpAccessEdge_iff (s : State) : FpAccessEdge s ↔
     (NoME (AArch64_CheckFPEnabled ()) s ∧ NoSee (AArch64_CheckFPEnabled () s)) := Iff.rfl

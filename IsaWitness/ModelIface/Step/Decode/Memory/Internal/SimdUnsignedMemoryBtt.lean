@@ -34,16 +34,18 @@ set_option maxRecDepth 20000
 
 theorem ldrVectorU_btt {real : Type} [SailReal real] (x : Ldr.Fields) (s : State)
     (ready : UserReady Ldr.form s) (step : StepReady s)
-    (fp : FpAccessEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}))
-    (bti : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}))
+    (fp : FpAccessEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}))
+    (bti : TakenBtiEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}))
     (stack : ∀ t, AArch64_CheckFPEnabled ()
-      (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}) = .ok
-          () t →
+      (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}) = .ok () t
+          →
       LoadStackEntry x.rn (simdMemoryBaseState 4460 4461 t))
     (payload : ∀ size t address before, transferSize x.high x.size = some size →
       AArch64_CheckFPEnabled ()
-        (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}) = .ok
-            () t →
+        (BtiStep.bumpsState [] {s with regs := Register.SEE.set Ldr.form.seeIndex s.regs}) = .ok ()
+            t →
       SimdMemoryAddress x.rn (simdMemoryBaseState 4460 4461 t) address before →
       let action := Mem_read (address + offset size x.imm) size.bytes
         (simdMemoryAccess 4460 4461 .MemOp_LOAD (x.rn.toNat != 31) t)
@@ -74,16 +76,18 @@ theorem ldrVectorU_btt {real : Type} [SailReal real] (x : Ldr.Fields) (s : State
 
 theorem strVectorU_btt {real : Type} [SailReal real] (x : Str.Fields) (s : State)
     (ready : UserReady Str.form s) (step : StepReady s)
-    (fp : FpAccessEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}))
-    (bti : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}))
+    (fp : FpAccessEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}))
+    (bti : TakenBtiEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}))
     (stack : ∀ t, AArch64_CheckFPEnabled ()
-      (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}) = .ok
-          () t →
+      (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}) = .ok () t
+          →
       LoadStackEntry x.rn (simdMemoryBaseState 4460 4461 t))
     (payload : ∀ size t address before, transferSize x.high x.size = some size →
       AArch64_CheckFPEnabled ()
-        (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}) = .ok
-            () t →
+        (BtiStep.bumpsState [] {s with regs := Register.SEE.set Str.form.seeIndex s.regs}) = .ok ()
+            t →
       SimdMemoryAddress x.rn (simdMemoryBaseState 4460 4461 t) address before →
       let action := Mem_set (address + offset size x.imm) size.bytes
         (simdMemoryAccess 4460 4461 .MemOp_STORE (x.rn.toNat != 31) t)

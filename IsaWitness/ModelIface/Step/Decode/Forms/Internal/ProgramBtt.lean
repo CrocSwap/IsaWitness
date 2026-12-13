@@ -18,7 +18,6 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 import IsaWitness.ModelIface.Step.Kit.GuardedBtiStep
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -37,6 +36,9 @@ set_option autoImplicit false
 set_option maxRecDepth 10000
 set_option maxHeartbeats 3000000
 set_option linter.unusedSimpArgs false
+
+private def DecoderLiveness {α : Type} (action : SailM α) : Prop :=
+  ∀ s, AtEL0 s → s.regs.PSTATE.nRW = 0#1 → A64EL0OK (action s) ∧ NoSee (action s)
 
 theorem copy_pstateEL {u v : Regs} (h : AgreeAt (.pstate .EL) u v) :
     u.PSTATE.EL = v.PSTATE.EL := by
@@ -59,6 +61,11 @@ theorem copy_btt {u v : Regs} (h : AgreeAt (.field .Branchtypetaken) u v) :
   change u.Branchtypetaken = v.Branchtypetaken at same
   exact same
 
+/-- Certificate for the three architectural locations used by EL0 preservation. -/
+def PreservesDecodeControls (locations : List Loc) : Prop :=
+  ∀ l ∈ locations, overlap (.pstate .EL) l = false ∧
+    overlap (.pstate .nRW) l = false ∧ overlap (.field .Branchtypetaken) l = false
+
 private theorem frameControls {g : Regs → Regs} {fp : List Loc} (frame : Footprint.Frames fp g)
     (scope : PreservesDecodeControls fp) (r : Regs) :
     (g r).PSTATE.EL = r.PSTATE.EL ∧ (g r).PSTATE.nRW = r.PSTATE.nRW ∧
@@ -66,6 +73,26 @@ private theorem frameControls {g : Regs → Regs} {fp : List Loc} (frame : Footp
   ⟨copy_pstateEL (frames_unchanged frame (fun l h => (scope l h).1) r),
     copy_pstateNrw (frames_unchanged frame (fun l h => (scope l h).2.1) r),
     copy_btt (frames_unchanged frame (fun l h => (scope l h).2.2) r)⟩
+
+/-- Program-side conditions independent of live data. The call contract can be discharged
+by source lemmas for the particular selector or by the model's dedicated interface. -/
+inductive DecoderProgram : Prog → Prop where
+  | done : DecoderProgram .done
+  | setRegs {g fp fr k} : PreservesDecodeControls fp →
+      DecoderProgram k → DecoderProgram (.setRegs g fp fr k)
+  | bump {site k} : DecoderProgram k → DecoderProgram (.bump site k)
+  | skip {sites k} : DecoderProgram k → DecoderProgram (.skip sites k)
+  | peek {α} {getter : Regs → α} {k} : (∀ v, DecoderProgram (k v)) →
+      DecoderProgram (.peek getter k)
+  | choose {α site} {u : Undef α} {k} : u.Safe →
+      (∀ v, DecoderProgram (k v)) → DecoderProgram (.choose site u k)
+  | test {test yes no} : DecoderProgram yes → DecoderProgram no →
+      DecoderProgram (.test test yes no)
+  | call {α} {call : State → Call α} {k} :
+      (∀ s, AtEL0 s → s.regs.PSTATE.nRW = 0#1 →
+        A64EL0OK ((call s).run s) ∧ NoSee ((call s).run s)) →
+      (∀ v, DecoderProgram (k v)) → DecoderProgram (.call call k)
+  | raise {error} : (∀ s, IsSEE (error s) = false) → DecoderProgram (.raise error)
 
 theorem DecoderProgram.run {p : Prog} (closed : DecoderProgram p) :
     DecoderLiveness p.run := by
@@ -164,11 +191,13 @@ theorem btt_of_decodedProgram {F real : Type} [SailReal real] {form : Form}
       dsimp only [after]
       rw [BtiStep.bumpsState_regs]
       exact step.user.aarch64
-    have preserved := KAAuto.ArmFull.Functions.AArch64_BranchTargetException (pcBits after) after h0 h64
+    have preserved := KAAuto.ArmFull.Functions.AArch64_BranchTargetException (pcBits after) after h0
+        h64
     rw [entered] at preserved
     have raw : (__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s =
         .error (.User e) t := by rw [out, EStateM.bind, entered]
-    have clean : NoSee ((__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s) := by
+    have clean : NoSee ((__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s) :=
+        by
       rw [raw]
       exact noRetry
     apply keepsBtt_of_a64EL0OK
@@ -224,7 +253,8 @@ theorem guardedScalarProgram_btt {F real : Type} [SailReal real] {form : Form}
         _ = (sailThrow (.Error_Undefined ()) : SailM Unit) after := by
           simpa only [rejected, ↓reduceIte] using actual
         _ = _ := rfl
-    have clean : NoSee ((__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s) := by
+    have clean : NoSee ((__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s) :=
+        by
       rw [raised]
       rfl
     apply keepsBtt_of_a64EL0OK

@@ -24,13 +24,17 @@ set_option autoImplicit false
 public section
 
 theorem Leaf.ArmFull.Functions.AArch64_AutoGen_SysRegWrite :
-    prop_stmt% @_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite (@Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct) := by
+    prop_stmt% @_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite
+        (@Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct) :=
+      by
   intros
   unfold _root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite
   systemWriteStep
 
 theorem runAgreement (op0 op1 crn crm op2 t : Int) :
-    ActionRequires (reads IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct) (AArch64_SysRegWrite op0 op1 crn crm op2 t) := by
+    ActionRequires (reads IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct)
+        (AArch64_SysRegWrite op0 op1 crn crm op2 t) :=
+      by
   apply toRequires
   unfold AArch64_SysRegWrite
   repeat' first

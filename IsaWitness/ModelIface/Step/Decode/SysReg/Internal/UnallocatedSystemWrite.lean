@@ -13,21 +13,25 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.SysTable
+open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Regime IsaWitness.Std.SimdAccess
+    IsaWitness.Std.SysTable
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 set_option maxHeartbeats 200000
 set_option maxRecDepth 20000
 set_option linter.unusedSimpArgs false
 
-/-- Outside the two implementation-defined CRn spaces, an unallocated EL0 access outside ID-register reads
+/-- Outside the two implementation-defined CRn spaces, an unallocated EL0 access outside ID-register
+    reads
 advances its initial choice and the EL2 query, then returns Undefined. -/
 theorem unallocatedSysRegAccess_ordinary (read : Bool) (op0 : BitVec 2) (op1 op2 : BitVec 3)
     (crn crm : BitVec 4)
     (t : Int) (s : State) (user : Debug.UserCtx s) (noId : read = false ∨ op0 ≠ 3#2 ∨ crn ≠ 0#4)
     (outside11 : crn ≠ 11#4) (outside15 : crn ≠ 15#4) :
     AArch64_UnallocatedSysRegAccess op0 op1 crn op2 crm read t s =
-      .error (.User (.Error_Undefined ())) (BtiStep.bumpsState (el2Sites s.regs) (bumpState 2888 s)) := by
+      .error (.User (.Error_Undefined ())) (BtiStep.bumpsState (el2Sites s.regs) (bumpState 2888 s))
+          :=
+        by
   let u := bumpState 2888 s
   obtain ⟨b, hb⟩ := undef_pure .bool trivial (nextLabel 2888 s) u
   simp only [Undef.run] at hb
@@ -53,10 +57,11 @@ theorem unallocatedSysRegAccess_ordinary (read : Bool) (op0 : BitVec 2) (op1 op2
       Bool.or_false, Bool.false_eq_true, Bool.true_eq, ↓reduceIte]
   all_goals rfl
 theorem unallocatedSysRegWrite_el0 (op0 : BitVec 2) (op1 op2 : BitVec 3) (crn crm : BitVec 4)
-    (t : Int) (s : State) (user : Debug.UserCtx s) (outside11 : crn ≠ 11#4)
-        (outside15 : crn ≠ 15#4) :
+    (t : Int) (s : State) (user : Debug.UserCtx s) (outside11 : crn ≠ 11#4) (outside15 : crn ≠ 15#4)
+        :
     AArch64_UnallocatedSysRegAccess op0 op1 crn op2 crm false t s =
-      .error (.User (.Error_Undefined ())) (BtiStep.bumpsState (el2Sites s.regs) (bumpState 2888 s)) :=
+      .error (.User (.Error_Undefined ())) (BtiStep.bumpsState (el2Sites s.regs) (bumpState 2888 s))
+          :=
   unallocatedSysRegAccess_ordinary false _ _ _ _ _ _ _ user (.inl rfl) outside11 outside15
 
 end IsaWitness.Std.UserView.Decode

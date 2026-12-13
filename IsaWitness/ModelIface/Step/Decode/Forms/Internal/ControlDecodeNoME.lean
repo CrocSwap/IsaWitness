@@ -16,7 +16,8 @@ open IsaWitness.Std IsaWitness.Std.UserView
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 
-/-- The direct and indirect branch catalogue excludes model errors under the same BTI and GCS conditions. -/
+/-- The direct and indirect branch catalogue excludes model errors under the same BTI and GCS
+    conditions. -/
 theorem branchInstructionForms_noModelError {context : State → Prop}
     (bti : BranchBtiScope context) (gcsOff : ∀ s, context s → featureAt s.regs .FEAT_GCS = false) :
     ∀ row ∈ branchInstructionForms bti gcsOff, row.NoModelError := by

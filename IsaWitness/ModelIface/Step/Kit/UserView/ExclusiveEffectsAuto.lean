@@ -15,7 +15,8 @@ open IsaWitness.Std IsaWitness.Std.EodCases IsaWitness.Std.LdstKit.ExclStoreCU
 
 namespace IsaWitness.Std.UserView.ExclusiveEffectsAuto
 
--- CORE: compose each effect through constrained-unpredictable dispatch without duplicating its continuation.
+-- CORE: compose each effect through constrained-unpredictable dispatch without duplicating its
+-- continuation.
 theorem eod_writes {ws : List Loc} {p : Prog} (bti : Bool) (h : p.Writes ws) :
     (eodW bti p).Writes ws := by
   cases bti

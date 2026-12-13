@@ -8,7 +8,8 @@ public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm6
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
-open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement IsaWitness.Std.Kit.Closure
+open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement
+    IsaWitness.Std.Kit.Closure
 
 namespace ArmFull.Functions.SystemImpdefParts
 open Sail
@@ -128,7 +129,8 @@ def part0 (tail : SailM Unit) : SailM Unit := do
         let w__7 ← (( do readReg ERRnFR ) : SailM (Vector (BitVec 64) 4) )
         let w__8 ← (( do readReg ERRnFR ) : SailM (Vector (BitVec 64) 4) )
         writeReg ERRnFR (vectorUpdate w__7 (Sail.Int.toNatChecked (i))
-          (Sail.BitVec.updateSubrange (GetElem?.getElem! w__8 (Sail.Int.toNatChecked (i))) 52 52 1#1))
+          (Sail.BitVec.updateSubrange (GetElem?.getElem! w__8 (Sail.Int.toNatChecked (i))) 52 52
+           1#1))
         let w__9 ← (( do readReg ERRnFR ) : SailM (Vector (BitVec 64) 4) )
         let w__10 ← (( do readReg ERRnFR ) : SailM (Vector (BitVec 64) 4) )
         writeReg ERRnFR (vectorUpdate w__9 (Sail.Int.toNatChecked (i))
@@ -222,7 +224,8 @@ theorem part0Source (tail : SailM Unit) : part0 tail = (do
         let w__7 ← (( do readReg ERRnFR ) : SailM (Vector (BitVec 64) 4) )
         let w__8 ← (( do readReg ERRnFR ) : SailM (Vector (BitVec 64) 4) )
         writeReg ERRnFR (vectorUpdate w__7 (Sail.Int.toNatChecked (i))
-          (Sail.BitVec.updateSubrange (GetElem?.getElem! w__8 (Sail.Int.toNatChecked (i))) 52 52 1#1))
+          (Sail.BitVec.updateSubrange (GetElem?.getElem! w__8 (Sail.Int.toNatChecked (i))) 52 52
+           1#1))
         let w__9 ← (( do readReg ERRnFR ) : SailM (Vector (BitVec 64) 4) )
         let w__10 ← (( do readReg ERRnFR ) : SailM (Vector (BitVec 64) 4) )
         writeReg ERRnFR (vectorUpdate w__9 (Sail.Int.toNatChecked (i))
@@ -1322,14 +1325,16 @@ def part8 (tail : SailM Unit) : SailM Unit := do
       let w__305 ← (( do
         if ((← do
              let w__301 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
-             (pure ((((BitVec.toNat (_get_ID_AA64PFR0_EL1_Type_MPAM w__301)) >b 1) : Bool)))) : Bool)
+             (pure ((((BitVec.toNat (_get_ID_AA64PFR0_EL1_Type_MPAM w__301)) >b 1) : Bool)))) :
+             Bool)
         then (pure true)
         else
           (do
             if ((← do
                  let w__302 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
                  let b__0 := (_get_ID_AA64PFR0_EL1_Type_MPAM w__302)
-                 (pure ((if (((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb b__0 3 1)) == (0b000#3 : (BitVec 3))) : Bool)
+                 (pure ((if (((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb b__0 3 1)) ==
+                              (0b000#3 : (BitVec 3))) : Bool)
                    then true
                    else false : Bool)))) : Bool)
             then
@@ -1869,14 +1874,16 @@ theorem part8Source (tail : SailM Unit) : part8 tail = (do
       let w__305 ← (( do
         if ((← do
              let w__301 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
-             (pure ((((BitVec.toNat (_get_ID_AA64PFR0_EL1_Type_MPAM w__301)) >b 1) : Bool)))) : Bool)
+             (pure ((((BitVec.toNat (_get_ID_AA64PFR0_EL1_Type_MPAM w__301)) >b 1) : Bool)))) :
+             Bool)
         then (pure true)
         else
           (do
             if ((← do
                  let w__302 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
                  let b__0 := (_get_ID_AA64PFR0_EL1_Type_MPAM w__302)
-                 (pure ((if (((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb b__0 3 1)) == (0b000#3 : (BitVec 3))) : Bool)
+                 (pure ((if (((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb b__0 3 1)) ==
+                              (0b000#3 : (BitVec 3))) : Bool)
                    then true
                    else false : Bool)))) : Bool)
             then
@@ -3131,7 +3138,8 @@ def part16 (tail : SailM Unit) : SailM Unit := do
   let w__619 ← (( do readReg MDRAR_EL1 ) : SailM (BitVec 64) )
   writeReg MDRAR_EL1 (Sail.BitVec.updateSubrange w__619 1 0 0b11#2)
   let w__620 ← (( do readReg MDRAR_EL1 ) : SailM (BitVec 64) )
-  writeReg MDRAR_EL1 (Sail.BitVec.updateSubrange w__620 55 12 (Sail.BitVec.zeroExtend 0x22000#20 44))
+  writeReg MDRAR_EL1
+      (Sail.BitVec.updateSubrange w__620 55 12 (Sail.BitVec.zeroExtend 0x22000#20 44))
   let w__621 ← (( do readReg EDDFR ) : SailM (BitVec 64) )
   let w__622 ← (( do readReg ID_AA64DFR0_EL1 ) : SailM (BitVec 64) )
   writeReg EDDFR (Sail.BitVec.updateSubrange w__621 11 8 (_get_ID_AA64DFR0_EL1_Type_PMUVer w__622))
@@ -3175,7 +3183,8 @@ theorem part16Source (tail : SailM Unit) : part16 tail = (do
   let w__619 ← (( do readReg MDRAR_EL1 ) : SailM (BitVec 64) )
   writeReg MDRAR_EL1 (Sail.BitVec.updateSubrange w__619 1 0 0b11#2)
   let w__620 ← (( do readReg MDRAR_EL1 ) : SailM (BitVec 64) )
-  writeReg MDRAR_EL1 (Sail.BitVec.updateSubrange w__620 55 12 (Sail.BitVec.zeroExtend 0x22000#20 44))
+  writeReg MDRAR_EL1
+      (Sail.BitVec.updateSubrange w__620 55 12 (Sail.BitVec.zeroExtend 0x22000#20 44))
   let w__621 ← (( do readReg EDDFR ) : SailM (BitVec 64) )
   let w__622 ← (( do readReg ID_AA64DFR0_EL1 ) : SailM (BitVec 64) )
   writeReg EDDFR (Sail.BitVec.updateSubrange w__621 11 8 (_get_ID_AA64DFR0_EL1_Type_PMUVer w__622))
@@ -3250,7 +3259,8 @@ def part17 (tail : SailM Unit) : SailM Unit := do
   writeReg EDPFR (Sail.BitVec.updateSubrange w__657 15 12 (_get_ID_AA64PFR0_EL1_Type_EL3 w__658))
   let w__659 ← (( do readReg EDPFR ) : SailM (BitVec 64) )
   let w__660 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
-  writeReg EDPFR (Sail.BitVec.updateSubrange w__659 23 20 (_get_ID_AA64PFR0_EL1_Type_AdvSIMD w__660))
+  writeReg EDPFR
+      (Sail.BitVec.updateSubrange w__659 23 20 (_get_ID_AA64PFR0_EL1_Type_AdvSIMD w__660))
   tail
 
 theorem part17Source (tail : SailM Unit) : part17 tail = (do
@@ -3297,7 +3307,8 @@ theorem part17Source (tail : SailM Unit) : part17 tail = (do
   writeReg EDPFR (Sail.BitVec.updateSubrange w__657 15 12 (_get_ID_AA64PFR0_EL1_Type_EL3 w__658))
   let w__659 ← (( do readReg EDPFR ) : SailM (BitVec 64) )
   let w__660 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
-  writeReg EDPFR (Sail.BitVec.updateSubrange w__659 23 20 (_get_ID_AA64PFR0_EL1_Type_AdvSIMD w__660))
+  writeReg EDPFR
+      (Sail.BitVec.updateSubrange w__659 23 20 (_get_ID_AA64PFR0_EL1_Type_AdvSIMD w__660))
   tail
 ) := by rfl
 
@@ -3395,13 +3406,15 @@ def part19 (tail : SailM Unit) : SailM Unit := do
   writeReg CTICIDR0 (Sail.BitVec.updateSubrange w__682 7 0 0b00001101#8)
   let w__683 ← (( do readReg ICH_VTR_EL2 ) : SailM (BitVec 64) )
   let w__684 ← (( do readReg NUM_GIC_PREEMPTION_BITS ) : SailM Int )
-  writeReg ICH_VTR_EL2 (Sail.BitVec.updateSubrange w__683 28 26 (integer_subrange (w__684 -i 1) 2 0))
+  writeReg ICH_VTR_EL2
+      (Sail.BitVec.updateSubrange w__683 28 26 (integer_subrange (w__684 -i 1) 2 0))
   let w__685 ← (( do readReg ICH_VTR_EL2 ) : SailM (BitVec 64) )
   let w__686 ← (( do readReg NUM_GIC_LIST_REGS ) : SailM Int )
   writeReg ICH_VTR_EL2 (Sail.BitVec.updateSubrange w__685 4 0 (integer_subrange (w__686 -i 1) 4 0))
   let w__687 ← (( do readReg ICH_VTR_EL2 ) : SailM (BitVec 64) )
   let w__688 ← (( do readReg NUM_GIC_PRIORITY_BITS ) : SailM Int )
-  writeReg ICH_VTR_EL2 (Sail.BitVec.updateSubrange w__687 31 29 (integer_subrange (w__688 -i 1) 2 0))
+  writeReg ICH_VTR_EL2
+      (Sail.BitVec.updateSubrange w__687 31 29 (integer_subrange (w__688 -i 1) 2 0))
   let w__689 ← (( do readReg AMCG1IDR_EL0 ) : SailM (BitVec 64) )
   let w__690 ← (( do (IsG1ActivityMonitorImplemented 0) ) : SailM Bool )
   let w__691 : (BitVec 1) :=
@@ -3458,13 +3471,15 @@ theorem part19Source (tail : SailM Unit) : part19 tail = (do
   writeReg CTICIDR0 (Sail.BitVec.updateSubrange w__682 7 0 0b00001101#8)
   let w__683 ← (( do readReg ICH_VTR_EL2 ) : SailM (BitVec 64) )
   let w__684 ← (( do readReg NUM_GIC_PREEMPTION_BITS ) : SailM Int )
-  writeReg ICH_VTR_EL2 (Sail.BitVec.updateSubrange w__683 28 26 (integer_subrange (w__684 -i 1) 2 0))
+  writeReg ICH_VTR_EL2
+      (Sail.BitVec.updateSubrange w__683 28 26 (integer_subrange (w__684 -i 1) 2 0))
   let w__685 ← (( do readReg ICH_VTR_EL2 ) : SailM (BitVec 64) )
   let w__686 ← (( do readReg NUM_GIC_LIST_REGS ) : SailM Int )
   writeReg ICH_VTR_EL2 (Sail.BitVec.updateSubrange w__685 4 0 (integer_subrange (w__686 -i 1) 4 0))
   let w__687 ← (( do readReg ICH_VTR_EL2 ) : SailM (BitVec 64) )
   let w__688 ← (( do readReg NUM_GIC_PRIORITY_BITS ) : SailM Int )
-  writeReg ICH_VTR_EL2 (Sail.BitVec.updateSubrange w__687 31 29 (integer_subrange (w__688 -i 1) 2 0))
+  writeReg ICH_VTR_EL2
+      (Sail.BitVec.updateSubrange w__687 31 29 (integer_subrange (w__688 -i 1) 2 0))
   let w__689 ← (( do readReg AMCG1IDR_EL0 ) : SailM (BitVec 64) )
   let w__690 ← (( do (IsG1ActivityMonitorImplemented 0) ) : SailM Bool )
   let w__691 : (BitVec 1) :=
@@ -4349,7 +4364,8 @@ theorem part22Source : part22 = (do
 ) := by rfl
 
 theorem exactSource : AArch64_IMPDEFResets () = part0
-    (part1 (part2 (part3 (part4 (part5 (part6 (part7 (part8 (part9 (part10 (part11 (part12 (part13 (part14 (part15 (part16 (part17 (part18 (part19 (part20 (part21 (part22)))))))))))))))))))))) := by
+    (part1 (part2 (part3 (part4 (part5 (part6 (part7 (part8 (part9 (part10 (part11 (part12 (part13 (part14 (part15 (part16 (part17 (part18 (part19 (part20 (part21 (part22)))))))))))))))))))))) :=
+  by
   rfl
 
 end

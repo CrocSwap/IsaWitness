@@ -23,26 +23,42 @@ set_option autoImplicit false
 
 private noncomputable def inputs03Chunk00 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«cmhs_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd», ⟨IsaWitness.Std.Forms.VectorArithmetic.Cmhs.witness, by decide +kernel⟩⟩,
-  ⟨Form.«cmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_lessthan_simd», ⟨IsaWitness.Std.Forms.VectorArithmetic.CmltZero.witness, by decide +kernel⟩⟩,
-  ⟨Form.«cnt_advsimd_aarch64_instrs_vector_arithmetic_unary_cnt», ⟨IsaWitness.Std.Forms.VectorArithmetic.Cnt.witness, by decide +kernel⟩⟩,
-  ⟨Form.«csel_aarch64_instrs_integer_conditional_select», ⟨IsaWitness.Std.Forms.Conditional.Csel.witness, by decide +kernel⟩⟩,
-  ⟨Form.«csinc_aarch64_instrs_integer_conditional_select», ⟨IsaWitness.Std.Forms.Conditional.Csinc.witness, by decide +kernel⟩⟩,
-  ⟨Form.«csinv_aarch64_instrs_integer_conditional_select», ⟨IsaWitness.Std.Forms.Conditional.Csinv.witness, by decide +kernel⟩⟩,
-  ⟨Form.«csneg_aarch64_instrs_integer_conditional_select», ⟨IsaWitness.Std.Forms.Conditional.Csneg.witness, by decide +kernel⟩⟩,
-  ⟨Form.«dmb_aarch64_instrs_system_barriers_dmb», ⟨IsaWitness.Std.Forms.System.Dmb.witness, by decide +kernel⟩⟩
+  ⟨Form.«cmhs_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Cmhs.witness, by decide +kernel⟩⟩,
+  ⟨Form.«cmlt_advsimd_aarch64_instrs_vector_arithmetic_unary_cmp_int_lessthan_simd»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.CmltZero.witness, by decide +kernel⟩⟩,
+  ⟨Form.«cnt_advsimd_aarch64_instrs_vector_arithmetic_unary_cnt»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Cnt.witness, by decide +kernel⟩⟩,
+  ⟨Form.«csel_aarch64_instrs_integer_conditional_select»,
+   ⟨IsaWitness.Std.Forms.Conditional.Csel.witness, by decide +kernel⟩⟩,
+  ⟨Form.«csinc_aarch64_instrs_integer_conditional_select»,
+   ⟨IsaWitness.Std.Forms.Conditional.Csinc.witness, by decide +kernel⟩⟩,
+  ⟨Form.«csinv_aarch64_instrs_integer_conditional_select»,
+   ⟨IsaWitness.Std.Forms.Conditional.Csinv.witness, by decide +kernel⟩⟩,
+  ⟨Form.«csneg_aarch64_instrs_integer_conditional_select»,
+   ⟨IsaWitness.Std.Forms.Conditional.Csneg.witness, by decide +kernel⟩⟩,
+  ⟨Form.«dmb_aarch64_instrs_system_barriers_dmb», ⟨IsaWitness.Std.Forms.System.Dmb.witness,
+                                                   by decide +kernel⟩⟩
 ]
 
 private noncomputable def inputs03Chunk01 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«dup_advsimd_elt_aarch64_instrs_vector_transfer_vector_cpy_dup_simd», ⟨IsaWitness.Std.Forms.VectorTransfer.DupVector.witness, by decide +kernel⟩⟩,
-  ⟨Form.«dup_advsimd_elt_aarch64_instrs_vector_transfer_vector_cpy_dup_sisd», ⟨IsaWitness.Std.Forms.VectorTransfer.DupScalar.witness, by decide +kernel⟩⟩,
-  ⟨Form.«dup_advsimd_gen_aarch64_instrs_vector_transfer_integer_dup», ⟨IsaWitness.Std.Forms.VectorTransfer.DupGeneral.witness, by decide +kernel⟩⟩,
-  ⟨Form.«eon_aarch64_instrs_integer_logical_shiftedreg», ⟨IsaWitness.Std.Forms.LogicalShift.Eon.witness, by decide +kernel⟩⟩,
-  ⟨Form.«eor_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor», ⟨IsaWitness.Std.Forms.VectorLogical.Eor.witness, by decide +kernel⟩⟩,
-  ⟨Form.«eor_log_imm_aarch64_instrs_integer_logical_immediate», ⟨IsaWitness.Std.Forms.LogicalImm.Eor.witness, by decide +kernel⟩⟩,
-  ⟨Form.«eor_log_shift_aarch64_instrs_integer_logical_shiftedreg», ⟨IsaWitness.Std.Forms.LogicalShift.Eor.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ext_advsimd_aarch64_instrs_vector_transfer_vector_extract», ⟨IsaWitness.Std.Forms.VectorPermute.Ext.witness, by decide +kernel⟩⟩
+  ⟨Form.«dup_advsimd_elt_aarch64_instrs_vector_transfer_vector_cpy_dup_simd»,
+   ⟨IsaWitness.Std.Forms.VectorTransfer.DupVector.witness, by decide +kernel⟩⟩,
+  ⟨Form.«dup_advsimd_elt_aarch64_instrs_vector_transfer_vector_cpy_dup_sisd»,
+   ⟨IsaWitness.Std.Forms.VectorTransfer.DupScalar.witness, by decide +kernel⟩⟩,
+  ⟨Form.«dup_advsimd_gen_aarch64_instrs_vector_transfer_integer_dup»,
+   ⟨IsaWitness.Std.Forms.VectorTransfer.DupGeneral.witness, by decide +kernel⟩⟩,
+  ⟨Form.«eon_aarch64_instrs_integer_logical_shiftedreg»,
+   ⟨IsaWitness.Std.Forms.LogicalShift.Eon.witness, by decide +kernel⟩⟩,
+  ⟨Form.«eor_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor»,
+   ⟨IsaWitness.Std.Forms.VectorLogical.Eor.witness, by decide +kernel⟩⟩,
+  ⟨Form.«eor_log_imm_aarch64_instrs_integer_logical_immediate»,
+   ⟨IsaWitness.Std.Forms.LogicalImm.Eor.witness, by decide +kernel⟩⟩,
+  ⟨Form.«eor_log_shift_aarch64_instrs_integer_logical_shiftedreg»,
+   ⟨IsaWitness.Std.Forms.LogicalShift.Eor.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ext_advsimd_aarch64_instrs_vector_transfer_vector_extract»,
+   ⟨IsaWitness.Std.Forms.VectorPermute.Ext.witness, by decide +kernel⟩⟩
 ]
 
 noncomputable def projectionInputs03 : List (Σ form : Form,

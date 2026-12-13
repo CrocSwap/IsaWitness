@@ -148,14 +148,17 @@ section Faults
 variable {ws : List Loc} {cs : List CallKind} {ks : List Nat}
 
 theorem writes_fpTrap (el : BitVec 2) : (SimdAccess.fpTrap el).Writes ws := .call (fun _ => .done)
-theorem calls_fpTrap (el : BitVec 2) (h : CallKind.fpAccessTrap ∈ cs) :
-    (SimdAccess.fpTrap el).Calls cs :=
+theorem calls_fpTrap (el : BitVec 2) (h : CallKind.fpAccessTrap ∈ cs) : (SimdAccess.fpTrap el).Calls
+    cs :=
   .call (fun _ => h) (fun _ => .done)
-theorem choices_fpTrap (el : BitVec 2) : (SimdAccess.fpTrap el).ChoiceSites ks := .call
-    (fun _ => .done)
+theorem choices_fpTrap (el : BitVec 2) : (SimdAccess.fpTrap el).ChoiceSites ks :=
+  .call (fun _ => .done)
 
 theorem writes_streamingTrap : SimdAccess.streamingTrap.Writes ws :=
-  SimdControlFacts.streamingTrap writesClosed (fun _ => .choose (fun _ => .choose (fun _ => .choose (fun _ => .call (fun _ => .done)))))
+  SimdControlFacts.streamingTrap writesClosed (fun _ => .choose
+                                               (fun _ => .choose
+                                                (fun _ => .choose
+                                                 (fun _ => .call (fun _ => .done)))))
 theorem calls_streamingTrap (h : CallKind.takeException ∈ cs) : SimdAccess.streamingTrap.Calls cs :=
   SimdControlFacts.streamingTrap callsClosed (fun _ => .choose (fun _ => .choose (fun _ => .choose (fun _ =>
     .call (fun _ => h) (fun _ => .done)))))

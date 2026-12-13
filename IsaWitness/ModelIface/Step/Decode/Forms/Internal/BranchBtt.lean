@@ -38,9 +38,11 @@ private theorem branchDecode_btt {F real : Type} [SailReal real]
   have afterReady := cycleExecReady_sameRegs afterRegs seeReady
   have features : after.regs.FeatureImpl = s.regs.FeatureImpl := by rw [afterRegs]; rfl
   obtain ⟨t, actual, readyFinal⟩ := ordinary after features cfg afterReady
-  rcases decodeA64_bti_outcome_at x s ready (dispatch real x _ s ready) with ⟨_, normal⟩ | ⟨enabled, fault, thrown⟩
+  rcases decodeA64_bti_outcome_at x s ready (dispatch real x _ s ready) with ⟨_, normal⟩ |
+      ⟨enabled, fault, thrown⟩
   · have raw := normal.trans actual
-    have clean : NoSee ((__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s) := by
+    have clean : NoSee ((__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s) :=
+        by
       rw [raw]
       trivial
     have ran := (decodeExecute_eq_of_noSee (encode x) s step.off clean).trans raw
@@ -54,7 +56,8 @@ private theorem branchDecode_btt {F real : Type} [SailReal real]
         .error (.User e) u := by rw [thrown, EStateM.bind, actual]
     have ran := (decodeExecute_eq_of_noSee (encode x) s step.off (raw.symm ▸ noSee)).trans raw
     have afterEL0 : AtEL0 after := by unfold AtEL0; rw [afterRegs]; exact ⟨step.user.el0, step.btt⟩
-    have checked := KAAuto.ArmFull.Functions.AArch64_BranchTargetException (pcBits after) after afterEL0 cfg.aarch64
+    have checked := KAAuto.ArmFull.Functions.AArch64_BranchTargetException (pcBits after) after
+        afterEL0 cfg.aarch64
     rw [actual] at checked
     exact keepsBtt_of_a64EL0OK (ran.symm ▸ checked)
 
@@ -83,7 +86,8 @@ theorem cbz_btt {real : Type} [SailReal real] (x : CBZ.Fields) (s : State)
     (security : NonSecureCycle s.regs) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (CBZ.encode x)) s :=
   branchDecode_btt CBZ.decode_eq x s
-    (fun t _ cfg phase => by rw [CBZ.exec_eq x t cfg]; exact compare_body_ready true x.sf x.Rt x.imm19 t cfg phase) ready step takenBti security
+    (fun t _ cfg phase => by rw [CBZ.exec_eq x t cfg]; exact compare_body_ready true x.sf x.Rt
+     x.imm19 t cfg phase) ready step takenBti security
 
 theorem cbnz_btt {real : Type} [SailReal real] (x : CBNZ.Fields) (s : State)
     (ready : UserReady CBNZ.form s) (step : StepReady s)
@@ -92,7 +96,8 @@ theorem cbnz_btt {real : Type} [SailReal real] (x : CBNZ.Fields) (s : State)
     (security : NonSecureCycle s.regs) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (CBNZ.encode x)) s :=
   branchDecode_btt CBNZ.decode_eq x s
-    (fun t _ cfg phase => by rw [CBNZ.exec_eq x t cfg]; exact compare_body_ready false x.sf x.Rt x.imm19 t cfg phase) ready step takenBti security
+    (fun t _ cfg phase => by rw [CBNZ.exec_eq x t cfg]; exact compare_body_ready false x.sf x.Rt
+     x.imm19 t cfg phase) ready step takenBti security
 
 theorem tbz_btt {real : Type} [SailReal real] (x : TBZ.Fields) (s : State)
     (ready : UserReady TBZ.form s) (step : StepReady s)
@@ -101,7 +106,8 @@ theorem tbz_btt {real : Type} [SailReal real] (x : TBZ.Fields) (s : State)
     (security : NonSecureCycle s.regs) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (TBZ.encode x)) s :=
   branchDecode_btt TBZ.decode_eq x s
-    (fun t _ cfg phase => by rw [TBZ.exec_eq x t cfg]; exact bitTest_body_ready 0#1 x.b5 x.b40 x.Rt x.imm14 t cfg phase) ready step takenBti security
+    (fun t _ cfg phase => by rw [TBZ.exec_eq x t cfg]; exact bitTest_body_ready 0#1 x.b5 x.b40 x.Rt
+     x.imm14 t cfg phase) ready step takenBti security
 
 theorem tbnz_btt {real : Type} [SailReal real] (x : TBNZ.Fields) (s : State)
     (ready : UserReady TBNZ.form s) (step : StepReady s)
@@ -110,7 +116,8 @@ theorem tbnz_btt {real : Type} [SailReal real] (x : TBNZ.Fields) (s : State)
     (security : NonSecureCycle s.regs) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (TBNZ.encode x)) s :=
   branchDecode_btt TBNZ.decode_eq x s
-    (fun t _ cfg phase => by rw [TBNZ.exec_eq x t cfg]; exact bitTest_body_ready 1#1 x.b5 x.b40 x.Rt x.imm14 t cfg phase) ready step takenBti security
+    (fun t _ cfg phase => by rw [TBNZ.exec_eq x t cfg]; exact bitTest_body_ready 1#1 x.b5 x.b40
+     x.Rt x.imm14 t cfg phase) ready step takenBti security
 
 theorem bl_btt {real : Type} [SailReal real] (x : BitVec 26) (s : State)
     (ready : UserReady BL.form s) (step : StepReady s)
@@ -119,7 +126,8 @@ theorem bl_btt {real : Type} [SailReal real] (x : BitVec 26) (s : State)
     (security : NonSecureCycle s.regs) (gcs : featureAt s.regs .FEAT_GCS = false) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (BL.encode x)) s :=
   branchDecode_btt BL.decode_eq x s
-    (fun t features cfg phase => bl_body_ready x t cfg phase ((featureAt_congr features .FEAT_GCS).trans gcs)) ready step takenBti security
+    (fun t features cfg phase => bl_body_ready x t cfg phase
+     ((featureAt_congr features .FEAT_GCS).trans gcs)) ready step takenBti security
 
 theorem br_btt {real : Type} [SailReal real] (x : BR.Fields) (s : State)
     (ready : UserReady BR.form s) (step : StepReady s)
@@ -137,7 +145,8 @@ theorem blr_btt {real : Type} [SailReal real] (x : BLR.Fields) (s : State)
     (security : NonSecureCycle s.regs) (gcs : featureAt s.regs .FEAT_GCS = false) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (BLR.encode x)) s :=
   branchDecode_btt BLR.decode_eq x s
-    (fun t features cfg phase => blr_body_ready x t cfg phase ((featureAt_congr features .FEAT_GCS).trans gcs)) ready step takenBti security
+    (fun t features cfg phase => blr_body_ready x t cfg phase
+     ((featureAt_congr features .FEAT_GCS).trans gcs)) ready step takenBti security
 
 theorem ret_btt {real : Type} [SailReal real] (x : RET.Fields) (s : State)
     (ready : UserReady RET.form s) (step : StepReady s)
@@ -146,7 +155,8 @@ theorem ret_btt {real : Type} [SailReal real] (x : RET.Fields) (s : State)
     (security : NonSecureCycle s.regs) (gcs : featureAt s.regs .FEAT_GCS = false) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (RET.encode x)) s :=
   branchDecode_btt RET.decode_eq x s
-    (fun t features cfg phase => ret_body_ready x t cfg phase ((featureAt_congr features .FEAT_GCS).trans gcs)) ready step takenBti security
+    (fun t features cfg phase => ret_body_ready x t cfg phase
+     ((featureAt_congr features .FEAT_GCS).trans gcs)) ready step takenBti security
 
 end IsaWitness.Std.UserView.Decode
 end

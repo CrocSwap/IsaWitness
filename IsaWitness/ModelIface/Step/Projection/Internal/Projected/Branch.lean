@@ -14,59 +14,78 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 open IsaWitness.Std.UserView
 set_option autoImplicit false
 
-theorem IsaWitness.Std.Forms.Branch.B.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.B.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.B.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.B.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.B.witness.spec IsaWitness.Std.Forms.Branch.B.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.BCCond.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.BCCond.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.BCCond.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.BCCond.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.BCCond.witness.spec IsaWitness.Std.Forms.Branch.BCCond.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.BCond.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.BCond.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.BCond.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.BCond.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.BCond.witness.spec IsaWitness.Std.Forms.Branch.BCond.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.BL.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.BL.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.BL.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.BL.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.BL.witness.spec IsaWitness.Std.Forms.Branch.BL.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.BLR.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.BLR.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.BLR.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.BLR.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.BLR.witness.spec IsaWitness.Std.Forms.Branch.BLR.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.BLRA.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.BLRA.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.BLRA.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.BLRA.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.BLRA.witness.spec IsaWitness.Std.Forms.Branch.BLRA.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.BR.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.BR.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.BR.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.BR.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.BR.witness.spec IsaWitness.Std.Forms.Branch.BR.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.BRA.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.BRA.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.BRA.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.BRA.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.BRA.witness.spec IsaWitness.Std.Forms.Branch.BRA.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.BTI.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.BTI.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.BTI.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.BTI.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.BTI.witness.spec IsaWitness.Std.Forms.Branch.BTI.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.CBNZ.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.CBNZ.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.CBNZ.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.CBNZ.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.CBNZ.witness.spec IsaWitness.Std.Forms.Branch.CBNZ.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.CBZ.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.CBZ.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.CBZ.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.CBZ.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.CBZ.witness.spec IsaWitness.Std.Forms.Branch.CBZ.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.DRPS.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.DRPS.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.DRPS.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.DRPS.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.DRPS.witness.spec IsaWitness.Std.Forms.Branch.DRPS.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.ERET.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.ERET.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.ERET.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.ERET.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.ERET.witness.spec IsaWitness.Std.Forms.Branch.ERET.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.ERETA.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.ERETA.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.ERETA.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.ERETA.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.ERETA.witness.spec IsaWitness.Std.Forms.Branch.ERETA.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.GCSB.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.GCSB.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.GCSB.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.GCSB.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.GCSB.witness.spec IsaWitness.Std.Forms.Branch.GCSB.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.RET.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.RET.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.RET.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.RET.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.RET.witness.spec IsaWitness.Std.Forms.Branch.RET.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.RETA.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.RETA.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.RETA.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.RETA.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.RETA.witness.spec IsaWitness.Std.Forms.Branch.RETA.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.TBNZ.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.TBNZ.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.TBNZ.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.TBNZ.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.TBNZ.witness.spec IsaWitness.Std.Forms.Branch.TBNZ.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.Branch.TBZ.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.Branch.TBZ.witness.spec :=
+theorem IsaWitness.Std.Forms.Branch.TBZ.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.Branch.TBZ.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.Branch.TBZ.witness.spec IsaWitness.Std.Forms.Branch.TBZ.witness.effects (by decide +kernel)

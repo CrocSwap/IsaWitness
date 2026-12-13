@@ -47,7 +47,8 @@ elab "#system_el0_undefined_ext " handler:ident : command => do
           (HaveEL e >>= rest) s = rest (haveEL s.regs e) s :=
         Regime.bind_okS (Regime.haveEL_run e s)
       unfold $handler
-      simp only [bind_assoc_at, pure_bind_at, ite_bind_at, readBind, featureBind, haveElBind, ite_self,
+      simp only [bind_assoc_at, pure_bind_at, ite_bind_at, readBind, featureBind, haveElBind,
+                 ite_self,
         Regime.bind_okS (edscr_read_run s), Std.pstate_get, atEl0,
         show ((0#2 : BitVec 2) == EL0) = true from rfl, ↓reduceIte] <;> rfl))
 

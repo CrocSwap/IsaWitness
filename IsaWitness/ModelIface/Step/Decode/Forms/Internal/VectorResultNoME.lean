@@ -8,20 +8,24 @@ public import IsaWitness.ModelIface.Step.Kit.FieldReadyBtiStep
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BtiNoME
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
-open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdLength IsaWitness.Std.SimdReg IsaWitness.Std.VectorEnable
+open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdLength IsaWitness.Std.SimdReg
+    IsaWitness.Std.VectorEnable
 open IsaWitness.Std.UserView
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 set_option maxRecDepth 20000
 set_option maxHeartbeats 4000000
+
+/-- An exact access-check outcome that can be carried into decode-execute. -/
+def AdvSimdAccessEdge (s : State) : Prop :=
+  NoME (AArch64_CheckFPAdvSIMDEnabled ()) s ∧ NoSee (AArch64_CheckFPAdvSIMDEnabled () s)
 
 theorem advSimdAccessEdge_iff (s : State) : AdvSimdAccessEdge s ↔
     (NoME (AArch64_CheckFPAdvSIMDEnabled ()) s ∧ NoSee (AArch64_CheckFPAdvSIMDEnabled () s)) :=
@@ -125,7 +129,8 @@ theorem decodedAdvSimdProgram_noME {F real : Type} [SailReal real] {f : Form}
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine noME_a64_bti_at x s ready off (dispatch real x s.regs._PC.toNat s ready)
     ?_ ((takenBtiEdge_iff _).1 taken)
-  let after := BtiStep.bumpsState (decodeSites x) {s with regs := Register.SEE.set f.seeIndex s.regs}
+  let after := BtiStep.bumpsState (decodeSites x)
+      {s with regs := Register.SEE.set f.seeIndex s.regs}
   have cfg : ReadyBtiStep.ExecutionConfig after.regs := ReadyBtiStep.preparedConfig ready _ _
   have result := ordinary after cfg access
   have same := equation x after cfg

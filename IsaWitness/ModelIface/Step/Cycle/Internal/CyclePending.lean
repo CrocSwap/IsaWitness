@@ -49,7 +49,8 @@ private theorem falseFrame_bind_a64 {α : Type} {s : State} {x : SailM α} {next
     (tail : ∀ a t, t.regs.PSTATE.nRW = 0#1 → FalseFrame t (next a)) : FalseFrame s (x >>= next) :=
   falseFrame_bind frame fun a t same => tail a t (by rw [same.1]; exact a64)
 
-private theorem falseFrame_bindv {α : Type} {s : State} {x : SailM α} {next : α → SailM Bool} {a : α}
+private theorem falseFrame_bindv {α : Type} {s : State} {x : SailM α} {next : α → SailM Bool}
+    {a : α}
     (result : x s = .ok a s) (tail : FalseFrame s (next a)) : FalseFrame s (x >>= next) := by
   intro t found
   have h : next a s = .ok false t := by
@@ -80,7 +81,8 @@ theorem takePending_false_same {req : InterruptReq} {s t : State}
     Same s t := by
   have frame : FalseFrame s (TakePendingInterrupts req) := by
     unfold TakePendingInterrupts
-    repeat (refine falseFrame_bind_a64 (by assumption) (fun _ _ h => draw_frame _ _ h) fun _ _ _ => ?_)
+    repeat (refine falseFrame_bind_a64 (by assumption) (fun _ _ h => draw_frame _ _ h) fun _ _ _ =>
+            ?_)
     rename_i start hn
     rcases usingAArch32_nrw0 start hn with mode | ⟨message, mode⟩
     · refine falseFrame_bindv mode ?_

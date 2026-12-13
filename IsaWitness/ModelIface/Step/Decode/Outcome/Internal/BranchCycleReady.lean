@@ -40,7 +40,8 @@ private theorem speBranch_taken_ready (s : State) (target : BitVec 64) (kind : B
   have destination : (W CycleExecuteFrames.bookkeepingReg patch s).regs = patch := by
     simp [W, CycleExecuteFrames.bookkeepingReg, patch, LocAlg.regmap_set_self]
     have already (key : Bank_Bool) (different : key ≠ .SPESamplePreviousBranchAddressValid) :
-        ((s.regs.bank_Bool.set .SPESamplePreviousBranchAddressValid false).set key (s.regs.bank_Bool key)) =
+        ((s.regs.bank_Bool.set .SPESamplePreviousBranchAddressValid false).set key
+         (s.regs.bank_Bool key)) =
           s.regs.bank_Bool.set .SPESamplePreviousBranchAddressValid false := by
       have lookup : (s.regs.bank_Bool.set .SPESamplePreviousBranchAddressValid false) key =
           s.regs.bank_Bool key := by simp [RegMap.set, different]
@@ -49,7 +50,8 @@ private theorem speBranch_taken_ready (s : State) (target : BitVec 64) (kind : B
   have afterSecurity : NonSecureCycle (W CycleExecuteFrames.bookkeepingReg patch s).regs := by
     rw [destination]
     exact security
-  have phasePatch : CycleExecReady (W CycleExecuteFrames.bookkeepingReg patch s) := (cycleExecReady_iff _).2
+  have phasePatch : CycleExecReady (W CycleExecuteFrames.bookkeepingReg patch s) :=
+    (cycleExecReady_iff _).2
     ⟨CycleExecuteFrames.stepReady_bookkeeping s patch step, afterSecurity⟩
   exact ⟨after, actual, cycleExecReady_sameRegs (regs.trans destination.symm) phasePatch⟩
 
@@ -74,7 +76,8 @@ private theorem takenTail_ready (s : State) (target address : BitVec 64) (kind :
   have speReturns (t : State) (before : CycleExecReady t) :
       ∃ u, speTail t = .ok () u ∧ CycleExecReady u := by
     by_cases h : featureAt t.regs .FEAT_SPE = true
-    · obtain ⟨sampled, actual, sampledReady⟩ := speBranch_taken_ready t target kind conditional before
+    · obtain ⟨sampled, actual, sampledReady⟩ :=
+      speBranch_taken_ready t target kind conditional before
       obtain ⟨u, result, endPhase⟩ := finishOK sampled sampledReady
       refine ⟨u, ?_, endPhase⟩
       simpa only [speTail, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get,
@@ -111,7 +114,8 @@ theorem branchTo_cycleReady (s : State) (target : BitVec 64) (kind : BranchType)
   let addressed := Regime.branchAddr0 target hinted
   have hintPhase : CycleExecReady hinted := cycleExecReady_branchRegister s kind phase nonReset
   have addressPhase := cycleExecReady_sameRegs (Regime.branchAddr0_regs target hinted) hintPhase
-  change ∃ t, takenTail target addressed.1 kind conditional addressed.2 = .ok () t ∧ CycleExecReady t
+  change ∃ t, takenTail target addressed.1 kind conditional addressed.2 = .ok () t ∧ CycleExecReady
+      t
   exact takenTail_ready _ _ _ _ _ addressPhase
 
 /-- The non-taken branch hook retains readiness, including when the SPE code draws an address. -/

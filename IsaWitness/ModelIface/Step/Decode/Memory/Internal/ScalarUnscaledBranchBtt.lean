@@ -32,7 +32,8 @@ theorem ldur_branch_btt {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 x.Rn atRead.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atRead (base + offset x) (dbytes (dsz x)) (loadAccess 4614 4615 (tc x) decoded)) :
+        readBacking atRead (base + offset x) (dbytes (dsz x))
+            (loadAccess 4614 4615 (tc x) decoded)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldur_btt x s ready step
     (configuration.stackEntry [4616, 4617, 4618] s 4614 4615 x.Rn ready step.off encoding matched)
@@ -54,7 +55,8 @@ theorem ldurb_branch_btt {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4614 4615 (tc x) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4614 4615 (tc x) decoded)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldurb_btt x s ready step
     (configuration.stackEntry [4619, 4620, 4621] s 4614 4615 x.Rn ready step.off encoding matched)
@@ -77,7 +79,8 @@ theorem ldurh_branch_btt {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4614 4615 (tc x) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4614 4615 (tc x) decoded)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldurh_btt x s ready step
     (configuration.stackEntry [4622, 4623, 4624] s 4614 4615 x.Rn ready step.off encoding matched)
@@ -100,7 +103,8 @@ theorem ldursh_branch_btt {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4614 4615 (tc x) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4614 4615 (tc x) decoded)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldursh_btt x s ready step
     (configuration.stackEntry [4628, 4629, 4630] s 4614 4615 x.Rn ready step.off encoding matched)
@@ -123,7 +127,8 @@ theorem ldursw_branch_btt {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atMemory (base + offset x) (dbytes (dsz x)) (loadAccess 4614 4615 (tc x) decoded)) :
+        readBacking atMemory (base + offset x) (dbytes (dsz x))
+            (loadAccess 4614 4615 (tc x) decoded)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine ldursw_btt x s ready step
     (configuration.stackEntry [4631, 4632, 4633] s 4614 4615 x.Rn ready step.off encoding matched)
@@ -146,7 +151,8 @@ theorem sturb_branch_btt {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        writeBacking atMemory (base + offset x) (dbytes (dsz x)) (storeAccess 4614 4615 (tc x) decoded)) :
+        writeBacking atMemory (base + offset x) (dbytes (dsz x))
+            (storeAccess 4614 4615 (tc x) decoded)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine sturb_btt x s ready step
     (configuration.stackEntry [4640, 4641, 4642] s 4614 4615 x.Rn ready step.off encoding matched)
@@ -168,7 +174,8 @@ theorem sturh_branch_btt {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atMemory.regs.SP_EL0 else rd64 x.Rn atMemory.regs
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        writeBacking atMemory (base + offset x) (dbytes (dsz x)) (storeAccess 4614 4615 (tc x) decoded)) :
+        writeBacking atMemory (base + offset x) (dbytes (dsz x))
+            (storeAccess 4614 4615 (tc x) decoded)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   refine sturh_btt x s ready step
     (configuration.stackEntry [4643, 4644, 4645] s 4614 4615 x.Rn ready step.off encoding matched)

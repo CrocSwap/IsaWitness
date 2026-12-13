@@ -23,10 +23,13 @@ open IsaWitness.Std.Forms.SimdFpUnsigned (transferSize)
 set_option autoImplicit false
 namespace IsaWitness.Std.UserView.Btt
 set_option maxHeartbeats 4000000 in
-theorem BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx (datasize : Nat) (memop : MemOp)
+theorem
+    BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
+    (datasize : Nat) (memop : MemOp)
   (n : Nat) (nontemporal : Bool) (offset : BitVec 64) (postindex : Bool) (t : Nat)
       (tagchecked wback : Bool) :
-    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx datasize memop n nontemporal offset postindex t tagchecked wback) := by
+    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx datasize memop n nontemporal offset postindex t tagchecked wback) :=
+      by
   unfold _root_.ArmFull.Functions.execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx
   btt_free
 
@@ -47,10 +50,12 @@ namespace IsaWitness.Std.UserView.Decode
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 16000
 
-open IsaWitness.Std.Mem IsaWitness.Std.Mem.Store IsaWitness.Std.Exception IsaWitness.Std.Translate.Proof
+open IsaWitness.Std.Mem IsaWitness.Std.Mem.Store IsaWitness.Std.Exception
+    IsaWitness.Std.Translate.Proof
 open IsaWitness.Std.UserView.Decode
 
-open IsaWitness.Std.Mem IsaWitness.Std.Mem.Store IsaWitness.Std.Exception IsaWitness.Std.Translate.Proof
+open IsaWitness.Std.Mem IsaWitness.Std.Mem.Store IsaWitness.Std.Exception
+    IsaWitness.Std.Translate.Proof
 open IsaWitness.Std.UserView.Decode IsaWitness.Std.SimdAccess
 
 private theorem immediateSource (mode : VectorImmediateMode) (load : Bool) (rt rn : BitVec 5)
@@ -64,7 +69,8 @@ private theorem immediateSource (mode : VectorImmediateMode) (load : Bool) (rt r
     | preIndexed => exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx _ _ _ _ _ _ _ _ _
     | postIndexed => exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_simdfp_immediate_signed_post_idx _ _ _ _ _ _ _ _ _
 
-theorem signedVector_decode_btt {F real : Type} [SailReal real] {form : Form} {encode : F → BitVec 32}
+theorem signedVector_decode_btt {F real : Type} [SailReal real] {form : Form}
+    {encode : F → BitVec 32}
     (mode : VectorImmediateMode) (load : Bool) (rn rt : BitVec 5) (imm : BitVec 9)
     (size : Option VectorTransferSize) (x : F) (s : State) (ready : UserReady form s)
         (step : StepReady s)
@@ -96,7 +102,8 @@ theorem signedVector_decode_btt {F real : Type} [SailReal real] {form : Form} {e
     apply fpCheckProgram_noME _ decoded (ReadyBtiStep.preparedConfig ready _ _) fp
     intro t enabled
     have payload (addr : BitVec 64) (before : State)
-        (selected : SimdMemoryAddress rn (simdMemoryBaseState mode.first mode.second t) addr before) :
+        (selected : SimdMemoryAddress rn (simdMemoryBaseState mode.first mode.second t) addr before)
+            :
         let acc := simdMemoryAccess mode.first mode.second
           (if load then .MemOp_LOAD else .MemOp_STORE) (mode.tag rn) t
         let transfer := mode.addressing.accessAddress addr (sign_extend imm 64)

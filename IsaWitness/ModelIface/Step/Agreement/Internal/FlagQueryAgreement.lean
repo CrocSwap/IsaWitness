@@ -62,8 +62,8 @@ theorem BranchAuto.ArmFull.Functions.IsInHost (u : Unit) : BranchActionAgreement
   intro V mem
   exact isInHost_agreement (useBranchRegimeReads mem)
 
-theorem BranchAuto.ArmFull.Functions.EL2Enabled (u : Unit) : BranchActionAgreement
-    (EL2Enabled u) := by
+theorem BranchAuto.ArmFull.Functions.EL2Enabled (u : Unit) : BranchActionAgreement (EL2Enabled u) :=
+  by
   cases u
   show ActionRequires branchReads _
   unfold ActionRequires
@@ -71,21 +71,23 @@ theorem BranchAuto.ArmFull.Functions.EL2Enabled (u : Unit) : BranchActionAgreeme
   exact el2Enabled_agreement (useBranchRegimeReads mem)
 
 theorem BranchAuto.ArmFull.Functions.ELUsingAArch32 (el : BitVec 2) : BranchActionAgreement
-    (ELUsingAArch32 el) := by
+    (ELUsingAArch32 el) :=
+  by
   show ActionRequires branchReads _
   unfold ActionRequires
   intro V mem
   exact elUsingAny_agreement (useBranchRegimeReads mem) el
 
-theorem BranchAuto.ArmFull.Functions.HaveEL (el : BitVec 2) : BranchActionAgreement
-    (HaveEL el) := by
+theorem BranchAuto.ArmFull.Functions.HaveEL (el : BitVec 2) : BranchActionAgreement (HaveEL el) :=
+  by
   show ActionRequires branchReads _
   unfold ActionRequires
   intro V mem
   exact haveEl_agreement (useBranchRegimeReads mem) el
 
 theorem BranchAuto.ArmFull.Functions.HaveVirtHostExt (u : Unit) : BranchActionAgreement
-    (HaveVirtHostExt u) := by
+    (HaveVirtHostExt u) :=
+  by
   cases u
   show ActionRequires branchReads _
   unfold ActionRequires
@@ -211,25 +213,28 @@ theorem BranchAuto.ArmFull.Functions.HaveBRBEv1p1 (u : Unit) :
   unfold _root_.ArmFull.Functions.HaveBRBEv1p1
   branch_query_step
 
-theorem branchRecordAllowedQuery (el : BitVec 2) : BranchActionAgreement
-    (BranchRecordAllowed el) := by
+theorem branchRecordAllowedQuery (el : BitVec 2) : BranchActionAgreement (BranchRecordAllowed el) :=
+  by
   unfold BranchRecordAllowed
   branch_query_step
 
-theorem BranchAuto.ArmFull.Functions.HaveAArch32 (u : Unit) : BranchActionAgreement
-    (HaveAArch32 u) := by
+theorem BranchAuto.ArmFull.Functions.HaveAArch32 (u : Unit) : BranchActionAgreement (HaveAArch32 u)
+    :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.HaveAArch32
   branch_query_step
 
-theorem BranchAuto.ArmFull.Functions.HaveAArch64 (u : Unit) : BranchActionAgreement
-    (HaveAArch64 u) := by
+theorem BranchAuto.ArmFull.Functions.HaveAArch64 (u : Unit) : BranchActionAgreement (HaveAArch64 u)
+    :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.HaveAArch64
   branch_query_step
 
 theorem BranchAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : BranchActionAgreement
-    (UsingAArch32 u) := by
+    (UsingAArch32 u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.UsingAArch32
   let after (nrw : BitVec 1) : SailM Bool := do

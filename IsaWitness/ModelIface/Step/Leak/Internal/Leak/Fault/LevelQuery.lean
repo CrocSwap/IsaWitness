@@ -6,7 +6,8 @@ public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL IsaWitness.Std.Kit.Closure.WKeep
+open IsaWitness.Std IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+    IsaWitness.Std.Kit.Closure.WKeep
 open IsaWitness.Std.Regime
 namespace IsaWitness.Std.Leak.AtEL
 set_option autoImplicit false
@@ -23,7 +24,8 @@ private theorem keepElK (el : BitVec 2) (h : el ≠ EL0) (sec : Bool) (s : State
   split <;> first | rfl | (split <;> first | rfl | (split <;> rfl))
 
 private theorem secure (s : State) (v : BitVec 2) :
-    isSecureBelowEL3 (W level v s) = ((isSecureBelowEL3 s).1, W level v (isSecureBelowEL3 s).2) := by
+    isSecureBelowEL3 (W level v s) = ((isSecureBelowEL3 s).1, W level v (isSecureBelowEL3 s).2) :=
+      by
   unfold isSecureBelowEL3
   rw [show haveEL (W level v s).regs EL3 = haveEL s.regs EL3 from rfl,
       show haveEL (W level v s).regs EL2 = haveEL s.regs EL2 from rfl,

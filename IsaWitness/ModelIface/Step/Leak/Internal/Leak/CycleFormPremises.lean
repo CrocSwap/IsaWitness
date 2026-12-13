@@ -2,7 +2,6 @@
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSkeleton
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSkeleton
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -25,6 +24,28 @@ def ActionLeakPreservedOn (entry : State → State → Prop) (act : SailM Unit) 
     t1.regs._PC = t2.regs._PC →
     (eventDelta s1 t1).map eraseValue = (eventDelta s2 t2).map eraseValue ∧
       LowEq (fun pa => D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 t1)) t1 t2
+
+/-- A paired-cycle guarantee with entry conditions indexed by the exact decoded fields,
+scoped via `ProgSafeOn` to the actual starting states `(s1, s2)` (never quantifying over
+untaken `.test` branches or raw non-release states). -/
+def FormStepSoundOn {form : Form} (row : FormClassRow) (W : FormWitness form)
+    (entry : W.spec.Fields → State → State → Prop) : Prop :=
+  row = classifyForm W ∧
+  ∀ (c : Case W.spec.Fields), c ∈ W.spec.cases →
+    ∀ (real : Type) [SailReal real] (x : W.spec.Fields),
+      ∀ (D : Nat → Prop) (s1 s2 t1 t2 : State),
+        ProgSafeOn (fun s => s = s1) (c.prog real x) →
+        ProgSafeOn (fun s => s = s2) (c.prog real x) →
+        entry x s1 s2 →
+        LowEq D s1 s2 →
+        (c.prog real x).run s1 = .ok () t1 →
+        (c.prog real x).run s2 = .ok () t2 →
+        (∀ pa ∈ nonDataReadBytes (eventDelta s1 t1), ¬ D pa) →
+        dataVATrace (eventDelta s1 t1) = dataVATrace (eventDelta s2 t2) →
+        maintTrace (eventDelta s1 t1) = maintTrace (eventDelta s2 t2) →
+        t1.regs._PC = t2.regs._PC →
+        (eventDelta s1 t1).map eraseValue = (eventDelta s2 t2).map eraseValue ∧
+          LowEq (fun pa => D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 t1)) t1 t2
 
 theorem FormStepSoundOn.of_action {form : Form} {row : FormClassRow} {W : FormWitness form}
     {entry : W.spec.Fields → State → State → Prop}

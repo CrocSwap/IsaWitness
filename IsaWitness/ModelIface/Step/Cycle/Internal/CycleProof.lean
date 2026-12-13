@@ -24,15 +24,19 @@ theorem ite_bind' {m : Type → Type} [Monad m] {α β : Type} (c : Prop) [Decid
 
 theorem userStep : UserStep := by
   intro real _
-  simp only [__InstructionExecute, userPrefix, userFetchAddr, userMid, userEnd, bind_assoc, pure_bind, ite_bind']
+  simp only [__InstructionExecute, userPrefix, userFetchAddr, userMid, userEnd, bind_assoc,
+             pure_bind, ite_bind']
   rfl
 
 theorem decodeExecuteA64 : DecodeExecuteA64 := by
   intro real _ w s hh
-  simp only [__DecodeExecute, __TryDecodeExecute, decodeRun, ArmFull.sailTryCatch, PreSail.sailTryCatch,
-    EStateM.tryCatch, ExecuteA64, bind, EStateM.bind, halted_run, hh, Bool.false_eq_true, ↓reduceIte]
+  simp only [__DecodeExecute, __TryDecodeExecute, decodeRun, ArmFull.sailTryCatch,
+             PreSail.sailTryCatch,
+    EStateM.tryCatch, ExecuteA64, bind, EStateM.bind, halted_run, hh, Bool.false_eq_true,
+        ↓reduceIte]
 
-/-- `Debug.Off` makes `Halted ()` false: its `noHalt.edscr` answers `EDSCR_read` with `STATUS` 1 or 2. -/
+/-- `Debug.Off` makes `Halted ()` false: its `noHalt.edscr` answers `EDSCR_read` with `STATUS` 1 or
+    2. -/
 theorem haltedAt_of_off {s : State} (h : Debug.Off s) : haltedAt s.regs = false := by
   obtain ⟨w, hw, -, -, hst⟩ := h.noHalt.edscr
   obtain ⟨t, hrun, -⟩ := hw s ⟨rfl, rfl, rfl, rfl⟩
@@ -49,7 +53,8 @@ theorem haltedAt_of_off {s : State} (h : Debug.Off s) : haltedAt s.regs = false 
 /-- A Boolean draw changes no register. -/
 theorem undefined_bool_at_regs {l : ChoiceLabel} {s t : State} {v : Bool}
     (h : (undefined_bool_at l () : SailM Bool) s = .ok v t) : t.regs = s.regs := by
-  simp only [undefined_bool_at, PreSail.undefined_bool_at, PreSail.chooseAt, bind, EStateM.bind, get, getThe,
+  simp only [undefined_bool_at, PreSail.undefined_bool_at, PreSail.chooseAt, bind, EStateM.bind,
+             get, getThe,
     MonadStateOf.get, EStateM.get, pure, EStateM.pure] at h
   injection h with _ h
   subst h

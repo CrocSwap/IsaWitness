@@ -13,7 +13,8 @@ public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm3
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
-open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement IsaWitness.Std.Kit.Closure
+open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement
+    IsaWitness.Std.Kit.Closure
 
 namespace IsaWitness.Std.UserView.ConcreteSystemWrite
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions ArmFull.Register ArmFull.Feature

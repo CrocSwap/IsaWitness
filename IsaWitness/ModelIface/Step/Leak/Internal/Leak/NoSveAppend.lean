@@ -6,7 +6,8 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.OrderedCutV3Defs
 
 /-! # D369/A46: `NoSveData` on appended prefixes
 
-Over `s → m → t` with both legs event-log prefixes, the whole delta is the two deltas appended. So the whole run
+Over `s → m → t` with both legs event-log prefixes, the whole delta is the two deltas appended. So
+    the whole run
 has no SVE data event iff both subpaths have none. -/
 
 public import IsaWitness.ModelIface.Step.Shims

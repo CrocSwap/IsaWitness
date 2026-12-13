@@ -4,7 +4,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -12,12 +11,18 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionAbortRoutingAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 set_option autoImplicit false
 set_option maxHeartbeats 3500000
 set_option maxRecDepth 24000
 
 public section
+
+@[expose] def reads : List Loc :=
+  [.bBitVec_64 .SCTLR2_EL1, .bBitVec_64 .SCTLR2_EL2, .bBitVec_64 .HCRX_EL2,
+   .bBitVec_64 .MDCR_EL2, .bBitVec_32 ._EDSCR, .bBitVec_64 .MDCCSR_EL0] ++
+  regimeReads ++ Mem.CallFootprintCore.allPStateLocs
 
 private theorem closed : ClosedRL (Agree reads)
     (fun {α : Type} (p : SailM α) => ActionRequires reads p) := actionRequires_closed reads
@@ -135,8 +140,9 @@ theorem peErrorState (fault : FaultRecord) : ActionRequires reads (AArch64_PEErr
   unfold AArch64_PEErrorState
   abort_route
 
-theorem routeToSErrorOffset (el : BitVec 2) : ActionRequires reads
-    (AArch64_RouteToSErrorOffset el) := by
+theorem routeToSErrorOffset (el : BitVec 2) : ActionRequires reads (AArch64_RouteToSErrorOffset el)
+    :=
+  by
   unfold AArch64_RouteToSErrorOffset
   abort_route
 

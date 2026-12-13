@@ -81,7 +81,8 @@ elab "fp_value_safe_step" : tactic => withMainContext do
     else if head.toString.contains ".match_" then evalTactic (← `(tactic| split))
     else if head == ``round then evalTactic (← `(tactic| exact round_safe _ _ _ _ _ _))
     else if head == ``unpack then evalTactic (← `(tactic| exact unpack_safe _ _ _))
-    else if head == ``unpackWithExceptions then evalTactic (← `(tactic| exact unpackWithExceptions_safe _ _ _ _))
+    else if head == ``unpackWithExceptions then evalTactic
+        (← `(tactic| exact unpackWithExceptions_safe _ _ _ _))
     else if head == ``defaultNaN then evalTactic (← `(tactic| exact defaultNaN_safe _ _))
     else if head == ``processDenorms then evalTactic (← `(tactic| exact denorms_safe _ _ _ _))
     else

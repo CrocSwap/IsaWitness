@@ -24,7 +24,8 @@ namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 
 /-- Normal results stay at EL0 AArch64; user errors are strictly `Undefined` or `ExceptionTaken`
-(which simultaneously gives `NoME`, `NoSee`, and `AvoidsSErrorAt`). Non-user model errors are excluded. -/
+(which simultaneously gives `NoME`, `NoSee`, and `AvoidsSErrorAt`). Non-user model errors are
+    excluded. -/
 def El0UserOK {α : Type} (r : EStateM.Result (Error exception) State α) : Prop :=
   match r with
   | .ok _ t => t.regs.PSTATE.EL = 0#2 ∧ t.regs.PSTATE.nRW = 0#1
@@ -56,7 +57,8 @@ theorem avoidsSError_of_el0UserOK {α : Type} {m : SailM α} {s : State} (h : El
   rw [hm] at h
   rcases h with h | h <;> cases h
 
-/-- Read-only EL0 safety: does not modify `regs`, and any error is `Undefined` or `ExceptionTaken`. -/
+/-- Read-only EL0 safety: does not modify `regs`, and any error is `Undefined` or `ExceptionTaken`.
+    -/
 def KeepsEl0Read {α : Type} (m : SailM α) : Prop :=
   ∀ s, s.regs.PSTATE.EL = 0#2 → s.regs.PSTATE.nRW = 0#1 →
     match m s with
@@ -64,7 +66,8 @@ def KeepsEl0Read {α : Type} (m : SailM α) : Prop :=
     | .error (.User e) _ => e = .Error_Undefined () ∨ e = .Error_ExceptionTaken ()
     | .error _ _ => False
 
-/-- Trap-free EL0 safety: preserves EL0 AArch64 on `.ok` and only throws `Undefined` or `ExceptionTaken`. -/
+/-- Trap-free EL0 safety: preserves EL0 AArch64 on `.ok` and only throws `Undefined` or
+    `ExceptionTaken`. -/
 def KeepsEl0User {α : Type} (m : SailM α) : Prop :=
   ∀ s, s.regs.PSTATE.EL = 0#2 → s.regs.PSTATE.nRW = 0#1 → El0UserOK (m s)
 
@@ -76,7 +79,8 @@ def SysTrapSafeAt (r : Regs) : Prop :=
     (ec = 0 ∨ ec = 7 ∨ ec = 24 ∨ ec = 25 ∨ ec = 29) →
     El0UserOK (AArch64_SystemAccessTrap target ec u)
 
-/-- Full EL0 system-op safety under `PSTATE.EL = 0#2`, `PSTATE.nRW = 0#1`, and `SysTrapSafeAt s.regs`. -/
+/-- Full EL0 system-op safety under `PSTATE.EL = 0#2`, `PSTATE.nRW = 0#1`, and `SysTrapSafeAt
+    s.regs`. -/
 def KeepsEl0Sys {α : Type} (m : SailM α) : Prop :=
   ∀ s, s.regs.PSTATE.EL = 0#2 → s.regs.PSTATE.nRW = 0#1 → SysTrapSafeAt s.regs → El0UserOK (m s)
 
@@ -131,8 +135,8 @@ theorem kr_chooseAt (p : Primitive) (l : ChoiceLabel) : KeepsEl0Read (PreSail.ch
 theorem kr_occLabel (site : Nat) : KeepsEl0Read (occLabel site) :=
   fun _ _ _ => rfl
 
-theorem kr_assert (g : Bool) (msg : String) (hg : g = true) : KeepsEl0Read
-    (ArmFull.assert g msg) := by
+theorem kr_assert (g : Bool) (msg : String) (hg : g = true) : KeepsEl0Read (ArmFull.assert g msg) :=
+  by
   subst hg; exact fun _ _ _ => rfl
 
 theorem kr_ite {α : Type} {c : Prop} [Decidable c] {a b : SailM α}

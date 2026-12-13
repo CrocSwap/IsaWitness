@@ -137,7 +137,8 @@ theorem scopedS1Translate (f : FaultRecord) (va : BitVec 64) (aligned : Bool)
         (fun a => scopedS1TranslateBody _ _ _ _ _ _ a) _
     | skip
 
-example (va : BitVec 64) (aligned : Bool) (acc : AccessDescriptor) (params : S1TTWParams) (mn mx : Int)
+example (va : BitVec 64) (aligned : Bool) (acc : AccessDescriptor) (params : S1TTWParams)
+    (mn mx : Int)
     (init : _) :
     ScopedE WalkOff (sailUntilFuelM 1048576 s1_loop0_condition init
       (s1_loop0_body .Regime_EL20 va aligned acc params mn mx)) :=

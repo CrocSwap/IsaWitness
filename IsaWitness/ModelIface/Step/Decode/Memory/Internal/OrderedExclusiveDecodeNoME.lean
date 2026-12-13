@@ -9,7 +9,6 @@ import IsaWitness.ModelIface.Step.Decode.Forms.Internal.EodProgramNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ExclusiveTransferNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.OrderedTransferNoME
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -25,6 +24,25 @@ open IsaWitness.Std.MemStep
 namespace IsaWitness.Std.UserView.Decode
 
 set_option autoImplicit false
+
+/-- Model-error exclusion for the architectural exclusive monitor and transfer programs. -/
+structure ExclusiveMemoryNoMEScope (context : State → Prop)
+    (loadBacking : BitVec 5 → Nat → Bool → State → Prop)
+    (storeBacking : BitVec 5 → Nat → Bool → Bool → State → Prop) : Prop where
+  load : ∀ {form : Form} (s cut : State) (rn rt : BitVec 5) (acquire : Bool) (dsz : Nat)
+    (_width : dbytes dsz = 4 ∨ dbytes dsz = 8)
+    (_decoded : cut.regs = (loadDecodeState form [] s).regs)
+    (_ready : UserReady form s) (_off : Debug.Off s)
+    (_encoding : ThisInstrA64 s.regs) (_matched : context s)
+    (_backing : loadBacking rn (dbytes dsz) acquire cut),
+    NoME (exclLoadSingleProg acquire dsz dsz rn rt).run cut
+  store : ∀ {form : Form} (s cut : State) (rn rs rt : BitVec 5)
+    (release rnUnknown rtUnknown : Bool) (dsz : Nat) (_width : dbytes dsz = 4 ∨ dbytes dsz = 8)
+    (_decoded : cut.regs = (loadDecodeState form [] s).regs)
+    (_ready : UserReady form s) (_off : Debug.Off s)
+    (_encoding : ThisInstrA64 s.regs) (_matched : context s)
+    (_backing : storeBacking rn (dbytes dsz) release rnUnknown cut),
+    NoME (exclStoreSingleProg release dsz rnUnknown rtUnknown rn rs rt).run cut
 
 private theorem orderedLoadDecodeNoME {F real : Type} [SailReal real] {form : Form}
     {encode : F → BitVec 32} {body : F → SailM Unit} {spec : BtiStep.ExecSpec F}
@@ -85,7 +103,8 @@ private theorem ldar_noME {real : Type} [SailReal real] (x : LDAR.Fields) (s : S
     (memory : let cut := loadDecodeState LDAR.form [] s
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       ∀ va before, SimdMemoryAddress x.Rn (orderedBaseState cut) va before →
-        let action := Mem_read va (dbytes (LDAR.dsz x)) (orderedAccess .MemOp_LOAD (x.Rn.toNat != 31) cut)
+        let action := Mem_read va (dbytes (LDAR.dsz x))
+            (orderedAccess .MemOp_LOAD (x.Rn.toNat != 31) cut)
         (∃ v t, action before = .ok v t) ∨
           ∃ t, action before = .error (.User (.Error_ExceptionTaken ())) t) :
     NoME (__DecodeExecute (real := real) .__A64 (LDAR.encode x)) s :=
@@ -178,7 +197,8 @@ private theorem exclusiveStoreDecodeNoME {F real : Type} [SailReal real] {form :
   let decoded := loadDecodeState form [] s
   let afterRt := if rs.toNat == rt.toNat then bumpState 1193 decoded else decoded
   let cut := if (rs.toNat == rn.toNat) && (rn.toNat != 31) then bumpState 1190 afterRt else afterRt
-  have result : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s = (decode flag x).run decoded := by
+  have result : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s = (decode flag x).run
+      decoded := by
     simpa only [decoded, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
       using dispatch flag real x s.regs._PC.toNat s ready rfl
   refine decodeProgram_noME _ s off _ decoded result ?_
@@ -233,8 +253,10 @@ private theorem stxr_noME {real : Type} [SailReal real] (x : STXR.Fields) (s : S
       let rnUnknown := (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31)
       let cut := if rnUnknown then bumpState 1190 afterRt else afterRt
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-      NoME (exclStoreSingleProg false (STXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs x.Rt).run cut ∧
-      NoSee ((exclStoreSingleProg false (STXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs x.Rt).run cut)) :
+      NoME (exclStoreSingleProg false (STXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs
+            x.Rt).run cut ∧
+      NoSee ((exclStoreSingleProg false (STXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs
+              x.Rt).run cut)) :
     NoME (__DecodeExecute (real := real) .__A64 (STXR.encode x)) s :=
   exclusiveStoreDecodeNoME STXR.decode_eq x s x.Rn x.Rs x.Rt false (STXR.dsz x)
     (fun _ => rfl) ready off taken ordinary
@@ -247,8 +269,10 @@ private theorem stlxr_noME {real : Type} [SailReal real] (x : STLXR.Fields) (s :
       let rnUnknown := (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31)
       let cut := if rnUnknown then bumpState 1190 afterRt else afterRt
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-      NoME (exclStoreSingleProg true (STLXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs x.Rt).run cut ∧
-      NoSee ((exclStoreSingleProg true (STLXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs x.Rt).run cut)) :
+      NoME (exclStoreSingleProg true (STLXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs
+            x.Rt).run cut ∧
+      NoSee ((exclStoreSingleProg true (STLXR.dsz x) rnUnknown (x.Rs.toNat == x.Rt.toNat) x.Rn x.Rs
+              x.Rt).run cut)) :
     NoME (__DecodeExecute (real := real) .__A64 (STLXR.encode x)) s :=
   exclusiveStoreDecodeNoME STLXR.decode_eq x s x.Rn x.Rs x.Rt true (STLXR.dsz x)
     (fun _ => rfl) ready off taken ordinary
@@ -404,7 +428,8 @@ private theorem stxr_branch_noME {real : Type} [SailReal real]
     (matched : context s)
     (backing : let decoded := loadDecodeState STXR.form [] s
       let afterRt := if x.Rs.toNat == x.Rt.toNat then bumpState 1193 decoded else decoded
-      let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else afterRt
+      let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt
+          else afterRt
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       storeBacking x.Rn (dbytes (STXR.dsz x)) false
         ((x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31)) cut) :
@@ -418,13 +443,15 @@ private theorem stxr_branch_noME {real : Type} [SailReal real]
   intro guard
   let decoded := loadDecodeState STXR.form [] s
   let afterRt := if x.Rs.toNat == x.Rt.toNat then bumpState 1193 decoded else decoded
-  let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else afterRt
+  let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else
+      afterRt
   have regs : cut.regs = (loadDecodeState STXR.form [] s).regs := by
     dsimp only [cut, afterRt]
     split <;> split <;> rfl
   exact ⟨clean.store s cut x.Rn x.Rs x.Rt false ((x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31))
     (x.Rs.toNat == x.Rt.toNat) (STXR.dsz x) width regs ready off encoding matched (backing guard),
-    configuration.store s cut x.Rn x.Rs x.Rt false ((x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31))
+    configuration.store s cut x.Rn x.Rs x.Rt false
+        ((x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31))
     (x.Rs.toNat == x.Rt.toNat) (STXR.dsz x) width regs ready off encoding matched (backing guard)⟩
 
 private theorem stlxr_branch_noME {real : Type} [SailReal real]
@@ -435,7 +462,8 @@ private theorem stlxr_branch_noME {real : Type} [SailReal real]
     (matched : context s)
     (backing : let decoded := loadDecodeState STLXR.form [] s
       let afterRt := if x.Rs.toNat == x.Rt.toNat then bumpState 1193 decoded else decoded
-      let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else afterRt
+      let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt
+          else afterRt
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       storeBacking x.Rn (dbytes (STLXR.dsz x)) true
         ((x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31)) cut) :
@@ -449,7 +477,8 @@ private theorem stlxr_branch_noME {real : Type} [SailReal real]
   intro guard
   let decoded := loadDecodeState STLXR.form [] s
   let afterRt := if x.Rs.toNat == x.Rt.toNat then bumpState 1193 decoded else decoded
-  let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else afterRt
+  let cut := if (x.Rs.toNat == x.Rn.toNat) && (x.Rn.toNat != 31) then bumpState 1190 afterRt else
+      afterRt
   have regs : cut.regs = (loadDecodeState STLXR.form [] s).regs := by
     dsimp only [cut, afterRt]
     split <;> split <;> rfl

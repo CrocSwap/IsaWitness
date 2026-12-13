@@ -18,7 +18,8 @@ set_option maxRecDepth 4096
 
 set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_events" in
 source_projection_frame WalkEvents.ArmFull.Functions.CreateAccDescS1TTW :
-  (fun (a0 : Bool) (a1 : VARange) (a2 : AccessDescriptor) => CreateAccDescS1TTW a0 a1 a2) using eventsObs
+  (fun (a0 : Bool) (a1 : VARange) (a2 : AccessDescriptor) => CreateAccDescS1TTW a0 a1 a2)
+      using eventsObs
 
 end IsaWitness.Std.Leak
 end

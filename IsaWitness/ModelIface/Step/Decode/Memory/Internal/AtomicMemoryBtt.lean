@@ -19,9 +19,11 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Std.Mem IsaWitness.Std.LdstKit
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Std.Mem
+    IsaWitness.Std.LdstKit
 open IsaWitness.Std.LdstKit.MemFeatureGate IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
-open IsaWitness.Std.Mem.Store IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Exception IsaWitness.Std.Regime
+open IsaWitness.Std.Mem.Store IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Exception
+    IsaWitness.Std.Regime
 open IsaWitness.Std.Forms.LoadStore.Atomic
 
 namespace IsaWitness.Std.UserView.Decode
@@ -65,7 +67,8 @@ private theorem atomicLdBtt {F real : Type} [SailReal real] {form : Form}
     (dispatch : EodCases.DecodeEq form encode decode [])
     (x : F) (s : State) (rn rs rt : BitVec 5) (op : MemAtomicOp) (acquire release isLoad : Bool)
     (site bits n : Nat) (word : bits = 8 * n) (width : n = 4 ∨ n = 8)
-    (program : ∀ b, decode b x = lseBumpEodProg b site (atomicLdProg acquire release isLoad op bits bits rn rs rt))
+    (program : ∀ b, decode b x = lseBumpEodProg b site
+     (atomicLdProg acquire release isLoad op bits bits rn rs rt))
     (ready : UserReady form s) (step : StepReady s)
     (lse : featureAt s.regs .FEAT_LSE = true)
     (taken : TakenBtiEdge (bumpState site (loadDecodeState form [] s)))
@@ -79,7 +82,8 @@ private theorem atomicLdBtt {F real : Type} [SailReal real] {form : Form}
   let decoded := loadDecodeState form [] s
   let cut := bumpState site decoded
   let action := atomicLdProg acquire release isLoad op bits bits rn rs rt
-  have result : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s = (decode flag x).run decoded := by
+  have result : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s = (decode flag x).run
+      decoded := by
     simpa only [decoded, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
       using dispatch flag real x s.regs._PC.toNat s ready rfl
   refine decodeProgram_keepsBtt _ s step.off _ decoded result (fun h => h) ?_
@@ -89,20 +93,26 @@ private theorem atomicLdBtt {F real : Type} [SailReal real] {form : Form}
     rw [BtiStep.bumpsState_regs]
     exact lse
   rw [program]
-  have exactGate : (lseBumpEodProg flag site action).run decoded = (EodCases.eodW flag action).run cut := by
+  have exactGate : (lseBumpEodProg flag site action).run decoded = (EodCases.eodW flag action).run
+      cut :=
+    by
     simp only [lseBumpEodProg, Prog.run_test, lseAt, ite_true, Prog.run_bump, cut]
-  refine keepsAndClean_of_eq exactGate (fun h => h) (eodProgram_keepsBtt flag action cut ?_ ?_ ⟨step.user.el0, step.btt⟩ step.user.aarch64 ?_)
+  refine keepsAndClean_of_eq exactGate (fun h => h)
+      (eodProgram_keepsBtt flag action cut ?_ ?_ ⟨step.user.el0, step.btt⟩ step.user.aarch64 ?_)
   · rw [atCut]; dsimp only [decoded, loadDecodeState]; rw [BtiStep.bumpsState_regs]; rfl
   · exact taken
   · intro guard
     have bits_ok : bits = 32 ∨ bits = 64 := by omega
     have hm : MemStep.MemReady cut := memReady_regs atCut (memReady_decode _ _ (memReady_of ready))
-    have executed := atomicLd_run acquire release isLoad op bits bits (by omega) bits_ok (by omega) rn rs rt cut hm
+    have executed := atomicLd_run acquire release isLoad op bits bits (by omega) bits_ok (by omega)
+        rn rs rt cut hm
     refine ⟨?_, (atomicLdProg_noME acquire release isLoad op bits bits rn rs rt cut
       stack (payload guard)).2⟩
     intro started
     rw [← executed]
-    exact toKeeps (BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_atomicops_ld _ _ _ _ _ _ _ _ _ _) cut started
+    exact toKeeps
+        (BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_atomicops_ld _ _ _ _ _ _ _ _ _ _)
+            cut started
 
 theorem cas_btt {real : Type} [SailReal real] (x : CAS.Fields) (s : State)
     (ready : UserReady CAS.form s) (step : StepReady s)
@@ -115,7 +125,9 @@ theorem cas_btt {real : Type} [SailReal real] (x : CAS.Fields) (s : State)
         (atomicAccess .MemAtomicOp_CAS (x.L == 1#1) (x.o0 == 1#1) (x.Rn.toNat != 31) 4027 cut)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (CAS.encode x)) s := by
   refine atomicRangedBtt CAS.decode_eq CAS.exec_eq x
-    (guardSource _ (BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_atomicops_cas_single _ _ _ _ _ _ _ _)) s ready step taken ?_
+    (guardSource _
+     (BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_atomicops_cas_single _ _ _ _ _ _ _ _))
+     s ready step taken ?_
   dsimp only
   let cut := loadDecodeState CAS.form [] s
   have lseAt : featureAt cut.regs .FEAT_LSE = true := by
@@ -123,7 +135,8 @@ theorem cas_btt {real : Type} [SailReal real] (x : CAS.Fields) (s : State)
     rw [BtiStep.bumpsState_regs]
     exact lse
   intro guard
-  exact checkedLseGuard _ cut lseAt (casSingleProg_noME (x.L == 1#1) (x.o0 == 1#1) (CAS.dsz x) (CAS.dsz x)
+  exact checkedLseGuard _ cut lseAt
+      (casSingleProg_noME (x.L == 1#1) (x.o0 == 1#1) (CAS.dsz x) (CAS.dsz x)
     x.Rn x.Rs x.Rt cut stack (payload guard))
 
 theorem swp_btt {real : Type} [SailReal real] (x : SWP.Fields) (s : State)
@@ -134,10 +147,13 @@ theorem swp_btt {real : Type} [SailReal real] (x : SWP.Fields) (s : State)
     (payload : let cut := loadDecodeState SWP.form [] s
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       AtomicPayloadReady (SWP.dsz x) x.Rn (atomicBaseState 5017 cut)
-        (atomicAccess .MemAtomicOp_SWP ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rn.toNat != 31) 5017 cut)) :
+        (atomicAccess .MemAtomicOp_SWP ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+         (x.Rn.toNat != 31) 5017 cut)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (SWP.encode x)) s := by
   refine atomicRangedBtt SWP.decode_eq SWP.exec_eq x
-    (guardSource _ (BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_atomicops_swp _ _ _ _ _ _ _ _)) s ready step taken ?_
+    (guardSource _
+     (BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_atomicops_swp _ _ _ _ _ _ _ _)) s
+     ready step taken ?_
   dsimp only
   let cut := loadDecodeState SWP.form [] s
   have lseAt : featureAt cut.regs .FEAT_LSE = true := by
@@ -145,18 +161,21 @@ theorem swp_btt {real : Type} [SailReal real] (x : SWP.Fields) (s : State)
     rw [BtiStep.bumpsState_regs]
     exact lse
   intro guard
-  exact checkedLseGuard _ cut lseAt (swpSingleProg_noME ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (SWP.dsz x) (SWP.dsz x)
+  exact checkedLseGuard _ cut lseAt
+      (swpSingleProg_noME ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (SWP.dsz x) (SWP.dsz x)
     x.Rn x.Rs x.Rt cut stack (payload guard))
 
 theorem ldadd_btt {real : Type} [SailReal real] (x : LDADD.Fields) (s : State)
     (ready : UserReady LDADD.form s) (step : StepReady s)
     (lse : featureAt s.regs .FEAT_LSE = true)
     (taken : TakenBtiEdge (bumpState 4368 (loadDecodeState LDADD.form [] s)))
-    (stack : LoadStackEntry x.Rn (atomicBaseState 4367 (bumpState 4368 (loadDecodeState LDADD.form [] s))))
+    (stack : LoadStackEntry x.Rn
+     (atomicBaseState 4367 (bumpState 4368 (loadDecodeState LDADD.form [] s))))
     (payload : let cut := bumpState 4368 (loadDecodeState LDADD.form [] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       AtomicPayloadReady (LDADD.dsz x) x.Rn (atomicBaseState 4367 cut)
-        (atomicAccess AtomicOp.add.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rn.toNat != 31) 4367 cut)) :
+        (atomicAccess AtomicOp.add.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+         (x.Rn.toNat != 31) 4367 cut)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (LDADD.encode x)) s := by
   have word : LDADD.dsz x = 8 * dbytes (LDADD.dsz x) := by
     unfold LDADD.dsz
@@ -172,11 +191,13 @@ theorem ldclr_btt {real : Type} [SailReal real] (x : LDCLR.Fields) (s : State)
     (ready : UserReady LDCLR.form s) (step : StepReady s)
     (lse : featureAt s.regs .FEAT_LSE = true)
     (taken : TakenBtiEdge (bumpState 4371 (loadDecodeState LDCLR.form [] s)))
-    (stack : LoadStackEntry x.Rn (atomicBaseState 4367 (bumpState 4371 (loadDecodeState LDCLR.form [] s))))
+    (stack : LoadStackEntry x.Rn
+     (atomicBaseState 4367 (bumpState 4371 (loadDecodeState LDCLR.form [] s))))
     (payload : let cut := bumpState 4371 (loadDecodeState LDCLR.form [] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       AtomicPayloadReady (LDCLR.dsz x) x.Rn (atomicBaseState 4367 cut)
-        (atomicAccess AtomicOp.clr.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rn.toNat != 31) 4367 cut)) :
+        (atomicAccess AtomicOp.clr.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+         (x.Rn.toNat != 31) 4367 cut)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (LDCLR.encode x)) s := by
   have word : LDCLR.dsz x = 8 * dbytes (LDCLR.dsz x) := by
     unfold LDCLR.dsz
@@ -192,11 +213,13 @@ theorem ldeor_btt {real : Type} [SailReal real] (x : LDEOR.Fields) (s : State)
     (ready : UserReady LDEOR.form s) (step : StepReady s)
     (lse : featureAt s.regs .FEAT_LSE = true)
     (taken : TakenBtiEdge (bumpState 4374 (loadDecodeState LDEOR.form [] s)))
-    (stack : LoadStackEntry x.Rn (atomicBaseState 4367 (bumpState 4374 (loadDecodeState LDEOR.form [] s))))
+    (stack : LoadStackEntry x.Rn
+     (atomicBaseState 4367 (bumpState 4374 (loadDecodeState LDEOR.form [] s))))
     (payload : let cut := bumpState 4374 (loadDecodeState LDEOR.form [] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       AtomicPayloadReady (LDEOR.dsz x) x.Rn (atomicBaseState 4367 cut)
-        (atomicAccess AtomicOp.eor.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rn.toNat != 31) 4367 cut)) :
+        (atomicAccess AtomicOp.eor.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+         (x.Rn.toNat != 31) 4367 cut)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (LDEOR.encode x)) s := by
   have word : LDEOR.dsz x = 8 * dbytes (LDEOR.dsz x) := by
     unfold LDEOR.dsz
@@ -212,11 +235,13 @@ theorem ldset_btt {real : Type} [SailReal real] (x : LDSET.Fields) (s : State)
     (ready : UserReady LDSET.form s) (step : StepReady s)
     (lse : featureAt s.regs .FEAT_LSE = true)
     (taken : TakenBtiEdge (bumpState 4377 (loadDecodeState LDSET.form [] s)))
-    (stack : LoadStackEntry x.Rn (atomicBaseState 4367 (bumpState 4377 (loadDecodeState LDSET.form [] s))))
+    (stack : LoadStackEntry x.Rn
+     (atomicBaseState 4367 (bumpState 4377 (loadDecodeState LDSET.form [] s))))
     (payload : let cut := bumpState 4377 (loadDecodeState LDSET.form [] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       AtomicPayloadReady (LDSET.dsz x) x.Rn (atomicBaseState 4367 cut)
-        (atomicAccess AtomicOp.set.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rn.toNat != 31) 4367 cut)) :
+        (atomicAccess AtomicOp.set.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+         (x.Rn.toNat != 31) 4367 cut)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (LDSET.encode x)) s := by
   have word : LDSET.dsz x = 8 * dbytes (LDSET.dsz x) := by
     unfold LDSET.dsz

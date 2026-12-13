@@ -8,7 +8,8 @@ public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL IsaWitness.Std.Kit.Closure.WKeep
+open IsaWitness.Std IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+    IsaWitness.Std.Kit.Closure.WKeep
 namespace IsaWitness.Std.Leak.AtEL
 set_option autoImplicit false
 set_option maxHeartbeats 3000000
@@ -31,7 +32,8 @@ theorem q_pamax : Keep (AArch64_PAMax ()) := by
   level_route
 
 theorem q_pasize (a : BitVec 1) (ps : BitVec 3) (tg : TGx) : Keep
-    (AArch64_PhysicalAddressSize a ps tg) := by
+    (AArch64_PhysicalAddressSize a ps tg) :=
+  by
   unfold AArch64_PhysicalAddressSize
   level_route
 

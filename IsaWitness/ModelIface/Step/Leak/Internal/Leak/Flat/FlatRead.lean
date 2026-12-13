@@ -44,16 +44,19 @@ private theorem readPlan_validUpdates {s : State} {va : BitVec 64} {n : Nat} {c 
     rw [← enumerated]
     simp only [Mem.Store.pus, List.filterMap_map, Function.comp_def]
   rw [← updates]
-  apply Mem.Store.valid_pus c (memOf s) { fetch := false, read := true, write := false, aligned := Mem.Store.isAligned va n }
+  apply Mem.Store.valid_pus c (memOf s)
+      { fetch := false, read := true, write := false, aligned := Mem.Store.isAligned va n }
     va n entry ?_ n (Nat.le_refl _)
   intro i hi
   have h := Mem.Store.mapM_some_getD _ (List.range n) plan (0, none) hplan i (by simpa using hi)
-  simp only [List.getElem_range, Mem.Store.readAt?, hcfg i hi, Option.bind_eq_bind, Option.bind_some] at h
+  simp only [List.getElem_range, Mem.Store.readAt?, hcfg i hi, Option.bind_eq_bind,
+             Option.bind_some] at h
   exact h
 
 public section
 
-/-- **The read case.** A plan-ready read: its bytes are visible, byte `i` of the value is the user view of `va + i`,
+/-- **The read case.** A plan-ready read: its bytes are visible, byte `i` of the value is the user
+    view of `va + i`,
 and every lower-half user-view byte is unchanged. -/
 theorem read_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {pair : Bool}
     {v : BitVec (n * 8)} (hR : ReadReady s va acc n pair) (hdis : DescDisjoint s)
@@ -61,9 +64,12 @@ theorem read_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescript
       (pair = false ∧ (Mem.Call.read va n acc).run s = .ok (cast (by rfl) v) t)) :
     (∀ i < n, el0ReadByte? s (va + BitVec.ofNat 64 i) = some (v.extractLsb' (8 * i) 8)) ∧
     (∀ x : BitVec 64, x.getLsbD 55 = false → el0ReadByte? t x = el0ReadByte? s x) := by
-  obtain ⟨C, plan, I, A, M, size, pairSize, scope, planEq, planOk, backed, little, ordered, _, hlow⟩ := hR
+  obtain ⟨C, plan, I, A, M, size, pairSize, scope, planEq, planOk, backed, little, ordered, _,
+          hlow⟩ :=
+    hR
   obtain ⟨v', t', hP, hR', -, -, config, bytes, mem, -⟩ :=
-    Mem.Store.readCallPlan_holds s va acc n pair C plan I A M size pairSize scope planEq planOk backed little ordered
+    Mem.Store.readCallPlan_holds s va acc n pair C plan I A M size pairSize scope planEq planOk
+        backed little ordered
   have heq : v = v' ∧ t = t' := by
     rcases hrun with h | ⟨hp, h⟩
     · have := h.symm.trans hP
@@ -97,14 +103,16 @@ theorem read_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescript
       have e := Mem.Store.readPlan_entry planEq hj'
       unfold Mem.Store.readAt? at e
       rw [hcfg j hj'] at e
-      simp only [Option.bind_eq_bind, Option.bind_some, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj,
+      simp only [Option.bind_eq_bind, Option.bind_some, List.getD_eq_getElem?_getD,
+                 List.getElem?_eq_getElem hj,
         Option.getD_some] at e
       have e' : okResult (translate C (memOf s)
           { fetch := false, read := true, write := false, aligned := Mem.Store.isAligned va n }
           (va + BitVec.ofNat 64 j)) = some (plan[j].1, some U) := by rw [e, ← hpU]
       have hr := FlatCore.upd_addr_mem_reads _ _ _ _ e'
       rw [Mem.Store.reads_acc_irrel C (memOf s)
-        { fetch := false, read := true, write := false, aligned := Mem.Store.isAligned va n } Mem.Store.readAccess
+        { fetch := false, read := true, write := false, aligned := Mem.Store.isAligned va n }
+            Mem.Store.readAccess
         (va + BitVec.ofNat 64 j) rfl] at hr
       exact hdis x (va + BitVec.ofNat 64 j) C pa (hcfg j hj') hpa U.addr hr k hk
 

@@ -5,7 +5,6 @@ module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.FormClass
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.FormClass
 import IsaWitness.ModelIface.Step.UserView.ReleaseProjection
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -13,9 +12,11 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.FormClassTable`: Checked per-form dependence table over all 235 admitted EL0 forms
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.FormClassTable`: Checked per-form dependence table
+    over all 235 admitted EL0 forms
 
-100% derived from `projectionInputs00..14` (`IsaWitness.Std.UserView.UserView.ReleaseProjection`) and
+100% derived from `projectionInputs00..14` (`IsaWitness.Std.UserView.UserView.ReleaseProjection`)
+    and
 `IsaWitness.Std.Leak.classifyForm` — zero hand-written per-form rows, zero chip-family dependencies.
 -/
 
@@ -68,6 +69,20 @@ theorem releaseFormClassTable_classify_mem (entry : _)
     (admitted : entry ∈ releaseFormInputs) :
     classifyForm entry.2.val ∈ releaseFormClassTable :=
   List.mem_map.mpr ⟨entry, admitted, rfl⟩
+
+/-- Exact coverage: `releaseFormClassTable` has one row per form in `releaseProjectionForms`,
+in the exact canonical order. -/
+theorem releaseFormClassTable_forms :
+    releaseFormClassTable.map FormClassRow.form = releaseProjectionForms := by
+  unfold releaseFormClassTable
+  rw [List.map_map]
+  have hcomp : (FormClassRow.form ∘ fun entry : Σ form : Form,
+      { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true } =>
+        classifyForm entry.2.val) = Sigma.fst := by
+    funext ⟨form, w⟩
+    rfl
+  rw [hcomp]
+  exact releaseFormInputs_forms
 
 /-- Form-by-form lookup theorem consumable by the paired-cycle proof (`UserCycleLeakDetermined`):
 every admitted EL0 form has a generated `FormClassRow` tied to its kernel-checked `FormWitness`,

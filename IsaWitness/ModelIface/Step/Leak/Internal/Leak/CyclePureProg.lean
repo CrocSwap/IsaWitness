@@ -12,7 +12,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.CyclePureProg`: `Prog` structural induction closing `PurePublicStatePreserved`
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.CyclePureProg`: `Prog` structural induction closing
+    `PurePublicStatePreserved`
 
 Proves `prog_pure_publicStatePreserved`: any `Prog` whose `Calls` are all entry-guard calls
 (`branchTargetException`, `fpAccessTrap`, `takeException`), whose `setRegs` footprints are all
@@ -179,7 +180,8 @@ private theorem prog_pure_publicStatePreserved_aux (p : Prog) (cs : List CallKin
         | error e u => rw [o2] at h2; cases h2
         | ok a2 u2 =>
           rw [o1] at h1; rw [o2] at h2
-          obtain ⟨hr', hrest'⟩ := skipSites_preserves_public (ks s1.regs) s1 s2 u1 u2 hregs hrest o1 o2
+          obtain ⟨hr', hrest'⟩ :=
+            skipSites_preserves_public (ks s1.regs) s1 s2 u1 u2 hregs hrest o1 o2
           have o2' : skipSites (ks s2.regs) s2 = .ok () u2 := by
             rw [← hks s1.regs s2.regs hregs]; exact o2
           exact ih hk hpk u1 u2 t1 t2 hs1 hs2 ⟨s1, hr1, o1⟩ ⟨s2, hr2, o2'⟩ hr' hrest' h1 h2
@@ -218,9 +220,11 @@ private theorem prog_pure_publicStatePreserved_aux (p : Prog) (cs : List CallKin
       rw [← hc s1 s2 hregs] at h2
       cases hb : c s1
       · simp only [hb, Bool.false_eq_true, ↓reduceIte] at h1 h2
-        exact ihe hce hpe s1 s2 t1 t2 hs1.2 hs2.2 ⟨hr1, hb⟩ ⟨hr2, (hc s1 s2 hregs).symm.trans hb⟩ hregs hrest h1 h2
+        exact ihe hce hpe s1 s2 t1 t2 hs1.2 hs2.2 ⟨hr1, hb⟩ ⟨hr2, (hc s1 s2 hregs).symm.trans hb⟩
+            hregs hrest h1 h2
       · simp only [hb, ↓reduceIte] at h1 h2
-        exact iht hct hpt s1 s2 t1 t2 hs1.1 hs2.1 ⟨hr1, hb⟩ ⟨hr2, (hc s1 s2 hregs).symm.trans hb⟩ hregs hrest h1 h2
+        exact iht hct hpt s1 s2 t1 t2 hs1.1 hs2.1 ⟨hr1, hb⟩ ⟨hr2, (hc s1 s2 hregs).symm.trans hb⟩
+            hregs hrest h1 h2
   | call c k _ =>
     cases hcalls with
     | call hmem _ =>
@@ -249,7 +253,8 @@ theorem prog_pure_publicStatePreserved (p : Prog) (cs : List CallKind)
     (h1 : p.run s1 = .ok () t1) (h2 : p.run s2 = .ok () t2) :
     UserContentRegsEq t1.regs t2.regs ∧
       { t1 with regs := t2.regs, mem := t2.mem, events := t2.events } = t2 :=
-  prog_pure_publicStatePreserved_aux p cs hcalls hguard hpub s1 s2 t1 t2 hs1 hs2 rfl rfl hregs hrest h1 h2
+  prog_pure_publicStatePreserved_aux p cs hcalls hguard hpub s1 s2 t1 t2 hs1 hs2 rfl rfl hregs hrest
+      h1 h2
 
 /-- Full `FormStepSound` for any `.pureNoEvents` or `.pureEntryGuardOnly` form whose cases satisfy
 `PublicControlProg` (discharges `cycleLeak`, `mem`, `UserContentRegsEq`, and `rest`). -/

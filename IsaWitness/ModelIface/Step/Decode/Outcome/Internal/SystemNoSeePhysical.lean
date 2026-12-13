@@ -70,7 +70,8 @@ elab "nonsee_source " stem:ident cuts:(ident)* : tactic => withMainContext do
   let write := mkConst ``PreSail.writeBytes
   let writeProof ← forallBoundedTelescope (← inferType write) (some 7) fun xs _ =>
     mkLambdaFVars xs (mkAppN (mkConst ``writeBytes_nonSee) #[xs[2]!,xs[5]!,xs[6]!])
-  let proof ← proveCore cache ((← getCurrNamespace) ++ stem.getId) pred action #[(read,readProof),(write,writeProof)]
+  let proof ← proveCore cache ((← getCurrNamespace) ++ stem.getId) pred action
+      #[(read,readProof),(write,writeProof)]
   goal.assign proof
   replaceMainGoal []
 

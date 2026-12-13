@@ -120,26 +120,29 @@ theorem pe_ite {α : Type} {p : Prop} {inst : Decidable p} {a b : SailM α}
   | isFalse h => simpa only [ite_eq_right h] using hb h
 theorem pe_dite {α : Type} {p : Prop} {inst : Decidable p} {a : p → SailM α} {b : ¬ p → SailM α}
     (ha : ∀ h, KeepsPostExc (a h)) (hb : ∀ h, KeepsPostExc (b h)) : KeepsPostExc
-        (@dite _ p inst a b) := by
+        (@dite _ p inst a b) :=
+      by
   cases inst with
   | isTrue h => simpa only [dite_eq_left h] using ha h
   | isFalse h => simpa only [dite_eq_right h] using hb h
 theorem pe_pick {α : Type} (l : ChoiceLabel) (vs : List α) : KeepsPostExc
-    (PreSail.internal_pick_at l vs : SailM α) := by
+    (PreSail.internal_pick_at l vs : SailM α) :=
+  by
   cases vs with
   | nil => intro s hb _; exact hb
   | cons hd tl =>
     show KeepsPostExc (PreSail.chooseAt (.fin tl.length) l >>= fun i => pure ((hd :: tl).get i))
     exact pe_bind (pe_chooseAt _ _) fun _ => pe_pure _
 theorem pe_range (l : ChoiceLabel) (lo hi : Int) : KeepsPostExc
-    (PreSail.undefined_range_at l lo hi : SailM Int) := by
+    (PreSail.undefined_range_at l lo hi : SailM Int) :=
+  by
   intro s hb hn
   unfold PreSail.undefined_range_at
   split
   · exact pe_bind (pe_chooseAt _ _) (fun _ => pe_pure _) s hb hn
   · exact hb
-theorem pe_map {α β : Type} (f : α → β) (m : SailM α) (hm : KeepsPostExc m) : KeepsPostExc
-    (f <$> m) :=
+theorem pe_map {α β : Type} (f : α → β) (m : SailM α) (hm : KeepsPostExc m) : KeepsPostExc (f <$> m)
+    :=
   pe_bind hm (fun a => pe_pure (f a))
 theorem pe_cast {γ β : Type} {a b : γ} (m : SailM β) (h : b = a) (hm : KeepsPostExc m) :
     KeepsPostExc (@Eq.ndrec_symm γ a (fun _ => SailM β) m b h) := by cases h; exact hm
@@ -164,7 +167,8 @@ theorem pe_while {σ : Type} (fuel : Nat) (cond : σ → SailM Bool) (init : σ)
   induction fuel generalizing init with
   | zero =>
     intro s hbt _
-    simpa only [sailWhileFuelM, loopFuelExhausted, monadLift, MonadLiftT.monadLift, MonadLift.monadLift,
+    simpa only [sailWhileFuelM, loopFuelExhausted, monadLift, MonadLiftT.monadLift,
+                MonadLift.monadLift,
       throw, throwThe, MonadExcept.throw, MonadExceptOf.throw, EStateM.throw, PostExcOK] using hbt
   | succ n ih =>
     unfold sailWhileFuelM
@@ -195,7 +199,8 @@ theorem pe_intForIn {β : Type} (range : IntRange) (init : β)
   pe_intLoop range (fun i _ v => body i v) (fun i _ v => hb i v) init range.start (by simp)
 
 def PostExcMERes {ε α : Type}
-    (r : EStateM.Result (Sail.Error exception) State (Except (Sail.Error exception ⊕ ε) α)) : Prop :=
+    (r : EStateM.Result (Sail.Error exception) State (Except (Sail.Error exception ⊕ ε) α)) : Prop
+        :=
   match r with
   | .ok (.error (.inl (.User e))) t => e = .Error_ExceptionTaken () ∧ BttNotReset t.regs
   | .ok (.error (.inl _)) t => BttNotReset t.regs
@@ -207,8 +212,8 @@ def PostExcME {ε α : Type} (action : SailME ε α) : Prop :=
   ∀ s, BttNotReset s.regs → s.regs.PSTATE.nRW = 0#1 → PostExcMERes (action s)
 
 theorem pe_pureME {ε α : Type} (a : α) : PostExcME (pure a : SailME ε α) := fun _ hb hn => ⟨hb, hn⟩
-theorem pe_throwME {ε α : Type} (e : ε) : PostExcME
-    (SailME.throw e : SailME ε α) := fun _ hb hn => ⟨hb, hn⟩
+theorem pe_throwME {ε α : Type} (e : ε) : PostExcME (SailME.throw e : SailME ε α) :=
+  fun _ hb hn => ⟨hb, hn⟩
 theorem pe_bindME {ε α β : Type} {x : SailME ε α} {k : α → SailME ε β}
     (hx : PostExcME x) (hk : ∀ a, PostExcME (k a)) : PostExcME (x >>= k) := by
   intro s hb hn
@@ -220,8 +225,10 @@ theorem pe_bindME {ε α β : Type} {x : SailME ε α} {k : α → SailME ε β}
     cases res with
     | error err =>
       cases err with
-      | inl e => cases e <;> simpa only [EStateM.bind, ox, ExceptT.bindCont, pure, EStateM.pure, PostExcMERes] using h1
-      | inr v => simpa only [EStateM.bind, ox, ExceptT.bindCont, pure, EStateM.pure, PostExcMERes] using h1
+      | inl e => cases e <;> simpa only [EStateM.bind, ox, ExceptT.bindCont, pure, EStateM.pure,
+                                         PostExcMERes] using h1
+      | inr v => simpa only [EStateM.bind, ox, ExceptT.bindCont, pure, EStateM.pure,
+                             PostExcMERes] using h1
     | ok a => simpa only [EStateM.bind, ox, ExceptT.bindCont] using hk a t h1.1 h1.2
   | error e t =>
     rw [ox] at h1
@@ -232,14 +239,17 @@ theorem pe_liftME {ε α : Type} (x : SailM α) (hx : KeepsPostExc x) :
   have h1 := hx s hb hn
   change PostExcMERes (EStateM.bind x (fun a => pure (Except.ok a)) s)
   cases ox : x s with
-  | ok a t => rw [ox] at h1; simpa only [EStateM.bind, ox, pure, EStateM.pure, PostExcMERes, PostExcOK] using h1
-  | error e t => rw [ox] at h1; cases e <;> simpa only [EStateM.bind, ox, PostExcMERes, PostExcOK] using h1
+  | ok a t => rw [ox] at h1; simpa only [EStateM.bind, ox, pure, EStateM.pure, PostExcMERes,
+                                         PostExcOK] using h1
+  | error e t => rw [ox] at h1; cases e <;> simpa only [EStateM.bind, ox, PostExcMERes,
+                                                        PostExcOK] using h1
 theorem pe_iteME {ε α : Type} {p : Prop} {inst : Decidable p} {a b : SailME ε α}
     (ha : p → PostExcME a) (hb : ¬ p → PostExcME b) : PostExcME (@ite _ p inst a b) := by
   cases inst with
   | isTrue h => simpa only [ite_eq_left h] using ha h
   | isFalse h => simpa only [ite_eq_right h] using hb h
-theorem pe_diteME {ε α : Type} {p : Prop} {inst : Decidable p} {a : p → SailME ε α} {b : ¬ p → SailME ε α}
+theorem pe_diteME {ε α : Type} {p : Prop} {inst : Decidable p} {a : p → SailME ε α}
+    {b : ¬ p → SailME ε α}
     (ha : ∀ h, PostExcME (a h)) (hb : ∀ h, PostExcME (b h)) : PostExcME (@dite _ p inst a b) := by
   cases inst with
   | isTrue h => simpa only [dite_eq_left h] using ha h
@@ -253,8 +263,10 @@ theorem pe_whileME {ε σ : Type} (fuel : Nat) (cond : σ → SailME ε Bool) (i
   induction fuel generalizing init with
   | zero =>
     intro s hbt _
-    simpa only [sailWhileFuelM, loopFuelExhausted, monadLift, MonadLiftT.monadLift, MonadLift.monadLift,
-      ExceptT.lift, ExceptT.mk, Functor.map, EStateM.map, EStateM.bind, throw, throwThe, MonadExcept.throw,
+    simpa only [sailWhileFuelM, loopFuelExhausted, monadLift, MonadLiftT.monadLift,
+                MonadLift.monadLift,
+      ExceptT.lift, ExceptT.mk, Functor.map, EStateM.map, EStateM.bind, throw, throwThe,
+          MonadExcept.throw,
       MonadExceptOf.throw, EStateM.throw, pure, EStateM.pure, PostExcMERes] using hbt
   | succ n ih =>
     unfold sailWhileFuelM
@@ -342,7 +354,8 @@ local elab "ev_read_pstate_bind" : tactic => do
   let some lhs := args[4]? | failure
   let lhs := lhs.consumeMData
   let lhsFn := lhs.getAppFn.consumeMData
-  unless lhsFn.isConstOf ``ArmFull.readReg || lhsFn.isConstOf ``Sail.ConcurrencyInterfaceV1.PreSail.readReg do failure
+  unless lhsFn.isConstOf ``ArmFull.readReg || lhsFn.isConstOf
+      ``Sail.ConcurrencyInterfaceV1.PreSail.readReg do failure
   unless lhs.getAppArgs.any (fun a => a.consumeMData.isConstOf ``ArmFull.Register.PSTATE) do failure
   evalTactic (← `(tactic| refine pe_readPState_bind _ (fun _ _ => ?_)))
 
@@ -357,8 +370,12 @@ local macro "pe_steps" : tactic => `(tactic| repeat' (first
   | (ev_head Pure.pure; exact pe_pure _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.readReg; exact pe_read _)
   | (ev_head ArmFull.readReg; exact pe_read _)
-  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; first | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl) | (refine pe_writePState _ ?_; first | assumption | rfl))
-  | (ev_head ArmFull.writeReg; first | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl) | (refine pe_writePState _ ?_; first | assumption | rfl))
+  | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; first
+      | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl)
+      | (refine pe_writePState _ ?_; first | assumption | rfl))
+  | (ev_head ArmFull.writeReg; first
+      | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl)
+      | (refine pe_writePState _ ?_; first | assumption | rfl))
   | (ev_head ArmFull.occLabel; exact pe_occLabel _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.occLabel; exact pe_occLabel_pre _)
   | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.logEvent; exact pe_logEvent _)
@@ -386,7 +403,9 @@ local macro "pe_steps" : tactic => `(tactic| repeat' (first
   | (ev_head Functor.map; refine pe_map _ _ ?_)
   | (ev_head Eq.ndrec_symm; refine pe_cast _ _ ?_)
   | (ev_head List.forM; refine pe_forM _ _ (fun _ => ?_))
-  | (ev_head ForIn.forIn; first | (refine pe_intForIn _ _ _ (fun _ _ => ?_)) | (refine pe_forIn _ _ _ (fun _ _ => ?_)))
+  | (ev_head ForIn.forIn; first
+      | (refine pe_intForIn _ _ _ (fun _ _ => ?_))
+      | (refine pe_forIn _ _ _ (fun _ _ => ?_)))
   | (ev_head ArmFull.sailWhileFuelM; refine pe_while _ _ _ _ (fun _ => ?_) (fun _ => ?_))
   | (ev_head IntRange.forIn'.loop; refine pe_intLoop _ _ (fun _ _ _ => ?_) _ _ _)
   | (ev_head ArmFull.SailME.run; refine pe_runSME _ ?_)
@@ -516,8 +535,12 @@ theorem takeException_pe (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 6
     | (ev_head Pure.pure; exact pe_pure _)
     | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.readReg; exact pe_read _)
     | (ev_head ArmFull.readReg; exact pe_read _)
-    | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; first | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl) | (refine pe_writePState _ ?_; first | assumption | rfl))
-    | (ev_head ArmFull.writeReg; first | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl) | (refine pe_writePState _ ?_; first | assumption | rfl))
+    | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.writeReg; first
+        | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl)
+        | (refine pe_writePState _ ?_; first | assumption | rfl))
+    | (ev_head ArmFull.writeReg; first
+        | exact pe_write _ _ (fun _ => rfl) (fun _ => rfl)
+        | (refine pe_writePState _ ?_; first | assumption | rfl))
     | (ev_head ArmFull.occLabel; exact pe_occLabel _)
     | (ev_head Sail.ConcurrencyInterfaceV1.PreSail.occLabel; exact pe_occLabel_pre _)
     | (ev_head ArmFull.undefined_bitvector_at; exact pe_undefBV _ _)
@@ -525,8 +548,10 @@ theorem takeException_pe (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 6
     | (ev_head ArmFull.undefined_int_at; exact pe_undefInt _ _)
     | (ev_head ArmFull.assert; exact pe_assert _ _)
     | (ev_head ArmFull.Functions.BranchTo; refine branchTo_pe _ _ (by intro h; cases h) _)
-    | (ev_head ArmFull.Functions.AArch64_TakeExceptionInDebugState; exact takeExceptionInDebugState_pe _ _)
-    | (ev_head ArmFull.Functions.TakeUnmaskedPhysicalSErrorInterrupts; exact PEAuto.TakeUnmaskedPhysicalSErrorInterrupts _)
+    | (ev_head ArmFull.Functions.AArch64_TakeExceptionInDebugState;
+       exact takeExceptionInDebugState_pe _ _)
+    | (ev_head ArmFull.Functions.TakeUnmaskedPhysicalSErrorInterrupts;
+       exact PEAuto.TakeUnmaskedPhysicalSErrorInterrupts _)
     | (ev_head ArmFull.Functions.CheckExceptionCatch; exact checkExceptionCatch_pe _)
     | (ev_head ArmFull.Functions.EndOfInstruction; exact PEAuto.EndOfInstruction _)
     | (ev_head ArmFull.Functions.FailTransaction; exact failTransaction_pe _ _)
@@ -580,7 +605,8 @@ theorem takeException_noOk (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec
     | ev_hyp
     | (ev_head Bind.bind; refine noOk_bind_right (fun _ => ?_))
     | (ev_head ite; refine noOk_ite (fun _ => ?_) (fun _ => ?_))
-    | (ev_head ArmFull.Functions.AArch64_TakeExceptionInDebugState; exact takeExceptionInDebugState_noOk _ _)
+    | (ev_head ArmFull.Functions.AArch64_TakeExceptionInDebugState;
+       exact takeExceptionInDebugState_noOk _ _)
     | (ev_head ArmFull.Functions.EndOfInstruction; exact noOk_endOfInstruction)
     | ev_casesOn
     | ev_cases)

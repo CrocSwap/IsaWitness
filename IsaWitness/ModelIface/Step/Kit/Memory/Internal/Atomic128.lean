@@ -46,21 +46,26 @@ private theorem unknownBitsDirect_run (dsz : Nat) (m : BitVec dsz → SailM Unit
     simp only [Sail.BitVec.castWidth_eq]
     have hreg : s'.regs = s.regs := by
       unfold undefined_bitvector_at PreSail.undefined_bitvector_at PreSail.chooseAt at h
-      simp only [bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, pure, EStateM.pure, EStateM.Result.ok.injEq] at h
+      simp only [bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, pure,
+                 EStateM.pure, EStateM.Result.ok.injEq] at h
       rw [← h.2]; rfl
     exact hk v s' hreg
   | error e s' => simp only [h]
 
 
 theorem bigEndCfg_occ (site : Nat) :
-    IsaWitness.Std.Kit.Core.SuccessFrame.Preserves bigEndCfg (PreSail.occLabel site : SailM ChoiceLabel) := by
+    IsaWitness.Std.Kit.Core.SuccessFrame.Preserves bigEndCfg
+        (PreSail.occLabel site : SailM ChoiceLabel) :=
+      by
   intro s a t h; cases h; rfl
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1000000 in
-set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.LdstKit.Atomic128.bigEndCfg_occ" in
+set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.LdstKit.Atomic128.bigEndCfg_occ"
+    in
 source_success_projection_frame memAtomic128_bigEndCfg :
-  (fun (va : BitVec 64) (cmp op : BitVec 128) (acc : AccessDescriptor) => MemAtomic va cmp op acc) using bigEndCfg
+  (fun (va : BitVec 64) (cmp op : BitVec 128) (acc : AccessDescriptor) => MemAtomic va cmp op acc)
+      using bigEndCfg
 
 private theorem bigEndPre_of_cfg {s t : State} (h : bigEndCfg t = bigEndCfg s)
     (hp : bigEndPre s.regs) :
@@ -108,7 +113,8 @@ private theorem atomic128Body_run (deadSite : Nat) (op : Lse128Op) (acquire rele
       X_read Rt.toNat 64 >>= fun value1_name =>
       X_read Rt2.toNat 64 >>= fun value2_name =>
       CreateAccDescAtomicOp op.toMem acquire release (Rn.toNat != 31) >>= fun accdesc =>
-      (if (Rn.toNat == 31) = true then (do CheckSPAlignment (); SP_read ()) else X_read Rn.toNat 64) >>= fun address =>
+      (if (Rn.toNat == 31) = true then (do CheckSPAlignment (); SP_read ()) else X_read Rn.toNat
+       64) >>= fun address =>
       BigEndian accdesc.acctype >>= fun w__2 =>
       __UNKNOWN_bits 128 >>= fun comparevalue =>
       MemAtomic address comparevalue
@@ -125,22 +131,29 @@ private theorem atomic128Body_run (deadSite : Nat) (op : Lse128Op) (acquire rele
   simp only [Prog.run_bump, Prog.run_peek, accAtomicOpProg, accDescProg_run]
   refine (bind_dead _ _ s (bumpState deadSite s) default ⟨_, rfl⟩ (fun _ _ => rfl)).trans ?_
   have hm1 : MemReady (bumpState deadSite s) := memReady_of_regs_eq (s := s) rfl hm
-  refine (bind_okS (IsaWitness.Std.Regs.x_read64_total_spec Rt.toNat (bumpState deadSite s) Rt.isLt)).trans ?_
-  refine (bind_okS (IsaWitness.Std.Regs.x_read64_total_spec Rt2.toNat (bumpState deadSite s) Rt2.isLt)).trans ?_
+  refine (bind_okS
+          (IsaWitness.Std.Regs.x_read64_total_spec Rt.toNat (bumpState deadSite s) Rt.isLt)).trans
+          ?_
+  refine (bind_okS
+          (IsaWitness.Std.Regs.x_read64_total_spec Rt2.toNat (bumpState deadSite s) Rt2.isLt)).trans
+          ?_
   have hv1 : (if Rt.toNat = 31 then 0#64 else ((bumpState deadSite s).regs.gpr[Rt.toNat]?).getD 0) =
       storeData 64 Rt (bumpState deadSite s).regs := by
     by_cases hz : Rt.toNat = 31 <;> simp [storeData, hz]
-  have hv2 : (if Rt2.toNat = 31 then 0#64 else ((bumpState deadSite s).regs.gpr[Rt2.toNat]?).getD 0) =
+  have hv2 : (if Rt2.toNat = 31 then 0#64 else ((bumpState deadSite s).regs.gpr[Rt2.toNat]?).getD 0)
+      =
       storeData 64 Rt2 (bumpState deadSite s).regs := by
     by_cases hz : Rt2.toNat = 31 <;> simp [storeData, hz]
   rw [hv1, hv2]
   refine (bind_okS (createAccDescAtomicOp_run op.toMem acquire release (Rn.toNat != 31) _
     hm1.el0 hm1.noAArch32Above hm1.aa64el0 hm1.securityEncoding hm1.nRW)).trans ?_
-  have hmt : MemReady (skipState (accSites (bumpState deadSite s).regs) (bumpState 769 (bumpState deadSite s))) :=
+  have hmt : MemReady
+      (skipState (accSites (bumpState deadSite s).regs) (bumpState 769 (bumpState deadSite s))) :=
     memReady_of_regs_eq (by simp [skipState_regs, bump_regs]) hm1
   refine baseProg_run Rn _ _ _ hmt fun addr t' hreg => ?_
   have hm2 : MemReady t' := memReady_of_regs_eq hreg hmt
-  have hacc_t : (accAtomicOp0 op.toMem acquire release (Rn.toNat != 31) (adDraw (bumpState deadSite s))
+  have hacc_t :
+      (accAtomicOp0 op.toMem acquire release (Rn.toNat != 31) (adDraw (bumpState deadSite s))
       (bumpState deadSite s).regs).acctype = .AccessType_GPR := by
     simp [accAtomicOp0, newAccDescGPR0]
   rw [hacc_t]
@@ -154,10 +167,14 @@ private theorem atomic128Body_run (deadSite : Nat) (op : Lse128Op) (acquire rele
     have hpre2 : bigEndPre s2.regs := by
       rw [hreg2, bigEndState_regs]
       exact ⟨hm2.el0, hm2.nRW, hm2.noAArch32Above, hm2.aa64el0⟩
-    have hpre3 : bigEndPre s3.regs := bigEndPre_of_cfg (memAtomic128_bigEndCfg addr cmpVal _ _ s2 data s3 hmem) hpre2
-    have hst3 : skipState (regime0Sites (bumpState 739 s3).regs ++ [667]) (bumpState 739 s3) = bigEndState s3 := by
+    have hpre3 : bigEndPre s3.regs :=
+      bigEndPre_of_cfg (memAtomic128_bigEndCfg addr cmpVal _ _ s2 data s3 hmem) hpre2
+    have hst3 : skipState (regime0Sites (bumpState 739 s3).regs ++ [667]) (bumpState 739 s3) =
+        bigEndState s3 :=
+      by
       rw [skipState_append]; rfl
-    simp only [hmem, bigEndProg, Prog.run_bump, Prog.run_skip, hst3, Prog.run_peek, bigEndState_regs]
+    simp only [hmem, bigEndProg, Prog.run_bump, Prog.run_skip, hst3, Prog.run_peek,
+               bigEndState_regs]
     refine (bind_okS (bigEndian_run' .AccessType_GPR (by decide) s3 hpre3)).trans ?_
     cases bigEnd0 s3.regs
     · exact setX64_pair_run Rt Rt2 _ _ (bigEndState s3)

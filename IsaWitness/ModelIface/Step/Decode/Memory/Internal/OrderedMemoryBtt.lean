@@ -17,7 +17,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 open IsaWitness.Std.UserView.Btt
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Std.Mem IsaWitness.Std.LdstKit
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Std.Mem
+    IsaWitness.Std.LdstKit
 open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof IsaWitness.Std.Mem.Store
 open IsaWitness.Std.Exception
 open IsaWitness.Std.Forms.LoadStore.Ordered
@@ -69,7 +70,8 @@ private theorem orderedLoadDecode {F real : Type} [SailReal real] {form : Form}
   let cut := loadDecodeState form [] s
   have result := execute x cut (MemStep.memReady_decode _ _ (MemStep.memReady_of ready))
   rw [program] at result
-  exact (outcomes_of_eq result (orderedLoadProg_noME dsz regsize rn rt cut stack (memory ordinary))).2
+  exact (outcomes_of_eq result
+         (orderedLoadProg_noME dsz regsize rn rt cut stack (memory ordinary))).2
 
 private theorem orderedStoreDecode {F real : Type} [SailReal real] {form : Form}
     {encode : F → BitVec 32} {body : F → SailM Unit} {spec : BtiStep.ExecSpec F}
@@ -105,7 +107,8 @@ theorem ldar_btt {real : Type} [SailReal real] (x : LDAR.Fields) (s : State)
     (memory : let cut := loadDecodeState LDAR.form [] s
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       ∀ va before, SimdMemoryAddress x.Rn (orderedBaseState cut) va before →
-        let action := Mem_read va (dbytes (LDAR.dsz x)) (orderedAccess .MemOp_LOAD (x.Rn.toNat != 31) cut)
+        let action := Mem_read va (dbytes (LDAR.dsz x))
+            (orderedAccess .MemOp_LOAD (x.Rn.toNat != 31) cut)
         (∃ v t, action before = .ok v t) ∨
           ∃ t, action before = .error (.User (.Error_ExceptionTaken ())) t) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (LDAR.encode x)) s :=

@@ -35,7 +35,8 @@ theorem abortEntryTail_noSError {α : Type} (fault : FaultRecord) (target : BitV
     have classified := (Decode.takeException_user_eq target record ret offset recorded
       (.Error_SError b) t nonReset a64 error).1
     cases classified
-  · exact False.elim (Decode.takeException_noOk target record ret offset recorded value final returned)
+  · exact False.elim
+      (Decode.takeException_noOk target record ret offset recorded value final returned)
 
 end IsaWitness.Std.UserView
 end

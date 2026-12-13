@@ -46,7 +46,8 @@ private theorem flagQueryAnswers {α : Type} {reads : List Loc} {p : SailM α} {
     have observed := Kit.Core.ObservationFrame.success_projection
       IsaWitness.Std.Exception.rmte p frame u finish value h
     have kept : IsaWitness.Std.Exception.Drive.Same u finish := by
-      simpa only [IsaWitness.Std.Exception.Drive.Same, IsaWitness.Std.Exception.rmte, Prod.mk.injEq] using observed
+      simpa only [IsaWitness.Std.Exception.Drive.Same, IsaWitness.Std.Exception.rmte,
+                  Prod.mk.injEq] using observed
     exact ⟨finish, outcome.1 ▸ h, kept⟩
 
 private theorem flagsCycleReady (s : State) (flags : BitVec 4) (phase : CycleExecReady s)

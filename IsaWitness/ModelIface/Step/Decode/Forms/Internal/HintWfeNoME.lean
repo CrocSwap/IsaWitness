@@ -168,7 +168,8 @@ theorem wfeTail_eq (delay : Int) (seed : BitVec 2) (s : State)
     (.inr (.inl ⟨rfl, sameZ.symm ▸ enabled⟩))
   let mid := wfxTrapCheckState EL2 z
   have stable : mid.regs = s.regs := (wfxTrapCheckState_regs _ _).trans sameZ
-  have p3 (t : State) (same : t.regs = s.regs) : (Register.PSTATE.get t.regs).EL = EL0 := same.symm ▸ cfg.el0
+  have p3 (t : State) (same : t.regs = s.regs) : (Register.PSTATE.get t.regs).EL = EL0 :=
+    same.symm ▸ cfg.el0
   have has3 (t : State) (same : t.regs = s.regs) :
       HaveEL EL3 t = .ok (haveEL s.regs EL3) t := by rw [Regime.haveEL_run, same]
   have uDef : wfxTrapCheckState EL1 s = u := rfl
@@ -177,11 +178,13 @@ theorem wfeTail_eq (delay : Int) (seed : BitVec 2) (s : State)
   simp only [Bind.bind, EStateM.bind, PreSail.readReg_apply, p0, beq_self_eq_true, ↓reduceIte,
     pure, EStateM.pure, noDelay s rfl, ← kind, chk1, uDef]
   cases trap1 : wfxTrapControl true EL1 s.regs
-  · simp only [chk1, uDef, trap1, Bool.false_eq_true, ↓reduceIte, Bind.bind, EStateM.bind, PreSail.readReg_apply,
+  · simp only [chk1, uDef, trap1, Bool.false_eq_true, ↓reduceIte, Bind.bind, EStateM.bind,
+               PreSail.readReg_apply,
       p1, Bool.not_false, pure, EStateM.pure, beq_self_eq_true, en2]
     cases enabled : el2At s.regs
     · cases hv : haveEL s.regs EL3 <;>
-        simp (config := {decide := true}) only [enabled, hv, Bool.false_eq_true, ↓reduceIte, Bind.bind,
+        simp (config := {decide := true}) only [enabled, hv, Bool.false_eq_true, ↓reduceIte,
+                                                Bind.bind,
           EStateM.bind, PreSail.readReg_apply, has3 v sameV, p3 v sameV, noDelay v sameV, pure,
           EStateM.pure, Prod.snd, Bool.not_false, waitAction]
       all_goals try rfl
@@ -191,17 +194,21 @@ theorem wfeTail_eq (delay : Int) (seed : BitVec 2) (s : State)
           noDelay z sameZ, check2 enabled, midDef, Bind.bind, EStateM.bind, PreSail.readReg_apply]
         cases trap2 : wfxTrapControl true EL2 z.regs
         · cases hv : haveEL s.regs EL3 <;>
-            simp (config := {decide := true}) only [check2 enabled, midDef, trap2, hv, Bool.false_eq_true, ↓reduceIte,
+            simp (config := {decide := true}) only [check2 enabled, midDef, trap2, hv,
+                                                    Bool.false_eq_true, ↓reduceIte,
               Bind.bind, EStateM.bind, PreSail.readReg_apply, has3 mid stable, p3 mid stable,
               noDelay mid stable, pure, EStateM.pure, Prod.snd, Bool.not_false, waitAction]
           all_goals try rfl
           all_goals cases AArch64_CheckForWFxTrap EL3 (wfxType true) mid <;> rfl
         · obtain ⟨finish, took⟩ := trap EL2 mid stable (.inr (.inl ⟨rfl, enabled⟩))
-          simp only [check2 enabled, midDef, trap2, Bool.false_eq_true, ↓reduceIte, EStateM.bind, took]
+          simp only [check2 enabled, midDef, trap2, Bool.false_eq_true, ↓reduceIte, EStateM.bind,
+                     took]
       · cases hv : haveEL s.regs EL3 <;>
           simp (config := {decide := true}) only [enabled, hv, inHost, hosting,
-            Bool.not_true, Bool.false_eq_true, ↓reduceIte, Bind.bind, EStateM.bind, PreSail.readReg_apply,
-            has3 z sameZ, p3 z sameZ, noDelay z sameZ, pure, EStateM.pure, Prod.snd, Bool.not_false, waitAction]
+            Bool.not_true, Bool.false_eq_true, ↓reduceIte, Bind.bind, EStateM.bind,
+                PreSail.readReg_apply,
+            has3 z sameZ, p3 z sameZ, noDelay z sameZ, pure, EStateM.pure, Prod.snd, Bool.not_false,
+                waitAction]
         all_goals try rfl
         all_goals cases AArch64_CheckForWFxTrap EL3 (wfxType true) z <;> rfl
   · obtain ⟨finish, took⟩ := trap EL1 u sameU (.inl rfl)
@@ -252,10 +259,12 @@ theorem hintWfe_noME (delay : Int) (s : State)
         refine outcomes_of_eq ?_ (wfxCascade_noME true delay (middle (bumpState 8 d)) cfg trap)
         rw [← tail]
         simp only [start, Hint_WFE, Bind.bind, EStateM.bind, occLabel_run, aDef, bDef, cDef, dDef,
-          drawA, drawB, drawC, drawD, event, set, feature, probe, timeout, ended, middleDef, label734,
+          drawA, drawB, drawC, drawD, event, set, feature, probe, timeout, ended, middleDef,
+              label734,
           pure, EStateM.pure, Bool.false_eq_true, ↓reduceIte, wfeTail]
       · exact outcomes_of_eq (by simp only [start, Hint_WFE, Bind.bind, EStateM.bind, occLabel_run,
-          aDef, bDef, cDef, dDef, drawA, drawB, drawC, drawD, event, set, feature, probe, timeout, ended,
+          aDef, bDef, cDef, dDef, drawA, drawB, drawC, drawD, event, set, feature, probe, timeout,
+              ended,
           pure, EStateM.pure, Bool.false_eq_true, ↓reduceIte]) (skip (bumpState 8 d))
   · have actual : start s = .ok () cleared := by
       simp only [start, Hint_WFE, Bind.bind, EStateM.bind, occLabel_run, aDef, bDef, cDef, dDef,

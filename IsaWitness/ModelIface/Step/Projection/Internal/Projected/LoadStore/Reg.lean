@@ -14,29 +14,38 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 open IsaWitness.Std.UserView
 set_option autoImplicit false
 
-theorem IsaWitness.Std.Forms.LoadStore.LdrReg.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.LoadStore.LdrReg.witness.spec :=
+theorem IsaWitness.Std.Forms.LoadStore.LdrReg.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.LoadStore.LdrReg.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrReg.witness.spec IsaWitness.Std.Forms.LoadStore.LdrReg.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.LoadStore.LdrbReg.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.LoadStore.LdrbReg.witness.spec :=
+theorem IsaWitness.Std.Forms.LoadStore.LdrbReg.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.LoadStore.LdrbReg.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrbReg.witness.spec IsaWitness.Std.Forms.LoadStore.LdrbReg.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.LoadStore.LdrhReg.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.LoadStore.LdrhReg.witness.spec :=
+theorem IsaWitness.Std.Forms.LoadStore.LdrhReg.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.LoadStore.LdrhReg.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrhReg.witness.spec IsaWitness.Std.Forms.LoadStore.LdrhReg.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.LoadStore.LdrsbReg.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.LoadStore.LdrsbReg.witness.spec :=
+theorem IsaWitness.Std.Forms.LoadStore.LdrsbReg.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.LoadStore.LdrsbReg.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrsbReg.witness.spec IsaWitness.Std.Forms.LoadStore.LdrsbReg.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.LoadStore.LdrshReg.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.LoadStore.LdrshReg.witness.spec :=
+theorem IsaWitness.Std.Forms.LoadStore.LdrshReg.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.LoadStore.LdrshReg.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrshReg.witness.spec IsaWitness.Std.Forms.LoadStore.LdrshReg.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.LoadStore.LdrswReg.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.LoadStore.LdrswReg.witness.spec :=
+theorem IsaWitness.Std.Forms.LoadStore.LdrswReg.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.LoadStore.LdrswReg.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.LdrswReg.witness.spec IsaWitness.Std.Forms.LoadStore.LdrswReg.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.LoadStore.StrReg.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.LoadStore.StrReg.witness.spec :=
+theorem IsaWitness.Std.Forms.LoadStore.StrReg.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.LoadStore.StrReg.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.StrReg.witness.spec IsaWitness.Std.Forms.LoadStore.StrReg.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.LoadStore.StrbReg.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.LoadStore.StrbReg.witness.spec :=
+theorem IsaWitness.Std.Forms.LoadStore.StrbReg.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.LoadStore.StrbReg.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.StrbReg.witness.spec IsaWitness.Std.Forms.LoadStore.StrbReg.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.LoadStore.StrhReg.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.LoadStore.StrhReg.witness.spec :=
+theorem IsaWitness.Std.Forms.LoadStore.StrhReg.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.LoadStore.StrhReg.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.LoadStore.StrhReg.witness.spec IsaWitness.Std.Forms.LoadStore.StrhReg.witness.effects (by decide +kernel)

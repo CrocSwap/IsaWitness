@@ -23,7 +23,8 @@ set_option maxHeartbeats 2000000
 
 source_projection_frame catchPre_rmte : catchPre using rmte
 
-/-- With no exception catch configured, the halting tail of the catch check does nothing but draw. -/
+/-- With no exception catch configured, the halting tail of the catch check does nothing but draw.
+    -/
 private theorem catchRest_quiet_log (e : Bool) (ss : SecurityState) (w : Bool) (u : State)
     (hq : (u.regs.bank_BitVec_64 .OSECCR_EL1).extractLsb' 0 32 = 0#32) :
     ∃ v, catchRest e ss w u = .ok () v ∧ rmte v = rmte u := by
@@ -37,13 +38,16 @@ private theorem catchRest_quiet_log (e : Bool) (ss : SecurityState) (w : Bool) (
     have hbr : (bumpState 704 u).regs = u.regs := rfl
     refine ⟨bumpState 704 u, ?_, rfl⟩
     rcases hf : featureAt u.regs .FEAT_Debugv8p2 <;>
-    simp [catchRest, bind, EStateM.bind, occLabel_run, hb, isFeatureImplemented_run, HaveExtendedECDebugEvents,
-      EDECCR_read, readReg, PreSail.readReg, pure, EStateM.pure, get, getThe, MonadStateOf.get, EStateM.get,
+    simp [catchRest, bind, EStateM.bind, occLabel_run, hb, isFeatureImplemented_run,
+          HaveExtendedECDebugEvents,
+      EDECCR_read, readReg, PreSail.readReg, pure, EStateM.pure, get, getThe, MonadStateOf.get,
+          EStateM.get,
       hf, hE, hbr, Sail.BitVec.access]
     all_goals (repeat rw [zb32])
     all_goals (rw [ite_eq_right (by revert e; decide)]; rfl)
 
-/-- **Catch check under CatchQuiet.** With `OSECCR_EL1[31:0] = 0` at the state where the check runs, the catch check
+/-- **Catch check under CatchQuiet.** With `OSECCR_EL1[31:0] = 0` at the state where the check runs,
+    the catch check
 raises no architectural exception, and on success keeps registers, memory and tags. -/
 theorem catch_quiet_log (u : State)
     (hq : (u.regs.bank_BitVec_64 .OSECCR_EL1).extractLsb' 0 32 = 0#32) :
@@ -60,7 +64,8 @@ theorem catch_quiet_log (u : State)
       have : u1.regs = u.regs := congrArg Prod.fst hr
       rw [this]; exact hq
     obtain ⟨v, hv, hvr⟩ := catchRest_quiet_log true p.1 p.2 u1 hq1
-    show (∀ e t, catchRest true p.1 p.2 u1 ≠ .error (.User e) t) ∧ ∀ t, catchRest true p.1 p.2 u1 = .ok () t → rmte t = rmte u
+    show (∀ e t, catchRest true p.1 p.2 u1 ≠ .error (.User e) t) ∧ ∀ t, catchRest true p.1 p.2 u1 =
+        .ok () t → rmte t = rmte u
     rw [hv]
     refine ⟨fun e t h => (nomatch h), fun t h => ?_⟩
     cases h

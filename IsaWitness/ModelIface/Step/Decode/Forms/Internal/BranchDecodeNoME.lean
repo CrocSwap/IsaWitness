@@ -4,7 +4,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchDecodeCatalogue
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -15,6 +14,13 @@ open IsaWitness.Std IsaWitness.Std.UserView
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
+
+/-- A raw decoder row excludes internal model errors under its architectural prerequisites. -/
+def BranchDecodeForm.NoModelError {context : State → Prop} (row : BranchDecodeForm context) : Prop
+    :=
+  ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : row.fields) (s : State),
+    UserReady row.form s → Debug.Off s → ThisInstrA64 s.regs → context s → row.cfg x s →
+    NoME (__DecodeExecute (real := real) .__A64 (row.encode x)) s
 
 theorem decodeRows_noME_cons {context : State → Prop} {head : BranchDecodeForm context}
     {tail : List (BranchDecodeForm context)} (clean : head.NoModelError)

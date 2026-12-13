@@ -14,185 +14,246 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 open IsaWitness.Std.UserView
 set_option autoImplicit false
 
-theorem IsaWitness.Std.Forms.SimdFpImmediate.LdrPost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpImmediate.LdrPost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpImmediate.LdrPost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpImmediate.LdrPost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpImmediate.LdrPost.witness.spec IsaWitness.Std.Forms.SimdFpImmediate.LdrPost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpImmediate.LdrPre.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpImmediate.LdrPre.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpImmediate.LdrPre.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpImmediate.LdrPre.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpImmediate.LdrPre.witness.spec IsaWitness.Std.Forms.SimdFpImmediate.LdrPre.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpImmediate.Ldur.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpImmediate.Ldur.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpImmediate.Ldur.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpImmediate.Ldur.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpImmediate.Ldur.witness.spec IsaWitness.Std.Forms.SimdFpImmediate.Ldur.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpImmediate.StrPost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpImmediate.StrPost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpImmediate.StrPost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpImmediate.StrPost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpImmediate.StrPost.witness.spec IsaWitness.Std.Forms.SimdFpImmediate.StrPost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpImmediate.StrPre.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpImmediate.StrPre.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpImmediate.StrPre.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpImmediate.StrPre.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpImmediate.StrPre.witness.spec IsaWitness.Std.Forms.SimdFpImmediate.StrPre.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpImmediate.Stur.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpImmediate.Stur.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpImmediate.Stur.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpImmediate.Stur.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpImmediate.Stur.witness.spec IsaWitness.Std.Forms.SimdFpImmediate.Stur.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpLiteral.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpLiteral.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpLiteral.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpLiteral.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpLiteral.witness.spec IsaWitness.Std.Forms.SimdFpLiteral.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpOrdered.Ldapur.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpOrdered.Ldapur.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpOrdered.Ldapur.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpOrdered.Ldapur.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpOrdered.Ldapur.witness.spec IsaWitness.Std.Forms.SimdFpOrdered.Ldapur.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpOrdered.Stlur.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpOrdered.Stlur.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpOrdered.Stlur.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpOrdered.Stlur.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpOrdered.Stlur.witness.spec IsaWitness.Std.Forms.SimdFpOrdered.Stlur.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpPair.Ldnp.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpPair.Ldnp.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpPair.Ldnp.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpPair.Ldnp.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpPair.Ldnp.witness.spec IsaWitness.Std.Forms.SimdFpPair.Ldnp.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpPair.LdpOffset.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpPair.LdpOffset.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpPair.LdpOffset.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpPair.LdpOffset.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpPair.LdpOffset.witness.spec IsaWitness.Std.Forms.SimdFpPair.LdpOffset.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpPair.LdpPost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpPair.LdpPost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpPair.LdpPost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpPair.LdpPost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpPair.LdpPost.witness.spec IsaWitness.Std.Forms.SimdFpPair.LdpPost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpPair.LdpPre.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpPair.LdpPre.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpPair.LdpPre.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpPair.LdpPre.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpPair.LdpPre.witness.spec IsaWitness.Std.Forms.SimdFpPair.LdpPre.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpPair.Stnp.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpPair.Stnp.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpPair.Stnp.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpPair.Stnp.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpPair.Stnp.witness.spec IsaWitness.Std.Forms.SimdFpPair.Stnp.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpPair.StpOffset.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpPair.StpOffset.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpPair.StpOffset.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpPair.StpOffset.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpPair.StpOffset.witness.spec IsaWitness.Std.Forms.SimdFpPair.StpOffset.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpPair.StpPost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpPair.StpPost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpPair.StpPost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpPair.StpPost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpPair.StpPost.witness.spec IsaWitness.Std.Forms.SimdFpPair.StpPost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpPair.StpPre.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpPair.StpPre.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpPair.StpPre.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpPair.StpPre.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpPair.StpPre.witness.spec IsaWitness.Std.Forms.SimdFpPair.StpPre.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpRegister.Ldr.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpRegister.Ldr.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpRegister.Ldr.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpRegister.Ldr.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpRegister.Ldr.witness.spec IsaWitness.Std.Forms.SimdFpRegister.Ldr.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpRegister.Str.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpRegister.Str.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpRegister.Str.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpRegister.Str.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpRegister.Str.witness.spec IsaWitness.Std.Forms.SimdFpRegister.Str.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpUnsigned.Ldr.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpUnsigned.Ldr.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpUnsigned.Ldr.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpUnsigned.Ldr.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpUnsigned.Ldr.witness.spec IsaWitness.Std.Forms.SimdFpUnsigned.Ldr.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdFpUnsigned.Str.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdFpUnsigned.Str.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdFpUnsigned.Str.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdFpUnsigned.Str.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdFpUnsigned.Str.witness.spec IsaWitness.Std.Forms.SimdFpUnsigned.Str.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld1.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld1.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld1.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld1.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld1.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld1.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld1Lane.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld1Lane.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld1Lane.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld1Lane.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld1Lane.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld1Lane.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld1LanePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld1LanePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld1LanePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld1LanePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld1LanePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld1LanePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld1MultiplePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld1MultiplePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld1MultiplePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld1MultiplePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld1MultiplePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld1MultiplePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld1Replicate.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld1Replicate.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld1Replicate.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld1Replicate.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld1Replicate.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld1Replicate.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld1ReplicatePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld1ReplicatePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld1ReplicatePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld1ReplicatePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld1ReplicatePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld1ReplicatePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld2.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld2.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld2.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld2.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld2.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld2.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld2Lane.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld2Lane.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld2Lane.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld2Lane.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld2Lane.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld2Lane.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld2LanePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld2LanePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld2LanePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld2LanePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld2LanePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld2LanePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld2MultiplePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld2MultiplePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld2MultiplePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld2MultiplePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld2MultiplePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld2MultiplePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld2Replicate.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld2Replicate.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld2Replicate.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld2Replicate.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld2Replicate.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld2Replicate.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld2ReplicatePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld2ReplicatePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld2ReplicatePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld2ReplicatePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld2ReplicatePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld2ReplicatePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld3.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld3.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld3.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld3.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld3.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld3.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld3Lane.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld3Lane.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld3Lane.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld3Lane.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld3Lane.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld3Lane.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld3LanePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld3LanePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld3LanePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld3LanePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld3LanePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld3LanePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld3MultiplePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld3MultiplePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld3MultiplePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld3MultiplePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld3MultiplePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld3MultiplePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld3Replicate.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld3Replicate.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld3Replicate.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld3Replicate.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld3Replicate.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld3Replicate.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld3ReplicatePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld3ReplicatePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld3ReplicatePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld3ReplicatePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld3ReplicatePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld3ReplicatePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld4.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld4.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld4.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld4.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld4.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld4.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld4Lane.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld4Lane.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld4Lane.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld4Lane.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld4Lane.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld4Lane.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld4LanePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld4LanePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld4LanePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld4LanePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld4LanePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld4LanePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld4MultiplePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld4MultiplePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld4MultiplePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld4MultiplePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld4MultiplePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld4MultiplePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld4Replicate.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld4Replicate.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld4Replicate.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld4Replicate.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld4Replicate.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld4Replicate.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.Ld4ReplicatePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.Ld4ReplicatePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.Ld4ReplicatePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.Ld4ReplicatePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.Ld4ReplicatePost.witness.spec IsaWitness.Std.Forms.SimdStructure.Ld4ReplicatePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St1.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St1.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St1.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St1.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St1.witness.spec IsaWitness.Std.Forms.SimdStructure.St1.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St1Lane.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St1Lane.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St1Lane.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St1Lane.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St1Lane.witness.spec IsaWitness.Std.Forms.SimdStructure.St1Lane.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St1LanePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St1LanePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St1LanePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St1LanePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St1LanePost.witness.spec IsaWitness.Std.Forms.SimdStructure.St1LanePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St1MultiplePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St1MultiplePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St1MultiplePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St1MultiplePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St1MultiplePost.witness.spec IsaWitness.Std.Forms.SimdStructure.St1MultiplePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St2.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St2.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St2.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St2.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St2.witness.spec IsaWitness.Std.Forms.SimdStructure.St2.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St2Lane.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St2Lane.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St2Lane.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St2Lane.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St2Lane.witness.spec IsaWitness.Std.Forms.SimdStructure.St2Lane.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St2LanePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St2LanePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St2LanePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St2LanePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St2LanePost.witness.spec IsaWitness.Std.Forms.SimdStructure.St2LanePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St2MultiplePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St2MultiplePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St2MultiplePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St2MultiplePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St2MultiplePost.witness.spec IsaWitness.Std.Forms.SimdStructure.St2MultiplePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St3.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St3.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St3.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St3.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St3.witness.spec IsaWitness.Std.Forms.SimdStructure.St3.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St3Lane.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St3Lane.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St3Lane.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St3Lane.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St3Lane.witness.spec IsaWitness.Std.Forms.SimdStructure.St3Lane.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St3LanePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St3LanePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St3LanePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St3LanePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St3LanePost.witness.spec IsaWitness.Std.Forms.SimdStructure.St3LanePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St3MultiplePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St3MultiplePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St3MultiplePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St3MultiplePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St3MultiplePost.witness.spec IsaWitness.Std.Forms.SimdStructure.St3MultiplePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St4.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St4.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St4.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St4.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St4.witness.spec IsaWitness.Std.Forms.SimdStructure.St4.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St4Lane.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St4Lane.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St4Lane.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St4Lane.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St4Lane.witness.spec IsaWitness.Std.Forms.SimdStructure.St4Lane.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St4LanePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St4LanePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St4LanePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St4LanePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St4LanePost.witness.spec IsaWitness.Std.Forms.SimdStructure.St4LanePost.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.SimdStructure.St4MultiplePost.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.SimdStructure.St4MultiplePost.witness.spec :=
+theorem IsaWitness.Std.Forms.SimdStructure.St4MultiplePost.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.SimdStructure.St4MultiplePost.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.SimdStructure.St4MultiplePost.witness.spec IsaWitness.Std.Forms.SimdStructure.St4MultiplePost.witness.effects (by decide +kernel)

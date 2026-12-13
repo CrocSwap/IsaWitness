@@ -35,11 +35,13 @@ theorem trapSyndrome_keeps (word : BitVec 32) (s : State) :
     ∃ record, Keeps (AArch64_SystemAccessTrapSyndrome word 24) s record ∧
       record.exceptype = .Exception_SystemRegisterTrap ∧ record.pavalid = false := by
   let t := bumpState 2414 s
-  have report : ∃ record : ExceptionRecord, Keeps (ExceptionSyndrome .Exception_SystemRegisterTrap) t record ∧
+  have report : ∃ record : ExceptionRecord, Keeps (ExceptionSyndrome .Exception_SystemRegisterTrap)
+      t record ∧
       record.exceptype = .Exception_SystemRegisterTrap ∧ record.pavalid = false :=
     ⟨_, ⟨_, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
   obtain ⟨record, produced, kind, noPa⟩ := report
-  have drawn : ∃ discarded, (do let l ← PreSail.occLabel 2414; undefined_ExceptionRecord l () : SailM ExceptionRecord) s =
+  have drawn : ∃ discarded, (do let l ← PreSail.occLabel 2414; undefined_ExceptionRecord l () :
+                             SailM ExceptionRecord) s =
       .ok discarded t := ⟨_, rfl⟩
   obtain ⟨_, exactDraw⟩ := drawn
   obtain ⟨before, selected, same⟩ := produced
@@ -83,12 +85,14 @@ theorem systemTrap_handoff (target : BitVec 2) (s : State)
       Bool.and_self, ↓reduceIte, PreSail.readReg_apply, pstate_get, el0, lower]
   unfold AArch64_SystemAccessTrap
   refine lead_bindv ⟨s, gate, rfl, rfl, rfl, rfl⟩ fun t same => ?_
-  have passed : ArmFull.assert true "sail-inputs/03-v8_base.sail:33923.86-33923.87" t = .ok () t := rfl
+  have passed : ArmFull.assert true "sail-inputs/03-v8_base.sail:33923.86-33923.87" t = .ok () t :=
+    rfl
   refine lr_keep same ⟨t, passed, rfl, rfl, rfl, rfl⟩ fun u stable => ?_
   refine lr (x := ThisInstrAddr 64) stable (pcQuery s) fun v afterPC => ?_
   refine lr (x := ThisInstr ()) afterPC (wordQuery s) fun u stable => ?_
   obtain ⟨record, produced, kind, noPa⟩ := trapSyndrome_keeps (Register.«__ThisInstr».get s.regs) u
-  refine lr_keep (x := AArch64_SystemAccessTrapSyndrome (Register.«__ThisInstr».get s.regs) 24) (v := record)
+  refine lr_keep (x := AArch64_SystemAccessTrapSyndrome (Register.«__ThisInstr».get s.regs) 24)
+      (v := record)
     stable produced fun before _ => ?_
   let action : SailM Unit := AArch64_TakeException target record s.regs._PC 0
   change Lead action before _

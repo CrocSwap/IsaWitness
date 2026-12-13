@@ -14,26 +14,34 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 open IsaWitness.Std.UserView
 set_option autoImplicit false
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.Cnt.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.Cnt.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.Cnt.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.Cnt.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.Cnt.witness.spec IsaWitness.Std.Forms.VectorArithmetic.Cnt.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.MlaElement.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.MlaElement.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.MlaElement.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.MlaElement.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.MlaElement.witness.spec IsaWitness.Std.Forms.VectorArithmetic.MlaElement.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.MlaVector.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.MlaVector.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.MlaVector.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.MlaVector.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.MlaVector.witness.spec IsaWitness.Std.Forms.VectorArithmetic.MlaVector.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.MlsElement.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.MlsElement.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.MlsElement.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.MlsElement.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.MlsElement.witness.spec IsaWitness.Std.Forms.VectorArithmetic.MlsElement.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.MlsVector.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.MlsVector.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.MlsVector.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.MlsVector.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.MlsVector.witness.spec IsaWitness.Std.Forms.VectorArithmetic.MlsVector.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.MulElement.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.MulElement.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.MulElement.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.MulElement.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.MulElement.witness.spec IsaWitness.Std.Forms.VectorArithmetic.MulElement.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.MulVector.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.MulVector.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.MulVector.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.MulVector.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.MulVector.witness.spec IsaWitness.Std.Forms.VectorArithmetic.MulVector.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorArithmetic.NegScalar.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorArithmetic.NegScalar.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorArithmetic.NegScalar.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorArithmetic.NegScalar.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorArithmetic.NegScalar.witness.spec IsaWitness.Std.Forms.VectorArithmetic.NegScalar.witness.effects (by decide +kernel)

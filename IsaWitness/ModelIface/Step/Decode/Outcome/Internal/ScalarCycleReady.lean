@@ -22,7 +22,8 @@ set_option maxRecDepth 24000
 set_option maxHeartbeats 2000000
 
 def branchPhaseWrites : List Loc :=
-  [.field ._PC, .field .__BranchTaken, .field .Branchtypetaken, .bBool .__last_branch_valid, .field .BTypeNext, .field .SP_EL0]
+  [.field ._PC, .field .__BranchTaken, .field .Branchtypetaken, .bBool .__last_branch_valid,
+   .field .BTypeNext, .field .SP_EL0]
 
 private theorem decoderReadAgreement (l : Loc)
     (allowed : l = .bInt .SEE ∨ (∃ d, l = .gpr d) ∨ l ∈ branchPhaseWrites) (r before : Regs) :
@@ -35,7 +36,8 @@ private theorem decoderReadAgreement (l : Loc)
       rcases allowed with rfl | ⟨d, rfl⟩ | branch
       · exact List.all_eq_true.mp checked.2 _ member
       · exact List.all_eq_true.mp (checked.1 d) _ member
-      · have allBranches : branchReads.all (fun r => branchPhaseWrites.all (fun w => !LocAlg.overlap r w)) = true :=
+      · have allBranches : branchReads.all (fun r => branchPhaseWrites.all
+                                            (fun w => !LocAlg.overlap r w)) = true :=
           by decide +kernel
         exact List.all_eq_true.mp (List.all_eq_true.mp allBranches read member) l branch
     cases h : LocAlg.overlap read l <;> simp_all
@@ -99,7 +101,8 @@ theorem cycleExecReady_writeX64 (s : State) (phase : CycleExecReady s) (d : BitV
     let l : Loc := .gpr ⟨d.toNat, index⟩
     have update : l.copy (writeX64 d v s.regs) s.regs = writeX64 d v s.regs := by
       simp [l, writeX64, zero, Loc.copy, Vector.setIfInBounds, Array.setIfInBounds, index]
-    have kept := cycleExecReady_decoderData s (writeX64 d v s.regs) l (Or.inr (Or.inl ⟨_, rfl⟩)) phase
+    have kept := cycleExecReady_decoderData s (writeX64 d v s.regs) l (Or.inr (Or.inl ⟨_, rfl⟩))
+        phase
       ((cycleExecReady_iff s).1 phase).1.btt
     rw [update] at kept
     exact kept
@@ -152,7 +155,8 @@ theorem cycleExecReady_branchTaken (s : State) (taken : Bool) (phase : CycleExec
 
 theorem cycleExecReady_lastBranchValid (s : State) (valid : Bool) (phase : CycleExecReady s) :
     CycleExecReady {s with regs := Register.__last_branch_valid.set valid s.regs} :=
-  cycleExecReady_decoderData s (Register.__last_branch_valid.set valid s.regs) (.bBool .__last_branch_valid)
+  cycleExecReady_decoderData s (Register.__last_branch_valid.set valid s.regs)
+      (.bBool .__last_branch_valid)
     (Or.inr (Or.inr (by decide))) phase ((cycleExecReady_iff s).1 phase).1.btt
 
 theorem cycleExecReady_branchTypeNext (s : State) (bits : BitVec 2) (phase : CycleExecReady s) :

@@ -18,7 +18,9 @@ set_option maxRecDepth 4096
 
 set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_events" in
 source_projection_frame WalkEvents.ArmFull.Functions.AArch64_S1NextWalkStateTable :
-  (fun (a0 : Nat) (a1 : TTWState) (a2 : Bool) (a3 : Regime) (a4 : S1TTWParams) (a5 : BitVec a0) => @AArch64_S1NextWalkStateTable a0 a1 a2 a3 a4 a5) using eventsObs
+  (fun (a0 : Nat) (a1 : TTWState) (a2 : Bool) (a3 : Regime) (a4 : S1TTWParams) (a5 : BitVec a0) =>
+   @AArch64_S1NextWalkStateTable a0 a1 a2 a3 a4 a5)
+      using eventsObs
 
 end IsaWitness.Std.Leak
 end

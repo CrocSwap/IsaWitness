@@ -43,7 +43,10 @@ theorem precisionConvert_safe {real : Type} [SailReal real] [SailReal.Laws real]
     (src dst : Format) (op : BitVec src.bits) (ctrl : BitVec 64) :
     SafeRaises (Precision.convert (real := real) src dst op ctrl) := by
   unfold Precision.convert Precision.convertWithMode Precision.convertBody
-  repeat' first | exact unpackCV_safe _ _ _ | exact afterUnpack_safe _ _ _ _ _ _ | fp_value_safe_step
+  repeat' first
+      | exact unpackCV_safe _ _ _
+      | exact afterUnpack_safe _ _ _ _ _ _
+      | fp_value_safe_step
 
 theorem intToFloatAt_safe {real : Type} [SailReal real] [SailReal.Laws real]
     (fmt : Format) (size : Convert.IntSize) (unsigned : Bool) (value : BitVec size.bits)

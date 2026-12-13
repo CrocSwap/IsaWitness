@@ -8,7 +8,6 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Copy
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -16,7 +15,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionBrbeAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 open IsaWitness.Std.SimdAccess IsaWitness.Std.Regime
 open IsaWitness.Std.UserView (ResRel)
 set_option autoImplicit false
@@ -24,6 +24,20 @@ set_option maxHeartbeats 3500000
 set_option maxRecDepth 24000
 
 @[expose] public section
+
+@[expose] def enableReads : List Loc :=
+  (regimeReads ++ Mem.CallFootprintCore.allPStateLocs ++
+    [.bBitVec_64 .BRBFCR_EL1, .bBitVec_64 .MDCR_EL3, .bBitVec_64 .BRBCR_EL1,
+     .bBitVec_64 .BRBCR_EL2, .bBitVec_64 .TCR_EL1, .bBitVec_64 .TCR_EL2, .bBitVec_64 .TCR_EL3,
+     .bBitVec_64 .BRBIDR0_EL1, .bInt .NUM_BRBE_RECORDS,
+     .bInt .__cycle_count,
+     .bInt .__last_cycle_count,
+     .bBool .__last_branch_valid,
+     .field .TSTATE,
+     .bVector_BitVec_64_64 .Records_SRC,
+     .bVector_BitVec_64_64 .Records_TGT,
+     .bVector_BitVec_64_64
+         .Records_INF]) ++ IsaWitness.Std.UserView.ExceptionPmuAgreement.enableReads
 
 def EnableAgreement {α : Type} (p : SailM α) : Prop := ActionRequires enableReads p
 

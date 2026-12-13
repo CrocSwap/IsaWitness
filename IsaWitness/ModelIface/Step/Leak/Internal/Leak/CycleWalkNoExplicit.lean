@@ -11,23 +11,31 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEventsBase
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.checkDebug_events
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.speStart_events
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.speStop_events
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.s1CheckPermissions_events
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.s1CheckPermissions_events
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.createAccDescGPR_events
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.createAccDescExLDST_events
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.createAccDescExLDST_events
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.writeGic_events
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.gicAck_events
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.CreateAccDescTTEUpdate
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_BlocknTFaults
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_ContiguousBitFaults
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_DecodeDescriptorType
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_ContiguousBitFaults
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_DecodeDescriptorType
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_OAOutOfRange
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1AMECFault
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1DCacheEnabled
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1EPD
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1InitialTTWState
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1NextWalkStateLeaf
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1NextWalkStateTable
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1SLTTEntryAddress
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1InitialTTWState
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1NextWalkStateLeaf
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1NextWalkStateTable
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1SLTTEntryAddress
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_TTEntryAddress
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_TTWalkMECID
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.ContiguousSize
@@ -36,35 +44,48 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.EL2E
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.__IMPDEF_boolean
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.NormalNCMemAttr
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.StageOA
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.__UNKNOWN_AddressDescriptor
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.__UNKNOWN_AddressDescriptor
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.__UNKNOWN_TTWState
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.__UNKNOWN_bits
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_AddressDescriptor
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_AddressDescriptor
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_DescriptorType
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_FaultRecord
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_PhysMemRetStatus
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_PhysMemRetStatus
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_TLBContext
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_TLBRecord
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_GenerateDebugExceptions
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_GenerateDebugExceptionsFrom
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_GenerateDebugExceptions
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_GenerateDebugExceptionsFrom
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_GetS1TTWParams
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_GetTranslationStartInfo
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_GetTranslationStartInfo
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_MaxTxSZ
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1CheckPermissions
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1CheckPermissions
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1DisabledOutput
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1Enabled
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1HasAlignmentFault
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1HasAlignmentFault
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1ICacheEnabled
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1MinTxSZ
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1OutputMECID
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_S1TxSZFaults
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_SettingAccessFlagPermitted
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_SettingDirtyStatePermitted
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.ConstrainUnpredictableBool
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_SettingAccessFlagPermitted
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.AArch64_SettingDirtyStatePermitted
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.ConstrainUnpredictableBool
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.CreateAddressDescriptor
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.CreateFaultyAddressDescriptor
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.CreateFaultyAddressDescriptor
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.CurrentSecurityState
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.HaltOnBreakpointOrWatchpoint
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.HaltOnBreakpointOrWatchpoint
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.HaltingAllowed
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.HaveMTE2Ext
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.HaveRME
@@ -74,8 +95,10 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.NoFa
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.S1TLBLookup
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.SetInGuardedPage
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.TranslationRegime
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_AccessDescriptor
-public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_MemoryAttributes
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_AccessDescriptor
+public import
+    IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_MemoryAttributes
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_SecurityState
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_TLBLine
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.undefined_TTWState
@@ -94,7 +117,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleWalkNoExplicit`: Non-explicit event discipline for page-table walks
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleWalkNoExplicit`: Non-explicit event discipline
+    for page-table walks
 
 Proves that page-table walk operations (`PhysMemRead` / `PhysMemWrite` with `AccessType_TTW`,
 `gic_read_ram`, `__ReadGIC`, `__WriteGIC`, and the pure query/debug leaves of
@@ -203,7 +227,8 @@ theorem WalkNoExplicit.logEvent (e : Event) (h : NonGicNonExplicit e) :
   simp only [PreSail.logEvent, modify, modifyGet, MonadStateOf.modifyGet, EStateM.modifyGet,
     EStateM.Result.ok.injEq] at hr
   rcases hr with ⟨_, rfl⟩
-  have ha : ({ s with events := s.events.push e } : State).events.toList = s.events.toList ++ [e] := by
+  have ha : ({ s with events := s.events.push e } : State).events.toList = s.events.toList ++ [e] :=
+      by
     simp [Array.toList_push]
   refine ⟨EventsPrefix.of_append ha, ?_⟩
   rw [eventDelta_of_append ha]
@@ -289,7 +314,9 @@ theorem physMemRead_ttw_walkNoExplicit (ad : AddressDescriptor) (n : Nat) (acc :
   · exact WalkNoExplicit.bind (readGic_walkNoExplicit _) fun _ => WalkNoExplicit.pure _
   · split
     · exact WalkNoExplicit.pure _
-    · refine WalkNoExplicit.bind (m := PreSail.sail_mem_read (read_request acc ti n ad.vaddress ad.paddress.address)) ?_ (fun _ => WalkNoExplicit.pure _)
+    · refine WalkNoExplicit.bind (m := PreSail.sail_mem_read
+                                  (read_request acc ti n ad.vaddress ad.paddress.address)) ?_
+                                  (fun _ => WalkNoExplicit.pure _)
       intro s res u o
       let req := read_request acc ti n ad.vaddress ad.paddress.address
       have heq := sail_mem_read_state_eq req s u res o
@@ -315,7 +342,9 @@ theorem physMemWrite_ttw_walkNoExplicit (ad : AddressDescriptor) (n : Nat) (acc 
       WalkNoExplicit.pure _
   · split
     · exact WalkNoExplicit.pure _
-    · refine WalkNoExplicit.bind (m := PreSail.sail_mem_write (write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v))) ?_ (fun _ => WalkNoExplicit.pure _)
+    · refine WalkNoExplicit.bind (m := PreSail.sail_mem_write
+                                  (write_request acc ti n ad.vaddress ad.paddress.address
+                                   (Sail.BitVec.castWidth v))) ?_ (fun _ => WalkNoExplicit.pure _)
       intro s res u o
       let req := write_request acc ti n ad.vaddress ad.paddress.address (Sail.BitVec.castWidth v)
       have hrun := Mem.Store.sailMemWrite_run req (Sail.BitVec.castWidth v) rfl s
@@ -325,7 +354,8 @@ theorem physMemWrite_ttw_walkNoExplicit (ad : AddressDescriptor) (n : Nat) (acc 
       have hak : req.access_kind = .AK_ttw () := accessKind_ttw acc httw
       have ha : u.events.toList =
           s.events.toList ++
-            [Event.memWrite req.pa.toNat n (Option.map (fun x => x.toNat) req.va) (.AK_ttw ()) req.value req.tag] := by
+            [Event.memWrite req.pa.toNat n (Option.map (fun x => x.toNat) req.va) (.AK_ttw ()) req.value req.tag] :=
+              by
         rw [hu, hak]; simp [Array.toList_push]
       refine ⟨EventsPrefix.of_append ha, ?_⟩
       rw [eventDelta_of_append ha]
@@ -362,7 +392,8 @@ theorem ScopedWalkNoExplicit.pure {α : Type} {scope : State → Prop} (a : α) 
     ScopedWalkNoExplicit scope (Pure.pure a : SailM α) :=
   ScopedWalkNoExplicit.of_walk (WalkNoExplicit.pure a)
 
-theorem ScopedWalkNoExplicit.bind {α β : Type} {scope : State → Prop} {m : SailM α} {k : α → SailM β}
+theorem ScopedWalkNoExplicit.bind {α β : Type} {scope : State → Prop} {m : SailM α}
+    {k : α → SailM β}
     (hm : ScopedWalkNoExplicit scope m) (hkeep : ∀ {s t a}, scope s → m s = .ok a t → scope t)
     (hk : ∀ a, ScopedWalkNoExplicit scope (k a)) :
     ScopedWalkNoExplicit scope (m >>= k) := by
@@ -382,7 +413,8 @@ theorem ScopedWalkNoExplicit.bind {α β : Type} {scope : State → Prop} {m : S
     · exact he1 e h
     · exact he2 e h
 
-theorem ScopedWalkNoExplicit.bindWhen {α β : Type} {scope : State → Prop} {m : SailM α} {k : α → SailM β}
+theorem ScopedWalkNoExplicit.bindWhen {α β : Type} {scope : State → Prop} {m : SailM α}
+    {k : α → SailM β}
     {reachable : α → Prop}
     (hproj : ∀ {s t : State} {a : α}, scope s → m s = .ok a t → reachable a ∧ scope t)
     (hm : ScopedWalkNoExplicit scope m)
@@ -473,7 +505,8 @@ theorem memSwap_ttw_walkNoExplicit {n : Nat} (f : FaultRecord) (old new : BitVec
     exact ScopedWalkNoExplicit.pure _
 
 
-/-! ## `AccessType_TTW` preservation for `NewAccDesc`, `CreateAccDescS1TTW`, `CreateAccDescTTEUpdate` -/
+/-! ## `AccessType_TTW` preservation for `NewAccDesc`, `CreateAccDescS1TTW`,
+    `CreateAccDescTTEUpdate` -/
 
 theorem bind_ok {α β : Type} {m : SailM α} {k : α → SailM β} {s t : State} {b : β}
     (h : (m >>= k) s = .ok b t) : ∃ a u, m s = .ok a u ∧ k a u = .ok b t := by
@@ -514,13 +547,15 @@ theorem createAccDescTTEUpdate_acctype (accIn : AccessDescriptor)
   rcases h with ⟨rfl, _⟩
   exact ha
 
-/-! ## Event-preservation frames for all pure `AArch64_TranslateAddress` / `AArch64_S1Walk` leaves -/
+/-! ## Event-preservation frames for all pure `AArch64_TranslateAddress` / `AArch64_S1Walk` leaves
+    -/
 
 /-! ## `SailME` (`ScopedWalkNoExplicitE`) combinators -/
 
 def ScopedWalkNoExplicitE {ε α : Type} (scope : State → Prop) (m : SailME ε α) : Prop :=
   ScopedWalkNoExplicit scope (ExceptT.run m) ∧
-  (∀ {s t : State} {r : Except (Sail.Error exception ⊕ ε) α}, scope s → ExceptT.run m s = .ok r t → scope t)
+  (∀ {s t : State} {r : Except (Sail.Error exception ⊕ ε) α}, scope s → ExceptT.run m s = .ok r t →
+   scope t)
 
 theorem wneE_run {α : Type} {scope : State → Prop} {m : SailME α α}
     (h : ScopedWalkNoExplicitE scope m) : ScopedWalkNoExplicit scope (ArmFull.SailME.run m) := by
@@ -609,8 +644,8 @@ theorem wneE_bind {ε α β : Type} {scope : State → Prop} {m : SailME ε α} 
 theorem wneE_bindWhen {ε α β : Type} {scope : State → Prop} {m : SailME ε α} {k : α → SailME ε β}
     {reachable : α → Prop}
     (hproj : ∀ {s t : State} {a : α}, scope s → ExceptT.run m s = .ok (Except.ok a) t → reachable a)
-    (hm : ScopedWalkNoExplicitE scope m)
-        (hk : ∀ a, reachable a → ScopedWalkNoExplicitE scope (k a)) :
+    (hm : ScopedWalkNoExplicitE scope m) (hk : ∀ a, reachable a → ScopedWalkNoExplicitE scope (k a))
+        :
     ScopedWalkNoExplicitE scope (m >>= k) := by
   have eq : ExceptT.run (m >>= k) =
       (ExceptT.run m >>= fun r : Except (Sail.Error exception ⊕ ε) α =>
@@ -686,9 +721,11 @@ theorem wneE_until {ε α : Type} {scope : State → Prop}
   | zero =>
     simp only [sailUntilFuelM]
     refine ⟨fun s res u _ h => ?_, fun _ h => ?_⟩
-    · simp only [monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.mk, ExceptT.run, Functor.map, EStateM.map] at h
+    · simp only [monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.mk, ExceptT.run,
+                 Functor.map, EStateM.map] at h
       cases h
-    · simp only [monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.mk, ExceptT.run, Functor.map, EStateM.map] at h
+    · simp only [monadLift, MonadLift.monadLift, ExceptT.lift, ExceptT.mk, ExceptT.run,
+                 Functor.map, EStateM.map] at h
       cases h
   | succ n ih =>
     simp only [sailUntilFuelM]
@@ -709,7 +746,8 @@ theorem wne_unknownBool {scope : State → Prop} (label : ChoiceLabel) :
     ScopedWalkNoExplicit scope (ArmFull.undefined_bool_at label () : SailM Bool) := by
   intro s res u _ h
   simp only [ArmFull.undefined_bool_at, PreSail.undefined_bool_at, PreSail.chooseAt,
-    get, getThe, MonadStateOf.get, EStateM.get, Bind.bind, EStateM.bind, Pure.pure, EStateM.pure] at h
+    get, getThe, MonadStateOf.get, EStateM.get, Bind.bind, EStateM.bind, Pure.pure,
+        EStateM.pure] at h
   cases h
   exact ⟨EventsPrefix.refl _, fun _ he => by simp [eventDelta] at he⟩
 
@@ -717,7 +755,8 @@ theorem wne_unknownVec {scope : State → Prop} (label : ChoiceLabel) (n : Nat) 
     ScopedWalkNoExplicit scope (ArmFull.undefined_bitvector_at label n : SailM (BitVec n)) := by
   intro s res u _ h
   simp only [ArmFull.undefined_bitvector_at, PreSail.undefined_bitvector_at, PreSail.chooseAt,
-    get, getThe, MonadStateOf.get, EStateM.get, Bind.bind, EStateM.bind, Pure.pure, EStateM.pure] at h
+    get, getThe, MonadStateOf.get, EStateM.get, Bind.bind, EStateM.bind, Pure.pure,
+        EStateM.pure] at h
   cases h
   exact ⟨EventsPrefix.refl _, fun _ he => by simp [eventDelta] at he⟩
 

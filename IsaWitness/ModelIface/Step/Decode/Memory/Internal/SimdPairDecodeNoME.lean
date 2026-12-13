@@ -15,7 +15,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.SimdAccess IsaWitness.Std.LdstKit
-open IsaWitness.Std.UserView.Btt IsaWitness.Std.MemStep IsaWitness.Std.Mem IsaWitness.Std.Forms.SimdFpPair
+open IsaWitness.Std.UserView.Btt IsaWitness.Std.MemStep IsaWitness.Std.Mem
+    IsaWitness.Std.Forms.SimdFpPair
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -78,23 +79,29 @@ theorem simdPairForms_noModelError
   unfold simdPairBranchForms
   refine decodeRows_noME_cons (by
     intro real _ _ x s ready off latch cfg backing
-    exact pairVectorLoad_branch_noME (real := real) execution (LdpPost.encode x) s ready off latch cfg
-        .postIndexed x.rn x.rt x.rt2 x.imm x.opc (LdpPost.decode_eq _ real x _ s ready rfl) backing) ?_
+    exact pairVectorLoad_branch_noME (real := real) execution (LdpPost.encode x) s ready off latch
+        cfg
+        .postIndexed x.rn x.rt x.rt2 x.imm x.opc (LdpPost.decode_eq _ real x _ s ready rfl)
+            backing) ?_
   refine decodeRows_noME_cons (by
     intro real _ _ x s ready off latch cfg backing
-    exact pairVectorLoad_branch_noME (real := real) execution (LdpOffset.encode x) s ready off latch cfg
+    exact pairVectorLoad_branch_noME (real := real) execution (LdpOffset.encode x) s ready off latch
+        cfg
         .offset x.rn x.rt x.rt2 x.imm x.opc (LdpOffset.decode_eq _ real x _ s ready rfl) backing) ?_
   refine decodeRows_noME_cons (by
     intro real _ _ x s ready off latch cfg backing
-    exact pairVectorStore_branch_noME (real := real) execution StpPost.decode_eq x s ready off latch cfg
+    exact pairVectorStore_branch_noME (real := real) execution StpPost.decode_eq x s ready off latch
+        cfg
         .postIndexed x.rn x.rt x.rt2 x.imm x.opc (StpPost.program_run x) backing) ?_
   refine decodeRows_noME_cons (by
     intro real _ _ x s ready off latch cfg backing
-    exact pairVectorStore_branch_noME (real := real) execution StpPre.decode_eq x s ready off latch cfg
+    exact pairVectorStore_branch_noME (real := real) execution StpPre.decode_eq x s ready off latch
+        cfg
         .preIndexed x.rn x.rt x.rt2 x.imm x.opc (StpPre.program_run x) backing) ?_
   refine decodeRows_noME_cons (by
     intro real _ _ x s ready off latch cfg backing
-    exact pairVectorStore_branch_noME (real := real) execution StpOffset.decode_eq x s ready off latch cfg
+    exact pairVectorStore_branch_noME (real := real) execution StpOffset.decode_eq x s ready off
+        latch cfg
         .offset x.rn x.rt x.rt2 x.imm x.opc (StpOffset.program_run x) backing) ?_
   intro row present
   exact (List.not_mem_nil present).elim

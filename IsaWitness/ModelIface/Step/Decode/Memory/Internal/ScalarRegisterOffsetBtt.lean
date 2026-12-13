@@ -27,7 +27,10 @@ theorem BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_r
   (m : Nat) (memop : MemOp) (n : Nat) (nontemporal postindex : Bool) (regsize : Nat)
       (rt_unknown : Bool) (shift : Nat)
   (is_signed : Bool) (t : Nat) (tagchecked wb_unknown wback : Bool) :
-    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_register datasize extend_type m memop n nontemporal postindex regsize rt_unknown shift is_signed t tagchecked wb_unknown wback) := by
+    BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_register
+             datasize extend_type m memop n nontemporal postindex regsize rt_unknown shift is_signed
+                 t tagchecked wb_unknown wback) :=
+      by
   unfold _root_.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_register
   btt_free
 
@@ -76,7 +79,8 @@ private theorem regOffsetDecode_btt {real : Type} [SailReal real] {form : Form}
       (EodCases.eodW (featureAt s.regs .FEAT_BTI) selected).run entry := by
     rw [dispatch]
     cases valid <;>
-      simp only [regDecode, selected, entry, regOffsetDecodeState, loadDecodeState, BtiStep.run_bumps,
+      simp only [regDecode, selected, entry, regOffsetDecodeState, loadDecodeState,
+                 BtiStep.run_bumps,
         Bool.false_eq_true, ite_false, ite_true] <;> rfl
   have h0 : AtEL0 entry := by
     unfold AtEL0
@@ -90,7 +94,8 @@ private theorem regOffsetDecode_btt {real : Type} [SailReal real] {form : Form}
       change KeepsBtt undefProg.run entry ∧ NoSee (undefProg.run entry)
       exact ⟨fun branch => branch, rfl⟩
     | true => exact ordinary rfl (by rwa [feature]))
-  have clean : NoSee (__DecodeA64 (real := real) s.regs._PC.toNat word s) := exactRun.symm ▸ checked.2
+  have clean : NoSee (__DecodeA64 (real := real) s.regs._PC.toNat word s) := exactRun.symm ▸
+      checked.2
   have ran := (decodeExecute_eq_of_noSee word s step.off clean).trans exactRun
   intro branch
   rw [ran]
@@ -112,16 +117,21 @@ theorem ldrReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4548, 4549, 4550] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4548, 4549, 4550] body step
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4548, 4549, 4550] body
+      step
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
-        (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first
+        | decide
+        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4548, 4549, 4550] s
-  have cfg : MemReady cut := memReady_decode form.seeIndex (if x.opt.getLsbD 1 then [4548, 4549, 4550] else []) (memReady_of ready)
+  have cfg : MemReady cut := memReady_decode form.seeIndex
+      (if x.opt.getLsbD 1 then [4548, 4549, 4550] else []) (memReady_of ready)
   have actual : execBody x cut = body.run cut := exec x cut cfg
   have source : BttKeep (execBody x) := by
     unfold execBody
@@ -147,16 +157,21 @@ theorem ldrbReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4551, 4552, 4553] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4551, 4552, 4553] body step
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4551, 4552, 4553] body
+      step
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
-        (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first
+        | decide
+        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4551, 4552, 4553] s
-  have cfg : MemReady cut := memReady_decode form.seeIndex (if x.opt.getLsbD 1 then [4551, 4552, 4553] else []) (memReady_of ready)
+  have cfg : MemReady cut := memReady_decode form.seeIndex
+      (if x.opt.getLsbD 1 then [4551, 4552, 4553] else []) (memReady_of ready)
   have actual : execBody x cut = body.run cut := exec x cut cfg
   have source : BttKeep (execBody x) := by
     unfold execBody
@@ -182,16 +197,21 @@ theorem ldrhReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4554, 4555, 4556] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4554, 4555, 4556] body step
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4554, 4555, 4556] body
+      step
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
-        (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first
+        | decide
+        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4554, 4555, 4556] s
-  have cfg : MemReady cut := memReady_decode form.seeIndex (if x.opt.getLsbD 1 then [4554, 4555, 4556] else []) (memReady_of ready)
+  have cfg : MemReady cut := memReady_decode form.seeIndex
+      (if x.opt.getLsbD 1 then [4554, 4555, 4556] else []) (memReady_of ready)
   have actual : execBody x cut = body.run cut := exec x cut cfg
   have source : BttKeep (execBody x) := by
     unfold execBody
@@ -217,16 +237,21 @@ theorem ldrsbReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4557, 4558, 4559] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4557, 4558, 4559] body step
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4557, 4558, 4559] body
+      step
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
-        (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first
+        | decide
+        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4557, 4558, 4559] s
-  have cfg : MemReady cut := memReady_decode form.seeIndex (if x.opt.getLsbD 1 then [4557, 4558, 4559] else []) (memReady_of ready)
+  have cfg : MemReady cut := memReady_decode form.seeIndex
+      (if x.opt.getLsbD 1 then [4557, 4558, 4559] else []) (memReady_of ready)
   have actual : execBody x cut = body.run cut := exec x cut cfg
   have source : BttKeep (execBody x) := by
     unfold execBody
@@ -252,16 +277,21 @@ theorem ldrshReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4560, 4561, 4562] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4560, 4561, 4562] body step
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4560, 4561, 4562] body
+      step
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
-        (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first
+        | decide
+        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4560, 4561, 4562] s
-  have cfg : MemReady cut := memReady_decode form.seeIndex (if x.opt.getLsbD 1 then [4560, 4561, 4562] else []) (memReady_of ready)
+  have cfg : MemReady cut := memReady_decode form.seeIndex
+      (if x.opt.getLsbD 1 then [4560, 4561, 4562] else []) (memReady_of ready)
   have actual : execBody x cut = body.run cut := exec x cut cfg
   have source : BttKeep (execBody x) := by
     unfold execBody
@@ -287,16 +317,21 @@ theorem ldrswReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4563, 4564, 4565] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4563, 4564, 4565] body step
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4563, 4564, 4565] body
+      step
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regLoadProg_noME (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-    (by unfold dbytes dsz; first | decide | split <;> decide) (stack legal)
-        (memory legal ordinary)).2⟩
+    (by unfold dbytes dsz; first
+        | decide
+        | split <;> decide) (stack legal) (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4563, 4564, 4565] s
-  have cfg : MemReady cut := memReady_decode form.seeIndex (if x.opt.getLsbD 1 then [4563, 4564, 4565] else []) (memReady_of ready)
+  have cfg : MemReady cut := memReady_decode form.seeIndex
+      (if x.opt.getLsbD 1 then [4563, 4564, 4565] else []) (memReady_of ready)
   have actual : execBody x cut = body.run cut := exec x cut cfg
   have source : BttKeep (execBody x) := by
     unfold execBody
@@ -322,15 +357,19 @@ theorem strReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4569, 4570, 4571] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regStoreProg (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4569, 4570, 4571] body step
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4569, 4570, 4571] body
+      step
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regStoreProg_noME (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
     (stack legal) (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4569, 4570, 4571] s
-  have cfg : MemReady cut := memReady_decode form.seeIndex (if x.opt.getLsbD 1 then [4569, 4570, 4571] else []) (memReady_of ready)
+  have cfg : MemReady cut := memReady_decode form.seeIndex
+      (if x.opt.getLsbD 1 then [4569, 4570, 4571] else []) (memReady_of ready)
   have actual : execBody x cut = body.run cut := exec x cut cfg
   have source : BttKeep (execBody x) := by
     unfold execBody
@@ -356,15 +395,19 @@ theorem strbReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4572, 4573, 4574] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regStoreProg (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4572, 4573, 4574] body step
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4572, 4573, 4574] body
+      step
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regStoreProg_noME (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
     (stack legal) (memory legal ordinary)).2⟩
 
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4572, 4573, 4574] s
-  have cfg : MemReady cut := memReady_decode form.seeIndex (if x.opt.getLsbD 1 then [4572, 4573, 4574] else []) (memReady_of ready)
+  have cfg : MemReady cut := memReady_decode form.seeIndex
+      (if x.opt.getLsbD 1 then [4572, 4573, 4574] else []) (memReady_of ready)
   have actual : execBody x cut = body.run cut := exec x cut cfg
   have source : BttKeep (execBody x) := by
     unfold execBody
@@ -390,14 +433,18 @@ theorem strhReg_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4575, 4576, 4577] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regStoreProg (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4575, 4576, 4577] body step
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_btt (form := form) (encode x) s (x.opt.getLsbD 1) [4575, 4576, 4577] body
+      step
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   refine ⟨?_, (regStoreProg_noME (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
     (stack legal) (memory legal ordinary)).2⟩
   let cut := regOffsetDecodeState form (x.opt.getLsbD 1) [4575, 4576, 4577] s
-  have cfg : MemReady cut := memReady_decode form.seeIndex (if x.opt.getLsbD 1 then [4575, 4576, 4577] else []) (memReady_of ready)
+  have cfg : MemReady cut := memReady_decode form.seeIndex
+      (if x.opt.getLsbD 1 then [4575, 4576, 4577] else []) (memReady_of ready)
   have actual : execBody x cut = body.run cut := exec x cut cfg
   have source : BttKeep (execBody x) := by
     unfold execBody

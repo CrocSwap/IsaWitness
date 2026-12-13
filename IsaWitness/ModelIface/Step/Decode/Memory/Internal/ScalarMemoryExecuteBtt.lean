@@ -46,11 +46,13 @@ theorem BttAuto.ArmFull.Functions.CheckSPAlignment (u : Unit) :
   unfold _root_.ArmFull.Functions.CheckSPAlignment
   btt_free
 
-theorem BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
+theorem
+    BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
     (dsz : Nat) (memop : MemOp) (n : Nat) (wback : Bool) (offset : BitVec 64) (postIndex : Bool)
     (regsize : Nat) (signed nontemporal : Bool) (t : Nat) (tagchecked unprivileged ordered : Bool) :
     BttKeep (_root_.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
-      dsz memop n wback offset postIndex regsize signed nontemporal t tagchecked unprivileged ordered) := by
+      dsz memop n wback offset postIndex regsize signed nontemporal t tagchecked unprivileged
+          ordered) := by
   unfold _root_.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
   btt_free
 

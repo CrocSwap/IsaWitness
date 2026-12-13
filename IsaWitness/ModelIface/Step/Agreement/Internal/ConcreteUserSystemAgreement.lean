@@ -76,7 +76,8 @@ theorem zvaUser {reads : List Loc}
 theorem pstateUser {reads : List Loc} (field : PSTATEField) (operand opCRM : BitVec 4)
     (op1 op2 : BitVec 3)
         (set : ActionRequires reads (execute_aarch64_instrs_system_register_cpsr field operand)) :
-    ActionRequires (accessCheckReads ++ reads) (UserSysOp.msrImm op1 opCRM op2 field operand).run := by
+    ActionRequires (accessCheckReads ++ reads) (UserSysOp.msrImm op1 opCRM op2 field operand).run :=
+      by
   unfold UserSysOp.run
   exact accessThen _ _ _ _ _ _ _ set
 

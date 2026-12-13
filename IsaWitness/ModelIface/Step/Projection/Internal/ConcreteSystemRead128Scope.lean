@@ -60,10 +60,12 @@ elab "system_read128_member" : tactic => withMainContext do
   let goal ← getMainGoal
   let target ← instantiateMVars (← goal.getType)
   let some loc := target.getAppArgs.find? (fun x =>
-      x.getAppNumArgs == 1 && x.getAppFn.constName?.any (fun n => (`IsaWitness.Std.Loc).isPrefixOf n)) |
+      x.getAppNumArgs == 1 && x.getAppFn.constName?.any (fun n => (`IsaWitness.Std.Loc).isPrefixOf
+                                                         n)) |
     throwError "No literal typed location"
   let some key := loc.getAppArgs.back?.bind Expr.constName? | throwError "No literal register key"
-  let lemma := Name.str `IsaWitness.Std.UserView.ConcreteSystemRead128Scope ("named_" ++ key.getString!)
+  let lemma := Name.str `IsaWitness.Std.UserView.ConcreteSystemRead128Scope
+      ("named_" ++ key.getString!)
   unless (← getEnv).contains lemma do throwError "Register key is outside this direct scope: {key}"
   let proof ← mkAppM ``ConcreteSystemAgreement.directIn #[mkConst lemma]
   goal.assign proof

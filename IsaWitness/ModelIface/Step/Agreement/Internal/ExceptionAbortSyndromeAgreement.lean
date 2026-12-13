@@ -5,7 +5,6 @@ module
 public import IsaWitness.ModelIface.Step.Agreement.Internal.SequentialAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
 public import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionAbortRoutingAgreement
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -13,12 +12,15 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionAbortSyndromeAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 set_option autoImplicit false
 set_option maxHeartbeats 3500000
 set_option maxRecDepth 24000
 
 public section
+
+@[expose] def reads : List Loc := .bBool .C40_IMPDEF_BOOL_0 :: ExceptionAbortRoutingAgreement.reads
 
 private theorem closed : ClosedRL (Agree reads)
     (fun {α : Type} (p : SailM α) => ActionRequires reads p) := actionRequires_closed reads
@@ -63,7 +65,8 @@ theorem Leaf.ArmFull.Functions.EL2Enabled (u : Unit) : ActionRequires reads (EL2
   useRoute (ExceptionAbortRoutingAgreement.Leaf.ArmFull.Functions.EL2Enabled u)
 
 theorem Leaf.ArmFull.Functions.AArch64_PEErrorState (fault : FaultRecord) :
-    ActionRequires reads (AArch64_PEErrorState fault) := useRoute (ExceptionAbortRoutingAgreement.peErrorState fault)
+    ActionRequires reads (AArch64_PEErrorState fault) :=
+      useRoute (ExceptionAbortRoutingAgreement.peErrorState fault)
 
 theorem Leaf.ArmFull.Functions.ExceptionSyndrome (exc : Exception) :
     ActionRequires reads (ExceptionSyndrome exc) := by
@@ -106,7 +109,9 @@ theorem Leaf.ArmFull.Functions.EncodeLDFSC (fault : Fault) (level : Int) :
   abort_leaf
 
 private theorem tableWalkISV :
-    __IMPDEF_boolean "ISV on second stage translation table walk" = (readReg Register.C40_IMPDEF_BOOL_0 : SailM Bool) := by
+    __IMPDEF_boolean "ISV on second stage translation table walk" =
+        (readReg Register.C40_IMPDEF_BOOL_0 : SailM Bool) :=
+      by
   funext s
   unfold __IMPDEF_boolean ImpDefBool
   simp (config := {decide := true}) only [↓reduceIte]

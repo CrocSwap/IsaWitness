@@ -13,9 +13,12 @@ public section
 
 /-! # `KeepsA64EL0` through v10's restoring try (R6, D476 / D487)
 
-Model v10 (patch 012) wraps the AutoGen MSR handler in `AArch64_AutoGen_SysRegWriteRestoringXt`: a `sailTryCatch`
-whose handler writes `X[t]` back when `restore_xt` and rethrows. `X_set` changes only a general-purpose register
-(`xset_frame`), so the rethrown error keeps `PSTATE` and `Branchtypetaken`, and `KeepsA64EL0` passes through
+Model v10 (patch 012) wraps the AutoGen MSR handler in `AArch64_AutoGen_SysRegWriteRestoringXt`: a
+    `sailTryCatch`
+whose handler writes `X[t]` back when `restore_xt` and rethrows. `X_set` changes only a
+    general-purpose register
+(`xset_frame`), so the rethrown error keeps `PSTATE` and `Branchtypetaken`, and `KeepsA64EL0` passes
+    through
 (`ka_restoringXt`), for either value of `restore_xt`. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -34,7 +37,8 @@ theorem write_gpr_frame (k : Nat) (v : BitVec 64) (s : State) :
   | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 => exact ⟨_, rfl, rfl, rfl⟩
   | _ + 30 => exact ⟨_, rfl, rfl, rfl⟩
 
-/-- `X_set` changes only a general-purpose register; a failed assertion leaves the state unchanged and is not a user exception. -/
+/-- `X_set` changes only a general-purpose register; a failed assertion leaves the state unchanged
+    and is not a user exception. -/
 theorem xset_frame (n : Int) (w : Nat) (v : BitVec w) (s : State) :
     match X_set n w v s with
     | .ok _ t => t.regs.PSTATE = s.regs.PSTATE ∧ t.regs.Branchtypetaken = s.regs.Branchtypetaken
@@ -42,18 +46,22 @@ theorem xset_frame (n : Int) (w : Nat) (v : BitVec w) (s : State) :
   unfold X_set set_R
   by_cases h1 : ((n ≥b 0) && (n ≤b 31)) = true <;> by_cases h2 : ((w == 32) || (w == 64)) = true <;>
     by_cases h3 : (n != 31) = true <;>
-    simp only [ArmFull.assert, PreSail.assert, h1, h2, h3, ite_true, ite_false, Bool.false_eq_true, bind,
-      EStateM.bind, pure, EStateM.pure, throw, throwThe, MonadExcept.throw, MonadExceptOf.throw, EStateM.throw]
+    simp only [ArmFull.assert, PreSail.assert, h1, h2, h3, ite_true, ite_false,
+               Bool.false_eq_true, bind,
+      EStateM.bind, pure, EStateM.pure, throw, throwThe, MonadExcept.throw, MonadExceptOf.throw,
+          EStateM.throw]
   all_goals first
     | exact ⟨trivial, trivial⟩
     | exact ⟨rfl, rfl⟩
     | exact ⟨rfl, _, rfl⟩
     | exact ⟨trivial, _, rfl⟩
-    | (obtain ⟨t, ht, hp, hb⟩ := write_gpr_frame (Int.toNatChecked n) (Sail.BitVec.zeroExtend v 64) s
+    | (obtain ⟨t, ht, hp,
+               hb⟩ := write_gpr_frame (Int.toNatChecked n) (Sail.BitVec.zeroExtend v 64) s
        rw [ht]; exact ⟨hp, hb⟩)
 
 /-- The restoring wrapper keeps `KeepsA64EL0` whenever the wrapped AutoGen handler does. -/
-theorem ka_restoringXt {el op0 : BitVec 2} {op1 : BitVec 3} {CRn : BitVec 4} {op2 : BitVec 3} {CRm : BitVec 4}
+theorem ka_restoringXt {el op0 : BitVec 2} {op1 : BitVec 3} {CRn : BitVec 4} {op2 : BitVec 3}
+    {CRm : BitVec 4}
     {t : Int} (b : Bool) (v : BitVec 64)
     (hm : KeepsA64EL0 (AArch64_AutoGen_SysRegWrite el op0 op1 CRn op2 CRm t)) :
     KeepsA64EL0 (AArch64_AutoGen_SysRegWriteRestoringXt el op0 op1 CRn op2 CRm t b v) := by
@@ -70,7 +78,8 @@ theorem ka_restoringXt {el op0 : BitVec 2} {op1 : BitVec 3} {CRn : BitVec 4} {op
     | User u =>
       cases b with
       | false =>
-        simpa only [ite_false, Bool.false_eq_true, bind, EStateM.bind, pure, EStateM.pure, ArmFull.sailThrow,
+        simpa only [ite_false, Bool.false_eq_true, bind, EStateM.bind, pure, EStateM.pure,
+                    ArmFull.sailThrow,
           PreSail.sailThrow, EStateM.throw] using h
       | true =>
         have hx := xset_frame t 64 v t'
@@ -88,26 +97,33 @@ theorem ka_restoringXt {el op0 : BitVec 2} {op1 : BitVec 3} {CRn : BitVec 4} {op
           simp only [A64EL0OK] at h ⊢; exact h.2
     | _ => simpa only [EStateM.throw, A64EL0OK] using h
 
-/-- A lifted call that always ends in an error at a non-reset state, at EL0 when the error is a user exception,
-cuts the rest of a `SailME` block (generalises `ka_bindME_undef`, whose error state is the input state). -/
+/-- A lifted call that always ends in an error at a non-reset state, at EL0 when the error is a user
+    exception,
+cuts the rest of a `SailME` block
+    (generalises `ka_bindME_undef`, whose error state is the input state). -/
 theorem ka_bindME_err {ε β : Type} {x : SailM Unit} {k : Unit → SailME ε β}
     (hx : ∀ s, AtEL0 s → ∃ e t, x s = .error e t ∧ BttNotReset t.regs ∧
       ∀ ue, e = .User ue → t.regs.PSTATE.EL = 0#2) :
     KeepsA64EL0ME ((liftM x : SailME ε Unit) >>= k) := by
   intro s h0 _
   obtain ⟨e, t, hxs, hb, he⟩ := hx s h0
-  change A64EL0MERes (EStateM.bind (EStateM.bind x (fun a => pure (Except.ok a))) (ExceptT.bindCont k) s)
+  change A64EL0MERes (EStateM.bind (EStateM.bind x (fun a => pure (Except.ok a)))
+                      (ExceptT.bindCont k) s)
   cases e with
   | User ue => simp only [EStateM.bind, hxs, A64EL0MERes]; exact ⟨Or.inl (he ue rfl), hb⟩
   | _ => simp only [EStateM.bind, hxs, A64EL0MERes]; exact hb
 
-/-- If the AutoGen handler throws `Undefined` at the input state, the restoring wrapper ends in an error at a
+/-- If the AutoGen handler throws `Undefined` at the input state, the restoring wrapper ends in an
+    error at a
 non-reset state, at EL0 for a user exception (the input state, or it with `X[t]` restored). -/
-theorem restoringXt_undef {el op0 : BitVec 2} {op1 : BitVec 3} {CRn : BitVec 4} {op2 : BitVec 3} {CRm : BitVec 4}
+theorem restoringXt_undef {el op0 : BitVec 2} {op1 : BitVec 3} {CRn : BitVec 4} {op2 : BitVec 3}
+    {CRm : BitVec 4}
     {t : Int} (b : Bool) (v : BitVec 64)
     (hm : ∀ s, s.regs.PSTATE.EL = 0#2 →
-      AArch64_AutoGen_SysRegWrite el op0 op1 CRn op2 CRm t s = .error (.User (.Error_Undefined ())) s) :
-    ∀ s, AtEL0 s → ∃ e u, AArch64_AutoGen_SysRegWriteRestoringXt el op0 op1 CRn op2 CRm t b v s = .error e u ∧
+      AArch64_AutoGen_SysRegWrite el op0 op1 CRn op2 CRm t s = .error (.User (.Error_Undefined ()))
+          s) :
+    ∀ s, AtEL0 s → ∃ e u, AArch64_AutoGen_SysRegWriteRestoringXt el op0 op1 CRn op2 CRm t b v s =
+        .error e u ∧
       BttNotReset u.regs ∧ ∀ ue, e = .User ue → u.regs.PSTATE.EL = 0#2 := by
   intro s h0
   unfold AArch64_AutoGen_SysRegWriteRestoringXt

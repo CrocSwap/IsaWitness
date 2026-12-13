@@ -18,7 +18,8 @@ set_option autoImplicit false
 
 public section
 
-/-- A data translation that succeeds unaligned gives the same single success aligned (the alignment flag only adds the
+/-- A data translation that succeeds unaligned gives the same single success aligned (the alignment
+    flag only adds the
 Device alignment fault). -/
 theorem okResult_aligned (c : Cfg) (m : PhysMem) (acc : Access) (va : BitVec 64)
     (r : Nat × Option LeafUpdate)
@@ -54,11 +55,14 @@ private theorem perms_w_r (c : Cfg) (t : TablePerms) (d : Nat) (h : (c.el0Perms 
   simp only [h.1, h.2, beq_iff_eq, Bool.true_or, Bool.and_true, Bool.or_self, Bool.not_false]
   decide
 
-/-- A successful EL0 data write translation gives a successful aligned read translation to the same PA. -/
+/-- A successful EL0 data write translation gives a successful aligned read translation to the same
+    PA. -/
 theorem okResult_write_read (c : Cfg) (m : PhysMem) (va : BitVec 64) (a : Bool) (pa : Nat)
     (u : Option LeafUpdate)
-    (h : okResult (translate c m { fetch := false, read := false, write := true, aligned := a } va) = some (pa, u)) :
-    ∃ u', okResult (translate c m { fetch := false, read := true, write := false, aligned := true } va) =
+    (h : okResult (translate c m { fetch := false, read := false, write := true, aligned := a } va)
+     = some (pa, u)) :
+    ∃ u', okResult
+        (translate c m { fetch := false, read := true, write := false, aligned := true } va) =
       some (pa, u') := by
   have hv : c.vaOutOfRange { fetch := false, read := false, write := true, aligned := a } va =
       c.vaOutOfRange { fetch := false, read := true, write := false, aligned := true } va := by
@@ -81,7 +85,8 @@ theorem okResult_write_read (c : Cfg) (m : PhysMem) (va : BitVec 64) (a : Bool) 
       rw [hattr] at h
       by_cases hw : (c.el0Perms t d.toNat).w = true
       · have hr := perms_w_r c t d.toNat hw
-        by_cases hal : ((c.attrs { fetch := false, read := true, write := false, aligned := true } d.toNat).device &&
+        by_cases hal :
+            ((c.attrs { fetch := false, read := true, write := false, aligned := true } d.toNat).device &&
             !a) = true
         · exfalso
           revert h
@@ -92,21 +97,26 @@ theorem okResult_write_read (c : Cfg) (m : PhysMem) (va : BitVec 64) (a : Bool) 
       · exfalso
         have hw' : (c.el0Perms t d.toNat).w = false := by simpa using hw
         revert h
-        by_cases hal : ((c.attrs { fetch := false, read := true, write := false, aligned := true } d.toNat).device &&
+        by_cases hal :
+            ((c.attrs { fetch := false, read := true, write := false, aligned := true } d.toNat).device &&
             !a) = true
         · simp only [Bool.not_false, Bool.true_and, hal, ↓reduceIte]
           cases (c.ha && !d.toNat.testBit 10) <;> cases (c.dbmWritable d.toNat && true) <;> simp [okResult]
-        · simp only [Bool.not_false, Bool.true_and, Bool.false_and, hal, hw', Bool.not_true, Bool.not_false,
+        · simp only [Bool.not_false, Bool.true_and, Bool.false_and, hal, hw', Bool.not_true,
+                     Bool.not_false,
             Bool.and_true, Bool.or_true, Bool.false_or, ↓reduceIte]
           cases (c.ha && !d.toNat.testBit 10) <;> simp [okResult]
 
 /-- A translation's leaf update is at a descriptor its walk reads. -/
-theorem upd_addr_mem_reads (c : Cfg) (m : PhysMem) (acc : Access)
-    (va : BitVec 64) {pa : Nat} {U : LeafUpdate}
+theorem upd_addr_mem_reads (c : Cfg) (m : PhysMem) (acc : Access) (va : BitVec 64) {pa : Nat}
+    {U : LeafUpdate}
     (h : okResult (translate c m acc va) = some (pa, some U)) : U.addr ∈
-        (translate c m acc va).reads := by
+        (translate c m acc va).reads :=
+      by
   obtain ⟨r, lv, d, t, hw⟩ := Mem.Store.okResult_update_leaf c m acc va h
-  have hw2 : (c.walkFrom m va 4 c.startLevel c.tableBase0 ({} : TablePerms)).2 = .ok (lv, U.addr, d, t) := by
+  have hw2 : (c.walkFrom m va 4 c.startLevel c.tableBase0 ({} : TablePerms)).2 = .ok
+      (lv, U.addr, d, t) :=
+    by
     rw [hw]
   have hl : U.addr ∈ (c.walkFrom m va 4 c.startLevel c.tableBase0 ({} : TablePerms)).1 :=
     (walkFrom_leaf_read c m va 4 c.startLevel c.tableBase0 {} lv U.addr d t hw2).1
@@ -122,12 +132,14 @@ theorem planByte_el0Read {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDes
     (hcfg : ∀ i < n, cfgAt s (va + BitVec.ofNat 64 i) = some C)
         (hfetch : (accessOf acc true).fetch = false)
     (hok : Mem.Store.PlanOk s va acc n plan)
-    (hback : ∀ i < n, ((Mem.Store.planUpd C.ee plan s.mem (i + 1)).get? (plan.getD i (0, none)).1).isSome)
+    (hback : ∀ i < n,
+     ((Mem.Store.planUpd C.ee plan s.mem (i + 1)).get? (plan.getD i (0, none)).1).isSome)
     (i : Nat) (hi : i < n) :
     el0ReadByte? s (va + BitVec.ofNat 64 i) = some (Mem.Store.planByte C.ee plan s.mem i) := by
   have hlen := Mem.Store.readPlan_length hplan
   -- each entry's translation, aligned
-  have hent : ∀ j < n, okResult (translate C (memOf s) { fetch := false, read := true, write := false, aligned := true }
+  have hent : ∀ j < n, okResult
+      (translate C (memOf s) { fetch := false, read := true, write := false, aligned := true }
       (va + BitVec.ofNat 64 j)) = some (plan.getD j (0, none)) := by
     intro j hj
     have e := Mem.Store.readPlan_entry hplan hj
@@ -136,7 +148,8 @@ theorem planByte_el0Read {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDes
     simp only [Option.bind_eq_bind, Option.bind_some] at e
     cases hal : Mem.Store.isAligned va n
     · rw [hal] at e
-      exact okResult_aligned C (memOf s) { fetch := false, read := true, write := false, aligned := true } _ _ rfl e
+      exact okResult_aligned C (memOf s)
+          { fetch := false, read := true, write := false, aligned := true } _ _ rfl e
     · rw [hal] at e
       exact e
   generalize hpe : plan.getD i (0, none) = e
@@ -153,19 +166,24 @@ theorem planByte_el0Read {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDes
     have hj' : j < n := by omega
     have e := hent j hj'
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some] at e
-    have e' : okResult (translate C (memOf s) { fetch := false, read := true, write := false, aligned := true }
+    have e' : okResult
+        (translate C (memOf s) { fetch := false, read := true, write := false, aligned := true }
         (va + BitVec.ofNat 64 j)) = some (plan[j].1, some U) := by rw [e, ← hpU]
     have hr := upd_addr_mem_reads _ _ _ _ e'
     rw [Mem.Store.reads_acc_irrel C (memOf s) _ (accessOf acc true) _ (by rw [hfetch])] at hr
     exact fun heq => hok.2.2 j hj' C (hcfg j hj') U.addr hr k hk (pa, u) hmem heq
-  have hupd : Mem.Store.planUpd C.ee plan s.mem (i + 1) = applyUpdate C.ee (Mem.Store.planUpd C.ee plan s.mem i) u := by
+  have hupd : Mem.Store.planUpd C.ee plan s.mem (i + 1) = applyUpdate C.ee
+      (Mem.Store.planUpd C.ee plan s.mem i) u :=
+    by
     unfold Mem.Store.planUpd
     rw [List.take_succ, List.foldl_append]
     rw [List.getElem?_eq_getElem (by omega)]
     have : plan[i] = (pa, u) := by
       rw [← hpe, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
     simp [this]
-  have hget : (Mem.Store.planUpd C.ee plan s.mem (i + 1)).get? pa = (applyUpdate C.ee s.mem u).get? pa := by
+  have hget : (Mem.Store.planUpd C.ee plan s.mem (i + 1)).get? pa = (applyUpdate C.ee s.mem u).get?
+      pa :=
+    by
     rw [hupd]
     simp only [Std.ExtHashMap.get?_eq_getElem?]
     apply Mem.Store.applyUpdate_get?_congr'

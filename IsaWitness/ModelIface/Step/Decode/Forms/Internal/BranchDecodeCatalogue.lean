@@ -8,7 +8,6 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BtiNoME
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -22,6 +21,22 @@ namespace IsaWitness.Std.UserView.Decode
 
 set_option autoImplicit false
 
+/-- One form with the operand-specific source prerequisites for its exact decoder. -/
+structure BranchDecodeForm (context : State → Prop) where
+  form : Form
+  fields : Type
+  encode : fields → BitVec 32
+  cfg : fields → State → Prop
+  keeps : ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : fields) (s : State),
+    UserReady form s → StepReady s → ThisInstrA64 s.regs → context s → cfg x s →
+    KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s
+
+/-- Exact BTI entry for the decoder prefix and instruction latched at EL0. -/
+abbrev BranchBtiScope (context : State → Prop) : Prop :=
+  ∀ {form : Form} (sites : List Nat) (s : State), UserReady form s →
+    Debug.Off s → ThisInstrA64 s.regs → context s →
+    TakenBtiEdge (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs})
+
 @[expose] def scopedBranchForm {context : State → Prop} {F : Type} (form : Form)
     (enc : F → BitVec 32)
     (scope : F → State → Prop)
@@ -32,7 +47,8 @@ set_option autoImplicit false
   fields := F
   encode := enc
   cfg := scope
-  keeps real _ _ x s ready step latch configured inScope := keeps real x s ready step latch configured inScope
+  keeps real _ _ x s ready step latch configured inScope :=
+    keeps real x s ready step latch configured inScope
 
 /-- A selected release instruction carries the decoded operands and the
 form's source prerequisites at the actual latched state. -/
@@ -55,9 +71,11 @@ theorem selectedCycleKeepsBtt {real : Type} [SailReal real] [SailReal.Laws real]
     {context : State → Prop} {rows : List (BranchDecodeForm context)}
     {P I E : State → Prop} (inv : LatchedCycleInv P I E (branchDecodeSelected rows)) (s : State)
         (live : P s) :
-    BttNotReset (Kit.Core.ObservationFrame.stateOf ((__TopLevel (real := real) () : SailM Unit) s)).regs :=
+    BttNotReset
+        (Kit.Core.ObservationFrame.stateOf ((__TopLevel (real := real) () : SailM Unit) s)).regs :=
   Btt.bttPreserved_at_latchedKeeps inv
-    (fun t ready selected encoding => selectedDecodeKeepsBtt t (inv.stepReady ready) encoding selected) s live
+    (fun t ready selected encoding => selectedDecodeKeepsBtt t (inv.stepReady ready) encoding
+     selected) s live
 
 
 end IsaWitness.Std.UserView.Decode

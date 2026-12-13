@@ -34,11 +34,11 @@ namespace IsaWitness.Std.UserView
 /-- Entry to the cycle before fetch alignment and translation scope have been consumed. -/
 def CyclePreFetchReady (s : State) : Prop := StepReady s ∧ FetchScope s
 
-theorem cycleExecReady_iff
-    (s : State) : CycleExecReady s ↔ StepReady s ∧ NonSecureCycle s.regs := Iff.rfl
+theorem cycleExecReady_iff (s : State) : CycleExecReady s ↔ StepReady s ∧ NonSecureCycle s.regs :=
+  Iff.rfl
 
-theorem cyclePreFetchReady_iff
-    (s : State) : CyclePreFetchReady s ↔ StepReady s ∧ FetchScope s := Iff.rfl
+theorem cyclePreFetchReady_iff (s : State) : CyclePreFetchReady s ↔ StepReady s ∧ FetchScope s :=
+  Iff.rfl
 
 theorem prefetch_to_exec {s : State} (entry : CyclePreFetchReady s) : CycleExecReady s := by
   obtain ⟨acc, c, _, scope⟩ := entry.2.scope
@@ -51,15 +51,18 @@ theorem prefetch_to_exec {s : State} (entry : CyclePreFetchReady s) : CycleExecR
   refine ⟨entry.1, absent, ?_⟩
   unfold security0 at ns
   cases has : haveEL s.regs EL3 <;>
-    simp only [absent, has, Bool.false_eq_true, Bool.not_false, Bool.not_true, ite_true, ite_false] at ns
+    simp only [absent, has, Bool.false_eq_true, Bool.not_false, Bool.not_true, ite_true,
+               ite_false] at ns
   · contradiction
   · refine ⟨rfl, ?_⟩
     simpa using ns
 
 theorem nonSecure_of_config {s t : Regs} (eq : cycleConfig t = cycleConfig s)
     (before : NonSecureCycle s) : NonSecureCycle t := by
-  have features : t.FeatureImpl = s.FeatureImpl := by simpa only [cycleConfig_eq] using congrArg Prod.fst eq
-  have scr : Register.SCR_EL3.get t = Register.SCR_EL3.get s := by simpa only [cycleConfig_eq] using congrArg Prod.snd eq
+  have features : t.FeatureImpl = s.FeatureImpl :=
+    by simpa only [cycleConfig_eq] using congrArg Prod.fst eq
+  have scr : Register.SCR_EL3.get t = Register.SCR_EL3.get s :=
+    by simpa only [cycleConfig_eq] using congrArg Prod.snd eq
   have feat (f : Feature) : featureAt t f = featureAt s f := by unfold featureAt; rw [features]
   exact ⟨(feat _).trans before.1, by simpa only [haveEL, feat] using before.2.1,
     (congrArg _ scr).trans before.2.2⟩
@@ -73,7 +76,8 @@ theorem exec_to_end {s : State} (entry : CycleExecReady s) : CycleEpilogueReady 
     exact fun disabled => False.elim (el2_ne disabled.symm)
 
 /-- Successful exception routing supplies the epilogue predicate from the actual entry receipt. -/
-theorem entry_epilogue_of_exec_at {s t : State} {el : BitVec 2} {rec : ExceptionRecord} {ret : BitVec 64} {off : Int}
+theorem entry_epilogue_of_exec_at {s t : State} {el : BitVec 2} {rec : ExceptionRecord}
+    {ret : BitVec 64} {off : Int}
     (entry : CycleExecReady s)
     (receipt : Exception.Iesb.Receipt Exception.Iesb.entrySub el rec ret off s t)
     (target : el = EL1 ∨ el = EL2 ∨ el = EL3)
@@ -88,7 +92,8 @@ theorem entry_epilogue_of_exec_at {s t : State} {el : BitVec 2} {rec : Exception
   exact entry_epilogue_ready_at receipt target cfg.1 cfg.2.1 cfg.2.2 ready.user.noAArch32Above
     ready.user.aa64el0 enable ready.off.mdscr.1 ready.off.speIdle
 
-theorem entry_epilogue_of_exec {s t : State} {el : BitVec 2} {rec : ExceptionRecord} {ret : BitVec 64} {off : Int}
+theorem entry_epilogue_of_exec {s t : State} {el : BitVec 2} {rec : ExceptionRecord}
+    {ret : BitVec 64} {off : Int}
     (entry : CycleExecReady s)
     (receipt : Exception.Iesb.Receipt Exception.Iesb.entrySub el rec ret off s t)
     (target : el = EL1 ∨ el = EL2)
@@ -114,7 +119,8 @@ private theorem handler_ready
     Exception.usingAArch32_false s entry.1.user.aarch64 (by simp [entry.1.user.aa64el0])
   unfold execHandler
   by_cases trapped : ((IsSEE ex || IsUNDEFINED ex) || IsUNPREDICTABLE ex) = true
-  · simpa only [trapped, ite_true, bind, EStateM.bind, a64, Bool.false_eq_true, ite_false] using undef s entry
+  · simpa only [trapped, ite_true, bind, EStateM.bind, a64, Bool.false_eq_true,
+                ite_false] using undef s entry
   · rw [ite_eq_right trapped]
     by_cases taken : IsExceptionTaken ex = true
     · rw [ite_eq_left taken]
@@ -126,9 +132,11 @@ private theorem handler_ready
 whose view has no word, and the undefined-instruction entry called by the model handler. -/
 theorem concrete_cycleInv
     (dec : ∀ (real : Type) [SailReal real] w,
-      PresCycleReady CycleExecReady CycleEpilogueReady (__DecodeExecute (real := real) .__A64 w : SailM Unit))
+      PresCycleReady CycleExecReady CycleEpilogueReady
+          (__DecodeExecute (real := real) .__A64 w : SailM Unit))
     (fetchMissing : ∀ s, CyclePreFetchReady s → fetchWord? s s.regs._PC = none →
-      CycleOutcomeReady CycleExecReady CycleEpilogueReady ((__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s))
+      CycleOutcomeReady CycleExecReady CycleEpilogueReady
+          ((__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s))
     (undef : ∀ s, CycleExecReady s → CycleEpilogueReady (stateOf (AArch64_UndefinedFault () s))) :
     CycleInv CyclePreFetchReady CycleExecReady CycleEpilogueReady := by
   apply (cycleInv_iff _ _ _).2

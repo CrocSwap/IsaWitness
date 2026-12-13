@@ -27,10 +27,12 @@ theorem dmb_execute_returns (x : Dmb.Fields) (s : State) :
 theorem dmb_noME {real : Type} [SailReal real] (x : Dmb.Fields) (s : State)
     (ready : UserReady Dmb.form s) (off : Debug.Off s)
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState [4096, 4097] {s with regs := Register.SEE.set Dmb.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState [4096,
+                           4097] {s with regs := Register.SEE.set Dmb.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (Dmb.encode x)) s := by
   refine noME_a64_bti_at
-    (body := fun x => execute_aarch64_instrs_system_barriers_dmb (dmbParts x.crm).1 (dmbParts x.crm).2)
+    (body := fun x => execute_aarch64_instrs_system_barriers_dmb (dmbParts x.crm).1
+     (dmbParts x.crm).2)
     x s ready off
     (Dmb.decode_eq real x s.regs._PC.toNat s (BtiStep.ready_see Dmb.form s ready)) ?_
         ((takenBtiEdge_iff _).1 taken)

@@ -4,7 +4,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttAssembly
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -18,6 +17,10 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
+
+/-- The user exception level and non-reset branch state. -/
+def AtEL0 (s : State) : Prop :=
+  s.regs.PSTATE.EL = 0#2 ∧ BttNotReset s.regs
 
 /-- A decode may change exception level only on Sail's exception-taken unwind. -/
 def ResultOK {α : Type} (r : EStateM.Result (Sail.Error exception) State α) : Prop :=
@@ -90,6 +93,11 @@ theorem tryCatchAtResult {α : Type} {x y : SailM α} {s t : State}
     sailTryCatch x handler s = sailTryCatch y handler t := by
   simp only [ArmFull.sailTryCatch, PreSail.sailTryCatch, EStateM.tryCatch, h]
 
+/-- No outcome asks the outer decoder to retry another decoder branch. -/
+def NoSee {α : Type} : EStateM.Result (Sail.Error exception) State α → Prop
+  | .error (.User e) _ => IsSEE e = false
+  | _ => True
+
 private theorem catchNoSee {α : Type} {x : SailM α} {s : State}
     (retry : SailM α) (safe : NoSee (x s)) :
     sailTryCatch x (fun e => if IsSEE e then retry else sailThrow e) s = x s := by
@@ -115,7 +123,8 @@ private theorem catchNoSee {α : Type} {x : SailM α} {s : State}
       rw [tryCatchAtResult handler atResult]
       rfl
 
-/-- The outer A64 decoder preserves the exact routed result when the decoded form cannot request a SEE retry. -/
+/-- The outer A64 decoder preserves the exact routed result when the decoded form cannot request a
+    SEE retry. -/
 theorem decodeExecute_eq_of_noSee {real : Type} [SailReal real] (word : BitVec 32) (s : State)
     (off : Debug.Off s)
     (noSee : NoSee ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) word : SailM Unit) s)) :
@@ -127,7 +136,8 @@ theorem decodeExecute_eq_of_noSee {real : Type} [SailReal real] (word : BitVec 3
     let pc ← readReg Register._PC
     __DecodeA64 (real := real) (BitVec.toNat pc) word
   change sailTryCatch readThenDecode _ s = _
-  have outcome : readThenDecode s = (__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) word : SailM Unit) s := rfl
+  have outcome : readThenDecode s =
+      (__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) word : SailM Unit) s := rfl
   have safe : NoSee (readThenDecode s) := outcome.symm ▸ noSee
   rw [catchNoSee (ExecuteA64 (real := real) word) safe]
   exact outcome

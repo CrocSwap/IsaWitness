@@ -18,7 +18,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionDebugAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 open IsaWitness.Std.SimdAccess IsaWitness.Std.Regime
 open IsaWitness.Std.UserView (ResRel agree_mono')
 set_option autoImplicit false
@@ -32,11 +33,13 @@ theorem enableAgreementClosed : ClosedRL (Agree enableReads) @EnableAgreement :=
 
 private theorem useEnableRegimeReads {V : List Loc} (h : ∀ l ∈ enableReads, l ∈ V) :
     ∀ l ∈ regimeReads, l ∈ V :=
-  fun l m => h l (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ m))))
+  fun l m => h l (List.mem_append_left _
+                  (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ m))))
 
 private theorem useEnablePStateReads {V : List Loc} (h : ∀ l ∈ enableReads, l ∈ V) :
     ∀ l ∈ Mem.CallFootprintCore.allPStateLocs, l ∈ V :=
-  fun l m => h l (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ m))))
+  fun l m => h l (List.mem_append_left _
+                  (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ m))))
 
 theorem EnableAuto.ArmFull.Functions.IsInHost (u : Unit) : EnableAgreement (IsInHost u) := by
   cases u
@@ -53,7 +56,8 @@ theorem EnableAuto.ArmFull.Functions.EL2Enabled (u : Unit) : EnableAgreement (EL
   exact el2Enabled_agreement (useEnableRegimeReads mem)
 
 theorem EnableAuto.ArmFull.Functions.ELUsingAArch32 (el : BitVec 2) : EnableAgreement
-    (ELUsingAArch32 el) := by
+    (ELUsingAArch32 el) :=
+  by
   show ActionRequires enableReads _
   unfold ActionRequires
   intro V mem
@@ -101,13 +105,18 @@ macro "enable_read" : tactic => `(tactic| (
   | exact agree_b32 ha ._DBGPRCR (by decide)
   | exact agree_b32 ha ._DBGOSDLR (by decide)
   | exact agree_b32 ha ._EDECCR (by decide)
-  | exact (@congrArg Regs Signal ((Loc.bSignal .DBGEN).copy a b) b Register.DBGEN.get (ha _ (by decide)))
-  | exact (@congrArg Regs Signal ((Loc.bSignal .SPIDEN).copy a b) b Register.SPIDEN.get (ha _ (by decide)))
-  | exact (@congrArg Regs Signal ((Loc.bSignal .RTPIDEN).copy a b) b Register.RTPIDEN.get (ha _ (by decide)))
-  | exact (@congrArg Regs Signal ((Loc.bSignal .RLPIDEN).copy a b) b Register.RLPIDEN.get (ha _ (by decide)))
+  | exact (@congrArg Regs Signal ((Loc.bSignal .DBGEN).copy a b) b Register.DBGEN.get
+           (ha _ (by decide)))
+  | exact (@congrArg Regs Signal ((Loc.bSignal .SPIDEN).copy a b) b Register.SPIDEN.get
+           (ha _ (by decide)))
+  | exact (@congrArg Regs Signal ((Loc.bSignal .RTPIDEN).copy a b) b Register.RTPIDEN.get
+           (ha _ (by decide)))
+  | exact (@congrArg Regs Signal ((Loc.bSignal .RLPIDEN).copy a b) b Register.RLPIDEN.get
+           (ha _ (by decide)))
   | exact agree_b32 ha .EDESR (by decide)
   | exact (@congrArg Regs TMState ((Loc.field .TSTATE).copy a b) b Regs.TSTATE (ha _ (by decide)))
-  | exact (@congrArg Regs (BitVec 64) ((Loc.field .«_PC»).copy a b) b Register._PC.get (ha _ (by decide)))))
+  | exact (@congrArg Regs (BitVec 64) ((Loc.field .«_PC»).copy a b) b Register._PC.get
+           (ha _ (by decide)))))
 
 macro "enable_step" : tactic => `(tactic| repeat'
   first
@@ -202,8 +211,8 @@ theorem EnableAuto.ArmFull.Functions.HaveAArch64 (u : Unit) : EnableAgreement (H
   unfold _root_.ArmFull.Functions.HaveAArch64
   enable_step
 
-theorem EnableAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : EnableAgreement
-    (UsingAArch32 u) := by
+theorem EnableAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : EnableAgreement (UsingAArch32 u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.UsingAArch32
   enable_step
@@ -218,8 +227,8 @@ theorem EnableAuto.ArmFull.Functions.HavePACExt (u : Unit) : EnableAgreement (Ha
   unfold _root_.ArmFull.Functions.HavePACExt
   enable_step
 
-theorem EnableAuto.ArmFull.Functions.EffectiveTBI (addr : BitVec 64) (instr : Bool)
-    (el : BitVec 2) :
+theorem EnableAuto.ArmFull.Functions.EffectiveTBI (addr : BitVec 64) (instr : Bool) (el : BitVec 2)
+    :
     EnableAgreement (EffectiveTBI addr instr el) := by
   unfold _root_.ArmFull.Functions.EffectiveTBI
   enable_step
@@ -351,7 +360,8 @@ theorem elrWriteQuery (value : BitVec 64) : EnableAgreement (ELR_set__1 value) :
   entry_step
 
 theorem EnableAuto.ArmFull.Functions.CurrentInstrSet (u : Unit) : EnableAgreement
-    (CurrentInstrSet u) := by
+    (CurrentInstrSet u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.CurrentInstrSet
   entry_step
@@ -391,50 +401,56 @@ theorem EnableAuto.ArmFull.Functions.Halted (u : Unit) : EnableAgreement (Halted
   unfold _root_.ArmFull.Functions.Halted
   entry_step
 
-theorem EnableAuto.ArmFull.Functions.DBGPRCR_read (u : Unit) : EnableAgreement
-    (DBGPRCR_read u) := by
+theorem EnableAuto.ArmFull.Functions.DBGPRCR_read (u : Unit) : EnableAgreement (DBGPRCR_read u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.DBGPRCR_read
   entry_step
 
-theorem EnableAuto.ArmFull.Functions.DBGOSDLR_read (u : Unit) : EnableAgreement
-    (DBGOSDLR_read u) := by
+theorem EnableAuto.ArmFull.Functions.DBGOSDLR_read (u : Unit) : EnableAgreement (DBGOSDLR_read u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.DBGOSDLR_read
   entry_step
 
 theorem EnableAuto.ArmFull.Functions.DoubleLockStatus (u : Unit) : EnableAgreement
-    (DoubleLockStatus u) := by
+    (DoubleLockStatus u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.DoubleLockStatus
   entry_step
 
 theorem EnableAuto.ArmFull.Functions.ExternalInvasiveDebugEnabled (u : Unit) : EnableAgreement
-    (ExternalInvasiveDebugEnabled u) := by
+    (ExternalInvasiveDebugEnabled u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.ExternalInvasiveDebugEnabled
   entry_step
 
-theorem EnableAuto.ArmFull.Functions.ExternalSecureInvasiveDebugEnabled
-    (u : Unit) : EnableAgreement (ExternalSecureInvasiveDebugEnabled u) := by
+theorem EnableAuto.ArmFull.Functions.ExternalSecureInvasiveDebugEnabled (u : Unit) : EnableAgreement
+    (ExternalSecureInvasiveDebugEnabled u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.ExternalSecureInvasiveDebugEnabled
   entry_step
 
-theorem EnableAuto.ArmFull.Functions.ExternalRealmInvasiveDebugEnabled
-    (u : Unit) : EnableAgreement (ExternalRealmInvasiveDebugEnabled u) := by
+theorem EnableAuto.ArmFull.Functions.ExternalRealmInvasiveDebugEnabled (u : Unit) : EnableAgreement
+    (ExternalRealmInvasiveDebugEnabled u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.ExternalRealmInvasiveDebugEnabled
   entry_step
 
 theorem EnableAuto.ArmFull.Functions.ExternalRootInvasiveDebugEnabled (u : Unit) : EnableAgreement
-    (ExternalRootInvasiveDebugEnabled u) := by
+    (ExternalRootInvasiveDebugEnabled u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.ExternalRootInvasiveDebugEnabled
   entry_step
 
-theorem EnableAuto.ArmFull.Functions.HaltingAllowed (u : Unit) : EnableAgreement
-    (HaltingAllowed u) := by
+theorem EnableAuto.ArmFull.Functions.HaltingAllowed (u : Unit) : EnableAgreement (HaltingAllowed u)
+    :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.HaltingAllowed
   entry_step
@@ -444,14 +460,15 @@ theorem EnableAuto.ArmFull.Functions.EDECCR_read (u : Unit) : EnableAgreement (E
   unfold _root_.ArmFull.Functions.EDECCR_read
   entry_step
 
-theorem EnableAuto.ArmFull.Functions.SCR_GEN_read (u : Unit) : EnableAgreement
-    (SCR_GEN_read u) := by
+theorem EnableAuto.ArmFull.Functions.SCR_GEN_read (u : Unit) : EnableAgreement (SCR_GEN_read u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.SCR_GEN_read
   entry_step
 
 theorem EnableAuto.ArmFull.Functions.GetCurrentEXLOCKEN (u : Unit) : EnableAgreement
-    (GetCurrentEXLOCKEN u) := by
+    (GetCurrentEXLOCKEN u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.GetCurrentEXLOCKEN
   entry_step
@@ -462,7 +479,8 @@ theorem EnableAuto.ArmFull.Functions.HaveIESB (u : Unit) : EnableAgreement (Have
   entry_step
 
 theorem EnableAuto.ArmFull.Functions.HaveDoubleFaultExt (u : Unit) : EnableAgreement
-    (HaveDoubleFaultExt u) := by
+    (HaveDoubleFaultExt u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.HaveDoubleFaultExt
   entry_step
@@ -473,44 +491,50 @@ theorem EnableAuto.ArmFull.Functions.HaveTME (u : Unit) : EnableAgreement (HaveT
   entry_step
 
 theorem EnableAuto.ArmFull.Functions.HaveExtendedECDebugEvents (u : Unit) : EnableAgreement
-    (HaveExtendedECDebugEvents u) := by
+    (HaveExtendedECDebugEvents u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.HaveExtendedECDebugEvents
   entry_step
 
 theorem EnableAuto.ArmFull.Functions.EndOfInstruction (u : Unit) : EnableAgreement
-    (EndOfInstruction u) := by
+    (EndOfInstruction u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.EndOfInstruction
   entry_step
 
 theorem EnableAuto.ArmFull.Functions.EDSCR_write (data : BitVec 32) : EnableAgreement
-    (EDSCR_write data) := by
+    (EDSCR_write data) :=
+  by
   unfold _root_.ArmFull.Functions.EDSCR_write
   entry_step
 
-theorem EnableAuto.ArmFull.Functions.DLR_write (data : BitVec 32) : EnableAgreement
-    (DLR_write data) := by
+theorem EnableAuto.ArmFull.Functions.DLR_write (data : BitVec 32) : EnableAgreement (DLR_write data)
+    :=
+  by
   unfold _root_.ArmFull.Functions.DLR_write
   entry_step
 
 theorem EnableAuto.ArmFull.Functions.DSPSR_write (data : BitVec 32) : EnableAgreement
-    (DSPSR_write data) := by
+    (DSPSR_write data) :=
+  by
   unfold _root_.ArmFull.Functions.DSPSR_write
   entry_step
 
 theorem EnableAuto.ArmFull.Functions.DSPSR2_write (data : BitVec 32) : EnableAgreement
-    (DSPSR2_write data) := by
+    (DSPSR2_write data) :=
+  by
   unfold _root_.ArmFull.Functions.DSPSR2_write
   entry_step
 
-theorem EnableAuto.ArmFull.Functions.SCTLR_read (el : BitVec 2) : EnableAgreement
-    (SCTLR_read el) := by
+theorem EnableAuto.ArmFull.Functions.SCTLR_read (el : BitVec 2) : EnableAgreement (SCTLR_read el) :=
+  by
   unfold _root_.ArmFull.Functions.SCTLR_read
   entry_step
 
-theorem EnableAuto.ArmFull.Functions.SCTLR_read__1 (u : Unit) : EnableAgreement
-    (SCTLR_read__1 u) := by
+theorem EnableAuto.ArmFull.Functions.SCTLR_read__1 (u : Unit) : EnableAgreement (SCTLR_read__1 u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.SCTLR_read__1
   entry_step
@@ -521,8 +545,8 @@ theorem EnableAuto.ArmFull.Functions.UpdateEDSCRFields (u : Unit) :
   unfold _root_.ArmFull.Functions.UpdateEDSCRFields
   entry_step
 
-theorem EnableAuto.ArmFull.Functions.ThisInstrAddr (n : Nat) : EnableAgreement
-    (ThisInstrAddr n) := by
+theorem EnableAuto.ArmFull.Functions.ThisInstrAddr (n : Nat) : EnableAgreement (ThisInstrAddr n) :=
+  by
   unfold _root_.ArmFull.Functions.ThisInstrAddr
   entry_step
 
@@ -530,11 +554,11 @@ theorem EnableAuto.ArmFull.Functions.GetPSRFromPSTATE (target : ExceptionalOccur
     (n : Nat) :
     EnableAgreement (GetPSRFromPSTATE target n) := psrQuery target n
 
-theorem EnableAuto.ArmFull.Functions.SPSR_set (v : BitVec 64) : EnableAgreement
-    (SPSR_set v) := spsrWriteQuery v
+theorem EnableAuto.ArmFull.Functions.SPSR_set (v : BitVec 64) : EnableAgreement (SPSR_set v) :=
+  spsrWriteQuery v
 
-theorem EnableAuto.ArmFull.Functions.ELR_set__1 (v : BitVec 64) : EnableAgreement
-    (ELR_set__1 v) := elrWriteQuery v
+theorem EnableAuto.ArmFull.Functions.ELR_set__1 (v : BitVec 64) : EnableAgreement (ELR_set__1 v) :=
+  elrWriteQuery v
 
 theorem EnableAuto.ArmFull.Functions.AArch64_ReportException (e : ExceptionRecord) (el : BitVec 2) :
     EnableAgreement (AArch64_ReportException e el) := reportExceptionQuery e el
@@ -618,20 +642,26 @@ theorem coversVectors {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) :
   fun l h => mem l (List.mem_append_right _ h)
 
 theorem txnFailure {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (cause : TMFailure) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (FailTransaction cause false) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (FailTransaction cause false) :=
   promote (fullTxn cause) mem
 
 theorem usingA32 {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (UsingAArch32 ()) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (UsingAArch32 ())
+        :=
   promote (EnableAuto.ArmFull.Functions.UsingAArch32 ()) mem
 
 theorem catchEntry {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (CheckExceptionCatch true) :=
-  promote (checkExceptionCatchQuery true (haltQuery (fullTxn .TMFailure_DBG) DebugHalt_ExceptionCatch false)) mem
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (CheckExceptionCatch true) :=
+  promote (checkExceptionCatchQuery true
+           (haltQuery (fullTxn .TMFailure_DBG) DebugHalt_ExceptionCatch false)) mem
 
 theorem debugEntry {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (el : BitVec 2)
     (e : ExceptionRecord) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (AArch64_TakeExceptionInDebugState el e) := by
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (AArch64_TakeExceptionInDebugState el e) :=
+      by
   have gpr : EnableAgreement (AArch64_MaybeZeroRegisterUppers ()) := by
     show ActionRequires enableReads _
     unfold ActionRequires
@@ -642,12 +672,14 @@ theorem debugEntry {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (el : B
     show ActionRequires enableReads _
     unfold ActionRequires
     intro v sub
-    exact IsaWitness.Std.UserView.ExceptionVectorAgreement.reset (fun l h => sub l (List.mem_append_right _ h))
+    exact IsaWitness.Std.UserView.ExceptionVectorAgreement.reset
+        (fun l h => sub l (List.mem_append_right _ h))
   have sve (el : BitVec 2) : EnableAgreement (MaybeZeroSVEUppers el) := by
     show ActionRequires enableReads _
     unfold ActionRequires
     intro v sub
-    exact IsaWitness.Std.UserView.ExceptionVectorAgreement.sveUpper (fun l h => sub l (List.mem_append_right _ h)) el
+    exact IsaWitness.Std.UserView.ExceptionVectorAgreement.sveUpper
+        (fun l h => sub l (List.mem_append_right _ h)) el
   exact promote (debugEntryQuery el e fullTxn gpr reset sve) mem
 
 theorem halted {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) :
@@ -659,16 +691,18 @@ theorem sctlr {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (el : BitVec
   promote (EnableAuto.ArmFull.Functions.SCTLR_read el) mem
 
 theorem sctlrCurrent {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (SCTLR_read__1 ()) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (SCTLR_read__1 ())
+        :=
   promote (EnableAuto.ArmFull.Functions.SCTLR_read__1 ()) mem
 
 theorem savedPsr {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) :
     IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
       (GetPSRFromPSTATE .AArch64_NonDebugState 64) := promote (psrQuery _ 64) mem
 
-theorem report {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (e : ExceptionRecord)
-    (el : BitVec 2) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (AArch64_ReportException e el) :=
+theorem report {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (e : ExceptionRecord) (el : BitVec 2)
+    :
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (AArch64_ReportException e el) :=
   promote (reportExceptionQuery e el) mem
 
 theorem vbar {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (el : BitVec 2) :
@@ -676,19 +710,23 @@ theorem vbar {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (el : BitVec 
   promote (EnableAuto.ArmFull.Functions.VBAR_read el) mem
 
 theorem vbarCurrent {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (VBAR_read__1 ()) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (VBAR_read__1 ())
+        :=
   promote (vbarCurrentQuery ()) mem
 
 theorem exlock {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (GetCurrentEXLOCKEN ()) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (GetCurrentEXLOCKEN ()) :=
   promote (EnableAuto.ArmFull.Functions.GetCurrentEXLOCKEN ()) mem
 
 theorem spsr {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (value : BitVec 64) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (SPSR_set value) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (SPSR_set value)
+        :=
   promote (spsrWriteQuery value) mem
 
 theorem elr {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (value : BitVec 64) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (ELR_set__1 value) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (ELR_set__1 value)
+        :=
   promote (elrWriteQuery value) mem
 
 theorem haltExecution {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V)

@@ -4,7 +4,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchDecodeCatalogue
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.AtomicMemoryBtt
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -17,6 +16,28 @@ open IsaWitness.Std.Forms.LoadStore.Atomic
 namespace IsaWitness.Std.UserView.Decode
 
 set_option autoImplicit false
+
+/-- Architectural effects needed at the atomic decoder prefix. -/
+structure AtomicMemoryBranchScope (context : State → Prop)
+    (backing : State → BitVec 64 → Nat → AccessDescriptor → Prop) : Prop where
+  bumpedBti : ∀ {form : Form} (s cut : State), cut.regs = (loadDecodeState form [] s).regs →
+    UserReady form s → Debug.Off s → ThisInstrA64 s.regs → context s → TakenBtiEdge cut
+  lse : ∀ s, context s → featureAt s.regs .FEAT_LSE = true
+  stackEntry : ∀ {form : Form} (site : Nat) (cut : State) (rn : BitVec 5) (s : State)
+    (_decoded : cut.regs = (loadDecodeState form [] s).regs)
+    (_ready : UserReady form s) (_off : Debug.Off s)
+    (_encoding : ThisInstrA64 s.regs) (_matched : context s),
+    LoadStackEntry rn (atomicBaseState site cut)
+  payloadReady : ∀ {form : Form} (site : Nat) (cut : State) (rn : BitVec 5) (s : State)
+    (op : MemAtomicOp) (acquire release : Bool) {bits n : Nat} (_word : bits = 8 * n)
+    (_width : n = 4 ∨ n = 8)
+    (_decoded : cut.regs = (loadDecodeState form [] s).regs)
+    (_ready : UserReady form s) (_off : Debug.Off s)
+    (_encoding : ThisInstrA64 s.regs) (_matched : context s)
+    (_backing : ∀ va before, SimdMemoryAddress rn (atomicBaseState site cut) va before →
+      backing before va n (atomicAccess op acquire release (rn.toNat != 31) site cut)),
+    AtomicPayloadReady bits rn (atomicBaseState site cut)
+      (atomicAccess op acquire release (rn.toNat != 31) site cut)
 
 variable {context : State → Prop}
     {physicalBacking : State → BitVec 64 → Nat → AccessDescriptor → Prop}
@@ -74,7 +95,8 @@ theorem swp_branch_btt {real : Type} [SailReal real]
     (configuration.stackEntry 5017 cut x.Rn s rfl ready step.off encoding matched) ?_
   dsimp only
   intro guard
-  exact configuration.payloadReady 5017 cut x.Rn s .MemAtomicOp_SWP ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+  exact configuration.payloadReady 5017 cut x.Rn s .MemAtomicOp_SWP ((x.A == 1#1) && (x.Rt != 31#5))
+      (x.R == 1#1)
     word width rfl ready step.off encoding matched (backing guard)
 
 theorem ldadd_branch_btt {real : Type} [SailReal real]
@@ -102,7 +124,8 @@ theorem ldadd_branch_btt {real : Type} [SailReal real]
     (configuration.stackEntry 4367 cut x.Rn s rfl ready step.off encoding matched) ?_
   dsimp only
   intro guard
-  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.add.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.add.toMem
+      ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
     word width rfl ready step.off encoding matched (backing guard)
 
 theorem ldclr_branch_btt {real : Type} [SailReal real]
@@ -130,7 +153,8 @@ theorem ldclr_branch_btt {real : Type} [SailReal real]
     (configuration.stackEntry 4367 cut x.Rn s rfl ready step.off encoding matched) ?_
   dsimp only
   intro guard
-  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.clr.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.clr.toMem
+      ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
     word width rfl ready step.off encoding matched (backing guard)
 
 theorem ldeor_branch_btt {real : Type} [SailReal real]
@@ -158,7 +182,8 @@ theorem ldeor_branch_btt {real : Type} [SailReal real]
     (configuration.stackEntry 4367 cut x.Rn s rfl ready step.off encoding matched) ?_
   dsimp only
   intro guard
-  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.eor.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.eor.toMem
+      ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
     word width rfl ready step.off encoding matched (backing guard)
 
 theorem ldset_branch_btt {real : Type} [SailReal real]
@@ -186,12 +211,14 @@ theorem ldset_branch_btt {real : Type} [SailReal real]
     (configuration.stackEntry 4367 cut x.Rn s rfl ready step.off encoding matched) ?_
   dsimp only
   intro guard
-  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.set.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.set.toMem
+      ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
     word width rfl ready step.off encoding matched (backing guard)
 
 @[expose] def atomicMemoryBranchForms
     (configuration : AtomicMemoryBranchScope context physicalBacking) : List
-        (BranchDecodeForm context) := [
+        (BranchDecodeForm context) :=
+      [
   scopedBranchForm Forms.LoadStore.Atomic.CAS.form Forms.LoadStore.Atomic.CAS.encode _
     (fun real _ x s ready step latch configured backing =>
       cas_branch_btt (real := real) configuration x s ready step latch configured backing),

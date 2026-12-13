@@ -23,7 +23,8 @@ set_option maxRecDepth 12000
 set_option maxHeartbeats 1500000
 set_option Elab.async false
 
-source_projection_frame regime_regs : fun (el : BitVec 2) => TranslationRegime el using SystemPhase.regsOf
+source_projection_frame regime_regs : fun (el : BitVec 2) => TranslationRegime el
+    using SystemPhase.regsOf
 source_no_user regime_clean : fun (el : BitVec 2) => TranslationRegime el
 
 end IsaWitness.Std.UserView.Decode.CacheWalk

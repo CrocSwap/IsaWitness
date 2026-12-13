@@ -19,7 +19,9 @@ set_option autoImplicit false
 public section
 
 theorem Leaf.ArmFull.Functions.AArch64_AutoGen_SysRegWrite128 :
-    prop_stmt% @_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite128 (@Agreement IsaWitness.Std.UserView.ConcreteSystemWrite128Scope.direct) := by
+    prop_stmt% @_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite128
+        (@Agreement IsaWitness.Std.UserView.ConcreteSystemWrite128Scope.direct) :=
+      by
   intros
   unfold _root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite128
   systemWrite128Step

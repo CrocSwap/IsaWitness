@@ -7,7 +7,8 @@ public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWrite
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
-open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement IsaWitness.Std.Kit.Closure
+open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement
+    IsaWitness.Std.Kit.Closure
 
 namespace IsaWitness.Std.UserView.ConcreteSystemWrite
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions ArmFull.Register ArmFull.Feature
@@ -100,21 +101,24 @@ def warmResetVariant (tail : SailM Unit) : SailM Unit := do
       then
         (do
           let w__14 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
-          ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL3 w__14) == 0b0010#4) "sail-inputs/13-reset.sail:1420.51-1420.52")
+          ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL3 w__14) == 0b0010#4)
+              "sail-inputs/13-reset.sail:1420.51-1420.52")
       else
         (do
           if ((questionMark == EL2) : Bool)
           then
             (do
               let w__15 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
-              ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL2 w__15) == 0b0010#4) "sail-inputs/13-reset.sail:1423.51-1423.52")
+              ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL2 w__15) == 0b0010#4)
+                  "sail-inputs/13-reset.sail:1423.51-1423.52")
           else
             (do
               if ((questionMark == EL1) : Bool)
               then
                 (do
                   let w__16 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
-                  ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL1 w__16) == 0b0010#4) "sail-inputs/13-reset.sail:1426.51-1426.52")
+                  ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL1 w__16) == 0b0010#4)
+                      "sail-inputs/13-reset.sail:1426.51-1426.52")
               else (pure (()))))
       writeReg __highest_el_aarch32 true
       let w__17 ← (( do readReg FeatureImpl ) : SailM (Vector Bool 259) )
@@ -164,21 +168,24 @@ theorem warmResetVariant_eq (tail : SailM Unit) : warmResetVariant tail = (do
       then
         (do
           let w__14 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
-          ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL3 w__14) == 0b0010#4) "sail-inputs/13-reset.sail:1420.51-1420.52")
+          ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL3 w__14) == 0b0010#4)
+              "sail-inputs/13-reset.sail:1420.51-1420.52")
       else
         (do
           if ((questionMark == EL2) : Bool)
           then
             (do
               let w__15 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
-              ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL2 w__15) == 0b0010#4) "sail-inputs/13-reset.sail:1423.51-1423.52")
+              ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL2 w__15) == 0b0010#4)
+                  "sail-inputs/13-reset.sail:1423.51-1423.52")
           else
             (do
               if ((questionMark == EL1) : Bool)
               then
                 (do
                   let w__16 ← (( do readReg ID_AA64PFR0_EL1 ) : SailM (BitVec 64) )
-                  ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL1 w__16) == 0b0010#4) "sail-inputs/13-reset.sail:1426.51-1426.52")
+                  ArmFull.assert ((_get_ID_AA64PFR0_EL1_Type_EL1 w__16) == 0b0010#4)
+                      "sail-inputs/13-reset.sail:1426.51-1426.52")
               else (pure (()))))
       writeReg __highest_el_aarch32 true
       let w__17 ← (( do readReg FeatureImpl ) : SailM (Vector Bool 259) )
@@ -287,7 +294,8 @@ theorem warmResetConfig_eq  : warmResetConfig = (do
   ) := by rfl
 
 theorem warmResetSource :
-    TakeReset false = warmResetStartup (do warmResetCold false; warmResetVariant warmResetConfig) := by
+    TakeReset false = warmResetStartup (do warmResetCold false; warmResetVariant warmResetConfig) :=
+      by
   unfold TakeReset warmResetStartup warmResetCold warmResetVariant warmResetConfig
   rfl
 

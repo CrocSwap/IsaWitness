@@ -15,7 +15,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionSErrorAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 open IsaWitness.Std.SimdAccess IsaWitness.Std.Regime
 open IsaWitness.Std.UserView (ResRel agree_mono')
 set_option autoImplicit false
@@ -50,7 +51,8 @@ theorem EnableAuto.ArmFull.Functions.EL2Enabled (u : Unit) : EnableAgreement (EL
   exact el2Enabled_agreement (useEnableRegimeReads mem)
 
 theorem EnableAuto.ArmFull.Functions.ELUsingAArch32 (el : BitVec 2) : EnableAgreement
-    (ELUsingAArch32 el) := by
+    (ELUsingAArch32 el) :=
+  by
   show ActionRequires enableReads _
   unfold ActionRequires
   intro V mem
@@ -171,8 +173,8 @@ theorem EnableAuto.ArmFull.Functions.HaveAArch64 (u : Unit) : EnableAgreement (H
   unfold _root_.ArmFull.Functions.HaveAArch64
   enable_step
 
-theorem EnableAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : EnableAgreement
-    (UsingAArch32 u) := by
+theorem EnableAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : EnableAgreement (UsingAArch32 u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.UsingAArch32
   enable_step
@@ -204,8 +206,8 @@ theorem EnableAuto.ArmFull.Functions.HCR_read (u : Unit) : EnableAgreement (HCR_
   unfold _root_.ArmFull.Functions.HCR_read
   enable_step
 
-theorem EnableAuto.ArmFull.Functions.SCTLR_read (el : BitVec 2) : EnableAgreement
-    (SCTLR_read el) := by
+theorem EnableAuto.ArmFull.Functions.SCTLR_read (el : BitVec 2) : EnableAgreement (SCTLR_read el) :=
+  by
   unfold _root_.ArmFull.Functions.SCTLR_read
   enable_step
 
@@ -215,8 +217,8 @@ theorem EnableAuto.ArmFull.Functions.S1TranslationRegime__1 (u : Unit) :
   unfold _root_.ArmFull.Functions.S1TranslationRegime__1
   enable_step
 
-theorem EnableAuto.ArmFull.Functions.SCTLR_read__1 (u : Unit) : EnableAgreement
-    (SCTLR_read__1 u) := by
+theorem EnableAuto.ArmFull.Functions.SCTLR_read__1 (u : Unit) : EnableAgreement (SCTLR_read__1 u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.SCTLR_read__1
   enable_step

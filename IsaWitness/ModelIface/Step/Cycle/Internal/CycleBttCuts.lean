@@ -53,7 +53,8 @@ theorem userPrefix_eq_core (s : State) (hz : EdesrZero s.regs) :
   · simp only [hp, IsaWitness.Std.Kit.Core.ObservationFrame.stateOf, edesrP] at hframe
     have hstatus : afterPrefix.regs.bank_BitVec_32 Bank_BitVec_32.EDESR = 0#32 :=
       hframe.trans hz
-    simp [bind, EStateM.bind, hp, PreSail.readReg_apply, readReg, hstatus, IsZero, pure, EStateM.pure]
+    simp [bind, EStateM.bind, hp, PreSail.readReg_apply, readReg, hstatus, IsZero, pure,
+          EStateM.pure]
   · simp [bind, EStateM.bind, hp]
 
 /-- The original epilogue runs the core between SPEPostExecution and the single-step decision. -/

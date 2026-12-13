@@ -10,18 +10,30 @@ import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ScalarIndexNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.StrNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem IsaWitness.Std.Regime
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem
+    IsaWitness.Std.Regime
 open IsaWitness.Std.Forms.AddSubShift (rd64)
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
+
+/-- The actual memory action of the LSE2 pair-load body after the base is selected. -/
+def PairIndexLoadReady (Rn : BitVec 5) (dsz : Nat) (offset : BitVec 64) (post : Bool)
+    (atBase : State) (acc : AccessDescriptor) : Prop :=
+  let atRead := if Rn.toNat = 31 then spCheckState atBase else atBase
+  let base := if Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 Rn atRead.regs
+  (Rn.toNat = 31 → spBad atBase.regs = false) →
+    (∃ value final, Mem_read__2 (if !post then base + offset else base) (pbytes2 dsz) acc true
+     false atRead = .ok value final) ∨
+      ∃ final, Mem_read__2 (if !post then base + offset else base) (pbytes2 dsz) acc true false
+          atRead =
+        .error (.User (.Error_ExceptionTaken ())) final
 
 private theorem setPairAndWriteback_checked (dsz : Nat) (rtU : Bool) (Rt Rt2 : BitVec 5)
     (d1 d2 : BitVec dsz) (Rn : BitVec 5) (wb wbU : Bool) (address : BitVec 64) (s : State) :
@@ -34,7 +46,8 @@ private theorem setPairAndWriteback_checked (dsz : Nat) (rtU : Bool) (Rt Rt2 : B
   · simp only [setPair, ite_true, Prog.run_choose]
     let choice := Undef.bits (Sail.Int.toNatChecked (dsz : Int))
     obtain ⟨v, draw⟩ := undef_pure choice (by trivial) (nextLabel 6 s) (bumpState 6 s)
-    obtain ⟨w, draw2⟩ := undef_pure choice (by trivial) (nextLabel 6 (bumpState 6 s)) (bumpState 6 (bumpState 6 s))
+    obtain ⟨w, draw2⟩ :=
+      undef_pure choice (by trivial) (nextLabel 6 (bumpState 6 s)) (bumpState 6 (bumpState 6 s))
     change choice.run (nextLabel 6 s) (bumpState 6 s) = _ at draw
     rw [show (Undef.bits (Sail.Int.toNatChecked (dsz : Int))) = choice from rfl, draw]
     dsimp only
@@ -46,7 +59,8 @@ private theorem pairReadAndWriteback_checked (dsz : Nat) (rtU : Bool) (Rt Rt2 : 
     (va address : BitVec 64) (Rn : BitVec 5) (wb wbU : Bool) (acc : AccessDescriptor) (s : State)
     (width : pbytes2 dsz = 8 ∨ pbytes2 dsz = 16)
     (read : (∃ value u, Mem_read__2 va (pbytes2 dsz) acc true false s = .ok value u) ∨
-      ∃ u, Mem_read__2 va (pbytes2 dsz) acc true false s = .error (.User (.Error_ExceptionTaken ())) u) :
+      ∃ u, Mem_read__2 va (pbytes2 dsz) acc true false s = .error (.User (.Error_ExceptionTaken ()))
+          u) :
     Checked ((.call (fun _ => .mem (.readP va (pbytes2 dsz) acc true)) (fun full =>
       bigEndProg fun be => setPair dsz false rtU Rt Rt2
         (halves dsz be (Sail.BitVec.castWidth full)).1
@@ -65,11 +79,13 @@ private theorem pairReadAndWriteback_checked (dsz : Nat) (rtU : Bool) (Rt Rt2 : 
   rw [bind_assoc, bind_okS sizeOK]
   rcases read with ⟨value, final, completed⟩ | ⟨final, error⟩
   · have mapped : (Sail.BitVec.castWidth <$> Mem_read__2 va (pbytes2 dsz) acc true false) s =
-        .ok value final := by simp only [Functor.map, EStateM.map, completed, Sail.BitVec.castWidth_eq]
+        .ok value final :=
+          by simp only [Functor.map, EStateM.map, completed, Sail.BitVec.castWidth_eq]
     rw [bind_okS mapped]
     simp only [body, bigEndProg, Prog.run_bump, Prog.run_skip, Prog.run_peek]
     exact setPairAndWriteback_checked _ _ _ _ _ _ _ _ _ _ _
-  · exact checkedOfTaken (state := final) (by simp only [Functor.map, EStateM.map, bind, EStateM.bind, error])
+  · exact checkedOfTaken (state := final) (by simp only [Functor.map, EStateM.map, bind,
+                                                         EStateM.bind, error])
 
 theorem pairIndexLoadProg_checked (dsz : Nat) (Rn Rt Rt2 : BitVec 5) (offset : BitVec 64)
     (tag rtU post wb wbU : Bool) (s : State) (lse : featureAt s.regs .FEAT_LSE2 = true)
@@ -83,21 +99,42 @@ theorem pairIndexLoadProg_checked (dsz : Nat) (Rn Rt Rt2 : BitVec 5) (offset : B
   · intro usesSP good
     simp only [Prog.run_test, pairSpState_regs, lse, ite_true]
     apply pairReadAndWriteback_checked _ _ _ _ _ _ _ _ _ _ _ width
-    simpa only [usesSP, ite_true, pairLoadAccess, pairBaseState, loadAccess, loadDescriptorState, spCheckState, skipState_regs, loadBaseState_regs, bump_regs]
+    simpa only [usesSP, ite_true, pairLoadAccess, pairBaseState, loadAccess, loadDescriptorState,
+                spCheckState, skipState_regs, loadBaseState_regs, bump_regs]
       using memory (fun _ => good)
   · intro usesGpr
     simp only [Prog.run_test, pairBaseState_regs, lse, ite_true]
     apply pairReadAndWriteback_checked _ _ _ _ _ _ _ _ _ _ _ width
-    simpa only [ite_eq_right usesGpr, pairLoadAccess, pairBaseState, loadAccess, loadDescriptorState, spCheckState, skipState_regs, loadBaseState_regs, bump_regs]
+    simpa only [ite_eq_right usesGpr, pairLoadAccess, pairBaseState, loadAccess,
+                loadDescriptorState, spCheckState, skipState_regs, loadBaseState_regs, bump_regs]
       using memory (fun h => False.elim (usesGpr h))
 
 
+
+/-- The pair store consumes an UNKNOWN draw for each source affected by writeback overlap. -/
+def pairStoreDataState (Rn Rt Rt2 : BitVec 5) (rtU : Bool) (s : State) : State :=
+  let first := if rtU && Rt.toNat == Rn.toNat then bumpState 6 s else s
+  if rtU && Rt2.toNat == Rn.toNat then bumpState 6 first else first
 
 theorem pairStoreDataState_regs (Rn Rt Rt2 : BitVec 5) (rtU : Bool) (s : State) :
     (pairStoreDataState Rn Rt Rt2 rtU s).regs = s.regs := by
   unfold pairStoreDataState
   dsimp only
   split <;> split <;> rfl
+
+/-- The actual pre- or post-indexed pair store after either register-source choice. -/
+def PairIndexStoreReady (Rn Rt Rt2 : BitVec 5) (dsz : Nat) (offset : BitVec 64) (post rtU : Bool)
+    (atBase : State) (acc : AccessDescriptor) : Prop :=
+  let baseRead := if Rn.toNat = 31 then spCheckState atBase else atBase
+  let base := if Rn.toNat = 31 then baseRead.regs.SP_EL0 else rd64 Rn baseRead.regs
+  let atWrite := bigEndState (bumpState 4459 (pairStoreDataState Rn Rt Rt2 rtU baseRead))
+  (Rn.toNat = 31 → spBad atBase.regs = false) →
+    ∀ value : BitVec (pbytes2 dsz * 8),
+      (∃ final, Mem_set__2 (if !post then base + offset else base) (pbytes2 dsz) acc true false
+       value atWrite = .ok () final) ∨
+      ∃ final, Mem_set__2 (if !post then base + offset else base) (pbytes2 dsz) acc true false value
+          atWrite =
+        .error (.User (.Error_ExceptionTaken ())) final
 
 private theorem storeSource_checked (dsz : Nat) (Rt : BitVec 5) (unknown : Bool)
     (k : BitVec dsz → Prog) (s : State)
@@ -117,8 +154,11 @@ private theorem pairWriteback_checked {n : Nat} {s : State} (va : BitVec 64)
     (value : BitVec (n * 8)) (Rn : BitVec 5) (address : BitVec 64)
     (write : (∃ u, Mem_set__2 va n acc true false value s = .ok () u) ∨
       ∃ u, Mem_set__2 va n acc true false value s = .error (.User (.Error_ExceptionTaken ())) u) :
-    Checked ((.call (fun _ => .mem (.writeP va n acc true value)) (fun _ => wbTail Rn true false address) : Prog).run s) := by
-  change Checked (((Mem_set__1 va n acc true value : SailM Unit) >>= fun _ => (wbTail Rn true false address).run) s)
+    Checked ((.call (fun _ => .mem (.writeP va n acc true value))
+              (fun _ => wbTail Rn true false address) : Prog).run s) :=
+      by
+  change Checked (((Mem_set__1 va n acc true value : SailM Unit) >>= fun _ =>
+                   (wbTail Rn true false address).run) s)
   unfold Mem_set__1
   simp only [Sail.BitVec.castWidth_eq]
   rcases write with ⟨u, completed⟩ | ⟨u, taken⟩
@@ -132,8 +172,10 @@ private theorem pairIndexStoreAccess_checked (dsz : Nat) (Rn Rt Rt2 : BitVec 5)
         (lse : featureAt s.regs .FEAT_LSE2 = true)
     (write : let atWrite := bigEndState (bumpState 4459 (pairStoreDataState Rn Rt Rt2 rtU s))
       ∀ value : BitVec (pbytes2 dsz * 8),
-        (∃ final, Mem_set__2 (if !post then base + offset else base) (pbytes2 dsz) acc true false value atWrite = .ok () final) ∨
-        ∃ final, Mem_set__2 (if !post then base + offset else base) (pbytes2 dsz) acc true false value atWrite =
+        (∃ final, Mem_set__2 (if !post then base + offset else base) (pbytes2 dsz) acc true false
+         value atWrite = .ok () final) ∨
+        ∃ final, Mem_set__2 (if !post then base + offset else base) (pbytes2 dsz) acc true false
+            value atWrite =
           .error (.User (.Error_ExceptionTaken ())) final) :
     Checked ((storeDataProg dsz Rt (rtU && Rt.toNat == Rn.toNat) fun d1 =>
       storeDataProg dsz Rt2 (rtU && Rt2.toNat == Rn.toNat) fun d2 =>
@@ -144,8 +186,10 @@ private theorem pairIndexStoreAccess_checked (dsz : Nat) (Rn Rt Rt2 : BitVec 5)
             wbTail Rn true false (base + offset))
         (.call (fun _ => .mem (.write (BitVec.addInt (if !post then base + offset else base) 0) (pbytes dsz) acc
             (Sail.BitVec.castWidth d1))) fun _ =>
-         .call (fun _ => .mem (.write (BitVec.addInt (if !post then base + offset else base) (pbytes dsz)) (pbytes dsz) acc
-            (Sail.BitVec.castWidth d2))) fun _ => wbTail Rn true false (base + offset))).run s) := by
+         .call (fun _ => .mem (.write (BitVec.addInt (if !post then base + offset else base)
+                                       (pbytes dsz)) (pbytes dsz) acc
+            (Sail.BitVec.castWidth d2))) fun _ => wbTail Rn true false (base + offset))).run s) :=
+            by
   apply storeSource_checked
   intro d1
   apply storeSource_checked
@@ -154,7 +198,8 @@ private theorem pairIndexStoreAccess_checked (dsz : Nat) (Rn Rt Rt2 : BitVec 5)
     rw [pairStoreDataState_regs]
     exact lse
   simp only [Prog.run_test]
-  change Checked ((if featureAt (pairStoreDataState Rn Rt Rt2 rtU s).regs .FEAT_LSE2 = true then _ else _) )
+  change Checked
+      ((if featureAt (pairStoreDataState Rn Rt Rt2 rtU s).regs .FEAT_LSE2 = true then _ else _) )
   rw [ite_eq_left feature]
   simp only [Prog.run_bump, bigEndProg, Prog.run_skip, Prog.run_peek]
   exact pairWriteback_checked _ _ _ _ _ (write _)
@@ -163,7 +208,8 @@ set_option maxHeartbeats 1200000 in
 theorem pairIndexStoreProg_checked (dsz : Nat) (Rn Rt Rt2 : BitVec 5) (offset : BitVec 64)
     (tag post rtU : Bool) (s : State) (lse : featureAt s.regs .FEAT_LSE2 = true)
     (stack : LoadStackEntry Rn (pairBaseState s))
-    (memory : PairIndexStoreReady Rn Rt Rt2 dsz offset post rtU (pairBaseState s) (pairStoreAccess tag s)) :
+    (memory : PairIndexStoreReady Rn Rt Rt2 dsz offset post rtU (pairBaseState s)
+     (pairStoreAccess tag s)) :
     Checked ((pairStoreProg dsz Rn Rt Rt2 offset post true false rtU tag).run s) := by
   unfold PairIndexStoreReady at memory
   simp only [pairStoreProg, Prog.run_bump, accGPRProg_run]
@@ -172,7 +218,8 @@ theorem pairIndexStoreProg_checked (dsz : Nat) (Rn Rt Rt2 : BitVec 5) (offset : 
     refine pairIndexStoreAccess_checked dsz Rn Rt Rt2 _ offset post rtU _ _ ?_ ?_
     · rw [pairSpState_regs]; exact lse
     · simpa only [usesSP, ite_true, pairStoreAccess, pairBaseState, storeAccess,
-        loadDescriptorState, spCheckState, skipState_regs, loadBaseState_regs, bump_regs] using memory (fun _ => good)
+        loadDescriptorState, spCheckState, skipState_regs, loadBaseState_regs, bump_regs]
+            using memory (fun _ => good)
   · intro usesGpr
     refine pairIndexStoreAccess_checked dsz Rn Rt Rt2 _ offset post rtU _ _ ?_ ?_
     · rw [pairBaseState_regs]; exact lse
@@ -183,13 +230,16 @@ theorem pairIndexStoreProg_checked (dsz : Nat) (Rn Rt Rt2 : BitVec 5) (offset : 
 
 private theorem choiceRange_noME (site : Nat) (upper : Int) (valid : 0 ≤ upper) (s : State)
     (body : Int → Prog)
-    (checked : ∀ value, NoME (body value).run (bumpState site s) ∧ NoSee ((body value).run (bumpState site s))) :
+    (checked : ∀ value, NoME (body value).run (bumpState site s) ∧ NoSee
+     ((body value).run (bumpState site s))) :
     NoME (Prog.choose site (.range 0 upper) body).run s ∧
       NoSee ((Prog.choose site (.range 0 upper) body).run s) := by
   let choice : Undef Int := .range 0 upper
   have safe : choice.Safe := valid
   obtain ⟨value, draw⟩ := undef_pure choice safe (nextLabel site s) (bumpState site s)
-  have actual : (Prog.choose site (.range 0 upper) body).run s = (body value).run (bumpState site s) := by
+  have actual : (Prog.choose site (.range 0 upper) body).run s = (body value).run (bumpState site s)
+      :=
+    by
     rw [Prog.run_choose, show (Undef.range 0 upper) = choice from rfl, draw]
   exact outcomes_of_eq actual (checked value)
 
@@ -229,7 +279,8 @@ theorem pairIndexOverlap_noME (b overlapWB overlapPair : Bool) (body : Bool → 
     (earlyBti : TakenBtiEdge (indexedEodState 1208 overlapWB s))
     (bodyBti : TakenBtiEdge (indexedEodState 1197 overlapPair (indexedEodState 1208 overlapWB s)))
     (execute : ∀ rtU wbU wb, let cut := indexedEodState 1197 overlapPair (indexedEodState 1208 overlapWB s)
-      b = false ∨ btiFault cut = false → NoME (body rtU wbU wb).run cut ∧ NoSee ((body rtU wbU wb).run cut)) :
+      b = false ∨ btiFault cut = false → NoME (body rtU wbU wb).run cut ∧ NoSee
+          ((body rtU wbU wb).run cut)) :
     NoME (pairOverlapLD b overlapWB overlapPair true body).run s ∧
       NoSee ((pairOverlapLD b overlapWB overlapPair true body).run s) := by
   let wbCut := indexedEodState 1208 overlapWB s
@@ -249,6 +300,10 @@ theorem pairIndexOverlap_noME (b overlapWB overlapPair : Bool) (body : Bool → 
     · exact bodyPath false false
 
 
+/-- The pair-load execution branch performs the register-overlap draw after the writeback choice. -/
+def pairIndexLoadEntry (overlapWB overlapPair : Bool) (s : State) : State :=
+  indexedEodState 1197 overlapPair (indexedEodState 1208 overlapWB s)
+
 theorem pairIndexLoadEntry_regs (overlapWB overlapPair : Bool) (s : State) :
     (pairIndexLoadEntry overlapWB overlapPair s).regs = s.regs := by
   unfold pairIndexLoadEntry
@@ -262,14 +317,16 @@ theorem ldpPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
       LoadStackEntry x.Rn (pairBaseState cut))
     (memory : let cut := pairIndexLoadEntry (ovWB x) (ovLDP x) (loadDecodeState form [] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-        PairIndexLoadReady x.Rn (dsz x) (offset x) true (pairBaseState cut) (pairLoadAccess (tc x) cut))
+        PairIndexLoadReady x.Rn (dsz x) (offset x) true (pairBaseState cut)
+            (pairLoadAccess (tc x) cut))
     (earlyBti : TakenBtiEdge (indexedEodState 1208 (ovWB x) (loadDecodeState form [] s)))
     (bodyBti : TakenBtiEdge (pairIndexLoadEntry (ovWB x) (ovLDP x) (loadDecodeState form [] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [] s
   let cut := pairIndexLoadEntry (ovWB x) (ovLDP x) after
   let flag := featureAt s.regs .FEAT_BTI
-  let body rtU wbU wb := pairLoadProg (dsz x) false x.Rn x.Rt x.Rt2 (offset x) true wb wbU rtU (tc x)
+  let body rtU wbU wb := pairLoadProg (dsz x) false x.Rn x.Rt x.Rt2 (offset x) true wb wbU rtU
+      (tc x)
   have regs : after.regs = Register.SEE.set form.seeIndex s.regs := BtiStep.bumpsState_regs _ _
   have feature : featureAt after.regs .FEAT_BTI = flag := by rw [regs]; rfl
   have featureCut : featureAt cut.regs .FEAT_BTI = flag := by
@@ -277,9 +334,11 @@ theorem ldpPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (pairOverlapLD flag (ovWB x) (ovLDP x) true body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (pairIndexOverlap_noME flag _ _ body after feature earlyBti bodyBti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (pairIndexOverlap_noME flag _ _ body after feature earlyBti bodyBti ?_)
   intro rtU wbU wb
   dsimp only
   intro ordinary
@@ -311,9 +370,11 @@ theorem stpPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapST flag (ovST x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (storeIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (storeIndexOverlap_noME flag _ body after feature bti ?_)
   intro rtU
   dsimp only
   intro ordinary
@@ -329,14 +390,16 @@ theorem ldpPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
       LoadStackEntry x.Rn (pairBaseState cut))
     (memory : let cut := pairIndexLoadEntry (ovWB x) (ovLDP x) (loadDecodeState form [] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
-        PairIndexLoadReady x.Rn (dsz x) (offset x) false (pairBaseState cut) (pairLoadAccess (tc x) cut))
+        PairIndexLoadReady x.Rn (dsz x) (offset x) false (pairBaseState cut)
+            (pairLoadAccess (tc x) cut))
     (earlyBti : TakenBtiEdge (indexedEodState 1208 (ovWB x) (loadDecodeState form [] s)))
     (bodyBti : TakenBtiEdge (pairIndexLoadEntry (ovWB x) (ovLDP x) (loadDecodeState form [] s))) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := loadDecodeState form [] s
   let cut := pairIndexLoadEntry (ovWB x) (ovLDP x) after
   let flag := featureAt s.regs .FEAT_BTI
-  let body rtU wbU wb := pairLoadProg (dsz x) false x.Rn x.Rt x.Rt2 (offset x) false wb wbU rtU (tc x)
+  let body rtU wbU wb := pairLoadProg (dsz x) false x.Rn x.Rt x.Rt2 (offset x) false wb wbU rtU
+      (tc x)
   have regs : after.regs = Register.SEE.set form.seeIndex s.regs := BtiStep.bumpsState_regs _ _
   have feature : featureAt after.regs .FEAT_BTI = flag := by rw [regs]; rfl
   have featureCut : featureAt cut.regs .FEAT_BTI = flag := by
@@ -344,9 +407,11 @@ theorem ldpPre_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (pairOverlapLD flag (ovWB x) (ovLDP x) true body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (pairIndexOverlap_noME flag _ _ body after feature earlyBti bodyBti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (pairIndexOverlap_noME flag _ _ body after feature earlyBti bodyBti ?_)
   intro rtU wbU wb
   dsimp only
   intro ordinary
@@ -378,9 +443,11 @@ theorem stpPost_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     exact feature
   have dispatch : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s =
       (wbOverlapST flag (ovST x) body).run after := by
-    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
+    simpa only [after, loadDecodeState, D, body, BtiStep.decodePrefix, Prog.run_setRegs,
+                BtiStep.run_bumps]
       using decode_eq flag real x s.regs._PC.toNat s ready rfl
-  refine decodeProgram_noME _ s off _ after dispatch (storeIndexOverlap_noME flag _ body after feature bti ?_)
+  refine decodeProgram_noME _ s off _ after dispatch
+      (storeIndexOverlap_noME flag _ body after feature bti ?_)
   intro rtU
   dsimp only
   intro ordinary

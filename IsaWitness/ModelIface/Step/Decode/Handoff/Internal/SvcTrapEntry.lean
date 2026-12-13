@@ -46,12 +46,14 @@ private theorem keeps_el2_trapRead (s : State) :
 /-- The SVC trap check returns normally or reaches the exact EL2 exception action. -/
 def TrapOutcome (s : State) (next : SailM Unit) : Prop :=
   next = pure () ∨ ((el2Enabled s).1 = true ∧
-    ∃ record : ExceptionRecord, record.exceptype = .Exception_SupervisorCall ∧ record.pavalid = false ∧
+    ∃ record : ExceptionRecord, record.exceptype = .Exception_SupervisorCall ∧ record.pavalid =
+        false ∧
       next = ((AArch64_TakeException EL2 record s.regs._PC 0) >>= fun _ => pure ()))
 
 theorem trapOutcome_iff (s : State) (next : SailM Unit) :
     TrapOutcome s next ↔ next = pure () ∨ ((el2Enabled s).1 = true ∧
-      ∃ record : ExceptionRecord, record.exceptype = .Exception_SupervisorCall ∧ record.pavalid = false ∧
+      ∃ record : ExceptionRecord, record.exceptype = .Exception_SupervisorCall ∧ record.pavalid =
+          false ∧
         next = ((AArch64_TakeException EL2 record s.regs._PC 0) >>= fun _ => pure ())) := Iff.rfl
 
 private theorem svcTrap_entry_tail (imm : BitVec 16) (s t : State) (same : Same s t)
@@ -123,7 +125,9 @@ theorem svcTrap_handoff (imm : BitVec 16) (s : State)
           · simp only [Bool.not_false, ↓reduceIte, pure_bind, bind_assoc]
             exact svcTrap_entry_tail imm s _ level enabled
           · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, pure_bind, bind_assoc]
-            have readScr : RQ s (readReg Register.SCR_EL3 : SailM (BitVec 64)) (Register.SCR_EL3.get s.regs) := by
+            have readScr : RQ s (readReg Register.SCR_EL3 : SailM (BitVec 64))
+                (Register.SCR_EL3.get s.regs) :=
+              by
               intro t same
               exact keeps_of_run (by rw [← same.1]; rfl)
             refine lr level readScr fun _ security => ?_

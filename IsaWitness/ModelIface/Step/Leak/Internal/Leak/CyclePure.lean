@@ -12,7 +12,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.CyclePure`: Closing the 130 `pureEntryGuardOnly` forms for `proof.cycle`
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.CyclePure`: Closing the 130 `pureEntryGuardOnly` forms
+    for `proof.cycle`
 
 For every admitted EL0 form classified `.pureNoEvents` or `.pureEntryGuardOnly` (130/235 forms:
 all pure integer ALU, pure SIMD/FP, and `bti`):
@@ -40,8 +41,8 @@ private theorem occLabel_mem (k : Nat) (s : State) :
   refine ⟨_, _, rfl, ?_⟩
   rfl
 
-private theorem undef_pure_mem {α : Type} (u : Undef α) (hu : u.Safe) (l : ChoiceLabel)
-    (s : State) :
+private theorem undef_pure_mem {α : Type} (u : Undef α) (hu : u.Safe) (l : ChoiceLabel) (s : State)
+    :
     ∃ v, u.run l s = .ok v s :=
   undef_pure u hu l s
 
@@ -232,7 +233,8 @@ theorem pureOrEntryGuard_eventsPrefix {form : Form} (W : FormWitness form)
     EventsPrefix s t := by
   have hguard := pureOrEntryGuard_calls W hpure
   have hpc := W.effects.calls_ok c hc real x
-  have hev := prog_entryGuardOnly_events_safeOn (c.prog real x) W.effects.calls hpc hguard hsafe s t hr hrun
+  have hev := prog_entryGuardOnly_events_safeOn (c.prog real x) W.effects.calls hpc hguard hsafe s t
+      hr hrun
   exact EventsPrefix.of_eq hev
 
 /-! ## 2. Unconditional `cycleLeak` + memory `LowEq` closure for all 130 forms -/
@@ -257,8 +259,10 @@ theorem pureOrEntryGuard_cycleLeak_and_mem {form : Form} (W : FormWitness form)
         t1.mem.get? pa = t2.mem.get? pa) := by
   have hguard := pureOrEntryGuard_calls W hpure
   have hpc := W.effects.calls_ok c hc real x
-  have hev1 := prog_entryGuardOnly_events_safeOn (c.prog real x) W.effects.calls hpc hguard hsafe1 s1 t1 rfl hrun1
-  have hev2 := prog_entryGuardOnly_events_safeOn (c.prog real x) W.effects.calls hpc hguard hsafe2 s2 t2 rfl hrun2
+  have hev1 := prog_entryGuardOnly_events_safeOn (c.prog real x) W.effects.calls hpc hguard hsafe1
+      s1 t1 rfl hrun1
+  have hev2 := prog_entryGuardOnly_events_safeOn (c.prog real x) W.effects.calls hpc hguard hsafe2
+      s2 t2 rfl hrun2
   have he1 : eventDelta s1 t1 = [] := by simp [eventDelta, hev1]
   have he2 : eventDelta s2 t2 = [] := by simp [eventDelta, hev2]
   have hm1 := pureOrEntryGuard_mem_eq W hpure c hc real x hsafe1 s1 t1 rfl hrun1
@@ -314,8 +318,10 @@ theorem pureOrEntryGuard_formStepSound {form : Form} (W : FormWitness form)
   refine FormStepSound.intro rfl ?_
   intro c hc real _ x D s1 s2 t1 t2 hsafe1 hsafe2 hlow hrun1 hrun2 _ _ _ _
   obtain ⟨_, hev, _, hmem⟩ :=
-    pureOrEntryGuard_cycleLeak_and_mem W hpure c hc real x D s1 s2 t1 t2 hsafe1 hsafe2 hlow hrun1 hrun2
-  obtain ⟨hregs, hrest⟩ := hpub c hc real x s1 s2 t1 t2 hsafe1 hsafe2 hlow.regs hlow.rest hrun1 hrun2
+    pureOrEntryGuard_cycleLeak_and_mem W hpure c hc real x D s1 s2 t1 t2 hsafe1 hsafe2 hlow hrun1
+        hrun2
+  obtain ⟨hregs, hrest⟩ :=
+    hpub c hc real x s1 s2 t1 t2 hsafe1 hsafe2 hlow.regs hlow.rest hrun1 hrun2
   exact ⟨hev, ⟨hregs, hmem, hrest⟩⟩
 
 

@@ -6,9 +6,9 @@ public import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Copy
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
-/-! Agreement for branch queries, the statistical-profiling path, and transaction-failure branches. -/
+/-! Agreement for branch queries, the statistical-profiling path, and transaction-failure branches.
+    -/
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -26,6 +26,21 @@ set_option maxRecDepth 24000
 open Regime SimdAccess
 
 @[expose] public section
+
+@[expose] def branchReads : List Loc :=
+  regimeReads ++ Mem.CallFootprintCore.allPStateLocs ++
+    [.bBitVec_64 .BRBFCR_EL1, .bBitVec_64 .MDCR_EL3, .bBitVec_64 .BRBCR_EL1,
+     .bBitVec_64 .BRBCR_EL2, .bBitVec_64 .TCR_EL1, .bBitVec_64 .TCR_EL2, .bBitVec_64 .TCR_EL3,
+     .bBitVec_64 .MDCR_EL2, .bBitVec_64 .PMBLIMITR_EL1, .bBitVec_64 .PMBSR_EL1,
+     .bBitVec_64 .PMSCR_EL1, .bBitVec_64 .PMSCR_EL2,
+     .bBitVec_64 .SPESamplePreviousBranchAddress,
+     .bBool .SPESamplePreviousBranchAddressValid,
+     .bVector_BitVec_64_32 .SPESampleAddress,
+     .bVector_Bool_32 .SPESampleAddressValid,
+     .bBitVec_8 .SPESampleSubclass,
+     .bBitVec_64 .SPESampleEvents,
+     .bBitVec_64 .PMSIDR_EL1,
+     .bBool .SPESampleInFlight]
 
 def BranchActionAgreement {α : Type} (p : SailM α) : Prop := ActionRequires branchReads p
 
@@ -47,8 +62,8 @@ theorem BranchAuto.ArmFull.Functions.IsInHost (u : Unit) : BranchActionAgreement
   intro V mem
   exact isInHost_agreement (useBranchRegimeReads mem)
 
-theorem BranchAuto.ArmFull.Functions.EL2Enabled (u : Unit) : BranchActionAgreement
-    (EL2Enabled u) := by
+theorem BranchAuto.ArmFull.Functions.EL2Enabled (u : Unit) : BranchActionAgreement (EL2Enabled u) :=
+  by
   cases u
   show ActionRequires branchReads _
   unfold ActionRequires
@@ -56,21 +71,23 @@ theorem BranchAuto.ArmFull.Functions.EL2Enabled (u : Unit) : BranchActionAgreeme
   exact el2Enabled_agreement (useBranchRegimeReads mem)
 
 theorem BranchAuto.ArmFull.Functions.ELUsingAArch32 (el : BitVec 2) : BranchActionAgreement
-    (ELUsingAArch32 el) := by
+    (ELUsingAArch32 el) :=
+  by
   show ActionRequires branchReads _
   unfold ActionRequires
   intro V mem
   exact elUsingAny_agreement (useBranchRegimeReads mem) el
 
-theorem BranchAuto.ArmFull.Functions.HaveEL (el : BitVec 2) : BranchActionAgreement
-    (HaveEL el) := by
+theorem BranchAuto.ArmFull.Functions.HaveEL (el : BitVec 2) : BranchActionAgreement (HaveEL el) :=
+  by
   show ActionRequires branchReads _
   unfold ActionRequires
   intro V mem
   exact haveEl_agreement (useBranchRegimeReads mem) el
 
 theorem BranchAuto.ArmFull.Functions.HaveVirtHostExt (u : Unit) : BranchActionAgreement
-    (HaveVirtHostExt u) := by
+    (HaveVirtHostExt u) :=
+  by
   cases u
   show ActionRequires branchReads _
   unfold ActionRequires
@@ -197,25 +214,28 @@ theorem BranchAuto.ArmFull.Functions.HaveBRBEv1p1 (u : Unit) :
   unfold _root_.ArmFull.Functions.HaveBRBEv1p1
   branch_query_step
 
-theorem branchRecordAllowedQuery (el : BitVec 2) : BranchActionAgreement
-    (BranchRecordAllowed el) := by
+theorem branchRecordAllowedQuery (el : BitVec 2) : BranchActionAgreement (BranchRecordAllowed el) :=
+  by
   unfold BranchRecordAllowed
   branch_query_step
 
-theorem BranchAuto.ArmFull.Functions.HaveAArch32 (u : Unit) : BranchActionAgreement
-    (HaveAArch32 u) := by
+theorem BranchAuto.ArmFull.Functions.HaveAArch32 (u : Unit) : BranchActionAgreement (HaveAArch32 u)
+    :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.HaveAArch32
   branch_query_step
 
-theorem BranchAuto.ArmFull.Functions.HaveAArch64 (u : Unit) : BranchActionAgreement
-    (HaveAArch64 u) := by
+theorem BranchAuto.ArmFull.Functions.HaveAArch64 (u : Unit) : BranchActionAgreement (HaveAArch64 u)
+    :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.HaveAArch64
   branch_query_step
 
 theorem BranchAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : BranchActionAgreement
-    (UsingAArch32 u) := by
+    (UsingAArch32 u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.UsingAArch32
   branch_query_step
@@ -225,14 +245,14 @@ theorem BranchAuto.ArmFull.Functions.S1TranslationRegime (el : BitVec 2) :
   unfold _root_.ArmFull.Functions.S1TranslationRegime
   branch_query_step
 
-theorem BranchAuto.ArmFull.Functions.HavePACExt (u : Unit) : BranchActionAgreement
-    (HavePACExt u) := by
+theorem BranchAuto.ArmFull.Functions.HavePACExt (u : Unit) : BranchActionAgreement (HavePACExt u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.HavePACExt
   branch_query_step
 
-theorem BranchAuto.ArmFull.Functions.EffectiveTBI (addr : BitVec 64) (instr : Bool)
-    (el : BitVec 2) :
+theorem BranchAuto.ArmFull.Functions.EffectiveTBI (addr : BitVec 64) (instr : Bool) (el : BitVec 2)
+    :
     BranchActionAgreement (EffectiveTBI addr instr el) := by
   unfold _root_.ArmFull.Functions.EffectiveTBI
   branch_query_step
@@ -345,13 +365,15 @@ private theorem scopedWriteSingle {α : Type} (dst : Loc) (r : RegisterRef Regs 
 
 private theorem writeSPESamplePreviousBranchAddressQuery (v : BitVec 64) :
     BranchActionAgreement (writeReg Register.SPESamplePreviousBranchAddress v : SailM Unit) :=
-  scopedWriteSingle (.bBitVec_64 .SPESamplePreviousBranchAddress) Register.SPESamplePreviousBranchAddress v
+  scopedWriteSingle (.bBitVec_64 .SPESamplePreviousBranchAddress)
+      Register.SPESamplePreviousBranchAddress v
     (fun l h => by cases l <;> simp_all [overlap, beq_iff_eq])
     (fun _ _ => rfl)
 
 private theorem writeSPESamplePreviousBranchAddressValidQuery (v : Bool) :
     BranchActionAgreement (writeReg Register.SPESamplePreviousBranchAddressValid v : SailM Unit) :=
-  scopedWriteSingle (.bBool .SPESamplePreviousBranchAddressValid) Register.SPESamplePreviousBranchAddressValid v
+  scopedWriteSingle (.bBool .SPESamplePreviousBranchAddressValid)
+      Register.SPESamplePreviousBranchAddressValid v
     (fun l h => by cases l <;> simp_all [overlap, beq_iff_eq])
     (fun _ _ => rfl)
 
@@ -422,8 +444,8 @@ private theorem impDefSpeBranchQuery (k : String)
   rw [h s, h t]
   exact ⟨rfl, ha, hm⟩
 
-private theorem spePrevEretQuery : BranchActionAgreement
-    (__IMPDEF_boolean "SPE prev br on eret") := by
+private theorem spePrevEretQuery : BranchActionAgreement (__IMPDEF_boolean "SPE prev br on eret") :=
+  by
   apply impDefSpeBranchQuery
   intro s
   unfold ImpDefBool
@@ -431,15 +453,16 @@ private theorem spePrevEretQuery : BranchActionAgreement
   rfl
 
 private theorem spePrevExceptionQuery : BranchActionAgreement
-    (__IMPDEF_boolean "SPE prev br on exception") := by
+    (__IMPDEF_boolean "SPE prev br on exception") :=
+  by
   apply impDefSpeBranchQuery
   intro s
   unfold ImpDefBool
   simp (config := {decide := true}) only [↓reduceIte]
   rfl
 
-private theorem spePrevIsbQuery : BranchActionAgreement
-    (__IMPDEF_boolean "SPE prev br on isb") := by
+private theorem spePrevIsbQuery : BranchActionAgreement (__IMPDEF_boolean "SPE prev br on isb") :=
+  by
   apply impDefSpeBranchQuery
   intro s
   unfold ImpDefBool
@@ -463,7 +486,10 @@ macro "spe_step" : tactic => `(tactic| repeat'
   first
   | rl_heads branchAgreementClosed resolving branch_query_read
   | ev_known IsaWitness.Std.UserView.BranchAuto
-  | (ev_head __IMPDEF_boolean; first | exact spePrevEretQuery | exact spePrevExceptionQuery | exact spePrevIsbQuery)
+  | (ev_head __IMPDEF_boolean; first
+      | exact spePrevEretQuery
+      | exact spePrevExceptionQuery
+      | exact spePrevIsbQuery)
   | (ev_head ArmFull.writeReg; spe_write)
   | (ev_head PreSail.writeReg; spe_write)
   | rl_prims branchAgreementClosed resolving branch_query_read
@@ -480,8 +506,8 @@ theorem BranchAuto.ArmFull.Functions.SPEBranch {n : Nat} (target : BitVec n) (bt
     (conditional taken : Bool) : BranchActionAgreement (SPEBranch target bt conditional taken) :=
   speBranchQuery target bt conditional taken false
 
-theorem BranchAuto.ArmFull.Functions.HaveBRBExt (u : Unit) : BranchActionAgreement
-    (HaveBRBExt u) := by
+theorem BranchAuto.ArmFull.Functions.HaveBRBExt (u : Unit) : BranchActionAgreement (HaveBRBExt u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.HaveBRBExt
   branch_query_step

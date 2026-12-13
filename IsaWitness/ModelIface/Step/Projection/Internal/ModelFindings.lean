@@ -35,7 +35,9 @@ element pair, or when decode selected a known destination. -/
 theorem ldxpOverlap128_excluded (acqrel : Bool) (elsz : Nat) (unknown : Bool)
     (rn rt rt2 : BitVec 5) (scope : elsz = 32 ∨ unknown = false) :
     (exclLoadPairProg acqrel elsz unknown rn rt rt2).Calls
-      [.branchTargetException, .spAlignmentFault, .setExclusive, .profile, .read, .alignmentAbort] := by
+      [.branchTargetException, .spAlignmentFault, .setExclusive, .profile, .read,
+       .alignmentAbort] :=
+        by
   rcases scope with rfl | rfl
   · cases unknown <;> repeat' (first | exclusive_effect_step | effect_step)
   · by_cases h : elsz = 32
@@ -51,9 +53,12 @@ overlap choice, a transfer continuation cannot call the named model defect. -/
 theorem ldxpOverlap128_scopedExclusion (x : LDXP.Fields) (rank : Int)
     (lower : 0 ≤ rank) (upper : rank ≤ 2)
     (outside : x.sz = 0#1 ∨ x.Rt ≠ x.Rt2 ∨ rank ≠ 2) (unknown : Bool)
-    (selected : (if x.Rt.toNat == x.Rt2.toNat then pairAction rank else .transfer false) = .transfer unknown) :
+    (selected : (if x.Rt.toNat == x.Rt2.toNat then pairAction rank else .transfer false) =
+     .transfer unknown) :
     (exclLoadPairProg false (LDXP.elsz x) unknown x.Rn x.Rt x.Rt2).Calls
-      [.branchTargetException, .spAlignmentFault, .setExclusive, .profile, .read, .alignmentAbort] := by
+      [.branchTargetException, .spAlignmentFault, .setExclusive, .profile, .read,
+       .alignmentAbort] :=
+        by
   apply ldxpOverlap128_excluded
   rcases outside with small | distinct | known
   · exact .inl (by simp [LDXP.elsz, small])
@@ -71,9 +76,12 @@ overlap choice, a transfer continuation cannot call the named model defect. -/
 theorem ldaxpOverlap128_scopedExclusion (x : LDAXP.Fields) (rank : Int)
     (lower : 0 ≤ rank) (upper : rank ≤ 2)
     (outside : x.sz = 0#1 ∨ x.Rt ≠ x.Rt2 ∨ rank ≠ 2) (unknown : Bool)
-    (selected : (if x.Rt.toNat == x.Rt2.toNat then pairAction rank else .transfer false) = .transfer unknown) :
+    (selected : (if x.Rt.toNat == x.Rt2.toNat then pairAction rank else .transfer false) =
+     .transfer unknown) :
     (exclLoadPairProg true (LDAXP.elsz x) unknown x.Rn x.Rt x.Rt2).Calls
-      [.branchTargetException, .spAlignmentFault, .setExclusive, .profile, .read, .alignmentAbort] := by
+      [.branchTargetException, .spAlignmentFault, .setExclusive, .profile, .read,
+       .alignmentAbort] :=
+        by
   apply ldxpOverlap128_excluded
   rcases outside with small | distinct | known
   · exact .inl (by simp [LDAXP.elsz, small])
@@ -87,7 +95,8 @@ theorem ldaxpOverlap128_scopedExclusion (x : LDAXP.Fields) (rank : Int)
     · exact False.elim (known ((ldxpOverlap_unknown_iff _ _ _ lower upper).mp selected).2)
 
 /-- At exact-rational specialization, the positive normal FSQRT operand 2.0
-reaches the internal real error before rounding. The decoder replay in ModelFindingReplay checks the full instruction on the same operand. -/
+reaches the internal real error before rounding. The decoder replay in ModelFindingReplay checks the
+    full instruction on the same operand. -/
 theorem fsqrt_two_realInexact (s : State) :
     sqrt_real (2 : Rat) s = .error (.RealInexact "sqrt_real") s := by
   rw [sqrt_real, SailReal.rat_sqrt?]

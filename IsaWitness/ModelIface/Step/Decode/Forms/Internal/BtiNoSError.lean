@@ -50,7 +50,8 @@ theorem noSError_a64_bti_at {F real : Type} [SailReal real] {form : Form}
       have terminal : ∀ value final, entry after ≠ .ok value final := by
         intro value final
         obtain ⟨_, before, ⟨record, _, rfl⟩, _, handoff⟩ :=
-          Exception.branchTargetException_handoff (pcBits after) after user.el0 user.noAArch32Above.2.2
+          Exception.branchTargetException_handoff (pcBits after) after user.el0
+              user.noAArch32Above.2.2
         intro normal
         have entered := handoff.symm.trans normal
         exact takeException_noOk _ record after.regs._PC 0 before value final entered

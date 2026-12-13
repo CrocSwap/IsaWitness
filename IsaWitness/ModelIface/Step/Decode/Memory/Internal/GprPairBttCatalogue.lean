@@ -17,7 +17,6 @@ import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadCross
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.StoreCross
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.PairQuantity
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -25,13 +24,47 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem
-open IsaWitness.Std.Regime IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof IsaWitness.Std.Mem.Store
+open IsaWitness.Std.Regime IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
+    IsaWitness.Std.Mem.Store
 open IsaWitness.Std.Exception
 open IsaWitness.Std.Forms.AddSubShift (rd64)
 
 namespace IsaWitness.Std.UserView.Decode
 
 set_option autoImplicit false
+
+/-- Stack, branch-target and memory outcomes for architectural GPR pair transfers. -/
+structure GprPairBranchScope (context : State → Prop)
+    (readBacking writeBacking : State → BitVec 64 → Nat → AccessDescriptor → Prop)
+    (signedBacking : BitVec 64 → AccessDescriptor → State → Prop) : Prop where
+  bti : BranchBtiScope context
+  bumpedBti : ∀ {form : Form} (s cut : State), cut.regs = (loadDecodeState form [] s).regs →
+    UserReady form s → Debug.Off s → ThisInstrA64 s.regs → context s → TakenBtiEdge cut
+  lse2 : ∀ s, context s → featureAt s.regs .FEAT_LSE2 = true
+  stackEntry : ∀ {form : Form} (s t : State) (rn : BitVec 5), t.regs =
+      (loadDecodeState form [] s).regs →
+    UserReady form s → Debug.Off s → ThisInstrA64 s.regs → context s → LoadStackEntry rn
+        (pairBaseState t)
+  read : ∀ {form : Form} {t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
+    (s : State), t.regs = (loadDecodeState form [] s).regs →
+    UserReady form s → Debug.Off s → ThisInstrA64 s.regs → context s →
+    readBacking t va n acc → DataLoadAcc acc → acc.acctype = .AccessType_GPR →
+    (acc.acqsc || acc.acqpc || acc.relsc) = false → (n = 8 ∨ n = 16) →
+    (∃ value final, Mem_read__2 va n acc true false t = .ok value final) ∨
+      ∃ final, Mem_read__2 va n acc true false t = .error (.User (.Error_ExceptionTaken ())) final
+  write : ∀ {form : Form} {t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
+    (s : State), t.regs = (loadDecodeState form [] s).regs →
+    UserReady form s → Debug.Off s → ThisInstrA64 s.regs → context s →
+    writeBacking t va n acc → StoreAcc acc → acc.acctype = .AccessType_GPR →
+    ∀ value : BitVec (n * 8), (n = 8 ∨ n = 16) →
+    (∃ final, Mem_set__2 va n acc true false value t = .ok () final) ∨
+      ∃ final, Mem_set__2 va n acc true false value t = .error (.User (.Error_ExceptionTaken ()))
+          final
+  signedRead : ∀ {form : Form} {t : State} {va : BitVec 64} {acc : AccessDescriptor}
+    (s : State), t.regs = (loadDecodeState form [] s).regs →
+    UserReady form s → Debug.Off s → ThisInstrA64 s.regs → context s →
+    signedBacking va acc t → acc.acctype = .AccessType_GPR → DataLoadAcc acc →
+    (acc.acqsc || acc.acqpc || acc.relsc) = false → SignedPairReadReady va acc t
 
 theorem pairTransfer_regs (s : State) (rn : BitVec 5) :
     (if rn.toNat = 31 then spCheckState (pairBaseState s) else pairBaseState s).regs = s.regs := by
@@ -75,7 +108,8 @@ theorem ldpOffset_branch_btt {real : Type} [SailReal real]
     have regs := (pairTransfer_regs cut x.Rn).trans cutRegs
     have gpr : (pairLoadAccess (tc x) cut).acctype = .AccessType_GPR := rfl
     have data : DataLoadAcc (pairLoadAccess (tc x) cut) := ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl⟩
-    exact configuration.read s regs ready step.off encoding matched (backing ordinary spOK) data gpr rfl
+    exact configuration.read s regs ready step.off encoding matched (backing ordinary spOK) data gpr
+        rfl
       (by unfold dsz; split <;> decide)
   · exact configuration.bumpedBti s cut cutRegs ready step.off encoding matched
 
@@ -111,7 +145,8 @@ theorem stpOffset_branch_btt {real : Type} [SailReal real]
   have regs : atWrite.regs = cut.regs :=
     (frame_bigEndState sampled).1.trans (pairTransfer_regs cut x.Rn)
   have gpr : (pairStoreAccess (tc x) cut).acctype = .AccessType_GPR := rfl
-  have acc : StoreAcc (pairStoreAccess (tc x) cut) := ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  have acc : StoreAcc (pairStoreAccess (tc x) cut) :=
+    ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   exact configuration.write s regs ready step.off encoding matched (scope ordinary spOK) acc gpr _
     (by unfold dsz; split <;> decide)
 
@@ -185,10 +220,13 @@ theorem stpPre_branch_btt {real : Type} [SailReal real]
   let atWrite := bigEndState sampled
   have regs : atWrite.regs = before.regs :=
     (frame_bigEndState sampled).1.trans
-      ((pairStoreDataState_regs x.Rn x.Rt x.Rt2 rtU baseRead).trans ((pairTransfer_regs cut x.Rn).trans cutRegs))
+      ((pairStoreDataState_regs x.Rn x.Rt x.Rt2 rtU baseRead).trans
+       ((pairTransfer_regs cut x.Rn).trans cutRegs))
   have gpr : (pairStoreAccess (tc x) cut).acctype = .AccessType_GPR := rfl
-  have acc : StoreAcc (pairStoreAccess (tc x) cut) := ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-  exact configuration.write s regs ready step.off encoding matched (scope rtU ordinary spOK) acc gpr value
+  have acc : StoreAcc (pairStoreAccess (tc x) cut) :=
+    ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  exact configuration.write s regs ready step.off encoding matched (scope rtU ordinary spOK) acc gpr
+      value
     (by unfold dsz; split <;> decide)
 open Forms.LoadStore.LdpPre in
 theorem ldpPre_branch_btt {real : Type} [SailReal real]
@@ -259,16 +297,19 @@ theorem stpPost_branch_btt {real : Type} [SailReal real]
   let atWrite := bigEndState sampled
   have regs : atWrite.regs = before.regs :=
     (frame_bigEndState sampled).1.trans
-      ((pairStoreDataState_regs x.Rn x.Rt x.Rt2 rtU baseRead).trans ((pairTransfer_regs cut x.Rn).trans cutRegs))
+      ((pairStoreDataState_regs x.Rn x.Rt x.Rt2 rtU baseRead).trans
+       ((pairTransfer_regs cut x.Rn).trans cutRegs))
   have gpr : (pairStoreAccess (tc x) cut).acctype = .AccessType_GPR := rfl
-  have acc : StoreAcc (pairStoreAccess (tc x) cut) := ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-  exact configuration.write s regs ready step.off encoding matched (scope rtU ordinary spOK) acc gpr value
+  have acc : StoreAcc (pairStoreAccess (tc x) cut) :=
+    ⟨.inl gpr, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  exact configuration.write s regs ready step.off encoding matched (scope rtU ordinary spOK) acc gpr
+      value
     (by unfold dsz; split <;> decide)
 
 open Forms.LoadStore.LdpswOffset in
 theorem ldpswOffset_branch_btt {real : Type} [SailReal real]
-    (configuration : GprPairBranchScope context readBacking writeBacking signedBacking)
-        (x : Fields) (s : State)
+    (configuration : GprPairBranchScope context readBacking writeBacking signedBacking) (x : Fields)
+        (s : State)
     (ready : UserReady form s) (step : StepReady s) (encoding : ThisInstrA64 s.regs)
     (matched : context s)
     (backing : let cut := ldpswEntryState x s
@@ -287,7 +328,8 @@ theorem ldpswOffset_branch_btt {real : Type} [SailReal real]
   have bti : TakenBtiEdge cut := by
     rw [cutState]
     exact configuration.bti (if ovLDP x then [1197] else []) s ready step.off encoding matched
-  refine ldpswOffset_btt x s ready step (configuration.stackEntry s cut x.Rn regs ready step.off encoding matched) ?_ bti
+  refine ldpswOffset_btt x s ready step
+      (configuration.stackEntry s cut x.Rn regs ready step.off encoding matched) ?_ bti
   dsimp only
   intro ordinary base before selected
   have regsBefore := (selected.regs.trans (pairBaseState_regs cut)).trans regs
@@ -320,7 +362,9 @@ theorem ldpswOffset_branch_btt {real : Type} [SailReal real]
       let base := if x.Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 x.Rn atRead.regs
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        readBacking atRead (base + Forms.LoadStore.LdpOffset.offset x) (pbytes2 (Forms.LoadStore.LdpOffset.dsz x)) (pairLoadAccess (Forms.LoadStore.LdpOffset.tc x) cut))
+        readBacking atRead (base + Forms.LoadStore.LdpOffset.offset x)
+            (pbytes2 (Forms.LoadStore.LdpOffset.dsz x))
+                (pairLoadAccess (Forms.LoadStore.LdpOffset.tc x) cut))
     (fun real _ x s ready step latch configured backing =>
       ldpOffset_branch_btt (real := real) configuration x s ready step latch configured backing),
   scopedBranchForm Forms.LoadStore.StpOffset.form Forms.LoadStore.StpOffset.encode
@@ -331,7 +375,9 @@ theorem ldpswOffset_branch_btt {real : Type} [SailReal real]
       let atWrite := bigEndState (bumpState 4459 baseRead)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       (x.Rn.toNat = 31 → spBad atBase.regs = false) →
-        writeBacking atWrite (base + Forms.LoadStore.StpOffset.offset x) (pbytes2 (Forms.LoadStore.StpOffset.dsz x)) (pairStoreAccess (Forms.LoadStore.StpOffset.tc x) cut))
+        writeBacking atWrite (base + Forms.LoadStore.StpOffset.offset x)
+            (pbytes2 (Forms.LoadStore.StpOffset.dsz x))
+                (pairStoreAccess (Forms.LoadStore.StpOffset.tc x) cut))
     (fun real _ x s ready step latch configured backing =>
       stpOffset_branch_btt (real := real) configuration x s ready step latch configured backing)
 ]

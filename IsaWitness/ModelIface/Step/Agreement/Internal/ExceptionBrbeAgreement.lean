@@ -17,7 +17,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionBrbeAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 open IsaWitness.Std.SimdAccess IsaWitness.Std.Regime
 open IsaWitness.Std.UserView (ResRel agree_mono')
 set_option autoImplicit false
@@ -52,7 +53,8 @@ theorem EnableAuto.ArmFull.Functions.EL2Enabled (u : Unit) : EnableAgreement (EL
   exact el2Enabled_agreement (useEnableRegimeReads mem)
 
 theorem EnableAuto.ArmFull.Functions.ELUsingAArch32 (el : BitVec 2) : EnableAgreement
-    (ELUsingAArch32 el) := by
+    (ELUsingAArch32 el) :=
+  by
   show ActionRequires enableReads _
   unfold ActionRequires
   intro V mem
@@ -90,11 +92,14 @@ macro "enable_read" : tactic => `(tactic| (
       Register.__last_branch_valid.get (ha _ (by decide)))
   | exact (@congrArg Regs (TMState) ((Loc.field .TSTATE).copy a b) b
       Register.TSTATE.get (ha _ (by decide)))
-  | exact (@congrArg Regs (Vector (BitVec 64) 64) ((Loc.bVector_BitVec_64_64 .Records_SRC).copy a b) b
+  | exact (@congrArg Regs (Vector (BitVec 64) 64) ((Loc.bVector_BitVec_64_64 .Records_SRC).copy a
+                                                   b) b
       Register.Records_SRC.get (ha _ (by decide)))
-  | exact (@congrArg Regs (Vector (BitVec 64) 64) ((Loc.bVector_BitVec_64_64 .Records_TGT).copy a b) b
+  | exact (@congrArg Regs (Vector (BitVec 64) 64) ((Loc.bVector_BitVec_64_64 .Records_TGT).copy a
+                                                   b) b
       Register.Records_TGT.get (ha _ (by decide)))
-  | exact (@congrArg Regs (Vector (BitVec 64) 64) ((Loc.bVector_BitVec_64_64 .Records_INF).copy a b) b
+  | exact (@congrArg Regs (Vector (BitVec 64) 64) ((Loc.bVector_BitVec_64_64 .Records_INF).copy a
+                                                   b) b
       Register.Records_INF.get (ha _ (by decide)))))
 
 macro "enable_step" : tactic => `(tactic| repeat'
@@ -200,8 +205,8 @@ theorem EnableAuto.ArmFull.Functions.HaveAArch64 (u : Unit) : EnableAgreement (H
   unfold _root_.ArmFull.Functions.HaveAArch64
   enable_step
 
-theorem EnableAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : EnableAgreement
-    (UsingAArch32 u) := by
+theorem EnableAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : EnableAgreement (UsingAArch32 u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.UsingAArch32
   enable_step
@@ -216,8 +221,8 @@ theorem EnableAuto.ArmFull.Functions.HavePACExt (u : Unit) : EnableAgreement (Ha
   unfold _root_.ArmFull.Functions.HavePACExt
   enable_step
 
-theorem EnableAuto.ArmFull.Functions.EffectiveTBI (addr : BitVec 64) (instr : Bool)
-    (el : BitVec 2) :
+theorem EnableAuto.ArmFull.Functions.EffectiveTBI (addr : BitVec 64) (instr : Bool) (el : BitVec 2)
+    :
     EnableAgreement (EffectiveTBI addr instr el) := by
   unfold _root_.ArmFull.Functions.EffectiveTBI
   enable_step
@@ -400,7 +405,8 @@ theorem brbeEntry {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (e : Exc
     show ActionRequires enableReads _
     unfold ActionRequires
     intro view subset
-    exact IsaWitness.Std.UserView.ExceptionPmuAgreement.brbEvent (fun l h => subset l (List.mem_append_right _ h))
+    exact IsaWitness.Std.UserView.ExceptionPmuAgreement.brbEvent
+        (fun l h => subset l (List.mem_append_right _ h))
   exact promote (brbeException_agreement pmu e ret target el syscall) mem
 
 end

@@ -22,7 +22,8 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.Std.Kit.Closure
 open IsaWitness.Std.Forms.VectorArithmetic IsaWitness.Std.Forms.VectorPermute
-open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdLength IsaWitness.Std.SimdReg IsaWitness.Std.VectorEnable
+open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdLength IsaWitness.Std.SimdReg
+    IsaWitness.Std.VectorEnable
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
@@ -33,7 +34,9 @@ set_option Elab.async false
 theorem KAAuto.ArmFull.Functions.AArch64_TakeException
     (target_el : BitVec 2) (except : ExceptionRecord) (preferred_exception_return : BitVec 64)
     (vect_offset : Int) :
-    KeepsA64EL0 (_root_.ArmFull.Functions.AArch64_TakeException target_el except preferred_exception_return vect_offset) :=
+    KeepsA64EL0
+        (_root_.ArmFull.Functions.AArch64_TakeException target_el except preferred_exception_return
+         vect_offset) :=
   ka_takeException target_el except preferred_exception_return vect_offset
 
 theorem KAAuto.ArmFull.Functions.HaveBTIExt (u : Unit) :
@@ -124,43 +127,50 @@ private theorem noOk_bind_r {α β : Type} {x : SailM α} {k : α → SailM β}
   | error e u => simp only [EStateM.bind, ox] at h; cases h
   | ok a u => simp only [EStateM.bind, ox] at h; exact hk a u b t h
 
-/-- `AArch64_BranchTargetException` always unwinds via `AArch64_TakeException` and never returns `.ok`. -/
+/-- `AArch64_BranchTargetException` always unwinds via `AArch64_TakeException` and never returns
+    `.ok`. -/
 theorem branchTargetException_noOk (vaddress : BitVec 52) :
     NoOk (AArch64_BranchTargetException vaddress) := by
   unfold AArch64_BranchTargetException
   refine noOk_bind_r fun _ => noOk_bind_r fun _ => noOk_bind_r fun _ =>
     noOk_bind_r fun _ => noOk_bind_r fun target_el => takeException_noOk target_el _ _ _
 
-/-- When `immh = 0#4`, `decode_shl_advsimd` immediately throws `Error_See "asimdimm"` without changing state. -/
+/-- When `immh = 0#4`, `decode_shl_advsimd` immediately throws `Error_See "asimdimm"` without
+    changing state. -/
 theorem decode_shl_advsimd_see (Rd Rn : BitVec 5) (immb : BitVec 3) (Q : BitVec 1) (s : State) :
     decode_shl_advsimd_aarch64_instrs_vector_shift_left_simd Rd Rn immb 0#4 Q s =
       .error (.User (.Error_See "asimdimm")) s := by
   simp only [decode_shl_advsimd_aarch64_instrs_vector_shift_left_simd, BitVec.reduceBEq, ite_true,
     bind, EStateM.bind, ArmFull.sailThrow, PreSail.sailThrow, EStateM.throw]
 
-/-- When `immh = 0#4`, `decode_shrn_advsimd` immediately throws `Error_See "asimdimm"` without changing state. -/
-theorem decode_shrn_advsimd_see (Rd Rn : BitVec 5) (op : BitVec 1) (immb : BitVec 3)
-    (Q : BitVec 1) (s : State) :
+/-- When `immh = 0#4`, `decode_shrn_advsimd` immediately throws `Error_See "asimdimm"` without
+    changing state. -/
+theorem decode_shrn_advsimd_see (Rd Rn : BitVec 5) (op : BitVec 1) (immb : BitVec 3) (Q : BitVec 1)
+    (s : State) :
     decode_shrn_advsimd_aarch64_instrs_vector_shift_right_narrow_logical Rd Rn op immb 0#4 Q s =
       .error (.User (.Error_See "asimdimm")) s := by
-  simp only [decode_shrn_advsimd_aarch64_instrs_vector_shift_right_narrow_logical, BitVec.reduceBEq, ite_true,
+  simp only [decode_shrn_advsimd_aarch64_instrs_vector_shift_right_narrow_logical,
+             BitVec.reduceBEq, ite_true,
     bind, EStateM.bind, ArmFull.sailThrow, PreSail.sailThrow, EStateM.throw]
 
-/-- When `immh = 0#4`, `decode_sshll_advsimd` immediately throws `Error_See "asimdimm"` without changing state. -/
+/-- When `immh = 0#4`, `decode_sshll_advsimd` immediately throws `Error_See "asimdimm"` without
+    changing state. -/
 theorem decode_sshll_advsimd_see (Rd Rn : BitVec 5) (immb : BitVec 3) (U Q : BitVec 1) (s : State) :
     decode_sshll_advsimd_aarch64_instrs_vector_shift_left_long Rd Rn immb 0#4 U Q s =
       .error (.User (.Error_See "asimdimm")) s := by
   simp only [decode_sshll_advsimd_aarch64_instrs_vector_shift_left_long, BitVec.reduceBEq, ite_true,
     bind, EStateM.bind, ArmFull.sailThrow, PreSail.sailThrow, EStateM.throw]
 
-/-- When `immh = 0#4`, `decode_ushll_advsimd` immediately throws `Error_See "asimdimm"` without changing state. -/
+/-- When `immh = 0#4`, `decode_ushll_advsimd` immediately throws `Error_See "asimdimm"` without
+    changing state. -/
 theorem decode_ushll_advsimd_see (Rd Rn : BitVec 5) (immb : BitVec 3) (U Q : BitVec 1) (s : State) :
     decode_ushll_advsimd_aarch64_instrs_vector_shift_left_long Rd Rn immb 0#4 U Q s =
       .error (.User (.Error_See "asimdimm")) s := by
   simp only [decode_ushll_advsimd_aarch64_instrs_vector_shift_left_long, BitVec.reduceBEq, ite_true,
     bind, EStateM.bind, ArmFull.sailThrow, PreSail.sailThrow, EStateM.throw]
 
-/-- When `immh = 0#4`, `decode_ushr_advsimd` immediately throws `Error_See "asimdimm"` without changing state. -/
+/-- When `immh = 0#4`, `decode_ushr_advsimd` immediately throws `Error_See "asimdimm"` without
+    changing state. -/
 theorem decode_ushr_advsimd_see (Rd Rn : BitVec 5) (o0 o1 : BitVec 1) (immb : BitVec 3)
     (U Q : BitVec 1) (s : State) :
     decode_ushr_advsimd_aarch64_instrs_vector_shift_right_simd Rd Rn o0 o1 immb 0#4 U Q s =
@@ -181,12 +191,14 @@ theorem writeV_a64EL0 {n : Nat} (dst : Fin 32) (value : Regs → BitVec n)
   simp only [writeV, testRegs, Prog.run_test]
   split
   · rw [lengthSetup_run, askEnabled_run]
-    have hregs : (BtiStep.bumpsState (activePlan (BtiStep.bumpsState (lengthSites true s.regs) s).regs).snd
+    have hregs :
+        (BtiStep.bumpsState (activePlan (BtiStep.bumpsState (lengthSites true s.regs) s).regs).snd
         (BtiStep.bumpsState (lengthSites true s.regs) s)).regs = s.regs := by
       rw [BtiStep.bumpsState_regs, BtiStep.bumpsState_regs]
     exact storeWith_a64EL0 _ _ _ _ ⟨hregs.symm ▸ h0.1, hregs.symm ▸ h0.2⟩ (hregs.symm ▸ hn)
   · rw [lengthSetup_run, askEnabled_run]
-    have hregs : (BtiStep.bumpsState (activePlan (BtiStep.bumpsState (lengthSites false s.regs) s).regs).snd
+    have hregs :
+        (BtiStep.bumpsState (activePlan (BtiStep.bumpsState (lengthSites false s.regs) s).regs).snd
         (BtiStep.bumpsState (lengthSites false s.regs) s)).regs = s.regs := by
       rw [BtiStep.bumpsState_regs, BtiStep.bumpsState_regs]
     exact storeWith_a64EL0 _ _ _ _ ⟨hregs.symm ▸ h0.1, hregs.symm ▸ h0.2⟩ (hregs.symm ▸ hn)
@@ -234,18 +246,22 @@ theorem rangedBtiStep_a64EL0 {F real : Type} [SailReal real] {form : Form}
     (x : F) (s : State) (ready : UserReady form s) (step : StepReady s)
     (bodyOK : ∀ t, ReadyBtiStep.ExecutionConfig t.regs → AtEL0 t → t.regs.PSTATE.nRW = 0#1 →
       A64EL0OK ((exec.prog x).run t)) :
-    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (encode x) : SailM Unit) s) := by
+    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (encode x) : SailM Unit) s) :=
+        by
   have hsplit := decodeA64_bti_outcome_at (sites := []) x s ready (dispatch real x _ s ready)
-  let after : State := BtiStep.bumpsState [] { s with regs := Register.SEE.set form.seeIndex s.regs }
+  let after : State :=
+    BtiStep.bumpsState [] { s with regs := Register.SEE.set form.seeIndex s.regs }
   have hregs : after.regs = Register.SEE.set form.seeIndex s.regs := BtiStep.bumpsState_regs [] _
   have h0 : AtEL0 after := ⟨hregs.symm ▸ step.user.el0, hregs.symm ▸ step.btt⟩
   have hn : after.regs.PSTATE.nRW = 0#1 := hregs.symm ▸ step.user.aarch64
-  have hcfg : ReadyBtiStep.ExecutionConfig after.regs := ReadyBtiStep.preparedConfig ready form.seeIndex []
+  have hcfg : ReadyBtiStep.ExecutionConfig after.regs :=
+    ReadyBtiStep.preparedConfig ready form.seeIndex []
   rcases hsplit with ⟨_, heq⟩ | ⟨_, _, heq⟩
   · rw [heq, execEq x after hcfg]
     exact bodyOK after hcfg h0 hn
   · rw [heq]
-    change A64EL0OK (EStateM.bind (AArch64_BranchTargetException (pcBits after)) (fun _ => model x) after)
+    change A64EL0OK (EStateM.bind (AArch64_BranchTargetException (pcBits after)) (fun _ => model x)
+                     after)
     have hbte := KAAuto.ArmFull.Functions.AArch64_BranchTargetException (pcBits after) after h0 hn
     cases oe : AArch64_BranchTargetException (pcBits after) after with
     | error e t =>
@@ -256,32 +272,37 @@ theorem rangedBtiStep_a64EL0 {F real : Type} [SailReal real] {form : Form}
 
 theorem shlVector_decodeA64_a64EL0 {real : Type} [SailReal real] (x : ShlVector.Fields) (s : State)
     (ready : UserReady ShlVector.form s) (step : StepReady s) :
-    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (ShlVector.encode x) : SailM Unit) s) :=
+    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (ShlVector.encode x) : SailM
+               Unit) s) :=
   rangedBtiStep_a64EL0 ShlVector.decode_eq ShlVector.exec_eq x s ready step fun t cfg h0 hn =>
     pairSpec_a64EL0 _ _ _ _ _ _ x t cfg h0 hn
 
 theorem shrn_decodeA64_a64EL0 {real : Type} [SailReal real] (x : Shrn.Fields) (s : State)
     (ready : UserReady Shrn.form s) (step : StepReady s) :
-    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (Shrn.encode x) : SailM Unit) s) :=
+    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (Shrn.encode x) : SailM Unit) s)
+        :=
   rangedBtiStep_a64EL0 Shrn.decode_eq Shrn.exec_eq x s ready step fun t cfg h0 hn =>
     pairSpec_a64EL0 _ _ _ _ _ _ x t cfg h0 hn
 
 theorem sshll_decodeA64_a64EL0 {real : Type} [SailReal real] (x : Sshll.Fields) (s : State)
     (ready : UserReady Sshll.form s) (step : StepReady s) :
-    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (Sshll.encode x) : SailM Unit) s) :=
+    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (Sshll.encode x) : SailM Unit)
+              s) :=
   rangedBtiStep_a64EL0 Sshll.decode_eq Sshll.exec_eq x s ready step fun t cfg h0 hn =>
     pairSpec_a64EL0 _ _ _ _ _ _ x t cfg h0 hn
 
 theorem ushll_decodeA64_a64EL0 {real : Type} [SailReal real] (x : Ushll.Fields) (s : State)
     (ready : UserReady Ushll.form s) (step : StepReady s) :
-    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (Ushll.encode x) : SailM Unit) s) :=
+    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (Ushll.encode x) : SailM Unit)
+              s) :=
   rangedBtiStep_a64EL0 Ushll.decode_eq Ushll.exec_eq x s ready step fun t cfg h0 hn =>
     pairSpec_a64EL0 _ _ _ _ _ _ x t cfg h0 hn
 
 theorem ushrScalar_decodeA64_a64EL0 {real : Type} [SailReal real] (x : UshrScalar.Fields)
     (s : State)
     (ready : UserReady UshrScalar.form s) (step : StepReady s) :
-    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (UshrScalar.encode x) : SailM Unit) s) :=
+    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (UshrScalar.encode x) : SailM
+               Unit) s) :=
   rangedBtiStep_a64EL0 UshrScalar.decode_eq UshrScalar.exec_eq x s ready step fun t cfg h0 hn => by
     simp only [UshrScalar.exec]
     split
@@ -291,7 +312,8 @@ theorem ushrScalar_decodeA64_a64EL0 {real : Type} [SailReal real] (x : UshrScala
 theorem ushrVector_decodeA64_a64EL0 {real : Type} [SailReal real] (x : UshrVector.Fields)
     (s : State)
     (ready : UserReady UshrVector.form s) (step : StepReady s) :
-    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (UshrVector.encode x) : SailM Unit) s) :=
+    A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (UshrVector.encode x) : SailM
+               Unit) s) :=
   rangedBtiStep_a64EL0 UshrVector.decode_eq UshrVector.exec_eq x s ready step fun t cfg h0 hn => by
     simp only [UshrVector.exec]
     split

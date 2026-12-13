@@ -32,7 +32,8 @@ theorem covers (f : Form) (E : ExecSpec F) (sites : F → List Nat) (s : State)
   cases member
 
 theorem sat (f : Form) (E : ExecSpec F) (sites : F → List Nat)
-    (witness : ∀ c ∈ BtiStep.cases E f.seeIndex [], ∃ s : State, UserReady f s ∧ c.ctx.Holds s.regs) :
+    (witness : ∀ c ∈ BtiStep.cases E f.seeIndex [], ∃ s : State, UserReady f s ∧ c.ctx.Holds s.regs)
+        :
     ∀ c ∈ cases E f.seeIndex sites, ∃ s : State, UserReady f s ∧ c.ctx.Holds s.regs := by
   intro c member
   rcases List.mem_cons.mp member with rfl | member
@@ -42,7 +43,9 @@ theorem sat (f : Form) (E : ExecSpec F) (sites : F → List Nat)
   cases member
 
 theorem reads_ok (E : ExecSpec F) (see : Int) (sites : F → List Nat) :
-    ∀ c ∈ cases E see sites, ∀ (real : Type) [SailReal real] (x : F), (c.prog real x).Reads E.reads := by
+    ∀ c ∈ cases E see sites, ∀ (real : Type) [SailReal real] (x : F), (c.prog real x).Reads E.reads
+        :=
+      by
   intro c member real _ x
   rcases List.mem_cons.mp member with rfl | member
   · exact BtiStep.reads_ok E see (sites x) _ List.mem_cons_self real x
@@ -54,7 +57,8 @@ theorem reads_ok (E : ExecSpec F) (see : Int) (sites : F → List Nat) :
 noncomputable def spec {f : Form} (E : ExecSpec F) (sites : F → List Nat) (enc : F → BitVec 32)
     (em : ∀ x, enc x &&& f.mask = f.value) (ei : Function.Injective enc)
     (eo : ∀ w, w &&& f.mask = f.value → (∀ c ∈ f.reserved, w &&& c.1 ≠ c.2) → ∃ x, enc x = w)
-    (witness : ∀ c ∈ BtiStep.cases E f.seeIndex [], ∃ s : State, UserReady f s ∧ c.ctx.Holds s.regs) :
+    (witness : ∀ c ∈ BtiStep.cases E f.seeIndex [], ∃ s : State, UserReady f s ∧ c.ctx.Holds s.regs)
+        :
     FormSpec f where
   Fields := F
   encode := enc
@@ -69,8 +73,8 @@ noncomputable def spec {f : Form} (E : ExecSpec F) (sites : F → List Nat) (enc
 
 theorem spec_step {f : Form} {E : ExecSpec F} {sites : F → List Nat} {enc : F → BitVec 32}
     {em ei eo witness} {body : F → SailM Unit} (hdec : DecodeEq enc body f sites)
-    (hexec : ReadyBtiStep.ExecEq body E) : StepTheorem
-        (spec (f := f) E sites enc em ei eo witness) := by
+    (hexec : ReadyBtiStep.ExecEq body E) : StepTheorem (spec (f := f) E sites enc em ei eo witness)
+        := by
   intro c member real _ x pc s ready ctx
   have hd : RangedBtiStep.DecodeEq (fun (_ : Unit) => enc x) (fun _ => body x) f (sites x) :=
     fun real _ _ pc s ready => hdec real x pc s ready

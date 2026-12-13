@@ -23,26 +23,42 @@ set_option autoImplicit false
 
 private noncomputable def inputs02Chunk00 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«br_aarch64_instrs_branch_unconditional_register», ⟨IsaWitness.Std.Forms.Branch.BR.witness, by decide +kernel⟩⟩,
-  ⟨Form.«brk_aarch64_instrs_system_exceptions_debug_breakpoint», ⟨IsaWitness.Std.Forms.System.Brk.witness, by decide +kernel⟩⟩,
-  ⟨Form.«bsl_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor», ⟨IsaWitness.Std.Forms.VectorLogical.Bsl.witness, by decide +kernel⟩⟩,
-  ⟨Form.«bti_aarch64_instrs_system_hints», ⟨IsaWitness.Std.Forms.Branch.BTI.witness, by decide +kernel⟩⟩,
-  ⟨Form.«cas_aarch64_instrs_memory_atomicops_cas_single», ⟨IsaWitness.Std.Forms.LoadStore.Atomic.CAS.witness, by decide +kernel⟩⟩,
-  ⟨Form.«cbnz_aarch64_instrs_branch_conditional_compare», ⟨IsaWitness.Std.Forms.Branch.CBNZ.witness, by decide +kernel⟩⟩,
-  ⟨Form.«cbz_aarch64_instrs_branch_conditional_compare», ⟨IsaWitness.Std.Forms.Branch.CBZ.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ccmn_imm_aarch64_instrs_integer_conditional_compare_immediate», ⟨IsaWitness.Std.Forms.Conditional.CcmnImm.witness, by decide +kernel⟩⟩
+  ⟨Form.«br_aarch64_instrs_branch_unconditional_register»,
+   ⟨IsaWitness.Std.Forms.Branch.BR.witness, by decide +kernel⟩⟩,
+  ⟨Form.«brk_aarch64_instrs_system_exceptions_debug_breakpoint»,
+   ⟨IsaWitness.Std.Forms.System.Brk.witness, by decide +kernel⟩⟩,
+  ⟨Form.«bsl_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_logical_bsl_eor»,
+   ⟨IsaWitness.Std.Forms.VectorLogical.Bsl.witness, by decide +kernel⟩⟩,
+  ⟨Form.«bti_aarch64_instrs_system_hints», ⟨IsaWitness.Std.Forms.Branch.BTI.witness,
+                                            by decide +kernel⟩⟩,
+  ⟨Form.«cas_aarch64_instrs_memory_atomicops_cas_single»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Atomic.CAS.witness, by decide +kernel⟩⟩,
+  ⟨Form.«cbnz_aarch64_instrs_branch_conditional_compare»,
+   ⟨IsaWitness.Std.Forms.Branch.CBNZ.witness, by decide +kernel⟩⟩,
+  ⟨Form.«cbz_aarch64_instrs_branch_conditional_compare», ⟨IsaWitness.Std.Forms.Branch.CBZ.witness,
+                                                          by decide +kernel⟩⟩,
+  ⟨Form.«ccmn_imm_aarch64_instrs_integer_conditional_compare_immediate»,
+   ⟨IsaWitness.Std.Forms.Conditional.CcmnImm.witness, by decide +kernel⟩⟩
 ]
 
 private noncomputable def inputs02Chunk01 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«ccmp_imm_aarch64_instrs_integer_conditional_compare_immediate», ⟨IsaWitness.Std.Forms.Conditional.CcmpImm.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ccmp_reg_aarch64_instrs_integer_conditional_compare_register», ⟨IsaWitness.Std.Forms.Conditional.CcmpReg.witness, by decide +kernel⟩⟩,
-  ⟨Form.«clz_int_aarch64_instrs_integer_arithmetic_cnt», ⟨IsaWitness.Std.Forms.LeadingCount.Clz.witness, by decide +kernel⟩⟩,
-  ⟨Form.«cmeq_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_simd», ⟨IsaWitness.Std.Forms.VectorArithmetic.CmeqReg.witness, by decide +kernel⟩⟩,
-  ⟨Form.«cmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd», ⟨IsaWitness.Std.Forms.VectorArithmetic.CmeqZero.witness, by decide +kernel⟩⟩,
-  ⟨Form.«cmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd», ⟨IsaWitness.Std.Forms.VectorArithmetic.CmgeZero.witness, by decide +kernel⟩⟩,
-  ⟨Form.«cmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd», ⟨IsaWitness.Std.Forms.VectorArithmetic.CmgeZeroScalar.witness, by decide +kernel⟩⟩,
-  ⟨Form.«cmhi_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd», ⟨IsaWitness.Std.Forms.VectorArithmetic.Cmhi.witness, by decide +kernel⟩⟩
+  ⟨Form.«ccmp_imm_aarch64_instrs_integer_conditional_compare_immediate»,
+   ⟨IsaWitness.Std.Forms.Conditional.CcmpImm.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ccmp_reg_aarch64_instrs_integer_conditional_compare_register»,
+   ⟨IsaWitness.Std.Forms.Conditional.CcmpReg.witness, by decide +kernel⟩⟩,
+  ⟨Form.«clz_int_aarch64_instrs_integer_arithmetic_cnt»,
+   ⟨IsaWitness.Std.Forms.LeadingCount.Clz.witness, by decide +kernel⟩⟩,
+  ⟨Form.«cmeq_advsimd_reg_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_bitwise_simd»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.CmeqReg.witness, by decide +kernel⟩⟩,
+  ⟨Form.«cmeq_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.CmeqZero.witness, by decide +kernel⟩⟩,
+  ⟨Form.«cmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_simd»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.CmgeZero.witness, by decide +kernel⟩⟩,
+  ⟨Form.«cmge_advsimd_zero_aarch64_instrs_vector_arithmetic_unary_cmp_int_bulk_sisd»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.CmgeZeroScalar.witness, by decide +kernel⟩⟩,
+  ⟨Form.«cmhi_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_cmp_int_simd»,
+   ⟨IsaWitness.Std.Forms.VectorArithmetic.Cmhi.witness, by decide +kernel⟩⟩
 ]
 
 noncomputable def projectionInputs02 : List (Σ form : Form,

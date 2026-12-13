@@ -8,7 +8,6 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.LatchedCycleInv
 public import IsaWitness.ModelIface.Core.Tools.NoUser
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 import IsaWitness.ModelIface.Step.Cycle.Internal.LatchedCycleInv
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -19,6 +18,10 @@ open IsaWitness.Std.Kit.Core.ObservationFrame
 
 namespace IsaWitness.Std.UserView
 set_option autoImplicit false
+
+/-- The assertion excludes SError but permits an unrelated architectural or model error. -/
+def AvoidsSErrorAt {α : Type} (action : SailM α) (s : State) : Prop :=
+  ∀ (iesb : Bool) (t : State), action s ≠ .error (.User (.Error_SError iesb)) t
 
 theorem avoidsSErrorBindAt {α β : Type} {action : SailM α} {next : α → SailM β} {s : State}
     (first : AvoidsSErrorAt action s)
@@ -79,7 +82,8 @@ theorem userMid_noSError (enc : __InstrEnc) (word : BitVec 32) (s : State) :
   exact userMid_noSError_source enc word s _ t outcome b rfl
 
 /-- Only actual cycle paths need an SError exclusion for the side-effecting phases. -/
-theorem userBody_noSError_of_selected_decode {real : Type} [SailReal real] {P I E Selected : State → Prop}
+theorem userBody_noSError_of_selected_decode {real : Type} [SailReal real]
+    {P I E Selected : State → Prop}
     (ready : LatchedCycleInv P I E Selected)
     (fetch : ∀ t, P t → FetchScope t → fetchWord? t t.regs._PC = none →
       AvoidsSErrorAt (__FetchInstr t.regs._PC : SailM (__InstrEnc × BitVec 32)) t)
@@ -103,7 +107,8 @@ theorem userBody_noSError_of_selected_decode {real : Type} [SailReal real] {P I 
     PMUEvent PMU_EVENT_INST_RETIRED
   change AvoidsSErrorAt (sailTryCatch step (execHandler draw.1 draw.2) >>= fun _ => userEnd) start
   have stepReady : CycleOutcomeReady I E (step start) := by
-    have address := presCycleReady_of_pres hR.fetchAddrK (fun u pu => hR.toEnd u (hR.entry u pu)) start ps
+    have address := presCycleReady_of_pres hR.fetchAddrK (fun u pu => hR.toEnd u (hR.entry u pu))
+        start ps
     refine cycleOutcomeReady_bind hR.entry address fun pc u addr pu => ?_
     have scope := hR.fetchScope start pc u ps addr
     refine cycleOutcomeReady_bind (fun _ h => h) (hR.fetchK pc u pu) fun fetched v actual iv => ?_
@@ -113,7 +118,8 @@ theorem userBody_noSError_of_selected_decode {real : Type} [SailReal real] {P I 
     refine cycleOutcomeReady_bind (fun _ h => h)
       (presCycleReady_of_pres (hR.midK .__A64 opcode) hR.toEnd v iv) fun normal w setup iw => ?_
     cases normal
-    exact cycleOutcomeReady_bind (fun _ h => h) (ready.decode_ready pu actual setup iw) fun _ z _ iz =>
+    exact cycleOutcomeReady_bind (fun _ h => h) (ready.decode_ready pu actual setup iw) fun _ z _ iz
+        =>
       presCycleReady_of_pres hR.pmuK hR.toEnd z iz
   have stepSafe : AvoidsSErrorAt step start := by
     unfold step
@@ -143,7 +149,8 @@ theorem userBody_noSError_of_selected_decode {real : Type} [SailReal real] {P I 
     have decoderReady := ready.decode_ready p5 h6 h7 i7
     rw [h8] at decoderReady
     have i8 := cycleOutcomeReady_ok_iff.1 decoderReady
-    obtain ⟨u, hu, -⟩ := Debug.Off.pmu_quiet t8 (hR.off t8 i8) (hR.user t8 i8) PMU_EVENT_INST_RETIRED
+    obtain ⟨u, hu, -⟩ :=
+      Debug.Off.pmu_quiet t8 (hR.off t8 i8) (hR.user t8 i8) PMU_EVENT_INST_RETIRED
     exact avoidsSErrorOfOk hu
   have finish (after : State) (he : E after) : AvoidsSErrorAt userEnd after := by
     obtain ⟨final, normal⟩ := userEnd_ok_of_ready (endReady after he)
@@ -165,7 +172,8 @@ theorem userBody_noSError_of_selected_decode {real : Type} [SailReal real] {P I 
         have same := (EStateM.Result.ok.inj handled).2
         rw [← same]
         simpa only [CycleOutcomeReady, ite_eq_left taken] using atError
-      · have atHandler : I before := by simpa only [CycleOutcomeReady, ite_eq_right taken] using atError
+      · have atHandler : I before :=
+        by simpa only [CycleOutcomeReady, ite_eq_right taken] using atError
         have phase := hR.handlerE draw.1 draw.2 ex before atHandler
         rwa [handled] at phase
 
@@ -201,7 +209,8 @@ theorem branchType_ne_reset_bool {r : Regs} (safe : BttNotReset r) :
   revert safe
   cases Register.Branchtypetaken.get r <;> intro safe <;> first | rfl | exact False.elim (safe rfl)
 
-theorem cycleTry_noSError_of_latched_cuts {real : Type} [SailReal real] {P I E Selected : State → Prop}
+theorem cycleTry_noSError_of_latched_cuts {real : Type} [SailReal real]
+    {P I E Selected : State → Prop}
     (ready : LatchedCycleInv P I E Selected)
     (pending : ∀ req s, P s → AvoidsSErrorAt (TakePendingInterrupts req) s)
     (body : ∀ s, P s → AvoidsSErrorAt (userBody (real := real)) s) :
@@ -219,7 +228,8 @@ theorem cycleTry_noSError_of_latched_cuts {real : Type} [SailReal real] {P I E S
     have hp := frames.noInterrupt req t after ht intr
     have noReset := branchType_ne_reset_bool (frames.btt after (frames.entry after hp))
     simp only [Bool.not_false, ↓reduceIte]
-    refine avoidsSErrorBindAt (avoidsSErrorReadAt Register.Branchtypetaken after) fun old state read => ?_
+    refine avoidsSErrorBindAt (avoidsSErrorReadAt Register.Branchtypetaken after) fun old state read
+        => ?_
     have performed : (readReg Register.Branchtypetaken : SailM BranchType) after =
         .ok (Register.Branchtypetaken.get after.regs) after := rfl
     rw [performed] at read

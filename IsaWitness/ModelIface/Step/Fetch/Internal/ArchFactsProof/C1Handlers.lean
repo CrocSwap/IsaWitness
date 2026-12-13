@@ -7,8 +7,11 @@ public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C1Trap
 /-!
 # C1: the trap step of the allocated feature-ID handlers
 
-`trap_at`: the System-register trap from any state of the root's class, to the computed target. Each of the 42 allocated handlers of the feature-ID space reads some registers, then at EL0 with FEAT_IDST
-calls `AArch64_SystemAccessTrap` (EL2 if EL2 is enabled and `HCR_EL2.TGE = 1`, else EL1) with EC 0x18.
+`trap_at`: the System-register trap from any state of the root's class, to the computed target. Each
+    of the 42 allocated handlers of the feature-ID space reads some registers, then at EL0 with
+        FEAT_IDST
+calls `AArch64_SystemAccessTrap` (EL2 if EL2 is enabled and `HCR_EL2.TGE = 1`, else EL1) with EC
+    0x18.
 -/
 
 public import IsaWitness.ModelIface.Step.Shims
@@ -32,7 +35,8 @@ theorem trap_at (s t : State) (hst : Same s t) (e2 : Bool) (tg : BitVec 2) (ec :
     Lead (AArch64_SystemAccessTrap tg ec) t (fun next => ∃ record,
       record.exceptype = .Exception_SystemRegisterTrap ∧
       record.syndrome = issOf (Register.«__ThisInstr».get s.regs) ∧
-      next = AArch64_TakeException (el0TrapTarget e2 (Register.HCR_EL2.get s.regs)) record s.regs._PC 0) := by
+      next = AArch64_TakeException (el0TrapTarget e2 (Register.HCR_EL2.get s.regs)) record
+          s.regs._PC 0) := by
   subst htg
   have ne : el0TrapTarget e2 (Register.HCR_EL2.get s.regs) ≠ EL0 := by
     unfold el0TrapTarget; split <;> decide
@@ -43,7 +47,8 @@ theorem trap_at (s t : State) (hst : Same s t) (e2 : Bool) (tg : BitVec 2) (ec :
 
 set_option hygiene false in
 local macro "hsimp" : tactic => `(tactic| (try simp (config := { decide := true }) only [ite_true, ite_false,
-  Bool.false_eq_true, pure_bind, bind_assoc, Bool.true_and, Bool.false_and, Bool.and_true, Bool.and_false,
+  Bool.false_eq_true, pure_bind, bind_assoc, Bool.true_and, Bool.false_and, Bool.and_true,
+      Bool.and_false,
   Bool.or_true, Bool.or_false, Bool.true_or, Bool.false_or, hel, hidst, hT, EL0, EL1, EL2, EL3, bne,
   Bool.not_true, Bool.not_false, Exception.pstate_get, beq_self_eq_true]))
 

@@ -26,7 +26,8 @@ private theorem writeEntry {s : State} {va : BitVec 64} {n : Nat} {C : Cfg}
       (va + BitVec.ofNat 64 i)) = some (plan.getD i (0, none)) := by
   unfold Mem.Store.writePlan at hplan
   have h := Mem.Store.mapM_some_getD _ (List.range n) plan (0, none) hplan i (by simpa using hi)
-  simp only [List.getElem_range, Mem.Store.writeAt?, hcfg i hi, Option.bind_eq_bind, Option.bind_some] at h
+  simp only [List.getElem_range, Mem.Store.writeAt?, hcfg i hi, Option.bind_eq_bind,
+             Option.bind_some] at h
   exact h
 
 /-- The PA of entry `i` is the user view's PA of `va + i`. -/
@@ -41,9 +42,11 @@ private theorem entryPA {s : State} {va : BitVec 64} {n : Nat} {C : Cfg}
   rw [hu']
   rfl
 
-/-- After the store fold, the key written by entry `k` alone (and no leaf update) holds its value. -/
+/-- After the store fold, the key written by entry `k` alone (and no leaf update) holds its value.
+    -/
 private theorem storeFold_at (ee : Bool) (values : Nat → BitVec 8) :
-    ∀ (plan : List (Nat × Option LeafUpdate)) (start : Nat) (m : Std.ExtHashMap Nat (BitVec 8)) (key k : Nat),
+    ∀ (plan : List (Nat × Option LeafUpdate)) (start : Nat) (m : Std.ExtHashMap Nat (BitVec 8))
+        (key k : Nat),
       k < plan.length → plan[k]!.1 = key → (∀ j < plan.length, j ≠ k → plan[j]!.1 ≠ key) →
       (∀ p ∈ plan, ∀ U, p.2 = some U → ∀ i < 8, key ≠ U.addr + i) →
       ((plan.zipIdx start).foldl (fun base entry =>
@@ -56,7 +59,8 @@ private theorem storeFold_at (ee : Bool) (values : Nat → BitVec 8) :
     | zero =>
       simp only [List.getElem!_cons_zero] at hkey
       -- later entries neither write `key` nor update over it
-      have hrest : ∀ (qs : List (Nat × Option LeafUpdate)) (st : Nat) (m' : Std.ExtHashMap Nat (BitVec 8)),
+      have hrest : ∀ (qs : List (Nat × Option LeafUpdate)) (st : Nat)
+          (m' : Std.ExtHashMap Nat (BitVec 8)),
           (∀ q ∈ qs, q.1 ≠ key) → (∀ q ∈ qs, ∀ U, q.2 = some U → ∀ i < 8, key ≠ U.addr + i) →
           ((qs.zipIdx st).foldl (fun base entry =>
             (applyUpdate ee base entry.1.2).insert entry.1.1
@@ -85,7 +89,8 @@ private theorem storeFold_at (ee : Bool) (values : Nat → BitVec 8) :
         Std.ExtHashMap.getElem?_insert, if_pos (by simp [hkey])]
       simp
     | succ k =>
-      have := storeFold_at ee values ps (start + 1) ((applyUpdate ee m p.2).insert p.1 (values start)) key k
+      have := storeFold_at ee values ps (start + 1)
+          ((applyUpdate ee m p.2).insert p.1 (values start)) key k
         (by simp at hk; omega) (by simpa using hkey)
         (fun j hj hjk => by simpa using hother (j + 1) (by simp; omega) (by omega))
         (fun q hq => hupd q (List.mem_cons_of_mem _ hq))
@@ -95,13 +100,16 @@ private theorem storeFold_at (ee : Bool) (values : Nat → BitVec 8) :
 
 theorem toNat_add_small (va : BitVec 64) (i : Nat) (h : va.toNat + i < 2 ^ 64) :
     (va + BitVec.ofNat 64 i).toNat = va.toNat + i := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : i < 2 ^ 64), Nat.mod_eq_of_lt h]
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : i < 2 ^ 64),
+      Nat.mod_eq_of_lt h]
 
 public section
 
-/-- **The write case.** A plan-ready store with unaliased bytes: the user view of `t` shows byte `i` of the stored
+/-- **The write case.** A plan-ready store with unaliased bytes: the user view of `t` shows byte `i`
+    of the stored
 value at `va + i`, and every other lower-half user-view byte is unchanged. -/
-theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor} {pair hi : Bool}
+theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
+    {pair hi : Bool}
     {w : BitVec (n * 8)} (hW : WriteReady s va acc n pair hi)
     (hinj : El0PAInjOn s (fun y => y.toNat ∈ (List.range n).map (va.toNat + ·)))
         (hdis : DescDisjoint s)
@@ -110,11 +118,14 @@ theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescrip
       (pair = false ∧ hi = false ∧ (Mem.Call.write va n acc w).run s = .ok () t)) :
     (∀ i < n, el0ReadByte? t (va + BitVec.ofNat 64 i) =
       some ((w.cast (Nat.mul_comm n 8)).extractLsb' (8 * i) 8)) ∧
-    (∀ y : BitVec 64, y.getLsbD 55 = false → (∀ x ∈ (List.range n).map (va.toNat + ·), y.toNat % 2 ^ 56 ≠ x % 2 ^ 56) →
+    (∀ y : BitVec 64, y.getLsbD 55 = false → (∀ x ∈ (List.range n).map (va.toNat + ·), y.toNat % 2
+                                              ^ 56 ≠ x % 2 ^ 56) →
       el0ReadByte? t y = el0ReadByte? s y) := by
-  obtain ⟨C, plan, I, A, M, size, pairSize, scope, planEq, planOk, little, ordered, hwrap, hlow⟩ := hW
+  obtain ⟨C, plan, I, A, M, size, pairSize, scope, planEq, planOk, little, ordered, hwrap, hlow⟩ :=
+    hW
   obtain ⟨t', hPO, hP, hPl, -, -, config, mem, -⟩ :=
-    Mem.Store.writeCallPlan_holds s va acc n pair hi w C plan I A M size pairSize scope planEq planOk little ordered
+    Mem.Store.writeCallPlan_holds s va acc n pair hi w C plan I A M size pairSize scope planEq
+        planOk little ordered
   have ht : t = t' := by
     rcases hrun with h | ⟨hh, h⟩ | ⟨hp, hh, h⟩
     · have := h.symm.trans hPO; cases this; rfl
@@ -131,14 +142,16 @@ theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescrip
       List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
   have hpa : ∀ j < n, el0ReadPA? s (va + BitVec.ofNat 64 j) = some plan[j]!.1 := fun j hj => by
     rw [← hget j hj]; exact entryPA planEq hcfg hj
-  have hmemList : ∀ j < n, (va + BitVec.ofNat 64 j).toNat ∈ (List.range n).map (va.toNat + ·) := fun j hj => by
+  have hmemList : ∀ j < n, (va + BitVec.ofNat 64 j).toNat ∈ (List.range n).map (va.toNat + ·) :=
+    fun j hj => by
     rw [toNat_add_small va j (by omega)]
     exact List.mem_map.mpr ⟨j, List.mem_range.mpr hj, rfl⟩
   -- every plan entry is some entry `j`
   have hentry : ∀ p ∈ plan, ∃ j < n, p = plan[j]! := by
     intro p hp
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hp
-    exact ⟨j, by omega, by rw [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]⟩
+    exact ⟨j, by omega, by rw [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hj,
+                               Option.getD_some]⟩
   -- a leaf update of entry `j` is at a descriptor of `va + j`'s walk
   have hupdReads : ∀ j < n, ∀ U, plan[j]!.2 = some U →
       U.addr ∈ (translate C (memOf s) Mem.Store.readAccess (va + BitVec.ofNat 64 j)).reads := by
@@ -150,14 +163,17 @@ theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescrip
         (va + BitVec.ofNat 64 j)) = some (plan[j]!.1, some U) := by rw [e, ← hU]
     have hr := FlatCore.upd_addr_mem_reads _ _ _ _ e'
     rwa [Mem.Store.reads_acc_irrel C (memOf s)
-      { fetch := false, read := false, write := true, aligned := Mem.Store.isAligned va n } Mem.Store.readAccess
+      { fetch := false, read := false, write := true, aligned := Mem.Store.isAligned va n }
+          Mem.Store.readAccess
       (va + BitVec.ofNat 64 j) rfl] at hr
-  have hplanOk3 : ∀ j < n, ∀ a ∈ (translate C (memOf s) Mem.Store.readAccess (va + BitVec.ofNat 64 j)).reads,
+  have hplanOk3 : ∀ j < n, ∀ a ∈
+      (translate C (memOf s) Mem.Store.readAccess (va + BitVec.ofNat 64 j)).reads,
       ∀ k < 8, ∀ p ∈ plan, p.1 ≠ a + k := by
     intro j hj a ha k hk p hp
     have hf : (accessOf acc true).fetch = false := by
       unfold accessOf; rcases A.data with h | h <;> rw [h] <;> rfl
-    rw [Mem.Store.reads_acc_irrel C (memOf s) Mem.Store.readAccess (accessOf acc true) _ hf.symm] at ha
+    rw [Mem.Store.reads_acc_irrel C (memOf s) Mem.Store.readAccess (accessOf acc true) _ hf.symm] at
+        ha
     exact planOk.2.2 j hj C (hcfg j hj) a ha k hk p hp
   refine ⟨fun i hi => ?_, fun y hy hyn => ?_⟩
   · have hiC := hcfg i hi
@@ -172,7 +188,8 @@ theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescrip
       rw [mem]
       have := storeFold_at C.ee values plan 0 s.mem plan[i]!.1 i (by omega) rfl
         (fun j hj hji heq => hji (by
-          have h1 := hinj (va + BitVec.ofNat 64 i) (hmemList i hi) (va + BitVec.ofNat 64 j) _ (hpa i hi)
+          have h1 := hinj (va + BitVec.ofNat 64 i) (hmemList i hi) (va + BitVec.ofNat 64 j) _
+              (hpa i hi)
             (by rw [hpa j (by omega), heq])
           have h2 := h1
           rw [toNat_add_small va j (by omega), toNat_add_small va i (by omega)] at h2
@@ -194,7 +211,8 @@ theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescrip
           Mem.Store.applyUs C.ee (memOf s) us := Mem.Store.memOf_fold C.ee us s.mem
       show Mem.Store.applyUs C.ee (memOf s) us (a + k) = t.mem.getD (a + k) 0
       rw [← hmU]
-      show (us.foldl (fun M u => applyUpdate C.ee M (some u)) s.mem).getD (a + k) 0 = t.mem.getD (a + k) 0
+      show (us.foldl (fun M u => applyUpdate C.ee M (some u)) s.mem).getD (a + k) 0 = t.mem.getD
+          (a + k) 0
       rw [Std.ExtHashMap.getD_eq_getD_getElem?, Std.ExtHashMap.getD_eq_getD_getElem?]
       have := Mem.Store.storeFold_outside_data C.ee values plan (a + k) s.mem
         (fun p hp he => hplanOk3 i hi a ha k hk p hp he)
@@ -210,7 +228,8 @@ theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescrip
     unfold el0ReadPA? at hpaS
     rw [hiC] at hpaS
     simp only [Option.bind_eq_bind, Option.bind_some] at hpaS
-    cases h1 : okResult (translate C (memOf s) { fetch := false, read := true, write := false, aligned := true }
+    cases h1 : okResult
+        (translate C (memOf s) { fetch := false, read := true, write := false, aligned := true }
         (va + BitVec.ofNat 64 i)) with
     | none => rw [h1] at hpaS; cases hpaS
     | some p1 =>
@@ -218,7 +237,8 @@ theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescrip
       rw [h1] at hpaS hfst
       simp only [Option.bind_some, Option.pure_def, Option.some.injEq] at hpaS
       subst hpaS
-      cases h2 : okResult (translate C (memOf t) { fetch := false, read := true, write := false, aligned := true }
+      cases h2 : okResult
+          (translate C (memOf t) { fetch := false, read := true, write := false, aligned := true }
           (va + BitVec.ofNat 64 i)) with
       | none => rw [h2] at hfst; cases hfst
       | some p2 =>
@@ -238,7 +258,8 @@ theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescrip
           | some U =>
             have hr := FlatCore.upd_addr_mem_reads _ _ _ _ h2
             rw [hreadsT, Mem.Store.reads_acc_irrel C (memOf s)
-              { fetch := false, read := true, write := false, aligned := true } Mem.Store.readAccess _ rfl] at hr
+              { fetch := false, read := true, write := false, aligned := true } Mem.Store.readAccess
+                  _ rfl] at hr
             have := Mem.Store.fold_get?_out C.ee [U] t.mem plan[i]!.1 (fun U' hU' k hk => by
               simp only [List.mem_singleton] at hU'
               subst hU'
@@ -249,7 +270,8 @@ theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescrip
   · have hyC : cfgAt s y = some C := by
       rw [UserView.cfgAt_sameVARange s y va (by rw [hy, hlow])]
       exact I.cfg
-    refine (Mem.Store.storeFold_locality (fun i => (w.cast (Nat.mul_comm n 8)).extractLsb' (8 * i) 8) planEq hcfg
+    refine (Mem.Store.storeFold_locality (fun i => (w.cast (Nat.mul_comm n 8)).extractLsb' (8 * i)
+                                          8) planEq hcfg
       (config y) hyC mem ?_ ?_).1
     · intro a ha k hk p hp hpe
       obtain ⟨j, hj, rfl⟩ := hentry p hp
@@ -261,7 +283,8 @@ theorem write_flat {s t : State} {va : BitVec 64} {n : Nat} {acc : AccessDescrip
         exact hyn _ (hmemList j hj) this
       · obtain ⟨p, hp, hpU⟩ := List.mem_filterMap.mp hU
         obtain ⟨j, hj, rfl⟩ := hentry p hp
-        exact hdis y (va + BitVec.ofNat 64 j) C pa (hcfg j hj) hpaY U.addr (hupdReads j hj U hpU) k hk
+        exact hdis y (va + BitVec.ofNat 64 j) C pa (hcfg j hj) hpaY U.addr (hupdReads j hj U hpU) k
+            hk
 
 end
 

@@ -7,7 +7,6 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.Mem
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreLocal
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.StoreLocal
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -48,10 +47,13 @@ theorem normalOrTaken_forIn {β : Type} (first size : Nat) (body : Int → β �
         (hr : r = RangeFold.boundsFrom first size) :
     NormalOrTaken (forIn (m := SailM) r init body) s (fun b t => Inv (first + size) b t) := by
   subst hr
-  have aux (remaining start : Nat) (hs : first ≤ start) (h : start + remaining = first + size) (b : β) (t : State)
-      (modular : (↑start - (RangeFold.boundsFrom first size).start) % (RangeFold.boundsFrom first size).step = 0)
+  have aux (remaining start : Nat) (hs : first ≤ start) (h : start + remaining = first + size)
+      (b : β) (t : State)
+      (modular : (↑start - (RangeFold.boundsFrom first size).start) %
+       (RangeFold.boundsFrom first size).step = 0)
       (hI : Inv start b t) :
-      NormalOrTaken (IntRange.forIn'.loop (RangeFold.boundsFrom first size) (fun i _ b => body i b) b start modular) t
+      NormalOrTaken (IntRange.forIn'.loop (RangeFold.boundsFrom first size) (fun i _ b => body i b)
+                     b start modular) t
         (fun b t => Inv (first + size) b t) := by
     induction remaining generalizing start b t with
     | zero =>
@@ -72,14 +74,16 @@ theorem normalOrTaken_forIn {β : Type} (first size : Nat) (body : Int → β �
 
 /-- Once a plain GPR read crosses a 16-byte quantity, the actual Sail read
 checks each byte in order and propagates an architectural fault at any byte. -/
-theorem memRead2_byteCross_of_guard {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
+theorem memRead2_byteCross_of_guard {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
+    {n : Nat}
     (scope : IsaWitness.Std.Translate.InScope s va acc c) (data : DataLoadAcc acc)
     (memory : MemPremises s)
     (guard : ∀ t, Frame s t → Runs (AArch64_UnalignedAccessFaults acc va n) t
       (fun b u => b = false ∧ Frame t u))
     (width : n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
     (pair : Bool)
-    (misaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) = false) (crosses : ¬ inQuantity16 va n)
+    (misaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
+     = false) (crosses : ¬ inQuantity16 va n)
     (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
     (Valid : Nat → Regs → Std.ExtHashMap Nat (BitVec 8) → Prop)
     (initial : Valid 0 s.regs s.mem)
@@ -110,10 +114,13 @@ theorem memRead2_byteCross_of_guard {s : State} {va : BitVec 64} {acc : AccessDe
   have lseOn : HaveLSE2Ext () cut = .ok true cut := by
     rw [HaveLSE2Ext, feature_run, beforeQuantity.1, memory.lse2]
   have n16 : ((n : Int) ≤b 16) = true := by rcases width with rfl | rfl | rfl | rfl <;> rfl
-  have quantityFalse : (Align_bits (BitVec.subInt (BitVec.addInt va (n : Int)) 1) 16 == Align_bits va 16) = false := by
+  have quantityFalse :
+      (Align_bits (BitVec.subInt (BitVec.addInt va (n : Int)) 1) 16 == Align_bits va 16) = false :=
+    by
     unfold inQuantity16 at crosses
     simpa using crosses
-  have query : (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false : SailM Bool) cut =
+  have query :
+      (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false : SailM Bool) cut =
       .ok false cut := by
     rw [bind_okS lseOn]
     simp only [ite_true]
@@ -123,17 +130,20 @@ theorem memRead2_byteCross_of_guard {s : State} {va : BitVec 64} {acc : AccessDe
     rfl
   rw [bind_assoc]
   refine normalOrTaken_bind (normalOrTaken_of_run
-    (⟨false, cut, query, rfl, rfl⟩ : Runs (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false)
+    (⟨false, cut, query, rfl,
+      rfl⟩ : Runs (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false)
       cut (fun b u => b = false ∧ u = cut))) fun b after h => ?_
   obtain ⟨rfl, stateEq⟩ := h
   subst after
   simp only [Bool.false_eq_true, ite_false, Bool.and_false]
   rw [bind_assoc]
-  refine normalOrTaken_bind (normalOrTaken_of_run (Runs.assert (s := cut) (P := fun _ t => t = cut) (by
+  refine normalOrTaken_bind
+      (normalOrTaken_of_run (Runs.assert (s := cut) (P := fun _ t => t = cut) (by
     rcases width with rfl | rfl | rfl | rfl <;> rfl) rfl)) fun _ u same => ?_
   subst u
   rw [bind_assoc]
-  refine normalOrTaken_bind (normalOrTaken_of_run (Runs.assert (s := cut) (P := fun _ t => t = cut) (by
+  refine normalOrTaken_bind
+      (normalOrTaken_of_run (Runs.assert (s := cut) (P := fun _ t => t = cut) (by
     rcases width with rfl | rfl | rfl | rfl <;> rfl) rfl)) fun _ u same => ?_
   subst u
   try rw [bind_assoc]
@@ -170,21 +180,27 @@ theorem memRead2_byteCross_of_guard {s : State} {va : BitVec 64} {acc : AccessDe
   try rw [bind_assoc]
   refine normalOrTaken_bind (normalOrTaken_of_run (⟨_, bumpState 1195 u, devPage, rfl, rfl⟩ :
       Runs (ConstrainUnpredictable .Unpredictable_DEVPAGE2) u
-        (fun choice t => choice = (if Sail.Int.toNatChecked draw == 0 then .Constraint_FAULT else .Constraint_NONE) ∧
+        (fun choice t => choice = (if Sail.Int.toNatChecked draw == 0 then .Constraint_FAULT else
+                                   .Constraint_NONE) ∧
           t = bumpState 1195 u))) fun choice after post => ?_
   obtain ⟨rfl, same⟩ := post
   subst after
   try rw [bind_assoc]
-  refine normalOrTaken_bind (normalOrTaken_of_run (Runs.assert (P := fun _ t => t = bumpState 1195 u) (by split <;> rfl) rfl)) fun _ after same => ?_
+  refine normalOrTaken_bind
+      (normalOrTaken_of_run
+       (Runs.assert (P := fun _ t => t = bumpState 1195 u) (by split <;> rfl) rfl)) fun _ after same
+       => ?_
   subst after
   try rw [bind_assoc]
   refine normalOrTaken_bind
-    (normalOrTaken_forIn 1 (n - 1) _ (fun i (_ : BitVec (n * 8)) t => t.regs = s.regs ∧ Valid i t.regs t.mem)
+    (normalOrTaken_forIn 1 (n - 1) _ (fun i (_ : BitVec (n * 8)) t => t.regs = s.regs ∧ Valid i
+                                      t.regs t.mem)
       ?_ _ (bumpState 1195 u) ⟨regs, valid⟩ ?_) fun value final after => ?_
   · intro i lower upper bytes state post
     simp only [addInt_natCast]
     try rw [bind_assoc]
-    refine normalOrTaken_bind (lane i (by omega) _ state post.1 post.2) fun next endState effect => ?_
+    refine normalOrTaken_bind (lane i (by omega) _ state post.1 post.2) fun next endState effect =>
+        ?_
     exact Or.inl ⟨_, _, rfl, _, rfl, effect⟩
   · rw [Int.toNatChecked_of_nonneg _ (by omega)]
     simp [RangeFold.boundsFrom]
@@ -197,7 +213,8 @@ theorem memRead2_byteCross_of_guard {s : State} {va : BitVec 64} {acc : AccessDe
       (⟨_, _, LdstKit.bigEndian_run final (by rw [after.1]; exact scope.execEL0)
         (by rw [after.1]; exact scope.aarch64) (by rw [after.1]; exact scope.noA32)
         (by rw [after.1]; exact scope.aa64el0), rfl⟩ :
-      Runs (BigEndian .AccessType_GPR) final (fun _ t => t = LdstKit.bigEndState final))) fun _ endState same => ?_
+      Runs (BigEndian .AccessType_GPR) final (fun _ t => t = LdstKit.bigEndState final))) fun _
+      endState same => ?_
     subst endState
     have frame := frame_bigEndState final
     exact Or.inl ⟨_, _, rfl, frame.1.trans after.1, by rw [frame.1, frame.2.1]; exact after.2⟩
@@ -213,7 +230,8 @@ theorem readDataPost_scopeFrame {s u : State} {va : BitVec 64} {acc : AccessDesc
       (∀ x a, (translate c (memOf u) a x).reads = (translate c (memOf s) a x).reads) ∧
       ∀ address : Nat, (s.mem[address]?).isSome → (u.mem[address]?).isSome := by
   obtain ⟨alt, member, pa, attrs, ng, gp, outcome, regs, mem, _, _⟩ := post
-  have data : (accessOf acc aligned).fetch = false := by unfold accessOf; rcases dataKind with kind | kind <;> rw [kind] <;> rfl
+  have data : (accessOf acc aligned).fetch = false :=
+    by unfold accessOf; rcases dataKind with kind | kind <;> rw [kind] <;> rfl
   have singleton : (translate c (memOf s) (accessOf acc aligned) va).alts = [alt] := by
     rcases dataTranslation_cases c (memOf s) (accessOf acc aligned) va data with
       ⟨only, _, _, _, _, one, _⟩ | faults
@@ -229,7 +247,9 @@ theorem readDataPost_scopeFrame {s u : State} {va : BitVec 64} {acc : AccessDesc
       have memEq : memOf u = memOf s := by unfold memOf; rw [mem, upd, applyUpdate]
       rw [memEq]
     | some change =>
-      have choose : okResult (translate c (memOf s) (accessOf acc aligned) va) = some (pa, some change) := by
+      have choose : okResult (translate c (memOf s) (accessOf acc aligned) va) = some
+          (pa, some change) :=
+        by
         rw [okResult, singleton]
         cases alt with
         | mk out update =>
@@ -254,7 +274,8 @@ theorem readDataPost_scopeFrame {s u : State} {va : BitVec 64} {acc : AccessDesc
   · rw [mem]
     exact applyUpdate_isSome c.ee s.mem alt.update address present
 
-private theorem readPost_scopeFrame {s u : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
+private theorem readPost_scopeFrame {s u : State} {va : BitVec 64} {acc : AccessDescriptor}
+    {c : Cfg}
     {n : Nat} {aligned : Bool} (gpr : acc.acctype = .AccessType_GPR)
     {value : BitVec (n * 8)}
     (post : ReadPost s (translate c (memOf s) (accessOf acc aligned) va) c.ee n value u) :
@@ -263,15 +284,26 @@ private theorem readPost_scopeFrame {s u : State} {va : BitVec 64} {acc : Access
       ∀ address : Nat, (s.mem[address]?).isSome → (u.mem[address]?).isSome :=
   readDataPost_scopeFrame (.inl gpr) post
 
-/-- Each byte of a crossing plain load runs with the original descriptor walk still in scope, including paired loads. -/
-theorem memRead2_dataByteCross_normal_or_fault_regs {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
+/-- The earlier bytes preserve the current walk's read addresses and every initially present byte.
+    -/
+def CrossingReadMemory (s : State) (c : Cfg) (acc : AccessDescriptor) (va : BitVec 64)
+    (n : Nat) (mem : Std.ExtHashMap Nat (BitVec 8)) : Prop :=
+  (∀ i < n, (translate c (fun a => mem.getD a 0#8) (accessOf acc true) (va + BitVec.ofNat 64 i)).reads =
+      (translate c (memOf s) (accessOf acc true) (va + BitVec.ofNat 64 i)).reads) ∧
+    ∀ address : Nat, (s.mem[address]?).isSome → (mem[address]?).isSome
+
+/-- Each byte of a crossing plain load runs with the original descriptor walk still in scope,
+    including paired loads. -/
+theorem memRead2_dataByteCross_normal_or_fault_regs {s : State} {va : BitVec 64}
+    {acc : AccessDescriptor} {c : Cfg} {n : Nat}
     (scope : InScope s va acc c) (scopes : ∀ i < n, InScope s (va + BitVec.ofNat 64 i) acc c)
     (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
         (data : DataLoadAcc acc)
     (memory : MemPremises s) (notOrdered : (acc.acqsc || acc.acqpc || acc.relsc) = false)
     (width : n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
     (pair : Bool)
-    (misaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) = false)
+    (misaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
+     = false)
     (crosses : ¬ inQuantity16 va n)
     (backing : ∀ i < n, ∀ aligned (t : State), t.regs = s.regs →
       CrossingReadMemory s c acc va n t.mem →
@@ -280,8 +312,11 @@ theorem memRead2_dataByteCross_normal_or_fault_regs {s : State} {va : BitVec 64}
         (∀ k < 1, isMMIO (pa + k) = false) ∧ pa + 1 ≤ 2 ^ 56 ∧
           ReadBacked 1 pa {t with mem := applyUpdate c.ee t.mem alt.update})
     (entry : ∀ i < n, ∀ t : State, t.regs = s.regs → CrossingReadMemory s c acc va n t.mem →
-      DataReadAbortEntry t acc) :    (∃ value final, Mem_read__2 va n acc pair false s = .ok value final ∧ final.regs = s.regs) ∨
-    (∃ final, Mem_read__2 va n acc pair false s = .error (.User (.Error_ExceptionTaken ())) final) := by
+      DataReadAbortEntry t acc) :    (∃ value final, Mem_read__2 va n acc pair false s = .ok value
+          final ∧ final.regs = s.regs) ∨
+    (∃ final, Mem_read__2 va n acc pair false s = .error (.User (.Error_ExceptionTaken ())) final)
+        :=
+      by
   have raw := memRead2_byteCross_of_guard scope data memory
     (fun t frame => unalignedFaultsL_run scope data notOrdered memory frame.1) width pair misaligned crosses noHalves
     (fun _ _ mem => CrossingReadMemory s c acc va n mem) ⟨fun _ _ => rfl, fun _ => id⟩ ?_
@@ -307,14 +342,16 @@ theorem memRead2_dataByteCross_normal_or_fault_regs {s : State} {va : BitVec 64}
   · exact Or.inl ⟨value, final, completed, regs⟩
   · exact Or.inr fault
 
-theorem memRead2_dataByteCross_normal_or_fault {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
+theorem memRead2_dataByteCross_normal_or_fault {s : State} {va : BitVec 64} {acc : AccessDescriptor}
+    {c : Cfg} {n : Nat}
     (scope : InScope s va acc c) (scopes : ∀ i < n, InScope s (va + BitVec.ofNat 64 i) acc c)
     (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
         (data : DataLoadAcc acc)
     (memory : MemPremises s) (notOrdered : (acc.acqsc || acc.acqpc || acc.relsc) = false)
     (width : n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
     (pair : Bool)
-    (misaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) = false)
+    (misaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
+     = false)
     (crosses : ¬ inQuantity16 va n)
     (backing : ∀ i < n, ∀ aligned (t : State), t.regs = s.regs →
       CrossingReadMemory s c acc va n t.mem →
@@ -323,19 +360,25 @@ theorem memRead2_dataByteCross_normal_or_fault {s : State} {va : BitVec 64} {acc
         (∀ k < 1, isMMIO (pa + k) = false) ∧ pa + 1 ≤ 2 ^ 56 ∧
           ReadBacked 1 pa {t with mem := applyUpdate c.ee t.mem alt.update})
     (entry : ∀ i < n, ∀ t : State, t.regs = s.regs → CrossingReadMemory s c acc va n t.mem →
-      DataReadAbortEntry t acc) :    (∃ value final, Mem_read__2 va n acc pair false s = .ok value final) ∨
-    (∃ final, Mem_read__2 va n acc pair false s = .error (.User (.Error_ExceptionTaken ())) final) := by
-  rcases memRead2_dataByteCross_normal_or_fault_regs scope scopes noHalves data memory notOrdered width pair misaligned crosses backing entry with ⟨value, final, completed, _⟩ | fault
+      DataReadAbortEntry t acc) :    (∃ value final, Mem_read__2 va n acc pair false s = .ok value
+          final) ∨
+    (∃ final, Mem_read__2 va n acc pair false s = .error (.User (.Error_ExceptionTaken ())) final)
+        :=
+      by
+  rcases memRead2_dataByteCross_normal_or_fault_regs scope scopes noHalves data memory notOrdered
+      width pair misaligned crosses backing entry with ⟨value, final, completed, _⟩ | fault
   · exact Or.inl ⟨value, final, completed⟩
   · exact Or.inr fault
 
-theorem memRead2_gprByteCross_normal_or_fault {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
+theorem memRead2_gprByteCross_normal_or_fault {s : State} {va : BitVec 64} {acc : AccessDescriptor}
+    {c : Cfg} {n : Nat}
     (scope : InScope s va acc c) (scopes : ∀ i < n, InScope s (va + BitVec.ofNat 64 i) acc c)
     (gpr : acc.acctype = .AccessType_GPR) (data : DataLoadAcc acc)
     (memory : MemPremises s) (notOrdered : (acc.acqsc || acc.acqpc || acc.relsc) = false)
     (width : n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
     (pair : Bool)
-    (misaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int)) = false)
+    (misaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
+     = false)
     (crosses : ¬ inQuantity16 va n)
     (backing : ∀ i < n, ∀ aligned (t : State), t.regs = s.regs →
       CrossingReadMemory s c acc va n t.mem →
@@ -344,14 +387,17 @@ theorem memRead2_gprByteCross_normal_or_fault {s : State} {va : BitVec 64} {acc 
         (∀ k < 1, isMMIO (pa + k) = false) ∧ pa + 1 ≤ 2 ^ 56 ∧
           ReadBacked 1 pa {t with mem := applyUpdate c.ee t.mem alt.update})
     (entry : ∀ i < n, ∀ t : State, t.regs = s.regs → CrossingReadMemory s c acc va n t.mem →
-      DataReadAbortEntry t acc) :    (∃ value final, Mem_read__2 va n acc pair false s = .ok value final) ∨
-    (∃ final, Mem_read__2 va n acc pair false s = .error (.User (.Error_ExceptionTaken ())) final) :=
+      DataReadAbortEntry t acc) :    (∃ value final, Mem_read__2 va n acc pair false s = .ok value
+          final) ∨
+    (∃ final, Mem_read__2 va n acc pair false s = .error (.User (.Error_ExceptionTaken ())) final)
+        :=
   memRead2_dataByteCross_normal_or_fault scope scopes (by rw [gpr]; rfl) data memory notOrdered
     width pair misaligned crosses backing entry
 
 /-- A plain GPR read across a 16-byte boundary checks each actual model byte.
 Successful bytes preserve translation scope for the remaining lanes. -/
-theorem memRead_cross_normal_or_fault {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
+theorem memRead_cross_normal_or_fault {s : State} {va : BitVec 64} {acc : AccessDescriptor}
+    {c : Cfg} {n : Nat}
     (scope : InScope s va acc c) (scopes : ∀ i < n, InScope s (va + BitVec.ofNat 64 i) acc c)
     (gpr : acc.acctype = .AccessType_GPR) (data : DataLoadAcc acc)
     (memory : MemPremises s) (notOrdered : (acc.acqsc || acc.acqpc || acc.relsc) = false)
@@ -383,7 +429,8 @@ theorem memRead_cross_normal_or_fault {s : State} {va : BitVec 64} {acc : Access
     simp only [sizeOK, ArmFull.assert, PreSail.assert, ite_true, pure_bind,
       Functor.map, EStateM.map, completed, Sail.BitVec.castWidth_eq]
   · refine Or.inr ⟨final, ?_⟩
-    simp only [sizeOK, ArmFull.assert, PreSail.assert, ite_true, pure_bind, Functor.map, EStateM.map, fault]
+    simp only [sizeOK, ArmFull.assert, PreSail.assert, ite_true, pure_bind, Functor.map,
+               EStateM.map, fault]
 
 
 end IsaWitness.Std.Translate.Proof

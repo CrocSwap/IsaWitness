@@ -15,7 +15,8 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem IsaWitness.Std.Regime
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem
+    IsaWitness.Std.Regime
 open IsaWitness.Std.LdstKit.ExclStoreCU
 
 namespace IsaWitness.Std.UserView.Decode
@@ -35,11 +36,12 @@ theorem exclusiveBaseState_regs (s : State) : (exclusiveBaseState s).regs = s.re
   simp only [exclusiveBaseState, exclusiveDescriptorState, skipState_regs, bump_regs]
 
 /-- Either the regular SP/GPR base or the actual overlap-driven UNKNOWN base. -/
-def ExclusiveStoreAddress (rn : BitVec 5) (unknown : Bool) (s : State) (va : BitVec 64)
-    (t : State) : Prop :=
+def ExclusiveStoreAddress (rn : BitVec 5) (unknown : Bool) (s : State) (va : BitVec 64) (t : State)
+    : Prop :=
   if rn.toNat = 31 ∨ unknown = false then SimdMemoryAddress rn s va t
   else
-    va = oracleChoiceSource.chooseAt (.bitvector 64) (nextLabel 6 s) s.choiceState ∧ t = bumpState 6 s
+    va = oracleChoiceSource.chooseAt (.bitvector 64) (nextLabel 6 s) s.choiceState ∧ t = bumpState 6
+        s
 
 theorem ExclusiveStoreAddress.regs {rn : BitVec 5} {unknown : Bool} {s t : State} {va : BitVec 64}
     (h : ExclusiveStoreAddress rn unknown s va t) : t.regs = s.regs := by
@@ -52,12 +54,14 @@ theorem exclLoadSingleProg_noME (acquire : Bool) (dsz regsize : Nat) (rn rt : Bi
     (stack : LoadStackEntry rn (exclusiveBaseState s))
     (monitor : ∀ va before, SimdMemoryAddress rn (exclusiveBaseState s) va before →
       (∃ t, AArch64_SetExclusiveMonitors va (dbytes dsz) before = .ok () t) ∨
-      ∃ t, AArch64_SetExclusiveMonitors va (dbytes dsz) before = .error (.User (.Error_ExceptionTaken ())) t)
+      ∃ t, AArch64_SetExclusiveMonitors va (dbytes dsz) before = .error
+          (.User (.Error_ExceptionTaken ())) t)
     (memory : ∀ va before t, SimdMemoryAddress rn (exclusiveBaseState s) va before →
       AArch64_SetExclusiveMonitors va (dbytes dsz) before = .ok () t →
       let access := exclusiveAccess .MemOp_LOAD acquire (rn.toNat != 31) s
       (∃ v final, Mem_read va (dbytes dsz) access t = .ok v final) ∨
-      ∃ final, Mem_read va (dbytes dsz) access t = .error (.User (.Error_ExceptionTaken ())) final) :
+      ∃ final, Mem_read va (dbytes dsz) access t = .error (.User (.Error_ExceptionTaken ()))
+          final) :
     NoME (exclLoadSingleProg acquire dsz regsize rn rt).run s ∧
       NoSee ((exclLoadSingleProg acquire dsz regsize rn rt).run s) := by
   let access := exclusiveAccess .MemOp_LOAD acquire (rn.toNat != 31) s
@@ -75,7 +79,8 @@ theorem exclLoadSingleProg_noME (acquire : Bool) (dsz regsize : Nat) (rn rt : Bi
         simp only [read, setX, Prog.run_setRegs]
         obtain ⟨final, sampled⟩ := speExtended_returns (exclArBit acquire) 1#1 0#1 true _
         exact checkedOfOk sampled
-      · change Mem_read va (dbytes dsz) access t = .error (.User (.Error_ExceptionTaken ())) after at failed
+      · change Mem_read va (dbytes dsz) access t = .error (.User (.Error_ExceptionTaken ())) after
+          at failed
         exact checkedOfTaken (state := after) (by simp only [failed])
     · exact checkedOfTaken (state := t) (by simp only [fault])
   apply noME_noSee_of_checked
@@ -91,11 +96,13 @@ def ExclusiveStorePayload (dsz : Nat) (rn : BitVec 5) (rnUnknown : Bool) (base :
     ∀ prepared, prepared.regs = before.regs → prepared.mem = before.mem →
       ((∃ b t, AArch64_ExclusiveMonitorsPass va (dbytes dsz) prepared = .ok b t ∧
           Register.SPESampleInFlight.get t.regs = false) ∨
-        ∃ t, AArch64_ExclusiveMonitorsPass va (dbytes dsz) prepared = .error (.User (.Error_ExceptionTaken ())) t) ∧
+        ∃ t, AArch64_ExclusiveMonitorsPass va (dbytes dsz) prepared = .error
+            (.User (.Error_ExceptionTaken ())) t) ∧
       ∀ t (v : BitVec (dbytes dsz * 8)),
         AArch64_ExclusiveMonitorsPass va (dbytes dsz) prepared = .ok true t →
         (∃ final, Mem_set va (dbytes dsz) access v t = .ok () final) ∨
-          ∃ final, Mem_set va (dbytes dsz) access v t = .error (.User (.Error_ExceptionTaken ())) final
+          ∃ final, Mem_set va (dbytes dsz) access v t = .error (.User (.Error_ExceptionTaken ()))
+              final
 
 private theorem exclBase_checked {rn : BitVec 5} (unknown : Bool) (k : BitVec 64 → Prog) (s : State)
     (stack : LoadStackEntry rn s)
@@ -113,7 +120,8 @@ private theorem exclBase_checked {rn : BitVec 5} (unknown : Bool) (k : BitVec 64
       (fun sp aligned => payload _ _ (.inl ⟨sp, aligned, rfl, rfl⟩))
       (fun gpr => payload _ _ (.inr ⟨gpr, rfl, rfl⟩))
   · have gpr : rn.toNat ≠ 31 := fun sp => ordinary (.inl sp)
-    have unknownTrue : unknown = true := by cases unknown; exact False.elim (ordinary (.inr rfl)); rfl
+    have unknownTrue : unknown = true :=
+      by cases unknown; exact False.elim (ordinary (.inr rfl)); rfl
     simp only [exclBaseProg, gpr, unknownTrue, ite_false, ite_true, Prog.run_choose, Undef.run]
     exact memory _ _ (by rw [ExclusiveStoreAddress, ite_eq_right ordinary]; exact ⟨rfl, rfl⟩)
 
@@ -132,7 +140,8 @@ theorem exclStoreSingleProg_noME (release : Bool) (dsz : Nat) (rnUnknown rtUnkno
       (mem : prepared.mem = before.mem) :
       Checked ((.call (fun _ => .mem (.exclusivePass va (dbytes dsz))) fun pass =>
         if pass then
-          .call (fun _ => .mem (.write va (dbytes dsz) (exclusiveAccess .MemOp_STORE release (rn.toNat != 31) s)
+          .call (fun _ => .mem (.write va (dbytes dsz) (exclusiveAccess .MemOp_STORE release
+                                                        (rn.toNat != 31) s)
             (Sail.BitVec.castWidth value))) fun _ =>
             .choose 2887 (.bits 1) fun status =>
               setX rs (Sail.BitVec.zeroExtend status 64)
@@ -143,7 +152,8 @@ theorem exclStoreSingleProg_noME (release : Bool) (dsz : Nat) (rnUnknown rtUnkno
     simp only [Prog.run_call, Call.run, Mem.Call.run]
     rcases pass with ⟨b, t, passed, noSPE⟩ | ⟨t, fault⟩
     · cases b
-      · simp only [passed, Bool.false_eq_true, ite_false, speSetDataVATail, Prog.run_test, noSPE, setX, Prog.run_setRegs]
+      · simp only [passed, Bool.false_eq_true, ite_false, speSetDataVATail, Prog.run_test, noSPE,
+                   setX, Prog.run_setRegs]
         obtain ⟨final, sampled⟩ := speExtended_returns (exclArBit release) 1#1 0#1 false _
         exact checkedOfOk sampled
       · simp only [passed, ite_true, Prog.run_call, Call.run, Mem.Call.run]

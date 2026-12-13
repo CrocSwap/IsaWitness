@@ -26,7 +26,8 @@ open IsaWitness.Std.Exception
 namespace IsaWitness.Std.Mem.ExclusiveMonitor
 set_option autoImplicit false
 
-private theorem monitorCheck_normal_or_fault_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {n : Nat}
+private theorem monitorCheck_normal_or_fault_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {n : Nat}
     {op : MemOp} {c : Cfg} {α : Type} {next : AddressDescriptor → SailM α} {Q : α → State → Prop}
     (scope : InScope s va (monitorAccess op s) c) (memory : MemPremises s)
     (security : SecurityEncodingValid s.regs) (bound : n ≤ 16)
@@ -41,7 +42,8 @@ private theorem monitorCheck_normal_or_fault_with_terminal {terminal : State →
   have gpr : acc.acctype = .AccessType_GPR := rfl
   have noLs64 : acc.ls64 = false := rfl
   unfold addressCheck
-  have mk := createAccDescExLDST_run op false false s scope.execEL0 scope.noA32 scope.aa64el0 security scope.aarch64
+  have mk := createAccDescExLDST_run op false false s scope.execEL0 scope.noA32 scope.aa64el0
+      security scope.aarch64
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run (⟨acc, _, mk, rfl, rfl⟩ : Runs _ s
     (fun a t => a = acc ∧ t = skipState (accSites s.regs) (bumpState 769 s)))) ?_
   intro a atDescriptor ⟨descriptor, final⟩
@@ -49,7 +51,8 @@ private theorem monitorCheck_normal_or_fault_with_terminal {terminal : State →
   subst atDescriptor
   let prepared := skipState (accSites s.regs) (bumpState 769 s)
   have frame : Frame s prepared := (Store.frame_bump 769 s).trans (frame_skip _ _)
-  have gate := exclusiveAtomicAlignment_run (va := va) (n := n) scope.execEL0 scope.noA32 scope.aa64el0
+  have gate := exclusiveAtomicAlignment_run (va := va) (n := n) scope.execEL0 scope.noA32
+      scope.aa64el0
     memory gpr rfl noLs64 rfl bound frame
   refine normalOrTakenWith_bind (normalOrTakenWith_of_run gate) fun fault cut ⟨_, effect⟩ => ?_
   have atCut := frame.trans effect
@@ -58,14 +61,18 @@ private theorem monitorCheck_normal_or_fault_with_terminal {terminal : State →
     have atTranslation := inScope_same_regs_mem scope atCut.1 atCut.2.1
     obtain ⟨ad, u, translated, _, _, _, _, walk, _, faultABI⟩ :=
       translateAddress_with_fault_shape atTranslation (IsAligned__1 va n) n
-    have leafRegs : (leafBase acc (translate c (memOf cut) (accessOf acc (IsAligned__1 va n)) va) cut).regs = cut.regs := by
+    have leafRegs :
+        (leafBase acc (translate c (memOf cut) (accessOf acc (IsAligned__1 va n)) va) cut).regs =
+            cut.regs :=
+      by
       unfold leafBase
       split
       · rw [regsAt_data (by rw [gpr]; rfl)]
       · rfl
     have same : u.regs = s.regs := walk.1.trans (leafRegs.trans atCut.1)
     refine normalOrTakenWith_bind (normalOrTakenWith_of_run
-      (⟨ad, u, translated, rfl, rfl⟩ : Runs _ cut fun a t => a = ad ∧ t = u)) fun checked actual ⟨eqDesc, eqState⟩ => ?_
+      (⟨ad, u, translated, rfl,
+        rfl⟩ : Runs _ cut fun a t => a = ad ∧ t = u)) fun checked actual ⟨eqDesc, eqState⟩ => ?_
     subst checked
     subst actual
     exact continuation cut atCut ad u translated faultABI same
@@ -78,14 +85,18 @@ private theorem monitorCheck_normal_or_fault_with_terminal {terminal : State →
     change EStateM.bind (AlignmentFault acc >>= AArch64_Abort va) _ cut = _
     rw [EStateM.bind, taken]
 
-public theorem setExclusive_normal_or_fault_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {n : Nat} {c : Cfg}
+public theorem setExclusive_normal_or_fault_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {n : Nat} {c : Cfg}
     (scope : InScope (monitorSetState s) va (monitorAccess .MemOp_LOAD (monitorSetState s)) c)
     (memory : MemPremises (monitorSetState s))
         (security : SecurityEncodingValid (monitorSetState s).regs)
     (bound : n ≤ 16)
-    (entry : DataAbortEntryWith terminal (monitorSetState s) (monitorAccess .MemOp_LOAD (monitorSetState s))) :
+    (entry : DataAbortEntryWith terminal (monitorSetState s)
+     (monitorAccess .MemOp_LOAD (monitorSetState s))) :
     (∃ t, AArch64_SetExclusiveMonitors va n s = .ok () t ∧ t.regs = (monitorSetState s).regs) ∨
-      ∃ t, AArch64_SetExclusiveMonitors va n s = .error (.User (.Error_ExceptionTaken ())) t ∧ terminal t := by
+      ∃ t, AArch64_SetExclusiveMonitors va n s = .error (.User (.Error_ExceptionTaken ())) t ∧
+          terminal t :=
+        by
   rw [setExclusiveMonitors_run, setMonitor]
   have wrote : writeReg Register.__ExclusiveMonitorSet true s = .ok () (monitorSetState s) := rfl
   simp only [bind_okS wrote]
@@ -99,12 +110,15 @@ public theorem setExclusive_normal_or_fault_with_terminal {terminal : State → 
   · exact .inr fault
 
 
-public theorem exclusivePass_normal_or_fault_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {n : Nat} {c : Cfg}
+public theorem exclusivePass_normal_or_fault_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {n : Nat} {c : Cfg}
     (scope : InScope s va (monitorAccess .MemOp_STORE s) c) (memory : MemPremises s)
     (security : SecurityEncodingValid s.regs) (bound : n ≤ 16)
     (entry : DataAbortEntryWith terminal s (monitorAccess .MemOp_STORE s)) :
     (∃ b t, AArch64_ExclusiveMonitorsPass va n s = .ok b t ∧ t.regs = s.regs) ∨
-      ∃ t, AArch64_ExclusiveMonitorsPass va n s = .error (.User (.Error_ExceptionTaken ())) t ∧ terminal t := by
+      ∃ t, AArch64_ExclusiveMonitorsPass va n s = .error (.User (.Error_ExceptionTaken ())) t ∧
+          terminal t :=
+        by
   rw [exclusiveMonitorsPass_run]
   change NormalOrTakenWith terminal (addressCheck .MemOp_STORE va n _) s _
   refine monitorCheck_normal_or_fault_with_terminal scope memory security bound entry ?_

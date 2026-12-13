@@ -14,7 +14,6 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.GprResult
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.GprResult
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.GprResult.Defs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.SysTableRows
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 /-! Agreement for the transactional checkpoint restore and the transaction-failure control flow. -/
 
@@ -48,7 +47,8 @@ private theorem checkpoint_agreement {V : List Loc} (read : Loc.field .TSTATE �
     ActionAgreement V SameNonRegs (readReg Register.TSTATE : SailM TMState) := by
   intro s t ha hm
   have hh := ha (.field .TSTATE) read
-  exact ⟨@congrArg Regs TMState ((Loc.field .TSTATE).copy s.regs t.regs) t.regs Regs.TSTATE hh, ha, hm⟩
+  exact ⟨@congrArg Regs TMState ((Loc.field .TSTATE).copy s.regs t.regs) t.regs Regs.TSTATE hh,
+         ha, hm⟩
 
 private theorem drawZeroUpper_agreement {V : List Loc} :
     ActionAgreement V SameNonRegs (ConstrainUnpredictableBool .Unpredictable_SVEZEROUPPER) := by
@@ -88,7 +88,8 @@ private theorem zTransform_agreement {V : List Loc} (i : Fin 32) (read : Loc.z i
     subst w
     cases l <;> simp_all [overlap, beq_iff_eq]
   let new := f t.regs._Z[i]
-  apply agree_frame (fun _ h => h) ov (SimdReg.updateZ_frames i new) (SimdReg.updateZ_frames i new) ha
+  apply agree_frame (fun _ h => h) ov (SimdReg.updateZ_frames i new) (SimdReg.updateZ_frames i new)
+      ha
   intro l hl
   rw [List.mem_singleton] at hl
   subst l
@@ -213,7 +214,8 @@ private theorem pRestore_exact (i : Fin 16) (width : Nat) (data : BitVec width) 
     have : (i.val : Int) < 16 := by omega
     simpa using this
   unfold P_set pRestore pTransform predicateBits
-  simp only [hn, h16, ArmFull.assert, PreSail.assert, Bool.and_true, Bool.false_eq_true, decide_true, ↓reduceIte,
+  simp only [hn, h16, ArmFull.assert, PreSail.assert, Bool.and_true, Bool.false_eq_true,
+             decide_true, ↓reduceIte,
     pure_bind, Sail.Int.toNatChecked, Int.toNatChecked, Int.natCast_nonneg, Int.toNat_natCast,
     vectorUpdate_at, i.isLt, getElem!_pos, Functions.MAX_PL, Sail.BitVec.castWidth_eq,
     Sail.BitVec.zeroExtend, readReg_twice]
@@ -352,7 +354,8 @@ private theorem restoreZs_agreement {V : List Loc} (tx : Loc.field .TSTATE ∈ V
   cases u
   refine ActionAgreement.bind (checkpoint_agreement tx) (fun _ => ?_)
   rw [← hi]
-  exact ActionAgreement.bind (restoreZSetter_agreement i (reads i) width _ vl) (fun _ => ActionAgreement.pure _)
+  exact ActionAgreement.bind (restoreZSetter_agreement i (reads i) width _ vl)
+      (fun _ => ActionAgreement.pure _)
 
 private theorem restoreVs_agreement {V : List Loc} (tx : Loc.field .TSTATE ∈ V)
     (reads : ∀ i, Loc.z i ∈ V)
@@ -369,7 +372,8 @@ private theorem restoreVs_agreement {V : List Loc} (tx : Loc.field .TSTATE ∈ V
   cases u
   refine ActionAgreement.bind (checkpoint_agreement tx) (fun _ => ?_)
   rw [← hi]
-  exact ActionAgreement.bind (restoreVSetter_agreement i (reads i) _ vl sve) (fun _ => ActionAgreement.pure _)
+  exact ActionAgreement.bind (restoreVSetter_agreement i (reads i) _ vl sve)
+      (fun _ => ActionAgreement.pure _)
 
 private theorem restorePs_agreement {V : List Loc} (tx : Loc.field .TSTATE ∈ V)
     (reads : ∀ i, Loc.p i ∈ V) (width : Nat)
@@ -385,7 +389,8 @@ private theorem restorePs_agreement {V : List Loc} (tx : Loc.field .TSTATE ∈ V
   cases u
   refine ActionAgreement.bind (checkpoint_agreement tx) (fun _ => ?_)
   rw [← hi]
-  exact ActionAgreement.bind (restorePSetter_agreement i (reads i) width _ vl) (fun _ => ActionAgreement.pure _)
+  exact ActionAgreement.bind (restorePSetter_agreement i (reads i) width _ vl)
+      (fun _ => ActionAgreement.pure _)
 
 private theorem writeGpr_agreement {V : List Loc} (index : BitVec 5) (value : BitVec 64) :
     ActionAgreement V SameNonRegs (X_set (index.toNat : Int) 64 value) := by
@@ -454,8 +459,8 @@ private def spWrite (sp : BitVec 1) (el : BitVec 2) (value : BitVec 64) : SailM 
   else if el == EL2 then writeReg Register.SP_EL2 value
   else if el == EL3 then writeReg Register.SP_EL3 value else pure ()
 
-private theorem spWrite_agreement {V : List Loc} (sp : BitVec 1) (el : BitVec 2)
-    (value : BitVec 64) :
+private theorem spWrite_agreement {V : List Loc} (sp : BitVec 1) (el : BitVec 2) (value : BitVec 64)
+    :
     ActionAgreement V SameNonRegs (spWrite sp el value) := by
   have h0 : ActionAgreement V SameNonRegs (writeReg Register.SP_EL0 value) :=
     writeSingle (.field .SP_EL0) _ _ (fieldWhole .SP_EL0) (fun _ _ => rfl)
@@ -536,8 +541,9 @@ private theorem restoreParams_agreement {V : List Loc}
     (length : ActionAgreement V SameNonRegs (CurrentVL_read ()))
     (fp : ∀ el, ActionAgreement V SameNonRegs (IsFPEnabled el))
     (sve : ∀ el, ActionAgreement V SameNonRegs (IsSVEEnabled el))
-    (vl pl : Nat) : ActionAgreement V SameNonRegs
-        (RestoreTransactionCheckpointParameterised vl pl) := by
+    (vl pl : Nat) : ActionAgreement V SameNonRegs (RestoreTransactionCheckpointParameterised vl pl)
+        :=
+      by
   have c := agreeClosed V
   have hSVE : ActionAgreement V SameNonRegs vectorEnabled := readEl_agreement
     (pstate _ (by decide)) _ sve
@@ -663,6 +669,11 @@ public theorem failTransactionBody_agreement {V : List Loc}
     | (ev_head BranchTo; exact branch _)
     | (ev_head EndOfInstruction; exact finishInstruction_agreement)
     | (ev_head PreSail.writeReg; first | exact staticTxnRestore _ | exact bank64_agreement _ _)
+
+/-- Raw PSTATE reads in the restore are covered by both query sets. -/
+@[expose] public def checkpointReads : List Loc :=
+  (lengthReads ++ enableReads) ++
+    (([.field .TSTATE, .field .«_FFR»] ++ List.ofFn (n := 32) Loc.z) ++ List.ofFn (n := 16) Loc.p)
 
 /-- The actual restore, including the width assertion and its error result. -/
 public theorem restoreCheckpoint_agreement {V : List Loc} (mem : ∀ l ∈ checkpointReads, l ∈ V) :

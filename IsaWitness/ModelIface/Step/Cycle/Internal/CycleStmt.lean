@@ -16,28 +16,41 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 /-!
 # Cycle factoring (statements, v3)
 
-Statement layer. One Sail step `__TopLevel ()` (model/ArmFull/Fn/M1554.lean:362) on a state that is not halted
-factors as follows (each piece a literal copy of the model's code; the equivalences are the theorems here):
+Statement layer. One Sail step `__TopLevel ()` (model/ArmFull/Fn/M1554.lean:362) on a state that is
+    not halted
+factors as follows (each piece a literal copy of the model's code; the equivalences are the
+                    theorems here):
 
-* `CycleSplit`: `cycleDraws` (the draws at sites 7639 / 7640 and `Halted`, outside any catch, as in the model),
-  then, under `topHandler`, `TakePendingInterrupts`: `true` is the interrupt branch (L6 consumes it as an interrupt
-  visit; OPEN, owner exception library / surge: from EL0 its run is the entry of `IrqEntryV2` or the FIQ / SError
-  analogues); `false` runs the `Branchtypetaken = RESET` check (literal; skipped under `BttNotReset`) and
+* `CycleSplit`: `cycleDraws`
+    (the draws at sites 7639 / 7640 and `Halted`, outside any catch, as in the model),
+  then, under `topHandler`, `TakePendingInterrupts`: `true` is the interrupt branch
+      (L6 consumes it as an interrupt
+  visit
+  OPEN, owner exception library / surge: from EL0 its run is the entry of `IrqEntryV2` or the FIQ /
+      SError
+  analogues); `false` runs the `Branchtypetaken = RESET` check (literal
+  skipped under `BttNotReset`) and
   `__InstructionExecute ()`.
-* `UserStep`: `__InstructionExecute ()` is `userPrefix` (draws, `EDSCR`, `EDESR`), then under `execHandler`:
-  `userFetchAddr`, `__FetchInstr` (hw-1 `FetchProducer`), `userMid`, `__DecodeExecute enc instr`, the
+* `UserStep`: `__InstructionExecute ()` is `userPrefix` (draws, `EDSCR`, `EDESR`), then under
+    `execHandler`:
+  `userFetchAddr`, `__FetchInstr` (hw-1 `FetchProducer`), `userMid`, `__DecodeExecute enc instr`,
+      the
   retired-instruction PMU event;
-  then `userEnd` (the cycle end: `SPEPostExecution`, `InGuardedPage`, `BTYPE`, `BTypeNext`, `_PC`, `ITAdvance`,
+  then `userEnd`
+      (the cycle end: `SPEPostExecution`, `InGuardedPage`, `BTYPE`, `BTypeNext`, `_PC`, `ITAdvance`,
   `SSAdvance`). No premise: this is the model's own sequencing, named.
-* `DecodeExecuteA64`: when not halted, `__DecodeExecute .__A64 w` is `decodeRun w`: the form's `__DecodeA64` at
+* `DecodeExecuteA64`: when not halted, `__DecodeExecute .__A64 w` is `decodeRun w`: the form's
+    `__DecodeA64` at
   `PC.toNat`; on `SEE` the model's retry (`ExecuteA64`, literal).
-* `BttPreserved` (OPEN, owner burn-4): every step from a ready state keeps `Branchtypetaken ≠ RESET`.
+* `BttPreserved` (OPEN, owner burn-4): every step from a ready state keeps `Branchtypetaken ≠
+    RESET`.
 
 Every equation is on the whole result, error results included.
 
 Readiness: `Debug.Off s` (burn-5; its `noHalt.edscr` gives `Halted () = false`), `Debug.UserCtx s` (burn-5:
 EL0, nRW = 0, no AArch32 above, security encoding valid; for the OFF frames),
-`CycleReady s.regs` (math-1 v2.5b: emulator termination off, `EDESR = 0`), `BttNotReset s.regs` (initial fact:
+`CycleReady s.regs` (math-1 v2.5b: emulator termination off, `EDESR = 0`), `BttNotReset s.regs`
+    (initial fact:
 CertiFFI `ExecEntryContract.btt_not_reset`; preserved by `BttPreserved`).
 -/
 
@@ -51,7 +64,8 @@ variable {real : Type} [SailReal real]
 
 /-! ## Readiness -/
 
-/-- `__TopLevel` before its catch, on a state that is not halted: the draws at sites 7639 / 7640 and `Halted`
+/-- `__TopLevel` before its catch, on a state that is not halted: the draws at sites 7639 / 7640 and
+    `Halted`
 (evaluated; `false` under `Debug.Off`), and the interrupt request it builds. -/
 def cycleDraws : SailM InterruptReq := do
   let _ ← (( do (undefined_bool_at (.site 7639) ()) ) : SailM Bool )
@@ -77,7 +91,8 @@ def topHandler (e : exception) : SailM Unit :=
   | .Error_ExceptionTaken () => (pure (()))
   | e => sailThrow (e)
 
-/-- `__InstructionExecute` before its catch: the draws at 7637 / 7638, `EDSCR.PipeAdv`, the `EDESR` check
+/-- `__InstructionExecute` before its catch: the draws at 7637 / 7638, `EDSCR.PipeAdv`, the `EDESR`
+    check
 (`EdesrZero`: skipped). Returns the drawn encoding and word, which the model's handler closes over
     (the fetched
 ones are local to the catch body). -/
@@ -96,7 +111,8 @@ def userPrefix : SailM (__InstrEnc × BitVec 32) := do
   else (pure (()))
   pure (enc, instr)
 
-/-- Inside `__InstructionExecute`'s catch, before the fetch: `ShouldAdvanceIT` / `ShouldAdvanceSS`; returns the
+/-- Inside `__InstructionExecute`'s catch, before the fetch: `ShouldAdvanceIT` / `ShouldAdvanceSS`;
+    returns the
 fetch address `ThisInstrAddr 64`. -/
 def userFetchAddr : SailM (BitVec 64) := do
   let w__4 ← (( do
@@ -112,8 +128,10 @@ def userFetchAddr : SailM (BitVec 64) := do
   writeReg ShouldAdvanceSS true
   (ThisInstrAddr 64)
 
-/-- `__InstructionExecute` between the fetch and `__DecodeExecute`: emulator-termination check, the speculative
-PMU event, `__BranchTaken` / `__ExclusiveMonitorSet` reset, the instruction details, `SPEPreExecution`. -/
+/-- `__InstructionExecute` between the fetch and `__DecodeExecute`: emulator-termination check, the
+    speculative
+PMU event, `__BranchTaken` / `__ExclusiveMonitorSet` reset, the instruction details,
+    `SPEPreExecution`. -/
 def userMid (enc : __InstrEnc) (instr : BitVec 32) : SailM Unit := do
   (__CheckForEmulatorTermination enc instr)
   (PMUEvent PMU_EVENT_INST_SPEC)
@@ -170,8 +188,10 @@ def userEnd : SailM Unit := do
   let w__15 ← (( do readReg ShouldAdvanceSS ) : SailM Bool )
   if (w__15 : Bool) then (SSAdvance ()) else (pure (()))
 
-/-- The decode-execute of a fetched A64 word, as `__DecodeExecute .__A64` runs it when not halted: the form's
-`__DecodeA64` at `PC.toNat`; on `SEE` the model's own retry (`ExecuteA64`, which re-checks `Halted`). -/
+/-- The decode-execute of a fetched A64 word, as `__DecodeExecute .__A64` runs it when not halted:
+    the form's
+`__DecodeA64` at `PC.toNat`
+on `SEE` the model's own retry (`ExecuteA64`, which re-checks `Halted`). -/
 def decodeRun (instr : BitVec 32) : SailM Unit :=
   sailTryCatch
     (do let pc ← (( do readReg _PC ) : SailM (BitVec 64) ); (__DecodeA64 (BitVec.toNat pc) instr))
@@ -179,7 +199,8 @@ def decodeRun (instr : BitVec 32) : SailM Unit :=
 
 /-! ## The factoring (statements) -/
 
-/-- **Cycle split** (statement). On a state that is not halted, the step is `cycleDraws`, then under `topHandler`
+/-- **Cycle split** (statement). On a state that is not halted, the step is `cycleDraws`, then under
+    `topHandler`
 the interrupt decision; with no interrupt, the literal `RESET` check and `__InstructionExecute`. -/
 def CycleSplit : Prop :=
   ∀ (real : Type) [SailReal real] (s : State), Debug.Off s →
@@ -202,7 +223,8 @@ def CycleSplit : Prop :=
             else (pure (())))
           topHandler) s
 
-/-- **User step** (statement): the model's own sequencing of `__InstructionExecute`, named. The fetch (and its
+/-- **User step** (statement): the model's own sequencing of `__InstructionExecute`, named. The
+    fetch (and its
 faults) is inside the catch. -/
 def UserStep : Prop :=
   ∀ (real : Type) [SailReal real],
@@ -218,27 +240,40 @@ def UserStep : Prop :=
           (execHandler drawn.1 drawn.2)
         userEnd)
 
-/-- **A64 decode-execute** (statement): when not halted, `__DecodeExecute .__A64 w` is `decodeRun w`. -/
+/-- **A64 decode-execute** (statement): when not halted, `__DecodeExecute .__A64 w` is `decodeRun
+    w`. -/
 def DecodeExecuteA64 : Prop :=
   ∀ (real : Type) [SailReal real] (w : BitVec 32) (s : State), haltedAt s.regs = false →
     (__DecodeExecute (real := real) .__A64 w : SailM Unit) s = (decodeRun (real := real) w) s
 
-/-- **Branch-type preservation** (statement, OPEN, owner burn-4): a step from a ready state ends with
+/-- **Branch-type preservation** (statement, OPEN, owner burn-4): a step from a ready state ends
+    with
 `Branchtypetaken ≠ RESET` (successful or not).
 
 Census (model at main, `__TopLevel` call cone, 14905 functions): `Branchtypetaken` is written by `Hint_Branch` (via
-`BranchTo` / `BranchToAddr`), by `initialize_registers_2` (not in the cone) and by `__TopLevel`'s own RESET check
-(`UNKNOWN`). Literal branch types passed in the cone: ERET, DIR, TMFAIL, and RESET only in `AArch64_TakeReset` /
-`AArch32_TakeReset`, reached through `TakeReset` from (a) the tail of `AArch64_SysRegWrite` (an `RMR_EL1/2/3` write
-with RR set; at EL0 the concrete handlers `RMR_EL1/EL3_SysRegWrite_*` (M0173:346/364) throw `Error_Undefined` and
-`RMR_EL2_SysRegWrite_*` (M0524:519) traps or throws, before the tail; `AArch64_CheckSystemAccess` is only the TME
-check (burn-3, `SysTable.checkSystemAccess_off`)), (b) `AArch32_SysRegWrite` (A32 encodings only), (c) `__InitSystem`.
-Non-literal call sites: the A64 unconditional branch forms (type from the decoded fields), `BranchWritePC` /
+`BranchTo` / `BranchToAddr`), by `initialize_registers_2` (not in the cone) and by `__TopLevel`'s
+own RESET check
+(`UNKNOWN`). Literal branch types passed in the cone: ERET, DIR, TMFAIL, and RESET only in
+    `AArch64_TakeReset` /
+`AArch32_TakeReset`, reached through `TakeReset` from (a) the tail of `AArch64_SysRegWrite`
+    (an `RMR_EL1/2/3` write
+with RR set
+at EL0 the concrete handlers `RMR_EL1/EL3_SysRegWrite_*` (M0173:346/364) throw `Error_Undefined` and
+`RMR_EL2_SysRegWrite_*` (M0524:519) traps or throws, before the tail
+`AArch64_CheckSystemAccess` is only the TME
+check (burn-3, `SysTable.checkSystemAccess_off`)), (b) `AArch32_SysRegWrite` (A32 encodings
+    only), (c) `__InitSystem`.
+Non-literal call sites: the A64 unconditional branch forms (type from the decoded fields),
+    `BranchWritePC` /
 `BXWritePC` (A32), `AArch64_TakeException` and the AArch32 mode entries.
 Sub-obligations: (O1) the A64 branch forms pass only non-RESET types: census done (M1485: B/BL pass DIR/DIRCALL;
-BR/BLR/RET forms pass INDIR/INDCALL/RET or throw `Error_Undefined`; the earlier `undefined_BranchType` draw is
-shadowed before use); `AArch64_TakeException` and the AArch32 mode entries pass `EXCEPTION`; proof route: a
-`source_projection_frame` (all results) on `Branchtypetaken` with `Hint_Branch` as a value-checked hook; (O2) at EL0 AArch64 no
+BR/BLR/RET forms pass INDIR/INDCALL/RET or throw `Error_Undefined`
+the earlier `undefined_BranchType` draw is
+shadowed before use); `AArch64_TakeException` and the AArch32 mode entries pass `EXCEPTION`; proof
+route: a
+`source_projection_frame` (all results) on `Branchtypetaken` with `Hint_Branch` as a value-checked
+    hook
+(O2) at EL0 AArch64 no
 path reaches `TakeReset` (the RMR handlers throw before `AArch64_SysRegWrite`'s tail; A32 decode unreachable for
 `.__A64`). -/
 def BttPreserved : Prop :=

@@ -75,8 +75,8 @@ theorem ifetchAcc_scoped {s : State} (hel : s.regs.PSTATE.EL = EL0)
     read, hel, sec, mpam, pure, EStateM.pure]
   exact ⟨_, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
-theorem fetchScope_of_same {s t : State} (same : Same s t)
-    (source : FetchScope s) : FetchScope t := by
+theorem fetchScope_of_same {s t : State} (same : Same s t) (source : FetchScope s) : FetchScope t :=
+  by
   obtain ⟨acc, c, desc, scope⟩ := source.scope
   have scope' := inScope_same_regs_mem scope same.1 same.2.1
   obtain ⟨valid, nonsecure⟩ := scope_security scope

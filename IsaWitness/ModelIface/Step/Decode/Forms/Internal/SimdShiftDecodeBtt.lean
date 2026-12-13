@@ -23,7 +23,8 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.Std.Kit.Closure
 open IsaWitness.Std.Forms.VectorArithmetic IsaWitness.Std.Forms.VectorPermute
-open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdLength IsaWitness.Std.SimdReg IsaWitness.Std.VectorEnable
+open IsaWitness.Std.SimdAccess IsaWitness.Std.SimdLength IsaWitness.Std.SimdReg
+    IsaWitness.Std.VectorEnable
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
@@ -50,12 +51,14 @@ private theorem decodedShift_btt {F real : Type} [SailReal real] {f : Form}
   have safe : NoSee (model x after) := by rw [same]; exact good.2
   have branch := dispatch real x s.regs._PC.toNat s ready
   have noSee : NoSee ((__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s) := by
-    rcases decodeA64_bti_outcome_at (sites := []) x s ready branch with ⟨guard, out⟩ | ⟨bti, fault, out⟩
+    rcases decodeA64_bti_outcome_at (sites := []) x s ready branch with ⟨guard, out⟩ |
+        ⟨bti, fault, out⟩
     · rw [out]
       exact safe
     · obtain ⟨error, finish, took, noRetry⟩ := (takenBtiEdge_iff after).1 taken bti fault
       rw [out]
-      change NoSee (EStateM.bind (AArch64_BranchTargetException (pcBits after)) (fun _ => model x) after)
+      change NoSee (EStateM.bind (AArch64_BranchTargetException (pcBits after)) (fun _ => model x)
+                    after)
       rw [EStateM.bind, took]
       exact noRetry
   apply keepsBtt_of_a64EL0OK

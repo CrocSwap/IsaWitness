@@ -3,7 +3,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Projection.Internal.RegisterAgreement
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -48,7 +47,9 @@ private theorem writeBytes_agreement {V : List Loc} {n : Nat} (addr : Nat) (word
   exact ActionAgreement.bind (writeList_agreement _) (fun _ => ActionAgreement.pure true)
 
 private theorem readBytes_agreement {V : List Loc} (n addr : Nat) :
-    ActionAgreement V SameNonRegs (PreSail.readBytes n addr : SailM (BitVec (8 * n) × Option Bool)) := by
+    ActionAgreement V SameNonRegs (PreSail.readBytes n addr : SailM (BitVec (8 * n) × Option Bool))
+        :=
+      by
   induction n generalizing addr with
   | zero => exact ActionAgreement.pure _
   | succ n ih =>
@@ -77,7 +78,11 @@ theorem physical_write_agreement {V : List Loc} {n vasize pa_size : Nat} {ts : T
   | none =>
     exact ActionAgreement.bind (ActionAgreement.pure true) (fun _ => ActionAgreement.pure _)
   | some v =>
-    exact ActionAgreement.bind (writeBytes_agreement req.pa.toNat v) (fun _ => ActionAgreement.pure _)
+    exact ActionAgreement.bind (writeBytes_agreement req.pa.toNat v)
+        (fun _ => ActionAgreement.pure _)
+
+@[expose] def reads : List Loc :=
+  [.bBitVec_32 .GICC_CTLR, .bOption_InterruptID .__GIC_Pending, .bOption_InterruptID .__GIC_Active]
 
 def Agreement {α : Type} (p : SailM α) := ActionRequires reads p
 

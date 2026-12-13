@@ -48,8 +48,9 @@ theorem stepReady_of_same {s t : State} (h : Same s t) (ready : StepReady s) : S
   · simpa only [h.1] using ready.btt
 
 /-- The request draws and the halted query leave the state unchanged. -/
-theorem cycleDraws_state {s t : State} {req : InterruptReq}
-    (h : cycleDraws s = .ok req t) : t = s := by
+theorem cycleDraws_state {s t : State} {req : InterruptReq} (h : cycleDraws s = .ok req t) : t = s
+    :=
+  by
   unfold cycleDraws at h
   simp only [undefined_InterruptReq, undefined_bool_at, PreSail.undefined_bool_at, PreSail.chooseAt,
     halted_run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get, pure, EStateM.pure,

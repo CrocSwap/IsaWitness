@@ -17,9 +17,12 @@ public section
 theorem Leaf.ArmFull.Functions.AArch64_UnallocatedSysRegAccess {direct : List Loc}
     (op0 : BitVec 2) (op1 : BitVec 3) (crn : BitVec 4) (op2 : BitVec 3) (crm : BitVec 4)
     (read : Bool) (t : Int) :
-    Agreement direct (_root_.ArmFull.Functions.AArch64_UnallocatedSysRegAccess op0 op1 crn op2 crm read t) := by
+    Agreement direct
+        (_root_.ArmFull.Functions.AArch64_UnallocatedSysRegAccess op0 op1 crn op2 crm read t) :=
+      by
   unfold _root_.ArmFull.Functions.AArch64_UnallocatedSysRegAccess
-  repeat' scoped_system_step direct leaf IsaWitness.Std.UserView.ConcreteSystemUnallocatedAgreement.Leaf member
+  repeat' scoped_system_step direct leaf
+      IsaWitness.Std.UserView.ConcreteSystemUnallocatedAgreement.Leaf member
     (fail "the unallocated action reads from the shared system scope")
 
 

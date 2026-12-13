@@ -18,7 +18,9 @@ set_option maxRecDepth 4096
 
 set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_events" in
 source_projection_frame WalkEvents.ArmFull.Functions.AArch64_ContiguousBitFaults :
-  (fun (a0 : BitVec 1) (a1 : BitVec 6) (a2 : TGx) (a3 : Int) => AArch64_ContiguousBitFaults a0 a1 a2 a3) using eventsObs
+  (fun (a0 : BitVec 1) (a1 : BitVec 6) (a2 : TGx) (a3 : Int) => AArch64_ContiguousBitFaults a0 a1
+   a2 a3)
+      using eventsObs
 
 end IsaWitness.Std.Leak
 end

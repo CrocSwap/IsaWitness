@@ -10,9 +10,12 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischarge
 /-!
 # `CallEventsV1`: the bytes of a whole data read (ok path, decision 233)
 
-`Mem_read__2` splits an access into single-copy accesses: whole, two halves (16-byte AdvSIMD, aligned pairs), or a
-byte loop (unaligned). On Normal write-back memory each single-copy access logs exactly its own `(va, size)`
-(`memSingle_read_trace_wb`), so the explicit bytes of the whole read are the bytes `va .. va + size - 1`
+`Mem_read__2` splits an access into single-copy accesses: whole, two halves
+    (16-byte AdvSIMD, aligned pairs), or a
+byte loop (unaligned). On Normal write-back memory each single-copy access logs exactly its own
+    `(va, size)`
+(`memSingle_read_trace_wb`), so the explicit bytes of the whole read are the bytes `va .. va + size
+    - 1`
 (`memRead2_bytes_wb`). Error paths are the named open item R10.
 -/
 
@@ -31,9 +34,12 @@ set_option maxHeartbeats 1500000
 def VaRange (w : Bool) (va : BitVec 64) (n : Nat) (b : VByte) : Prop :=
   b.1 = w ∧ ∃ i, i < n ∧ b.2 = some (va + BitVec.ofNat 64 i).toNat
 
-/-- The data-memory scope with Normal write-back memory at the state and at every single-copy successor.
+/-- The data-memory scope with Normal write-back memory at the state and at every single-copy
+    successor.
 
-**UNSATISFIABLE (decision 278): lane-a2 proved that no state satisfies `DataMemRelease`, so every statement assuming it, `RelWB` included, is vacuous. Use the repaired copy in namespace `IsaWitness.Std.Leak.Rel2` (module `Leak/Internal/Leak/CycleMemCallDischargeRel2`).** -/
+**UNSATISFIABLE (decision 278): lane-a2 proved that no state satisfies `DataMemRelease`, so every
+    statement assuming it, `RelWB` included, is vacuous. Use the repaired copy in namespace
+        `IsaWitness.Std.Leak.Rel2` (module `Leak/Internal/Leak/CycleMemCallDischargeRel2`).** -/
 def RelWB (s : State) : Prop := DataMemRelease s ∧ ∀ u, MemSingleReach s u → UserDataWB u
 
 end
@@ -50,14 +56,16 @@ private theorem toNat_add_ofNat (va : BitVec 64) (i : Nat) :
 theorem traceBytes_one (va : BitVec 64) (n : Nat) (w : Bool) (b : VByte) :
     b ∈ traceBytes [(some va.toNat, n, w)] ↔ VaRange w va n b := by
   obtain ⟨b1, b2⟩ := b
-  simp only [traceBytes, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_map, List.mem_range,
+  simp only [traceBytes, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_map,
+             List.mem_range,
     VaRange, toNat_add_ofNat, Prod.mk.injEq]
   constructor
   · rintro ⟨i, hi, rfl, rfl⟩; exact ⟨rfl, i, hi, rfl⟩
   · rintro ⟨rfl, i, hi, rfl⟩; exact ⟨i, hi, rfl, rfl⟩
 
-private theorem addInt_nat (va : BitVec 64) (h : Nat) : BitVec.addInt va
-    (h : Int) = va + BitVec.ofNat 64 h := by
+private theorem addInt_nat (va : BitVec 64) (h : Nat) : BitVec.addInt va (h : Int) = va +
+    BitVec.ofNat 64 h :=
+  by
   simp [BitVec.addInt]
 
 private theorem vaRange_halves (w : Bool) (va : BitVec 64) (h : Nat) (b : VByte) :
@@ -77,7 +85,8 @@ private theorem vaRange_halves (w : Bool) (va : BitVec 64) (h : Nat) (b : VByte)
 private theorem add_ofNat_zero (x : BitVec 64) : x + BitVec.ofNat 64 0 = x := by simp
 
 private theorem vaRange_loop (w : Bool) (va : BitVec 64) (n : Nat) (hn : 1 ≤ n) (b : VByte) :
-    (VaRange w va 1 b ∨ ∃ i : Int, 1 ≤ i ∧ i ≤ ((n - 1 : Nat) : Int) ∧ VaRange w (BitVec.addInt va i) 1 b) ↔
+    (VaRange w va 1 b ∨ ∃ i : Int, 1 ≤ i ∧ i ≤ ((n - 1 : Nat) : Int) ∧ VaRange w
+     (BitVec.addInt va i) 1 b) ↔
       VaRange w va n b := by
   constructor
   · rintro (⟨hw, i, hi, hb⟩ | ⟨i, h1, h2, hw, j, hj, hb⟩)
@@ -111,15 +120,16 @@ private theorem vaRange_loop0 (w : Bool) (base : BitVec 64) (n : Nat) (hn : 1 �
 /-! ## The `VBytes` combinators -/
 
 private def VBytes {α : Type} (P : VByte → Prop) (m : SailM α) : Prop :=
-  ∀ s v t, RelWB s → m s = .ok v t → MemSingleReach s t ∧ EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ P b
+  ∀ s v t, RelWB s → m s = .ok v t → MemSingleReach s t ∧ EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔
+      P b
 
 private theorem vb_congr {α : Type} {P Q : VByte → Prop} {m : SailM α} (h : ∀ b, P b ↔ Q b)
     (hm : VBytes P m) :
     VBytes Q m :=
   fun s v t hr hrun => let ⟨a, b, c⟩ := hm s v t hr hrun; ⟨a, b, fun x => (c x).trans (h x)⟩
 
-private theorem vb_noOk {α : Type} (P : VByte → Prop) {m : SailM α}
-    (hno : ∀ s a t, m s ≠ .ok a t) : VBytes P m :=
+private theorem vb_noOk {α : Type} (P : VByte → Prop) {m : SailM α} (hno : ∀ s a t, m s ≠ .ok a t) :
+    VBytes P m :=
   fun s v t _ h => (hno s v t h).elim
 
 private theorem vb_pure {α : Type} (a : α) : VBytes (fun _ => False) (Pure.pure a : SailM α) :=
@@ -162,21 +172,23 @@ private theorem vb_ite {α : Type} {P : VByte → Prop} (c : Prop) [Decidable c]
   · simp only [hc, ↓reduceIte]; exact ht hc
   · simp only [hc, ↓reduceIte]; exact he hc
 
-private theorem vb_assert_bind {α : Type} {P : VByte → Prop} (c : Bool)
-    (msg : String) {k : Unit → SailM α}
+private theorem vb_assert_bind {α : Type} {P : VByte → Prop} (c : Bool) (msg : String)
+    {k : Unit → SailM α}
     (hk : c = true → VBytes P (k ())) : VBytes P (ArmFull.assert c msg >>= k) :=
   fun s v t hrel h => by
     obtain ⟨_, u, oa, ok⟩ := bind_ok_elim h
     obtain ⟨hc, rfl⟩ := assert_ok_elim _ _ oa
     exact hk hc _ v t hrel ok
 
-private theorem vb_bind_const_false {α : Type} {P : VByte → Prop} {x : SailM Bool} {k : Bool → SailM α}
+private theorem vb_bind_const_false {α : Type} {P : VByte → Prop} {x : SailM Bool}
+    {k : Bool → SailM α}
     (hx : LowEqPureAction x) (hf : ∀ s b u, x s = .ok b u → b = false)
     (hk : VBytes P (k false)) : VBytes P (x >>= k) :=
   fun s v t hrel h => by
     obtain ⟨b, u, ox, ok⟩ := bind_ok_elim h
     have hb := hf s b u ox; subst hb
-    obtain ⟨_, he, _, hr, _, hmem, _, _⟩ := hx.ok (fun _ => False) s s u u false false (lowEq_refl s) ox ox
+    obtain ⟨_, he, _, hr, _, hmem, _, _⟩ :=
+      hx.ok (fun _ => False) s s u u false false (lowEq_refl s) ox ox
     have hru : MemSingleReach s u := .step (.pure_rm hr hmem) (.refl _)
     obtain ⟨hrt, hpt, bt⟩ := hk u v t (hrel.after hru) ok
     refine ⟨hru.trans hrt, (EventsPrefix.of_eq he).trans hpt, fun y => ?_⟩
@@ -186,7 +198,8 @@ private theorem vb_ms_read (va : BitVec 64) (sz : Nat) (acc : AccessDescriptor) 
     (hel : acc.el = EL0) (hrelAcc : isReleaseAccType acc) :
     VBytes (VaRange false va sz) (AArch64_MemSingle_read__1 va sz acc al ip) :=
   fun s v t hrel h => by
-    obtain ⟨hp, hd⟩ := memSingle_read_trace_wb va sz acc al ip s t v hel hrelAcc hrel.1 (hrel.2 s (.refl s)) h
+    obtain ⟨hp, hd⟩ :=
+      memSingle_read_trace_wb va sz acc al ip s t v hel hrelAcc hrel.1 (hrel.2 s (.refl s)) h
     refine ⟨.step (.read va sz acc al ip s t v hel h) (.refl _), hp, fun b => ?_⟩
     rw [runBytes, hd]; exact traceBytes_one va sz false b
 
@@ -201,7 +214,8 @@ private theorem vb_ms_set (va : BitVec 64) (sz : Nat) (acc : AccessDescriptor) (
     (hel : acc.el = EL0) (hrelAcc : isReleaseAccType acc) :
     VBytes (VaRange true va sz) (AArch64_MemSingle_set__1 va sz acc al ip v) :=
   fun s _ t hrel h => by
-    obtain ⟨hp, hd⟩ := memSingle_set_trace_wb va sz acc al ip v s t hel hrelAcc hrel.1 (hrel.2 s (.refl s)) h
+    obtain ⟨hp, hd⟩ :=
+      memSingle_set_trace_wb va sz acc al ip v s t hel hrelAcc hrel.1 (hrel.2 s (.refl s)) h
     refine ⟨.step (.write va sz acc al ip v s t hel h) (.refl _), hp, fun b => ?_⟩
     rw [runBytes, hd]; exact traceBytes_one va sz true b
 
@@ -271,15 +285,18 @@ private theorem vb_forIn {β : Type} (range : IntRange) (init : β)
 /-! ## `Mem_read__2` -/
 
 private theorem half_add (size : Nat) (h : size = 2 ∨ size = 4 ∨ size = 8 ∨ size = 16) :
-    Sail.Int.toNatChecked (Int.ediv (size : Int) 2) + Sail.Int.toNatChecked (Int.ediv (size : Int) 2) = size := by
+    Sail.Int.toNatChecked (Int.ediv (size : Int) 2) + Sail.Int.toNatChecked
+        (Int.ediv (size : Int) 2) = size :=
+      by
   rcases h with rfl | rfl | rfl | rfl <;> decide
 
-private theorem orF {P : VByte → Prop} (b : VByte) :
-    (P b ∨ False) ↔ P b := ⟨fun h => h.elim id False.elim, Or.inl⟩
+private theorem orF {P : VByte → Prop} (b : VByte) : (P b ∨ False) ↔ P b :=
+  ⟨fun h => h.elim id False.elim, Or.inl⟩
 
 @[expose] public section
 
-/-- **A whole data read, ok path.** On Normal write-back memory, a successful release `Mem_read__2` (lowest address
+/-- **A whole data read, ok path.** On Normal write-back memory, a successful release `Mem_read__2`
+    (lowest address
 first) has explicit bytes exactly `va .. va + size - 1`, reads. -/
 theorem memRead2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) (ispair : Bool)
     (hel : acc.el = EL0) (hrelAcc : isReleaseAccType acc)
@@ -291,7 +308,8 @@ theorem memRead2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor)
     unfold Mem_read__2
     refine vb_bind_lqp (lqp_bind (lqp_occLabel 1640) fun l => lqp_undefined_Constraint l) fun _ =>
       vb_bind_lqp (lqp_bind (lqp_occLabel 1641) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
-      vb_bind_lqp (lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults _ _ _)
+      vb_bind_lqp (lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults _ _
+                              _)
         (fun _ => lqp_pure false)) fun unf => ?_
     cases unf with
     | true =>
@@ -315,16 +333,19 @@ theorem memRead2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor)
         rw [← vaRange_halves]
         exact or_congr Iff.rfl (orF b)
       refine vb_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLSE2Ext ()) fun b =>
-        lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AllInAlignedQuantity _ _ _) (fun _ => lqp_pure false)) fun lse => ?_
+        lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AllInAlignedQuantity _ _ _)
+          (fun _ => lqp_pure false)) fun lse => ?_
       refine vb_ite _ (fun _ => vb_map _ (vb_ms_read va _ acc _ _ hel hrelAcc)) fun _ => ?_
       refine vb_ite _ (fun hpa => ?_) fun _ => ?_
       · refine vb_assert_bind _ _ fun hha => ?_
-        refine vb_bind_lqp (lqp_bind (lqp_occLabel 1644) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+        refine vb_bind_lqp (lqp_bind (lqp_occLabel 1644) fun l => lqp_map _ (lqp_choose_bv l _)) fun
+            _ =>
           vb_bind_lqp (lqp_bind (lqp_occLabel 1645) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
           vb_bind_const_false
             (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure (b && false))
             (fun _ _ _ h => by
-              obtain ⟨b, _, _, op⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim op; exact Bool.and_false b) ?_
+              obtain ⟨b, _, _, op⟩ :=
+                bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim op; exact Bool.and_false b) ?_
         refine vb_congr orF (vb_bind ?_ fun _ => vb_pure _)
         refine vb_ite _ (fun hc => by cases hc) fun _ => ?_
         refine vb_congr ?_ (vb_bind (vb_map _ (vb_ms_read0 va _ acc _ hel hrelAcc)) fun _ =>
@@ -341,7 +362,8 @@ theorem memRead2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor)
         exact or_congr Iff.rfl (orF b)
       refine vb_ite _ (fun _ => vb_map _ (vb_ms_read va _ acc _ _ hel hrelAcc)) fun _ => ?_
       refine vb_assert_bind _ _ fun hgt => vb_assert_bind _ _ fun hha => ?_
-      refine vb_bind_lqp (lqp_bind (lqp_occLabel 1642) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+      refine vb_bind_lqp (lqp_bind (lqp_occLabel 1642) fun l => lqp_map _ (lqp_choose_bv l _)) fun _
+          =>
         vb_bind_lqp (lqp_bind (lqp_occLabel 1643) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
         vb_bind_const_false
           (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b =>
@@ -370,7 +392,8 @@ theorem memRead2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor)
   exact hH s v t hrel h1
 
 
-/-- **A whole data write, ok path.** On Normal write-back memory, a successful release `Mem_set__2` (lowest address
+/-- **A whole data write, ok path.** On Normal write-back memory, a successful release `Mem_set__2`
+    (lowest address
 first) has explicit bytes exactly `va .. va + size - 1`, writes. -/
 theorem memSet2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) (ispair : Bool)
     (v : BitVec (size * 8)) (hel : acc.el = EL0) (hrelAcc : isReleaseAccType acc)
@@ -382,7 +405,8 @@ theorem memSet2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) 
     unfold Mem_set__2
     refine vb_bind_lqp (lqp_bind (lqp_occLabel 1646) fun l => lqp_undefined_Constraint l) fun _ =>
       vb_bind_lqp (lqp_bind (lqp_occLabel 1647) fun l => lqp_choose_bool l) fun _ =>
-      vb_bind_lqp (lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults _ _ _)
+      vb_bind_lqp (lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults _ _
+                              _)
         (fun _ => lqp_pure false)) fun unf => ?_
     cases unf with
     | true =>
@@ -394,12 +418,16 @@ theorem memSet2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) 
     | false =>
       dsimp only
       refine vb_bind_lqp (LQPLeaf.ArmFull.Functions.BigEndian acc.acctype) fun be =>
-        vb_bind_lqp (lqp_ite _ (fun _ => lqp_bind (lqp_assert _ _) fun _ => lqp_pure _) (fun _ => lqp_pure _)) fun w => ?_
+        vb_bind_lqp (lqp_ite _ (fun _ => lqp_bind (lqp_assert _ _) fun _ => lqp_pure _)
+                     (fun _ => lqp_pure _)) fun w => ?_
       refine vb_ite _ (fun hc => ?_) fun _ => ?_
       · refine vb_assert_bind _ _ fun ha1 => ?_
-        refine vb_bind_lqp (lqp_bind (lqp_occLabel 1652) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+        refine vb_bind_lqp (lqp_bind (lqp_occLabel 1652) fun l => lqp_map _ (lqp_choose_bv l _)) fun
+            _ =>
           vb_bind_lqp (lqp_bind (lqp_occLabel 1653) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ => ?_
-        refine vb_congr ?_ (vb_bind (vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set _ _ acc _ _ _ hel hrelAcc)
+        refine vb_congr ?_
+            (vb_bind (vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set _ _ acc _ _ _ hel
+             hrelAcc)
         intro b
         have h16 : size = 16 := by simp at hc; omega
         have e := half_add size (by omega)
@@ -407,19 +435,25 @@ theorem memSet2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) 
         subst e
         exact vaRange_halves true va h b
       refine vb_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLSE2Ext ()) fun b =>
-        lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AllInAlignedQuantity _ _ _) (fun _ => lqp_pure false)) fun lse => ?_
-      refine vb_ite _ (fun _ => vb_assert_bind _ _ fun _ => vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => ?_
+        lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AllInAlignedQuantity _ _ _)
+          (fun _ => lqp_pure false)) fun lse => ?_
+      refine vb_ite _ (fun _ => vb_assert_bind _ _ fun _ => vb_ms_set va _ acc _ _ _ hel hrelAcc)
+          fun _ => ?_
       refine vb_ite _ (fun hpa => ?_) fun _ => ?_
       · refine vb_assert_bind _ _ fun ha1 => ?_
-        refine vb_bind_lqp (lqp_bind (lqp_occLabel 1650) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+        refine vb_bind_lqp (lqp_bind (lqp_occLabel 1650) fun l => lqp_map _ (lqp_choose_bv l _)) fun
+            _ =>
           vb_bind_lqp (lqp_bind (lqp_occLabel 1651) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
           vb_assert_bind _ _ fun ha2 => ?_
         refine vb_bind_const_false
           (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure (b && false))
           (fun _ _ _ h => by
-            obtain ⟨b, _, _, op⟩ := bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim op; exact Bool.and_false b) ?_
+            obtain ⟨b, _, _, op⟩ :=
+              bind_ok_elim h; obtain ⟨rfl, _⟩ := pure_ok_elim op; exact Bool.and_false b) ?_
         refine vb_ite _ (fun hc => by cases hc) fun _ => vb_assert_bind _ _ fun ha3 => ?_
-        refine vb_congr ?_ (vb_bind (vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set _ _ acc _ _ _ hel hrelAcc)
+        refine vb_congr ?_
+            (vb_bind (vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set _ _ acc _ _ _ hel
+             hrelAcc)
         intro b
         have e : size = 2 ∨ size = 4 ∨ size = 8 ∨ size = 16 := by
           rcases hsz with rfl | h | h | h | h
@@ -429,9 +463,11 @@ theorem memSet2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) 
         generalize Sail.Int.toNatChecked (Int.ediv (size : Int) 2) = h at e2 ⊢
         subst e2
         exact vaRange_halves true va h b
-      refine vb_ite _ (fun _ => vb_assert_bind _ _ fun _ => vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => ?_
+      refine vb_ite _ (fun _ => vb_assert_bind _ _ fun _ => vb_ms_set va _ acc _ _ _ hel hrelAcc)
+          fun _ => ?_
       refine vb_assert_bind _ _ fun hgt => ?_
-      refine vb_bind_lqp (lqp_bind (lqp_occLabel 1648) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+      refine vb_bind_lqp (lqp_bind (lqp_occLabel 1648) fun l => lqp_map _ (lqp_choose_bv l _)) fun _
+          =>
         vb_bind_lqp (lqp_bind (lqp_occLabel 1649) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
         vb_bind_const_false
           (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b =>
@@ -457,7 +493,8 @@ theorem memSet2_bytes_wb (va : BitVec 64) (size : Nat) (acc : AccessDescriptor) 
       exact Iff.rfl
   exact hH s () t hrel h1
 
-/-- **A whole data write, ok path.** On Normal write-back memory, a successful release `Mem_set__2` (either order) has explicit bytes exactly `va .. va + size - 1`, writes. -/
+/-- **A whole data write, ok path.** On Normal write-back memory, a successful release `Mem_set__2`
+    (either order) has explicit bytes exactly `va .. va + size - 1`, writes. -/
 theorem memSet2_bytes_wb_hi (va : BitVec 64) (size : Nat) (acc : AccessDescriptor)
     (ispair hi : Bool)
     (v : BitVec (size * 8)) (hel : acc.el = EL0) (hrelAcc : isReleaseAccType acc)
@@ -469,7 +506,8 @@ theorem memSet2_bytes_wb_hi (va : BitVec 64) (size : Nat) (acc : AccessDescripto
     unfold Mem_set__2
     refine vb_bind_lqp (lqp_bind (lqp_occLabel 1646) fun l => lqp_undefined_Constraint l) fun _ =>
       vb_bind_lqp (lqp_bind (lqp_occLabel 1647) fun l => lqp_choose_bool l) fun _ =>
-      vb_bind_lqp (lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults _ _ _)
+      vb_bind_lqp (lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults _ _
+                              _)
         (fun _ => lqp_pure false)) fun unf => ?_
     cases unf with
     | true =>
@@ -481,12 +519,16 @@ theorem memSet2_bytes_wb_hi (va : BitVec 64) (size : Nat) (acc : AccessDescripto
     | false =>
       dsimp only
       refine vb_bind_lqp (LQPLeaf.ArmFull.Functions.BigEndian acc.acctype) fun be =>
-        vb_bind_lqp (lqp_ite _ (fun _ => lqp_bind (lqp_assert _ _) fun _ => lqp_pure _) (fun _ => lqp_pure _)) fun w => ?_
+        vb_bind_lqp (lqp_ite _ (fun _ => lqp_bind (lqp_assert _ _) fun _ => lqp_pure _)
+                     (fun _ => lqp_pure _)) fun w => ?_
       refine vb_ite _ (fun hc => ?_) fun _ => ?_
       · refine vb_assert_bind _ _ fun ha1 => ?_
-        refine vb_bind_lqp (lqp_bind (lqp_occLabel 1652) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+        refine vb_bind_lqp (lqp_bind (lqp_occLabel 1652) fun l => lqp_map _ (lqp_choose_bv l _)) fun
+            _ =>
           vb_bind_lqp (lqp_bind (lqp_occLabel 1653) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ => ?_
-        refine vb_congr ?_ (vb_bind (vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set _ _ acc _ _ _ hel hrelAcc)
+        refine vb_congr ?_
+            (vb_bind (vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set _ _ acc _ _ _ hel
+             hrelAcc)
         intro b
         have h16 : size = 16 := by simp at hc; omega
         have e := half_add size (by omega)
@@ -494,35 +536,44 @@ theorem memSet2_bytes_wb_hi (va : BitVec 64) (size : Nat) (acc : AccessDescripto
         subst e
         exact vaRange_halves true va h b
       refine vb_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLSE2Ext ()) fun b =>
-        lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AllInAlignedQuantity _ _ _) (fun _ => lqp_pure false)) fun lse => ?_
-      refine vb_ite _ (fun _ => vb_assert_bind _ _ fun _ => vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => ?_
+        lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AllInAlignedQuantity _ _ _)
+          (fun _ => lqp_pure false)) fun lse => ?_
+      refine vb_ite _ (fun _ => vb_assert_bind _ _ fun _ => vb_ms_set va _ acc _ _ _ hel hrelAcc)
+          fun _ => ?_
       refine vb_ite _ (fun hpa => ?_) fun _ => ?_
       · refine vb_assert_bind _ _ fun ha1 => ?_
-        refine vb_bind_lqp (lqp_bind (lqp_occLabel 1650) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+        refine vb_bind_lqp (lqp_bind (lqp_occLabel 1650) fun l => lqp_map _ (lqp_choose_bv l _)) fun
+            _ =>
           vb_bind_lqp (lqp_bind (lqp_occLabel 1651) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
           vb_assert_bind _ _ fun ha2 => ?_
-        refine vb_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure (b && hi)) fun w8 => ?_
+        refine vb_bind_lqp
+            (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b => lqp_pure (b && hi)) fun w8 => ?_
         have e : size = 2 ∨ size = 4 ∨ size = 8 ∨ size = 16 := by
           rcases hsz with rfl | h | h | h | h
           · exact absurd ha1 (by decide)
           all_goals omega
-        refine vb_ite _ (fun _ => vb_assert_bind _ _ fun ha3 => ?_) fun _ => vb_assert_bind _ _ fun ha3 => ?_
-        · refine vb_congr ?_ (vb_bind (vb_ms_set _ _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set va _ acc _ _ _ hel hrelAcc)
+        refine vb_ite _ (fun _ => vb_assert_bind _ _ fun ha3 => ?_) fun _ => vb_assert_bind _ _ fun
+            ha3 => ?_
+        · refine vb_congr ?_ (vb_bind (vb_ms_set _ _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set va _
+                              acc _ _ _ hel hrelAcc)
           intro b
           have e2 := half_add size e
           generalize Sail.Int.toNatChecked (Int.ediv (size : Int) 2) = h at e2 ⊢
           subst e2
           rw [or_comm]
           exact vaRange_halves true va h b
-        · refine vb_congr ?_ (vb_bind (vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set _ _ acc _ _ _ hel hrelAcc)
+        · refine vb_congr ?_ (vb_bind (vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => vb_ms_set _ _
+                              acc _ _ _ hel hrelAcc)
           intro b
           have e2 := half_add size e
           generalize Sail.Int.toNatChecked (Int.ediv (size : Int) 2) = h at e2 ⊢
           subst e2
           exact vaRange_halves true va h b
-      refine vb_ite _ (fun _ => vb_assert_bind _ _ fun _ => vb_ms_set va _ acc _ _ _ hel hrelAcc) fun _ => ?_
+      refine vb_ite _ (fun _ => vb_assert_bind _ _ fun _ => vb_ms_set va _ acc _ _ _ hel hrelAcc)
+          fun _ => ?_
       refine vb_assert_bind _ _ fun hgt => ?_
-      refine vb_bind_lqp (lqp_bind (lqp_occLabel 1648) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
+      refine vb_bind_lqp (lqp_bind (lqp_occLabel 1648) fun l => lqp_map _ (lqp_choose_bv l _)) fun _
+          =>
         vb_bind_lqp (lqp_bind (lqp_occLabel 1649) fun l => lqp_map _ (lqp_choose_bv l _)) fun _ =>
         vb_bind_lqp (lqp_bind (LQPLeaf.ArmFull.Functions.HaveLRCPC3Ext ()) fun b =>
             lqp_bind (lqp_pure (b && ispair)) fun b2 => lqp_pure (b2 && hi)) fun w11 => ?_
@@ -534,7 +585,8 @@ theorem memSet2_bytes_wb_hi (va : BitVec 64) (size : Nat) (acc : AccessDescripto
             vb_congr orF (vb_bind (vb_ms_set0 _ 1 acc _ _ hel hrelAcc) fun _ => vb_pure _))
             (fun _ _ _ _ _ h => yield_of_bind h)) fun _ => vb_pure _))
         intro b
-        have hh : Sail.Int.toNatChecked (Int.ediv (size : Int) 2) + Sail.Int.toNatChecked (Int.ediv (size : Int) 2)
+        have hh : Sail.Int.toNatChecked (Int.ediv (size : Int) 2) + Sail.Int.toNatChecked
+            (Int.ediv (size : Int) 2)
             = size := by
           simp only [beq_iff_eq] at hev; omega
         have hs1 : 1 < size := by simp at hgt; omega
@@ -570,7 +622,8 @@ end
 /-- The data sizes the model's memory interface accepts. -/
 def SizeOK (size : Nat) : Prop := size = 1 ∨ size = 2 ∨ size = 4 ∨ size = 8 ∨ size = 16
 
-/-- The accesses of a memory call, `(isWrite, va, len)`. The plain and pair kinds are covered here. -/
+/-- The accesses of a memory call, `(isWrite, va, len)`. The plain and pair kinds are covered here.
+    -/
 def memAccs : {α : Type} → Mem.Call α → List (Bool × BitVec 64 × Nat)
   | _, .read va size _ => [(false, va, size)]
   | _, .readP va size _ _ => [(false, va, size)]
@@ -579,7 +632,8 @@ def memAccs : {α : Type} → Mem.Call α → List (Bool × BitVec 64 × Nat)
   | _, .writePO va size _ _ _ _ => [(true, va, size)]
   | _, _ => []
 
-/-- The memory calls `CallEventsV1` covers on the ok path: plain and pair reads and writes of an EL0 GPR/AdvSIMD
+/-- The memory calls `CallEventsV1` covers on the ok path: plain and pair reads and writes of an EL0
+    GPR/AdvSIMD
 access (writes in either address order), of a size the interface accepts. -/
 def MemV1 : {α : Type} → Mem.Call α → Prop
   | _, .read _ _ acc => acc.el = EL0 ∧ isReleaseAccType acc
@@ -596,7 +650,8 @@ end
 theorem accBytes_one (w : Bool) (va : BitVec 64) (n : Nat) (b : VByte) :
     b ∈ accBytes [(w, va, n)] ↔ VaRange w va n b := by
   obtain ⟨b1, b2⟩ := b
-  simp only [accBytes, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_map, List.mem_range,
+  simp only [accBytes, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_map,
+             List.mem_range,
     VaRange, Prod.mk.injEq]
   constructor
   · rintro ⟨i, hi, rfl, rfl⟩; exact ⟨rfl, i, hi, rfl⟩
@@ -620,14 +675,18 @@ private theorem vb_set2_hi (va : BitVec 64) (size : Nat) (acc : AccessDescriptor
   fun s _ t hrel h => memSet2_bytes_wb_hi va size acc ispair hi v hel hrelAcc hsz s t hrel h
 
 private theorem sizeOK_of_assert (size : Nat)
-    (h : (((((size == 1) || (size == 2)) || (size == 4)) || (size == 8)) || (size == 16)) = true) : SizeOK size := by
+    (h : (((((size == 1) || (size == 2)) || (size == 4)) || (size == 8)) || (size == 16)) = true) :
+        SizeOK size :=
+      by
   simp only [Bool.or_eq_true, beq_iff_eq] at h
   unfold SizeOK; omega
 
 @[expose] public section
 
-/-- **One memory call, ok path (CallEventsV1).** A covered memory call (`MemV1`) run successfully from a state in the
-Normal-WB data scope (`RelWB`) appends events whose explicit bytes are exactly the bytes of its accesses.
+/-- **One memory call, ok path (CallEventsV1).** A covered memory call (`MemV1`) run successfully
+    from a state in the
+Normal-WB data scope (`RelWB`) appends events whose explicit bytes are exactly the bytes of its
+    accesses.
 
 **Vacuous: `RelWB` is unsatisfiable (decision 278); see `Rel2.memCallV1_bytes`.** -/
 theorem memCallV1_bytes {α : Type} (c : Mem.Call α) (hc : MemV1 c) (s : State) (hrel : RelWB s)
@@ -639,14 +698,16 @@ theorem memCallV1_bytes {α : Type} (c : Mem.Call α) (hc : MemV1 c) (s : State)
     obtain ⟨hel, hra⟩ := hc
     have hv : VBytes (VaRange false va size) (Mem.Call.run (.read va size acc)) := by
       simp only [Mem.Call.run, Mem_read]
-      exact vb_assert_bind _ _ fun ha => vb_map _ (vb_read2 va size acc false hel hra (sizeOK_of_assert size ha))
+      exact vb_assert_bind _ _ fun ha => vb_map _
+          (vb_read2 va size acc false hel hra (sizeOK_of_assert size ha))
     obtain ⟨_, p, b⟩ := hv s v t hrel h
     exact ⟨p, fun x => (b x).trans (accBytes_one false va size x).symm⟩
   | readP va size acc ip =>
     obtain ⟨hel, hra⟩ := hc
     have hv : VBytes (VaRange false va size) (Mem.Call.run (.readP va size acc ip)) := by
       simp only [Mem.Call.run, Mem_read__1]
-      exact vb_assert_bind _ _ fun ha => vb_map _ (vb_read2 va size acc ip hel hra (sizeOK_of_assert size ha))
+      exact vb_assert_bind _ _ fun ha => vb_map _
+          (vb_read2 va size acc ip hel hra (sizeOK_of_assert size ha))
     obtain ⟨_, p, b⟩ := hv s v t hrel h
     exact ⟨p, fun x => (b x).trans (accBytes_one false va size x).symm⟩
   | write va size acc w =>
@@ -689,7 +750,8 @@ end
 def CallBytesOk (A : AccFn) {α : Type} (c : Call α) (s : State) : Prop :=
   ∀ v t, c.run s = .ok v t → EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ b ∈ accBytes (A s.regs c)
 
-/-- `CallBytesOk` at every call the real run of `p` from `s` reaches, and every reached draw is safe. -/
+/-- `CallBytesOk` at every call the real run of `p` from `s` reaches, and every reached draw is
+    safe. -/
 noncomputable def CallsBytesOk (A : AccFn) : Prog → State → Prop
   | .done, _ => True
   | .setRegs g _ _ k, s => CallsBytesOk A k { s with regs := g s s.regs }
@@ -711,7 +773,8 @@ end
 
 @[expose] public section
 
-/-- **The ok-path lift (CallEventsV1).** If every call a successful real run reaches meets `CallBytesOk`, the run's
+/-- **The ok-path lift (CallEventsV1).** If every call a successful real run reaches meets
+    `CallBytesOk`, the run's
 explicit data bytes are exactly the bytes of its call log. -/
 theorem prog_callBytesOk (A : AccFn) (p : Prog) (s : State) (h : CallsBytesOk A p s) (t : State)
     (hrun : Prog.runWith (fun c => c.run) p s = .ok () t) :

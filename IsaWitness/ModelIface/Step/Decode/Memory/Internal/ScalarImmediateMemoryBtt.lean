@@ -46,7 +46,8 @@ theorem btt_of_bti_source {F real : Type} [SailReal real] {form : Form}
     (ordinary : let after := BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}
       (featureAt after.regs .FEAT_BTI = false ∨ btiFault after = false) → NoSee (body x after))
     (source : BttKeep (body x))
-    (taken : TakenBtiEdge (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs})) :
+    (taken : TakenBtiEdge
+     (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}
   have preserved : after.regs = Register.SEE.set form.seeIndex s.regs := BtiStep.bumpsState_regs _ _
@@ -68,7 +69,8 @@ theorem btt_of_bti_source {F real : Type} [SailReal real] {form : Form}
     rw [entered] at kept
     have raw : (__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s =
         .error (.User e) t := by rw [out, EStateM.bind, entered]
-    have clean : NoSee ((__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s) := by
+    have clean : NoSee ((__DecodeA64 (real := real) s.regs._PC.toNat (encode x) : SailM Unit) s) :=
+        by
       rw [raw]
       exact noRetry
     have route := (decodeExecute_eq_of_noSee (encode x) s step.off clean).trans raw
@@ -88,7 +90,8 @@ theorem loadNoWriteback_decode_btt {real : Type} [SailReal real] {form : Form} {
     (stackEntry : LoadStackEntry Rn (loadBaseState first second (loadDecodeState form sites s)))
     (memoryReady : let decoded := loadDecodeState form sites s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady Rn (dbytes dsz) offset (loadBaseState first second decoded) (loadAccess first second tag decoded))
+        LoadReadReady Rn (dbytes dsz) offset (loadBaseState first second decoded)
+            (loadAccess first second tag decoded))
     (bti : TakenBtiEdge (loadDecodeState form sites s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 word) s := by
   refine btt_of_bti_source (encode := fun _ => word) (body := fun _ => body)
@@ -104,20 +107,24 @@ theorem loadNoWriteback_decode_btt {real : Type} [SailReal real] {form : Form} {
       let atBase := loadBaseState first second decoded
       let atRead := if Rn.toNat = 31 then spCheckState atBase else atBase
       let base := if Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 Rn atRead.regs
-      let action := (Mem.Call.read (base + offset) (dbytes dsz) (loadAccess first second tag decoded)).run
+      let action :=
+        (Mem.Call.read (base + offset) (dbytes dsz) (loadAccess first second tag decoded)).run
       (∃ data u, action atRead = .ok data u) ∨
         ∃ u, action atRead = .error (.User (.Error_ExceptionTaken ())) u := by
     obtain ⟨_, readReady⟩ := leaf spOK
     exact readReady.normalOrFault_ofWidth rfl ⟨Or.inl rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl width
-  suffices safe : Checked (body decoded) from (noME_noSee_of_checked (s := decoded) (act := body) safe).2
+  suffices safe : Checked (body decoded) from
+      (noME_noSee_of_checked (s := decoded) (act := body) safe).2
   rw [execution]
-  refine loadNoWritebackProg_checked first second tag dsz regsize signed Rn Rt offset decoded spFault ?_ ?_
+  refine loadNoWritebackProg_checked first second tag dsz regsize signed Rn Rt offset decoded
+      spFault ?_ ?_
   · intro useSP goodSP
     apply checkedOfRead
     simpa only [useSP, ite_true] using memoryRun (fun _ => goodSP)
   · intro useGPR
     apply checkedOfRead
-    simpa only [ite_eq_right useGPR] using memoryRun (fun impossible => False.elim (useGPR impossible))
+    simpa only [ite_eq_right useGPR]
+        using memoryRun (fun impossible => False.elim (useGPR impossible))
 
 private theorem loadU_decode_btt {real : Type} [SailReal real] {form : Form} {s : State}
     {sites : List Nat} {word : BitVec 32} {body : SailM Unit}
@@ -163,7 +170,8 @@ theorem ldrImmU_btt {real : Type} [SailReal real]
     unfold execBody
     exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
       _ _ _ _ _ _ _ _ _ _ _ _ _
-  exact loadU_decode_btt (sites := [4471, 4472, 4473]) ready step bodyKept (dsz x) (regsz x) false x.Rn x.Rt (offset x)
+  exact loadU_decode_btt (sites := [4471, 4472, 4473]) ready step bodyKept (dsz x) (regsz x) false
+      x.Rn x.Rt (offset x)
     (.inr width) (decode_eq real x _ s (BtiStep.ready_see form s ready))
     (exec_eq x _ (memReady_decode form.seeIndex [4471, 4472, 4473] (memReady_of ready)))
     stackEntry memory (by
@@ -185,7 +193,8 @@ theorem storeNoWriteback_decode_btt {real : Type} [SailReal real] {form : Form} 
     (stack : LoadStackEntry Rn (loadBaseState first second (loadDecodeState form sites s)))
     (memory : let decoded := loadDecodeState form sites s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        StoreWriteReady Rn Rt dsz offset (loadBaseState first second decoded) (storeAccess first second tag decoded))
+        StoreWriteReady Rn Rt dsz offset (loadBaseState first second decoded)
+            (storeAccess first second tag decoded))
     (bti : TakenBtiEdge (loadDecodeState form sites s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 word) s := by
   refine btt_of_bti_source (encode := fun _ => word) (body := fun _ => body)
@@ -197,16 +206,19 @@ theorem storeNoWriteback_decode_btt {real : Type} [SailReal real] {form : Form} 
   unfold StoreWriteReady at leaf
   refine (noME_noSee_of_checked (s := decoded) (act := body) ?_).2
   rw [execution]
-  simp only [storeProg, Prog.run_bump, accGPRProg_run, storeDataProg, wbTail, Bool.false_eq_true, ite_false]
+  simp only [storeProg, Prog.run_bump, accGPRProg_run, storeDataProg, wbTail, Bool.false_eq_true,
+             ite_false]
   refine baseProg_checked Rn _ (loadBaseState first second decoded) stack ?_ ?_
   · intro isSP goodSP
     simp only [Prog.run_peek]
     apply writeAndSample_checked
-    simpa only [isSP, ite_true, storeAccess, loadDescriptorState, decoded] using leaf (fun _ => goodSP)
+    simpa only [isSP, ite_true, storeAccess, loadDescriptorState,
+                decoded] using leaf (fun _ => goodSP)
   · intro isGpr
     simp only [Prog.run_peek]
     apply writeAndSample_checked
-    simpa only [ite_eq_right isGpr, storeAccess, loadDescriptorState, decoded] using leaf (fun impossible => False.elim (isGpr impossible))
+    simpa only [ite_eq_right isGpr, storeAccess, loadDescriptorState,
+                decoded] using leaf (fun impossible => False.elim (isGpr impossible))
 
 open Forms.LoadStore.LdrhImmU in
 
@@ -222,9 +234,10 @@ theorem ldrhImmU_btt {real : Type} [SailReal real]
     unfold execBody
     exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
       _ _ _ _ _ _ _ _ _ _ _ _ _
-  exact loadU_decode_btt (sites := [4489, 4490, 4491]) ready step bodyKept (dsz x) (regsz x) false x.Rn x.Rt (offset x)
-    (.inr (.inl (by unfold dbytes dsz; decide +kernel)))
-        (decode_eq real x _ s (BtiStep.ready_see form s ready))
+  exact loadU_decode_btt (sites := [4489, 4490, 4491]) ready step bodyKept (dsz x) (regsz x) false
+      x.Rn x.Rt (offset x)
+    (.inr (.inl (by unfold dbytes dsz; decide +kernel))) (decode_eq real x _ s
+                                                          (BtiStep.ready_see form s ready))
     (exec_eq x _ (memReady_decode form.seeIndex [4489, 4490, 4491] (memReady_of ready)))
     stack memory bti
 
@@ -232,127 +245,158 @@ open Forms.LoadStore.LdrbImmU in
 
 theorem ldrbImmU_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (step : StepReady s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4480, 4481, 4482] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4480, 4481, 4482] s)))
     (memory : let decoded := loadDecodeState form [4480, 4481, 4482] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded)
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4480, 4481, 4482] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   have bodyKept : BttKeep (execBody x) := by
     unfold execBody
     exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
       _ _ _ _ _ _ _ _ _ _ _ _ _
-  refine loadNoWriteback_decode_btt (sites := [4480, 4481, 4482]) ready step bodyKept 4463 4464 (x.Rn.toNat != 31)
+  refine loadNoWriteback_decode_btt (sites := [4480, 4481, 4482]) ready step bodyKept 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) (regsz x) false x.Rn x.Rt (offset x) (by unfold dbytes dsz; decide)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4480, 4481, 4482] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4480, 4481, 4482] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true,
+              ite_false] using executed
 
 open Forms.LoadStore.LdrsbImmU in
 
 theorem ldrsbImmU_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (step : StepReady s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4498, 4499, 4500] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4498, 4499, 4500] s)))
     (memory : let decoded := loadDecodeState form [4498, 4499, 4500] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded)
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4498, 4499, 4500] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   have bodyKept : BttKeep (execBody x) := by
     unfold execBody
     exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
       _ _ _ _ _ _ _ _ _ _ _ _ _
-  refine loadNoWriteback_decode_btt (sites := [4498, 4499, 4500]) ready step bodyKept 4463 4464 (x.Rn.toNat != 31)
+  refine loadNoWriteback_decode_btt (sites := [4498, 4499, 4500]) ready step bodyKept 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) (regsz x) true x.Rn x.Rt (offset x) (by unfold dbytes dsz; decide)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4498, 4499, 4500] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4498, 4499, 4500] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true,
+              ite_false] using executed
 
 open Forms.LoadStore.LdrshImmU in
 
 theorem ldrshImmU_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (step : StepReady s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4507, 4508, 4509] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4507, 4508, 4509] s)))
     (memory : let decoded := loadDecodeState form [4507, 4508, 4509] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded)
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4507, 4508, 4509] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   have bodyKept : BttKeep (execBody x) := by
     unfold execBody
     exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
       _ _ _ _ _ _ _ _ _ _ _ _ _
-  refine loadNoWriteback_decode_btt (sites := [4507, 4508, 4509]) ready step bodyKept 4463 4464 (x.Rn.toNat != 31)
+  refine loadNoWriteback_decode_btt (sites := [4507, 4508, 4509]) ready step bodyKept 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) (regsz x) true x.Rn x.Rt (offset x) (by unfold dbytes dsz; decide)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4507, 4508, 4509] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4507, 4508, 4509] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true,
+              ite_false] using executed
 
 open Forms.LoadStore.LdrswImmU in
 
 theorem ldrswImmU_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (step : StepReady s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4516, 4517, 4518] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4516, 4517, 4518] s)))
     (memory : let decoded := loadDecodeState form [4516, 4517, 4518] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded) (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        LoadReadReady x.Rn (dbytes (dsz x)) (offset x) (loadBaseState 4463 4464 decoded)
+            (loadAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4516, 4517, 4518] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   have bodyKept : BttKeep (execBody x) := by
     unfold execBody
     exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
       _ _ _ _ _ _ _ _ _ _ _ _ _
-  refine loadNoWriteback_decode_btt (sites := [4516, 4517, 4518]) ready step bodyKept 4463 4464 (x.Rn.toNat != 31)
+  refine loadNoWriteback_decode_btt (sites := [4516, 4517, 4518]) ready step bodyKept 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) (regsz x) true x.Rn x.Rt (offset x) (by unfold dbytes dsz; decide)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4516, 4517, 4518] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4516, 4517, 4518] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, loadUProg, loadProg, wbTail, Bool.false_eq_true,
+              ite_false] using executed
 
 open Forms.LoadStore.StrbImmU in
 
 theorem strbImmU_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (step : StepReady s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4534, 4535, 4536] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4534, 4535, 4536] s)))
     (memory : let decoded := loadDecodeState form [4534, 4535, 4536] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4463 4464 decoded) (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4463 4464 decoded)
+            (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4534, 4535, 4536] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   have bodyKept : BttKeep (execBody x) := by
     unfold execBody
     exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
       _ _ _ _ _ _ _ _ _ _ _ _ _
-  refine storeNoWriteback_decode_btt (sites := [4534, 4535, 4536]) ready step bodyKept 4463 4464 (x.Rn.toNat != 31)
+  refine storeNoWriteback_decode_btt (sites := [4534, 4535, 4536]) ready step bodyKept 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) x.Rn x.Rt (offset x)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4534, 4535, 4536] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, storeUProg, storeProg, storeDataProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4534, 4535, 4536] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, storeUProg, storeProg, storeDataProg, wbTail,
+              Bool.false_eq_true, ite_false] using executed
 
 open Forms.LoadStore.StrhImmU in
 
 theorem strhImmU_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (step : StepReady s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4543, 4544, 4545] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4543, 4544, 4545] s)))
     (memory : let decoded := loadDecodeState form [4543, 4544, 4545] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
-        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4463 4464 decoded) (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded))
+        StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4463 4464 decoded)
+            (storeAccess 4463 4464 (x.Rn.toNat != 31) decoded))
     (bti : TakenBtiEdge (loadDecodeState form [4543, 4544, 4545] s)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   have bodyKept : BttKeep (execBody x) := by
     unfold execBody
     exact BttAuto.ArmFull.Functions.execute_aarch64_instrs_memory_single_general_immediate_signed_post_idx
       _ _ _ _ _ _ _ _ _ _ _ _ _
-  refine storeNoWriteback_decode_btt (sites := [4543, 4544, 4545]) ready step bodyKept 4463 4464 (x.Rn.toNat != 31)
+  refine storeNoWriteback_decode_btt (sites := [4543, 4544, 4545]) ready step bodyKept 4463 4464
+      (x.Rn.toNat != 31)
     (dsz x) x.Rn x.Rt (offset x)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4543, 4544, 4545] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, storeUProg, storeProg, storeDataProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4543, 4544, 4545] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, storeUProg, storeProg, storeDataProg, wbTail,
+              Bool.false_eq_true, ite_false] using executed
 
 open Forms.LoadStore.StrImmU in
 
 theorem strImmU_btt {real : Type} [SailReal real] (x : Fields) (s : State)
     (ready : UserReady form s) (step : StepReady s)
-    (stack : LoadStackEntry x.Rn (loadBaseState 4463 4464 (loadDecodeState form [4525, 4526, 4527] s)))
+    (stack : LoadStackEntry x.Rn
+     (loadBaseState 4463 4464 (loadDecodeState form [4525, 4526, 4527] s)))
     (memory : let decoded := loadDecodeState form [4525, 4526, 4527] s
       (featureAt decoded.regs .FEAT_BTI = false ∨ btiFault decoded = false) →
         StoreWriteReady x.Rn x.Rt (dsz x) (offset x) (loadBaseState 4463 4464 decoded)
@@ -366,8 +410,10 @@ theorem strImmU_btt {real : Type} [SailReal real] (x : Fields) (s : State)
   refine storeNoWriteback_decode_btt (sites := [4525, 4526, 4527]) ready step bodyKept
     4463 4464 (x.Rn.toNat != 31) (dsz x) x.Rn x.Rt (offset x)
     (decode_eq real x _ s (BtiStep.ready_see form s ready)) ?_ stack memory bti
-  have executed := exec_eq x _ (memReady_decode form.seeIndex [4525, 4526, 4527] (memReady_of ready))
-  simpa only [loadDecodeState, execSpec, storeUProg, storeProg, storeDataProg, wbTail, Bool.false_eq_true, ite_false] using executed
+  have executed := exec_eq x _
+      (memReady_decode form.seeIndex [4525, 4526, 4527] (memReady_of ready))
+  simpa only [loadDecodeState, execSpec, storeUProg, storeProg, storeDataProg, wbTail,
+              Bool.false_eq_true, ite_false] using executed
 
 
 end IsaWitness.Std.UserView.Decode

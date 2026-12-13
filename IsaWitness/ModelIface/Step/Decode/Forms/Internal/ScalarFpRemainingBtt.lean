@@ -24,7 +24,8 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 
-/-! Branch-state preservation for scalar floating-point comparison, conversion and general-register move decoders. -/
+/-! Branch-state preservation for scalar floating-point comparison, conversion and general-register
+    move decoders. -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode
@@ -51,7 +52,8 @@ theorem fcmp_btt {real : Type} [SailReal real] (x : Fcmp.Fields) (s : State)
   have source := Fcmp.decode_eq bti real x s.regs._PC.toNat s ready rfl
   apply boundProgram_btt (form := Fcmp.form) (Fcmp.encode x) s step (Fcmp.body real bti x) t source
     ((Fcmp.binding x).dispatch real _ s (BtiStep.ready_see Fcmp.form s ready))
-    (BttAuto.ArmFull.Functions.decode_fcmp_float_aarch64_instrs_float_compare_uncond (real := real) (0#1 +++ x.zero) x.rn x.rm x.ftype)
+    (BttAuto.ArmFull.Functions.decode_fcmp_float_aarch64_instrs_float_compare_uncond (real := real)
+     (0#1 +++ x.zero) x.rn x.rm x.ftype)
   apply formatDecode_noME x.ftype (Fcmp.valid real bti · x) (Fcmp.invalid bti) t
   · intro fmt
     apply eodProgram_noME bti _ t rfl taken
@@ -70,9 +72,11 @@ theorem fcmpe_btt {real : Type} [SailReal real] (x : Fcmpe.Fields) (s : State)
   let bti := featureAt s.regs .FEAT_BTI
   let t : State := {s with regs := Register.SEE.set Fcmpe.form.seeIndex s.regs}
   have source := Fcmpe.decode_eq bti real x s.regs._PC.toNat s ready rfl
-  apply boundProgram_btt (form := Fcmpe.form) (Fcmpe.encode x) s step (Fcmpe.body real bti x) t source
+  apply boundProgram_btt (form := Fcmpe.form) (Fcmpe.encode x) s step (Fcmpe.body real bti x) t
+      source
     ((Fcmpe.binding x).dispatch real _ s (BtiStep.ready_see Fcmpe.form s ready))
-    (BttAuto.ArmFull.Functions.decode_fcmpe_float_aarch64_instrs_float_compare_uncond (real := real) (1#1 +++ x.zero) x.rn x.rm x.ftype)
+    (BttAuto.ArmFull.Functions.decode_fcmpe_float_aarch64_instrs_float_compare_uncond
+     (real := real) (1#1 +++ x.zero) x.rn x.rm x.ftype)
   apply formatDecode_noME x.ftype (Fcmpe.valid real bti · x) (Fcmpe.invalid bti) t
   · intro fmt
     apply eodProgram_noME bti _ t rfl taken
@@ -91,9 +95,11 @@ theorem fccmp_btt {real : Type} [SailReal real] (x : Fccmp.Fields) (s : State)
   let bti := featureAt s.regs .FEAT_BTI
   let t : State := {s with regs := Register.SEE.set Fccmp.form.seeIndex s.regs}
   have source := Fccmp.decode_eq bti real x s.regs._PC.toNat s ready rfl
-  apply boundProgram_btt (form := Fccmp.form) (Fccmp.encode x) s step (Fccmp.body real bti x) t source
+  apply boundProgram_btt (form := Fccmp.form) (Fccmp.encode x) s step (Fccmp.body real bti x) t
+      source
     ((Fccmp.binding x).dispatch real _ s (BtiStep.ready_see Fccmp.form s ready))
-    (BttAuto.ArmFull.Functions.decode_fccmp_float_aarch64_instrs_float_compare_cond (real := real) x.nzcv 0#1 x.rn x.cond x.rm x.ftype)
+    (BttAuto.ArmFull.Functions.decode_fccmp_float_aarch64_instrs_float_compare_cond (real := real)
+     x.nzcv 0#1 x.rn x.cond x.rm x.ftype)
   apply formatDecode_noME x.ftype (Fccmp.valid real bti · x) (Fccmp.invalid bti) t
   · intro fmt
     apply eodProgram_noME bti _ t rfl taken
@@ -107,9 +113,11 @@ theorem fcvtzs_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvtz
     (s : State)
     (ready : UserReady Fcvtzs.form s) (step : StepReady s)
     (access : FpAccessEdge
-      (BtiStep.bumpsState Fcvtzs.sites {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzs.sites
+       {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState Fcvtzs.sites {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzs.sites
+       {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fcvtzs.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fcvtzs.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -118,12 +126,14 @@ theorem fcvtzs_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvtz
   have dispatch : (__DecodeA64 (real := real) s.regs._PC.toNat (Fcvtzs.encode x) : SailM Unit) s =
       (Fcvtzs.tail real bti x).run t := by
     rw [(Fcvtzs.binding x).dispatch real _ s (BtiStep.ready_see Fcvtzs.form s ready)]
-    have runBody := Fcvtzs.decode_run real bti x decoded rfl (ReadyBtiStep.preparedConfig ready _ [])
+    have runBody := Fcvtzs.decode_run real bti x decoded rfl
+        (ReadyBtiStep.preparedConfig ready _ [])
     rw [Fcvtzs.body, Case.ofLawful_prog, BtiStep.run_bumps] at runBody
     exact runBody
   apply boundProgram_btt (form := Fcvtzs.form) (Fcvtzs.encode x) s step _ t dispatch
     ((Fcvtzs.binding x).dispatch real _ s (BtiStep.ready_see Fcvtzs.form s ready))
-    (BttAuto.ArmFull.Functions.decode_fcvtzs_float_int_aarch64_instrs_float_convert_int (real := real) x.rd x.rn 0#3 3#2 x.ftype x.sf)
+    (BttAuto.ArmFull.Functions.decode_fcvtzs_float_int_aarch64_instrs_float_convert_int
+     (real := real) x.rd x.rn 0#3 3#2 x.ftype x.sf)
   have enabled : featureAt t.regs .FEAT_BTI = bti := by
     rw [show t.regs = decoded.regs from BtiStep.bumpsState_regs _ _]
     rfl
@@ -140,9 +150,11 @@ theorem fcvtzu_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvtz
     (s : State)
     (ready : UserReady Fcvtzu.form s) (step : StepReady s)
     (access : FpAccessEdge
-      (BtiStep.bumpsState Fcvtzu.sites {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzu.sites
+       {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState Fcvtzu.sites {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzu.sites
+       {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fcvtzu.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fcvtzu.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -151,12 +163,14 @@ theorem fcvtzu_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvtz
   have dispatch : (__DecodeA64 (real := real) s.regs._PC.toNat (Fcvtzu.encode x) : SailM Unit) s =
       (Fcvtzu.tail real bti x).run t := by
     rw [(Fcvtzu.binding x).dispatch real _ s (BtiStep.ready_see Fcvtzu.form s ready)]
-    have runBody := Fcvtzu.decode_run real bti x decoded rfl (ReadyBtiStep.preparedConfig ready _ [])
+    have runBody := Fcvtzu.decode_run real bti x decoded rfl
+        (ReadyBtiStep.preparedConfig ready _ [])
     rw [Fcvtzu.body, Case.ofLawful_prog, BtiStep.run_bumps] at runBody
     exact runBody
   apply boundProgram_btt (form := Fcvtzu.form) (Fcvtzu.encode x) s step _ t dispatch
     ((Fcvtzu.binding x).dispatch real _ s (BtiStep.ready_see Fcvtzu.form s ready))
-    (BttAuto.ArmFull.Functions.decode_fcvtzu_float_int_aarch64_instrs_float_convert_int (real := real) x.rd x.rn 1#3 3#2 x.ftype x.sf)
+    (BttAuto.ArmFull.Functions.decode_fcvtzu_float_int_aarch64_instrs_float_convert_int
+     (real := real) x.rd x.rn 1#3 3#2 x.ftype x.sf)
   have enabled : featureAt t.regs .FEAT_BTI = bti := by
     rw [show t.regs = decoded.regs from BtiStep.bumpsState_regs _ _]
     rfl
@@ -186,7 +200,8 @@ theorem fcvt_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvt.Fi
     exact body
   apply boundProgram_btt (form := Fcvt.form) (Fcvt.encode x) s step _ t dispatch
     ((Fcvt.binding x).dispatch real _ s (BtiStep.ready_see Fcvt.form s ready))
-    (BttAuto.ArmFull.Functions.decode_fcvt_float_aarch64_instrs_float_convert_fp (real := real) x.rd x.rn x.opc x.ftype)
+    (BttAuto.ArmFull.Functions.decode_fcvt_float_aarch64_instrs_float_convert_fp (real := real)
+     x.rd x.rn x.opc x.ftype)
   cases formats : Fcvt.formats x with
   | none =>
     simp only [Fcvt.tail, formats]
@@ -220,7 +235,8 @@ theorem scvtf_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Scvtf.
     exact runBody
   apply boundProgram_btt (form := Scvtf.form) (Scvtf.encode x) s step _ t dispatch
     ((Scvtf.binding x).dispatch real _ s (BtiStep.ready_see Scvtf.form s ready))
-    (BttAuto.ArmFull.Functions.decode_scvtf_float_int_aarch64_instrs_float_convert_int (real := real) x.rd x.rn 2#3 0#2 x.ftype x.sf)
+    (BttAuto.ArmFull.Functions.decode_scvtf_float_int_aarch64_instrs_float_convert_int
+     (real := real) x.rd x.rn 2#3 0#2 x.ftype x.sf)
   have enabled : featureAt t.regs .FEAT_BTI = bti := by
     rw [show t.regs = decoded.regs from BtiStep.bumpsState_regs _ _]
     rfl
@@ -252,7 +268,8 @@ theorem ucvtf_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Ucvtf.
     exact runBody
   apply boundProgram_btt (form := Ucvtf.form) (Ucvtf.encode x) s step _ t dispatch
     ((Ucvtf.binding x).dispatch real _ s (BtiStep.ready_see Ucvtf.form s ready))
-    (BttAuto.ArmFull.Functions.decode_ucvtf_float_int_aarch64_instrs_float_convert_int (real := real) x.rd x.rn 3#3 0#2 x.ftype x.sf)
+    (BttAuto.ArmFull.Functions.decode_ucvtf_float_int_aarch64_instrs_float_convert_int
+     (real := real) x.rd x.rn 3#3 0#2 x.ftype x.sf)
   have enabled : featureAt t.regs .FEAT_BTI = bti := by
     rw [show t.regs = decoded.regs from BtiStep.bumpsState_regs _ _]
     rfl
@@ -268,9 +285,11 @@ theorem ucvtf_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Ucvtf.
 theorem fmovGen_btt {real : Type} [SailReal real] [SailReal.Laws real]
     (x : FmovGen.Fields) (s : State) (ready : UserReady FmovGen.form s) (step : StepReady s)
     (access : FpAccessEdge
-      (BtiStep.bumpsState FmovGen.sites {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs}))
+      (BtiStep.bumpsState FmovGen.sites
+       {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState FmovGen.sites {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState FmovGen.sites
+       {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (FmovGen.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
   let decoded : State := {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs}
@@ -278,7 +297,8 @@ theorem fmovGen_btt {real : Type} [SailReal real] [SailReal.Laws real]
   have dispatch : (__DecodeA64 (real := real) s.regs._PC.toNat (FmovGen.encode x) : SailM Unit) s =
       (FmovGen.tail bti x).run t := by
     rw [(FmovGen.binding x).dispatch real _ s (BtiStep.ready_see FmovGen.form s ready)]
-    have runBody := FmovGen.decode_run real bti x decoded rfl (ReadyBtiStep.preparedConfig ready _ [])
+    have runBody := FmovGen.decode_run real bti x decoded rfl
+        (ReadyBtiStep.preparedConfig ready _ [])
     rw [FmovGen.body, Case.ofLawful_prog, BtiStep.run_bumps] at runBody
     exact runBody
   apply boundProgram_btt (form := FmovGen.form) (FmovGen.encode x) s step _ t dispatch
@@ -296,7 +316,8 @@ theorem fmovGen_btt {real : Type} [SailReal real] [SailReal.Laws real]
   have reject : NoME (FmovGen.invalid bti).run t ∧ NoSee ((FmovGen.invalid bti).run t) :=
     eodProgram_noME bti _ t enabled taken (fun _ => undefinedProgram_noME t)
   let kind := if x.sf == 1#1 then FmovGen.Kind.halfX else FmovGen.Kind.halfW
-  let half := testRegs (fun r => featureAt r .FEAT_FP16) (FmovGen.valid bti kind x) (FmovGen.invalid bti)
+  let half := testRegs (fun r => featureAt r .FEAT_FP16) (FmovGen.valid bti kind x)
+      (FmovGen.invalid bti)
   have halfChecked : NoME half.run t ∧ NoSee (half.run t) := by
     cases h : featureAt t.regs .FEAT_FP16
     · have exactRun : half.run t = (FmovGen.invalid bti).run t := by

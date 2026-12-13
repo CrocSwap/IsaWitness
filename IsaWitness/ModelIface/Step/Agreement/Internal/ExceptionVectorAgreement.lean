@@ -15,7 +15,6 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.GprResult.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -23,7 +22,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionVectorAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 open IsaWitness.Std.SimdAccess IsaWitness.Std.Regime
 open IsaWitness.Std.UserView (ResRel agree_mono')
 set_option autoImplicit false
@@ -84,7 +84,8 @@ private theorem zTransform_agreement {V : List Loc} (i : Fin 32) (read : Loc.z i
     subst w
     cases l <;> simp_all [overlap, beq_iff_eq]
   let new := f t.regs._Z[i]
-  apply agree_frame (fun _ h => h) ov (SimdReg.updateZ_frames i new) (SimdReg.updateZ_frames i new) ha
+  apply agree_frame (fun _ h => h) ov (SimdReg.updateZ_frames i new) (SimdReg.updateZ_frames i new)
+      ha
   intro l hl
   rw [List.mem_singleton] at hl
   subst l
@@ -190,7 +191,8 @@ private def truncateZRows (len : Int) : SailM Unit := do
         let old ← readReg Register._Z
         writeReg Register._Z (vectorUpdate rs (Sail.Int.toNatChecked k)
           (Sail.BitVec.castWidth (m := 2048) (Sail.BitVec.zeroExtend
-            (Sail.BitVec.extractLsb (old[Sail.Int.toNatChecked k]!) (Sail.Int.toNatChecked (len - 1)) 0) MAX_VL)))
+            (Sail.BitVec.extractLsb (old[Sail.Int.toNatChecked k]!)
+             (Sail.Int.toNatChecked (len - 1)) 0) MAX_VL)))
       else pure ()
   pure u
 
@@ -214,8 +216,10 @@ private theorem resetZRows_agreement {V : List Loc} (reads : ∀ i, Loc.z i ∈ 
     unfold zTransform
     simp only [bind, EStateM.bind, PreSail.readReg_apply, Sail.Int.toNatChecked, Int.toNatChecked,
       Int.natCast_nonneg, Int.toNat_natCast, ite_true, vectorUpdate_at (i := i)]
-  have h := step.symm ▸ zTransform_agreement i (reads i) (fun _ => Sail.BitVec.castWidth (Zeros (n := MAX_VL)))
-  simpa only [bind_assoc] using (ActionAgreement.bind h (fun v => ActionAgreement.pure (ForInStep.yield v)))
+  have h := step.symm ▸ zTransform_agreement i (reads i)
+      (fun _ => Sail.BitVec.castWidth (Zeros (n := MAX_VL)))
+  simpa only [bind_assoc]
+      using (ActionAgreement.bind h (fun v => ActionAgreement.pure (ForInStep.yield v)))
 
 private theorem truncateZRows_agreement {V : List Loc} (reads : ∀ i, Loc.z i ∈ V) (len : Int) :
     ActionAgreement V SameNonRegs (truncateZRows len) := by
@@ -237,17 +241,22 @@ private theorem truncateZRows_agreement {V : List Loc} (reads : ∀ i, Loc.z i �
         let old ← readReg Register._Z
         writeReg Register._Z (vectorUpdate rs (Sail.Int.toNatChecked (i.val : Int))
           (Sail.BitVec.castWidth (m := 2048) (Sail.BitVec.zeroExtend
-            (Sail.BitVec.extractLsb (old[Sail.Int.toNatChecked (i.val : Int)]!) (Sail.Int.toNatChecked (len - 1)) 0) MAX_VL))) : SailM Unit) =
+            (Sail.BitVec.extractLsb (old[Sail.Int.toNatChecked (i.val : Int)]!)
+             (Sail.Int.toNatChecked (len - 1)) 0) MAX_VL))) : SailM Unit) =
         zTransform i (fun v => Sail.BitVec.castWidth
-          (Sail.BitVec.zeroExtend (Sail.BitVec.extractLsb v (Sail.Int.toNatChecked (len - 1)) 0) MAX_VL)) := by
+          (Sail.BitVec.zeroExtend (Sail.BitVec.extractLsb v (Sail.Int.toNatChecked (len - 1)) 0)
+           MAX_VL)) := by
       funext state
       unfold zTransform
       simp only [bind, EStateM.bind, PreSail.readReg_apply, Sail.Int.toNatChecked, Int.toNatChecked,
-        Int.natCast_nonneg, Int.toNat_natCast, ite_true, vectorUpdate_at (i := i), i.isLt, getElem!_pos]
+        Int.natCast_nonneg, Int.toNat_natCast, ite_true, vectorUpdate_at (i := i), i.isLt,
+            getElem!_pos]
       rfl
     have h := step.symm ▸ zTransform_agreement i (reads i) (fun v => Sail.BitVec.castWidth
-      (Sail.BitVec.zeroExtend (Sail.BitVec.extractLsb v (Sail.Int.toNatChecked (len - 1)) 0) MAX_VL))
-    simpa only [bind_assoc] using (ActionAgreement.bind h (fun v => ActionAgreement.pure (ForInStep.yield v)))
+      (Sail.BitVec.zeroExtend (Sail.BitVec.extractLsb v (Sail.Int.toNatChecked (len - 1)) 0)
+       MAX_VL))
+    simpa only [bind_assoc]
+        using (ActionAgreement.bind h (fun v => ActionAgreement.pure (ForInStep.yield v)))
 
 private def resetPRows : SailM Unit := do
   let mut u := ()
@@ -270,7 +279,8 @@ private def truncatePRows (len : Int) : SailM Unit := do
         let old ← readReg Register._P
         writeReg Register._P (vectorUpdate rs (Sail.Int.toNatChecked k)
           (Sail.BitVec.castWidth (m := 256) (Sail.BitVec.zeroExtend
-            (Sail.BitVec.extractLsb (old[Sail.Int.toNatChecked k]!) (Sail.Int.toNatChecked (len - 1)) 0) MAX_PL)))
+            (Sail.BitVec.extractLsb (old[Sail.Int.toNatChecked k]!)
+             (Sail.Int.toNatChecked (len - 1)) 0) MAX_PL)))
       else pure ()
   pure u
 
@@ -294,8 +304,10 @@ private theorem resetPRows_agreement {V : List Loc} (reads : ∀ i, Loc.p i ∈ 
     unfold pTransform
     simp only [bind, EStateM.bind, PreSail.readReg_apply, Sail.Int.toNatChecked, Int.toNatChecked,
       Int.natCast_nonneg, Int.toNat_natCast, ite_true, vectorUpdate_at (i := i)]
-  have h := step.symm ▸ pTransform_agreement i (reads i) (fun _ => Sail.BitVec.castWidth (Zeros (n := MAX_PL)))
-  simpa only [bind_assoc] using (ActionAgreement.bind h (fun v => ActionAgreement.pure (ForInStep.yield v)))
+  have h := step.symm ▸ pTransform_agreement i (reads i)
+      (fun _ => Sail.BitVec.castWidth (Zeros (n := MAX_PL)))
+  simpa only [bind_assoc]
+      using (ActionAgreement.bind h (fun v => ActionAgreement.pure (ForInStep.yield v)))
 
 private theorem truncatePRows_agreement {V : List Loc} (reads : ∀ i, Loc.p i ∈ V) (len : Int) :
     ActionAgreement V SameNonRegs (truncatePRows len) := by
@@ -317,23 +329,30 @@ private theorem truncatePRows_agreement {V : List Loc} (reads : ∀ i, Loc.p i �
         let old ← readReg Register._P
         writeReg Register._P (vectorUpdate rs (Sail.Int.toNatChecked (i.val : Int))
           (Sail.BitVec.castWidth (m := 256) (Sail.BitVec.zeroExtend
-            (Sail.BitVec.extractLsb (old[Sail.Int.toNatChecked (i.val : Int)]!) (Sail.Int.toNatChecked (len - 1)) 0) MAX_PL))) : SailM Unit) =
+            (Sail.BitVec.extractLsb (old[Sail.Int.toNatChecked (i.val : Int)]!)
+             (Sail.Int.toNatChecked (len - 1)) 0) MAX_PL))) : SailM Unit) =
         pTransform i (fun v => Sail.BitVec.castWidth
-          (Sail.BitVec.zeroExtend (Sail.BitVec.extractLsb v (Sail.Int.toNatChecked (len - 1)) 0) MAX_PL)) := by
+          (Sail.BitVec.zeroExtend (Sail.BitVec.extractLsb v (Sail.Int.toNatChecked (len - 1)) 0)
+           MAX_PL)) := by
       funext state
       unfold pTransform
       simp only [bind, EStateM.bind, PreSail.readReg_apply, Sail.Int.toNatChecked, Int.toNatChecked,
-        Int.natCast_nonneg, Int.toNat_natCast, ite_true, vectorUpdate_at (i := i), i.isLt, getElem!_pos]
+        Int.natCast_nonneg, Int.toNat_natCast, ite_true, vectorUpdate_at (i := i), i.isLt,
+            getElem!_pos]
       rfl
     have h := step.symm ▸ pTransform_agreement i (reads i) (fun v => Sail.BitVec.castWidth
-      (Sail.BitVec.zeroExtend (Sail.BitVec.extractLsb v (Sail.Int.toNatChecked (len - 1)) 0) MAX_PL))
-    simpa only [bind_assoc] using (ActionAgreement.bind h (fun v => ActionAgreement.pure (ForInStep.yield v)))
+      (Sail.BitVec.zeroExtend (Sail.BitVec.extractLsb v (Sail.Int.toNatChecked (len - 1)) 0)
+       MAX_PL))
+    simpa only [bind_assoc]
+        using (ActionAgreement.bind h (fun v => ActionAgreement.pure (ForInStep.yield v)))
 
 private theorem resetFfr_agreement {V : List Loc} (read : Loc.field .«_FFR» ∈ V) :
     ActionAgreement V SameNonRegs
-      (writeReg Register._FFR (Sail.BitVec.castWidth (m := 256) (Zeros (n := MAX_PL))) : SailM Unit) := by
+      (writeReg Register._FFR (Sail.BitVec.castWidth (m := 256) (Zeros (n := MAX_PL))) : SailM Unit)
+          := by
   have f : ffrTransform (fun _ => Sail.BitVec.castWidth (m := 256) (Zeros (n := MAX_PL))) =
-      (writeReg Register._FFR (Sail.BitVec.castWidth (m := 256) (Zeros (n := MAX_PL))) : SailM Unit) := by
+      (writeReg Register._FFR (Sail.BitVec.castWidth (m := 256) (Zeros (n := MAX_PL))) : SailM Unit)
+          := by
     funext s
     rfl
   rw [← f]
@@ -400,7 +419,8 @@ theorem maybeZeroSVEUppers_agreement {V : List Loc}
   have hP len := truncatePRows_agreement ps len
   simp only [truncateZRows, truncatePRows, bind_pure] at hZ hP
   have hFeat : ActionAgreement V SameNonRegs (HaveSME ()) := feature_agreement feat .FEAT_SME
-  have hChoice (which : Unpredictable) : ActionAgreement V SameNonRegs (ConstrainUnpredictableBool which) :=
+  have hChoice (which : Unpredictable) : ActionAgreement V SameNonRegs
+      (ConstrainUnpredictableBool which) :=
     drawZeroUpper_agreement
   unfold MaybeZeroSVEUppers
   refine ActionAgreement.bind (ActionAgreement.bind (c.occLabel 682) (fun label =>
@@ -442,8 +462,12 @@ private theorem registerRef_row (n : Nat) :
   have le : 30 ≤ n := by
     apply Decidable.byContradiction
     intro hn
-    have small : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 ∨ n = 10 ∨ n = 11 ∨ n = 12 ∨ n = 13 ∨ n = 14 ∨ n = 15 ∨ n = 16 ∨ n = 17 ∨ n = 18 ∨ n = 19 ∨ n = 20 ∨ n = 21 ∨ n = 22 ∨ n = 23 ∨ n = 24 ∨ n = 25 ∨ n = 26 ∨ n = 27 ∨ n = 28 ∨ n = 29 := by omega
-    rcases small with h0 | h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9 | h10 | h11 | h12 | h13 | h14 | h15 | h16 | h17 | h18 | h19 | h20 | h21 | h22 | h23 | h24 | h25 | h26 | h27 | h28 | h29 <;> contradiction
+    have small : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 ∨ n =
+        10 ∨ n = 11 ∨ n = 12 ∨ n = 13 ∨ n = 14 ∨ n = 15 ∨ n = 16 ∨ n = 17 ∨ n = 18 ∨ n = 19 ∨ n = 20
+            ∨ n = 21 ∨ n = 22 ∨ n = 23 ∨ n = 24 ∨ n = 25 ∨ n = 26 ∨ n = 27 ∨ n = 28 ∨ n = 29 :=
+      by omega
+    rcases small with h0 | h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9 | h10 | h11 | h12 | h13
+                      | h14 | h15 | h16 | h17 | h18 | h19 | h20 | h21 | h22 | h23 | h24 | h25 | h26 | h27 | h28 | h29 <;> contradiction
   simp only [rowIndex, Nat.min_eq_right le]
 
 
@@ -466,7 +490,8 @@ private theorem gprBitsAgreement {V : List Loc} (gs : ∀ i, Loc.gpr i ∈ V)
   unfold updateGprBits
   let i := rowIndex n
   let r := Regs.ref_gpr i.val i.isLt
-  refine ActionAgreement.bind ((agreeClosed V).readReg r (fun a b ha => agree_gpr ha i (gs i))) (fun old => ?_)
+  refine ActionAgreement.bind ((agreeClosed V).readReg r (fun a b ha => agree_gpr ha i (gs i)))
+      (fun old => ?_)
   apply writeSingle (.gpr i) r
   · intro l h
     cases l <;> simp_all [overlap, beq_iff_eq]
@@ -498,7 +523,8 @@ theorem gprWriteBits {V : List Loc} (gs : ∀ i, Loc.gpr i ∈ V)
   unfold updateGprBits
   let i := rowIndex n
   let r := Regs.ref_gpr i.val i.isLt
-  refine ActionAgreement.bind ((agreeClosed V).readReg r (fun a b ha => agree_gpr ha i (gs i))) (fun old => ?_)
+  refine ActionAgreement.bind ((agreeClosed V).readReg r (fun a b ha => agree_gpr ha i (gs i)))
+      (fun old => ?_)
   apply writeSingle (.gpr i) r
   · intro l h
     cases l <;> simp_all [overlap, beq_iff_eq]
@@ -517,7 +543,8 @@ theorem maybeZeroGprUppers_agreement {V : List Loc} (gs : ∀ i, Loc.gpr i ∈ V
     (el2 : ActionAgreement V SameNonRegs (EL2Enabled ())) :
     ActionAgreement V SameNonRegs (AArch64_MaybeZeroRegisterUppers ()) := by
   have c := agreeClosed V
-  have hChoice (which : Unpredictable) : ActionAgreement V SameNonRegs (ConstrainUnpredictableBool which) :=
+  have hChoice (which : Unpredictable) : ActionAgreement V SameNonRegs
+      (ConstrainUnpredictableBool which) :=
     drawZeroUpper_agreement
   unfold AArch64_MaybeZeroRegisterUppers
   refine ActionAgreement.bind a3264 (fun isA32 => ?_)
@@ -534,6 +561,10 @@ theorem maybeZeroGprUppers_agreement {V : List Loc} (gs : ∀ i, Loc.gpr i ∈ V
 
 end
 
+
+@[expose] public def vectorReads : List Loc :=
+  ((((lengthReads ++ enableReads) ++ [.field .«_ZA», .field .«_FFR»]) ++
+    List.ofFn (n := 32) Loc.z) ++ List.ofFn (n := 16) Loc.p) ++ List.ofFn (n := 31) Loc.gpr
 
 private theorem memLength {V : List Loc} (mem : ∀ l ∈ vectorReads, l ∈ V) :
     ∀ l ∈ lengthReads, l ∈ V :=
@@ -568,20 +599,25 @@ private theorem memFfr {V : List Loc} (mem : ∀ l ∈ vectorReads, l ∈ V) :
     (List.mem_append_right _ (by decide)))))
 
 public theorem reset {V : List Loc} (mem : ∀ l ∈ vectorReads, l ∈ V) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (ResetSVEState ()) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (ResetSVEState ())
+        :=
   resetSVEState_agreement (memZ mem) (memP mem) (memFfr mem) (fun v =>
     writeSingle (.field .FPSR) Register.FPSR v (fieldWhole .FPSR) (fun _ _ => rfl))
 
 public theorem gprUpper {V : List Loc} (mem : ∀ l ∈ vectorReads, l ∈ V)
-    (modeQuery : IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (UsingAArch32 ())) :
+    (modeQuery : IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+     (UsingAArch32 ())) :
     IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
       (AArch64_MaybeZeroRegisterUppers ()) :=
-  maybeZeroGprUppers_agreement (fun i => mem _ (List.mem_append_right _ (List.mem_ofFn.mpr ⟨i, rfl⟩)))
+  maybeZeroGprUppers_agreement (fun i => mem _
+                                (List.mem_append_right _ (List.mem_ofFn.mpr ⟨i, rfl⟩)))
     (memPstate mem) modeQuery (IsaWitness.Std.UserView.elUsingAny_agreement (memRegime mem))
     (IsaWitness.Std.UserView.el2Enabled_agreement (memRegime mem))
 
 public theorem sveUpper {V : List Loc} (mem : ∀ l ∈ vectorReads, l ∈ V) (el : BitVec 2) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (MaybeZeroSVEUppers el) := by
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (MaybeZeroSVEUppers el) :=
+      by
   have streamMem : ∀ l ∈ IsaWitness.Std.UserView.lengthReads, l ∈ V :=
     memLength mem
   have za : Loc.field .«_ZA» ∈ V :=
@@ -589,7 +625,8 @@ public theorem sveUpper {V : List Loc} (mem : ∀ l ∈ vectorReads, l ∈ V) (e
       (List.mem_append_right _ (by decide)))))
   have f := memRegime mem (.field .FeatureImpl) (by decide)
   have h := memRegime mem (.bBitVec_64 .HCR_EL2) (by decide)
-  have maxSvl : Loc.bInt .«__max_implemented_smeveclen» ∈ V := streamMem _ IsaWitness.Std.UserView.ExceptionLengthAgreement.maxSvl_in_reads
+  have maxSvl : Loc.bInt .«__max_implemented_smeveclen» ∈ V :=
+    streamMem _ IsaWitness.Std.UserView.ExceptionLengthAgreement.maxSvl_in_reads
   exact maybeZeroSVEUppers_agreement (memPstate mem) f h (memZ mem) (memP mem) (memFfr mem) za
     (IsaWitness.Std.UserView.currentVl_agreement (memLength mem))
     (IsaWitness.Std.UserView.ExceptionLengthAgreement.streamingLength streamMem)

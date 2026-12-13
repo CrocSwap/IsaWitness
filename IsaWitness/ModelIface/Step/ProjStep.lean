@@ -20,17 +20,24 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 /-!
 # The generic projection theorem for effect programs, over any call interpretation
 
-`Prog.runWith H` runs an effect program with the calls interpreted by `H`; `Prog.run` is the instance
-`H := Call.run` (Sail's sequential semantics), `Prog.run_eq_runWith`. `projStep` is stated for an arbitrary
-interpretation `I : Interp V cs` (a handler with congruence facts for the allowed call kinds `cs`, relative to a
-relation `M` on the non-register state): two runs of a program from states that agree on the registers `V` and are
-`M`-related end with equal values or equal errors, agree on `V` and are `M`-related. The weak-memory layer plugs in a
-different `Interp` without touching the per-form facts; the sequential memory through the Translate view is one
+`Prog.runWith H` runs an effect program with the calls interpreted by `H`
+`Prog.run` is the instance
+`H := Call.run` (Sail's sequential semantics), `Prog.run_eq_runWith`. `projStep` is stated for an
+    arbitrary
+interpretation `I : Interp V cs`
+    (a handler with congruence facts for the allowed call kinds `cs`, relative to a
+relation `M` on the non-register
+    state): two runs of a program from states that agree on the registers `V` and are
+`M`-related end with equal values or equal errors, agree on `V` and are `M`-related. The weak-memory
+    layer plugs in a
+different `Interp` without touching the per-form facts
+the sequential memory through the Translate view is one
 instance.
 
-Hypotheses on the program: it reads only `R ⊆ V` (`Prog.Reads`, schema), writes only `W` with `OverlapOK V W`
-(`Prog.Writes`), and calls only kinds in `cs`
-    (`Prog.Calls`). The proof is one induction over the program.
+Hypotheses on the program: it reads only `R ⊆ V` (`Prog.Reads`, schema), writes only `W` with
+    `OverlapOK V W`
+(`Prog.Writes`), and calls only kinds in `cs` (`Prog.Calls`). The proof is one induction over the
+    program.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -40,8 +47,8 @@ set_option autoImplicit false
 noncomputable section
 
 /-- The schema's run is the run with Sail's own call semantics. -/
-theorem Prog.run_eq_runWith (p : Prog) (s : State) : p.run s = Prog.runWith
-    (fun c => c.run) p s := by
+theorem Prog.run_eq_runWith (p : Prog) (s : State) : p.run s = Prog.runWith (fun c => c.run) p s :=
+  by
   induction p generalizing s with
   | done => rfl
   | setRegs g fp fr k ih => simp only [Prog.run_setRegs, Prog.runWith, ih]
@@ -132,19 +139,26 @@ theorem projStep {V : List Loc} {cs : List CallKind} (I : Interp V cs) {R W : Li
     simp only [Prog.runWith, ResRel]
     exact ⟨by rw [he s s' (agree_mono' hRV ha)], ha, hm⟩
 
-/-- **Per form.** A liftable form's case programs satisfy the projection theorem under every interpretation of the
-profile's call kinds, for any agreement list `V` covering the read class and overlapping the write class only
-exactly. With `Prog.run_eq_runWith` and the form's `StepTheorem`, the sequential instance speaks about the model's
+/-- **Per form.** A liftable form's case programs satisfy the projection theorem under every
+    interpretation of the
+profile's call kinds, for any agreement list `V` covering the read class and overlapping the write
+    class only
+exactly. With `Prog.run_eq_runWith` and the form's `StepTheorem`, the sequential instance speaks
+    about the model's
 own decode-execute. -/
 theorem liftable_projStep (P : LiftProfile) {form : Form} (S : FormSpec form) (E : FormEffects S)
     (h : liftable P S E = true) {V : List Loc} (I : Interp V P.calls)
         (hV : ∀ l ∈ readClass P S, l ∈ V)
     (hov : OverlapOK V (writeClass P)) :
-    ∀ c ∈ S.cases, ∀ (real : Type) [SailReal real] (x : S.Fields) (s s' : State), Agree V s.regs s'.regs →
-      I.M s s' → ResRel V I.M (Prog.runWith I.H (c.prog real x) s) (Prog.runWith I.H (c.prog real x) s') := by
+    ∀ c ∈ S.cases, ∀ (real : Type) [SailReal real] (x : S.Fields) (s s' : State), Agree V s.regs
+        s'.regs →
+      I.M s s' → ResRel V I.M (Prog.runWith I.H (c.prog real x) s)
+          (Prog.runWith I.H (c.prog real x) s') :=
+        by
   intro c hc real _ x s s' ha hm
   have hl := liftable_sound P S E h
-  exact projStep I hV hov _ (hl.reads c hc real x) (hl.writes c hc real x) (hl.calls c hc real x) s s' ha hm
+  exact projStep I hV hov _ (hl.reads c hc real x) (hl.writes c hc real x) (hl.calls c hc real x) s
+      s' ha hm
 
 end
 end IsaWitness.Std.UserView

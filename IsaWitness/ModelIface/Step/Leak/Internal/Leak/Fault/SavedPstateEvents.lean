@@ -21,6 +21,7 @@ set_option maxRecDepth 30000
 set_option maxHeartbeats 3000000
 set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_events"
 
-source_projection_frame spsrBlock_log : fun (el : BitVec 2) (rec : ExceptionRecord) => spsrBlock el rec using eventsObs
+source_projection_frame spsrBlock_log : fun (el : BitVec 2) (rec : ExceptionRecord) => spsrBlock el rec
+    using eventsObs
 end IsaWitness.Std.Exception
 end

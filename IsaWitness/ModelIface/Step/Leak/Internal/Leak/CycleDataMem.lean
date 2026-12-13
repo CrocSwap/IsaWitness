@@ -5,7 +5,6 @@ module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleExplicitV2
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSkeleton
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CyclePure
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -13,7 +12,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 
 /-!
-# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleDataMem`: Closing the 85 `explicitDataMem` forms for `proof.cycle`
+# `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleDataMem`: Closing the 85 `explicitDataMem` forms
+    for `proof.cycle`
 
 Family-agnostic, `Std`-only paired-cycle proof infrastructure for all 85 admitted EL0 forms
 classified `.explicitDataMem` (general single/pair loads and stores, SIMD/FP loads and stores,
@@ -54,7 +54,8 @@ private theorem noOk_bind_r {α β : Type} {x : SailM α} {k : α → SailM β}
   | error e u => simp only [EStateM.bind, ox] at h; cases h
   | ok a u => simp only [EStateM.bind, ox] at h; exact hk a u b t h
 
-/-- `AArch64_SPAlignmentFault` always unwinds via `AArch64_TakeException` and never returns `.ok`. -/
+/-- `AArch64_SPAlignmentFault` always unwinds via `AArch64_TakeException` and never returns `.ok`.
+    -/
 theorem spAlignmentFault_noOk :
     ∀ s a t, AArch64_SPAlignmentFault () s ≠ .ok a t := by
   unfold AArch64_SPAlignmentFault
@@ -117,6 +118,95 @@ theorem dataVATrace_memWrite_explicit (pa n : Nat) (va : Option Nat)
 
 /-! ## 3. Paired-call contracts parameterized by `WalkLeakDetermined Release` -/
 
+/-- Non-indexed public projection of a `Mem.Call`: retains constructor tag (`CallKind`), VA,
+size/width, access descriptor, and boolean/instruction flags, while dropping stored/compared data
+(`v`, `cmp`, `op`, `tag`, GCS payload). -/
+def callShape {α : Type} : Mem.Call α →
+    CallKind × Option (BitVec 64) × Option Int × Option AccessDescriptor × Bool × Bool × Option
+        GCSInstruction
+  | .read va sz acc => (.read, some va, some sz, some acc, false, false, none)
+  | .readP va sz acc p => (.readP, some va, some sz, some acc, p, false, none)
+  | .write va sz acc _ => (.write, some va, some sz, some acc, false, false, none)
+  | .writeP va sz acc p _ => (.writeP, some va, some sz, some acc, p, false, none)
+  | .writePO va sz acc p hi _ => (.writePO, some va, some sz, some acc, p, hi, none)
+  | .atomic (k := k) va _ _ acc => (.atomic, some va, some k, some acc, false, false, none)
+  | .atomicRCW (k := k) va _ _ acc => (.atomicRCW, some va, some k, some acc, false, false, none)
+  | .tagRead va acc => (.tagRead, some va, none, some acc, false, false, none)
+  | .tagWrite va acc _ => (.tagWrite, some va, none, some acc, false, false, none)
+  | .load64B va acc => (.load64B, some va, none, some acc, false, false, none)
+  | .store64B va _ acc => (.store64B, some va, none, some acc, false, false, none)
+  | .store64BRet va _ acc => (.store64BRet, some va, none, some acc, false, false, none)
+  | .setExclusive va sz => (.setExclusive, some va, some sz, none, false, false, none)
+  | .exclusivePass va sz => (.exclusivePass, some va, some sz, none, false, false, none)
+  | .gcsPush _ => (.gcsPush, none, none, none, false, false, none)
+  | .gcsPop _ kind => (.gcsPop, none, none, none, false, false, some kind)
+
+/-- Two `Mem.Call`s agree on all public parameters (constructor, VA, size, access descriptor,
+and flags), allowing stored/compared data payloads to differ. -/
+def CallPublicEq {α : Type} (c1 c2 : Mem.Call α) : Prop :=
+  callShape c1 = callShape c2
+
+/-- Every `AccessDescriptor`-carrying `Mem.Call` targets `EL0`. -/
+def callEl0 {α : Type} : Mem.Call α → Prop
+  | .read _ _ acc => acc.el = EL0
+  | .readP _ _ acc _ => acc.el = EL0
+  | .write _ _ acc _ => acc.el = EL0
+  | .writeP _ _ acc _ _ => acc.el = EL0
+  | .writePO _ _ acc _ _ _ => acc.el = EL0
+  | .atomic _ _ _ acc => acc.el = EL0
+  | .atomicRCW _ _ _ acc => acc.el = EL0
+  | .tagRead _ acc => acc.el = EL0
+  | .tagWrite _ acc _ => acc.el = EL0
+  | .load64B _ acc => acc.el = EL0
+  | .store64B _ _ acc => acc.el = EL0
+  | .store64BRet _ _ acc => acc.el = EL0
+  | .setExclusive _ _ => True
+  | .exclusivePass _ _ => True
+  | .gcsPush _ => True
+  | .gcsPop _ _ => True
+
+/-- Paired-execution soundness for a single `Mem.Call` step under `WalkLeakDetermined Release`:
+requiring public-parameter agreement (`CallPublicEq c1 c2`), EL0 access (`callEl0 c1`), release
+state (`Release s1`), `TLB off`, and `RME off`, plus equal per-call `dataVATrace`, public walk
+reads outside `D`, and `LowEq D`, implies equal erased events (walk reads/AF-DBM updates +
+explicit read/write) and `LowEq` growth by `contentWrittenBytes`.
+(The unguarded version without `CallPublicEq` is refuted in `CycleMemNegativeControl`.) -/
+def MemCallPairSound (Release : State → Prop) : Prop :=
+  WalkLeakDetermined Release →
+  ∀ {α : Type} (c1 c2 : Mem.Call α) (D : Nat → Prop) (s1 s2 t1 t2 : State) (v1 v2 : α),
+    CallPublicEq c1 c2 →
+    callEl0 c1 →
+    Release s1 →
+    Register.__tlb_enabled.get s1.regs = false →
+    featureAt s1.regs .FEAT_RME = false →
+    LowEq D s1 s2 →
+    c1.run s1 = .ok v1 t1 →
+    c2.run s2 = .ok v2 t2 →
+    (∀ pa ∈ nonDataReadBytesV2 (eventDelta s1 t1), ¬ D pa) →
+    dataVATraceV2 (eventDelta s1 t1) = dataVATraceV2 (eventDelta s2 t2) →
+    EventsPrefix s1 t1 ∧ EventsPrefix s2 t2 ∧
+      (eventDelta s1 t1).map eraseValue = (eventDelta s2 t2).map eraseValue ∧
+      LowEq (fun pa => D pa ∨ pa ∈ contentWrittenBytes (eventDelta s1 t1)) t1 t2
+
+/-- Paired-execution soundness for a `ProfOp` (SPE profiling) call inside an explicit data-memory
+form: zero events appended, zero memory writes, preserves `LowEq`. -/
+def ProfileCallPairSound : Prop :=
+  ∀ (op1 op2 : ProfOp) (D : Nat → Prop) (s1 s2 t1 t2 : State),
+    LowEq D s1 s2 →
+    op1.run s1 = .ok () t1 →
+    op2.run s2 = .ok () t2 →
+    t1.events = s1.events ∧ t2.events = s2.events ∧ LowEq D t1 t2
+
+/-- Paired-execution obligation for one explicit data-memory `Prog` case given `WalkLeakDetermined`
+and the per-call contracts (`MemCallPairSound`, `ProfileCallPairSound`). -/
+def DataMemCaseSound (Release : State → Prop) (p : Prog) : Prop :=
+  WalkLeakDetermined Release →
+  MemCallPairSound Release →
+  ProfileCallPairSound →
+  ActionLeakPreserved p.run
+
+/-! ## 4. Bucket-level closure for all 85 `.explicitDataMem` forms -/
+
 /-- Lifts `DataMemCaseSound` to `FormStepSound` for every `.explicitDataMem` form (85/235 forms),
 parameterized cleanly by `WalkLeakDetermined Release`. -/
 theorem explicitDataMem_formStepSound {Release : State → Prop}
@@ -174,7 +264,8 @@ theorem cycle_pure_and_dataMem_dispatch {Release : State → Prop}
       row.form = form ∧ ∃ W : FormWitness form, FormStepSound row W :=
   formStepSound_of_buckets
     (fun W hpure => pureOrEntryGuard_formStepSound W hpure (hPurePub W hpure))
-    (fun W hmem => explicitDataMem_formStepSound hWalk hMemCall hProfCall W hmem (hDataMemCases W hmem))
+    (fun W hmem => explicitDataMem_formStepSound hWalk hMemCall hProfCall W hmem
+     (hDataMemCases W hmem))
     hBranch hSysReg hUserSys hTrap hBarrier hMixed form inRelease
 
 

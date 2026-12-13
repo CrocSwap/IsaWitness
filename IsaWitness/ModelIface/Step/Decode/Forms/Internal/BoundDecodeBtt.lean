@@ -10,7 +10,8 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Std.UserView.Btt
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode
+    IsaWitness.Std.UserView.Btt
 
 namespace IsaWitness.Std.UserView.Btt
 open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.CS
@@ -28,7 +29,8 @@ theorem boundProgram_btt {real : Type} [SailReal real] {form : Form}
       raw {s with regs := Register.SEE.set form.seeIndex s.regs})
     (kept : BttKeep raw) (checked : NoME p.run t ∧ NoSee (p.run t)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 word) s := by
-  have result := (decodeExecute_eq_of_noSee word s step.off (program.symm ▸ checked.2)).trans dispatch
+  have result := (decodeExecute_eq_of_noSee word s step.off (program.symm ▸ checked.2)).trans
+      dispatch
   intro started
   rw [result]
   exact toKeeps kept _ started

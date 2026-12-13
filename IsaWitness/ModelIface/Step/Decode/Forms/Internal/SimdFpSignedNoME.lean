@@ -36,7 +36,9 @@ theorem signedVectorLoad_noME (size : VectorTransferSize) (rt : Fin 32) (va : Bi
     (finish : ∀ t, ∃ u, tail.run t = .ok () u)
     (memory : (∃ value t, Mem_read va size.bytes acc s = .ok value t) ∨
       ∃ t, Mem_read va size.bytes acc s = .error (.User (.Error_ExceptionTaken ())) t) :
-    NoME (loadVectorThen size rt va acc tail).run s ∧ NoSee ((loadVectorThen size rt va acc tail).run s) := by
+    NoME (loadVectorThen size rt va acc tail).run s ∧ NoSee
+        ((loadVectorThen size rt va acc tail).run s) :=
+      by
   apply noME_noSee_of_checked
   simp only [loadVectorThen, Prog.run_call, Call.run, Mem.Call.run]
   rcases memory with ⟨value, t, completed⟩ | ⟨t, fault⟩
@@ -53,7 +55,9 @@ theorem signedVectorStore_noME (size : VectorTransferSize) (rt : Fin 32) (va : B
     (memory : (∃ t, Mem_set va size.bytes acc (SimdReg.readV rt size.bits s.regs) s = .ok () t) ∨
       ∃ t, Mem_set va size.bytes acc (SimdReg.readV rt size.bits s.regs) s =
         .error (.User (.Error_ExceptionTaken ())) t) :
-    NoME (storeVectorThen size rt va acc tail).run s ∧ NoSee ((storeVectorThen size rt va acc tail).run s) := by
+    NoME (storeVectorThen size rt va acc tail).run s ∧ NoSee
+        ((storeVectorThen size rt va acc tail).run s) :=
+      by
   apply noME_noSee_of_checked
   simp only [storeVectorThen, Prog.run_peek, Prog.run_call, Call.run, Mem.Call.run]
   rcases memory with ⟨t, completed⟩ | ⟨t, fault⟩
@@ -65,7 +69,8 @@ theorem signedVectorStore_noME (size : VectorTransferSize) (rt : Fin 32) (va : B
 def signedSimdMemory (mode : VectorImmediateMode) (load : Bool) (size : VectorTransferSize)
     (rn rt : BitVec 5) (offset address : BitVec 64) (enabled before : State) : Prop :=
   let va := mode.addressing.accessAddress address offset
-  let acc := simdMemoryAccess mode.first mode.second (if load then .MemOp_LOAD else .MemOp_STORE) (mode.tag rn) enabled
+  let acc := simdMemoryAccess mode.first mode.second (if load then .MemOp_LOAD else .MemOp_STORE)
+      (mode.tag rn) enabled
   if load then
     (∃ value final, Mem_read va size.bytes acc before = .ok value final) ∨
       ∃ final, Mem_read va size.bytes acc before = .error (.User (.Error_ExceptionTaken ())) final
@@ -74,7 +79,8 @@ def signedSimdMemory (mode : VectorImmediateMode) (load : Bool) (size : VectorTr
     (∃ final, action before = .ok () final) ∨
       ∃ final, action before = .error (.User (.Error_ExceptionTaken ())) final
 
-theorem signedVector_decode_noME {F real : Type} [SailReal real] {form : Form} {encode : F → BitVec 32}
+theorem signedVector_decode_noME {F real : Type} [SailReal real] {form : Form}
+    {encode : F → BitVec 32}
     (mode : VectorImmediateMode) (load : Bool) (rn rt : BitVec 5) (imm : BitVec 9)
     (size : Option VectorTransferSize) (x : F) (s : State) (ready : UserReady form s)
         (off : Debug.Off s)
@@ -102,7 +108,8 @@ theorem signedVector_decode_noME {F real : Type} [SailReal real] {form : Form} {
     apply fpCheckProgram_noME _ decoded (ReadyBtiStep.preparedConfig ready _ _) fp
     intro t enabled
     have payload (addr : BitVec 64) (before : State)
-        (selected : SimdMemoryAddress rn (simdMemoryBaseState mode.first mode.second t) addr before) :
+        (selected : SimdMemoryAddress rn (simdMemoryBaseState mode.first mode.second t) addr before)
+            :
         let acc := simdMemoryAccess mode.first mode.second
           (if load then .MemOp_LOAD else .MemOp_STORE) (mode.tag rn) t
         let transfer := mode.addressing.accessAddress addr (sign_extend imm 64)

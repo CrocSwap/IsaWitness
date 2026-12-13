@@ -40,7 +40,8 @@ theorem a64PendingInterrupts_noSError_of_entries (req : InterruptReq) (s : State
     (entries : ∀ action ∈ interruptEntries req.iesb_req, ∀ t, Drive.Same s t →
       AvoidsSErrorAt action t) :
     AvoidsSErrorAt (TakePendingInterrupts req) s := by
-  obtain ⟨action, before, frame, result, alternatives⟩ := IntHookEl0.interruptHook_el0 req s user noTme
+  obtain ⟨action, before, frame, result, alternatives⟩ :=
+    IntHookEl0.interruptHook_el0 req s user noTme
   intro b t lifted
   rw [result] at lifted
   rcases alternatives with simple | ⟨entry, member, branch⟩
@@ -67,7 +68,8 @@ theorem a64ExecHandler_noSError_of_undef (enc : __InstrEnc) (word : BitVec 32)
   · split at error
     · cases error
     · apply incoming b
-      change (EStateM.Result.error (Sail.Error.User ex) s : EStateM.Result (Sail.Error exception) State Unit) =
+      change (EStateM.Result.error (Sail.Error.User ex) s : EStateM.Result (Sail.Error exception)
+              State Unit) =
         .error (.User (.Error_SError b)) t at error
       cases error
       rfl

@@ -31,7 +31,8 @@ local macro "fp_safe_step" : tactic => `(tactic|
     | (intro)
     | (split)
     | dsimp (config := { failIfUnchanged := true }) only
-    | simp (config := { failIfUnchanged := true }) only [SafeRaises, Bind.bind, Functor.map, Pure.pure,
+    | simp (config := { failIfUnchanged := true }) only [SafeRaises, Bind.bind, Functor.map,
+                                                         Pure.pure,
         IsaWitness.Std.Forms.ScalarFP.Effects.signal,
         IsaWitness.Std.Forms.ScalarFP.Effects.alternateFP,
         IsaWitness.Std.Forms.ScalarFP.Effects.markTinyRound,
@@ -88,7 +89,10 @@ theorem compareValue_safe {real : Type} [SailReal real] (fmt : Format)
     (a b : BitVec fmt.bits) (signalAll : Bool) (ctrl : BitVec 64) :
     SafeRaises (Compare.value (real := real) fmt a b signalAll ctrl) := by
   unfold Compare.value
-  iterate 90 (try first | exact unpack_safe _ _ _ | exact compareResult_safe _ _ _ _ _ | fp_safe_step)
+  iterate 90 (try first
+      | exact unpack_safe _ _ _
+      | exact compareResult_safe _ _ _ _ _
+      | fp_safe_step)
 
 end IsaWitness.Std.UserView.Decode.ScalarFpSafety
 end

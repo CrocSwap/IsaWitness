@@ -14,7 +14,6 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.
 
 
 
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -32,10 +31,18 @@ set_option autoImplicit false
 set_option maxRecDepth 20000
 set_option maxHeartbeats 4000000
 
+private def branchWrites : Footprint :=
+  [.bInt .SEE, .field .Branchtypetaken, .bBool .__last_branch_valid, .gpr 30, .field .BTypeNext]
+
+private def branchWrite : RegisterRef Regs Regs where
+  get := id
+  set := Footprint.restore branchWrites
+
 private theorem branchWrite_agree (s r : Regs) :
     Agree UserView.branchReads s (branchWrite.set r s) := by
   have disjoint : UserView.branchReads.all
-      (fun readLoc => branchWrites.all (fun writeLoc => !LocAlg.overlap readLoc writeLoc)) = true := by
+      (fun readLoc => branchWrites.all (fun writeLoc => !LocAlg.overlap readLoc writeLoc)) = true :=
+        by
     decide +kernel
   intro l member
   have separate : ∀ w ∈ branchWrites, LocAlg.overlap l w = false := by
@@ -70,8 +77,13 @@ theorem answers_of_readAgreement {α : Type} {p : SailM α} {s t : State} {a : �
       have observed := Kit.Core.ObservationFrame.success_projection
         IsaWitness.Std.Exception.rmte p frame u finish value h
       have kept : IsaWitness.Std.Exception.Drive.Same u finish := by
-        simpa only [IsaWitness.Std.Exception.Drive.Same, IsaWitness.Std.Exception.rmte, Prod.mk.injEq] using observed
+        simpa only [IsaWitness.Std.Exception.Drive.Same, IsaWitness.Std.Exception.rmte,
+                    Prod.mk.injEq] using observed
       exact ⟨finish, outcome.1 ▸ h, kept⟩
+
+private structure BranchProfileReady (s : State) : Prop where
+  spe : Debug.Answers (StatisticalProfilingEnabled ()) s false
+  brbe : Debug.Answers (BranchRecordAllowed s.regs.PSTATE.EL) s false
 
 private theorem BranchProfileReady.write (s : State) (r : Regs) (h : BranchProfileReady s) :
     BranchProfileReady (W branchWrite r s) := by
@@ -127,7 +139,8 @@ private theorem takenTail_returns (s : State) (target address : BitVec 64)
     have actual := Debug.Off.brbe_spec s ready.brbe kind conditional address
     have regs : after.regs = (W branchWrite r s).regs := by
       simp only [after, actual, Kit.Pilot.Contract.resultState]
-      simp [r, W, branchWrite, branchWrites, Footprint.restore, Loc.copy, Register.__last_branch_valid,
+      simp [r, W, branchWrite, branchWrites, Footprint.restore, Loc.copy,
+            Register.__last_branch_valid,
         Regs.ref_Bool, LocAlg.regmap_set_self]
     obtain ⟨u, result⟩ := speReturns after ((ready.write s r).sameRegs regs).spe
     refine ⟨u, ?_⟩
@@ -146,7 +159,8 @@ private theorem branchTo_returns (s : State) (target : BitVec 64) (kind : Branch
   let addressed := Regime.branchAddr0 target hint
   have hinted : BranchProfileReady hint := by
     apply (ready.write s hint.regs).sameRegs
-    simp [hint, W, branchWrite, branchWrites, Footprint.restore, Loc.copy, Register.Branchtypetaken, LocAlg.regmap_set_self]
+    simp [hint, W, branchWrite, branchWrites, Footprint.restore, Loc.copy,
+          Register.Branchtypetaken, LocAlg.regmap_set_self]
   change ∃ t, takenTail target addressed.1 kind conditional addressed.2 = .ok () t
   exact takenTail_returns _ _ _ _ _ (hinted.sameRegs (Regime.branchAddr0_regs _ _))
 
@@ -160,11 +174,13 @@ private theorem b_returns (imm : BitVec 26) (s : State)
 
 private theorem BranchProfileReady.decodePrefix {f : Form} (sites : List Nat)
     (s : State) (profile : BranchProfileReady s) :
-    BranchProfileReady (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}) := by
+    BranchProfileReady
+        (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}) := by
   let after : State := {s with regs := Register.SEE.set f.seeIndex s.regs}
   have prepared : BranchProfileReady after :=
     (profile.write s after.regs).sameRegs (by
-      simp [after, W, branchWrite, branchWrites, Footprint.restore, Loc.copy, Register.SEE, Regs.ref_Int, LocAlg.regmap_set_self])
+      simp [after, W, branchWrite, branchWrites, Footprint.restore, Loc.copy, Register.SEE,
+            Regs.ref_Int, LocAlg.regmap_set_self])
   exact prepared.sameRegs (BtiStep.bumpsState_regs _ _)
 
 private theorem notTaken_returns (s : State) (ready : BranchProfileReady s) :
@@ -221,7 +237,8 @@ private theorem bl_returns (imm : BitVec 26) (s : State)
   have regs : after.regs = s.regs := skipState_regs _ _
   have afterCfg : ReadyBtiStep.ExecutionConfig after.regs := regs.symm ▸ cfg
   have hGate : gcsPushAt after.regs = false := regs.symm ▸ gcsGate_off s.regs gcs
-  let linked : State := {after with regs := Register.R30.set (BL.returnAddress after.regs) after.regs}
+  let linked : State :=
+    {after with regs := Register.R30.set (BL.returnAddress after.regs) after.regs}
   have linkedCfg : ReadyBtiStep.ExecutionConfig linked.regs :=
     ⟨afterCfg.el0, afterCfg.aarch64, afterCfg.aa64el0, afterCfg.noAArch32Above,
       afterCfg.implementationParameters⟩
@@ -258,7 +275,8 @@ private theorem ret_returns (x : RET.Fields) (s : State)
       beforeCfg.implementationParameters⟩
   have returnedReady : BranchProfileReady returned :=
     ((ready.sameRegs regs).write before returned.regs).sameRegs (by
-      simp [returned, W, branchWrite, branchWrites, Footprint.restore, Loc.copy, Register.BTypeNext, LocAlg.regmap_set_self])
+      simp [returned, W, branchWrite, branchWrites, Footprint.restore, Loc.copy,
+            Register.BTypeNext, LocAlg.regmap_set_self])
   change ∃ t, (Return.targetCheck target).run before = .ok () t
   simp only [Return.targetCheck, Prog.run_skip, noSites, skipState, List.foldl_nil,
     testRegs, Prog.run_test, hGate, Bool.false_eq_true, ↓reduceIte, Return.tail, Prog.run_setRegs]
@@ -286,8 +304,10 @@ private theorem noME_of_branch_route {F real : Type} [SailReal real] {f : Form}
     {encode : F → BitVec 32} {body : F → SailM Unit} {sites : List Nat}
     (dispatch : RangedBtiStep.DecodeEq encode body f sites) (x : F) (s : State)
     (ready : UserReady f s) (off : Debug.Off s)
-    (ordinary : ∃ t, body x (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}) = .ok () t)
-    (taken : TakenBtiEdge (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs})) :
+    (ordinary : ∃ t, body x
+     (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}) = .ok () t)
+    (taken : TakenBtiEdge
+     (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   obtain ⟨t, success⟩ := ordinary
   exact noME_a64_bti_at x s ready off (dispatch real x _ s ready)
@@ -295,7 +315,8 @@ private theorem noME_of_branch_route {F real : Type} [SailReal real] {f : Form}
 
 theorem b_noME {real : Type} [SailReal real] (imm : BitVec 26) (s : State)
     (ready : UserReady B.form s) (off : Debug.Off s)
-    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set B.form.seeIndex s.regs})) :
+    (taken : TakenBtiEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set B.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (B.encode imm)) s := by
   apply noME_of_branch_route B.decode_eq imm s ready off ?_ taken
   exact b_returns imm _ (ReadyBtiStep.preparedConfig ready _ _)
@@ -304,7 +325,8 @@ theorem b_noME {real : Type} [SailReal real] (imm : BitVec 26) (s : State)
 theorem bl_noME {real : Type} [SailReal real] (imm : BitVec 26) (s : State)
     (ready : UserReady BL.form s) (off : Debug.Off s)
     (gcs : featureAt s.regs .FEAT_GCS = false)
-    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set BL.form.seeIndex s.regs})) :
+    (taken : TakenBtiEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set BL.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (BL.encode imm)) s := by
   apply noME_of_branch_route BL.decode_eq imm s ready off ?_ taken
   exact bl_returns imm _ (ReadyBtiStep.preparedConfig ready _ _)
@@ -312,7 +334,8 @@ theorem bl_noME {real : Type} [SailReal real] (imm : BitVec 26) (s : State)
 
 theorem bcond_noME {real : Type} [SailReal real] (x : BCond.Fields) (s : State)
     (ready : UserReady BCond.form s) (off : Debug.Off s)
-    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set BCond.form.seeIndex s.regs})) :
+    (taken : TakenBtiEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set BCond.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (BCond.encode x)) s := by
   apply noME_of_branch_route BCond.decode_eq x s ready off ?_ taken
   exact bcond_returns x _ (ReadyBtiStep.preparedConfig ready _ _)
@@ -320,7 +343,8 @@ theorem bcond_noME {real : Type} [SailReal real] (x : BCond.Fields) (s : State)
 
 theorem cbz_noME {real : Type} [SailReal real] (x : CBZ.Fields) (s : State)
     (ready : UserReady CBZ.form s) (off : Debug.Off s)
-    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set CBZ.form.seeIndex s.regs})) :
+    (taken : TakenBtiEdge
+     (BtiStep.bumpsState [] {s with regs := Register.SEE.set CBZ.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (CBZ.encode x)) s := by
   apply noME_of_branch_route CBZ.decode_eq x s ready off ?_ taken
   exact cbz_returns x _ (ReadyBtiStep.preparedConfig ready _ _)
@@ -329,7 +353,8 @@ theorem cbz_noME {real : Type} [SailReal real] (x : CBZ.Fields) (s : State)
 theorem ret_noME {real : Type} [SailReal real] (x : RET.Fields) (s : State)
     (ready : UserReady RET.form s) (off : Debug.Off s)
     (gcs : featureAt s.regs .FEAT_GCS = false)
-    (taken : TakenBtiEdge (BtiStep.bumpsState [4009] {s with regs := Register.SEE.set RET.form.seeIndex s.regs})) :
+    (taken : TakenBtiEdge
+     (BtiStep.bumpsState [4009] {s with regs := Register.SEE.set RET.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (RET.encode x)) s := by
   apply noME_of_branch_route RET.decode_eq x s ready off ?_ taken
   exact ret_returns x _ (ReadyBtiStep.preparedConfig ready _ _)
@@ -360,7 +385,8 @@ private theorem branch_route_outcomes {F real : Type} [SailReal real] {f : Form}
     {encode : F → BitVec 32} {body : F → SailM Unit} {sites : List Nat}
     (dispatch : RangedBtiStep.DecodeEq encode body f sites) (x : F) (s : State)
     (ready : UserReady f s) (off : Debug.Off s)
-    (ordinary : ∃ t, body x (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}) = .ok () t) :
+    (ordinary : ∃ t, body x
+     (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}) = .ok () t) :
     let after := BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}
     let action := (__DecodeExecute (real := real) .__A64 (encode x) : SailM Unit)
     (TakenBtiEdge after → NoME action s) ∧ (BttNotReset s.regs → AvoidsSErrorAt action s) := by
@@ -368,7 +394,8 @@ private theorem branch_route_outcomes {F real : Type} [SailReal real] {f : Form}
   have decoded := dispatch real x (BitVec.toNat s.regs._PC) s ready
   refine ⟨fun taken => noME_of_branch_route dispatch x s ready off ⟨_, normal⟩ taken, ?_⟩
   intro btt
-  exact noSError_a64_bti_at x s ready off btt decoded (fun _ => ⟨avoidsSErrorOfOk normal, by rw [normal]; trivial⟩)
+  exact noSError_a64_bti_at x s ready off btt decoded
+      (fun _ => ⟨avoidsSErrorOfOk normal, by rw [normal]; trivial⟩)
 
 theorem cbnz_decodeOutcomes {real : Type} [SailReal real] (x : CBNZ.Fields) (s : State)
     (ready : UserReady CBNZ.form s) (off : Debug.Off s) :
@@ -377,7 +404,8 @@ theorem cbnz_decodeOutcomes {real : Type} [SailReal real] (x : CBNZ.Fields) (s :
     (TakenBtiEdge after → NoME action s) ∧ (BttNotReset s.regs → AvoidsSErrorAt action s) := by
   let after := BtiStep.bumpsState [] {s with regs := Register.SEE.set CBNZ.form.seeIndex s.regs}
   have cfg : ReadyBtiStep.ExecutionConfig after.regs := ReadyBtiStep.preparedConfig ready _ _
-  have prof : BranchProfileReady after := (BranchProfileReady.of_off off).decodePrefix (f := CBNZ.form) [] s
+  have prof : BranchProfileReady after :=
+    (BranchProfileReady.of_off off).decodePrefix (f := CBNZ.form) [] s
   apply branch_route_outcomes CBNZ.decode_eq x s ready off
   change ∃ t, CBNZ.body x after = .ok () t
   exact cbnz_returns x after cfg prof
@@ -390,7 +418,8 @@ theorem tbz_decodeOutcomes {real : Type} [SailReal real] (x : TBZ.Fields) (s : S
     (TakenBtiEdge after → NoME action s) ∧ (BttNotReset s.regs → AvoidsSErrorAt action s) := by
   let after := BtiStep.bumpsState [] {s with regs := Register.SEE.set TBZ.form.seeIndex s.regs}
   have cfg : ReadyBtiStep.ExecutionConfig after.regs := ReadyBtiStep.preparedConfig ready _ _
-  have prof : BranchProfileReady after := (BranchProfileReady.of_off off).decodePrefix (f := TBZ.form) [] s
+  have prof : BranchProfileReady after :=
+    (BranchProfileReady.of_off off).decodePrefix (f := TBZ.form) [] s
   apply branch_route_outcomes TBZ.decode_eq x s ready off
   change ∃ t, TBZ.body x after = .ok () t
   rw [TBZ.exec_eq x after cfg]
@@ -404,7 +433,8 @@ theorem tbnz_decodeOutcomes {real : Type} [SailReal real] (x : TBNZ.Fields) (s :
     (TakenBtiEdge after → NoME action s) ∧ (BttNotReset s.regs → AvoidsSErrorAt action s) := by
   let after := BtiStep.bumpsState [] {s with regs := Register.SEE.set TBNZ.form.seeIndex s.regs}
   have cfg : ReadyBtiStep.ExecutionConfig after.regs := ReadyBtiStep.preparedConfig ready _ _
-  have prof : BranchProfileReady after := (BranchProfileReady.of_off off).decodePrefix (f := TBNZ.form) [] s
+  have prof : BranchProfileReady after :=
+    (BranchProfileReady.of_off off).decodePrefix (f := TBNZ.form) [] s
   apply branch_route_outcomes TBNZ.decode_eq x s ready off
   change ∃ t, TBNZ.body x after = .ok () t
   rw [TBNZ.exec_eq x after cfg]
@@ -415,7 +445,8 @@ private theorem setNext_profile (s : State) (bits : BitVec 2) (ready : BranchPro
     BranchProfileReady {s with regs := Register.BTypeNext.set bits s.regs} := by
   let next : State := {s with regs := Register.BTypeNext.set bits s.regs}
   have regs : next.regs = branchWrite.set next.regs s.regs := by
-    simp [next, branchWrite, branchWrites, Footprint.restore, Loc.copy, Register.BTypeNext, LocAlg.regmap_set_self]
+    simp [next, branchWrite, branchWrites, Footprint.restore, Loc.copy, Register.BTypeNext,
+          LocAlg.regmap_set_self]
   exact (ready.write s next.regs).sameRegs regs
 
 private theorem setLink_profile (s : State) (lr : BitVec 64) (ready : BranchProfileReady s) :
@@ -460,7 +491,8 @@ private theorem blr_returns (x : BLR.Fields) (s : State)
   let next : State := {linked with regs := Register.BTypeNext.set 2#2 linked.regs}
   have exactRun : (Indirect.callProgram x.Rn).run s = (Indirect.linkTarget address).run before := by
     have beginRun := Prog.run_bump 4004 (.peek (Indirect.target x.Rn) Indirect.pushThenLink) s
-    refine beginRun.trans ((Prog.run_peek (Indirect.target x.Rn) Indirect.pushThenLink before).trans ?_)
+    refine beginRun.trans
+        ((Prog.run_peek (Indirect.target x.Rn) Indirect.pushThenLink before).trans ?_)
     unfold Indirect.pushThenLink
     rw [Prog.run_skip, sites]
     change (testRegs gcsPushAt (BL.pushRecord (Indirect.linkTarget address))
@@ -485,7 +517,8 @@ theorem br_decodeOutcomes {real : Type} [SailReal real] (x : BR.Fields) (s : Sta
     (TakenBtiEdge after → NoME action s) ∧ (BttNotReset s.regs → AvoidsSErrorAt action s) := by
   let after := BtiStep.bumpsState [4007] {s with regs := Register.SEE.set BR.form.seeIndex s.regs}
   have cfg : ReadyBtiStep.ExecutionConfig after.regs := ReadyBtiStep.preparedConfig ready _ _
-  have prof : BranchProfileReady after := (BranchProfileReady.of_off off).decodePrefix (f := BR.form) [4007] s
+  have prof : BranchProfileReady after :=
+    (BranchProfileReady.of_off off).decodePrefix (f := BR.form) [4007] s
   apply branch_route_outcomes BR.decode_eq x s ready off
   change ∃ t, BR.body x after = .ok () t
   exact br_returns x after cfg prof
@@ -493,12 +526,14 @@ theorem br_decodeOutcomes {real : Type} [SailReal real] (x : BR.Fields) (s : Sta
 
 theorem blr_decodeOutcomes {real : Type} [SailReal real] (x : BLR.Fields) (s : State)
     (ready : UserReady BLR.form s) (off : Debug.Off s) (gcs : featureAt s.regs .FEAT_GCS = false) :
-    let after := BtiStep.bumpsState [4005] {s with regs := Register.SEE.set BLR.form.seeIndex s.regs}
+    let after := BtiStep.bumpsState [4005]
+        {s with regs := Register.SEE.set BLR.form.seeIndex s.regs}
     let action := (__DecodeExecute (real := real) .__A64 (BLR.encode x) : SailM Unit)
     (TakenBtiEdge after → NoME action s) ∧ (BttNotReset s.regs → AvoidsSErrorAt action s) := by
   let after := BtiStep.bumpsState [4005] {s with regs := Register.SEE.set BLR.form.seeIndex s.regs}
   have cfg : ReadyBtiStep.ExecutionConfig after.regs := ReadyBtiStep.preparedConfig ready _ _
-  have prof : BranchProfileReady after := (BranchProfileReady.of_off off).decodePrefix (f := BLR.form) [4005] s
+  have prof : BranchProfileReady after :=
+    (BranchProfileReady.of_off off).decodePrefix (f := BLR.form) [4005] s
   apply branch_route_outcomes BLR.decode_eq x s ready off
   change ∃ t, BLR.body x after = .ok () t
   exact blr_returns x after cfg prof gcs

@@ -53,7 +53,8 @@ theorem systemRegisterNoMEForms_noModelError {context registerReady : State → 
     {systemReady : Sys.Fields → State → Prop} (bti : BranchBtiScope context)
     (access : BranchSystemAccessScope context)
         (execution : SystemRegisterNoMEScope context registerReady systemReady) :
-    ∀ row ∈ systemRegisterNoMEBranchForms bti access registerReady systemReady, row.NoModelError := by
+    ∀ row ∈ systemRegisterNoMEBranchForms bti access registerReady systemReady, row.NoModelError :=
+      by
   unfold systemRegisterNoMEBranchForms
   refine decodeRows_noME_cons (by
     intro real _ _ x s ready off latch cfg backing
@@ -73,7 +74,8 @@ theorem systemRegisterNoMEForms_noModelError {context registerReady : State → 
     let after : State := {s with regs := Register.SEE.set Msr.form.seeIndex s.regs}
     let body := fun y : Msr.Fields => (do Msr.access y; Msr.execute y : SailM Unit)
     have dispatch : (__DecodeA64 (real := real) s.regs._PC.toNat (Msr.encode x) : SailM Unit) s =
-        EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => body x) after := Msr.decode_eq real x _ s ready
+        EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => body x) after :=
+          Msr.decode_eq real x _ s ready
     have result : body x after = Msr.execute x after := Regime.bind_okS (access.msr x s cfg)
     exact noME_a64_bti_at (body := body) (sites := []) x s ready off dispatch
       (outcomes_of_eq result (execution.write x s ready off latch cfg backing))

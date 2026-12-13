@@ -7,7 +7,6 @@ public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.FpAccessNoME
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.NonMemoryExceptionHandoff
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorResultNoME
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -22,11 +21,21 @@ set_option autoImplicit false
 set_option maxRecDepth 12000
 set_option maxHeartbeats 4000000
 
+/-- The scalar floating-point effect tree changes only FPSR before a
+potential terminal arithmetic exception. Its exception producer can
+therefore be carried in a register predicate closed under FPSR writes. -/
+def FpExceptionEdges (scope : Regs → Prop) : Prop :=
+  (∀ r value, scope r → scope {r with FPSR := value}) ∧
+  (∀ (except : FPExc) (fpcr : BitVec 64) (s : State), ReadyBtiStep.ExecutionConfig s.regs →
+    scope s.regs → NoME (FPProcessException except fpcr) s ∧ NoSee
+        (FPProcessException except fpcr s))
+
 theorem fpExceptionEdges_iff (scope : Regs → Prop) :
     FpExceptionEdges scope ↔
       (∀ r value, scope r → scope {r with FPSR := value}) ∧
       (∀ (except : FPExc) (fpcr : BitVec 64) (s : State), ReadyBtiStep.ExecutionConfig s.regs →
-        scope s.regs → NoME (FPProcessException except fpcr) s ∧ NoSee (FPProcessException except fpcr s)) :=
+        scope s.regs → NoME (FPProcessException except fpcr) s ∧ NoSee
+            (FPProcessException except fpcr s)) :=
   Iff.rfl
 
 variable {P : Regs → Prop}
@@ -58,7 +67,8 @@ theorem sail_noME {α : Type} (m : Effects α) (s : State) (cfg : ReadyBtiStep.E
   | pure v => exact ⟨noME_of_ok rfl, trivial⟩
   | alternate next ih =>
     have h := IsaWitness.Std.Forms.ScalarFP.Effects.alternateModel_run s cfg
-    have outcome : (Effects.alternate next).sail s = (next (featureAt s.regs .FEAT_AFP)).sail s := by
+    have outcome : (Effects.alternate next).sail s = (next (featureAt s.regs .FEAT_AFP)).sail s :=
+      by
       simp only [IsaWitness.Std.Forms.ScalarFP.Effects.sail, Bind.bind, EStateM.bind, h]
     exact outcomes_of_eq outcome (ih _ s cfg scope (raises _))
   | query control next ih =>
@@ -81,7 +91,8 @@ theorem sail_noME {α : Type} (m : Effects α) (s : State) (cfg : ReadyBtiStep.E
   | tinyRound flag next ih =>
     cases flag
     · exact outcomes_of_eq
-        (by simp only [IsaWitness.Std.Forms.ScalarFP.Effects.sail, Bind.bind, EStateM.bind, tinyRoundModel_run false s cfg, Bool.false_eq_true, ↓reduceIte])
+        (by simp only [IsaWitness.Std.Forms.ScalarFP.Effects.sail, Bind.bind, EStateM.bind,
+                       tinyRoundModel_run false s cfg, Bool.false_eq_true, ↓reduceIte])
         (ih s cfg scope raises)
     · let t := {s with regs := setUfc s.regs}
       have cfgT : ReadyBtiStep.ExecutionConfig t.regs :=
@@ -91,11 +102,15 @@ theorem sail_noME {α : Type} (m : Effects α) (s : State) (cfg : ReadyBtiStep.E
           tinyRoundModel_run true s cfg, ↓reduceIte, t]
       exact outcomes_of_eq outcome (ih t cfgT (stable _ _ scope) raises)
   | bump site next ih =>
-    exact outcomes_of_eq (by simp only [IsaWitness.Std.Forms.ScalarFP.Effects.sail, Bind.bind, EStateM.bind, occLabel_run])
+    exact outcomes_of_eq
+        (by simp only [IsaWitness.Std.Forms.ScalarFP.Effects.sail, Bind.bind, EStateM.bind,
+                       occLabel_run])
       (ih (bumpState site s) cfg scope raises)
   | choose site generator h recorded next ih =>
     obtain ⟨v, out⟩ := h (nextLabel site s) (bumpState site s)
-    exact outcomes_of_eq (by simp only [IsaWitness.Std.Forms.ScalarFP.Effects.sail, Bind.bind, EStateM.bind, occLabel_run, out])
+    exact outcomes_of_eq
+        (by simp only [IsaWitness.Std.Forms.ScalarFP.Effects.sail, Bind.bind, EStateM.bind,
+                       occLabel_run, out])
       (ih v (bumpState site s) cfg scope (raises v))
   | fpException except fpcr next ih =>
     exact sailBind_noME_noSee _ _ _ (((fpExceptionEdges_iff P).1 edges).2 except fpcr s cfg scope)
@@ -149,7 +164,8 @@ local macro "fp_raise_step" : tactic => `(tactic|
     | (intro)
     | (split)
     | dsimp (config := { failIfUnchanged := true }) only
-    | simp (config := { failIfUnchanged := true }) only [RaisesNoSee, Bind.bind, Functor.map, Pure.pure,
+    | simp (config := { failIfUnchanged := true }) only [RaisesNoSee, Bind.bind, Functor.map,
+                                                         Pure.pure,
         IsaWitness.Std.Forms.ScalarFP.Effects.signal,
         IsaWitness.Std.Forms.ScalarFP.Effects.alternateFP,
         IsaWitness.Std.Forms.ScalarFP.Effects.markTinyRound,
@@ -206,10 +222,12 @@ private theorem formatDecode_noME (ftype : BitVec 2) (valid : Format → Prog) (
     · cases hp : featureAt s.regs .FEAT_FP16
       · exact outcomes_of_eq
           (show (testRegs (fun r => featureAt r .FEAT_FP16) (valid .half) invalid).run s =
-            invalid.run s by simp only [testRegs, Prog.run_test, hp, Bool.false_eq_true, ↓reduceIte]) reject
+            invalid.run s by simp only [testRegs, Prog.run_test, hp, Bool.false_eq_true,
+                                        ↓reduceIte]) reject
       · exact outcomes_of_eq
           (show (testRegs (fun r => featureAt r .FEAT_FP16) (valid .half) invalid).run s =
-            (valid .half).run s by simp only [testRegs, Prog.run_test, hp, ↓reduceIte]) (accept .half)
+            (valid .half).run s by simp only [testRegs, Prog.run_test, hp,
+                                              ↓reduceIte]) (accept .half)
     · exact accept .single
     · exact accept .double
 
@@ -228,7 +246,8 @@ theorem calculation_noME {α : Type} (fmt : Format) (dst mergeSource : Fin 32)
   let merge := mergePlan (fpcrAt t.regs) t.regs
   let after := BtiStep.bumpsState merge.2 t
   let seed := if merge.1 then SimdReg.readV mergeSource 128 after.regs else Zeros (n := 128)
-  have cfgAfter : ReadyBtiStep.ExecutionConfig after.regs := (BtiStep.bumpsState_regs _ _).symm ▸ cfgT
+  have cfgAfter : ReadyBtiStep.ExecutionConfig after.regs :=
+    (BtiStep.bumpsState_regs _ _).symm ▸ cfgT
   let effects := arith (operands t.regs) (fpcrAt after.regs)
   have exactRun : ((Prog.peek operands fun args => .peek fpcrAt fun control =>
       accumulate fmt dst control mergeSource (arith args)).run) t =
@@ -269,7 +288,10 @@ private theorem compareValue_raises {real : Type} [SailReal real] (fmt : Format)
     (a b : BitVec fmt.bits) (signalAll : Bool) (ctrl : BitVec 64) :
     RaisesNoSee (Compare.value (real := real) fmt a b signalAll ctrl) := by
   unfold Compare.value
-  iterate 90 (try first | exact unpack_raises _ _ _ | exact compareResult_raises _ _ _ _ _ | fp_raise_step)
+  iterate 90 (try first
+      | exact unpack_raises _ _ _
+      | exact compareResult_raises _ _ _ _ _
+      | fp_raise_step)
 
 private theorem compareFinish_noME (sample : Option Bool) (flags : BitVec 4) (s : State) :
     NoME (Compare.finish sample flags).run s ∧ NoSee ((Compare.finish sample flags).run s) := by
@@ -277,7 +299,8 @@ private theorem compareFinish_noME (sample : Option Bool) (flags : BitVec 4) (s 
     cases sample with
     | none => exact ⟨_, rfl⟩
     | some sampled =>
-      simp only [Compare.finish, Prog.run_setRegs, Option.elim, Conditional.sampleProg, Prog.run_test]
+      simp only [Compare.finish, Prog.run_setRegs, Option.elim, Conditional.sampleProg,
+                 Prog.run_test]
       split <;> exact ⟨_, rfl⟩
   obtain ⟨t, out⟩ := returns
   exact ⟨noME_of_ok out, by rw [out]; trivial⟩
@@ -292,7 +315,8 @@ private theorem compareCalculate_noME {real : Type} [SailReal real] (fmt : Forma
   have runEq : (Compare.calculate (real := real) fmt n m compareZero signalAll sample).run s =
       (value.lower (Compare.finish sample)).run s := by
     simp only [Compare.calculate, Prog.run_peek, value]
-  exact outcomes_of_eq runEq (Effects.lower_noME value _ s cfg edges scope (compareValue_raises _ _ _ _ _)
+  exact outcomes_of_eq runEq
+      (Effects.lower_noME value _ s cfg edges scope (compareValue_raises _ _ _ _ _)
     (fun flags t _ => compareFinish_noME sample flags t))
 
 theorem compareProgram_noME {real : Type} [SailReal real] (select : Compare.Selection)
@@ -308,14 +332,16 @@ theorem compareProgram_noME {real : Type} [SailReal real] (select : Compare.Sele
   have scopeT : P t.regs := same ▸ scope
   cases select with
   | uncond compareZero =>
-    exact compareCalculate_noME (real := real) fmt n m compareZero signalAll none t cfgT edges scopeT
+    exact compareCalculate_noME (real := real) fmt n m compareZero signalAll none t cfgT edges
+        scopeT
   | cond condition fallback =>
     let u := bumpState 669 t
     have bumped : bumpState 669 t = u := rfl
     cases yes : Conditional.holds condition u.regs.PSTATE
     · have eq : (Prog.bump 669 (.test (fun s => Conditional.holds condition s.regs.PSTATE)
           (Compare.calculate (real := real) fmt n m false signalAll (some true))
-          (Compare.finish (some false) fallback))).run t = (Compare.finish (some false) fallback).run u := by
+          (Compare.finish (some false) fallback))).run t = (Compare.finish (some
+              false) fallback).run u := by
         simp only [Prog.run_bump, Prog.run_test, bumped, yes, Bool.false_eq_true, ↓reduceIte]
       exact outcomes_of_eq eq (compareFinish_noME _ _ u)
     · have eq : (Prog.bump 669 (.test (fun s => Conditional.holds condition s.regs.PSTATE)
@@ -329,8 +355,10 @@ theorem compareProgram_noME {real : Type} [SailReal real] (select : Compare.Sele
 theorem fabs_noME {real : Type} [SailReal real] (x : Fabs.Fields) (s : State)
     (ready : UserReady Fabs.form s) (off : Debug.Off s)
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs})
-    (validTaken : TakenBtiEdge (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
-    (access : FpAccessEdge (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
+    (validTaken : TakenBtiEdge
+     (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
+    (access : FpAccessEdge
+     (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fabs.form.seeIndex s.regs)) :
     NoME (__DecodeExecute (real := real) .__A64 (Fabs.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -351,8 +379,10 @@ theorem fabs_noME {real : Type} [SailReal real] (x : Fabs.Fields) (s : State)
 theorem fneg_noME {real : Type} [SailReal real] (x : Fneg.Fields) (s : State)
     (ready : UserReady Fneg.form s) (off : Debug.Off s)
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs})
-    (validTaken : TakenBtiEdge (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
-    (access : FpAccessEdge (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
+    (validTaken : TakenBtiEdge
+     (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
+    (access : FpAccessEdge
+     (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fneg.form.seeIndex s.regs)) :
     NoME (__DecodeExecute (real := real) .__A64 (Fneg.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -436,24 +466,30 @@ private theorem resultBumps_raises {α : Type} (sites : List Nat) (tail : Effect
   | cons site sites ih => exact ih
 
 private theorem finishing_raises (size : Format) (outcome : BitVec size.bits × Bool)
-    (inexact : Bool) (ctrl : BitVec 64) : RaisesNoSee
-        (ToFixed.finishing size outcome inexact ctrl) := by
+    (inexact : Bool) (ctrl : BitVec 64) : RaisesNoSee (ToFixed.finishing size outcome inexact ctrl)
+        :=
+      by
   unfold ToFixed.finishing
   fp_raises
 
 private theorem fromUnpacked_raises {real : Type} [SailReal real] [SailReal.Laws real]
     (size : Format)
     (fraction : Nat) (mode : ToFixed.Rounding) (unsigned : Bool) (input : FPType × BitVec 1 × real)
-    (ctrl : BitVec 64) : RaisesNoSee
-        (ToFixed.fromUnpacked size fraction mode unsigned input ctrl) := by
+    (ctrl : BitVec 64) : RaisesNoSee (ToFixed.fromUnpacked size fraction mode unsigned input ctrl)
+        :=
+      by
   unfold ToFixed.fromUnpacked
-  iterate 110 (try first | apply resultBumps_raises | exact finishing_raises _ _ _ _ | fp_raise_step)
+  iterate 110 (try first
+      | apply resultBumps_raises
+      | exact finishing_raises _ _ _ _
+      | fp_raise_step)
 
 private theorem floatToInteger_raises {real : Type} [SailReal real] [SailReal.Laws real]
     (fmt size : Format)
     (fraction : Nat) (mode : ToFixed.Rounding) (unsigned : Bool) (source : BitVec fmt.bits)
     (ctrl : BitVec 64) : RaisesNoSee
-        (ToFixed.floatToIntegerScaled (real := real) fmt size fraction mode unsigned source ctrl) := by
+        (ToFixed.floatToIntegerScaled (real := real) fmt size fraction mode unsigned source ctrl) :=
+            by
   unfold ToFixed.floatToIntegerScaled
   iterate 120 (try first | apply resultBumps_raises | exact fromUnpacked_raises _ _ _ _ _ _ |
     exact unpackWithExceptions_raises _ _ _ _ | fp_raise_step)
@@ -478,7 +514,8 @@ theorem toIntProgram_noME {real : Type} [SailReal real] [SailReal.Laws real]
   have eq : (Prog.peek fpcrAt fun fpcr =>
       askMerging (fun _ => fpcr) (fun _ => ToInt.transfer (real := real) fmt size dst src unsigned
         fpcr .towardZero 4196 4197 0)).run t = (value.lower (ToInt.writeback size dst)).run u := by
-    simp only [Prog.run_peek, askMerging_run, ToInt.transfer, BtiStep.run_bumps, value, ctrl, after, u]
+    simp only [Prog.run_peek, askMerging_run, ToInt.transfer, BtiStep.run_bumps, value, ctrl,
+               after, u]
   have raises : RaisesNoSee value := by
     unfold value ToInt.convertAt
     cases size <;> exact floatToInteger_raises _ _ _ _ _ _ _
@@ -493,9 +530,11 @@ theorem fcvtzs_noME {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvt
     (s : State)
     (ready : UserReady Fcvtzs.form s) (off : Debug.Off s)
     (access : FpAccessEdge
-      (BtiStep.bumpsState Fcvtzs.sites {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzs.sites
+       {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState Fcvtzs.sites {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzs.sites
+       {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fcvtzs.form.seeIndex s.regs)) :
     NoME (__DecodeExecute (real := real) .__A64 (Fcvtzs.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -504,7 +543,8 @@ theorem fcvtzs_noME {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvt
   have dispatch : (__DecodeA64 (real := real) s.regs._PC.toNat (Fcvtzs.encode x) : SailM Unit) s =
       (Fcvtzs.tail real bti x).run t := by
     rw [(Fcvtzs.binding x).dispatch real _ s (BtiStep.ready_see Fcvtzs.form s ready)]
-    have runBody := Fcvtzs.decode_run real bti x decoded rfl (ReadyBtiStep.preparedConfig ready _ [])
+    have runBody := Fcvtzs.decode_run real bti x decoded rfl
+        (ReadyBtiStep.preparedConfig ready _ [])
     rw [Fcvtzs.body, Case.ofLawful_prog, BtiStep.run_bumps] at runBody
     exact runBody
   apply decodeProgram_noME (Fcvtzs.encode x) s off _ t dispatch
@@ -524,9 +564,11 @@ theorem fcvtzu_noME {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvt
     (s : State)
     (ready : UserReady Fcvtzu.form s) (off : Debug.Off s)
     (access : FpAccessEdge
-      (BtiStep.bumpsState Fcvtzu.sites {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzu.sites
+       {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState Fcvtzu.sites {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzu.sites
+       {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fcvtzu.form.seeIndex s.regs)) :
     NoME (__DecodeExecute (real := real) .__A64 (Fcvtzu.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -535,7 +577,8 @@ theorem fcvtzu_noME {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvt
   have dispatch : (__DecodeA64 (real := real) s.regs._PC.toNat (Fcvtzu.encode x) : SailM Unit) s =
       (Fcvtzu.tail real bti x).run t := by
     rw [(Fcvtzu.binding x).dispatch real _ s (BtiStep.ready_see Fcvtzu.form s ready)]
-    have runBody := Fcvtzu.decode_run real bti x decoded rfl (ReadyBtiStep.preparedConfig ready _ [])
+    have runBody := Fcvtzu.decode_run real bti x decoded rfl
+        (ReadyBtiStep.preparedConfig ready _ [])
     rw [Fcvtzu.body, Case.ofLawful_prog, BtiStep.run_bumps] at runBody
     exact runBody
   apply decodeProgram_noME (Fcvtzu.encode x) s off _ t dispatch

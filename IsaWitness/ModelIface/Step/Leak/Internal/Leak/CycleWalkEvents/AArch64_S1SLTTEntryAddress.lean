@@ -18,7 +18,9 @@ set_option maxRecDepth 4096
 
 set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_events" in
 source_projection_frame WalkEvents.ArmFull.Functions.AArch64_S1SLTTEntryAddress :
-  (fun (a0 : Int) (a1 : S1TTWParams) (a2 : BitVec 64) (a3 : FullAddress) => AArch64_S1SLTTEntryAddress a0 a1 a2 a3) using eventsObs
+  (fun (a0 : Int) (a1 : S1TTWParams) (a2 : BitVec 64) (a3 : FullAddress) =>
+   AArch64_S1SLTTEntryAddress a0 a1 a2 a3)
+      using eventsObs
 
 end IsaWitness.Std.Leak
 end

@@ -43,7 +43,8 @@ private theorem monitorCheck_normal_or_fault {s : State} {va : BitVec 64} {n : N
   have gpr : acc.acctype = .AccessType_GPR := rfl
   have noLs64 : acc.ls64 = false := rfl
   unfold addressCheck
-  have mk := createAccDescExLDST_run op false false s scope.execEL0 scope.noA32 scope.aa64el0 security scope.aarch64
+  have mk := createAccDescExLDST_run op false false s scope.execEL0 scope.noA32 scope.aa64el0
+      security scope.aarch64
   refine normalOrTaken_bind (normalOrTaken_of_run (⟨acc, _, mk, rfl, rfl⟩ : Runs _ s
     (fun a t => a = acc ∧ t = skipState (accSites s.regs) (bumpState 769 s)))) ?_
   intro a atDescriptor ⟨descriptor, final⟩
@@ -51,7 +52,8 @@ private theorem monitorCheck_normal_or_fault {s : State} {va : BitVec 64} {n : N
   subst atDescriptor
   let prepared := skipState (accSites s.regs) (bumpState 769 s)
   have frame : Frame s prepared := (Store.frame_bump 769 s).trans (frame_skip _ _)
-  have gate := exclusiveAtomicAlignment_run (va := va) (n := n) scope.execEL0 scope.noA32 scope.aa64el0
+  have gate := exclusiveAtomicAlignment_run (va := va) (n := n) scope.execEL0 scope.noA32
+      scope.aa64el0
     memory gpr rfl noLs64 rfl bound frame
   refine normalOrTaken_bind (normalOrTaken_of_run gate) fun fault cut ⟨_, effect⟩ => ?_
   have atCut := frame.trans effect
@@ -60,14 +62,18 @@ private theorem monitorCheck_normal_or_fault {s : State} {va : BitVec 64} {n : N
     have atTranslation := inScope_same_regs_mem scope atCut.1 atCut.2.1
     obtain ⟨ad, u, translated, _, _, _, _, walk, _, faultABI⟩ :=
       translateAddress_with_fault_shape atTranslation (IsAligned__1 va n) n
-    have leafRegs : (leafBase acc (translate c (memOf cut) (accessOf acc (IsAligned__1 va n)) va) cut).regs = cut.regs := by
+    have leafRegs :
+        (leafBase acc (translate c (memOf cut) (accessOf acc (IsAligned__1 va n)) va) cut).regs =
+            cut.regs :=
+      by
       unfold leafBase
       split
       · rw [regsAt_data (by rw [gpr]; rfl)]
       · rfl
     have same : u.regs = s.regs := walk.1.trans (leafRegs.trans atCut.1)
     refine normalOrTaken_bind (normalOrTaken_of_run
-      (⟨ad, u, translated, rfl, rfl⟩ : Runs _ cut fun a t => a = ad ∧ t = u)) fun checked actual ⟨eqDesc, eqState⟩ => ?_
+      (⟨ad, u, translated, rfl,
+        rfl⟩ : Runs _ cut fun a t => a = ad ∧ t = u)) fun checked actual ⟨eqDesc, eqState⟩ => ?_
     subst checked
     subst actual
     exact continuation cut atCut ad u translated faultABI same

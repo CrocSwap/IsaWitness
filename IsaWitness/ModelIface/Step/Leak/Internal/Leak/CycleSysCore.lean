@@ -28,7 +28,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.EodCases.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
-import all ArmFull
+import ArmFull
 
 /-!
 # `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleSys`
@@ -85,7 +85,8 @@ set_option autoImplicit false
 set_option maxHeartbeats 8000000
 set_option maxRecDepth 40000
 
-/-- Release controls bundled without the selector, preserved across pure register-preserving steps. -/
+/-- Release controls bundled without the selector, preserved across pure register-preserving steps.
+    -/
 structure SysCtrl (s1 s2 : State) : Prop where
   el0 : s1.regs.PSTATE.EL = EL0
   tlb : Register.__tlb_enabled.get s1.regs = false
@@ -410,18 +411,24 @@ theorem sync_vmidRead : SyncPair (VMID_read ()) :=
 theorem sync_impdef_podp : SyncPair (__IMPDEF_boolean "Memory system does not supports PoDP") := by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [String.reduceBEq, Bool.false_eq_true, ↓reduceIte]
-  first | exact sync_pure _ | (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
+  first
+      | exact sync_pure _
+      | (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
 
 theorem sync_impdef_pop : SyncPair (__IMPDEF_boolean "Memory system does not supports PoP") := by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [String.reduceBEq, Bool.false_eq_true, ↓reduceIte]
-  first | exact sync_pure _ | (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
+  first
+      | exact sync_pure _
+      | (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
 
-theorem sync_impdef_icTrans : SyncPair
-    (__IMPDEF_boolean "Instruction Cache needs translation") := by
+theorem sync_impdef_icTrans : SyncPair (__IMPDEF_boolean "Instruction Cache needs translation") :=
+  by
   unfold __IMPDEF_boolean ImpDefBool
   simp only [String.reduceBEq, Bool.false_eq_true, ↓reduceIte]
-  first | exact sync_pure _ | (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
+  first
+      | exact sync_pure _
+      | (refine sync_readReg _ (fun h => by unfold UserContentRegsEq at h; rw [h]; rfl))
 
 theorem sync_dcNeedsTrans (opscope : CacheOpScope) :
     SyncPair (DCInstNeedsTranslation opscope) :=
@@ -471,7 +478,8 @@ theorem sync_undef_paSpace (l : ChoiceLabel) : SyncPair (undefined_PASpace l ())
   unfold undefined_PASpace; exact sync_pick_at _ _
 theorem sync_undef_fullAddress (l : ChoiceLabel) : SyncPair (undefined_FullAddress l ()) := by
   unfold undefined_FullAddress
-  exact sync_bind (sync_undef_paSpace _) fun _ => sync_bind (sync_undef_bv_at _ _) fun _ => sync_pure _
+  exact sync_bind (sync_undef_paSpace _) fun _ => sync_bind (sync_undef_bv_at _ _) fun _ =>
+      sync_pure _
 theorem sync_undef_shareability (l : ChoiceLabel) : SyncPair (undefined_Shareability l ()) := by
   unfold undefined_Shareability; exact sync_pick_at _ _
 theorem sync_undef_cachePASpace (l : ChoiceLabel) : SyncPair (undefined_CachePASpace l ()) := by
@@ -532,7 +540,8 @@ theorem sync_undef_cacheRecord (l : ChoiceLabel) : SyncPair (undefined_CacheReco
 
 theorem sync_unknown_shareability : SyncPair (__UNKNOWN_Shareability ()) := by
   unfold __UNKNOWN_Shareability
-  exact sync_bind (sync_occLabel _) fun _ => by unfold undefined_Shareability; exact sync_pick_at _ _
+  exact sync_bind (sync_occLabel _) fun _ => by unfold undefined_Shareability; exact sync_pick_at _
+      _
 
 theorem sync_unknown_fullAddress : SyncPair (__UNKNOWN_FullAddress ()) := by
   unfold __UNKNOWN_FullAddress
@@ -565,12 +574,14 @@ theorem checked_genMpam (kind : AccessType) (el : BitVec 2) :
 
 theorem sync_newAccDesc_dc : SyncPair (NewAccDesc .AccessType_DC) := by
   refine syncPair_of_checked_proj ?_ (sysFrame_newAccDesc .AccessType_DC)
-  exact checkedNewDescriptorFromQueries .AccessType_DC C6WalkQueryLeaf.ArmFull.Functions.SecurityStateAtEL
+  exact checkedNewDescriptorFromQueries .AccessType_DC
+      C6WalkQueryLeaf.ArmFull.Functions.SecurityStateAtEL
     (checkedCurrentMPAM .AccessType_DC (checked_genMpam .AccessType_DC))
 
 theorem sync_newAccDesc_ic : SyncPair (NewAccDesc .AccessType_IC) := by
   refine syncPair_of_checked_proj ?_ (sysFrame_newAccDesc .AccessType_IC)
-  exact checkedNewDescriptorFromQueries .AccessType_IC C6WalkQueryLeaf.ArmFull.Functions.SecurityStateAtEL
+  exact checkedNewDescriptorFromQueries .AccessType_IC
+      C6WalkQueryLeaf.ArmFull.Functions.SecurityStateAtEL
     (checkedCurrentMPAM .AccessType_IC (checked_genMpam .AccessType_IC))
 
 theorem sync_createAccDescDC (cache : CacheRecord) : SyncPair (CreateAccDescDC cache) := by
@@ -672,7 +683,9 @@ theorem createAccDescDC_el {cache : CacheRecord} {s t : State} {ad : AccessDescr
   simp only [Bind.bind, EStateM.bind] at h
   cases h1 : NewAccDesc .AccessType_DC s with
   | error e u => rw [h1] at h; cases h
-  | ok a0 u1 => rw [h1] at h; simp only [Pure.pure, EStateM.pure] at h; cases h; dsimp only; exact newAccDesc_el hel h1
+  | ok a0 u1 => rw [h1] at h; simp only [Pure.pure,
+                                         EStateM.pure] at h; cases h; dsimp only; exact
+                                         newAccDesc_el hel h1
 
 theorem createAccDescIC_el {cache : CacheRecord} {s t : State} {ad : AccessDescriptor}
     (hel : s.regs.PSTATE.EL = EL0) (h : CreateAccDescIC cache s = .ok ad t) : ad.el = EL0 := by
@@ -680,7 +693,9 @@ theorem createAccDescIC_el {cache : CacheRecord} {s t : State} {ad : AccessDescr
   simp only [Bind.bind, EStateM.bind] at h
   cases h1 : NewAccDesc .AccessType_IC s with
   | error e u => rw [h1] at h; cases h
-  | ok a0 u1 => rw [h1] at h; simp only [Pure.pure, EStateM.pure] at h; cases h; dsimp only; exact newAccDesc_el hel h1
+  | ok a0 u1 => rw [h1] at h; simp only [Pure.pure,
+                                         EStateM.pure] at h; cases h; dsimp only; exact
+                                         newAccDesc_el hel h1
 
 theorem cacheOp_run (c : CacheRecord) (s : State) :
     CACHE_OP c s = .ok () { s with events := s.events.push (.cacheOp c) } := rfl

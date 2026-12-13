@@ -6,7 +6,6 @@ public import IsaWitness.ModelIface.Step.ExceptionEntryAgreementDefs
 public import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionAbortSyndromeAgreement
 public import IsaWitness.ModelIface.Step.Projection.Internal.RegisterAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -14,13 +13,17 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionAbortAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions Fault GPCF
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 open IsaWitness.Std.UserView.RegisterAgreement
 set_option autoImplicit false
 set_option maxHeartbeats 3500000
 set_option maxRecDepth 24000
 
 @[expose] public section
+
+@[expose] def reads : List Loc :=
+  .field ._PC :: (ExceptionAbortSyndromeAgreement.reads ++ ExceptionEntryAgreement.reads)
 
 end
 end IsaWitness.Std.UserView.ExceptionAbortAgreement

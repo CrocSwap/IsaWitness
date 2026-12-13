@@ -10,8 +10,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SysTableCore.De
 /-!
 # C1: an EL0 `MRS` of a feature-ID register takes the EC 0x18 trap
 
-`AArch64_SysRegRead 3 0 0 CRm op2 Rt` draws its two oracle values, reads `Xt`, dispatches on the encoding, and
-post-processes. At the feature-ID encodings at EL0 the dispatched handler ends in the exception entry
+`AArch64_SysRegRead 3 0 0 CRm op2 Rt` draws its two oracle values, reads `Xt`, dispatches on the
+    encoding, and
+post-processes. At the feature-ID encodings at EL0 the dispatched handler ends in the exception
+    entry
 (`autoGen_lead`), which never returns normally, so the whole read ends in that entry's result.
 -/
 
@@ -28,7 +30,8 @@ set_option autoImplicit false
 set_option maxRecDepth 30000
 set_option maxHeartbeats 4000000
 
-/-- The outer read with its feature-ID prechecks reduced: two draws, the `Xt` read, the handler, a tail. -/
+/-- The outer read with its feature-ID prechecks reduced: two draws, the `Xt` read, the handler, a
+    tail. -/
 private def withTail (rt : BitVec 5) (body : BitVec 2 → SailM Unit)
     (tail : Int → Int → BitVec 64 → SailME Unit Unit) : SailM Unit :=
   SailME.run do
@@ -39,7 +42,8 @@ private def withTail (rt : BitVec 5) (body : BitVec 2 → SailM Unit)
     body pst.EL
     tail i n temp
 
-/-- Any error of the handler is the error of the whole read (as `MrsRead.withTail_error`, for every error). -/
+/-- Any error of the handler is the error of the whole read (as `MrsRead.withTail_error`, for every
+    error). -/
 private theorem withTail_error (rt : BitVec 5) (body : BitVec 2 → SailM Unit)
     (tail : Int → Int → BitVec 64 → SailME Unit Unit) (s finish : State) (err : Error exception)
     (stops : body s.regs.PSTATE.EL (skipState [2895,2896] s) = .error err finish) :
@@ -102,7 +106,8 @@ theorem idRegMrsTrap : IdRegMrsTrap := by
   have hs' : s'.regs = s.regs ∧ s'.mem = s.mem :=
     ⟨same'.1.trans hsu.1, same'.2.1.trans hsu.2.1⟩
   refine ⟨record, s', hty, hsyn', hs'.1, hs'.2, ?_⟩
-  cases hr : AArch64_TakeException (el0TrapTarget e2 (Register.HCR_EL2.get s.regs)) record s.regs._PC 0 s' with
+  cases hr : AArch64_TakeException (el0TrapTarget e2 (Register.HCR_EL2.get s.regs)) record
+      s.regs._PC 0 s' with
   | ok v w => exact absurd hr (UserView.Decode.takeException_noOk _ _ _ _ s' v w)
   | error err fin =>
     apply sysRegRead_error _ _ rt s fin err

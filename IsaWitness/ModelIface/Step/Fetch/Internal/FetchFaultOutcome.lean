@@ -36,7 +36,8 @@ private theorem fetchExternalSync (s : State) (fault : FaultRecord) :
 
 private theorem fetchExternalSyncChoice (s : State) (status : PhysMemRetStatus) (write : Bool)
     (addr : AddressDescriptor) (size : Int) (acc : AccessDescriptor) :
-    FetchOutcome s (IsExternalAbortTakenSynchronously status write addr size acc) (fun _ => True) := by
+    FetchOutcome s (IsExternalAbortTakenSynchronously status write addr size acc) (fun _ => True) :=
+      by
   unfold IsExternalAbortTakenSynchronously __UNKNOWN_boolean
   exact outcome_of_frameOk s (FrameOk.bind (FrameOk.occ _) FrameOk.undefBool)
 

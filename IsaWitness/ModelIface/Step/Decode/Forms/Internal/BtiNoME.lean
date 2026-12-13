@@ -39,10 +39,12 @@ theorem decodeA64_bti_outcome_at {F real : Type} [SailReal real] {form : Form}
     let actual := __DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (encode x) s
     ((featureAt after.regs .FEAT_BTI = false ∨ btiFault after = false) ∧ actual = body x after) ∨
       (featureAt after.regs .FEAT_BTI = true ∧ btiFault after = true ∧
-        actual = EStateM.bind (AArch64_BranchTargetException (pcBits after)) (fun _ => body x) after) := by
+        actual = EStateM.bind (AArch64_BranchTargetException (pcBits after)) (fun _ => body x)
+          after) := by
   let after := BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}
   let decode := __DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (encode x)
-  have direct : decode s = EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => body x) after := dispatch
+  have direct : decode s = EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => body x) after :=
+    dispatch
   have regs : after.regs = Register.SEE.set form.seeIndex s.regs := BtiStep.bumpsState_regs _ _
   have nrw : after.regs.PSTATE.nRW = 0#1 := by rw [regs]; exact ready.aarch64
   have aa64 : featureAt after.regs .FEAT_AA64EL0 = true := by rw [regs]; exact ready.aa64el0
@@ -52,7 +54,8 @@ theorem decodeA64_bti_outcome_at {F real : Type} [SailReal real] {form : Form}
   | true =>
     simp only [EStateM.bind, eod_on_btc after bti nrw aa64, btc_run after bti nrw aa64] at direct
     cases fault : btiFault after with
-    | false => exact Or.inl ⟨Or.inr rfl, by simp only [direct, fault, Bool.false_eq_true, ↓reduceIte]⟩
+    | false => exact Or.inl ⟨Or.inr rfl, by simp only [direct, fault, Bool.false_eq_true,
+                                                       ↓reduceIte]⟩
     | true =>
       have taken : decode s = EStateM.bind
           (AArch64_BranchTargetException (pcBits after)) (fun _ => body x) after := by
@@ -72,12 +75,14 @@ theorem noME_a64_bti_at_of_guard {F real : Type} [SailReal real] {form : Form}
       NoME (body x) after ∧ NoSee (body x after))
     (taken : let after := BtiStep.bumpsState sites { s with regs := Register.SEE.set form.seeIndex s.regs }
       featureAt after.regs .FEAT_BTI = true → btiFault after = true →
-      ∃ e t, AArch64_BranchTargetException (pcBits after) after = .error (.User e) t ∧ IsSEE e = false) :
+      ∃ e t, AArch64_BranchTargetException (pcBits after) after = .error (.User e) t ∧ IsSEE e =
+          false) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let after := BtiStep.bumpsState sites { s with regs := Register.SEE.set form.seeIndex s.regs }
   let decode := __DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (encode x)
   have checked : NoME decode s ∧ NoSee (decode s) := by
-    rcases decodeA64_bti_outcome_at x s ready dispatch with ⟨ordinaryGuard, result⟩ | ⟨bti, fault, result⟩
+    rcases decodeA64_bti_outcome_at x s ready dispatch with ⟨ordinaryGuard, result⟩
+                                                            | ⟨bti, fault, result⟩
     · have actual : decode s = body x after := result
       refine ⟨noME_iff.2 ?_, by rw [actual]; exact (ordinary ordinaryGuard).2⟩
       intro error final failed
@@ -86,7 +91,8 @@ theorem noME_a64_bti_at_of_guard {F real : Type} [SailReal real] {form : Form}
       have atTaken : decode s = EStateM.bind
           (AArch64_BranchTargetException (pcBits after)) (fun _ => body x) after := result
       have outcome : decode s = .error (.User e) final := by
-        have edge : AArch64_BranchTargetException (pcBits after) after = .error (.User e) final := exceptional
+        have edge : AArch64_BranchTargetException (pcBits after) after = .error (.User e) final :=
+          exceptional
         rw [atTaken]
         simp only [EStateM.bind, edge]
       refine ⟨noME_iff.2 ?_, by rw [outcome]; exact noSee⟩
@@ -111,7 +117,8 @@ theorem noME_a64_bti_at {F real : Type} [SailReal real] {form : Form}
       NoME (body x) after ∧ NoSee (body x after))
     (taken : let after := BtiStep.bumpsState sites { s with regs := Register.SEE.set form.seeIndex s.regs }
       featureAt after.regs .FEAT_BTI = true → btiFault after = true →
-      ∃ e t, AArch64_BranchTargetException (pcBits after) after = .error (.User e) t ∧ IsSEE e = false) :
+      ∃ e t, AArch64_BranchTargetException (pcBits after) after = .error (.User e) t ∧ IsSEE e =
+          false) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s :=
   noME_a64_bti_at_of_guard x s ready off dispatch (fun _ => ordinary) taken
 
@@ -125,7 +132,8 @@ theorem noME_a64_bti {F real : Type} [SailReal real] {form : Form}
       NoME (body x) after ∧ NoSee (body x after))
     (taken : let after := BtiStep.bumpsState sites { s with regs := Register.SEE.set form.seeIndex s.regs }
       featureAt after.regs .FEAT_BTI = true → btiFault after = true →
-      ∃ e t, AArch64_BranchTargetException (pcBits after) after = .error (.User e) t ∧ IsSEE e = false) :
+      ∃ e t, AArch64_BranchTargetException (pcBits after) after = .error (.User e) t ∧ IsSEE e =
+          false) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s :=
   noME_a64_bti_at x s ready off
     (dispatch real x _ s (BtiStep.ready_see form s ready)) ordinary taken

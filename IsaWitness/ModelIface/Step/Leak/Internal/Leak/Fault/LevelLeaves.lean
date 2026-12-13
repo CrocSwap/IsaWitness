@@ -6,7 +6,8 @@ public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL IsaWitness.Std.Kit.Closure.WKeep
+open IsaWitness.Std IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+    IsaWitness.Std.Kit.Closure.WKeep
 namespace IsaWitness.Std.Leak.AtEL
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -15,7 +16,8 @@ set_option Elab.async false
 scoped macro "level_route" : tactic => `(tactic| repeat'
   first
   | (ev_head ELUsingAArch32; apply keepUsing; decide)
-  | (ev_head ite; simp (config := { decide := true }) only [ite_true, ite_false, Bool.false_eq_true, ↓reduceIte])
+  | (ev_head ite;
+     simp (config := { decide := true }) only [ite_true, ite_false, Bool.false_eq_true, ↓reduceIte])
   | rl_heads Keep.closed resolving wk_reg
   | ev_known IsaWitness.Std.Leak.AtEL.Known
   | rl_prims Keep.closed resolving wk_reg
@@ -35,7 +37,9 @@ public theorem Known.ArmFull.Functions.undefined_S1TTWParams (l : ChoiceLabel) (
     Keep (_root_.ArmFull.Functions.undefined_S1TTWParams l u) := by
   rw [Keep.iff]
   exact of_eq level _ fun _ _ => rfl
-public theorem Known.ArmFull.Functions.EL2Enabled (u : Unit) : Keep (_root_.ArmFull.Functions.EL2Enabled u) := by
+public theorem Known.ArmFull.Functions.EL2Enabled (u : Unit) : Keep
+    (_root_.ArmFull.Functions.EL2Enabled u) :=
+  by
   unfold _root_.ArmFull.Functions.EL2Enabled
   level_route
 

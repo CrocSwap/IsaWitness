@@ -12,9 +12,12 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 /-!
 # The projection theorem for the model's decode-execute
 
-`witness_projStep`: for a form bundle `W : FormWitness form` (v2.4: `W.step : W.spec.Step`, lawful or not), a
-liftable effect list and a call interpretation whose handler is Sail's own (`I.H c = c.run` for every call), two runs of the
-model's `__DecodeA64` on the form's encoding, from ready states that agree on `V` and are `M`-related, end related.
+`witness_projStep`: for a form bundle `W : FormWitness form`
+    (v2.4: `W.step : W.spec.Step`, lawful or not), a
+liftable effect list and a call interpretation whose handler is Sail's own
+    (`I.H c = c.run` for every call), two runs of the
+model's `__DecodeA64` on the form's encoding, from ready states that agree on `V` and are
+    `M`-related, end related.
 The carrier carries `SailReal.Laws` (needed when `W.spec.lawful`; harmless otherwise).
 -/
 
@@ -61,8 +64,10 @@ theorem witness_projStep (P : LiftProfile) {form : Form} (W : FormWitness form)
     (h : liftable P W.spec W.effects = true) {V : List Loc} (I : Interp V P.calls)
         (hH : ∀ {α : Type} (c : Call α), I.H c = c.run)
     (hV : ∀ l ∈ readClass P W.spec, l ∈ V) (hov : OverlapOK V (writeClass P)) :
-    ∀ c ∈ W.spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : W.spec.Fields) (pc : Int)
-      (s s' : State), UserReady form s → UserReady form s' → c.ctx.Holds s.regs → c.ctx.Holds s'.regs →
+    ∀ c ∈ W.spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : W.spec.Fields)
+        (pc : Int)
+      (s s' : State), UserReady form s → UserReady form s' → c.ctx.Holds s.regs → c.ctx.Holds
+          s'.regs →
       Agree V s.regs s'.regs → I.M s s' →
       ResRel V I.M ((__DecodeA64 (real := real) pc (W.spec.encode x) : SailM Unit) s)
         ((__DecodeA64 (real := real) pc (W.spec.encode x) : SailM Unit) s') := by

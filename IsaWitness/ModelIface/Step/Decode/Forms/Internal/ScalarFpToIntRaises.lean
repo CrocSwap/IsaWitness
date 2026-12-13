@@ -31,22 +31,27 @@ private theorem resultBumps_safe {α : Type} (sites : List Nat) (tail : Effects 
   | cons site sites ih => exact ih
 
 private theorem finishing_safe (size : Format) (outcome : BitVec size.bits × Bool)
-    (inexact : Bool) (ctrl : BitVec 64) : SafeRaises
-        (ToFixed.finishing size outcome inexact ctrl) := by
+    (inexact : Bool) (ctrl : BitVec 64) : SafeRaises (ToFixed.finishing size outcome inexact ctrl)
+        :=
+      by
   unfold ToFixed.finishing
   repeat' fp_value_safe_step
 
 private theorem fromUnpacked_safe {real : Type} [SailReal real] [SailReal.Laws real] (size : Format)
     (fraction : Nat) (mode : ToFixed.Rounding) (unsigned : Bool) (input : FPType × BitVec 1 × real)
-    (ctrl : BitVec 64) : SafeRaises
-        (ToFixed.fromUnpacked size fraction mode unsigned input ctrl) := by
+    (ctrl : BitVec 64) : SafeRaises (ToFixed.fromUnpacked size fraction mode unsigned input ctrl) :=
+      by
   unfold ToFixed.fromUnpacked
-  iterate 110 (try first | apply resultBumps_safe | exact finishing_safe _ _ _ _ | fp_value_safe_step)
+  iterate 110 (try first
+      | apply resultBumps_safe
+      | exact finishing_safe _ _ _ _
+      | fp_value_safe_step)
 
 theorem floatToInteger_safe {real : Type} [SailReal real] [SailReal.Laws real] (fmt size : Format)
     (fraction : Nat) (mode : ToFixed.Rounding) (unsigned : Bool) (source : BitVec fmt.bits)
     (ctrl : BitVec 64) : SafeRaises
-        (ToFixed.floatToIntegerScaled (real := real) fmt size fraction mode unsigned source ctrl) := by
+        (ToFixed.floatToIntegerScaled (real := real) fmt size fraction mode unsigned source ctrl) :=
+            by
   unfold ToFixed.floatToIntegerScaled
   iterate 120 (try first | apply resultBumps_safe | exact fromUnpacked_safe _ _ _ _ _ _ |
     exact unpackWithExceptions_safe _ _ _ _ | fp_value_safe_step)

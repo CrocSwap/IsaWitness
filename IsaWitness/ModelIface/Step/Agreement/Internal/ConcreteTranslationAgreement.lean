@@ -30,8 +30,8 @@ theorem toRequires {α : Type} {p : SailM α}
 theorem closed : ClosedRL (Agree ConcreteTranslationScope.reads) @Agreement :=
   actionRequires_closed ConcreteTranslationScope.reads
 
-private theorem abortIn (l : Loc)
-    (h : l ∈ ExceptionAbortAgreement.reads) : l ∈ ConcreteTranslationScope.reads :=
+private theorem abortIn (l : Loc) (h : l ∈ ExceptionAbortAgreement.reads) : l ∈
+    ConcreteTranslationScope.reads :=
   List.mem_append_left _ (List.mem_append_left _ h)
 
 private theorem descriptorIn (l : Loc) (h : l ∈ ConcreteMemoryDescriptorAgreement.reads) :
@@ -42,8 +42,8 @@ theorem pstateIn (l : Loc) (h : l ∈ Mem.CallFootprintCore.allPStateLocs) :
   (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))
 
 private theorem use {α : Type} {p : SailM α} {rs : List Loc}
-    (h : ActionRequires rs p)
-        (hr : ∀ l ∈ rs, l ∈ ConcreteTranslationScope.reads) : Agreement p := by
+    (h : ActionRequires rs p) (hr : ∀ l ∈ rs, l ∈ ConcreteTranslationScope.reads) : Agreement p :=
+      by
   show ActionRequires ConcreteTranslationScope.reads _
   unfold ActionRequires
   intro V hs
@@ -88,7 +88,8 @@ theorem Leaf.ArmFull.Functions.NewAccDesc (acc : AccessType) : Agreement (NewAcc
   use (ConcreteMemoryDescriptorAgreement.newDescriptor acc) descriptorIn
 
 theorem Leaf.ArmFull.Functions.GenMPAMatEL (acc : AccessType) (el : BitVec 2) :
-    Agreement (GenMPAMatEL acc el) := use (ConcreteMemoryDescriptorAgreement.mpamAtEL acc el) descriptorIn
+    Agreement (GenMPAMatEL acc el) :=
+      use (ConcreteMemoryDescriptorAgreement.mpamAtEL acc el) descriptorIn
 
 private theorem debugIn (l : Loc) (h : l ∈ ExceptionDebugAgreement.enableReads) :
     l ∈ ConcreteTranslationScope.reads := abortIn l (List.mem_cons_of_mem _

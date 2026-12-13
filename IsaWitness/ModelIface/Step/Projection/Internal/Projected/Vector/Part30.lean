@@ -14,26 +14,34 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 open IsaWitness.Std.UserView
 set_option autoImplicit false
 
-theorem IsaWitness.Std.Forms.VectorLogical.OrrImm.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorLogical.OrrImm.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorLogical.OrrImm.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorLogical.OrrImm.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorLogical.OrrImm.witness.spec IsaWitness.Std.Forms.VectorLogical.OrrImm.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorLogical.OrrReg.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorLogical.OrrReg.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorLogical.OrrReg.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorLogical.OrrReg.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorLogical.OrrReg.witness.spec IsaWitness.Std.Forms.VectorLogical.OrrReg.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorPermute.Ext.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorPermute.Ext.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorPermute.Ext.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorPermute.Ext.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorPermute.Ext.witness.spec IsaWitness.Std.Forms.VectorPermute.Ext.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorPermute.Trn1.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorPermute.Trn1.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorPermute.Trn1.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorPermute.Trn1.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorPermute.Trn1.witness.spec IsaWitness.Std.Forms.VectorPermute.Trn1.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorPermute.Trn2.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorPermute.Trn2.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorPermute.Trn2.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorPermute.Trn2.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorPermute.Trn2.witness.spec IsaWitness.Std.Forms.VectorPermute.Trn2.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorPermute.Uzp1.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorPermute.Uzp1.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorPermute.Uzp1.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorPermute.Uzp1.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorPermute.Uzp1.witness.spec IsaWitness.Std.Forms.VectorPermute.Uzp1.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorPermute.Uzp2.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorPermute.Uzp2.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorPermute.Uzp2.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorPermute.Uzp2.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorPermute.Uzp2.witness.spec IsaWitness.Std.Forms.VectorPermute.Uzp2.witness.effects (by decide +kernel)
 
-theorem IsaWitness.Std.Forms.VectorPermute.Zip1.projStep : ProjectedForm v1Profile IsaWitness.Std.Forms.VectorPermute.Zip1.witness.spec :=
+theorem IsaWitness.Std.Forms.VectorPermute.Zip1.projStep : ProjectedForm v1Profile
+    IsaWitness.Std.Forms.VectorPermute.Zip1.witness.spec :=
   @liftable_projStep v1Profile _ IsaWitness.Std.Forms.VectorPermute.Zip1.witness.spec IsaWitness.Std.Forms.VectorPermute.Zip1.witness.effects (by decide +kernel)

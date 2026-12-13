@@ -16,7 +16,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionAdapterAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 open IsaWitness.Std.SimdAccess IsaWitness.Std.Regime
 open IsaWitness.Std.UserView (ResRel agree_mono')
 set_option autoImplicit false
@@ -51,7 +52,8 @@ theorem EnableAuto.ArmFull.Functions.EL2Enabled (u : Unit) : EnableAgreement (EL
   exact el2Enabled_agreement (useEnableRegimeReads mem)
 
 theorem EnableAuto.ArmFull.Functions.ELUsingAArch32 (el : BitVec 2) : EnableAgreement
-    (ELUsingAArch32 el) := by
+    (ELUsingAArch32 el) :=
+  by
   show ActionRequires enableReads _
   unfold ActionRequires
   intro V mem
@@ -177,8 +179,8 @@ theorem EnableAuto.ArmFull.Functions.HaveAArch64 (u : Unit) : EnableAgreement (H
   unfold _root_.ArmFull.Functions.HaveAArch64
   enable_step
 
-theorem EnableAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : EnableAgreement
-    (UsingAArch32 u) := by
+theorem EnableAuto.ArmFull.Functions.UsingAArch32 (u : Unit) : EnableAgreement (UsingAArch32 u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.UsingAArch32
   enable_step
@@ -216,59 +218,66 @@ theorem EnableAuto.ArmFull.Functions.ThisInstr (u : Unit) : EnableAgreement (Thi
   unfold _root_.ArmFull.Functions.ThisInstr
   adaptor_step
 
-theorem EnableAuto.ArmFull.Functions.ThisInstrAddr (n : Nat) : EnableAgreement
-    (ThisInstrAddr n) := by
+theorem EnableAuto.ArmFull.Functions.ThisInstrAddr (n : Nat) : EnableAgreement (ThisInstrAddr n) :=
+  by
   unfold _root_.ArmFull.Functions.ThisInstrAddr
   adaptor_step
 
 theorem EnableAuto.ArmFull.Functions.ThisInstrLength (u : Unit) : EnableAgreement
-    (ThisInstrLength u) := by
+    (ThisInstrLength u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.ThisInstrLength
   adaptor_step
 
-theorem EnableAuto.ArmFull.Functions.NextInstrAddr (n : Nat) : EnableAgreement
-    (NextInstrAddr n) := by
+theorem EnableAuto.ArmFull.Functions.NextInstrAddr (n : Nat) : EnableAgreement (NextInstrAddr n) :=
+  by
   unfold _root_.ArmFull.Functions.NextInstrAddr
   adaptor_step
 
 theorem EnableAuto.ArmFull.Functions.ConditionHolds (cond : BitVec 4) : EnableAgreement
-    (ConditionHolds cond) := by
+    (ConditionHolds cond) :=
+  by
   unfold _root_.ArmFull.Functions.ConditionHolds
   adaptor_step
 
 theorem EnableAuto.ArmFull.Functions.AArch32_CurrentCond (u : Unit) : EnableAgreement
-    (AArch32_CurrentCond u) := by
+    (AArch32_CurrentCond u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.AArch32_CurrentCond
   adaptor_step
 
 theorem EnableAuto.ArmFull.Functions.ConditionSyndrome (u : Unit) : EnableAgreement
-    (ConditionSyndrome u) := by
+    (ConditionSyndrome u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.ConditionSyndrome
   simp only [fixedTrapCondition, pure_bind, Bool.false_eq_true, ite_false]
   adaptor_step
 
 theorem EnableAuto.ArmFull.Functions.ExceptionSyndrome (e : Exception) : EnableAgreement
-    (ExceptionSyndrome e) := by
+    (ExceptionSyndrome e) :=
+  by
   unfold _root_.ArmFull.Functions.ExceptionSyndrome
   adaptor_step
 
-theorem EnableAuto.ArmFull.Functions.AArch64_SystemAccessTrapSyndrome (instr : BitVec 32)
-    (ec : Int) :
+theorem EnableAuto.ArmFull.Functions.AArch64_SystemAccessTrapSyndrome (instr : BitVec 32) (ec : Int)
+    :
     EnableAgreement (AArch64_SystemAccessTrapSyndrome instr ec) := by
   unfold _root_.ArmFull.Functions.AArch64_SystemAccessTrapSyndrome
   adaptor_step
 
 theorem EnableAuto.ArmFull.Functions.AArch32_ITAdvance (u : Unit) : EnableAgreement
-    (AArch32_ITAdvance u) := by
+    (AArch32_ITAdvance u) :=
+  by
   cases u
   unfold _root_.ArmFull.Functions.AArch32_ITAdvance
   adaptor_step
 
 theorem EnableAuto.ArmFull.Functions.DebugTargetFrom (s : SecurityState) : EnableAgreement
-    (DebugTargetFrom s) := by
+    (DebugTargetFrom s) :=
+  by
   unfold _root_.ArmFull.Functions.DebugTargetFrom
   adaptor_step
 
@@ -299,15 +308,15 @@ theorem systemTrapQuery
   entry_adapter entry
 
 theorem supervisorCallQuery
-    (entry : (∀ el e pc off, EnableAgreement (AArch64_TakeException el e pc off)))
-        (imm : BitVec 16) :
+    (entry : (∀ el e pc off, EnableAgreement (AArch64_TakeException el e pc off))) (imm : BitVec 16)
+        :
     EnableAgreement (AArch64_CallSupervisor imm) := by
   unfold AArch64_CallSupervisor
   entry_adapter entry
 
 theorem softwareBreakpointQuery
-    (entry : (∀ el e pc off, EnableAgreement (AArch64_TakeException el e pc off)))
-        (imm : BitVec 16) :
+    (entry : (∀ el e pc off, EnableAgreement (AArch64_TakeException el e pc off))) (imm : BitVec 16)
+        :
     EnableAgreement (AArch64_SoftwareBreakpoint imm) := by
   unfold AArch64_SoftwareBreakpoint
   entry_adapter entry
@@ -319,8 +328,8 @@ theorem stackAlignmentFaultQuery
   entry_adapter entry
 
 theorem branchTargetFaultQuery
-    (entry : (∀ el e pc off, EnableAgreement (AArch64_TakeException el e pc off)))
-        (va : BitVec 52) :
+    (entry : (∀ el e pc off, EnableAgreement (AArch64_TakeException el e pc off))) (va : BitVec 52)
+        :
     EnableAgreement (AArch64_BranchTargetException va) := by
   unfold AArch64_BranchTargetException
   entry_adapter entry
@@ -338,8 +347,8 @@ theorem fpAccessTrapQuery
   entry_adapter entry
 
 theorem supervisorTrapQuery
-    (entry : (∀ el e pc off, EnableAgreement (AArch64_TakeException el e pc off)))
-        (imm : BitVec 16) :
+    (entry : (∀ el e pc off, EnableAgreement (AArch64_TakeException el e pc off))) (imm : BitVec 16)
+        :
     EnableAgreement (AArch64_CheckForSVCTrap imm) := by
   unfold AArch64_CheckForSVCTrap
   entry_adapter entry
@@ -350,7 +359,8 @@ private theorem promote {α : Type} {p : SailM α} {V : List Loc}
   actionRequires_run hp mem
 
 private theorem entryAgreement :
-    (∀ el e pc off, EnableAgreement (AArch64_TakeException el e pc off)) := by
+    (∀ el e pc off, EnableAgreement (AArch64_TakeException el e pc off)) :=
+  by
   intro el e pc off
   show ActionRequires enableReads _
   unfold ActionRequires
@@ -359,42 +369,50 @@ private theorem entryAgreement :
     (fun l h => mem l (List.mem_append_right _ h)) el e pc off
 
 theorem systemTrap {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (el : BitVec 2) (ec : Int) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (AArch64_SystemAccessTrap el ec) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (AArch64_SystemAccessTrap el ec) :=
   promote (systemTrapQuery entryAgreement el ec) mem
 
 
 theorem supervisorCall {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (imm : BitVec 16) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (AArch64_CallSupervisor imm) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (AArch64_CallSupervisor imm) :=
   promote (supervisorCallQuery entryAgreement imm) mem
 
 
 theorem softwareBreakpoint {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (imm : BitVec 16) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (AArch64_SoftwareBreakpoint imm) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (AArch64_SoftwareBreakpoint imm) :=
   promote (softwareBreakpointQuery entryAgreement imm) mem
 
 
 theorem stackAlignmentFault {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V)  :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (AArch64_SPAlignmentFault ()) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (AArch64_SPAlignmentFault ()) :=
   promote (stackAlignmentFaultQuery entryAgreement ) mem
 
 
 theorem branchTargetFault {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (va : BitVec 52) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (AArch64_BranchTargetException va) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (AArch64_BranchTargetException va) :=
   promote (branchTargetFaultQuery entryAgreement va) mem
 
 
 theorem undefinedFault {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V)  :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (AArch64_UndefinedFault ()) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (AArch64_UndefinedFault ()) :=
   promote (undefinedFaultQuery entryAgreement ) mem
 
 
 theorem fpAccessTrap {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (el : BitVec 2) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (AArch64_AdvSIMDFPAccessTrap el) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (AArch64_AdvSIMDFPAccessTrap el) :=
   promote (fpAccessTrapQuery entryAgreement el) mem
 
 
 theorem supervisorTrap {V : List Loc} (mem : ∀ l ∈ enableReads, l ∈ V) (imm : BitVec 16) :
-    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs (AArch64_CheckForSVCTrap imm) :=
+    IsaWitness.Std.UserView.ActionAgreement V IsaWitness.Std.UserView.SameNonRegs
+        (AArch64_CheckForSVCTrap imm) :=
   promote (supervisorTrapQuery entryAgreement imm) mem
 
 

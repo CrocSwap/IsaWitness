@@ -18,7 +18,9 @@ set_option maxRecDepth 4096
 
 set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.Leak.occLabel_events" in
 source_projection_frame WalkEvents.ArmFull.Functions.undefined_PhysMemRetStatus :
-  (fun (a0 : Sail.ConcurrencyInterfaceV1.ChoiceLabel) (a1 : Unit) => undefined_PhysMemRetStatus a0 a1) using eventsObs
+  (fun (a0 : Sail.ConcurrencyInterfaceV1.ChoiceLabel) (a1 : Unit) => undefined_PhysMemRetStatus a0
+   a1)
+      using eventsObs
 
 end IsaWitness.Std.Leak
 end

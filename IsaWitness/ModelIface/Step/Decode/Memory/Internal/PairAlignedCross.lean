@@ -54,24 +54,28 @@ private theorem read2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 
     rw [LdstKit.bigEndian_run s scope.execEL0 scope.aarch64 scope.noA32 scope.aa64el0] at little
     exact Option.some.inj little
   have quantityFalse :
-      (Align_bits (BitVec.subInt (BitVec.addInt va (n : Int)) 1) 16 == Align_bits va 16) = false := by
+      (Align_bits (BitVec.subInt (BitVec.addInt va (n : Int)) 1) 16 == Align_bits va 16) = false :=
+        by
     unfold inQuantity16 at crosses
     simpa using crosses
   unfold Mem_read__2
   dsimp only
-  simp only [modelAligned, noHalves, Bool.false_eq_true, Bool.not_true, ite_false, ite_true, pure_bind]
+  simp only [modelAligned, noHalves, Bool.false_eq_true, Bool.not_true, ite_false, ite_true,
+             pure_bind]
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.frameOk (FrameOk.bind (FrameOk.occ 1640) (fun label => FrameOk.undefConstraint label))
       (fun _ _ f => f))) fun _ t f1 => ?_
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.frameOk (FrameOk.bind (FrameOk.occ 1641)
       (fun label => FrameOk.map (Sail.BitVec.castWidth (m := n * 8))
-        (FrameOk.undefBvAt label (Sail.Int.toNatChecked ((n : Int) * 8))))) (fun _ _ f => f))) fun _ u f2 => ?_
+        (FrameOk.undefBvAt label (Sail.Int.toNatChecked ((n : Int) * 8))))) (fun _ _ f => f))) fun _
+        u f2 => ?_
   have pref := f1.trans f2
   have lseOn : HaveLSE2Ext () u = .ok true u := by
     rw [HaveLSE2Ext, feature_run, pref.1, memory.lse2]
   have short : ((n : Int) ≤b 16) = true := by rcases width with rfl | rfl <;> rfl
-  have tested : (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false : SailM Bool) u =
+  have tested :
+      (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false : SailM Bool) u =
       .ok false u := by
     rw [bind_okS lseOn]
     simp only [ite_true]
@@ -81,7 +85,8 @@ private theorem read2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 
     rfl
   try rw [bind_assoc]
   refine normalOrTaken_bind (normalOrTaken_of_run
-    (⟨false, u, tested, rfl, rfl⟩ : Runs (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false)
+    (⟨false, u, tested, rfl,
+      rfl⟩ : Runs (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false)
       u (fun b next => b = false ∧ next = u))) fun _ next testedPost => ?_
   obtain ⟨rfl, same⟩ := testedPost
   subst next
@@ -97,11 +102,13 @@ private theorem read2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 
   try rw [bind_assoc]
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.frameOk (FrameOk.bind (FrameOk.occ 1645)
-      (fun label => FrameOk.map _ (FrameOk.undefBV label _))) (fun _ _ f => f))) fun _ begin f4 => ?_
+      (fun label => FrameOk.map _ (FrameOk.undefBV label _))) (fun _ _ f => f))) fun _ begin f4 =>
+      ?_
   have ready := pref.trans (f3.trans f4)
   have lrcpc : HaveLRCPC3Ext () begin = .ok (featureAt begin.regs .FEAT_LRCPC3) begin := by
     rw [HaveLRCPC3Ext, feature_run]
-  have lowFirst : (do let _ ← HaveLRCPC3Ext (); pure false : SailM Bool) begin = .ok false begin := by
+  have lowFirst : (do let _ ← HaveLRCPC3Ext (); pure false : SailM Bool) begin = .ok false begin :=
+    by
     rw [bind_okS lrcpc]
     rfl
   simp only [Bool.and_false]
@@ -116,7 +123,8 @@ private theorem read2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 
   · refine normalOrTaken_bind (P := fun _ t => t.regs = s.regs) ?_ fun _ finish sameRegs => ?_
     · refine normalOrTaken_bind (normalOrTaken_map _ (first begin ready)) fun low midway lowPost => ?_
       obtain ⟨_, _, midRegs, stable⟩ := lowPost
-      refine normalOrTaken_bind (normalOrTaken_map _ (second midway midRegs stable)) fun high finish highPost => ?_
+      refine normalOrTaken_bind (normalOrTaken_map _ (second midway midRegs stable)) fun high finish
+          highPost => ?_
       obtain ⟨_, _, sameRegs⟩ := highPost
       exact Or.inl ⟨(high, low), finish, rfl, sameRegs⟩
     · exact Or.inl ⟨_, _, rfl, sameRegs⟩
@@ -142,7 +150,9 @@ private theorem set2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 6
       NormalOrTaken (AArch64_MemSingle_set__1 va (readHalf n) acc true false value) t
         (fun _ u => u.regs = s.regs ∧ Stable u))
     (second : ∀ (value : BitVec (readHalf n * 8)) t, t.regs = s.regs → Stable t →
-      NormalOrTaken (AArch64_MemSingle_set__1 (BitVec.addInt va (readHalf n)) (readHalf n) acc true false value) t
+      NormalOrTaken
+          (AArch64_MemSingle_set__1 (BitVec.addInt va (readHalf n)) (readHalf n) acc true false
+           value) t
         (fun _ _ => True)) :
     NormalOrTaken (Mem_set__2 va n acc true false v) s (fun _ _ => True) := by
   have modelAligned := readAlignment (va := va) (n := n) (pair := true) (aligned := true)
@@ -157,7 +167,8 @@ private theorem set2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 6
     exact Option.some.inj little
   unfold Mem_set__2
   dsimp only
-  simp only [Bool.false_eq_true, ite_false, noHalves, modelAligned, Bool.not_true, ite_true, pure_bind]
+  simp only [Bool.false_eq_true, ite_false, noHalves, modelAligned, Bool.not_true, ite_true,
+             pure_bind]
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.frameOk (FrameOk.bind (FrameOk.occ 1646) (fun label => FrameOk.undefConstraint label))
       (fun _ _ frame => frame))) fun _ t frame => ?_
@@ -183,19 +194,24 @@ private theorem set2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 6
     rw [HaveLSE2Ext, feature_run, total.1, memory.lse2]
   have n16 : ((n : Int) ≤b 16) = true := by
     rcases width with rfl | rfl <;> rfl
-  have quantityFalse : (Align_bits (BitVec.subInt (BitVec.addInt va (n : Int)) 1) 16 == Align_bits va 16) = false := by
+  have quantityFalse :
+      (Align_bits (BitVec.subInt (BitVec.addInt va (n : Int)) 1) 16 == Align_bits va 16) = false :=
+    by
     unfold inQuantity16 at crosses
     simpa using crosses
-  have query : (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false : SailM Bool)
+  have query :
+      (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false : SailM Bool)
       atStore = .ok false atStore := by
     rw [bind_okS lseOn]
     simp only [ite_true]
     unfold AllInAlignedQuantity
-    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16]; rfl)]
+    rw [bind_okS (show ArmFull.assert ((n : Int) ≤b 16) _ atStore = .ok () atStore by rw [n16];
+                  rfl)]
     rw [quantityFalse]
     rfl
   refine normalOrTaken_bind (normalOrTaken_of_run
-    (⟨false, atStore, query, rfl, rfl⟩ : Runs (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false)
+    (⟨false, atStore, query, rfl,
+      rfl⟩ : Runs (do if ← HaveLSE2Ext () then AllInAlignedQuantity va n 16 else pure false)
       atStore (fun quantity state => quantity = false ∧ state = atStore))) fun _ state tested => ?_
   obtain ⟨rfl, rfl⟩ := tested
   simp only [Bool.false_eq_true, ite_false, Bool.and_false, Bool.true_and, ite_true]
@@ -214,7 +230,9 @@ private theorem set2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 6
   refine normalOrTaken_bind (normalOrTaken_of_run
     (Runs.frameOk (FrameOk.map _ (FrameOk.undefBV label _)) (fun _ _ f => f))) fun _ ready f4 => ?_
   have readyFrame := ((total.trans f1).trans f2).trans (f3.trans f4)
-  have fullWidth : (((n : Int) *i 8) == (((readHalf n : Int) *i 8) +i ((readHalf n : Int) *i 8))) = true := by
+  have fullWidth : (((n : Int) *i 8) == (((readHalf n : Int) *i 8) +i ((readHalf n : Int) *i 8))) =
+      true :=
+    by
     rcases width with rfl | rfl <;> rfl
   try rw [bind_assoc]
   refine normalOrTaken_bind (normalOrTaken_of_run (Runs.assert (s := ready)
@@ -224,12 +242,16 @@ private theorem set2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 6
     rw [HaveLRCPC3Ext, feature_run]
   try rw [bind_assoc]
   refine normalOrTaken_bind (normalOrTaken_of_run
-    (Runs.ofOk (P := fun b t => b = featureAt ready.regs .FEAT_LRCPC3 ∧ t = ready) lrcpc ⟨rfl, rfl⟩))
+    (Runs.ofOk (P := fun b t => b = featureAt ready.regs .FEAT_LRCPC3 ∧ t = ready) lrcpc
+     ⟨rfl, rfl⟩))
     fun _ before low => ?_
   obtain ⟨rfl, same⟩ := low
   subst before
   simp only [Bool.false_eq_true, ite_false, pure_bind]
-  have halfWidth : (readHalf n == 1 || readHalf n == 2 || readHalf n == 4 || readHalf n == 8 || readHalf n == 16) = true := by
+  have halfWidth :
+      (readHalf n == 1 || readHalf n == 2 || readHalf n == 4 || readHalf n == 8 || readHalf n == 16)
+          = true :=
+    by
     rcases width with rfl | rfl <;> rfl
   try rw [bind_assoc]
   refine normalOrTaken_bind (normalOrTaken_of_run (Runs.assert (s := ready)
@@ -239,7 +261,8 @@ private theorem set2_alignedPairCross_normal_or_taken {s : State} {va : BitVec 6
   refine normalOrTaken_bind (first _ ready readyFrame) fun _ middle firstPost => ?_
   exact second _ middle firstPost.1 firstPost.2
 
-/-- An aligned pair crossing the quantity boundary reads the two actual chunks or takes either translation fault. -/
+/-- An aligned pair crossing the quantity boundary reads the two actual chunks or takes either
+    translation fault. -/
 theorem memRead2_pairAlignedCross_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c) (data : DataLoadAcc acc)
     (memory : MemPremises s) (width : n = 8 ∨ n = 16)
@@ -259,8 +282,12 @@ theorem memRead2_pairAlignedCross_normal_or_fault {s : State} {va : BitVec 64} {
               ReadBacked (readHalf n) pa {t with mem := applyUpdate c.ee t.mem alt.update})
     (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
     (∃ value final, Mem_read__2 va n acc true false s = .ok value final) ∨
-      ∃ final, Mem_read__2 va n acc true false s = .error (.User (.Error_ExceptionTaken ())) final := by
-  have halfWidth : readHalf n = 1 ∨ readHalf n = 2 ∨ readHalf n = 4 ∨ readHalf n = 8 ∨ readHalf n = 16 := by
+      ∃ final, Mem_read__2 va n acc true false s = .error (.User (.Error_ExceptionTaken ())) final
+          :=
+        by
+  have halfWidth : readHalf n = 1 ∨ readHalf n = 2 ∨ readHalf n = 4 ∨ readHalf n = 8 ∨ readHalf n =
+      16 :=
+    by
     rw [readHalf_eq]; omega
   have halfAligned : isAligned va (readHalf n) = true := by rwa [readHalf_eq]
   have firstQuantity := inQuantity16_of_aligned halfWidth halfAligned
@@ -268,13 +295,16 @@ theorem memRead2_pairAlignedCross_normal_or_fault {s : State} {va : BitVec 64} {
   have premises {t : State} (regs : t.regs = s.regs) : MemPremises t :=
     ⟨regs ▸ memory.lse2, regs ▸ memory.noMTE2,
       (runVal_regs (alignmentEnforced_det s scope.execEL0) regs).trans memory.noAlignCheck⟩
-  have raw := read2_alignedPairCross_normal_or_taken scope data memory width aligned crosses gpr little
-    (fun t => ∃ low, ReadPost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n) low t) ?_ ?_
+  have raw := read2_alignedPairCross_normal_or_taken scope data memory width aligned crosses gpr
+      little
+    (fun t => ∃ low, ReadPost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n)
+     low t) ?_ ?_
   case refine_1 =>
     intro t frame
     have translated := inScope_same_regs_mem scope frame.1 frame.2.1
     have sameMem : memOf t = memOf s := by unfold memOf; rw [frame.2.1]
-    have runHalf := memSingleRead_chunk_normal_or_fault translated gpr halfWidth data true firstQuantity
+    have runHalf := memSingleRead_chunk_normal_or_fault translated gpr halfWidth data true
+        firstQuantity
       (premises frame.1) (fun _ => rfl)
       (by rw [sameMem]; intro alt member pa attrs ng gp outcome
           obtain ⟨ordinary, wrap, bytes⟩ := firstBacking alt member pa attrs ng gp outcome
@@ -307,7 +337,8 @@ theorem memRead2_pairAlignedCross_normal_or_fault {s : State} {va : BitVec 64} {
   · exact Or.inl ⟨val, final, completed⟩
   · exact Or.inr fault
 
-private theorem storeHalf_normal_or_fault {s : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} {n : Nat}
+private theorem storeHalf_normal_or_fault {s : State} {va : BitVec 64} {acc : AccessDescriptor}
+    {c : Cfg} {n : Nat}
     (scope : InScope s va acc c) (store : StoreAcc acc) (gpr : acc.acctype = .AccessType_GPR)
     (value : BitVec (n * 8)) (memory : MemPremises s)
     (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) (quantity : inQuantity16 va n)
@@ -327,14 +358,17 @@ private theorem storeHalf_normal_or_fault {s : State} {va : BitVec 64} {acc : Ac
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      exact ⟨pa, attrs, ng, gp, outcome, ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
+      exact ⟨pa, attrs, ng, gp, outcome,
+             ram alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome⟩
     obtain ⟨v, t, actual, post⟩ := storeSingle_run true value scope store memory.lse2 memory.noMTE2
       width quantity chunks
     exact Or.inl ⟨v, t, actual, by simpa only [castWidth_eq_cast (Nat.mul_comm _ _)] using post⟩
-  · exact Or.inr (memSingleSet_fault_taken s va n acc true false value width quantity memory.lse2 memory.noMTE2
+  · exact Or.inr
+      (memSingleSet_fault_taken s va n acc true false value width quantity memory.lse2 memory.noMTE2
       (translateGpr_fault_taken scope gpr true faults entry))
 
-/-- An aligned pair crossing the quantity boundary writes each actual chunk or takes its translation fault. -/
+/-- An aligned pair crossing the quantity boundary writes each actual chunk or takes its translation
+    fault. -/
 theorem memSet2_pairAlignedCross_normal_or_fault {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c) (store : StoreAcc acc)
     (memory : MemPremises s) (gpr : acc.acctype = .AccessType_GPR) (value : BitVec (n * 8))
@@ -351,8 +385,12 @@ theorem memSet2_pairAlignedCross_normal_or_fault {s : State} {va : BitVec 64} {n
             (∀ i < readHalf n, isMMIO (pa + i) = false) ∧ pa + readHalf n ≤ 2 ^ 56)
     (entry : ∀ t, t.regs = s.regs → DataAbortEntry t acc) :
     (∃ final, Mem_set__2 va n acc true false value s = .ok () final) ∨
-      ∃ final, Mem_set__2 va n acc true false value s = .error (.User (.Error_ExceptionTaken ())) final := by
-  have halfWidth : readHalf n = 1 ∨ readHalf n = 2 ∨ readHalf n = 4 ∨ readHalf n = 8 ∨ readHalf n = 16 := by
+      ∃ final, Mem_set__2 va n acc true false value s = .error (.User (.Error_ExceptionTaken ()))
+          final :=
+        by
+  have halfWidth : readHalf n = 1 ∨ readHalf n = 2 ∨ readHalf n = 4 ∨ readHalf n = 8 ∨ readHalf n =
+      16 :=
+    by
     rw [readHalf_eq]; omega
   have halfAligned : isAligned va (readHalf n) = true := by rwa [readHalf_eq]
   have firstQuantity := inQuantity16_of_aligned halfWidth halfAligned
@@ -360,8 +398,10 @@ theorem memSet2_pairAlignedCross_normal_or_fault {s : State} {va : BitVec 64} {n
   have premises {t : State} (regs : t.regs = s.regs) : MemPremises t :=
     ⟨regs ▸ memory.lse2, regs ▸ memory.noMTE2,
       (runVal_regs (alignmentEnforced_det s scope.execEL0) regs).trans memory.noAlignCheck⟩
-  have raw := set2_alignedPairCross_normal_or_taken scope store memory gpr value width aligned crosses little
-    (fun t => ∃ low, StorePost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n) low t) ?_ ?_
+  have raw := set2_alignedPairCross_normal_or_taken scope store memory gpr value width aligned
+      crosses little
+    (fun t => ∃ low, StorePost s (translate c (memOf s) (accessOf acc true) va) c.ee (readHalf n)
+     low t) ?_ ?_
   case refine_1 =>
     intro low t frame
     have here := inScope_same_regs_mem scope frame.1 frame.2.1

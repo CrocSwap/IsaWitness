@@ -10,7 +10,8 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.SveDataEvent
 
 /-! # D369/A46: no SVE data event iff the V2 and V3 data traces agree
 
-V3 counts exactly the SVE data events on top of V2. So the V3 trace length is the V2 length plus the number of SVE
+V3 counts exactly the SVE data events on top of V2. So the V3 trace length is the V2 length plus the
+    number of SVE
 data events (`dataVATraceV3_length`), and equal traces leave none (`noSveData_of_traceEq`). With
 `projectionsV3_eq_V2` this is an equivalence (`noSveData_iff_traceEq`). -/
 
@@ -26,8 +27,8 @@ set_option autoImplicit false
 public section
 
 theorem dataVATrace_single_length (e : Event) :
-    (dataVATraceV3 [e]).length = (dataVATraceV2 [e]).length +
-        (if sveDataEvent e then 1 else 0) := by
+    (dataVATraceV3 [e]).length = (dataVATraceV2 [e]).length + (if sveDataEvent e then 1 else 0) :=
+      by
   cases e with
   | memRead _ _ _ k _ | memWrite _ _ _ k _ _ =>
     cases k with

@@ -20,7 +20,9 @@ set_option autoImplicit false
 public section
 
 theorem Leaf.ArmFull.Functions.DC_CIVAC_SysOpsWrite_aa1291714e4724c8 :
-    prop_stmt% @_root_.ArmFull.Functions.DC_CIVAC_SysOpsWrite_aa1291714e4724c8 (@Agreement IsaWitness.Std.UserView.ConcreteSystemInstrScope.direct) := by
+    prop_stmt% @_root_.ArmFull.Functions.DC_CIVAC_SysOpsWrite_aa1291714e4724c8
+        (@Agreement IsaWitness.Std.UserView.ConcreteSystemInstrScope.direct) :=
+      by
   intros
   unfold _root_.ArmFull.Functions.DC_CIVAC_SysOpsWrite_aa1291714e4724c8
   systemInstrStep

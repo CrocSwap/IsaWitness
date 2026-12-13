@@ -97,7 +97,8 @@ theorem fetchInstr_abort_of_parts (s : State) (aligned : s.regs._PC.toNat % 4 = 
     ∃ (ad : AddressDescriptor) (cut : State) (tail : Unit → SailM (__InstrEnc × BitVec 32)),
       Q ad cut ∧ (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
         (AArch64_Abort s.regs._PC ad.fault >>= tail) cut := by
-  let stopsAtAbort (result : EStateM.Result (Sail.Error ArmFull.exception) State (__InstrEnc × BitVec 32)) :=
+  let stopsAtAbort
+      (result : EStateM.Result (Sail.Error ArmFull.exception) State (__InstrEnc × BitVec 32)) :=
     ∃ (ad : AddressDescriptor) (cut : State) (tail : Unit → SailM (__InstrEnc × BitVec 32)),
       Q ad cut ∧ result = (AArch64_Abort s.regs._PC ad.fault >>= tail) cut
   change stopsAtAbort ((__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s)
@@ -112,7 +113,8 @@ theorem fetchInstr_abort_of_parts (s : State) (aligned : s.regs._PC.toNat % 4 = 
     .ok () { created with regs := Register.BTypeCompatible.set false created.regs } from rfl)]
   refine result_after_ok (P := stopsAtAbort) read fun _ u h => ?_
   obtain ⟨a64, pc, ad, cut, tail, item, sourceEq⟩ := h
-  rw [IsaWitness.Std.Regime.bind_okS (show readReg Register.PSTATE u = .ok u.regs.PSTATE u from rfl)]
+  rw [IsaWitness.Std.Regime.bind_okS (show readReg Register.PSTATE u = .ok u.regs.PSTATE u from
+                                      rfl)]
   simp only [a64, beq_self_eq_true, ite_true]
   rw [IsaWitness.Std.Regime.bind_okS (alignedPC u (by rwa [pc]))]
   rw [IsaWitness.Std.Regime.bind_okS (show PC_read () u = .ok u.regs._PC u from rfl), pc]

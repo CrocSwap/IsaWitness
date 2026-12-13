@@ -4,7 +4,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ReadyBtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.Defs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -26,6 +25,14 @@ def cases (E : ExecSpec F) (see : Int) (sites : F → List Nat) : List (Case F) 
      prog := fun real _ x => (caseOff E see (sites x)).prog real x },
    { ctx := (caseOn E see []).ctx
      prog := fun real _ x => (caseOn E see (sites x)).prog real x }]
+
+@[expose]
+def DecodeEq (enc : F → BitVec 32) (body : F → SailM Unit) (f : Form) (sites : F → List Nat) : Prop
+    :=
+  ∀ (real : Type) [SailReal real] (x : F) (pc : Int) (s : State),
+    UserReady f s → __DecodeA64 (real := real) pc (enc x) s =
+      EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => body x)
+        (bumpsState (sites x) { s with regs := Register.SEE.set f.seeIndex s.regs })
 
 def atFields (E : ExecSpec F) (x : F) : ExecSpec Unit where
   prog _ := E.prog x

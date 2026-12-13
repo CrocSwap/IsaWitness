@@ -6,22 +6,28 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Ec
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Ec.Defs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Svc
 public import IsaWitness.ModelIface.Step.Fetch.Internal.Fetch
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 
-/-! The A64-encoding atom (boss decision on census row 632, Doug option (a)). Not a `CensusReady` field:
-`IsaWitness.Std.Base.Readiness` is Core. `ThisInstrA64 r` says the current instruction's encoding is A64. It is
+/-! The A64-encoding atom (boss decision on census row 632, Doug option (a)). Not a `CensusReady`
+    field:
+`IsaWitness.Std.Base.Readiness` is Core. `ThisInstrA64 r` says the current instruction's encoding is
+    A64. It is
 established by every user step: under the fetch scope (AArch64, `nRW = 0`) `__FetchInstr` returns `__A64`, and
-`__InstructionExecute` passes that encoding to `__SetThisInstrDetails`, which writes `__ThisInstrEnc`. It discharges
-the `≠ __T16` hypotheses of E5 (`exceptionClassLowerV2`), `thisInstrLength_keeps` and E5' (`svcSyndromeV2`). -/
+`__InstructionExecute` passes that encoding to `__SetThisInstrDetails`, which writes
+    `__ThisInstrEnc`. It discharges
+the `≠ __T16` hypotheses of E5 (`exceptionClassLowerV2`), `thisInstrLength_keeps` and E5'
+    (`svcSyndromeV2`). -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 
 namespace IsaWitness.Std.UserView
 open IsaWitness.Std.Exception IsaWitness.Std.Exception.Drive
+
+/-- The current instruction's encoding is A64. -/
+def ThisInstrA64 (r : Regs) : Prop := r.«__ThisInstrEnc» = .__A64
 
 theorem thisInstrA64_iff {r : Regs} : ThisInstrA64 r ↔ r.«__ThisInstrEnc» = .__A64 := Iff.rfl
 
@@ -30,16 +36,21 @@ theorem ThisInstrA64.not_t16 {r : Regs} (h : ThisInstrA64 r) : r.«__ThisInstrEn
 
 /-- `__SetThisInstrDetails __A64` establishes the atom. -/
 theorem setThisInstrDetails_a64 (opcode : BitVec 32) (cond : BitVec 4) {s t : State} {u : Unit}
-    (h : (__SetThisInstrDetails .__A64 opcode cond : SailM Unit) s = .ok u t) : ThisInstrA64 t.regs := by
+    (h : (__SetThisInstrDetails .__A64 opcode cond : SailM Unit) s = .ok u t) : ThisInstrA64 t.regs
+        :=
+      by
   simp only [__SetThisInstrDetails, bind, EStateM.bind, writeReg] at h
   cases h
   rfl
 
-/-- In the fetch scope (AArch64: `nRW = 0`, translation in scope), a successful `__FetchInstr` returns the A64
+/-- In the fetch scope (AArch64: `nRW = 0`, translation in scope), a successful `__FetchInstr`
+    returns the A64
 encoding. -/
 theorem fetchInstr_a64 {s t : State} {enc : __InstrEnc} {w word : BitVec 32} (scope : FetchScope s)
     (view : fetchWord? s s.regs._PC = some word)
-    (h : (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (enc, w) t) : enc = .__A64 := by
+    (h : (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (enc, w) t) : enc =
+        .__A64 :=
+      by
   obtain ⟨t', h', _⟩ := fetch_word_and_guarded Translate.Proof.translateEquiv scope view
   rw [h'] at h
   cases h
@@ -63,8 +74,8 @@ theorem exceptionClassLowerA64 :
   fun e ec el s hec hlt hU hA => exceptionClassLowerV2 e ec el s hec hlt hU hA.not_t16
 
 /-- `thisInstrLength_keeps` with the atom. -/
-theorem thisInstrLength_keeps_a64 (t : State) (h : ThisInstrA64 t.regs) : Keeps
-    (ThisInstrLength ()) t 32 :=
+theorem thisInstrLength_keeps_a64 (t : State) (h : ThisInstrA64 t.regs) : Keeps (ThisInstrLength ())
+    t 32 :=
   thisInstrLength_keeps t h.not_t16
 
 /-- `nextInstrAddr_keeps` with the atom. -/

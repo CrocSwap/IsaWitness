@@ -41,7 +41,8 @@ private theorem fetchSteadyBind {α β : Type} {s : State} {action : SailM α}
   | ok v cut =>
     simp only [actual, stateOf] at frame result
     obtain ⟨tailFrame, tailResult⟩ := later v cut frame result
-    simpa only [FetchSteady, EStateM.bind, actual] using And.intro (tailFrame.trans frame) tailResult
+    simpa only [FetchSteady, EStateM.bind,
+                actual] using And.intro (tailFrame.trans frame) tailResult
   | error e stopped =>
     cases e <;> simpa only [FetchSteady, EStateM.bind, actual, stateOf] using And.intro frame result
 
@@ -102,7 +103,8 @@ private theorem instructionTranslateSteady (va : BitVec 64) (acc : AccessDescrip
       (startInfo_clean regime acc.ss acc va size))) fun info atInfo hi _ => ?_
   have logged : FetchSteady atInfo (start_translation info) (fun _ => True) := ⟨rfl, trivial⟩
   refine fetchSteadyBind logged fun _ walk hw _ => ?_
-  refine fetchSteadyBind (fullTranslate_fetchSteady va acc aligned walk) fun desc translated ht _ => ?_
+  refine fetchSteadyBind (fullTranslate_fetchSteady va acc aligned walk) fun desc translated ht _ =>
+      ?_
   have same := ht.trans (hw.trans (hi.trans (hr.trans hs)))
   refine fetchSteadyBind (p := fun _ => True) ?_ fun doGranule planned hg _ => ?_
   · have rmeRead : HaveRME () translated = .ok (featureAt translated.regs .FEAT_RME) translated :=
@@ -113,7 +115,8 @@ private theorem instructionTranslateSteady (va : BitVec 64) (acc : AccessDescrip
     · cases doGranule
       · exact fetchSteadyPure planned desc
       · refine fetchSteadyBind
-          (fetchSteadyNoUser planned _ (granuleCheck_snapshot desc acc) (granuleCheck_noUser desc acc))
+          (fetchSteadyNoUser planned _ (granuleCheck_snapshot desc acc)
+           (granuleCheck_noUser desc acc))
           fun _ cut _ _ => fetchSteadyPure cut _
     · have current := hc.trans (hg.trans same)
       have hdeChecked : _get_EDSCR_Type_HDE (edscrB checked.regs) = 0#1 :=
@@ -126,12 +129,14 @@ private theorem instructionTranslateSteady (va : BitVec 64) (acc : AccessDescrip
             (fetchSteadyOfReads (CacheQuery.checkDebug_of_clearHDE_MDE checked hdeChecked mdeChecked va acc size
               (by rw [isFetch]; decide))) fun _ cut _ _ => fetchSteadyPure cut _
         · exact fetchSteadyPure checked translatedAddr
-      · refine fetchSteadyBind (fetchSteadyRun (p := fun b => b = false) (profilingOff done) rfl rfl)
+      · refine fetchSteadyBind (fetchSteadyRun (p := fun b => b = false) (profilingOff done) rfl
+                                rfl)
           fun profile afterProfile _ exactProfile => ?_
         subst profile
         simp only [Bool.false_eq_true, ite_false]
         let addr := {addressed with vaddress := Sail.BitVec.zeroExtend va 64}
-        have event : FetchSteady afterProfile (end_translation addr) (fun _ => True) := ⟨rfl, trivial⟩
+        have event : FetchSteady afterProfile (end_translation addr) (fun _ => True) :=
+          ⟨rfl, trivial⟩
         exact fetchSteadyBind event fun _ cut _ _ => fetchSteadyPure cut addr
 
 

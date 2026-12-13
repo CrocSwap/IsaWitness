@@ -19,15 +19,19 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 # LOAD/STORE kit: Feature-gated memory step helpers (`MemFeatureGate`)
 
 Provides:
-* `featGuardProg` / `featGuardProg_reads` / `featGuard_run` + `MemFeatureGate.spec_step` for feature-gated
+* `featGuardProg` / `featGuardProg_reads` / `featGuard_run` + `MemFeatureGate.spec_step` for
+    feature-gated
   memory forms without pre-EOD draws (`CAS*`, `SWP*`).
-* `lseBumpEodProg` / `lseBumpEodProg_reads` / `lseBumpEod_run` for `FEAT_LSE`-gated memory forms that
-  draw a dead site (`4368`) before `__ArmCertEndOfDecode ()` on the enabled path (`LDADD*`..`LDUMIN*`),
+* `lseBumpEodProg` / `lseBumpEodProg_reads` / `lseBumpEod_run` for `FEAT_LSE`-gated memory forms
+    that
+  draw a dead site (`4368`) before `__ArmCertEndOfDecode ()` on the enabled path
+      (`LDADD*`..`LDUMIN*`),
   consuming `EodCases.spec` directly.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.MemStep IsaWitness.Std.FeatureGate IsaWitness.Std.EodCases
+open IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.MemStep IsaWitness.Std.FeatureGate
+    IsaWitness.Std.EodCases
 open IsaWitness.Std.LdstKit IsaWitness.Std.LdstKit.AtomicReads
 set_option autoImplicit false
 set_option linter.unusedSimpArgs false
@@ -48,7 +52,8 @@ theorem featGuard_run (feat : Feature) (m : SailM Unit) (p : Prog) (s : State)
   unfold FeatureGate.guard featGuardProg
   rw [Prog.run_test]
   cases h : featureAt s.regs feat
-  · simp only [Bool.false_eq_true, ↓reduceIte, Prog.run_raise, sailThrow, throw, MonadExceptOf.throw, EStateM.throw]; rfl
+  · simp only [Bool.false_eq_true, ↓reduceIte, Prog.run_raise, sailThrow, throw,
+               MonadExceptOf.throw, EStateM.throw]; rfl
   · simp only [↓reduceIte, hm]
 
 theorem lseBumpEodProg_reads (bti : Bool) (site : Nat) {p : Prog} (hp : p.Reads ldstReads) :
@@ -84,9 +89,10 @@ theorem lseBumpEod_run (bti : Bool) (site : Nat) (deadDraw : SailM MemAtomicOp)
     refine (bind_okS ha).trans ?_
     exact eod_bind bti m p (bumpState site s) hb nrw aa64 hm
 
-theorem step_off {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List Nat}
-    (hdec : RangedBtiStep.DecodeEq enc body f ks) (hexec : ExecEqM body E)
-        (real : Type) [SailReal real]
+theorem step_off {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F}
+    {ks : List Nat}
+    (hdec : RangedBtiStep.DecodeEq enc body f ks) (hexec : ExecEqM body E) (real : Type)
+        [SailReal real]
     (x : F) (pc : Int) (s : State) (ready : UserReady f s)
         (h : (caseOff E f.seeIndex ks).ctx.Holds s.regs) :
     __DecodeA64 (real := real) pc (enc x) s = ((caseOff E f.seeIndex ks).prog real x).run s := by
@@ -100,9 +106,10 @@ theorem step_off {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E
   simp only [EStateM.bind, eod_off s2 hb2]
   exact hexec x _ hm
 
-theorem step_on {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F} {ks : List Nat}
-    (hdec : RangedBtiStep.DecodeEq enc body f ks) (hexec : ExecEqM body E)
-        (real : Type) [SailReal real]
+theorem step_on {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E : ExecSpec F}
+    {ks : List Nat}
+    (hdec : RangedBtiStep.DecodeEq enc body f ks) (hexec : ExecEqM body E) (real : Type)
+        [SailReal real]
     (x : F) (pc : Int) (s : State) (ready : UserReady f s)
         (h : (caseOn E f.seeIndex ks).ctx.Holds s.regs) :
     __DecodeA64 (real := real) pc (enc x) s = ((caseOn E f.seeIndex ks).prog real x).run s := by
@@ -122,7 +129,8 @@ theorem step_on {f : Form} {enc : F → BitVec 32} {body : F → SailM Unit} {E 
     rw [he]
 
 /-- Step theorem for a feature-gated memory form (`RangedBtiStep.DecodeEq` + `MemStep.ExecEqM`). -/
-theorem spec_step {f : Form} {E : ExecSpec F} {ks : List Nat} {enc : F → BitVec 32} {em ei eo hidx hfl}
+theorem spec_step {f : Form} {E : ExecSpec F} {ks : List Nat} {enc : F → BitVec 32}
+    {em ei eo hidx hfl}
     {body : F → SailM Unit} (hdec : RangedBtiStep.DecodeEq enc body f ks) (hexec : ExecEqM body E) :
     StepTheorem (BtiStep.spec (f := f) E ks enc em ei eo hidx hfl) := by
   intro c hc real _ x pc s ready hctx

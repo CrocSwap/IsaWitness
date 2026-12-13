@@ -49,7 +49,8 @@ theorem pendingInterruptRoute_taken (f : Form) (req : InterruptReq) (kind : Exce
     ⟨regs ▸ ready.el0, regs ▸ ready.aarch64, regs ▸ ready.aa64el0,
       regs ▸ ready.seeLt, regs ▸ ready.seeGe, regs ▸ ready.noAArch32Above,
       regs ▸ ready.implementationParameters, regs ▸ ready.securityEncoding, regs ▸ ready.census⟩
-  obtain ⟨t, ht⟩ := interruptRoute_taken f kind virtual req.iesb_req supported selected entry el record ret off
+  obtain ⟨t, ht⟩ :=
+    interruptRoute_taken f kind virtual req.iesb_req supported selected entry el record ret off
     selectedReady (regs ▸ configuration) routed ctx quiet
   exact ⟨t, by simp only [chosen, bind, EStateM.bind, ht]⟩
 

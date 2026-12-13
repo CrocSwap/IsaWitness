@@ -1,9 +1,12 @@
-/- BttPreserved assembly: the user body keeps Branchtypetaken ≠ RESET. Proved pieces are the B1 frames
+/- BttPreserved assembly: the user body keeps Branchtypetaken ≠ RESET. Proved pieces are the B1
+    frames
 (CycleBtt); the parts owned elsewhere enter as named hypotheses:
   hFetch   : __FetchInstr fault path (exception entry, OPEN (a))
-  hDec     : the form decode-execute (B2 bttKept from the hw-1 generator + 14 branch value lemmas via hint_branch_ne)
+  hDec     : the form decode-execute
+      (B2 bttKept from the hw-1 generator + 14 branch value lemmas via hint_branch_ne)
   hHandler : execHandler (exception entry, OPEN (a))
-  hEnd     : userEnd at the post-decode state (userEnd_keeps + Debug.Off preserved, hw-1 offKept, OPEN (b)). -/
+  hEnd     : userEnd at the post-decode state
+      (userEnd_keeps + Debug.Off preserved, hw-1 offKept, OPEN (b)). -/
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBtt
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleUsable
@@ -22,8 +25,8 @@ set_option autoImplicit false
 noncomputable section
 variable {real : Type} [SailReal real]
 
-theorem keeps_of_frame {α : Type} {x : SailM α} (h : Preserves bttP x)
-    (t : State) : KeepsBtt x t := by
+theorem keeps_of_frame {α : Type} {x : SailM α} (h : Preserves bttP x) (t : State) : KeepsBtt x t :=
+  by
   intro hb; have := h t; simp only [bttP] at this; unfold BttNotReset at *; rw [this]; exact hb
 
 theorem keeps_bind {α β : Type} {x : SailM α} {f : α → SailM β} {s : State} (hx : KeepsBtt x s)
@@ -53,12 +56,15 @@ theorem keeps_tryCatch {α : Type} {x : SailM α} {h : exception → SailM α} {
     | _ => exact h1
 
 theorem userEnd_keeps (t : State) (hoff : Debug.Off t) : KeepsBtt userEnd t := by
-  intro hb; have := userEnd_btt t hoff; simp only [bttP] at this; unfold BttNotReset at *; rw [this]; exact hb
+  intro hb; have :=
+    userEnd_btt t hoff; simp only [bttP] at this; unfold BttNotReset at *; rw [this]; exact hb
 
 theorem userPrefix_keeps (s : State) (hz : EdesrZero s.regs) : KeepsBtt userPrefix s := by
-  intro hb; have := userPrefix_btt s hz; simp only [bttP] at this; unfold BttNotReset at *; rw [this]; exact hb
+  intro hb; have :=
+    userPrefix_btt s hz; simp only [bttP] at this; unfold BttNotReset at *; rw [this]; exact hb
 
-/-- **BttPreserved, user body** (assembly): under StepReady the user instruction body keeps Branchtypetaken ≠ RESET,
+/-- **BttPreserved, user body** (assembly): under StepReady the user instruction body keeps
+    Branchtypetaken ≠ RESET,
 given the four named pieces. -/
 theorem userBody_btt (s : State) (hr : StepReady s)
     (hFetch : ∀ pc t, KeepsBtt (__FetchInstr pc) t)

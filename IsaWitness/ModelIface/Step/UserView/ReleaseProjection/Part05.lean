@@ -25,26 +25,42 @@ set_option autoImplicit false
 
 private noncomputable def inputs05Chunk00 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«fneg_float_aarch64_instrs_float_arithmetic_unary», ⟨IsaWitness.Std.Forms.ScalarFP.Fneg.witness, by decide +kernel⟩⟩,
-  ⟨Form.«fsub_float_aarch64_instrs_float_arithmetic_add_sub», ⟨IsaWitness.Std.Forms.ScalarFP.Fsub.witness, by decide +kernel⟩⟩,
-  ⟨Form.«hint_aarch64_instrs_system_hints», ⟨IsaWitness.Std.Forms.System.Hint.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ins_advsimd_elt_aarch64_instrs_vector_transfer_vector_insert», ⟨IsaWitness.Std.Forms.VectorTransfer.InsVector.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ins_advsimd_gen_aarch64_instrs_vector_transfer_integer_insert», ⟨IsaWitness.Std.Forms.VectorTransfer.InsGeneral.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb», ⟨IsaWitness.Std.Forms.SimdStructure.Ld1.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc», ⟨IsaWitness.Std.Forms.SimdStructure.Ld1MultiplePost.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb», ⟨IsaWitness.Std.Forms.SimdStructure.Ld1Lane.witness, by decide +kernel⟩⟩
+  ⟨Form.«fneg_float_aarch64_instrs_float_arithmetic_unary»,
+   ⟨IsaWitness.Std.Forms.ScalarFP.Fneg.witness, by decide +kernel⟩⟩,
+  ⟨Form.«fsub_float_aarch64_instrs_float_arithmetic_add_sub»,
+   ⟨IsaWitness.Std.Forms.ScalarFP.Fsub.witness, by decide +kernel⟩⟩,
+  ⟨Form.«hint_aarch64_instrs_system_hints», ⟨IsaWitness.Std.Forms.System.Hint.witness,
+                                             by decide +kernel⟩⟩,
+  ⟨Form.«ins_advsimd_elt_aarch64_instrs_vector_transfer_vector_insert»,
+   ⟨IsaWitness.Std.Forms.VectorTransfer.InsVector.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ins_advsimd_gen_aarch64_instrs_vector_transfer_integer_insert»,
+   ⟨IsaWitness.Std.Forms.VectorTransfer.InsGeneral.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb»,
+   ⟨IsaWitness.Std.Forms.SimdStructure.Ld1.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ld1_advsimd_mult_aarch64_instrs_memory_vector_multiple_post_inc»,
+   ⟨IsaWitness.Std.Forms.SimdStructure.Ld1MultiplePost.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb»,
+   ⟨IsaWitness.Std.Forms.SimdStructure.Ld1Lane.witness, by decide +kernel⟩⟩
 ]
 
 private noncomputable def inputs05Chunk01 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«ld2_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb», ⟨IsaWitness.Std.Forms.SimdStructure.Ld2.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldadd_aarch64_instrs_memory_atomicops_ld», ⟨IsaWitness.Std.Forms.LoadStore.Atomic.LDADD.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldar_aarch64_instrs_memory_ordered», ⟨IsaWitness.Std.Forms.LoadStore.Ordered.LDAR.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldarb_aarch64_instrs_memory_ordered», ⟨IsaWitness.Std.Forms.LoadStore.Ordered.LDARB.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldaxr_aarch64_instrs_memory_exclusive_single», ⟨IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXR.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldclr_aarch64_instrs_memory_atomicops_ld», ⟨IsaWitness.Std.Forms.LoadStore.Atomic.LDCLR.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldeor_aarch64_instrs_memory_atomicops_ld», ⟨IsaWitness.Std.Forms.LoadStore.Atomic.LDEOR.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_offset», ⟨IsaWitness.Std.Forms.SimdFpPair.LdpOffset.witness, by decide +kernel⟩⟩
+  ⟨Form.«ld2_advsimd_mult_aarch64_instrs_memory_vector_multiple_no_wb»,
+   ⟨IsaWitness.Std.Forms.SimdStructure.Ld2.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldadd_aarch64_instrs_memory_atomicops_ld»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Atomic.LDADD.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldar_aarch64_instrs_memory_ordered»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Ordered.LDAR.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldarb_aarch64_instrs_memory_ordered»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Ordered.LDARB.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldaxr_aarch64_instrs_memory_exclusive_single»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Exclusive.LDAXR.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldclr_aarch64_instrs_memory_atomicops_ld»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Atomic.LDCLR.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldeor_aarch64_instrs_memory_atomicops_ld»,
+   ⟨IsaWitness.Std.Forms.LoadStore.Atomic.LDEOR.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldp_fpsimd_aarch64_instrs_memory_pair_simdfp_offset»,
+   ⟨IsaWitness.Std.Forms.SimdFpPair.LdpOffset.witness, by decide +kernel⟩⟩
 ]
 
 noncomputable def projectionInputs05 : List (Σ form : Form,

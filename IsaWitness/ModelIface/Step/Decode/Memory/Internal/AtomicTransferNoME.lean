@@ -7,20 +7,36 @@ public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.OrderedTransferN
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.OrderedTransferNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdFpMemoryNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem IsaWitness.Std.Regime
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem
+    IsaWitness.Std.Regime
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 
+def atomicAccess (op : MemAtomicOp) (acquire release tag : Bool) (site : Nat) (s : State) :
+    AccessDescriptor :=
+  let t := bumpState site s
+  accAtomicOp0 op acquire release tag (adDraw t) t.regs
+
+def atomicBaseState (site : Nat) (s : State) : State :=
+  let t := bumpState site s
+  skipState (accSites t.regs) (bumpState 769 t)
+
 theorem atomicBaseState_regs (site : Nat) (s : State) : (atomicBaseState site s).regs = s.regs := by
   simp only [atomicBaseState, skipState_regs, bump_regs]
+
+/-- Memory outcome for the actual base case and atomic operands. -/
+def AtomicPayloadReady (bits : Nat) (rn : BitVec 5) (s : State) (acc : AccessDescriptor) : Prop :=
+  ∀ va before, SimdMemoryAddress rn s va before → ∀ (cmp operand : BitVec bits) cut,
+    cut.regs = before.regs → cut.mem = before.mem →
+    (∃ v t, MemAtomic va cmp operand acc cut = .ok v t) ∨
+      ∃ t, MemAtomic va cmp operand acc cut = .error (.User (.Error_ExceptionTaken ())) t
 
 private theorem atomicPayload_checked {bits : Nat} {va : BitVec 64} {s : State}
     (acc : AccessDescriptor) (cmp operand : BitVec bits) (tail : BitVec bits → Prog)

@@ -8,7 +8,6 @@ public import IsaWitness.ModelIface.Step.Kit.LoadStore.RegOffset
 
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.StrNoME
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -21,6 +20,13 @@ open IsaWitness.Std.Forms.AddSubExtend (regValue extendSites kind)
 
 namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
+
+/-- On a legal register offset, execution consumes the exact ExtendReg draw sites before the memory
+    setup. -/
+noncomputable def regOffsetState (s : State) : State := BtiStep.bumpsState extendSites s
+
+def regOffsetValue (Rm : BitVec 5) (ext : ExtendType) (shift : Nat) (s : State) : BitVec 64 :=
+  regValue ext shift (rd64 Rm s.regs)
 
 theorem regLoadProg_noME {s : State} (dsz regsz : Nat) (signed : Bool)
     (Rn Rt Rm : BitVec 5) (ext : ExtendType) (shift : Nat)
@@ -39,19 +45,23 @@ theorem regLoadProg_noME {s : State} (dsz regsz : Nat) (signed : Bool)
       let atBase := loadBaseState 4546 4547 decoded
       let atRead := if Rn.toNat = 31 then spCheckState atBase else atBase
       let base := if Rn.toNat = 31 then atRead.regs.SP_EL0 else rd64 Rn atRead.regs
-      let action := (Mem.Call.read (base + offset) (dbytes dsz) (loadAccess 4546 4547 true decoded)).run
+      let action :=
+        (Mem.Call.read (base + offset) (dbytes dsz) (loadAccess 4546 4547 true decoded)).run
       (∃ data u, action atRead = .ok data u) ∨
         ∃ u, action atRead = .error (.User (.Error_ExceptionTaken ())) u := by
     obtain ⟨_, readReady⟩ := memory spOK
     exact readReady.normalOrFault_ofWidth rfl ⟨Or.inl rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl width
-  change Checked ((loadProg 4546 4547 dsz regsz signed Rn Rt offset false false false true).run decoded)
-  refine loadNoWritebackProg_checked 4546 4547 true dsz regsz signed Rn Rt offset decoded stack ?_ ?_
+  change Checked
+      ((loadProg 4546 4547 dsz regsz signed Rn Rt offset false false false true).run decoded)
+  refine loadNoWritebackProg_checked 4546 4547 true dsz regsz signed Rn Rt offset decoded stack ?_
+      ?_
   · intro useSP goodSP
     apply checkedOfRead
     simpa only [useSP, ite_true] using memoryRun (fun _ => goodSP)
   · intro useGpr
     apply checkedOfRead
-    simpa only [ite_eq_right useGpr] using memoryRun (fun impossible => False.elim (useGpr impossible))
+    simpa only [ite_eq_right useGpr]
+        using memoryRun (fun impossible => False.elim (useGpr impossible))
 
 theorem regStoreProg_noME {s : State} (dsz : Nat) (Rn Rt Rm : BitVec 5) (ext : ExtendType)
     (shift : Nat)
@@ -67,22 +77,30 @@ theorem regStoreProg_noME {s : State} (dsz : Nat) (Rn Rt Rm : BitVec 5) (ext : E
   let offset := regOffsetValue Rm ext shift s
   unfold StoreWriteReady at memory
   change Checked ((storeProg 4546 4547 dsz Rn Rt offset false false false false true).run decoded)
-  simp only [storeProg, Prog.run_bump, accGPRProg_run, storeDataProg, wbTail, Bool.false_eq_true, ite_false]
+  simp only [storeProg, Prog.run_bump, accGPRProg_run, storeDataProg, wbTail, Bool.false_eq_true,
+             ite_false]
   refine baseProg_checked Rn _ (loadBaseState 4546 4547 decoded) stack ?_ ?_
   · intro isSP goodSP
     simp only [Prog.run_peek]
     apply writeAndSample_checked
-    simpa only [isSP, ite_true, storeAccess, loadDescriptorState, decoded] using memory (fun _ => goodSP)
+    simpa only [isSP, ite_true, storeAccess, loadDescriptorState,
+                decoded] using memory (fun _ => goodSP)
   · intro isGpr
     simp only [Prog.run_peek]
     apply writeAndSample_checked
     simpa only [ite_eq_right isGpr, storeAccess, loadDescriptorState, decoded]
       using memory (fun impossible => False.elim (isGpr impossible))
 
+/-- Invalid extend options reach EndOfDecode and its undefined edge before the execute draws. -/
+noncomputable def regOffsetDecodeState (form : Form) (valid : Bool) (sites : List Nat) (s : State) :
+    State :=
+  loadDecodeState form (if valid then sites else []) s
+
 theorem regOffsetState_afterDecode (form : Form) (valid : Bool) (sites : List Nat) (s : State) :
     regOffsetState (regOffsetDecodeState form valid sites s) =
       loadDecodeState form ((if valid then sites else []) ++ extendSites) s := by
-  simp only [regOffsetState, regOffsetDecodeState, loadDecodeState, BtiStep.bumpsState, List.foldl_append]
+  simp only [regOffsetState, regOffsetDecodeState, loadDecodeState, BtiStep.bumpsState,
+             List.foldl_append]
 
 theorem regOffsetDecode_noME {real : Type} [SailReal real] {form : Form}
     (word : BitVec 32) (s : State) (valid : Bool) (sites : List Nat) (body : Prog)
@@ -102,9 +120,11 @@ theorem regOffsetDecode_noME {real : Type} [SailReal real] {form : Form}
       (EodCases.eodW (featureAt s.regs .FEAT_BTI) selected).run entry := by
     rw [dispatch]
     cases valid <;>
-      simp only [regDecode, selected, entry, regOffsetDecodeState, loadDecodeState, BtiStep.run_bumps,
+      simp only [regDecode, selected, entry, regOffsetDecodeState, loadDecodeState,
+                 BtiStep.run_bumps,
         Bool.false_eq_true, ite_false, ite_true] <;> rfl
-  refine decodeProgram_noME word s off _ entry exactRun (eodProgram_noME _ selected entry feature bti ?_)
+  refine decodeProgram_noME word s off _ entry exactRun
+      (eodProgram_noME _ selected entry feature bti ?_)
   intro guard
   cases valid with
   | false => exact noME_noSee_of_checked (by rfl)
@@ -125,8 +145,11 @@ theorem ldrReg_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4548, 4549, 4550] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4548, 4549, 4550] body off
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4548, 4549, 4550] body
+      off
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   exact regLoadProg_noME (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
@@ -147,8 +170,11 @@ theorem ldrbReg_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4551, 4552, 4553] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4551, 4552, 4553] body off
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4551, 4552, 4553] body
+      off
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   exact regLoadProg_noME (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
@@ -169,8 +195,11 @@ theorem ldrhReg_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4554, 4555, 4556] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4554, 4555, 4556] body off
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4554, 4555, 4556] body
+      off
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   exact regLoadProg_noME (dsz x) (regsz x) false x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
@@ -191,8 +220,11 @@ theorem ldrsbReg_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4557, 4558, 4559] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4557, 4558, 4559] body off
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4557, 4558, 4559] body
+      off
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   exact regLoadProg_noME (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
@@ -213,8 +245,11 @@ theorem ldrshReg_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4560, 4561, 4562] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4560, 4561, 4562] body off
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4560, 4561, 4562] body
+      off
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   exact regLoadProg_noME (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
@@ -235,8 +270,11 @@ theorem ldrswReg_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4563, 4564, 4565] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regLoadProg (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4563, 4564, 4565] body off
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4563, 4564, 4565] body
+      off
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   exact regLoadProg_noME (dsz x) (regsz x) true x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
@@ -257,8 +295,11 @@ theorem strReg_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4569, 4570, 4571] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regStoreProg (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4569, 4570, 4571] body off
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4569, 4570, 4571] body
+      off
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   exact regStoreProg_noME (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
@@ -279,8 +320,11 @@ theorem strbReg_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4572, 4573, 4574] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regStoreProg (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4572, 4573, 4574] body off
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4572, 4573, 4574] body
+      off
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   exact regStoreProg_noME (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
@@ -301,8 +345,11 @@ theorem strhReg_noME {real : Type} [SailReal real] (x : Fields) (s : State)
     (bti : TakenBtiEdge (regOffsetDecodeState form (x.opt.getLsbD 1) [4575, 4576, 4577] s)) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let body := regStoreProg (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)
-  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4575, 4576, 4577] body off
-    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps] using decode_eq (featureAt s.regs .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
+  refine regOffsetDecode_noME (form := form) (encode x) s (x.opt.getLsbD 1) [4575, 4576, 4577] body
+      off
+    (by simpa only [D, body, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs,
+                    BtiStep.run_bumps] using decode_eq (featureAt s.regs
+                        .FEAT_BTI) real x s.regs._PC.toNat s ready rfl) bti ?_
   dsimp only
   intro legal ordinary
   exact regStoreProg_noME (dsz x) x.Rn x.Rt x.Rm (kind x.opt) (shiftOf x)

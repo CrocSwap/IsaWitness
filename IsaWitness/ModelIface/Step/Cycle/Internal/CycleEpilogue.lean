@@ -81,8 +81,10 @@ private theorem coreAdvance_run (s : State) :
       Runs.bind ⟨t.regs.ShouldAdvanceSS, t, rfl, Runs.pure frame⟩
   · intro _
     simpa only [pure_bind] using
-      (Runs.bind ⟨s.regs.ShouldAdvanceSS, s, rfl, Runs.pure (P := fun _ t => endControl t = endControl s) rfl⟩ :
-        Runs (readReg Register.ShouldAdvanceSS >>= fun _ => pure ()) s (fun _ t => endControl t = endControl s))
+      (Runs.bind ⟨s.regs.ShouldAdvanceSS, s, rfl,
+                  Runs.pure (P := fun _ t => endControl t = endControl s) rfl⟩ :
+        Runs (readReg Register.ShouldAdvanceSS >>= fun _ => pure ()) s
+          (fun _ t => endControl t = endControl s))
 
 private def corePC : SailM Unit := do
   writeReg Register.BTypeNext 0#2
@@ -103,7 +105,8 @@ private theorem corePC_run (s : State) :
   apply Runs.ite
   · intro _
     let bits : Int := if start.regs.__ThisInstrEnc == __InstrEnc.__T16 then 16 else 32
-    let va : BitVec 64 := Sail.BitVec.extractLsb (BitVec.addInt start.regs._PC (fdiv_int bits 8)) 63 0
+    let va : BitVec 64 :=
+      Sail.BitVec.extractLsb (BitVec.addInt start.regs._PC (fdiv_int bits 8)) 63 0
     let u : State := {start with regs := {start.regs with _PC := va}}
     refine Runs.bind ⟨start.regs._PC, start, rfl, ?_⟩
     refine Runs.bind ⟨bits, start, rfl, ?_⟩
@@ -133,13 +136,15 @@ theorem userEnd_ok {s : State} (idle : Register.SPESampleInFlight.get s.regs = f
   rw [userEnd_eq_core]
   obtain ⟨v, t, core, _⟩ := userEndCore_run s
   cases v
-  have read : (readReg Register.ShouldAdvanceSS : SailM Bool) t = .ok t.regs.ShouldAdvanceSS t := rfl
+  have read : (readReg Register.ShouldAdvanceSS : SailM Bool) t = .ok t.regs.ShouldAdvanceSS t :=
+    rfl
   simp only [bind, EStateM.bind, Debug.Off.spePost_idle_run s idle, core, read]
   split
   · exact step _ core ‹_›
   · exact ⟨_, rfl⟩
 
-/-- The epilogue succeeds after either a normal instruction or a taken exception in a ready state. -/
+/-- The epilogue succeeds after either a normal instruction or a taken exception in a ready state.
+    -/
 theorem userEnd_ok_of_ready {s : State} (ready : CycleEpilogueReady s) :
     ∃ t, userEnd s = .ok () t := by
   obtain ⟨idle, step⟩ := (cycleEpilogueReady_iff s).1 ready

@@ -22,7 +22,8 @@ theorem bti_noME {real : Type} [SailReal real] (x : BTI.Fields) (s : State)
     (ready : UserReady BTI.form s) (off : Debug.Off s)
     (taken :
       let t := bumpState 4011 {s with regs := Register.SEE.set BTI.form.seeIndex s.regs}
-      TakenBtiEdge {t with regs := Register.BTypeCompatible.set (BTI.compatible x.hint t.regs) t.regs}) :
+      TakenBtiEdge {t with regs :=
+        Register.BTypeCompatible.set (BTI.compatible x.hint t.regs) t.regs}) :
     NoME (__DecodeExecute (real := real) .__A64 (BTI.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
   let t := bumpState 4011 {s with regs := Register.SEE.set BTI.form.seeIndex s.regs}
@@ -112,8 +113,8 @@ theorem decodeExecute_eq_of_see {real : Type} [SailReal real] (word : BitVec 32)
     (off : Debug.Off s) (name : String)
     (dispatch : (__DecodeA64 (real := real) s.regs._PC.toNat word : SailM Unit) s =
       .error (.User (.Error_See name)) t) :
-    (__DecodeExecute (real := real) .__A64 word : SailM Unit) s = ExecuteA64
-        (real := real) word t := by
+    (__DecodeExecute (real := real) .__A64 word : SailM Unit) s = ExecuteA64 (real := real) word t
+        := by
   rw [decodeExecuteA64 real word s (haltedAt_of_off off)]
   unfold decodeRun
   let readThenDecode : SailM Unit := do
@@ -126,13 +127,15 @@ theorem decodeExecute_eq_of_see {real : Type} [SailReal real] (word : BitVec 32)
 
 theorem hint_noME {real : Type} [SailReal real] (x : Hint.Fields) (s : State)
     (ready : UserReady Hint.form s) (off : Debug.Off s)
-    (taken : TakenBtiEdge (bumpState 4018 {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}))
+    (taken : TakenBtiEdge
+     (bumpState 4018 {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}))
     (hint : let t := bumpState 4018 {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}
       ∀ op, Hint.kind x.CRm x.op2 = .call op →
         NoME (execute_aarch64_instrs_system_hints op) t ∧
           NoSee (execute_aarch64_instrs_system_hints op t))
     (retry : let t := bumpState 4018 {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}
-      ∀ name, Hint.kind x.CRm x.op2 = .see name → NoME (ExecuteA64 (real := real) (Hint.encode x)) t) :
+      ∀ name, Hint.kind x.CRm x.op2 = .see name → NoME (ExecuteA64 (real := real) (Hint.encode x))
+          t) :
     NoME (__DecodeExecute (real := real) .__A64 (Hint.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
   let t := bumpState 4018 {s with regs := Register.SEE.set Hint.form.seeIndex s.regs}
@@ -157,13 +160,15 @@ theorem hint_noME {real : Type} [SailReal real] (x : Hint.Fields) (s : State)
     cases present : featureAt t.regs f
     · have checked := eodProgram_noME bti Hint.skipped t rfl taken (fun _ => skipped)
       simp only [Hint.body, kind]
-      exact outcomes_of_eq (by simp only [Prog.run_test, present, Bool.false_eq_true, ↓reduceIte]) checked
+      exact outcomes_of_eq (by simp only [Prog.run_test, present, Bool.false_eq_true, ↓reduceIte])
+          checked
     · have checked := eodProgram_noME bti .done t rfl taken (fun _ => done)
       simp only [Hint.body, kind]
       exact outcomes_of_eq (by simp only [Prog.run_test, present, ↓reduceIte]) checked
   | see name =>
     have exactSee : (__DecodeA64 (real := real) s.regs._PC.toNat (Hint.encode x) : SailM Unit) s =
-        .error (.User (.Error_See name)) t := dispatch.trans (by simp only [Hint.body, kind, Prog.run_raise])
+        .error (.User (.Error_See name)) t :=
+          dispatch.trans (by simp only [Hint.body, kind, Prog.run_raise])
     have routed := decodeExecute_eq_of_see (Hint.encode x) s t off name exactSee
     exact noME_iff.2 fun err final failure =>
       noME_iff.1 (retry name kind) err final (routed.symm.trans failure)

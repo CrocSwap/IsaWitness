@@ -15,7 +15,8 @@ variable [IsaWitness.ModelIface.Step.StepFacts]
 namespace IsaWitness.Std.UserView.ExceptionAbortAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions Fault GPCF
-open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg IsaWitness.Std.Kit.Closure
+    IsaWitness.Std.Kit.Closure.RL
 open IsaWitness.Std.UserView.RegisterAgreement
 set_option autoImplicit false
 set_option maxHeartbeats 3500000
@@ -149,7 +150,8 @@ private theorem ordinaryAbort (va : BitVec 64) (fault : FaultRecord)
     ActionRequires reads (AArch64_Abort va fault) := by
   unfold AArch64_Abort IsDebugException
   simp only [status, gpc, show (bne Fault_Alignment Fault_None) = true by decide,
-    show (BEq.beq Fault_Alignment Fault_Debug) = false by decide, show (bne GPCF_None GPCF_None) = false by decide,
+    show (BEq.beq Fault_Alignment Fault_Debug) = false by decide, show (bne GPCF_None GPCF_None) =
+        false by decide,
     assertTrue, Bool.false_eq_true, ite_false, pure_bind]
   abort_run
 
@@ -217,8 +219,9 @@ private theorem alignmentShape (acc : AccessDescriptor) :
     f.statuscode = Fault_Alignment ∧ f.gpcf.gpf = GPCF_None) gpcNone (fun _ hg => ?_)
   exact resultPure ⟨rfl, hg⟩
 
-private theorem alignmentFault (acc : AccessDescriptor) : ActionRequires reads
-    (AlignmentFault acc) := by
+private theorem alignmentFault (acc : AccessDescriptor) : ActionRequires reads (AlignmentFault acc)
+    :=
+  by
   unfold AlignmentFault
   abort_run
 
@@ -232,8 +235,8 @@ theorem alignmentAbort (va : BitVec 64) (acc : AccessDescriptor) :
   intro f h
   exact actionRequires_run (ordinaryAbort va f h.1 h.2) mem
 
-theorem Leaf.ArmFull.Functions.ThisInstrAddr (n : Nat) : ActionRequires reads
-    (ThisInstrAddr n) := by
+theorem Leaf.ArmFull.Functions.ThisInstrAddr (n : Nat) : ActionRequires reads (ThisInstrAddr n) :=
+  by
   unfold _root_.ArmFull.Functions.ThisInstrAddr
   abort_run
 

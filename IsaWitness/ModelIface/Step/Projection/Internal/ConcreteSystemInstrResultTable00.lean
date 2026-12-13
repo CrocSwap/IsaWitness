@@ -17,7 +17,9 @@ set_option autoImplicit false
 public section
 
 theorem Leaf.ArmFull.Functions.AArch64_AutoGen_SysInstrWithResult :
-    prop_stmt% @_root_.ArmFull.Functions.AArch64_AutoGen_SysInstrWithResult (@Agreement IsaWitness.Std.UserView.ConcreteSystemInstrResultScope.direct) := by
+    prop_stmt% @_root_.ArmFull.Functions.AArch64_AutoGen_SysInstrWithResult
+        (@Agreement IsaWitness.Std.UserView.ConcreteSystemInstrResultScope.direct) :=
+      by
   intros
   unfold _root_.ArmFull.Functions.AArch64_AutoGen_SysInstrWithResult
   systemInstrResultStep

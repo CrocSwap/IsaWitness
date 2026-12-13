@@ -31,8 +31,8 @@ theorem toRequires {α : Type} {p : SailM α}
 theorem closed : ClosedRL (Agree ConcreteMemoryDataScope.reads) @Agreement :=
   actionRequires_closed ConcreteMemoryDataScope.reads
 
-theorem translationIn (l : Loc)
-    (h : l ∈ ConcreteTranslationScope.reads) : l ∈ ConcreteMemoryDataScope.reads :=
+theorem translationIn (l : Loc) (h : l ∈ ConcreteTranslationScope.reads) : l ∈
+    ConcreteMemoryDataScope.reads :=
   List.mem_append_left _ h
 
 theorem pstateIn (l : Loc) (h : l ∈ Mem.CallFootprintCore.allPStateLocs) :
@@ -46,25 +46,25 @@ theorem useTranslation {α : Type} {p : SailM α}
   exact actionRequires_run (ConcreteTranslationAgreement.toRequires h)
     (fun l hl => mem l (translationIn l hl))
 
-private theorem entryIn (l : Loc)
-    (h : l ∈ ExceptionEntryAgreement.reads) : l ∈ ConcreteMemoryDataScope.reads :=
+private theorem entryIn (l : Loc) (h : l ∈ ExceptionEntryAgreement.reads) : l ∈
+    ConcreteMemoryDataScope.reads :=
   translationIn l (List.mem_append_left _ (List.mem_append_left _ (List.mem_cons_of_mem _
     (List.mem_append_right _ h))))
 
-private theorem debugIn (l : Loc)
-    (h : l ∈ ExceptionDebugAgreement.enableReads) : l ∈ ConcreteMemoryDataScope.reads :=
+private theorem debugIn (l : Loc) (h : l ∈ ExceptionDebugAgreement.enableReads) : l ∈
+    ConcreteMemoryDataScope.reads :=
   entryIn l (List.mem_append_left _ (List.mem_append_left _ h))
 
 theorem gprIn (i : Fin 31) : Loc.gpr i ∈ ConcreteMemoryDataScope.reads :=
   ExceptionDebugAgreement.coversVectors (fun l h => debugIn l h) _
     (List.mem_append_right _ (List.mem_ofFn.mpr ⟨i, rfl⟩))
 
-theorem brbeIn (l : Loc)
-    (h : l ∈ ExceptionBrbeAgreement.enableReads) : l ∈ ConcreteMemoryDataScope.reads :=
+theorem brbeIn (l : Loc) (h : l ∈ ExceptionBrbeAgreement.enableReads) : l ∈
+    ConcreteMemoryDataScope.reads :=
   entryIn l (List.mem_append_left _ (List.mem_append_right _ h))
 
-theorem pmuIn (l : Loc)
-    (h : l ∈ ExceptionPmuAgreement.enableReads) : l ∈ ConcreteMemoryDataScope.reads :=
+theorem pmuIn (l : Loc) (h : l ∈ ExceptionPmuAgreement.enableReads) : l ∈
+    ConcreteMemoryDataScope.reads :=
   entryIn l (List.mem_append_left _ (List.mem_append_right _ (List.mem_append_right _ h)))
 
 theorem Leaf.ArmFull.Functions.AArch64_TakeException (el : BitVec 2) (rec : ExceptionRecord)
@@ -72,7 +72,8 @@ theorem Leaf.ArmFull.Functions.AArch64_TakeException (el : BitVec 2) (rec : Exce
   show ActionRequires ConcreteMemoryDataScope.reads _
   unfold ActionRequires
   intro V mem
-  exact ExceptionEntryAgreement.takeException_agreement (fun l h => mem l (entryIn l h)) el rec ret off
+  exact ExceptionEntryAgreement.takeException_agreement (fun l h => mem l (entryIn l h)) el rec ret
+      off
 
 theorem Leaf.ArmFull.Functions.write_gpr (idx : Nat) (value : BitVec 64) :
     Agreement (write_gpr idx value) := by
@@ -93,7 +94,8 @@ theorem Leaf.ArmFull.Functions.FailTransaction (cause : TMFailure) (retry : Bool
   show ActionRequires ConcreteMemoryDataScope.reads _
   unfold ActionRequires
   intro V mem
-  exact failTransactionFull_agreement (ExceptionDebugAgreement.coversTxn (fun l h => mem l (debugIn l h)))
+  exact failTransactionFull_agreement
+      (ExceptionDebugAgreement.coversTxn (fun l h => mem l (debugIn l h)))
     cause retry false _
 
 private theorem physRead (ad : AddressDescriptor) (n : Nat) (acc : AccessDescriptor)
@@ -103,7 +105,8 @@ private theorem physRead (ad : AddressDescriptor) (n : Nat) (acc : AccessDescrip
 private theorem physWrite (ad : AddressDescriptor) (n : Nat) (acc : AccessDescriptor)
     (info : Option TranslationInfo) (data : BitVec (8 * n)) :
     Agreement (PhysMemWrite ad n acc info data) :=
-  useTranslation (ConcreteTranslationAgreement.Leaf.ArmFull.Functions.PhysMemWrite ad n acc info data)
+  useTranslation
+      (ConcreteTranslationAgreement.Leaf.ArmFull.Functions.PhysMemWrite ad n acc info data)
 
 theorem bindReadMap {β γ : Type} {ad : AddressDescriptor} {n : Nat} {acc : AccessDescriptor}
     {info : Option TranslationInfo} {f : PhysMemRetStatus × BitVec (8 * n) → PhysMemRetStatus × β}
@@ -111,7 +114,9 @@ theorem bindReadMap {β γ : Type} {ad : AddressDescriptor} {n : Nat} {acc : Acc
     (hnext : ∀ st data, st.statuscode = .Fault_None → Agreement (next (st, data))) :
     Agreement ((f <$> PhysMemRead ad n acc info) >>= next) := by
   apply fromRequires
-  refine scopedBindOnSuccess (successMap (Q := fun r : PhysMemRetStatus × β => r.1.statuscode = .Fault_None) (readStatus ad n acc info) ?_) ?_ ?_
+  refine scopedBindOnSuccess
+      (successMap (Q := fun r : PhysMemRetStatus × β => r.1.statuscode = .Fault_None)
+       (readStatus ad n acc info) ?_) ?_ ?_
   · intro a hs
     change (f a).1.statuscode = .Fault_None
     rw [fStatus, hs]
@@ -165,7 +170,8 @@ elab "use_translation_leaf" : tactic => withMainContext do
   let some head := action.getAppFn.constName? | throwError "no model head"
   let proof := `IsaWitness.Std.UserView.ConcreteTranslationAgreement.Leaf ++ head
   unless (← getEnv).contains proof do throwError "no translation leaf for {head}"
-  evalTactic (← `(tactic| apply useTranslation; ev_known IsaWitness.Std.UserView.ConcreteTranslationAgreement.Leaf))
+  evalTactic (← `(tactic| apply useTranslation; ev_known
+                  IsaWitness.Std.UserView.ConcreteTranslationAgreement.Leaf))
 
 macro "memory_call_step" : tactic => `(tactic| repeat'
   first

@@ -11,9 +11,12 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischarge
 /-!
 # `CallEventsV1`: atomics and the result-aware lift (decisions 231 M1, 233)
 
-A successful release `MemAtomic` logs one explicit read of the operand width at `va`, then one explicit write there
-unless a compare op fails (`memAtomic_trace`). Whether it writes depends on the value the call returns, so the access
-function of the lift here sees the call's result (`AccFnR`, `accLogR`, `prog_callBytesOkR`); `memCallV1R_bytes`
+A successful release `MemAtomic` logs one explicit read of the operand width at `va`, then one
+    explicit write there
+unless a compare op fails (`memAtomic_trace`). Whether it writes depends on the value the call
+    returns, so the access
+function of the lift here sees the call's result (`AccFnR`, `accLogR`, `prog_callBytesOkR`)
+`memCallV1R_bytes`
 covers the memory calls of `MemV1` plus the atomics.
 -/
 
@@ -30,7 +33,8 @@ set_option maxHeartbeats 1500000
 
 @[expose] public section
 
-/-- `MemAtomic`'s comparison failure: only a compare op (CAS, GCSSS1) whose returned old value differs from the
+/-- `MemAtomic`'s comparison failure: only a compare op (CAS, GCSSS1) whose returned old value
+    differs from the
 comparand fails, and then the atomic does not write. -/
 def atomicCmpFail {k : Nat} (modop : MemAtomicOp) (cmp old : BitVec k) : Bool :=
   match modop with
@@ -53,8 +57,11 @@ private theorem write_exact {acc : AccessDescriptor} (h : isReleaseAccType acc)
 private theorem ite_write_exact (cond : Bool) (m : SailM Unit) (s t : State)
     (L : List (Option Nat × Nat × Bool))
     (h : (if cond then m else pure ()) s = .ok () t)
-    (hm : cond = true → m s = .ok () t → EventsPrefix s t ∧ t.regs = s.regs ∧ dataVATraceV2 (eventDelta s t) = L) :
-    EventsPrefix s t ∧ t.regs = s.regs ∧ dataVATraceV2 (eventDelta s t) = (if cond then L else []) := by
+    (hm : cond = true → m s = .ok () t → EventsPrefix s t ∧ t.regs = s.regs ∧ dataVATraceV2
+     (eventDelta s t) = L) :
+    EventsPrefix s t ∧ t.regs = s.regs ∧ dataVATraceV2 (eventDelta s t) = (if cond then L else [])
+        :=
+      by
   cases cond with
   | false =>
     simp only [Bool.false_eq_true, ↓reduceIte] at h ⊢
@@ -66,7 +73,8 @@ private theorem ite_write_exact (cond : Bool) (m : SailM Unit) (s t : State)
 
 @[expose] public section
 
-/-- **Atomic, exact trace.** A successful release `MemAtomic` logs one explicit read at `va` of the operand width,
+/-- **Atomic, exact trace.** A successful release `MemAtomic` logs one explicit read at `va` of the
+    operand width,
 then possibly one explicit write there. -/
 theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : AccessDescriptor)
     (hel : acc.el = EL0) (hrelAcc : isReleaseAccType acc)
@@ -75,9 +83,12 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
     (h1 : MemAtomic va cmp op acc s = .ok v t) :
     EventsPrefix s t ∧ dataVATraceV2 (eventDelta s t) =
       (some va.toNat, Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op) 8), false) ::
-        (if atomicCmpFail acc.modop cmp v then [] else [(some va.toNat, Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op) 8), true)]) := by
+        (if atomicCmpFail acc.modop cmp v then [] else
+         [(some va.toNat, Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op) 8), true)]) :=
+          by
   have h_ep_full : EventsPrefix s t :=
-    (memAtomic_pair va cmp op cmp op acc hel hrelAcc (fun _ => False) s s t t v v hrel (lowEq_refl s) h1 h1 (fun _ _ => id) rfl).1
+    (memAtomic_pair va cmp op cmp op acc hel hrelAcc (fun _ => False) s s t t v v hrel
+     (lowEq_refl s) h1 h1 (fun _ _ => id) rfl).1
   unfold MemAtomic at h1
   obtain ⟨_, s1a, oa1, h1⟩ := bind_ok_elim h1
   obtain ⟨_, hs1a⟩ := assert_ok_elim _ _ oa1; subst s1a
@@ -85,14 +96,20 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
   obtain ⟨_, hs1b⟩ := assert_ok_elim _ _ oa2; subst s1b
   obtain ⟨_, s1c, ou1, h1⟩ := bind_ok_elim h1
   have hlqp_ov : LowEqPureAction
-      (do (Sail.BitVec.castWidth) <$> (undefined_bitvector_at (← occLabel 1654) (Sail.Int.toNatChecked (Sail.BitVec.length op))) : SailM (BitVec k)) :=
+      (do (Sail.BitVec.castWidth) <$>
+       (undefined_bitvector_at (← occLabel 1654) (Sail.Int.toNatChecked (Sail.BitVec.length op))) :
+           SailM (BitVec k)) :=
     lqp_bind (lqp_occLabel 1654) fun l => lqp_map _ (lqp_choose_bv l _)
-  obtain ⟨_, he1c1, _, hr1c1, _, hm1c1, _, _⟩ := hlqp_ov.ok (fun _ => False) s s s1c s1c _ _ (lowEq_refl _) ou1 ou1
+  obtain ⟨_, he1c1, _, hr1c1, _, hm1c1, _, _⟩ :=
+    hlqp_ov.ok (fun _ => False) s s s1c s1c _ _ (lowEq_refl _) ou1 ou1
   obtain ⟨_, s1c2, ou2, h1⟩ := bind_ok_elim h1
   have hlqp_nv : LowEqPureAction
-      (do (Sail.BitVec.castWidth) <$> (undefined_bitvector_at (← occLabel 1655) (Sail.Int.toNatChecked (Sail.BitVec.length op))) : SailM (BitVec k)) :=
+      (do (Sail.BitVec.castWidth) <$>
+       (undefined_bitvector_at (← occLabel 1655) (Sail.Int.toNatChecked (Sail.BitVec.length op))) :
+           SailM (BitVec k)) :=
     lqp_bind (lqp_occLabel 1655) fun l => lqp_map _ (lqp_choose_bv l _)
-  obtain ⟨_, he1c2, _, hr1c2, _, hm1c2, _, _⟩ := hlqp_nv.ok (fun _ => False) s1c s1c s1c2 s1c2 _ _ (lowEq_refl _) ou2 ou2
+  obtain ⟨_, he1c2, _, hr1c2, _, hm1c2, _, _⟩ :=
+    hlqp_nv.ok (fun _ => False) s1c s1c s1c2 s1c2 _ _ (lowEq_refl _) ou2 ou2
   have he1d : s1c2.events = s.events := he1c2.trans he1c1
   have hr1d : s1c2.regs = s.regs := hr1c2.trans hr1c1
   have hm1d : s1c2.mem = s.mem := hm1c2.trans hm1c1
@@ -100,7 +117,8 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
   · obtain ⟨mte, s1e, omte, h1⟩ := bind_ok_elim h1
     have hlqp_mte : LowEqPureAction (do pure ((← HaveMTE2Ext ()) && acc.tagchecked)) :=
       lqp_bind (LQPLeaf.ArmFull.Functions.HaveMTE2Ext ()) fun b => lqp_pure (b && acc.tagchecked)
-    obtain ⟨_, he1e, _, hr1e, _, hm1e, _, _⟩ := hlqp_mte.ok (fun _ => False) s1c2 s1c2 s1e s1e mte mte (lowEq_refl _) omte omte
+    obtain ⟨_, he1e, _, hr1e, _, hm1e, _, _⟩ :=
+      hlqp_mte.ok (fun _ => False) s1c2 s1c2 s1e s1e mte mte (lowEq_refl _) omte omte
     have hmte_false : mte = false := by
       obtain ⟨mb, u, omb, op'⟩ := bind_ok_elim omte
       obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [hr1d]; exact hrel.ctrl.mte2Off) omb
@@ -111,9 +129,11 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
     obtain ⟨ha', hs1f⟩ := pure_ok_elim oacc'; subst acc'; subst s1f
     obtain ⟨ua, s1f2, oua, h1⟩ := bind_ok_elim h1
     let szA : Int := ↑(Int.toNatChecked (Int.ediv (Sail.BitVec.length op) 8))
-    have hu_lqp : LowEqPureAction (if !IsAligned__1 va szA then AArch64_UnalignedAccessFaults acc va szA else pure false) :=
+    have hu_lqp : LowEqPureAction
+        (if !IsAligned__1 va szA then AArch64_UnalignedAccessFaults acc va szA else pure false) :=
       lqp_ite _ (fun _ => LQPLeaf.ArmFull.Functions.AArch64_UnalignedAccessFaults acc va szA) (fun _ => lqp_pure false)
-    obtain ⟨_, he1f2, _, hr1f2, _, hm1f2, _, _⟩ := hu_lqp.ok (fun _ => False) s1e s1e s1f2 s1f2 ua ua (lowEq_refl _) oua oua
+    obtain ⟨_, he1f2, _, hr1f2, _, hm1f2, _, _⟩ :=
+      hu_lqp.ok (fun _ => False) s1e s1e s1f2 s1f2 ua ua (lowEq_refl _) oua oua
     cases ua with
     | true =>
       simp only [↓reduceIte] at h1
@@ -128,7 +148,8 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
       have he1_e : s1f2.events = s.events := he1f2.trans (he1e.trans he1d)
       have hts_e : TScope s1f2 := tscope_of_regs_eq (dataMemRelease_tscope hrel) hr1_e
       have haux_g := translateAddress_preservesReleaseCtrl va acc (IsAligned__1 va szA) _ otr
-      have hvad : ad.vaddress = va := translateAddress_vaddress va acc (IsAligned__1 va szA) _ s1f2 s1g ad otr
+      have hvad : ad.vaddress = va :=
+        translateAddress_vaddress va acc (IsAligned__1 va szA) _ s1f2 s1g ad otr
       have ⟨hp_tr, hng_tr⟩ := translateAddress_nonGicNonExplicit va acc (IsAligned__1 va szA) _
         hel s1f2 s1g ad hts_e.1.1 hts_e.1.2 hts_e.2.1 hts_e.2.2.1 hts_e.2.2.2 otr
       have hdv_tr : dataVATraceV2 (eventDelta s1f2 s1g) = [] :=
@@ -145,17 +166,22 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
       obtain ⟨mte2, s1j, omte2, h1⟩ := bind_ok_elim h1
       have hmte2 : mte2 = false ∧ s1j = s1g := by
         obtain ⟨mb, u, omb, op'⟩ := bind_ok_elim omte2
-        obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1, featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.mte2Off) omb
+        obtain ⟨rfl, rfl⟩ := haveMTE2Ext_false (by rw [featureAt_congr haux_g.1,
+                                                       featureAt_congr
+                                                         (congrArg Regs.FeatureImpl hr1_e)]; exact
+                                                         hrel.ctrl.mte2Off) omb
         obtain ⟨b2, u2, ob2, op2⟩ := bind_ok_elim op'
         obtain ⟨rfl, rfl⟩ := pure_ok_elim ob2
         simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte] at op2
         obtain ⟨rfl, rfl⟩ := pure_ok_elim op2; exact ⟨rfl, rfl⟩
       obtain ⟨rfl, hs1j⟩ := hmte2; subst s1j
       simp only [Bool.false_eq_true, ↓reduceIte] at h1
-      have hG0 : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
+      have hG0 :
+          (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
           Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE)) = false := by
         simpa [bv_addInt_zero] using hrel.ctrl.noGicTrans s1f2 va acc (IsAligned__1 va szA) _ ad s1g hm1_e hel otr 0 (by omega) (by omega)
-      have hU0 : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
+      have hU0 :
+          (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
           Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = false := by
         simpa [bv_addInt_zero] using hrel.ctrl.noUartTrans s1f2 va acc (IsAligned__1 va szA) _ ad s1g hm1_e hel otr 0 (by omega) (by omega)
       obtain ⟨ms0, s1l, oms0, h1⟩ := bind_ok_elim h1
@@ -170,12 +196,16 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
       | error _ _ => rw [op1] at opm1; cases opm1
       | ok rv1 u1 =>
         rw [op1] at opm1; cases opm1
-        obtain ⟨hret1, hp_pm1, hdv_pm1⟩ := physMemRead_nonGic_head_va ad _ acc none hrelAcc hG0 hU0 s1l s1n rv1.1 rv1.2 op1
+        obtain ⟨hret1, hp_pm1, hdv_pm1⟩ :=
+          physMemRead_nonGic_head_va ad _ acc none hrelAcc hG0 hU0 s1l s1n rv1.1 rv1.2 op1
         have hr_ms0 : s1l.regs = s1g.regs :=
-          ((lqp_bind (lqp_occLabel 1656) fun l => lqp_undefined_PhysMemRetStatus l).ok (fun _ => False) s1g s1g s1l s1l ms0 ms0 (lowEq_refl _) oms0 oms0).2.2.2.1
+          ((lqp_bind (lqp_occLabel 1656) fun l => lqp_undefined_PhysMemRetStatus l).ok
+           (fun _ => False) s1g s1g s1l s1l ms0 ms0 (lowEq_refl _) oms0 oms0).2.2.2.1
         have hr_rd : s1n.regs = s1l.regs := physMemRead_nonGic_preserves_regs ad _ acc none hG0 op1
         have h_ep_rest : EventsPrefix s1n t ∧ dataVATraceV2 (eventDelta s1n t) =
-            (if atomicCmpFail acc.modop cmp v then [] else [(some va.toNat, Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op) 8), true)]) := by
+            (if atomicCmpFail acc.modop cmp v then [] else
+             [(some va.toNat, Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op) 8), true)]) :=
+              by
           dsimp only at h1
           rw [hret1, isFault2_none] at h1; simp only [Bool.false_eq_true, ↓reduceIte] at h1
           obtain ⟨be, s1p, obe, h1⟩ := bind_ok_elim h1
@@ -186,9 +216,11 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
           have hmso : mso = false ∧ s1q = s1p := by
             obtain ⟨b, u, ob, op'⟩ := bind_ok_elim omso
             obtain ⟨rfl, rfl⟩ := haveMTEStoreOnlyExt_false
-              (by rw [featureAt_congr (congrArg Regs.FeatureImpl hr_be), featureAt_congr (congrArg Regs.FeatureImpl hr_rd),
+              (by rw [featureAt_congr (congrArg Regs.FeatureImpl hr_be),
+                      featureAt_congr (congrArg Regs.FeatureImpl hr_rd),
                       featureAt_congr (congrArg Regs.FeatureImpl hr_ms0), featureAt_congr haux_g.1,
-                      featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact hrel.ctrl.mteStoreOnlyOff) ob
+                      featureAt_congr (congrArg Regs.FeatureImpl hr1_e)]; exact
+                      hrel.ctrl.mteStoreOnlyOff) ob
             simp only [Bool.false_eq_true, ↓reduceIte] at op'
             obtain ⟨rfl, rfl⟩ := pure_ok_elim op'; exact ⟨rfl, rfl⟩
           obtain ⟨hmso_f, hs1q⟩ := hmso; subst s1q; subst hmso_f
@@ -196,7 +228,8 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
           obtain ⟨acc'', s1r, oac, h1⟩ := bind_ok_elim h1
           obtain ⟨hacc'', hs1r⟩ := pure_ok_elim oac; subst acc''; subst s1r
           obtain ⟨s1s, ow, h1⟩ := jp_ite_unit_ok_elim h1
-          have hwrite_info := ite_write_exact _ _ s1p s1s [(some va.toNat, Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op) 8), true)] ow fun _ ow => by
+          have hwrite_info := ite_write_exact _ _ s1p s1s
+              [(some va.toNat, Sail.Int.toNatChecked (Int.ediv (Sail.BitVec.length op) 8), true)] ow fun _ ow => by
             obtain ⟨be2, u1w, obe2, ow⟩ := bind_ok_elim ow
             obtain ⟨_, he_be2, _, hr_be2, _, _, _, _⟩ :=
               (LQPLeaf.ArmFull.Functions.BigEndian acc.acctype).ok
@@ -206,15 +239,18 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
                 (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address
                   (Sail.Int.toNatChecked (((Sail.BitVec.length ad.paddress.address) -i 1))) 16) ==
                 Sail.BitVec.castWidth (m := 40) (ZeroExtend1
-                  (m := (Sail.Int.toNatChecked ((((56 -i 1) -i 16) +i 1)))) GIC_BASE))) = false := fun n => by
+                  (m := (Sail.Int.toNatChecked ((((56 -i 1) -i 16) +i 1)))) GIC_BASE))) = false :=
+                  fun n => by
               change ((n == 4) && (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
                 Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) GIC_BASE))) = false
               rw [hG0, Bool.and_false]
             have hU' : (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address
                 (Sail.Int.toNatChecked (((Sail.BitVec.length ad.paddress.address) -i 1))) 16) ==
                 Sail.BitVec.castWidth (m := 40) (ZeroExtend1
-                  (m := (Sail.Int.toNatChecked ((((56 -i 1) -i 16) +i 1)))) UART_BASE)) = false := by
-              change (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address 55 16) ==
+                  (m := (Sail.Int.toNatChecked ((((56 -i 1) -i 16) +i 1))))
+                      UART_BASE)) = false := by
+              change (Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb ad.paddress.address
+                                                       55 16) ==
                 Sail.BitVec.castWidth (m := 40) (ZeroExtend1 (m := 40) UART_BASE)) = false
               exact hU0
             unfold PhysMemWrite at opw; dsimp +zeta only at opw
@@ -230,7 +266,8 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
             rw [eventDelta_of_append (by simp [he_be2]; rfl), write_exact hrelAcc, hvad]
           obtain ⟨sp, u, osp, h1⟩ := bind_ok_elim h1
           obtain ⟨rfl, rfl⟩ := readReg_speInFlight_false
-            (by rw [hwrite_info.2.1, hr_be, hr_rd, hr_ms0, haux_g.2, hr1_e]; exact hrel.ctrl.speNotInFlight) osp
+            (by rw [hwrite_info.2.1, hr_be, hr_rd, hr_ms0, haux_g.2,
+                    hr1_e]; exact hrel.ctrl.speNotInFlight) osp
           simp only [Bind.bind, EStateM.bind, Pure.pure] at h1
           rw [osp] at h1
           simp only [Bool.false_eq_true, ↓reduceIte] at h1
@@ -241,13 +278,15 @@ theorem memAtomic_trace {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : Ac
           refine ⟨(EventsPrefix.of_eq he_be).trans hwrite_info.1, ?_⟩
           rw [show eventDelta s1n t = eventDelta s1p t by simp [eventDelta, he_be], hwrite_info.2.2]
           cases acc.modop <;> simp [atomicCmpFail, Sail.BitVec.castWidth_eq]
-        have h_ep_sl : EventsPrefix s s1l := ((EventsPrefix.of_eq he1_e).trans hp_tr).trans (EventsPrefix.of_eq he_ms0)
+        have h_ep_sl : EventsPrefix s s1l :=
+          ((EventsPrefix.of_eq he1_e).trans hp_tr).trans (EventsPrefix.of_eq he_ms0)
         have hdv_sl : dataVATraceV2 (eventDelta s s1l) = [] := by
           have : eventDelta s s1l = eventDelta s1f2 s1g := by simp [eventDelta, he1_e, he_ms0]
           rw [this]; exact hdv_tr
         obtain ⟨h_ep_rest, hwr⟩ := h_ep_rest
         refine ⟨h_ep_full, ?_⟩
-        rw [eventDelta_concat h_ep_sl (hp_pm1.trans h_ep_rest), dataVATraceV2_append, hdv_sl, List.nil_append,
+        rw [eventDelta_concat h_ep_sl (hp_pm1.trans h_ep_rest), dataVATraceV2_append, hdv_sl,
+            List.nil_append,
             eventDelta_concat hp_pm1 h_ep_rest, dataVATraceV2_append, hdv_pm1, hvad, hwr]
         rfl
   · exact absurd trivial htriv
@@ -279,7 +318,8 @@ private theorem atomic_width {k : Nat} (op : BitVec k) :
 /-- The accesses of one call, from the registers when it is made and the value it returns. -/
 abbrev AccFnR := ∀ {α : Type}, Regs → Call α → α → List (Bool × BitVec 64 × Nat)
 
-/-- The accesses of the calls a run of `p` under `H` makes, in order; a call contributes once it has returned. -/
+/-- The accesses of the calls a run of `p` under `H` makes, in order; a call contributes once it has
+    returned. -/
 noncomputable def accLogR (H : Handler) (A : AccFnR) : Prog → State → List (Bool × BitVec 64 × Nat)
   | .done, _ => []
   | .setRegs g _ _ k, s => accLogR H A k { s with regs := g s s.regs }
@@ -301,7 +341,8 @@ noncomputable def accLogR (H : Handler) (A : AccFnR) : Prog → State → List (
 def CallBytesOkR (A : AccFnR) {α : Type} (c : Call α) (s : State) : Prop :=
   ∀ v t, c.run s = .ok v t → EventsPrefix s t ∧ ∀ b, b ∈ runBytes s t ↔ b ∈ accBytes (A s.regs c v)
 
-/-- `CallBytesOkR` at every call the real run of `p` from `s` reaches, and every reached draw is safe. -/
+/-- `CallBytesOkR` at every call the real run of `p` from `s` reaches, and every reached draw is
+    safe. -/
 noncomputable def CallsBytesOkR (A : AccFnR) : Prog → State → Prop
   | .done, _ => True
   | .setRegs g _ _ k, s => CallsBytesOkR A k { s with regs := g s s.regs }
@@ -319,7 +360,8 @@ noncomputable def CallsBytesOkR (A : AccFnR) : Prog → State → Prop
       | .error _ _ => True
   | .raise _, _ => True
 
-/-- The accesses of a memory call at its result: `memAccs`, and for an atomic a read of the operand width, then a
+/-- The accesses of a memory call at its result: `memAccs`, and for an atomic a read of the operand
+    width, then a
 write unless its compare fails. -/
 def memAccsR : {α : Type} → Mem.Call α → α → List (Bool × BitVec 64 × Nat)
   | _, @Mem.Call.atomic k va cmp _ acc, v =>
@@ -335,7 +377,8 @@ end
 
 @[expose] public section
 
-/-- **The result-aware ok-path lift (CallEventsV1).** If every call a successful real run reaches meets
+/-- **The result-aware ok-path lift (CallEventsV1).** If every call a successful real run reaches
+    meets
 `CallBytesOkR`, the run's explicit data bytes are exactly the bytes of its result-aware call log. -/
 theorem prog_callBytesOkR (A : AccFnR) (p : Prog) (s : State) (h : CallsBytesOkR A p s) (t : State)
     (hrun : Prog.runWith (fun c => c.run) p s = .ok () t) :
@@ -387,8 +430,10 @@ theorem prog_callBytesOkR (A : AccFnR) (p : Prog) (s : State) (h : CallsBytesOkR
       rw [runBytes_append pu pt, accBytes_append, List.mem_append, List.mem_append, bu b, bt b]
   | raise e => simp [Prog.runWith] at hrun
 
-/-- **One memory call at its result, ok path (CallEventsV1).** A call of `MemV1R` run successfully from a state in
-the Normal-WB data scope appends events whose explicit bytes are exactly the bytes of `memAccsR` at the returned
+/-- **One memory call at its result, ok path (CallEventsV1).** A call of `MemV1R` run successfully
+    from a state in
+the Normal-WB data scope appends events whose explicit bytes are exactly the bytes of `memAccsR` at
+    the returned
 value.
 
 **Vacuous: `RelWB` is unsatisfiable (decision 278); see `Rel2.memCallV1R_bytes`.** -/

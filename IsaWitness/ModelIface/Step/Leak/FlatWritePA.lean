@@ -8,9 +8,12 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Flat.FlatCore
 /-!
 # A48 option (b): the written VAs of a ready store call are EL0-write-translatable
 
-Decision 287 restricts `El0PAInjOn` to owned writable VAs whose EL0 *write* translation succeeds (`el0WritePA?`,
-the write twin of `el0ReadPA?`). `memCallFlatV1` asks for `El0PAInjOn s (fun va => va.toNat ∈ accVAs true c)`;
-`el0WritePA_of_ready` shows every VA in that set has a successful EL0 write translation, so the restricted premise
+Decision 287 restricts `El0PAInjOn` to owned writable VAs whose EL0 *write* translation succeeds
+    (`el0WritePA?`,
+the write twin of `el0ReadPA?`). `memCallFlatV1` asks for `El0PAInjOn s
+(fun va => va.toNat ∈ accVAs true c)`;
+`el0WritePA_of_ready` shows every VA in that set has a successful EL0 write translation, so the
+    restricted premise
 covers it once the VA is also owned writable (an L4/L6 fact).
 -/
 
@@ -26,7 +29,8 @@ public section
 /-- The physical address an EL0 data write of `va` reaches (the write twin of `el0ReadPA?`; A48). -/
 @[expose] noncomputable def el0WritePA? (s : State) (va : BitVec 64) : Option Nat := do
   let c ← cfgAt s va
-  let (pa, _) ← okResult (translate c (memOf s) { fetch := false, read := false, write := true, aligned := true } va)
+  let (pa, _) ← okResult (translate c (memOf s) { fetch := false, read := false, write := true,
+      aligned := true } va)
   pure pa
 
 end
@@ -57,17 +61,21 @@ theorem el0WritePA_of_writeAt {s : State} {va : BitVec 64} {b : Bool} {x : Nat �
   | none => simp [hc] at h
   | some c =>
     simp only [hc, Option.bind_eq_bind, Option.bind_some] at h ⊢
-    have h' : okResult (translate c (memOf s) { fetch := false, read := false, write := true, aligned := true } va) =
+    have h' : okResult
+        (translate c (memOf s) { fetch := false, read := false, write := true, aligned := true } va)
+            =
         some x := by
       cases b
-      · exact FlatCore.okResult_aligned c (memOf s) { fetch := false, read := false, write := true, aligned := false }
+      · exact FlatCore.okResult_aligned c (memOf s) { fetch :=
+        false, read := false, write := true, aligned := false }
           va x rfl h
       · exact h
     rw [h']
     rfl
 
 /-- Every byte of an `n`-byte write plan has a successful EL0 write translation. -/
-theorem el0WritePA_of_writePlan {s : State} {va : BitVec 64} {n : Nat} {plan : List (Nat × Option LeafUpdate)}
+theorem el0WritePA_of_writePlan {s : State} {va : BitVec 64} {n : Nat}
+    {plan : List (Nat × Option LeafUpdate)}
     (h : Mem.Store.writePlan s va n = some plan) :
     ∀ i < n, (el0WritePA? s (va + BitVec.ofNat 64 i)).isSome := by
   intro i hi
@@ -76,7 +84,8 @@ theorem el0WritePA_of_writePlan {s : State} {va : BitVec 64} {n : Nat} {plan : L
   rw [el0WritePA_of_writeAt hx]
   rfl
 
-/-- **A48 (b), store side.** Every written VA of a call whose plan side conditions hold (`MemCallReady`) has a
+/-- **A48 (b), store side.** Every written VA of a call whose plan side conditions hold
+    (`MemCallReady`) has a
 successful EL0 write translation. -/
 theorem el0WritePA_of_ready {α : Type} {c : Mem.Call α} {s : State} (h : MemCallReady c s) :
     ∀ y : BitVec 64, y.toNat ∈ accVAs true c → (el0WritePA? s y).isSome := by

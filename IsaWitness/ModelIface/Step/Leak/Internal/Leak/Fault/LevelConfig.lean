@@ -26,7 +26,8 @@ public theorem cfgAt_level (s : State) (user : s.regs.PSTATE.EL = EL0)
     cfgAt (W level v s) va = cfgAt s va := by
   have E {α : Type} {f : SailM α} (h : Keep f) : runVal f (W level v s) = runVal f s :=
     UserView.FetchCongr.runVal_write ((Keep.iff _).1 h) v s
-  have tlb : Register.__tlb_enabled.get (W level v s).regs = Register.__tlb_enabled.get s.regs := rfl
+  have tlb : Register.__tlb_enabled.get (W level v s).regs = Register.__tlb_enabled.get s.regs :=
+    rfl
   have tcr1 : Register.TCR_EL1.get (W level v s).regs = Register.TCR_EL1.get s.regs := rfl
   have tcr2 : Register.TCR_EL2.get (W level v s).regs = Register.TCR_EL2.get s.regs := rfl
   unfold cfgAt

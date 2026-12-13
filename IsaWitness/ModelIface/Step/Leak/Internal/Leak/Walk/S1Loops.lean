@@ -35,7 +35,8 @@ theorem scopedS1Retry (scope : State → Prop) (params : S1TTWParams) (va : BitV
     (regime : Regime) (acc : AccessDescriptor) (n : Nat) (addr : FullAddress)
         (ad : AddressDescriptor)
     (walk : TTWState) (aligned : Bool) (fuel : Nat) (init : S1Retry n)
-    (body : ∀ state, ScopedE scope (s1_loop0_body params va regime acc n addr ad walk aligned state)) :
+    (body : ∀ state, ScopedE scope
+     (s1_loop0_body params va regime acc n addr ad walk aligned state)) :
     ScopedE scope (sailUntilFuelM fuel (s1_loop0_condition n) init
       (s1_loop0_body params va regime acc n addr ad walk aligned)) :=
   scopedUntilE fuel _ _ (scopedS1RetryCondition scope n) body init
@@ -44,7 +45,9 @@ theorem scopedS1Table (scope : State → Prop) (params : S1TTWParams) (va : BitV
     (regime : Regime) (acc : AccessDescriptor) (n : Nat) (walk : TTWState) (fuel : Nat)
         (init : S1Table n)
     (body : ∀ state, ScopedE scope (s1_loop1_body params va regime acc n walk state)) :
-    ScopedE scope (sailUntilFuelM fuel (s1_loop1_condition n) init (s1_loop1_body params va regime acc n walk)) :=
+    ScopedE scope
+        (sailUntilFuelM fuel (s1_loop1_condition n) init
+         (s1_loop1_body params va regime acc n walk)) :=
   scopedUntilE fuel _ _ (scopedS1TableCondition scope n) body init
 end
 
@@ -82,8 +85,10 @@ private theorem scopedReturnedFault {n : Nat} {α : Type} (fault : FaultRecord) 
       let bits ← Sail.BitVec.castWidth <$> liftM (__UNKNOWN_bits n)
       SailME.throw (fault, address, walk, bits)
       pure fallback : SailME (FaultRecord × AddressDescriptor × TTWState × BitVec n) α) := by
-  refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun _ => ?_
-  refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun _ => ?_
+  refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun _ =>
+      ?_
+  refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun _ =>
+      ?_
   refine scopedBindE (scopedMapE _ (scopedLiftSnapshot
     (by ev_known C6WalkQueryLeaf) (by ev_known S1WF))) fun _ => ?_
   exact scopedBindE (scopedEarlyE _) (fun _ => scopedPureE _)
@@ -91,7 +96,9 @@ private theorem scopedReturnedFault {n : Nat} {α : Type} (fault : FaultRecord) 
 theorem checkedS1RetryStep (params : S1TTWParams) (va : BitVec 64) (acc : AccessDescriptor)
     (n : Nat) (table : FullAddress) (address : AddressDescriptor) (root : TTWState) (aligned : Bool)
     (values : S1Retry n) :
-    ScopedE WalkOff (s1_loop0_body params va .Regime_EL20 acc n table address root aligned values) := by
+    ScopedE WalkOff (s1_loop0_body params va .Regime_EL20 acc n table address root aligned values)
+        :=
+      by
   rcases values with ⟨a, oldAddress, desc, oldType, fault, newDesc, aarch64, s2fault, skl, state⟩
   unfold s1_loop0_body
   simp only []
@@ -111,8 +118,10 @@ theorem checkedS1RetryStep (params : S1TTWParams) (va : BitVec 64) (acc : Access
         · intro _
           exact scopedBindE (scopedAssertE _ _) (fun _ => scopedPureE _)
         · exact fun _ => scopedPureE _
-      refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun nextEntry => ?_
-      refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun outOfRange => ?_
+      refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun
+          nextEntry => ?_
+      refine scopedBindE (scopedLiftSnapshot (by ev_known C6WalkQueryLeaf) (by ev_known S1WF)) fun
+          outOfRange => ?_
       refine scopedBindE ?_ (fun _ => scopedPureE _)
       apply scopedIteE
       · exact fun _ => scopedReturnedFault _ _

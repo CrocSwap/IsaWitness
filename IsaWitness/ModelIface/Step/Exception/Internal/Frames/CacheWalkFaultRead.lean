@@ -41,7 +41,8 @@ theorem gicAck_snapshot :
         { s.regs with bank_Option_InterruptID := fun _ => some irq } s.regs) fun _ => ?_
     exact pure_preserves _ _
 
-set_option isawitness.sourceFrame.projectionFacts "IsaWitness.Std.UserView.Decode.CacheWalk.gicAck_snapshot" in
+set_option isawitness.sourceFrame.projectionFacts
+    "IsaWitness.Std.UserView.Decode.CacheWalk.gicAck_snapshot" in
 source_footprint_frame cacheRead_snapshot :
   (fun (ad : AddressDescriptor) (size : Nat) (acc : AccessDescriptor) (ti : Option TranslationInfo) =>
     PhysMemRead ad size acc ti) using walkSnapshot

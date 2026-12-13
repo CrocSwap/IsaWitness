@@ -26,7 +26,8 @@ theorem memSingleRead_fault_taken_with_terminal (terminal : State → Prop) (s :
     (mte : featureAt s.regs .FEAT_MTE2 = false)
     (translateFault : ∀ st, Frame s st → ∃ ad u,
       AArch64_TranslateAddress va acc aligned n st = .ok ad u ∧ IsFault ad = true ∧
-      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final) :
+      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧
+          terminal final) :
     ∃ final, AArch64_MemSingle_read__1 va n acc aligned pair s =
       .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final := by
   let taken (result : EStateM.Result (Sail.Error exception) State (BitVec (n * 8))) :=
@@ -79,13 +80,15 @@ theorem memSingleRead_fault_taken_with_terminal (terminal : State → Prop) (s :
   refine result_after_ok (P := taken)
     (⟨ad, u, completed, fault, abort⟩ : Runs (AArch64_TranslateAddress va acc aligned n) t
       (fun result state => IsFault result = true ∧
-        ∃ final, AArch64_Abort va result.fault state = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final)) ?_
+        ∃ final, AArch64_Abort va result.fault state = .error (.User (.Error_ExceptionTaken ()))
+            final ∧ terminal final)) ?_
   intro result state post
   obtain ⟨faulty, final, stops, terminalAt⟩ := post
   simp only [faulty, ite_true]
   exact ⟨final, by simp only [bind, EStateM.bind, stops], terminalAt⟩
 
-theorem memRead2_data_quantity_fault_taken_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
+theorem memRead2_data_quantity_fault_taken_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     (memory : MemPremises s)
     (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
     (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
@@ -96,9 +99,14 @@ theorem memRead2_data_quantity_fault_taken_with_terminal {terminal : State → P
         (fun b u => b = false ∧ Frame t u))
     (quantity : inQuantity16 va n)
     (translateFault : ∀ st, Frame s st → ∃ ad u,
-      AArch64_TranslateAddress va acc (IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))) n st = .ok ad u ∧ IsFault ad = true ∧
-      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final) :
-    ∃ final, Mem_read__2 va n acc pair false s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final := by
+      AArch64_TranslateAddress va acc
+          (IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))) n st =
+              .ok ad u ∧ IsFault ad = true ∧
+      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧
+          terminal final) :
+    ∃ final, Mem_read__2 va n acc pair false s = .error (.User (.Error_ExceptionTaken ())) final ∧
+        terminal final :=
+      by
   let aligned := IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
   let taken (result : EStateM.Result (Sail.Error exception) State (BitVec (n * 8))) :=
     ∃ final, result = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final
@@ -141,13 +149,15 @@ theorem memRead2_data_quantity_fault_taken_with_terminal {terminal : State → P
   obtain ⟨rfl, stateEq⟩ := post
   subst state
   simp only [ite_true]
-  obtain ⟨final, abort, terminalAt⟩ := memSingleRead_fault_taken_with_terminal terminal atRead va n acc aligned pair width quantity
+  obtain ⟨final, abort, terminalAt⟩ :=
+    memSingleRead_fault_taken_with_terminal terminal atRead va n acc aligned pair width quantity
     (by rw [total.1]; exact memory.lse2) (by rw [total.1]; exact memory.noMTE2)
     (fun cut last => translateFault cut (total.trans last))
   dsimp only [aligned] at abort
   exact ⟨final, by simp only [Functor.map, EStateM.map, bind, EStateM.bind, abort], terminalAt⟩
 
-private theorem memRead_quantity_fault_taken_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
+private theorem memRead_quantity_fault_taken_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {n : Nat} {acc : AccessDescriptor}
     (memory : MemPremises s)
     (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
     (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
@@ -155,9 +165,13 @@ private theorem memRead_quantity_fault_taken_with_terminal {terminal : State →
     (quantity : inQuantity16 va n)
     (translateFault : ∀ st, Frame s st → ∃ ad u,
       AArch64_TranslateAddress va acc (IsAligned__1 va n) n st = .ok ad u ∧ IsFault ad = true ∧
-      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final) :
-    ∃ final, Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final := by
-  obtain ⟨final, abort, terminalAt⟩ := memRead2_data_quantity_fault_taken_with_terminal memory width noHalves false
+      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧
+          terminal final) :
+    ∃ final, Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final
+        :=
+      by
+  obtain ⟨final, abort, terminalAt⟩ :=
+    memRead2_data_quantity_fault_taken_with_terminal memory width noHalves false
     alignmentGuard quantity translateFault
   refine ⟨final, ?_, terminalAt⟩
   unfold Mem_read
@@ -170,9 +184,11 @@ private theorem memRead_quantity_fault_taken_with_terminal {terminal : State →
 def DataAbortEntryWith (terminal : State → Prop) (s : State) (acc : AccessDescriptor) : Prop :=
   ∀ (va : BitVec 64) (fault : FaultRecord) (before : State),
     Exception.TranslationFaultShape fault → fault.access = acc → before.regs = s.regs →
-    ∃ final, AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final
+    ∃ final, AArch64_Abort va fault before = .error (.User (.Error_ExceptionTaken ())) final ∧
+        terminal final
 
-theorem translateData_fault_taken_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {n : Nat}
+theorem translateData_fault_taken_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
     (dataKind : acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD) (aligned : Bool)
     (faults : ∀ alt ∈ (translate c (memOf s) (accessOf acc aligned) va).alts,
@@ -180,7 +196,9 @@ theorem translateData_fault_taken_with_terminal {terminal : State → Prop} {s :
     (entry : DataAbortEntryWith terminal s acc) :
     ∀ cut, Frame s cut → ∃ ad u,
       AArch64_TranslateAddress va acc aligned n cut = .ok ad u ∧ IsFault ad = true ∧
-      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final := by
+      ∃ final, AArch64_Abort va ad.fault u = .error (.User (.Error_ExceptionTaken ())) final ∧
+          terminal final :=
+        by
   intro cut frame
   have scopeCut := inScope_same_regs_mem scope frame.1 frame.2.1
   obtain ⟨ad, beforeAbort, translated, alt, member, _, agrees, walked, _, abi⟩ :=
@@ -193,7 +211,9 @@ theorem translateData_fault_taken_with_terminal {terminal : State → Prop} {s :
     rw [IsFault, agrees.2.1]
     cases kind <;> rfl
   obtain ⟨shape, access⟩ := abi fault
-  have leafRegs : (leafBase acc (translate c (memOf cut) (accessOf acc aligned) va) cut).regs = cut.regs := by
+  have leafRegs : (leafBase acc (translate c (memOf cut) (accessOf acc aligned) va) cut).regs =
+      cut.regs :=
+    by
     unfold leafBase
     split
     · rw [regsAt_data (by rcases dataKind with kind | kind <;> rw [kind] <;> rfl)]
@@ -202,7 +222,8 @@ theorem translateData_fault_taken_with_terminal {terminal : State → Prop} {s :
   obtain ⟨final, taken, terminalAt⟩ := entry va ad.fault beforeAbort shape access abortRegs
   exact ⟨ad, beforeAbort, translated, fault, final, taken, terminalAt⟩
 
-private theorem memRead_quantity_translationFault_taken_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {n : Nat}
+private theorem memRead_quantity_translationFault_taken_with_terminal {terminal : State → Prop}
+    {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
     (dataKind : acc.acctype = .AccessType_GPR ∨ acc.acctype = .AccessType_ASIMD)
     (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
@@ -213,11 +234,14 @@ private theorem memRead_quantity_translationFault_taken_with_terminal {terminal 
     (faults : ∀ alt ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va n)) va).alts,
       ∃ kind level, alt.outcome = .fault kind level)
     (entry : DataAbortEntryWith terminal s acc) :
-    ∃ final, Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final := by
+    ∃ final, Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final
+        :=
+      by
   exact memRead_quantity_fault_taken_with_terminal memory width noHalves alignmentGuard quantity
     (translateData_fault_taken_with_terminal scope dataKind (IsAligned__1 va n) faults entry)
 
-theorem memRead_quantity_data_normal_or_fault_regs_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {n : Nat}
+theorem memRead_quantity_data_normal_or_fault_regs_with_terminal {terminal : State → Prop}
+    {s : State} {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
     (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
     (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
@@ -231,21 +255,26 @@ theorem memRead_quantity_data_normal_or_fault_regs_with_terminal {terminal : Sta
         ReadBacked n pa { s with mem := applyUpdate c.ee s.mem alt.update })
     (entry : DataAbortEntryWith terminal s acc) :
     (∃ value final, Mem_read va n acc s = .ok value final ∧ final.regs = s.regs) ∨
-    (∃ final, Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final) := by
+    (∃ final, Mem_read va n acc s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal
+     final) :=
+      by
   have data : (accessOf acc (IsAligned__1 va n)).fetch = false := by
     unfold accessOf
     rcases dataAcc.data with kind | kind <;> rw [kind] <;> rfl
   rcases dataTranslation_cases c (memOf s) (accessOf acc (IsAligned__1 va n)) va data with
     ⟨alt, pa, attrs, ng, gp, singleton, outcome⟩ | faults
-  · have readyChunks : ∀ selected ∈ (translate c (memOf s) (accessOf acc (IsAligned__1 va n)) va).alts,
+  · have readyChunks : ∀ selected ∈
+      (translate c (memOf s) (accessOf acc (IsAligned__1 va n)) va).alts,
         ∃ pa attrs ng gp, selected.outcome = .ok pa attrs ng gp ∧
           (∀ i < n, isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56 ∧
           ∀ i < n, ((applyUpdate c.ee s.mem selected.update).get? (pa + i)).isSome := by
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      have covered := backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome
-      exact ⟨pa, attrs, ng, gp, outcome, covered.1, covered.2.1, fun i hi => Option.isSome_iff_exists.mpr (covered.2.2 i hi)⟩
+      have covered := backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp
+          outcome
+      exact ⟨pa, attrs, ng, gp, outcome, covered.1, covered.2.1,
+             fun i hi => Option.isSome_iff_exists.mpr (covered.2.2 i hi)⟩
     obtain ⟨value, final, completed, post⟩ :=
       memRead2_quantitySingle_run false scope dataAcc memory width quantity noHalves little
         (by intro ordered; rw [notOrdered] at ordered; cases ordered) readyChunks
@@ -256,10 +285,12 @@ theorem memRead_quantity_data_normal_or_fault_regs_with_terminal {terminal : Sta
     unfold Mem_read
     simp only [sizeOK, ArmFull.assert, PreSail.assert, ite_true, pure_bind,
       Functor.map, EStateM.map, completed, Sail.BitVec.castWidth_eq]
-  · exact Or.inr (memRead_quantity_translationFault_taken_with_terminal scope dataAcc.data noHalves width (readAlignmentGuard_of_unordered scope dataAcc memory notOrdered) quantity memory
+  · exact Or.inr
+      (memRead_quantity_translationFault_taken_with_terminal scope dataAcc.data noHalves width (readAlignmentGuard_of_unordered scope dataAcc memory notOrdered) quantity memory
       faults entry)
 
-theorem memSingleRead_dataChunk_normal_or_fault_with_terminal {terminal : State → Prop} {s : State} {va : BitVec 64} {n : Nat}
+theorem memSingleRead_dataChunk_normal_or_fault_with_terminal {terminal : State → Prop} {s : State}
+    {va : BitVec 64} {n : Nat}
     {acc : AccessDescriptor} {c : Cfg} (scope : InScope s va acc c)
     (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16)
     (data : DataLoadAcc acc) (aligned : Bool) (quantity : inQuantity16 va n)
@@ -286,16 +317,22 @@ theorem memSingleRead_dataChunk_normal_or_fault_with_terminal {terminal : State 
       intro selected member
       rw [singleton, List.mem_singleton] at member
       subst selected
-      have covers := backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp outcome
-      exact ⟨pa, attrs, ng, gp, outcome, covers.1, covers.2.1, fun i hi => Option.isSome_iff_exists.mpr (covers.2.2 i hi)⟩
+      have covers := backed alt (by rw [singleton]; exact List.mem_singleton_self _) pa attrs ng gp
+          outcome
+      exact ⟨pa, attrs, ng, gp, outcome, covers.1, covers.2.1,
+             fun i hi => Option.isSome_iff_exists.mpr (covers.2.2 i hi)⟩
     refine Or.inl ?_
     unfold AArch64_MemSingle_read
     exact runs_map ((readSingleChunk_run aligned false scope data memory width
       (fun bad => False.elim (Bool.false_ne_true bad)) quantity chunk ordered).mono
       fun _ _ actual => ReadPost.cast actual)
-  · obtain ⟨final, fault, terminalAt⟩ := memSingleRead_fault_taken_with_terminal terminal s va n acc aligned false width quantity memory.lse2 memory.noMTE2
+  · obtain ⟨final, fault,
+            terminalAt⟩ := memSingleRead_fault_taken_with_terminal terminal s va n acc aligned false
+            width quantity memory.lse2 memory.noMTE2
       (translateData_fault_taken_with_terminal scope data.data aligned faults entry)
-    exact Or.inr ⟨final, by unfold AArch64_MemSingle_read; simp only [Functor.map, EStateM.map, fault], terminalAt⟩
+    exact Or.inr
+        ⟨final, by unfold AArch64_MemSingle_read; simp only [Functor.map, EStateM.map, fault],
+         terminalAt⟩
 
 end IsaWitness.Std.Translate.Proof
 end

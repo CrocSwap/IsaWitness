@@ -8,7 +8,8 @@ public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm3
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
-open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement IsaWitness.Std.Kit.Closure
+open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement
+    IsaWitness.Std.Kit.Closure
 
 namespace IsaWitness.Std.UserView.ConcreteSystemWrite
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -18,7 +19,9 @@ set_option maxRecDepth 24000
 set_option autoImplicit false
 public section
 
-theorem _root_.IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.InitVariantImplemented :
+theorem
+    _root_.IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.InitVariantImplemented
+    :
     prop_stmt% @_root_.ArmFull.Functions.InitVariantImplemented (@InScope) := by
   intros
   unfold _root_.ArmFull.Functions.InitVariantImplemented

@@ -72,7 +72,8 @@ theorem ldrbReg_branch_btt {real : Type} [SailReal real]
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let sites := if x.opt.getLsbD 1 then [4551, 4552, 4553] else []
   let execSites := sites ++ extendSites
-  refine ldrbReg_btt x s ready step ?_ ?_ (configuration.bti sites s ready step.off encoding matched)
+  refine ldrbReg_btt x s ready step ?_ ?_
+      (configuration.bti sites s ready step.off encoding matched)
   · dsimp only
     intro _
     rw [regOffsetState_afterDecode]
@@ -105,7 +106,8 @@ theorem ldrhReg_branch_btt {real : Type} [SailReal real]
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let sites := if x.opt.getLsbD 1 then [4554, 4555, 4556] else []
   let execSites := sites ++ extendSites
-  refine ldrhReg_btt x s ready step ?_ ?_ (configuration.bti sites s ready step.off encoding matched)
+  refine ldrhReg_btt x s ready step ?_ ?_
+      (configuration.bti sites s ready step.off encoding matched)
   · dsimp only
     intro _
     rw [regOffsetState_afterDecode]
@@ -138,7 +140,8 @@ theorem ldrsbReg_branch_btt {real : Type} [SailReal real]
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let sites := if x.opt.getLsbD 1 then [4557, 4558, 4559] else []
   let execSites := sites ++ extendSites
-  refine ldrsbReg_btt x s ready step ?_ ?_ (configuration.bti sites s ready step.off encoding matched)
+  refine ldrsbReg_btt x s ready step ?_ ?_
+      (configuration.bti sites s ready step.off encoding matched)
   · dsimp only
     intro _
     rw [regOffsetState_afterDecode]
@@ -171,7 +174,8 @@ theorem ldrshReg_branch_btt {real : Type} [SailReal real]
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let sites := if x.opt.getLsbD 1 then [4560, 4561, 4562] else []
   let execSites := sites ++ extendSites
-  refine ldrshReg_btt x s ready step ?_ ?_ (configuration.bti sites s ready step.off encoding matched)
+  refine ldrshReg_btt x s ready step ?_ ?_
+      (configuration.bti sites s ready step.off encoding matched)
   · dsimp only
     intro _
     rw [regOffsetState_afterDecode]
@@ -204,7 +208,8 @@ theorem ldrswReg_branch_btt {real : Type} [SailReal real]
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let sites := if x.opt.getLsbD 1 then [4563, 4564, 4565] else []
   let execSites := sites ++ extendSites
-  refine ldrswReg_btt x s ready step ?_ ?_ (configuration.bti sites s ready step.off encoding matched)
+  refine ldrswReg_btt x s ready step ?_ ?_
+      (configuration.bti sites s ready step.off encoding matched)
   · dsimp only
     intro _
     rw [regOffsetState_afterDecode]
@@ -270,7 +275,8 @@ theorem strbReg_branch_btt {real : Type} [SailReal real]
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let sites := if x.opt.getLsbD 1 then [4572, 4573, 4574] else []
   let execSites := sites ++ extendSites
-  refine strbReg_btt x s ready step ?_ ?_ (configuration.bti sites s ready step.off encoding matched)
+  refine strbReg_btt x s ready step ?_ ?_
+      (configuration.bti sites s ready step.off encoding matched)
   · dsimp only
     intro _
     rw [regOffsetState_afterDecode]
@@ -303,7 +309,8 @@ theorem strhReg_branch_btt {real : Type} [SailReal real]
     KeepsBtt (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   let sites := if x.opt.getLsbD 1 then [4575, 4576, 4577] else []
   let execSites := sites ++ extendSites
-  refine strhReg_btt x s ready step ?_ ?_ (configuration.bti sites s ready step.off encoding matched)
+  refine strhReg_btt x s ready step ?_ ?_
+      (configuration.bti sites s ready step.off encoding matched)
   · dsimp only
     intro _
     rw [regOffsetState_afterDecode]

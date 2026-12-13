@@ -8,8 +8,10 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
 
 /-! # D369/A46: lifting events and cuts to the V3 data trace
 
-With no SVE data event in the run, the V3 data trace is the V2 one (`projectionsV3_eq_V2`), so every byte fact
-stated over `runBytes` holds over `runBytesV3`: the successful-call event agreement, `MemFaultCut`, the done and
+With no SVE data event in the run, the V3 data trace is the V2 one (`projectionsV3_eq_V2`), so every
+    byte fact
+stated over `runBytes` holds over `runBytesV3`: the successful-call event agreement, `MemFaultCut`,
+    the done and
 abort cuts, and `OrderedCut`. -/
 
 public import IsaWitness.ModelIface.Step.Shims
@@ -27,7 +29,8 @@ theorem runBytesV3_eq {s t : State} (h : NoSveData s t) : runBytesV3 s t = runBy
   unfold runBytesV3 runBytes
   rw [(projectionsV3_eq_V2 h).1]
 
-/-- Any byte agreement over `runBytes` (e.g. the successful-call events of `Rel2.memCallV1R_bytes`) holds over V3. -/
+/-- Any byte agreement over `runBytes` (e.g. the successful-call events of `Rel2.memCallV1R_bytes`)
+    holds over V3. -/
 theorem bytesV3_of_bytes {s t : State} {P : VByte → Prop} (h : NoSveData s t)
     (hb : ∀ b, b ∈ runBytes s t ↔ P b) : ∀ b, b ∈ runBytesV3 s t ↔ P b := by
   rw [runBytesV3_eq h]; exact hb
@@ -51,8 +54,9 @@ theorem MemAbortCut.toV3 {s t : State} {L n Wr} (h : MemAbortCut s t L n Wr) (hs
   ⟨MemFaultCut.toV3 h.1 hs, h.2⟩
 
 theorem OrderedCut.toV3 {s : State} {r : EStateM.Result (Sail.Error exception) State Unit} {L ws}
-    (h : OrderedCut s r L ws)
-        (hs : NoSveData s (Kit.Core.ObservationFrame.stateOf r)) : OrderedCutV3 s r L ws := by
+    (h : OrderedCut s r L ws) (hs : NoSveData s (Kit.Core.ObservationFrame.stateOf r)) :
+        OrderedCutV3 s r L ws :=
+      by
   cases r with
   | ok _ t => exact MemDoneCut.toV3 h hs
   | error e t =>

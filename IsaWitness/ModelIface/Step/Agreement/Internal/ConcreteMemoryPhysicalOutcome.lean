@@ -46,8 +46,9 @@ theorem successBindKnown {α β : Type} {P : α → Prop} {Q : β → Prop}
     cases hr
 
 theorem successIte {α : Type} {P : α → Prop} {c : Prop} [Decidable c] {p q : SailM α}
-    (hp : SuccessProperty P p) (hq : SuccessProperty P q) : SuccessProperty P
-        (if c then p else q) := by
+    (hp : SuccessProperty P p) (hq : SuccessProperty P q) : SuccessProperty P (if c then p else q)
+        :=
+      by
   split <;> assumption
 
 theorem bindOnSuccess {α β : Type} {V : List Loc} {p : SailM α} {k : α → SailM β}

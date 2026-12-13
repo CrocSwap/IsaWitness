@@ -745,7 +745,12 @@ theorem eventFilterPart6_eq (r : BitVec 64) (tail : BitVec 64 → SailM Unit) :
   ) := by rfl
 
 theorem eventFilterSource (value : BitVec 64) :
-    _root_.ArmFull.Functions.__set_PMSNEVFR_EL1 value = (eventFilterPart0 value (fun r => (eventFilterPart1 r (fun r => (eventFilterPart2 r (fun r => (eventFilterPart3 r (fun r => (eventFilterPart4 r (fun r => (eventFilterPart5 r (fun r => (eventFilterPart6 r (fun r => (writeReg Register.PMSNEVFR_EL1 r))))))))))))))) := by
+    _root_.ArmFull.Functions.__set_PMSNEVFR_EL1 value = (eventFilterPart0 value
+                                                         (fun r =>
+                                                          (eventFilterPart1 r
+                                                           (fun r =>
+                                                            (eventFilterPart2 r (fun r => (eventFilterPart3 r (fun r => (eventFilterPart4 r (fun r => (eventFilterPart5 r (fun r => (eventFilterPart6 r (fun r => (writeReg Register.PMSNEVFR_EL1 r))))))))))))))) :=
+      by
   unfold _root_.ArmFull.Functions.__set_PMSNEVFR_EL1 eventFilterPart0 eventFilterPart1
     eventFilterPart2 eventFilterPart3 eventFilterPart4 eventFilterPart5 eventFilterPart6
   rfl

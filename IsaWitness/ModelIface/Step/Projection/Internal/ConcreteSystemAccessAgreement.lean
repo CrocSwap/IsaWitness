@@ -7,7 +7,6 @@ public import IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteBranchAgreem
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
-public import IsaWitness.ModelIface.Step.Interface.Ready
 
 /-! Agreement for the exact transactional system-access check and all of its failure outcomes. -/
 
@@ -46,7 +45,10 @@ private theorem hcr_query {α : Type} {V : List Loc} {M : State → State → Pr
 
 private theorem implementation_query {V : List Loc} {M : State → State → Prop}
     (mem : Loc.bBool .C47_IMPDEF_TRANSACTIONAL_SYSREG_ACCESS ∈ V) :
-    ActionAgreement V M (__IMPDEF_boolean "Accessibility of registers encoded with op0=0b11 and CRn=0b1x11 is allowed") := by
+    ActionAgreement V M
+        (__IMPDEF_boolean "Accessibility of registers encoded with op0=0b11 and CRn=0b1x11 is
+         allowed") :=
+      by
   intro s t agree related
   exact ⟨agree_bBool agree .C47_IMPDEF_TRANSACTIONAL_SYSREG_ACCESS mem, agree, related⟩
 
@@ -63,7 +65,8 @@ private theorem pstateEL_bind {α : Type} {V : List Loc} {M : State → State �
 
 private def selector {α : Type} (b__0 : BitVec 17)
     (yes no atEL0 atEL1 atEL2 atEL3 implementation : α) : α :=
-  if ((((Sail.BitVec.castWidth (m := 10) (Sail.BitVec.extractLsb b__0 16 7)) == (0b0000110100#10 : (BitVec 10))) && ((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
+  if ((((Sail.BitVec.castWidth (m := 10) (Sail.BitVec.extractLsb b__0 16 7)) ==
+        (0b0000110100#10 : (BitVec 10))) && ((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
            b__0 2 1)) == (0b11#2 : (BitVec 2)))) : Bool)
   then yes
   else
@@ -72,11 +75,13 @@ private def selector {α : Type} (b__0 : BitVec 17)
       | 0b00101101110100001 => yes
       | b__0 =>
         (
-          if (((Sail.BitVec.castWidth (m := 16) (Sail.BitVec.extractLsb b__0 16 1)) == (0x6D08#16 : (BitVec 16))) : Bool)
+          if (((Sail.BitVec.castWidth (m := 16) (Sail.BitVec.extractLsb b__0 16 1)) ==
+               (0x6D08#16 : (BitVec 16))) : Bool)
           then yes
           else
             (
-              if (((Sail.BitVec.castWidth (m := 16) (Sail.BitVec.extractLsb b__0 16 1)) == (0x6D10#16 : (BitVec 16))) : Bool)
+              if (((Sail.BitVec.castWidth (m := 16) (Sail.BitVec.extractLsb b__0 16 1)) ==
+                   (0x6D10#16 : (BitVec 16))) : Bool)
               then yes
               else
                 (
@@ -100,24 +105,33 @@ private def selector {α : Type} (b__0 : BitVec 17)
                   | 0b11111000100101000 => no
                   | b__0 =>
                     (
-                      if ((((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb b__0 16 14)) == (0b111#3 : (BitVec 3))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                      if ((((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb b__0 16 14)) ==
+                            (0b111#3 : (BitVec 3))) &&
+                            ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
                                b__0 10 10)) == (0#1 : (BitVec 1)))) : Bool)
                       then yes
                       else
                         (
-                          if ((((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb b__0 16 14)) == (0b111#3 : (BitVec 3))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
+                          if ((((Sail.BitVec.castWidth (m := 3)
+                                 (Sail.BitVec.extractLsb b__0 16 14)) == (0b111#3 :
+                                     (BitVec 3))) && ((Sail.BitVec.castWidth (m := 3)
+                                         (Sail.BitVec.extractLsb
                                    b__0 10 8)) == (0b100#3 : (BitVec 3)))) : Bool)
                           then yes
                           else
                             (
                               if ((((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb b__0 16
-                                       14)) == (0b111#3 : (BitVec 3))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                       14)) == (0b111#3 : (BitVec 3))) && ((Sail.BitVec.castWidth (m
+                                           :=
+                                         4) (Sail.BitVec.extractLsb
                                        b__0 10 7)) == (0xA#4 : (BitVec 4)))) : Bool)
                               then yes
                               else
                                 (
                                   if ((((Sail.BitVec.castWidth (m := 11) (Sail.BitVec.extractLsb
-                                           b__0 16 6)) == (0b11100011001#11 : (BitVec 11))) && ((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
+                                           b__0 16 6)) == (0b11100011001#11 : (BitVec
+                                               11))) && ((Sail.BitVec.castWidth (m :=
+                                             5) (Sail.BitVec.extractLsb
                                            b__0 4 0)) == (0b00010#5 : (BitVec 5)))) : Bool)
                                   then yes
                                   else
@@ -127,13 +141,17 @@ private def selector {α : Type} (b__0 : BitVec 17)
                                       | b__0 =>
                                         (
                                           if ((((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
-                                                   b__0 16 14)) == (0b111#3 : (BitVec 3))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                   b__0 16 14)) == (0b111#3 : (BitVec
+                                                       3))) && ((Sail.BitVec.castWidth (m :=
+                                                     4) (Sail.BitVec.extractLsb
                                                    b__0 10 7)) == (0xD#4 : (BitVec 4)))) : Bool)
                                           then yes
                                           else
                                             (
                                               if ((((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
-                                                       b__0 16 14)) == (0b111#3 : (BitVec 3))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                       b__0 16 14)) == (0b111#3 : (BitVec
+                                                           3))) && ((Sail.BitVec.castWidth (m :=
+                                                         4) (Sail.BitVec.extractLsb
                                                        b__0 10 7)) == (0xE#4 : (BitVec 4)))) : Bool)
                                               then yes
                                               else
@@ -143,14 +161,21 @@ private def selector {α : Type} (b__0 : BitVec 17)
                                                   | b__0 =>
                                                     (
                                                       if (((Sail.BitVec.castWidth (m := 16) (Sail.BitVec.extractLsb
-                                                             b__0 16 1)) == (0x2DCE#16 : (BitVec 16))) : Bool)
+                                                             b__0 16 1)) == (0x2DCE#16 : (BitVec
+                                                                 16))) : Bool)
                                                       then yes
                                                       else
                                                         (
                                                           if ((((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
-                                                                   b__0 15 14)) == (0b11#2 : (BitVec 2))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                     b__0 10 10)) == (1#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
-                                                                     b__0 8 7)) == (0b11#2 : (BitVec 2))))) : Bool)
+                                                                   b__0 15 14)) == (0b11#2 : (BitVec
+                                                                       2))) &&
+                                                                       (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                     b__0 10 10)) == (1#1 : (BitVec
+                                                                         1))) &&
+                                                                         ((Sail.BitVec.castWidth (m :=
+                                                                       2) (Sail.BitVec.extractLsb
+                                                                     b__0 8 7)) == (0b11#2 : (BitVec
+                                                                         2))))) : Bool)
                                                           then
                                                             implementation
                                                           else no))))))))))))))
@@ -212,7 +237,9 @@ private theorem selector_exact
       selector (dir +++ op0 +++ op1 +++ crn +++ crm +++ op2) (pure true) (pure false)
         (do let p ← readReg Register.PSTATE; pure (p.EL == EL0))
         at1 at2 (do let p ← readReg Register.PSTATE; pure (p.EL == EL3))
-        (__IMPDEF_boolean "Accessibility of registers encoded with op0=0b11 and CRn=0b1x11 is allowed") := by
+        (__IMPDEF_boolean "Accessibility of registers encoded with op0=0b11 and CRn=0b1x11 is
+         allowed") :=
+          by
   unfold CheckTransactionalSystemAccess selector at1 at2
   simp only [pure_bind]
   rfl
@@ -299,6 +326,8 @@ theorem accessCheck_agreement {V : List Loc} {M : State → State → Prop}
   cases denied
   · exact ActionAgreement.pure ()
   · exact failure
+
+@[expose] def failTransactionReads : List Loc := checkpointReads ++ branchReads
 
 theorem failTransactionFull_agreement {V : List Loc} (mem : ∀ l ∈ failTransactionReads, l ∈ V)
     (cause : TMFailure) (retry interrupt : Bool) (reason : BitVec 15) :

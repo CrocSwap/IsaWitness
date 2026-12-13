@@ -104,6 +104,13 @@ def promote(text, names):
     return "\n".join(out)
 
 
+def wrap_proofs(text):
+    """C6 over v10 hand proofs: surge-program-a's wrap (gen_ka_replay.wrap_proofs), line count may change, so it
+    runs after apply_omits."""
+    import gen_ka_replay as K
+    return K.wrap_proofs(text)
+
+
 def wrap_long(text, width=100):
     """C6: break an over-long declaration line (theorem/def/... header or a binder line) at its last ' (' that
     fits and lies outside any {...} / [...] / (...); continuation indented 4 more. Other lines are left alone."""
@@ -138,7 +145,7 @@ def port_module(src, step_of, imap, unmapped, me, facts=True):
                     for r in imap[tgt]:
                         out.append(f"public {meta or ''}import {r}")
                 elif tgt.split(".")[0] in ("Lean", "Init", "Std", "ArmFull", "Sail") or tgt.startswith("IsaWitness.ModelIface.Step."):
-                    out.append(line)
+                    out.append(f"{pub or ''}{meta or ''}import {tgt}")          # C1: never import all
                 else:
                     unmapped.setdefault(tgt, []).append(me)
             else:
@@ -262,7 +269,7 @@ def main():
             src = C.add_import(src, moved[r[0]][0], v10_form=True)
         txt = port_module(src, step_of, imap, unmapped, r[0])
         if r[0] in import_all: txt = promote(txt, promo.get(r[0], []))
-        outs.append((mod_path(a.repo, r[1]), wrap_long(apply_omits(txt, omits.get(r[1], [])))))
+        outs.append((mod_path(a.repo, r[1]), wrap_long(wrap_proofs(apply_omits(txt, omits.get(r[1], []))))))
     if unmapped or a.report:
         for t in sorted(unmapped, key=lambda t: -len(unmapped[t])):
             print(f"{t}\t{len(unmapped[t])}")

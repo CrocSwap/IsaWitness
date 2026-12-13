@@ -32,7 +32,8 @@ structure LatchedCycleInvS (P I E Selected : State → Prop) : Prop where
   prefixK : Pres P userPrefix
   fetchAddrK : Pres P userFetchAddr
   fetchScope : ∀ t pc u, P t → userFetchAddr t = .ok pc u → FetchScope u
-  fetchK : ∀ pc t, P t → CycleOutcomeReady I E ((__FetchInstr pc : SailM (__InstrEnc × BitVec 32)) t)
+  fetchK : ∀ pc t, P t → CycleOutcomeReady I E
+      ((__FetchInstr pc : SailM (__InstrEnc × BitVec 32)) t)
   midK : ∀ enc w, Pres I (userMid enc w)
   midQ : ∀ enc w t, I t → NoME (userMid enc w) t
   selected : ∀ pc s w fetched t, P s →
@@ -108,8 +109,8 @@ def LatchedCycleInv.toS {P I E Selected : State → Prop} (inv : LatchedCycleInv
   exact ⟨off, user, cycle, btt, entry, draws, noInt, pf, addr, scope, fetch, midK,
     midQ, selected, decK, pmu, ending, handler, epilogue⟩
 
-theorem LatchedCycleInv.entry {P I E Selected : State → Prop}
-    (inv : LatchedCycleInv P I E Selected) {t : State}
+theorem LatchedCycleInv.entry {P I E Selected : State → Prop} (inv : LatchedCycleInv P I E Selected)
+    {t : State}
     (start : P t) : I t :=
   inv.toS.entry t start
 
@@ -122,11 +123,13 @@ theorem LatchedCycleInv.stepReady {P I E Selected : State → Prop}
 theorem LatchedCycleInv.decode_ready {real : Type} [SailReal real] {P I E Selected : State → Prop}
     (inv : LatchedCycleInv P I E Selected) {pc : BitVec 64} {s fetched t : State} {word : BitVec 32}
     (start : P s)
-        (fetchedWord : (__FetchInstr pc : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, word) fetched)
+        (fetchedWord : (__FetchInstr pc : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, word)
+         fetched)
     (setup : userMid .__A64 word fetched = .ok () t) (execution : I t) :
     CycleOutcomeReady I E ((__DecodeExecute (real := real) .__A64 word : SailM Unit) t) := by
   obtain ⟨encoding, recorded⟩ := userMid_instruction_of_ok word setup
-  have outcome := inv.toS.decK real t execution (inv.toS.selected pc s word fetched t start fetchedWord setup) encoding
+  have outcome := inv.toS.decK real t execution
+      (inv.toS.selected pc s word fetched t start fetchedWord setup) encoding
   rwa [recorded] at outcome
 
 /-- A decoder that preserves readiness for all words also preserves the actual latched word. -/
@@ -157,13 +160,15 @@ theorem concrete_latched_cycleInv {P Extra Selected : State → Prop}
     (decode : ∀ (real : Type) [SailReal real] t, CycleExecReady t ∧ Extra t →
       Selected t → ThisInstrA64 t.regs →
       CycleOutcomeReady (fun u => CycleExecReady u ∧ Extra u) CycleEpilogueReady
-        ((__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs) : SailM Unit) t))
+        ((__DecodeExecute (real := real) .__A64 (Register.«__ThisInstr».get t.regs) : SailM Unit)
+         t))
     (pmuExtra : Pres Extra (PMUEvent PMU_EVENT_INST_RETIRED))
     (undef : ∀ s, CycleExecReady s ∧ Extra s →
       CycleEpilogueReady (stateOf (AArch64_UndefinedFault () s))) :
     LatchedCycleInv P (fun t => CycleExecReady t ∧ Extra t) CycleEpilogueReady Selected := by
   apply (latchedCycleInv_iff _ _ _ _).2
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, noInterrupt, preparedPrefix, address, ?_, ?_, ?_, ?_, selected, decode, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, noInterrupt, preparedPrefix, address, ?_, ?_, ?_, ?_, selected,
+          decode, ?_, ?_, ?_, ?_⟩
   · exact fun _ h => h.1.1.off
   · exact fun _ h => h.1.1.user
   · exact fun _ h => h.1.1.cycle
@@ -201,7 +206,8 @@ theorem concrete_latched_cycleInv {P Extra Selected : State → Prop}
       Exception.usingAArch32_false s ready.1.1.user.aarch64 (by simp [ready.1.1.user.aa64el0])
     unfold execHandler
     by_cases trapped : ((IsSEE ex || IsUNDEFINED ex) || IsUNPREDICTABLE ex) = true
-    · simpa only [trapped, ite_true, bind, EStateM.bind, a64, Bool.false_eq_true, ite_false] using undef s ready
+    · simpa only [trapped, ite_true, bind, EStateM.bind, a64, Bool.false_eq_true,
+                  ite_false] using undef s ready
     · rw [ite_eq_right trapped]
       by_cases taken : IsExceptionTaken ex = true
       · rw [ite_eq_left taken]

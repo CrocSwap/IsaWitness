@@ -19,26 +19,42 @@ set_option autoImplicit false
 
 private noncomputable def inputs07Chunk00 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«ldrb_reg_aarch64_instrs_memory_single_general_register», ⟨IsaWitness.Std.Forms.LoadStore.LdrbReg.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrh_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx», ⟨IsaWitness.Std.Forms.LoadStore.LdrhImmPost.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrh_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx», ⟨IsaWitness.Std.Forms.LoadStore.LdrhImmPre.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrh_imm_aarch64_instrs_memory_single_general_immediate_unsigned», ⟨IsaWitness.Std.Forms.LoadStore.LdrhImmU.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrh_reg_aarch64_instrs_memory_single_general_register», ⟨IsaWitness.Std.Forms.LoadStore.LdrhReg.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrsb_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx», ⟨IsaWitness.Std.Forms.LoadStore.LdrsbImmPost.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrsb_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx», ⟨IsaWitness.Std.Forms.LoadStore.LdrsbImmPre.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrsb_imm_aarch64_instrs_memory_single_general_immediate_unsigned», ⟨IsaWitness.Std.Forms.LoadStore.LdrsbImmU.witness, by decide +kernel⟩⟩
+  ⟨Form.«ldrb_reg_aarch64_instrs_memory_single_general_register»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrbReg.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrh_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrhImmPost.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrh_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrhImmPre.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrh_imm_aarch64_instrs_memory_single_general_immediate_unsigned»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrhImmU.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrh_reg_aarch64_instrs_memory_single_general_register»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrhReg.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrsb_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrsbImmPost.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrsb_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrsbImmPre.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrsb_imm_aarch64_instrs_memory_single_general_immediate_unsigned»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrsbImmU.witness, by decide +kernel⟩⟩
 ]
 
 private noncomputable def inputs07Chunk01 : List (Σ form : Form,
   { witness : FormWitness form // liftable systemProfile witness.spec witness.effects = true }) := [
-  ⟨Form.«ldrsb_reg_aarch64_instrs_memory_single_general_register», ⟨IsaWitness.Std.Forms.LoadStore.LdrsbReg.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrsh_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx», ⟨IsaWitness.Std.Forms.LoadStore.LdrshImmPost.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrsh_imm_aarch64_instrs_memory_single_general_immediate_unsigned», ⟨IsaWitness.Std.Forms.LoadStore.LdrshImmU.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrsh_reg_aarch64_instrs_memory_single_general_register», ⟨IsaWitness.Std.Forms.LoadStore.LdrshReg.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx», ⟨IsaWitness.Std.Forms.LoadStore.LdrswImmPost.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx», ⟨IsaWitness.Std.Forms.LoadStore.LdrswImmPre.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrsw_imm_aarch64_instrs_memory_single_general_immediate_unsigned», ⟨IsaWitness.Std.Forms.LoadStore.LdrswImmU.witness, by decide +kernel⟩⟩,
-  ⟨Form.«ldrsw_reg_aarch64_instrs_memory_single_general_register», ⟨IsaWitness.Std.Forms.LoadStore.LdrswReg.witness, by decide +kernel⟩⟩
+  ⟨Form.«ldrsb_reg_aarch64_instrs_memory_single_general_register»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrsbReg.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrsh_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrshImmPost.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrsh_imm_aarch64_instrs_memory_single_general_immediate_unsigned»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrshImmU.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrsh_reg_aarch64_instrs_memory_single_general_register»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrshReg.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrswImmPost.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrswImmPre.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrsw_imm_aarch64_instrs_memory_single_general_immediate_unsigned»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrswImmU.witness, by decide +kernel⟩⟩,
+  ⟨Form.«ldrsw_reg_aarch64_instrs_memory_single_general_register»,
+   ⟨IsaWitness.Std.Forms.LoadStore.LdrswReg.witness, by decide +kernel⟩⟩
 ]
 
 noncomputable def projectionInputs07 : List (Σ form : Form,

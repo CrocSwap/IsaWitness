@@ -22,9 +22,11 @@ public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Std.Mem IsaWitness.Std.LdstKit
+open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Std.Mem
+    IsaWitness.Std.LdstKit
 open IsaWitness.Std.LdstKit.MemFeatureGate IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
-open IsaWitness.Std.Mem.Store IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Exception IsaWitness.Std.Regime
+open IsaWitness.Std.Mem.Store IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Exception
+    IsaWitness.Std.Regime
 open IsaWitness.Std.Forms.LoadStore.Atomic
 
 namespace IsaWitness.Std.UserView.Decode
@@ -54,7 +56,8 @@ private theorem atomicLdNoME {F real : Type} [SailReal real] {form : Form}
     (dispatch : EodCases.DecodeEq form encode decode [])
     (x : F) (s : State) (rn rs rt : BitVec 5) (op : MemAtomicOp) (acquire release isLoad : Bool)
     (site bits n : Nat) (_word : bits = 8 * n) (_width : n = 4 ∨ n = 8)
-    (program : ∀ b, decode b x = lseBumpEodProg b site (atomicLdProg acquire release isLoad op bits bits rn rs rt))
+    (program : ∀ b, decode b x = lseBumpEodProg b site
+     (atomicLdProg acquire release isLoad op bits bits rn rs rt))
     (ready : UserReady form s) (off : Debug.Off s)
     (lse : featureAt s.regs .FEAT_LSE = true)
     (taken : TakenBtiEdge (bumpState site (loadDecodeState form [] s)))
@@ -68,7 +71,8 @@ private theorem atomicLdNoME {F real : Type} [SailReal real] {form : Form}
   let decoded := loadDecodeState form [] s
   let cut := bumpState site decoded
   let action := atomicLdProg acquire release isLoad op bits bits rn rs rt
-  have result : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s = (decode flag x).run decoded := by
+  have result : __DecodeA64 (real := real) s.regs._PC.toNat (encode x) s = (decode flag x).run
+      decoded := by
     simpa only [decoded, loadDecodeState, BtiStep.decodePrefix, Prog.run_setRegs, BtiStep.run_bumps]
       using dispatch flag real x s.regs._PC.toNat s ready rfl
   refine decodeProgram_noME _ s off _ decoded result ?_
@@ -78,7 +82,9 @@ private theorem atomicLdNoME {F real : Type} [SailReal real] {form : Form}
     rw [BtiStep.bumpsState_regs]
     exact lse
   rw [program]
-  have exactGate : (lseBumpEodProg flag site action).run decoded = (EodCases.eodW flag action).run cut := by
+  have exactGate : (lseBumpEodProg flag site action).run decoded = (EodCases.eodW flag action).run
+      cut :=
+    by
     simp only [lseBumpEodProg, Prog.run_test, lseAt, ite_true, Prog.run_bump, cut]
   refine outcomes_of_eq exactGate (eodProgram_noME flag action cut ?_ taken ?_)
   · rw [atCut]; dsimp only [decoded, loadDecodeState]; rw [BtiStep.bumpsState_regs]; rfl
@@ -103,7 +109,8 @@ private theorem cas_noME {real : Type} [SailReal real] (x : CAS.Fields) (s : Sta
     rw [BtiStep.bumpsState_regs]
     exact lse
   intro guard
-  exact checkedLseGuard _ cut lseAt (casSingleProg_noME (x.L == 1#1) (x.o0 == 1#1) (CAS.dsz x) (CAS.dsz x)
+  exact checkedLseGuard _ cut lseAt
+      (casSingleProg_noME (x.L == 1#1) (x.o0 == 1#1) (CAS.dsz x) (CAS.dsz x)
     x.Rn x.Rs x.Rt cut stack (payload guard))
 
 private theorem swp_noME {real : Type} [SailReal real] (x : SWP.Fields) (s : State)
@@ -114,7 +121,8 @@ private theorem swp_noME {real : Type} [SailReal real] (x : SWP.Fields) (s : Sta
     (payload : let cut := loadDecodeState SWP.form [] s
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       AtomicPayloadReady (SWP.dsz x) x.Rn (atomicBaseState 5017 cut)
-        (atomicAccess .MemAtomicOp_SWP ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rn.toNat != 31) 5017 cut)) :
+        (atomicAccess .MemAtomicOp_SWP ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+         (x.Rn.toNat != 31) 5017 cut)) :
     NoME (__DecodeExecute (real := real) .__A64 (SWP.encode x)) s := by
   refine atomicRangedNoME SWP.decode_eq SWP.exec_eq x s ready off taken ?_
   dsimp only
@@ -124,18 +132,21 @@ private theorem swp_noME {real : Type} [SailReal real] (x : SWP.Fields) (s : Sta
     rw [BtiStep.bumpsState_regs]
     exact lse
   intro guard
-  exact checkedLseGuard _ cut lseAt (swpSingleProg_noME ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (SWP.dsz x) (SWP.dsz x)
+  exact checkedLseGuard _ cut lseAt
+      (swpSingleProg_noME ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (SWP.dsz x) (SWP.dsz x)
     x.Rn x.Rs x.Rt cut stack (payload guard))
 
 private theorem ldadd_noME {real : Type} [SailReal real] (x : LDADD.Fields) (s : State)
     (ready : UserReady LDADD.form s) (off : Debug.Off s)
     (lse : featureAt s.regs .FEAT_LSE = true)
     (taken : TakenBtiEdge (bumpState 4368 (loadDecodeState LDADD.form [] s)))
-    (stack : LoadStackEntry x.Rn (atomicBaseState 4367 (bumpState 4368 (loadDecodeState LDADD.form [] s))))
+    (stack : LoadStackEntry x.Rn
+     (atomicBaseState 4367 (bumpState 4368 (loadDecodeState LDADD.form [] s))))
     (payload : let cut := bumpState 4368 (loadDecodeState LDADD.form [] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       AtomicPayloadReady (LDADD.dsz x) x.Rn (atomicBaseState 4367 cut)
-        (atomicAccess AtomicOp.add.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rn.toNat != 31) 4367 cut)) :
+        (atomicAccess AtomicOp.add.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+         (x.Rn.toNat != 31) 4367 cut)) :
     NoME (__DecodeExecute (real := real) .__A64 (LDADD.encode x)) s := by
   have word : LDADD.dsz x = 8 * dbytes (LDADD.dsz x) := by
     unfold LDADD.dsz
@@ -151,11 +162,13 @@ private theorem ldclr_noME {real : Type} [SailReal real] (x : LDCLR.Fields) (s :
     (ready : UserReady LDCLR.form s) (off : Debug.Off s)
     (lse : featureAt s.regs .FEAT_LSE = true)
     (taken : TakenBtiEdge (bumpState 4371 (loadDecodeState LDCLR.form [] s)))
-    (stack : LoadStackEntry x.Rn (atomicBaseState 4367 (bumpState 4371 (loadDecodeState LDCLR.form [] s))))
+    (stack : LoadStackEntry x.Rn
+     (atomicBaseState 4367 (bumpState 4371 (loadDecodeState LDCLR.form [] s))))
     (payload : let cut := bumpState 4371 (loadDecodeState LDCLR.form [] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       AtomicPayloadReady (LDCLR.dsz x) x.Rn (atomicBaseState 4367 cut)
-        (atomicAccess AtomicOp.clr.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rn.toNat != 31) 4367 cut)) :
+        (atomicAccess AtomicOp.clr.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+         (x.Rn.toNat != 31) 4367 cut)) :
     NoME (__DecodeExecute (real := real) .__A64 (LDCLR.encode x)) s := by
   have word : LDCLR.dsz x = 8 * dbytes (LDCLR.dsz x) := by
     unfold LDCLR.dsz
@@ -171,11 +184,13 @@ private theorem ldeor_noME {real : Type} [SailReal real] (x : LDEOR.Fields) (s :
     (ready : UserReady LDEOR.form s) (off : Debug.Off s)
     (lse : featureAt s.regs .FEAT_LSE = true)
     (taken : TakenBtiEdge (bumpState 4374 (loadDecodeState LDEOR.form [] s)))
-    (stack : LoadStackEntry x.Rn (atomicBaseState 4367 (bumpState 4374 (loadDecodeState LDEOR.form [] s))))
+    (stack : LoadStackEntry x.Rn
+     (atomicBaseState 4367 (bumpState 4374 (loadDecodeState LDEOR.form [] s))))
     (payload : let cut := bumpState 4374 (loadDecodeState LDEOR.form [] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       AtomicPayloadReady (LDEOR.dsz x) x.Rn (atomicBaseState 4367 cut)
-        (atomicAccess AtomicOp.eor.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rn.toNat != 31) 4367 cut)) :
+        (atomicAccess AtomicOp.eor.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+         (x.Rn.toNat != 31) 4367 cut)) :
     NoME (__DecodeExecute (real := real) .__A64 (LDEOR.encode x)) s := by
   have word : LDEOR.dsz x = 8 * dbytes (LDEOR.dsz x) := by
     unfold LDEOR.dsz
@@ -191,11 +206,13 @@ private theorem ldset_noME {real : Type} [SailReal real] (x : LDSET.Fields) (s :
     (ready : UserReady LDSET.form s) (off : Debug.Off s)
     (lse : featureAt s.regs .FEAT_LSE = true)
     (taken : TakenBtiEdge (bumpState 4377 (loadDecodeState LDSET.form [] s)))
-    (stack : LoadStackEntry x.Rn (atomicBaseState 4367 (bumpState 4377 (loadDecodeState LDSET.form [] s))))
+    (stack : LoadStackEntry x.Rn
+     (atomicBaseState 4367 (bumpState 4377 (loadDecodeState LDSET.form [] s))))
     (payload : let cut := bumpState 4377 (loadDecodeState LDSET.form [] s)
       (featureAt cut.regs .FEAT_BTI = false ∨ btiFault cut = false) →
       AtomicPayloadReady (LDSET.dsz x) x.Rn (atomicBaseState 4367 cut)
-        (atomicAccess AtomicOp.set.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1) (x.Rn.toNat != 31) 4367 cut)) :
+        (atomicAccess AtomicOp.set.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+         (x.Rn.toNat != 31) 4367 cut)) :
     NoME (__DecodeExecute (real := real) .__A64 (LDSET.encode x)) s := by
   have word : LDSET.dsz x = 8 * dbytes (LDSET.dsz x) := by
     unfold LDSET.dsz
@@ -263,7 +280,8 @@ private theorem swp_branch_noME {real : Type} [SailReal real]
     (configuration.stackEntry 5017 cut x.Rn s rfl ready off encoding matched) ?_
   dsimp only
   intro guard
-  exact configuration.payloadReady 5017 cut x.Rn s .MemAtomicOp_SWP ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+  exact configuration.payloadReady 5017 cut x.Rn s .MemAtomicOp_SWP ((x.A == 1#1) && (x.Rt != 31#5))
+      (x.R == 1#1)
     word width rfl ready off encoding matched (backing guard)
 
 private theorem ldadd_branch_noME {real : Type} [SailReal real]
@@ -291,7 +309,8 @@ private theorem ldadd_branch_noME {real : Type} [SailReal real]
     (configuration.stackEntry 4367 cut x.Rn s rfl ready off encoding matched) ?_
   dsimp only
   intro guard
-  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.add.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.add.toMem
+      ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
     word width rfl ready off encoding matched (backing guard)
 
 private theorem ldclr_branch_noME {real : Type} [SailReal real]
@@ -319,7 +338,8 @@ private theorem ldclr_branch_noME {real : Type} [SailReal real]
     (configuration.stackEntry 4367 cut x.Rn s rfl ready off encoding matched) ?_
   dsimp only
   intro guard
-  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.clr.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.clr.toMem
+      ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
     word width rfl ready off encoding matched (backing guard)
 
 private theorem ldeor_branch_noME {real : Type} [SailReal real]
@@ -347,7 +367,8 @@ private theorem ldeor_branch_noME {real : Type} [SailReal real]
     (configuration.stackEntry 4367 cut x.Rn s rfl ready off encoding matched) ?_
   dsimp only
   intro guard
-  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.eor.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.eor.toMem
+      ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
     word width rfl ready off encoding matched (backing guard)
 
 private theorem ldset_branch_noME {real : Type} [SailReal real]
@@ -375,7 +396,8 @@ private theorem ldset_branch_noME {real : Type} [SailReal real]
     (configuration.stackEntry 4367 cut x.Rn s rfl ready off encoding matched) ?_
   dsimp only
   intro guard
-  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.set.toMem ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
+  exact configuration.payloadReady 4367 cut x.Rn s AtomicOp.set.toMem
+      ((x.A == 1#1) && (x.Rt != 31#5)) (x.R == 1#1)
     word width rfl ready off encoding matched (backing guard)
 
 /-- Atomic release rows use the same LSE, stack and exact atomic-payload outcomes. -/
