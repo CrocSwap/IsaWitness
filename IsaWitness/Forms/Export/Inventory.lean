@@ -3,17 +3,22 @@ module
 public import IsaWitness.Forms.Api
 public import IsaWitness.Forms.Table.Data
 public import IsaWitness.Forms.System.Missing11
+public import IsaWitness.Forms.System.Missing11Valid
+public import IsaWitness.Forms.System.Missing11Extra
 public import IsaWitness.Base.Interface.Classify
 public import IsaWitness.Base.Interface.Enum
 public import IsaWitness.Cycle.Interface.Vocab
 
 /-!
-# [X] Forms canonical S3 inventory & totality export (D886)
+# [X] Forms canonical S3 inventory & totality export (D886/D899)
 
 Combines `Forms.Export.data` (774 forms) with `Forms.System.Missing11` (the remaining 11 System
 forms: `dcps1/2/3`, `wfet`, `wfit`, `sys`, `sysl`, `sysp`, `mrs`, `msr_reg`, `msr_imm`) into
 a data-complete 785/785 `Forms.Api.Instance Q V`, providing concrete `canon : InventoryWitnesses`
 and proved `canon_total` (`s3Total`) with ZERO `Type`-level OPEN hypotheses.
+
+15 of 18 `FormValid` fields for the 11 forms are proved in `Missing11Valid` + `Missing11Extra`;
+`MissingSysValid Q V` carries only the remaining 3 (`step`, `callArgs_ok`, `viewQuiet_ok`).
 -/
 
 set_option autoImplicit false
@@ -55,9 +60,60 @@ noncomputable def fullData (f : Form) : Option (FormData f) :=
   | some d => some d
   | none => missingSysData f
 
-/-- OPEN (`Prop`-only): `FormValid` for the 11 System forms in `missingSysData`. -/
+/-- OPEN (`Prop`-only): remaining 3 `FormValid` fields for the 11 System forms in
+`missingSysData` (`step`, `callArgs_ok`, `viewQuiet_ok`); the other 15 fields are proved. -/
 class MissingSysValid (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop) : Prop where
-  valid : ∀ (f : Form) (d : FormData f), missingSysData f = some d → FormValid d Q V
+  step : ∀ (f : Form) (d : FormData f), missingSysData f = some d → d.Step
+  callArgs_ok : ∀ (f : Form) (d : FormData f), missingSysData f = some d →
+    d.AllProgs (·.CallArgs Q (fun _ => True))
+  viewQuiet_ok : ∀ (f : Form) (d : FormData f), missingSysData f = some d → d.AllProgs V
+
+private theorem missingSys_valid {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
+    [hSys : MissingSysValid Q V] (f : Form) (d : FormData f) (hd : missingSysData f = some d) :
+    FormValid d Q V :=
+  let mk {f : Form} {d : FormData f} (hs : StructuralValid d) (he : ExtraValid d)
+      (hd : missingSysData f = some d) : FormValid d Q V :=
+    { encode_mask := he.encode_mask
+      encode_inj := he.encode_inj
+      encode_onto := he.encode_onto
+      sat := he.sat
+      covers := hs.covers
+      reads_ok := he.reads_ok
+      lawful_fp := hs.lawful_fp
+      step := hSys.step f d hd
+      writes_ok := hs.writes_ok
+      calls_ok := hs.calls_ok
+      choices_ok := hs.choices_ok
+      raises_ok := hs.raises_ok
+      raiseKinds_ok := hs.raiseKinds_ok
+      invisible_sub := hs.invisible_sub
+      drawsSafe_ok := hs.drawsSafe_ok
+      callArgs_ok := hSys.callArgs_ok f d hd
+      viewQuiet_ok := hSys.viewQuiet_ok f d hd
+      framesOk := hs.framesOk }
+  match f, d, hd with
+  | .dcps1_aarch64_instrs_system_exceptions_debug_exception, _, rfl =>
+    mk Dcps1.structural_ok Dcps1.extra_ok rfl
+  | .dcps2_aarch64_instrs_system_exceptions_debug_exception, _, rfl =>
+    mk Dcps2.structural_ok Dcps2.extra_ok rfl
+  | .dcps3_aarch64_instrs_system_exceptions_debug_exception, _, rfl =>
+    mk Dcps3.structural_ok Dcps3.extra_ok rfl
+  | .wfet_aarch64_instrs_system_sysinstwithreg_wfet, _, rfl =>
+    mk Wfet.structural_ok Wfet.extra_ok rfl
+  | .wfit_aarch64_instrs_system_sysinstwithreg_wfit, _, rfl =>
+    mk Wfit.structural_ok Wfit.extra_ok rfl
+  | .sys_aarch64_instrs_system_sysops, _, rfl =>
+    mk Sys.structural_ok Sys.extra_ok rfl
+  | .sysl_aarch64_instrs_system_sysops, _, rfl =>
+    mk Sysl.structural_ok Sysl.extra_ok rfl
+  | .sysp_aarch64_instrs_system_sysops_128, _, rfl =>
+    mk Sysp.structural_ok Sysp.extra_ok rfl
+  | .mrs_aarch64_instrs_system_register_system, _, rfl =>
+    mk Mrs.structural_ok Mrs.extra_ok rfl
+  | .msr_reg_aarch64_instrs_system_register_system, _, rfl =>
+    mk Msr.structural_ok Msr.extra_ok rfl
+  | .msr_imm_aarch64_instrs_system_register_cpsr, _, rfl =>
+    mk MsrImmediate.structural_ok MsrImmediate.extra_ok rfl
 
 private noncomputable def checkFullTotal (f : Form) : Bool :=
   decide (f ∈ excludedForms) || (fullData f).isSome
@@ -75,7 +131,7 @@ theorem fullData_total (f : Form) (hex : f ∉ excludedForms) : (fullData f).isS
 /-- The complete 785/785 `Forms.Api.Instance Q V` from `I` (`I.data = Export.data`) +
 `MissingSysValid Q V`. -/
 noncomputable def fullInstance {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
-    (I : Api.Instance Q V) (hdata : I.data = Export.data) [hSys : MissingSysValid Q V] :
+    (I : Api.Instance Q V) (hdata : I.data = Export.data) [MissingSysValid Q V] :
     Api.Instance Q V where
   data := fullData
   valid f d hd := by
@@ -84,7 +140,7 @@ noncomputable def fullInstance {Q : ∀ {α : Type}, State → Call α → Prop}
     · rename_i d0 hd0
       cases hd
       exact I.valid f d (by rw [hdata]; exact hd0)
-    · exact hSys.valid f d hd
+    · exact missingSys_valid f d hd
 
 /-- The canonical S3 inventory (`canon`, 785/785 concrete `FormData`, zero `Type`-level OPEN). -/
 noncomputable def canon {Q : ∀ {α : Type}, State → Call α → Prop} {V : Prog → Prop}
