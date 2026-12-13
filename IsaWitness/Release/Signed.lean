@@ -59,15 +59,10 @@ theorem card_of_exports
     [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
     (s3Total : ∀ f, f ∉ excludedForms → (canon f).isSome)
     (s3Retry : ∀ s c acc, WitnessedRetry canon s c acc)
-    (s3Census : IsaWitness.Export.S3.CensusPremise canon)
-    (s3DrawsSafe : IsaWitness.Export.S3.DrawsSafePremise canon)
-    (s3DcRes : DcLeavesResV2 canon) (s3RunAll : IsaWitness.Export.S3.RunAllPremise canon)
-    (s3SeeRetry : PartSeeRetryV2 canon)
     (c1 : ArchFacts.IdRegMrsTrap)
     (c3d : ArchFacts.WalkUpdatePreservesEl0Read) : L1Card :=
   ⟨s1Lattice, s1Rules, s1ProgRespects,
-    ⟨canon, s3Total, s3Retry, IsaWitness.Export.S3.s3Classified canon s3Census s3DrawsSafe s3DcRes
-      s3RunAll s3SeeRetry⟩,
+    ⟨canon, s3Total, s3Retry, IsaWitness.Export.S3.s3Classified canon⟩,
     IsaWitness.Export.S4.s4_fetchInstr,
     (by haveI := IsaWitness.Export.S6.spePostFacts; exact IsaWitness.Export.S5.s5_endOfInstruction),
     IsaWitness.Export.S6.s6_exceptionEntry,
