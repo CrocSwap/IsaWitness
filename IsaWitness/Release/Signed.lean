@@ -9,6 +9,8 @@ public import IsaWitness.ModelIface.Arch.Export.ArchFacts
 public import IsaWitness.ModelIface.Step.Export.S5
 public import IsaWitness.ModelIface.Step.Export.C2
 public import IsaWitness.Cycle.Export.S3
+public import IsaWitness.Forms.Export
+public import IsaWitness.Forms.Export.Inventory
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
 public import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
 public import IsaWitness.ModelIface.Decode.Export.S7c
@@ -47,6 +49,18 @@ theorem s1Rules : S1Rules :=
 
 theorem s1ProgRespects : S1ProgRespects := @IsaWitness.Export.S1.prog_respects
 
+/-- Form-program quietness predicate used by `Forms.Export.Inventory` for S3 V2. -/
+abbrev S3FormV : IsaWitness.Std.Prog → Prop :=
+  (·.ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm)
+
+/-- Canonical S3 inventory from the 785/785 `Forms.Export.Inventory` table (D886/D898). -/
+noncomputable def s3Canon
+    [IsaWitness.Forms.Open @CensusEncQV2 S3FormV]
+    [IsaWitness.Forms.Export.Inventory.MissingSysValid @CensusEncQV2 S3FormV] :
+    InventoryWitnesses :=
+  IsaWitness.Forms.Export.Inventory.canon
+    (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl
+
 /-- The L1 card from the exports; each remaining hypothesis is an open obligation
 (no export yet). -/
 theorem card_of_exports
@@ -56,13 +70,16 @@ theorem card_of_exports
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryLivenessFetchKind.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
-    (canon : InventoryWitnesses) [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
-    [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
-    (s3Total : ∀ f, f ∉ excludedForms → (canon f).isSome)
-    (s3Retry : ∀ s c acc, WitnessedRetry canon s c acc)
+    [IsaWitness.Forms.Open @CensusEncQV2 S3FormV]
+    [IsaWitness.Forms.Export.Inventory.MissingSysValid @CensusEncQV2 S3FormV]
+    [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
+    [IsaWitness.Cycle.Proof.S3V2Top.Facts s3Canon]
     (c1 : ArchFacts.IdRegMrsTrap) : L1Card :=
+  let hTot := IsaWitness.Forms.Export.Inventory.canon_total
+    (IsaWitness.Forms.Export.instance (Q := @CensusEncQV2) (V := S3FormV)) rfl
   ⟨s1Lattice, s1Rules, s1ProgRespects,
-    ⟨canon, s3Total, s3Retry, IsaWitness.Export.S3.s3Classified canon⟩,
+    ⟨s3Canon, hTot, IsaWitness.Export.S3.witnessedRetry s3Canon hTot,
+      IsaWitness.Export.S3.s3Classified s3Canon⟩,
     IsaWitness.Export.S4.s4_fetchInstr,
     (by haveI := IsaWitness.Export.S6.spePostFacts; exact IsaWitness.Export.S5.s5_endOfInstruction),
     IsaWitness.Export.S6.s6_exceptionEntry,
