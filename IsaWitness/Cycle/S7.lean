@@ -2,7 +2,8 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.Cycle.Vocab
+public import IsaWitness.Cycle.Outcome
+public import IsaWitness.Cycle.NonInventory
 
 @[expose] public section
 
@@ -14,10 +15,9 @@ set_option autoImplicit false
 -- source: IsaWitness/Std/Cycle/Defs.lean
 namespace IsaWitness.Std.Cycle
 open IsaWitness.Std
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 
 /-- **S7a (`classify_sound`)** — proved directly from `FormSpec.encode_onto`. -/
-def S7Sound : Prop :=
+def s7_classify_sound_stmt : Prop :=
   ∀ (inv : InventoryWitnesses) (w : BitVec 32)
     (d : DecodedForm inv) (h : classify inv w = some d),
     d.witness.spec.encode d.fields = w
@@ -31,7 +31,7 @@ open IsaWitness.Std
 /-- **S7b (`classify_complete`, signed amendment B').** Every encoding of a witnessed inventory
 form that avoids the form's reserved cubes classifies, under an inventory that witnesses every form
 outside `Std.Cycle.excludedForms`. -/
-def S7Complete : Prop :=
+def s7_classify_complete_stmt : Prop :=
   ∀ (inv : InventoryWitnesses)
     (f : Form) (W : FormWitness f) (hinv : inv f = some W) (x : W.spec.Fields)
     (htot : ∀ g, g ∉ Std.Cycle.excludedForms → (inv g).isSome)
@@ -44,16 +44,45 @@ end IsaWitness.Std.Cycle.Proof
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.Translate IsaWitness.Std.UserView
 open IsaWitness.Std.Forms.AddSubImm
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 
 /-- **S7 decoder agreement.** A word classified as `d` decodes, under `__DecodeA64`, to exactly the
 run of `d`'s case program on `d`'s fields, in any state user-ready for `d.form` that satisfies the
 case's context. -/
-def S7DecodeAgrees : Prop :=
+def s7_classify_decode_agrees_stmt : Prop :=
   ∀ (inv : InventoryWitnesses) (w : BitVec 32) (d : DecodedForm inv)
     (h : classify inv w = some d) (c : Case d.witness.spec.Fields) (hc : c ∈ d.witness.spec.cases)
-    (real : Type) [SailReal real] [SailReal.Laws real] (pc : Int) (s : State)
+    (real : Type) [Sail.SailReal real] [Sail.SailReal.Laws real] (pc : Int) (s : State)
     (hready : UserReady d.form s) (hctx : c.ctx.Holds s.regs),
-    (__DecodeA64 (real := real) pc w : SailM Unit) s = (c.prog real d.fields).run s
+    (ArmFull.Functions.__DecodeA64 (real := real) pc w : ArmFull.SailM Unit) s = (c.prog real
+        d.fields).run s
 
 end IsaWitness.Std.Cycle.Proof
+
+-- source: new-card/SignedProps.lean (l4-fidelity thin draft)
+namespace IsaWitness.Std.Cycle
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
+
+/-- **S7c (Optional decoder coverage).**
+Any 32-bit word outside the inventory (`classifyForm w = none`) and outside every non-inventory
+decode root whose
+decode guard can pass in `s` (`OutsideInventoryEnabled s.regs w = false`, `Std/Cycle/NonInventory`,
+generated)
+causes Sail's A64 decoder `__DecodeA64` to raise an unallocated/undefined/SEE exception (which
+`__InstructionExecute` converts to `AArch64_UndefinedFault ()`, giving S3 branch (b) `.undefined`).
+Amended by Doug 2026-12-09 (option A, `hscope`): without it the statement is false, e.g. BFCVTN on a
+state with
+FEAT_BF16 decodes and executes. -/
+def s7_decoder_coverage_stmt : Prop :=
+  ∀ (w : BitVec 32)
+    (hnone : classifyForm w = none)
+    (real : Type) [Sail.SailReal real] (pc : Int) (s : State) (hready : UserReadyCycle s)
+    -- S7c amended by Doug 2026-12-09 (option A): the word is outside every enabled non-inventory
+    -- decode root.
+    (hscope : OutsideInventoryEnabled s.regs w = false),
+    ∃ (e : ArmFull.exception) (t : State),
+      (ArmFull.Functions.__DecodeA64 (real := real) pc w : ArmFull.SailM Unit) s = .error (.User e)
+          t ∧
+      (ArmFull.Functions.IsUNDEFINED e || ArmFull.Functions.IsUNPREDICTABLE e ||
+          ArmFull.Functions.IsSEE e) = true
+
+end IsaWitness.Std.Cycle

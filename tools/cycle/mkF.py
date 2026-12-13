@@ -27,11 +27,7 @@ def sections(fn):
         if m: cur = [m.group(1), m.group(2), []]; out.append(cur); continue
         if cur: cur[2].append(l)
     return out
-STMT = {"s4_fetchInstr_mapped": "S4Mapped", "s4_fetchInstr_fault": "S4Fault",
-        "s4_fetchInstr_pcAlignment": "S4PcAlignment", "s4_fetchInstr_illegalState": "S4IllegalState",
-        "s5_endOfInstruction": "S5EndOfInstruction", "s6_exceptionEntry_receipt": "S6Receipt",
-        "s6_exceptionEntry_far": "S6Far", "s7_classify_sound": "S7Sound", "s7_classify_complete": "S7Complete",
-        "s7_classify_decode_agrees": "S7DecodeAgrees", "s3ClassifiedFullV2": None}
+STMT = {n: n + "_stmt" for n in ["s5_endOfInstruction", "s7_classify_sound", "s7_classify_complete", "s7_classify_decode_agrees"]}
 def topo(parts):
     """Reorder (namespace-wrapped) section chunks so each declaration follows those it names."""
     chunks = []
@@ -68,7 +64,7 @@ def topo(parts):
             h += "\nopen IsaWitness.Std.Cycle.Proof.SysGen"
         return h
     return [f"{head(i)}\n\n{chunks[i][2].strip()}\n\nend {chunks[i][1]}\n" for i in order]
-DROPDEF = {"S3ClassifiedScopedV2"}
+DROPDEF = {"S3ClassifiedScopedV2", "LandScopeQ357"}  # LandScopeQ357: configured variant, unsigned (l4-fidelity 02:52Z)
 def dropdefs(body):
     out = []; skip = False
     for l in body.split("\n"):
@@ -107,7 +103,8 @@ def thm2prop(body):
         out.append(f"def {new} : Prop :=")
         out.append(f"  ∀ {binders},\n    {concl}" if binders else f"  {concl}")
     return "\n".join(out)
-MODS = {  # module -> list of (refset file, source path) in order
+MODS = {  # module -> list of sources in order (refset section, FILE slice, SIGNED slice, OLD defs)
+ "NonInventory": [("COPY", "IsaWitness/Std/Cycle/NonInventory.lean")],
  "Vocab": [("s3-scoped-v2.lean.txt", "IsaWitness/Std/Cycle/AllForms/Defs.lean"),
            ("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Defs/Defs.lean"),
            ("vocabulary.lean.txt", "IsaWitness/Std/Cycle/DataMemory.lean"),
@@ -116,32 +113,48 @@ MODS = {  # module -> list of (refset file, source path) in order
  "Outcome": [("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/OutcomeDefs.lean"),
              ("vocabulary.lean.txt", "IsaWitness/Std/Cycle/Proof/S3Words.lean"),
              ("vocabulary.lean.txt", "IsaWitness/Std/Cycle/Proof/S3PartStmts.lean")],
- "S3.Hyp": [("FILE", "new-card/S3Thin.lean", "/-- The S3 hypotheses with the canonical inventory", "/-- **Thin S3 ([F], Cycle).**", "IsaWitness.Std.Cycle.Proof")],
+ "S3.Hyp": [("FILE", "new-card/S3ThinV2.lean", "/-- The S3 hypotheses with the canonical inventory", "/-- The signed `S3Hyp` (D577)", "IsaWitness.Std.Cycle.Proof")],
  "S3.Scope": [("s3-scoped-v2.lean.txt", "*scope*")],
- "S3.Scope+": [("OLD", "IsaWitness/Std/Cycle/Proof/S3PartTakenFinalScopedEnc.lean", ["ExtraImpQS", "LandScopeQS"], "IsaWitness.Std.Cycle.Proof")],
  "S3.V2": [("s3-scoped-v2.lean.txt", "IsaWitness/Std/Cycle/Proof/S3PartSeeRetryV2.lean"),
-           ("s3-scoped-v2.lean.txt", "IsaWitness/Std/Cycle/Proof/S3ScopedV2.lean"),
+           ("FILE", "new-card/S3ThinV2.lean", "/-- VERBATIM S3ScopedV2.lean (RetryTailV2)", "/-- VERBATIM S3ScopedV2.lean:68", "IsaWitness.Std.Cycle.Proof"),
            ("FILE", "new-card/S3ThinV2.lean", "/-- **Thin S3 V2.** -/", "/-! ### Release.Signed", "IsaWitness.Std.Cycle.Proof")],
- "S4": [("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Proof/S4Fetch.lean")],
+ "S4": [("FILE", "new-card/SignedProps.lean", "/-- Outcome of `__FetchInstr pc`", "def s5_endOfInstruction_stmt", "IsaWitness.Std.Cycle")],
  "S5": [("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Proof/S5EndOfInstr.lean")],
- "S6": [("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Proof/S6Exception.lean")],
+ "S6": [("FILE", "new-card/SignedProps.lean", "/-- **S6 (Exception entry interface).**", "/-- **S7c (Optional decoder coverage).**", "IsaWitness.Std.Cycle")],
  "S7": [("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Defs.lean"),
         ("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Proof/S7Complete.lean"),
-        ("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Proof/S7Classify.lean")],
+        ("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Proof/S7Classify.lean"),
+        ("FILE", "new-card/SignedProps.lean", "/-- **S7c (Optional decoder coverage).**", "end IsaWitness.Std.RewriteDraft", "IsaWitness.Std.Cycle")],
 }
 V2OWN = {"IsaWitness/Std/Cycle/Proof/S3PartSeeRetryV2.lean", "IsaWitness/Std/Cycle/Proof/S3ScopedV2.lean",
          "IsaWitness/Std/Cycle/Proof/S3ClassifiedFullV2.lean",
          "IsaWitness/Std/Cycle/AllForms/Defs.lean"}
-ORDER = ["Vocab", "Outcome", "S3.Hyp", "S3.Scope", "S3.V2", "S4", "S5", "S6", "S7"]
-DEPS = {"Vocab": [], "Outcome": ["Vocab"], "S3.Hyp": ["Outcome"], "S3.Scope": ["S3.Hyp"], "S3.Scope+": [("OLD", "IsaWitness/Std/Cycle/Proof/S3PartTakenFinalScopedEnc.lean", ["ExtraImpQS", "LandScopeQS"], "IsaWitness.Std.Cycle.Proof")],
- "S3.V2": ["S3.Scope"],
-        "S4": ["Outcome"], "S5": ["Vocab"], "S6": ["Outcome"], "S7": ["Vocab"]}
+ORDER = ["NonInventory", "Vocab", "Outcome", "S3.Hyp", "S3.Scope", "S3.V2", "S4", "S5", "S6", "S7"]
+DEPS = {"NonInventory": [], "Vocab": [], "Outcome": ["Vocab"], "S3.Hyp": ["Outcome"], "S3.Scope": ["S3.Hyp"], "S3.V2": ["S3.Scope"],
+        "S4": ["Outcome"], "S5": ["Vocab"], "S6": ["Outcome"], "S7": ["Outcome", "NonInventory"]}
 secs = {f: sections(f) for f in {"cycle-s3-s7.lean.txt", "s3-scoped-v2.lean.txt", "vocabulary.lean.txt"}}
 oldimports = set()
 for mod in ORDER:
     parts = []
+    if MODS[mod][0][0] == "COPY":
+        src = open(OLD + MODS[mod][0][1]).read()
+        body = re.sub(r"^module\n(?:public import [^\n]*\n)+", "", src, count=1, flags=re.M)
+        body = re.sub(r"^/-\nCopyright[^\n]*\n-/\n", "", body)
+        txt = (f"/-\nCopyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.\n-/\n"
+               f"module\npublic import CycleDeps\n" + body)
+        p_ = os.path.join(OUT, *PREFIX.split("."), *mod.split(".")) + ".lean"
+        os.makedirs(os.path.dirname(p_), exist_ok=True); open(p_, "w").write(txt)
+        print(mod, txt.count("\n"), "lines (copied, generated)"); continue
     ents = MODS[mod] + MODS.get(mod + "+", [])
     for ent in ents:
+        if ent[0] == "SIGNED":
+            _, a, b, ns = ent
+            T = open(os.path.expanduser("~/fleet/rw/cycle/docs/statements/historical/cycle-phase0-statements.lean.txt")).read()
+            body = T[T.index(a):T.index(b)].rstrip()
+            body = re.sub(r":= by\n\s*-- PHASE-0 PLACEHOLDER[^\n]*\n\s*sorry", ":= …", body)
+            body = thm2prop(body)
+            parts.append(f"-- source: docs/statements/historical/cycle-phase0-statements.lean.txt (SIGNED text, D577)\nnamespace {ns}\nopen Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions\nopen IsaWitness.Std\nopen IsaWitness.Std.Regime (haveEL noAArch32Above)\nopen IsaWitness.Std.UserView (ifetchAcc cycleDraws userPrefix userFetchAddr userMid execHandler userEnd)\n\n{body}\n\nend {ns}\n")
+            continue
         if ent[0] == "OLD":
             _, f, want, ns = ent; L = open(OLD + f).read().split("\n"); got = []
             for i, l in enumerate(L):
