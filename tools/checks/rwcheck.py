@@ -30,6 +30,9 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
   C10 signed            Release's signed statements match docs/statements/ (via docs/statements/SIGNED-REFSET.tsv,
                         checksums in the signed SHA256SUMS), modulo whitespace and the identifier renames listed in
                         docs/statements/NAMEMAP.tsv (D591); until SIGNED-REFSET.tsv is committed the check reports absent
+  C12 instance          (D602) instances/<chip>/ modules (NAMESPACES kind `instance`) are configuration: literal-data
+                        def/abbrev/instance, theorems proved by decide/rfl or by applying an imported generic theorem
+                        to names/literals/(by decide), imports only Release.Card, [F] and the package; nothing imports them
   C11 generated         every gen/GENERATORS.tsv row with status `active` is regenerated and byte-compared; a built
                         module listed as generated must be `active`; model/ matches its two sha256 manifests;
                         a `sail-inputs/...` literal in a module outside the model occurs in the model (R6 lesson)
@@ -141,7 +144,8 @@ def strip_comments(text):
 
 
 class Namespaces:
-    """NAMESPACES.tsv: prefix, namespace, kind (code | model-interface | vendored-model | external), source root."""
+    """NAMESPACES.tsv: prefix, namespace, kind (code | model-interface | vendored-model | external | instance),
+    source root. An `instance` row is a chip instance package under instances/<chip>/ (D601), checked by C12."""
 
     def __init__(self, text):
         self.rows, self.errors = [], []
@@ -149,7 +153,7 @@ class Namespaces:
             if not line.strip() or line.startswith("#"):
                 continue
             f = line.split("\t")
-            if len(f) != 4 or f[2] not in {"code", "model-interface", "vendored-model", "external"}:
+            if len(f) != 4 or f[2] not in {"code", "model-interface", "vendored-model", "external", "instance"}:
                 self.errors.append(f"bad {NAMESPACES} row: {line!r}")
                 continue
             self.rows.append(tuple(f))
@@ -492,6 +496,7 @@ def static_checks(repo, ref, base, ns_text=None):
         if share > THIN_MAX:
             v["C3 thin"].append(f"foundational is {100 * share:.2f}% of {name} ({part} of {total}); limit {100 * THIN_MAX:.0f}%")
     signed_check(repo, ref, tree, found, v, facts)
+    instance_check(tree, ns, found, v, facts)
     generated_static(repo, ref, base, tree, v, facts)
     return v, facts, tree
 
@@ -592,6 +597,118 @@ def signed_check(repo, ref, tree, found, v, facts):
                                        f"{norm(item)[:90]}")
     facts["signed refset"] = (f"{len(rows)} statement file(s), {checked} item(s) compared, "
                               f"{len(names)} name + {len(opens)} open-ns map row(s)")
+
+
+# C12-instance (D602, Doug): an instance package is configuration. Textual, on comment-stripped bodies.
+INST_LAYOUT = re.compile(r"^(?:namespace|section|end|open)\b")
+INST_DATA = re.compile(r"^(?:@\[[^\]]*\][ \t]*)*(?:(?:noncomputable|protected)[ \t]+)*(def|abbrev|instance)\b")
+INST_PROOF = re.compile(r"^(?:@\[[^\]]*\][ \t]*)*(theorem|example)\b")
+INST_TOKEN = re.compile(r"\s+|(?P<num>-?(?:0x[0-9A-Fa-f_]+|0b[01_]+|0o[0-7_]+|\d[\d_]*(?:\.\d+)?)(?:#\d+)?)|(?P<str>\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)')"
+                        r"|(?P<id>[.]?(?:«[^»]*»|[A-Za-z_\u00c0-\u024f\u0370-\u03ff][A-Za-z0-9_'!?\u00c0-\u024f\u0370-\u03ff\u2080-\u209c]*)"
+                        r"(?:\.(?:«[^»]*»|[A-Za-z_\u00c0-\u024f\u0370-\u03ff][A-Za-z0-9_'!?\u00c0-\u024f\u0370-\u03ff\u2080-\u209c]*|\d+))*)"
+                        r"|(?P<p>:=|#\[|[{}\[\]()⟨⟩,:;])|(?P<bad>.)", re.S)
+INST_KEYWORDS = {"by", "fun", "λ", "match", "if", "then", "else", "let", "do", "have", "show", "calc", "return", "from",
+                 "at", "mut", "for", "unless", "deriving", "termination_by", "decreasing_by", "native_decide",
+                 "Classical", "sorry", "private", "partial", "unsafe", "variable", "local", "open", "in"}
+INST_PROOF_ATOM = re.compile(r"\(\s*by\s+(?:decide|rfl)\s*\)|\(\s*[A-Za-z_][\w'.]*\s*:=\s*(?:by\s+(?:decide|rfl)|rfl|decide|"
+                             r"[\w'.#]+)\s*\)|[A-Za-z_][\w'.!?]*|-?\d[\w#]*|_")
+
+
+def inst_tokens(text):
+    """(kind, text) tokens of a data body; kind 'bad' for anything outside the literal-data grammar."""
+    return [(k, mt.group(k)) for mt in INST_TOKEN.finditer(text) for k in ("num", "str", "id", "p", "bad")
+            if mt.group(k) is not None]
+
+
+def literal_data_violation(item):
+    """Why a def/abbrev/instance item is not literal data, or None. Allowed: a header with no binders and a body of
+    literals (numerals, bitvector `n#w`, strings, chars), names, structure/anonymous-constructor/list/array syntax,
+    `where` fields and `with` updates; no keyword, operator or tactic."""
+    head_end = min([i for i in (item.find(":="), _word_at(item, "where")) if i >= 0] or [len(item)])
+    head = item[:head_end]
+    if re.search(r"[({\[⦃]", head.split(":", 1)[0].split(None, 2)[-1] if len(head.split(None, 2)) > 2 else ""):
+        return "has parameters: data is a constant, not a function"
+    for kind, tok in inst_tokens(item[head_end:]):
+        if kind == "bad" or (kind == "id" and tok.split(".")[0] in INST_KEYWORDS):
+            return f"`{tok}` is not literal data"
+    return None
+
+
+def _word_at(text, word):
+    m = re.search(rf"(?<![\w.]){word}(?![\w.])", text)
+    return m.start() if m else -1
+
+
+def instance_proof_violation(item):
+    """Why a theorem/example's proof is not one of: decide, rfl, by decide, by rfl, or (by exact | term mode) a
+    generic theorem applied to names, literals, `_`, (by decide), (by rfl) or named arguments of those."""
+    if ":=" not in item:
+        return "no `:=` proof"
+    proof = " ".join(item.split(":=", 1)[1].split())
+    if proof in ("decide", "rfl", "by decide", "by rfl"):
+        return None
+    proof = re.sub(r"^by exact ", "", proof)
+    rest = re.match(r"[A-Za-z_][\w'.!?]*", proof)
+    if not rest or rest.group(0) in INST_KEYWORDS:
+        return f"proof `{proof[:40]}` is not decide/rfl or a generic theorem application"
+    rest = proof[rest.end():].strip()
+    while rest:
+        m = INST_PROOF_ATOM.match(rest)
+        if not m or m.group(0).split(".")[0] in INST_KEYWORDS:
+            return f"argument `{rest[:40]}` is not a name, literal or (by decide)/(by rfl)"
+        rest = rest[m.end():].strip()
+    return None
+
+
+def instance_check(tree, ns, found, v, facts):
+    """C12-instance (D602). Modules of `instance` rows: a `module` header, no import all; imports only
+    <Release prefix>.Card, foundational modules and the package's own modules; items: layout (namespace, section,
+    end, open of anything but the model), literal-data def/abbrev/instance, and theorem/example proved by decide/rfl
+    or a generic theorem application; nothing else. No other module imports an instance module."""
+    inst = {m for m in tree.modules if tree.kind(m) == "instance"}
+    release = [r[0] for r in ns.rows if r[1] == RELEASE]
+    card = {f"{p}.Card" for p in release}
+    for m in sorted(tree.modules):
+        if m not in inst:
+            for d, _ in tree.imports.get(m, ()):
+                if d in inst:
+                    v["C12 instance"].append(f"{m}: imports instance module {d}; instance packages are sinks")
+    items = 0
+    for m in sorted(inst):
+        row = ns.row(m)
+        if not tree.is_module[m]:
+            v["C12 instance"].append(f"{m}: no `module` header")
+        for d, is_all in sorted(tree.imports[m]):
+            drow = ns.row(d)
+            if is_all:
+                v["C12 instance"].append(f"{m}: import all {d}")
+            if not (d in card or d in found or (drow and drow[0] == row[0])):
+                v["C12 instance"].append(f"{m}: imports {d}; only Release.Card, [F] modules and its own package")
+        text = strip_comments(tree.body[m].decode("utf-8", "replace"))
+        long = [i + 1 for i, r in enumerate(tree.source(m).split("\n")) if len(r) > LINE_MAX]
+        if long:
+            v["C6 line-length"].append(f"{m}: {len(long)} line(s) over {LINE_MAX} characters, first at line {long[0]}")
+        starts = [x.start() for x in TOP.finditer(text)] + [len(text)]
+        for a, b in zip(starts, starts[1:]):
+            item = text[a:b].strip()
+            if not item:
+                continue
+            items += 1
+            name = " ".join(item.split()[:3])[:50]
+            if INST_LAYOUT.match(item):
+                if item.startswith("open") and (re.search(r"(?<![\w.])in(?![\w.])", item) or any(
+                        t.removeprefix("_root_.").split(".")[0] in MODEL_ROOTS for t in IDENT.findall(item[4:]))):
+                    v["C12 instance"].append(f"{m}: `{item[:60]}`: open of the model or `open ... in`")
+                continue
+            if INST_DATA.match(item):
+                why = literal_data_violation(item)
+            elif INST_PROOF.match(item):
+                why = instance_proof_violation(item)
+            else:
+                why = "only literal data, decide/rfl theorems and generic-theorem instantiations are allowed"
+            if why:
+                v["C12 instance"].append(f"{m}: {name}: {why}")
+    facts["instance modules"] = f"{len(inst)} ({items} item(s))"
 
 
 def generated_static(repo, ref, base, tree, v, facts):
