@@ -3,7 +3,10 @@
 
 Inputs (all checked in under tools/modeliface_step/):
   PORTMAP.tsv      v10_module, step_module, owner, method, v10_R6s, note   (IsaWitness/ModelIface/Step/PORTMAP.tsv)
-  importmap.tsv    v10_module, replacement modules (comma separated; '-' = drop the import)
+  importmap*.tsv   v10_module, replacement modules (comma separated; '-' = drop the import); one file per source:
+                   importmap-modelfacts.tsv (modsys gen_modelfacts.py output, copied verbatim), importmap-base.tsv
+                   (lane-c), importmap-arch.tsv (runtime-arch), importmap-step.tsv (Step's own rows). A v10 module
+                   in several files gets the union (e.g. Base defs from lane-c + its fact class from modsys).
   shims.tsv        v10_name, class_field                                   (ModelFacts + ArchFacts rows)
   classes.tsv      class, module: the umbrella fact classes StepFacts holds
   omit.tsv         step_module, line: theorems that cite no fact (recorded, see --record)
@@ -135,7 +138,11 @@ def main():
     cfg = os.path.join(a.repo, "tools/modeliface_step")
     pm = tsv(os.path.join(a.repo, "IsaWitness/ModelIface/Step/PORTMAP.tsv"))
     step_of = {r[0]: r[1] for r in pm}
-    imap = {r[0]: ([] if r[1] == "-" else r[1].split(",")) for r in tsv(os.path.join(cfg, "importmap.tsv"))}
+    imap = {}
+    for f in sorted(x for x in os.listdir(cfg) if x.startswith("importmap") and x.endswith(".tsv")):
+        for r in tsv(os.path.join(cfg, f)):
+            got = [] if r[1].strip() == "-" else [x.strip() for x in r[1].split(",") if x.strip()]
+            imap[r[0]] = imap.get(r[0], []) + [x for x in got if x not in imap.get(r[0], [])]
     only = set(open(a.only).read().split()) if a.only else None
     omit_path = os.path.join(cfg, "omit.tsv")
     omits = {}

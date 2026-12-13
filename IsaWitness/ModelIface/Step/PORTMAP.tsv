@@ -374,7 +374,7 @@ IsaWitness.Std.UserView.Frame.Internal.SeeScope	IsaWitness.ModelIface.Step.Frame
 IsaWitness.Std.UserView.Leak.FlatV1	IsaWitness.ModelIface.Step.Leak.FlatV1	l6-2	port		
 IsaWitness.Std.UserView.Leak.FlatWritePA	IsaWitness.ModelIface.Step.Leak.FlatWritePA	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak	IsaWitness.ModelIface.Step.Leak.Internal.Leak	l6-2	port	1.40	
-IsaWitness.Std.UserView.Leak.Internal.Leak.AtomicOldBytes	IsaWitness.ModelIface.Step.Leak.Internal.Leak.AtomicOldBytes	l6-2	port		
+IsaWitness.Std.UserView.Leak.Internal.Leak.AtomicOldBytes	-	cycle-design	moved to Cycle private (D695)		
 IsaWitness.Std.UserView.Leak.Internal.Leak.CallEventsV1Lift	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1Lift	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak.CallEventsV1Mem	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1Mem	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak.CallEventsV1MemRel2	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1MemRel2	l6-2	port		
@@ -483,23 +483,23 @@ IsaWitness.Std.UserView.Leak.Internal.Leak.CycleWalkNoExplicit	IsaWitness.ModelI
 IsaWitness.Std.UserView.Leak.Internal.Leak.CycleWalkTranslate	IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkTranslate	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak.DataVATraceV3	IsaWitness.ModelIface.Step.Leak.Internal.Leak.DataVATraceV3	l6-2	port	1.00	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.BranchEvents	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.BranchEvents	l6-2	frame: generator unchanged	5.00	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.ByteProgress	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.ByteProgress	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.ByteStep	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.ByteStep	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.ByteStore	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.ByteStore	l6-2	port		
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.ByteProgress	-	cycle-design	moved to Cycle private (D695)		
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.ByteStep	-	cycle-design	moved to Cycle private (D695)		
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.ByteStore	-	cycle-design	moved to Cycle private (D695)		model-stepping lemmas split into Step [F] facts class (D696)
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.CatchEvents	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.CatchEvents	l6-2	frame: generator unchanged	3.10	
-IsaWitness.Std.UserView.Leak.Internal.Leak.FaultCutBytes	IsaWitness.ModelIface.Step.Leak.Internal.Leak.FaultCutBytes	l6-2	port		
+IsaWitness.Std.UserView.Leak.Internal.Leak.FaultCutBytes	-	cycle-design	moved to Cycle private (D695)		model-stepping lemmas split into Step [F] facts class (D696)
 IsaWitness.Std.UserView.Leak.Internal.Leak.FaultCutCompose	IsaWitness.ModelIface.Step.Leak.Internal.Leak.FaultCutCompose	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak.FaultCutDefs	IsaWitness.ModelIface.Step.Leak.Internal.Leak.FaultCutDefs	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.FaultCutDone	IsaWitness.ModelIface.Step.Leak.Internal.Leak.FaultCutDone	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.FaultCutDoneRW	IsaWitness.ModelIface.Step.Leak.Internal.Leak.FaultCutDoneRW	l6-2	port		
+IsaWitness.Std.UserView.Leak.Internal.Leak.FaultCutDone	-	cycle-design	moved to Cycle private (D695)		
+IsaWitness.Std.UserView.Leak.Internal.Leak.FaultCutDoneRW	-	cycle-design	moved to Cycle private (D695)		model-stepping lemmas split into Step [F] facts class (D696)
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.DataWalk	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.DataWalk	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.EntryConfig	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.EntryConfig	l6-2	port	1.60	Cycle uses it (step-cycle-uses.tsv); confirm placement with cycle-design
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.EntryConfig	-	cycle-design	moved to Cycle private (D695)	1.60	Cycle uses it (step-cycle-uses.tsv); confirm placement with cycle-design
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.EntryEvents	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.EntryEvents	l6-2	port	1.20	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.EntryLocations	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.EntryLocations	l6-2	port	10.00	
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.EntryLocations	-	cycle-design	moved to Cycle private (D695)	10.00	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.EntryPrefix	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.EntryPrefix	l6-2	port	1.20	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.FaultFrame	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.FaultFrame	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.FaultWalk	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.FaultWalk	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.FaultWalkV3	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.FaultWalkV3	l6-2	port		
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.FaultFrame	-	cycle-design	moved to Cycle private (D695)		
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.FaultWalk	-	cycle-design	moved to Cycle private (D695)		
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.FaultWalkV3	-	cycle-design	moved to Cycle private (D695)		
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.LevelAttributes	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelAttributes	l6-2	port	5.40	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.LevelConfig	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelConfig	l6-2	port	1.90	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.LevelControls	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelControls	l6-2	port	7.00	
@@ -508,24 +508,24 @@ IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.LevelQuery	IsaWitness.ModelIfac
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.LevelRegime	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelRegime	l6-2	port	0.78	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.LevelWalk	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelWalk	l6-2	port	14.00	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.LevelWrite	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelWrite	l6-2	port	0.99	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.QuantityV3	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.QuantityV3	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.ReadFrame	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.ReadFrame	l6-2	port		
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.QuantityV3	-	cycle-design	moved to Cycle private (D695)		model-stepping lemmas split into Step [F] facts class (D696)
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.ReadFrame	-	cycle-design	moved to Cycle private (D695)		
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.ReportEvents	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.ReportEvents	l6-2	frame: generator unchanged	3.40	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.SavedPstateEvents	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.SavedPstateEvents	l6-2	frame: generator unchanged	2.20	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.SaveEvents	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.SaveEvents	l6-2	frame: generator unchanged	1.40	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.StoreBytes	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.StoreBytes	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.StoreLane	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.StoreLane	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.StoreLoop	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.StoreLoop	l6-2	port	2.20	
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.StoreBytes	-	cycle-design	moved to Cycle private (D695)		
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.StoreLane	-	cycle-design	moved to Cycle private (D695)		
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.StoreLoop	-	cycle-design	moved to Cycle private (D695)	2.20	model-stepping lemmas split into Step [F] facts class (D696)
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.SveEvents	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.SveEvents	l6-2	frame: generator unchanged	3.20	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.TerminalConfig	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.TerminalConfig	l6-2	port		
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.TerminalConfig	-	cycle-design	moved to Cycle private (D695)		
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.VectorOffsetEvents	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.VectorOffsetEvents	l6-2	frame: generator unchanged	1.90	
-IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.Visible	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.Visible	l6-2	port		
+IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.Visible	-	cycle-design	moved to Cycle private (D695)		
 IsaWitness.Std.UserView.Leak.Internal.Leak.Fault.WalkReads	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.WalkReads	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak.FetchND.Defs	IsaWitness.ModelIface.Step.Leak.Internal.Leak.FetchND.Defs	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.FetchND.Fetch	IsaWitness.ModelIface.Step.Leak.Internal.Leak.FetchND.Fetch	l6-2	port		
+IsaWitness.Std.UserView.Leak.Internal.Leak.FetchND.Fetch	-	cycle-design	moved to Cycle private (D695)		model-stepping lemmas split into Step [F] facts class (D696)
 IsaWitness.Std.UserView.Leak.Internal.Leak.FetchND.Gen	IsaWitness.ModelIface.Step.Leak.Internal.Leak.FetchND.Gen	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.FetchND.MappedV3	IsaWitness.ModelIface.Step.Leak.Internal.Leak.FetchND.MappedV3	l6-2	port		
-IsaWitness.Std.UserView.Leak.Internal.Leak.FetchND.Top	IsaWitness.ModelIface.Step.Leak.Internal.Leak.FetchND.Top	l6-2	port		
+IsaWitness.Std.UserView.Leak.Internal.Leak.FetchND.MappedV3	-	cycle-design	moved to Cycle private (D695)		model-stepping lemmas split into Step [F] facts class (D696)
+IsaWitness.Std.UserView.Leak.Internal.Leak.FetchND.Top	-	cycle-design	moved to Cycle private (D695)		
 IsaWitness.Std.UserView.Leak.Internal.Leak.FetchND.Walk	IsaWitness.ModelIface.Step.Leak.Internal.Leak.FetchND.Walk	l6-2	port		
 IsaWitness.Std.UserView.Leak.Internal.Leak.Flat.FlatCore	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Flat.FlatCore	l6-2	port	2.20	
 IsaWitness.Std.UserView.Leak.Internal.Leak.Flat.FlatDefs	IsaWitness.ModelIface.Step.Leak.Internal.Leak.Flat.FlatDefs	l6-2	port		
@@ -1251,3 +1251,12 @@ IsaWitness.Std.UserView.UserView.ReleaseProjection.Part14	IsaWitness.ModelIface.
 IsaWitness.Std.UserView.UserView.ReleaseSetupFrame	IsaWitness.ModelIface.Step.UserView.ReleaseSetupFrame	l6-2	port	1.00	
 IsaWitness.Std.UserView.UserView.ReleaseSetupFrameDefs	IsaWitness.ModelIface.Step.UserView.ReleaseSetupFrameDefs	l6-2	port	0.71	
 IsaWitness.Std.UserView.VectorLengthAgreementDefs	IsaWitness.ModelIface.Step.VectorLengthAgreementDefs	l6-2	port	0.94	
+IsaWitness.Std.Model.Closure.ND	IsaWitness.ModelIface.Step.Kit.Model.Closure.ND	l6-2	port		v10 Kit module used only by Step (D696)
+IsaWitness.Std.Kit.SimdEffectFacts	IsaWitness.ModelIface.Step.Kit.SimdEffectFacts	l6-2	port		v10 Kit module used only by Step (D696)
+IsaWitness.Std.Kit.Memory.Internal.MemFeatureGate	IsaWitness.ModelIface.Step.Kit.Memory.Internal.MemFeatureGate	l6-2	port		v10 Kit module used only by Step (D696)
+IsaWitness.Std.Kit.Memory.Internal.ExclStoreCU	IsaWitness.ModelIface.Step.Kit.Memory.Internal.ExclStoreCU	l6-2	port		v10 Kit module used only by Step (D696)
+IsaWitness.Std.Kit.Memory.Internal.ExclPairLoad	IsaWitness.ModelIface.Step.Kit.Memory.Internal.ExclPairLoad	l6-2	port		v10 Kit module used only by Step (D696)
+IsaWitness.Std.Kit.LoadStore.SIMDSingleStructure	IsaWitness.ModelIface.Step.Kit.LoadStore.SIMDSingleStructure	l6-2	port		v10 Kit module used only by Step (D696)
+IsaWitness.Std.Kit.LiftableCheck	IsaWitness.ModelIface.Step.Kit.LiftableCheck	l6-2	port		v10 Kit module used only by Step (D696)
+IsaWitness.Std.Kit.GuardedBtiStep	IsaWitness.ModelIface.Step.Kit.GuardedBtiStep	l6-2	port		v10 Kit module used only by Step (D696)
+IsaWitness.Std.Kit.FieldReadyBtiStep	IsaWitness.ModelIface.Step.Kit.FieldReadyBtiStep	l6-2	port		v10 Kit module used only by Step (D696)
