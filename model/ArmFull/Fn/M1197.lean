@@ -926,7 +926,7 @@ def AArch32_SysRegWrite (cp_num : Int) (instr : (BitVec 32)) (t : Int) : SailM U
       if ((opc2 == 0b010#3) : Bool)
       then
         (do
-          ArmFull.assert (pmselr <b 31) "sail-inputs/12-sysregs.sail:1330.30-1330.31"
+          ArmFull.assert (pmselr <b 31) "sail-inputs/12-sysregs.sail:1354.30-1354.31"
           (PMEVCNTR_set (Sail.Int.toNatChecked (pmselr)) temprt))
       else (pure (())))
   else (pure (()))

@@ -527,7 +527,7 @@ def undefined_Explicit_access_kind (ℓ : ChoiceLabel) (_ : Unit) : SailM Explic
            strength := w__1 }))
 
 
-/-- Type quantifiers: k_ex10379543_ : Bool, k_ex10379542_ : Bool -/
+/-- Type quantifiers: k_ex10379468_ : Bool, k_ex10379467_ : Bool -/
 def iff (p : Bool) (q : Bool) : Bool :=
   ((implies p q) && (implies q p))
 

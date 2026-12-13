@@ -692,7 +692,7 @@ def BranchToAddr (target : (BitVec k_N)) (branch_type : BranchType) : SailM Unit
   writeReg __BranchTaken true
 
 
-/-- Type quantifiers: k_ex10380587_ : Bool -/
+/-- Type quantifiers: k_ex10380511_ : Bool -/
 def C27bMAIR (s1aarch64 : Bool) : SailM (BitVec 8) := do
   let allowed : (BitVec 256) := (Zeros (n := 256))
   let allowed ← (( do

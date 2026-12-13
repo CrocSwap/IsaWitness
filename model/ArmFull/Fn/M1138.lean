@@ -374,7 +374,7 @@ def FPTrigMAdd (x_in : Int) (op1 : (BitVec k_N)) (op2_in : (BitVec k_N)) (fpcr :
   (FPMulAdd coeff op1 op2 fpcr)
 
 
-/-- Type quantifiers: k_ex10380628_ : Bool, k_N : Nat, esize : Nat, List.elem k_N
+/-- Type quantifiers: k_ex10380552_ : Bool, k_N : Nat, esize : Nat, List.elem k_N
   [8, 16, 32, 64, 128, 256, 512, 1024, 2048] ∧ List.elem esize [8, 16, 32, 64] ∧ k_N ≥ esize -/
 def Reduce__1 (op : ReduceOp) (input : (BitVec k_N)) (esize : Nat) (altfp : Bool) : SailM (BitVec esize) := do
   ArmFull.assert ((esize == 8) || ((esize == 16) || ((esize == 32) || (esize == 64)))) "sail-inputs/03-v8_base.sail:30839.63-30839.64"

@@ -695,7 +695,7 @@ def GetNreg (_ : Unit) : SailM Int := do
             then (pure (0))
             else
               (do
-                ArmFull.assert false "sail-inputs/12-sysregs.sail:1400.20-1400.21"
+                ArmFull.assert false "sail-inputs/12-sysregs.sail:1424.20-1424.21"
                 throw Error.Exit))) ) : SailM Int )
   let nreg : Int := nreg
   (pure (nreg))

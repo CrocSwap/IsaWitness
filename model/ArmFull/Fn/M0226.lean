@@ -555,7 +555,7 @@ def AArch64_ResetSIMDFPRegisters (_ : Unit) : SailM Unit := do
     (pure loop_vars))
 
 
-/-- Type quantifiers: k_ex10380616_ : Bool, k_ex10380615_ : Bool -/
+/-- Type quantifiers: k_ex10380540_ : Bool, k_ex10380539_ : Bool -/
 def C27bConstrainBP (aarch64 : Bool) (context_aware : Bool) : SailM (Constraint × (BitVec 5)) := do
   let disabled ← (( do (undefined_bool_at (← occLabel 1363) ()) ) : SailM Bool )
   if (disabled : Bool)

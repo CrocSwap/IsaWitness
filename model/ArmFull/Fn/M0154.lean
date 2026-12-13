@@ -117,7 +117,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-/-- Type quantifiers: k_ex10380614_ : Bool -/
+/-- Type quantifiers: k_ex10380538_ : Bool -/
 def C27bReservedBP64 (bt2_in : (BitVec 1)) (bt_in : (BitVec 4)) (context_aware : Bool) : SailM Bool := do
   let bt2 : (BitVec 1) := bt2_in
   let bt : (BitVec 4) := bt_in

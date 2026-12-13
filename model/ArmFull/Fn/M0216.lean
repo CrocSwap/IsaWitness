@@ -275,7 +275,7 @@ def AArch64_AccessIsTagChecked (vaddr : (BitVec 64)) (accdesc : AccessDescriptor
                       (pure (w__15)))))))
 
 
-/-- Type quantifiers: k_ex10380613_ : Bool -/
+/-- Type quantifiers: k_ex10380537_ : Bool -/
 def C27bReservedBP32 (bt_in : (BitVec 4)) (context_aware : Bool) : SailM Bool := do
   let bt : (BitVec 4) := bt_in
   let reserved : Bool := false

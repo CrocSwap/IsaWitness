@@ -115,7 +115,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-/-- Type quantifiers: k_ex10380617_ : Bool -/
+/-- Type quantifiers: k_ex10380541_ : Bool -/
 def C27bReservedControl (ssc_in : (BitVec 2)) (ssce_in : (BitVec 1)) (hmc_in : (BitVec 1)) (pxc_in : (BitVec 2)) (isbreakpnt : Bool) : SailM Bool := SailME.run do
   let w__0 ← (( do (HaveRME ()) ) : SailME Bool Bool )
   if ((! w__0) : Bool)

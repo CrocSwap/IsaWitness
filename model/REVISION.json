@@ -1,15 +1,16 @@
 {
   "schema": "isawitness-canonical-source-v2",
-  "model_revision": "v9",
-  "proof_commit": "83c8f981a6f3c6186784275044845c1ed643cbc1",
+  "model_revision": "v10",
+  "proof_commit": null,
   "modules": {
     "ArmFull": 1560,
     "Sail": 11
   },
-  "source_manifest_sha256": "c61f8e71be34a623cd4911f04943390444793e91cdfb0691e77393065aab96b7",
+  "source_manifest_sha256": "77724577e51e4e8248065a83f8722246d3ed349c2305ecd1535debeceaf84565",
   "sources": {
     "path": "model/sources",
-    "source_manifest_sha256": "40c8104c5ca277cff73178eebe4eb0449a945d5c6eaffca2e8c6163fa18e7b03",
-    "acceptance": "model/sources/ACCEPTANCE.json (D464)"
-  }
+    "source_manifest_sha256": "95ffad27903e188e948bef6e150585fbc9d75014113c622672487b6c36ea2226",
+    "acceptance": "model/sources/ACCEPTANCE.json (v10, v9 record nested)"
+  },
+  "proof_commit_note": "v9 value 83c8f981 dropped; set when v10 proofs land (R6)"
 }

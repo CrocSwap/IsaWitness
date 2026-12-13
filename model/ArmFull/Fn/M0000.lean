@@ -109,7 +109,7 @@ def __id (x : Int) : Int :=
   x
 
 
-/-- Type quantifiers: k_ex10379138_ : Bool, k_ex10379137_ : Bool -/
+/-- Type quantifiers: k_ex10379063_ : Bool, k_ex10379062_ : Bool -/
 def neq_bool (x : Bool) (y : Bool) : Bool :=
   (! (x == y))
 
@@ -406,7 +406,7 @@ def sail_address_announce (x_0 : Nat) (x_1 : (BitVec x_0)) : Unit :=
   ()
 
 
-/-- Type quantifiers: k_ex10379541_ : Bool, k_ex10379540_ : Bool -/
+/-- Type quantifiers: k_ex10379466_ : Bool, k_ex10379465_ : Bool -/
 def implies (p : Bool) (q : Bool) : Bool :=
   ((! p) || q)
 
@@ -534,7 +534,7 @@ def IsSError (ex : exception) : Bool :=
   | _ => false
 
 
-/-- Type quantifiers: k_ex10379550_ : Bool -/
+/-- Type quantifiers: k_ex10379475_ : Bool -/
 def ThrowSError (iesb_req : Bool) : SailM Unit := do
   sailThrow ((Error_SError iesb_req))
 
@@ -543,7 +543,7 @@ def ReservedEncoding (_ : Unit) : SailM Unit := do
   sailThrow ((Error_ReservedEncoding ()))
 
 
-/-- Type quantifiers: k_ex10379553_ : Bool -/
+/-- Type quantifiers: k_ex10379478_ : Bool -/
 def BoolStr (b : Bool) : String :=
   match b with
   | true => "true"
@@ -555,7 +555,7 @@ def append_int (str : String) (n : Int) : String :=
   (String.append str (dec_str n))
 
 
-/-- Type quantifiers: k_ex10379555_ : Bool -/
+/-- Type quantifiers: k_ex10379480_ : Bool -/
 def append_bool (str : String) (b : Bool) : String :=
   (String.append str
     (if (b : Bool)

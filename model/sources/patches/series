@@ -10,3 +10,4 @@
 009-bti-sme-svl-endofdecode.patch
 010-bti-endofdecode-dispatch-fallback.patch
 011-bti-endofdecode-pac-hint-overrides.patch
+012-msr-xt-restore.patch

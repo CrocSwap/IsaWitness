@@ -544,7 +544,10 @@ def AArch64_SysRegRead (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : In
         (do
           let w__102 ← (( do (GetNumEventCounters ()) ) : SailME Unit Int )
           if (((BitVec.toNat ((integer_subrange crm 1 0) +++ (integer_subrange op2 2 0))) >b (w__102 -i 1)) : Bool)
-          then sailThrow ((Error_Undefined ()))
+          then
+            (do
+              (X_set t 64 temp)
+              sailThrow ((Error_Undefined ())))
           else
             (do
               (X_set t 64 temp)
@@ -733,7 +736,7 @@ def AArch64_SysRegRead (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : In
                           if (((op2 == 0) || (op2 == 4)) : Bool)
                           then
                             (do
-                              ArmFull.assert ((0 ≤b recordIdx) && (recordIdx <b 64)) "sail-inputs/12-sysregs.sail:443.70-443.71"
+                              ArmFull.assert ((0 ≤b recordIdx) && (recordIdx <b 64)) "sail-inputs/12-sysregs.sail:444.70-444.71"
                               let w__143 ← (( do readReg Records_INF ) : SailME Unit
                                 (Vector (BitVec 64) 64) )
                               (X_set t 64
@@ -742,7 +745,7 @@ def AArch64_SysRegRead (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : In
                           if (((op2 == 1) || (op2 == 5)) : Bool)
                           then
                             (do
-                              ArmFull.assert ((0 ≤b recordIdx) && (recordIdx <b 64)) "sail-inputs/12-sysregs.sail:447.70-447.71"
+                              ArmFull.assert ((0 ≤b recordIdx) && (recordIdx <b 64)) "sail-inputs/12-sysregs.sail:448.70-448.71"
                               let w__144 ← (( do readReg Records_SRC ) : SailME Unit
                                 (Vector (BitVec 64) 64) )
                               (X_set t 64
@@ -751,7 +754,7 @@ def AArch64_SysRegRead (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : In
                           if (((op2 == 2) || (op2 == 6)) : Bool)
                           then
                             (do
-                              ArmFull.assert ((0 ≤b recordIdx) && (recordIdx <b 64)) "sail-inputs/12-sysregs.sail:451.70-451.71"
+                              ArmFull.assert ((0 ≤b recordIdx) && (recordIdx <b 64)) "sail-inputs/12-sysregs.sail:452.70-452.71"
                               let w__145 ← (( do readReg Records_TGT ) : SailME Unit
                                 (Vector (BitVec 64) 64) )
                               (X_set t 64
@@ -785,7 +788,7 @@ def AArch64_SysRegRead (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : In
                         (do
                           let w__150 ← (( do readReg ERRSELR_EL1 ) : SailME Unit (BitVec 64) )
                           let index : Int := (BitVec.toNat (_get_ERRSELR_EL1_Type_SEL w__150))
-                          ArmFull.assert ((0 ≤b index) && (index <b 4)) "sail-inputs/12-sysregs.sail:464.57-464.58"
+                          ArmFull.assert ((0 ≤b index) && (index <b 4)) "sail-inputs/12-sysregs.sail:465.57-465.58"
                           let w__151 ← (( do readReg ERRnFR ) : SailME Unit (Vector (BitVec 64) 4)
                             )
                           (X_set t 64 (GetElem?.getElem! w__151 (Sail.Int.toNatChecked (index))))))

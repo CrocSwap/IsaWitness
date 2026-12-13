@@ -1,0 +1,80 @@
+Patch 012-msr-xt-restore (sail-inputs/12-sysregs.sail). Owner: l4-fidelity-b1c4. Model v10 only (D415, D417, D422, D464, D470).
+PURPOSE: a faulting MSR must leave Xt unchanged. AArch64_SysRegWrite stages a sanitized value in X[t] for the AutoGen
+  handler to read; if the handler throws (UNDEFINED or a trap), the new helper AArch64_AutoGen_SysRegWriteRestoringXt
+  puts X[t] back before re-throwing. __clock_divider = 63 (PMCR_EL0.D, Xt[3]) is now written after the handler
+  returns, never before a fault. AArch64_SysRegRead restores X[t] before the post-handler PMEVCNTR/PMEVTYPER Undefined
+  (D417; probably unreachable, fixed for symmetry). The try sits in a helper without early returns, because the Lean
+  backend emits ill-typed Lean for a try inside an early-return function (model-fidelity-list item 7).
+ARM ASL BASIS: MSR (register) writes only the system register. An UNDEFINED or trapped MSR has no architectural
+  effect, Xt included (DDI 0487 exception-entry rules). The sanitize rules (DBGBCR BAS, ICV/ICC_CTLR, ICH_VMCR,
+  ICV_BPR, PMOVS/PMCNTEN/PMINTEN, DBGCLAIM) are register-field write semantics. Upstream stages them in Xt only
+  because the v9.3+ AutoGen handlers read X[t].
+RECORDS CITED: D415, D417, D422 (v10 design and 45 consumer modules), D464/D470 (R5), reports/D415-msr-xt-audit.md,
+  model-fidelity-list items 1-3 and 7.
+DEVIATIONS FROM ARM: none in behaviour; this patch removes one (upstream 7d058164 leaves the sanitized value in Xt
+  after a faulting MSR). The helper AArch64_AutoGen_SysRegWriteRestoringXt is an armcert addition.
+diff --git sail-inputs/12-sysregs.sail sail-inputs/12-sysregs.sail
+index 9bd3f5d..8f1f2cc 100644
+--- sail-inputs/12-sysregs.sail
++++ sail-inputs/12-sysregs.sail
+@@ -359,6 +359,7 @@ function AArch64_SysRegRead (op0, op1, crn, crm, op2, t) = {
+     if ((op0 == 3 & crn == 14) & op1 == 3) & (crm[3 .. 2] == 0b10 | crm[3 .. 2] == 0b11 & (crm[1 .. 0] @ op2[2 .. 0]) != 0b11111) then {
+         if UInt(crm[1 .. 0] @ op2[2 .. 0]) > GetNumEventCounters() - 1 & (crm[1 .. 0] @ op2[2 .. 0]) != 0b11111 | (EL2Enabled() & (PSTATE.EL == EL0 | PSTATE.EL == EL1)) & UInt(crm[1 .. 0] @ op2[2 .. 0]) > AArch64_GetNumEventCountersAccessible() - 1 then {
+             if UInt(crm[1 .. 0] @ op2[2 .. 0]) > GetNumEventCounters() - 1 then {
++                X_set(t, 64) = temp;
+                 throw(Error_Undefined())
+             } else {
+                 X_set(t, 64) = temp;
+@@ -520,6 +521,25 @@ function AArch64_SysRegRead (op0, op1, crn, crm, op2, t) = {
+     return()
+ }
+ 
++/* ArmCert v10 (D415): the handler reads the staged value from X[t]; if it throws (UNDEFINED or a trap),
++   put X[t] back first, so a faulting MSR leaves Xt unchanged as the architecture requires. Kept out of
++   AArch64_SysRegWrite (which has early returns) so the try lowers to plain sailTryCatch. */
++val AArch64_AutoGen_SysRegWriteRestoringXt : forall 't.
++  (bits(2), bits(2), bits(3), bits(4), bits(3), bits(4), int('t), bool, bits(64)) -> unit
++
++function AArch64_AutoGen_SysRegWriteRestoringXt (el, op0, op1, crn, op2, crm, t, restore_xt, tempxt2) = {
++    try {
++        AArch64_AutoGen_SysRegWrite(el, op0, op1, crn, op2, crm, t)
++    } catch {
++        e => {
++            if restore_xt then {
++                X_set(t, 64) = tempxt2
++            };
++            throw(e)
++        }
++    }
++}
++
+ function AArch64_SysRegWrite (op0, op1, crn, crm, op2, t) = {
+     n : int = undefined;
+     tempxt : bits(64) = X_read(t, 64);
+@@ -630,9 +650,10 @@ function AArch64_SysRegWrite (op0, op1, crn, crm, op2, t) = {
+         };
+         ()
+     };
++    set_clock_divider : bool = false;
+     if (((op0 == 3 & crn == 9) & op1 == 3) & op2 == 0) & crm == 12 then {
+         if [tempxt[3]] == 0b1 & PMCR_EL0[D] == 0b0 then {
+-            __clock_divider = 63
++            set_clock_divider = true
+         };
+         ()
+     };
+@@ -674,10 +695,13 @@ function AArch64_SysRegWrite (op0, op1, crn, crm, op2, t) = {
+     } else {
+         restore_xt = false
+     };
+-    AArch64_AutoGen_SysRegWrite(PSTATE.EL, op0[1 .. 0], op1[2 .. 0], crn[3 .. 0], op2[2 .. 0], crm[3 .. 0], t);
++    AArch64_AutoGen_SysRegWriteRestoringXt(PSTATE.EL, op0[1 .. 0], op1[2 .. 0], crn[3 .. 0], op2[2 .. 0], crm[3 .. 0], t, restore_xt, tempxt2);
+     if restore_xt then {
+         X_set(t, 64) = tempxt2
+     };
++    if set_clock_divider then {
++        __clock_divider = 63
++    };
+     if (((op0 == 2 & op1 == 0) & crn == 7) & op2 == 6) & crm == 8 then {
+         DBGCLAIMCLR_EL1.bits[7 .. 0] = tempxt[7 .. 0]
+     };

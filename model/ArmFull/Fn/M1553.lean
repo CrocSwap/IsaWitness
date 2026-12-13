@@ -145,22 +145,6 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-/-- Type quantifiers: k_read : Bool, sys_crm : Nat, sys_crn : Nat, sys_op0 : Nat, sys_op1 : Nat, sys_op2
-  : Nat, t : Nat, 0 ≤ t ∧
-  t ≤ 31 ∧
-  List.elem sys_op2 [0, 1, 2, 3, 4, 5, 6, 7] ∧
-  List.elem sys_op1 [0, 1, 2, 3, 4, 5, 6, 7] ∧
-  List.elem sys_op0 [2, 3] ∧ 0 ≤ sys_crn ∧ sys_crn ≤ 15 ∧ 0 ≤ sys_crm ∧ sys_crm ≤ 15 -/
-def execute_aarch64_instrs_system_register_system (read : Bool) (sys_crm : Nat) (sys_crn : Nat) (sys_op0 : Nat) (sys_op1 : Nat) (sys_op2 : Nat) (t : Nat) : SailM Unit := do
-  if (read : Bool)
-  then
-    (do
-      (AArch64_SysRegRead sys_op0 sys_op1 sys_crn sys_crm sys_op2 t))
-  else
-    (do
-      (AArch64_SysRegWrite sys_op0 sys_op1 sys_crn sys_crm sys_op2 t))
-
-
 def decode_sys_aarch64_instrs_system_sysops (Rt : (BitVec 5)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (CRn : (BitVec 4)) (op1 : (BitVec 3)) (L : (BitVec 1)) : SailM Unit := do
   (__ArmCertEndOfDecode ())
   (AArch64_CheckSystemAccess 0b01#2 op1 CRn CRm op2 Rt L)
@@ -316,34 +300,20 @@ def __DecodeA32 (pc : Int) (opcode : (BitVec 32)) : SailM Unit := do
                           (__DecodeA32_SysASIMDFP pc opcode)))))))
 
 
-def decode_mrs_aarch64_instrs_system_register_system (Rt : (BitVec 5)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (CRn : (BitVec 4)) (op1 : (BitVec 3)) (o0 : (BitVec 1)) (L : (BitVec 1)) : SailM Unit := do
-  (__ArmCertEndOfDecode ())
-  (AArch64_CheckSystemAccess (1#1 +++ o0) op1 CRn CRm op2 Rt L)
-  let t : Int := (BitVec.toNat Rt)
-  let sys_op0 : Int := (2 +i (BitVec.toNat o0))
-  let sys_op1 : Int := (BitVec.toNat op1)
-  let sys_op2 : Int := (BitVec.toNat op2)
-  let sys_crn : Int := (BitVec.toNat CRn)
-  let sys_crm : Int := (BitVec.toNat CRm)
-  let read : Bool := (L == 1#1)
-  (execute_aarch64_instrs_system_register_system read (Sail.Int.toNatChecked (sys_crm))
-    (Sail.Int.toNatChecked (sys_crn)) (Sail.Int.toNatChecked (sys_op0))
-    (Sail.Int.toNatChecked (sys_op1)) (Sail.Int.toNatChecked (sys_op2)) (Sail.Int.toNatChecked (t)))
-
-
-def decode_msr_reg_aarch64_instrs_system_register_system (Rt : (BitVec 5)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (CRn : (BitVec 4)) (op1 : (BitVec 3)) (o0 : (BitVec 1)) (L : (BitVec 1)) : SailM Unit := do
-  (__ArmCertEndOfDecode ())
-  (AArch64_CheckSystemAccess (1#1 +++ o0) op1 CRn CRm op2 Rt L)
-  let t : Int := (BitVec.toNat Rt)
-  let sys_op0 : Int := (2 +i (BitVec.toNat o0))
-  let sys_op1 : Int := (BitVec.toNat op1)
-  let sys_op2 : Int := (BitVec.toNat op2)
-  let sys_crn : Int := (BitVec.toNat CRn)
-  let sys_crm : Int := (BitVec.toNat CRm)
-  let read : Bool := (L == 1#1)
-  (execute_aarch64_instrs_system_register_system read (Sail.Int.toNatChecked (sys_crm))
-    (Sail.Int.toNatChecked (sys_crn)) (Sail.Int.toNatChecked (sys_op0))
-    (Sail.Int.toNatChecked (sys_op1)) (Sail.Int.toNatChecked (sys_op2)) (Sail.Int.toNatChecked (t)))
+/-- Type quantifiers: k_read : Bool, sys_crm : Nat, sys_crn : Nat, sys_op0 : Nat, sys_op1 : Nat, sys_op2
+  : Nat, t : Nat, 0 ≤ t ∧
+  t ≤ 31 ∧
+  List.elem sys_op2 [0, 1, 2, 3, 4, 5, 6, 7] ∧
+  List.elem sys_op1 [0, 1, 2, 3, 4, 5, 6, 7] ∧
+  List.elem sys_op0 [2, 3] ∧ 0 ≤ sys_crn ∧ sys_crn ≤ 15 ∧ 0 ≤ sys_crm ∧ sys_crm ≤ 15 -/
+def execute_aarch64_instrs_system_register_system (read : Bool) (sys_crm : Nat) (sys_crn : Nat) (sys_op0 : Nat) (sys_op1 : Nat) (sys_op2 : Nat) (t : Nat) : SailM Unit := do
+  if (read : Bool)
+  then
+    (do
+      (AArch64_SysRegRead sys_op0 sys_op1 sys_crn sys_crm sys_op2 t))
+  else
+    (do
+      (AArch64_SysRegWrite sys_op0 sys_op1 sys_crn sys_crm sys_op2 t))
 
 
 def ExecuteA32 (instr : (BitVec 32)) : SailM Unit := do
@@ -377,6 +347,36 @@ def ExecuteT32__1 (instr : (BitVec 32)) : SailM Unit := do
     (do
       let w__3 ← (( do readReg _PC ) : SailM (BitVec 64) )
       (__DecodeT32 (BitVec.toNat w__3) instr))
+
+
+def decode_mrs_aarch64_instrs_system_register_system (Rt : (BitVec 5)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (CRn : (BitVec 4)) (op1 : (BitVec 3)) (o0 : (BitVec 1)) (L : (BitVec 1)) : SailM Unit := do
+  (__ArmCertEndOfDecode ())
+  (AArch64_CheckSystemAccess (1#1 +++ o0) op1 CRn CRm op2 Rt L)
+  let t : Int := (BitVec.toNat Rt)
+  let sys_op0 : Int := (2 +i (BitVec.toNat o0))
+  let sys_op1 : Int := (BitVec.toNat op1)
+  let sys_op2 : Int := (BitVec.toNat op2)
+  let sys_crn : Int := (BitVec.toNat CRn)
+  let sys_crm : Int := (BitVec.toNat CRm)
+  let read : Bool := (L == 1#1)
+  (execute_aarch64_instrs_system_register_system read (Sail.Int.toNatChecked (sys_crm))
+    (Sail.Int.toNatChecked (sys_crn)) (Sail.Int.toNatChecked (sys_op0))
+    (Sail.Int.toNatChecked (sys_op1)) (Sail.Int.toNatChecked (sys_op2)) (Sail.Int.toNatChecked (t)))
+
+
+def decode_msr_reg_aarch64_instrs_system_register_system (Rt : (BitVec 5)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (CRn : (BitVec 4)) (op1 : (BitVec 3)) (o0 : (BitVec 1)) (L : (BitVec 1)) : SailM Unit := do
+  (__ArmCertEndOfDecode ())
+  (AArch64_CheckSystemAccess (1#1 +++ o0) op1 CRn CRm op2 Rt L)
+  let t : Int := (BitVec.toNat Rt)
+  let sys_op0 : Int := (2 +i (BitVec.toNat o0))
+  let sys_op1 : Int := (BitVec.toNat op1)
+  let sys_op2 : Int := (BitVec.toNat op2)
+  let sys_crn : Int := (BitVec.toNat CRn)
+  let sys_crm : Int := (BitVec.toNat CRm)
+  let read : Bool := (L == 1#1)
+  (execute_aarch64_instrs_system_register_system read (Sail.Int.toNatChecked (sys_crm))
+    (Sail.Int.toNatChecked (sys_crn)) (Sail.Int.toNatChecked (sys_op0))
+    (Sail.Int.toNatChecked (sys_op1)) (Sail.Int.toNatChecked (sys_op2)) (Sail.Int.toNatChecked (t)))
 
 
 /-- Type quantifiers: pc : Int -/

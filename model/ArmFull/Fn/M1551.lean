@@ -3,14 +3,11 @@ public import ArmFull.Defs
 public import ArmFull.SpecializationV1
 public import ArmFull.AbstractReal
 public import ArmFull.ArmExtrasFork
-public import ArmFull.Fn.M0149
-public import ArmFull.Fn.M0193
-public import ArmFull.Fn.M0201
-public import ArmFull.Fn.M0228
-public import ArmFull.Fn.M0244
-public import ArmFull.Fn.M0245
-public import ArmFull.Fn.M0863
-public import ArmFull.Fn.M0864
+public import ArmFull.Fn.M0231
+public import ArmFull.Fn.M0232
+public import ArmFull.Fn.M1345
+public import ArmFull.Fn.M1346
+public import ArmFull.Fn.M1347
 public import ArmFull.Fn.M1547 set_option backward.proofsInPublic true @[expose] public section
 
 set_option maxHeartbeats 1_000_000_000
@@ -114,844 +111,760 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
-  let w__1 ← (( do
-    if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb __opcode 31 27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-               __opcode 25 21)) == (0b01010#5 : (BitVec 5))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-               __opcode 15 15)) == (0#1 : (BitVec 1))))) : Bool) : Bool)
+def __DecodeT32__seg3 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
+  let w__250 ← (( do
+    if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb __opcode 31 20)) == (0xFA8#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+               __opcode 15 12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+               __opcode 7 4)) == (0x2#4 : (BitVec 4))))) : Bool) : Bool)
     then
       (do
-        let w__0 ← (( do readReg SEE ) : SailM Int )
-        (pure (((w__0 <b 2814) : Bool))))
+        let w__249 ← (( do readReg SEE ) : SailM Int )
+        (pure (((w__249 <b 3133) : Bool))))
     else (pure false) ) : SailM Bool )
-  if (w__1 : Bool)
+  if (w__250 : Bool)
   then
     (do
-      writeReg SEE 2814
-      let i := (BitVec.slice __opcode 26 1)
-      let S := (BitVec.slice __opcode 20 1)
+      writeReg SEE 3133
       let Rn := (BitVec.slice __opcode 16 4)
-      let imm3 := (BitVec.slice __opcode 12 3)
       let Rd := (BitVec.slice __opcode 8 4)
-      let imm8 := (BitVec.slice __opcode 0 8)
-      (decode_aarch32_instrs_ADC_i_T1enc_A_txt i S Rn imm3 Rd imm8)
+      let Rm := (BitVec.slice __opcode 0 4)
+      (decode_aarch32_instrs_SHADD8_T1enc_A_txt Rn Rd Rm)
       (pure false))
   else
     (do
-      let w__3 ← (( do
-        if (((((Sail.BitVec.castWidth (m := 11) (Sail.BitVec.extractLsb __opcode 31 21)) == (0b11101011010#11 : (BitVec 11))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                 __opcode 15 15)) == (0#1 : (BitVec 1)))) : Bool) : Bool)
+      let w__252 ← (( do
+        if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb __opcode 31 20)) == (0xFAA#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                   __opcode 15 12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                   __opcode 7 4)) == (0x2#4 : (BitVec 4))))) : Bool) : Bool)
         then
           (do
-            let w__2 ← (( do readReg SEE ) : SailM Int )
-            (pure (((w__2 <b 2817) : Bool))))
+            let w__251 ← (( do readReg SEE ) : SailM Int )
+            (pure (((w__251 <b 3135) : Bool))))
         else (pure false) ) : SailM Bool )
-      if (w__3 : Bool)
+      if (w__252 : Bool)
       then
         (do
-          writeReg SEE 2817
-          let S := (BitVec.slice __opcode 20 1)
+          writeReg SEE 3135
           let Rn := (BitVec.slice __opcode 16 4)
-          let imm3 := (BitVec.slice __opcode 12 3)
           let Rd := (BitVec.slice __opcode 8 4)
-          let imm2 := (BitVec.slice __opcode 6 2)
-          let stype := (BitVec.slice __opcode 4 2)
           let Rm := (BitVec.slice __opcode 0 4)
-          if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access __opcode 15)])) != 0#1) : Bool)
-          then sailThrow ((Error_ConstrainedUnpredictable ()))
-          else
-            (do
-              (decode_aarch32_instrs_ADC_r_T2enc_A_txt S Rn imm3 Rd imm2 stype Rm))
+          (decode_aarch32_instrs_SHASX_T1enc_A_txt Rn Rd Rm)
           (pure false))
       else
         (do
-          let w__5 ← (( do
-            if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb __opcode 31 27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                       __opcode 25 21)) == (0b01000#5 : (BitVec 5))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                       __opcode 15 15)) == (0#1 : (BitVec 1))))) : Bool) : Bool)
+          let w__254 ← (( do
+            if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb __opcode 31 20)) == (0xFAE#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                       __opcode 15 12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                       __opcode 7 4)) == (0x2#4 : (BitVec 4))))) : Bool) : Bool)
             then
               (do
-                let w__4 ← (( do readReg SEE ) : SailM Int )
-                (pure (((w__4 <b 2822) : Bool))))
+                let w__253 ← (( do readReg SEE ) : SailM Int )
+                (pure (((w__253 <b 3137) : Bool))))
             else (pure false) ) : SailM Bool )
-          if (w__5 : Bool)
+          if (w__254 : Bool)
           then
             (do
-              writeReg SEE 2822
-              let i := (BitVec.slice __opcode 26 1)
-              let S := (BitVec.slice __opcode 20 1)
+              writeReg SEE 3137
               let Rn := (BitVec.slice __opcode 16 4)
-              let imm3 := (BitVec.slice __opcode 12 3)
               let Rd := (BitVec.slice __opcode 8 4)
-              let imm8 := (BitVec.slice __opcode 0 8)
-              (decode_aarch32_instrs_ADD_i_T3enc_A_txt i S Rn imm3 Rd imm8)
+              let Rm := (BitVec.slice __opcode 0 4)
+              (decode_aarch32_instrs_SHSAX_T1enc_A_txt Rn Rd Rm)
               (pure false))
           else
             (do
-              let w__7 ← (( do
-                if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb __opcode 31 27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 6) (Sail.BitVec.extractLsb
-                           __opcode 25 20)) == (0b100000#6 : (BitVec 6))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                           __opcode 15 15)) == (0#1 : (BitVec 1))))) : Bool) : Bool)
+              let w__256 ← (( do
+                if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb __opcode 31 20)) == (0xFAD#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                           __opcode 15 12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                           __opcode 7 4)) == (0x2#4 : (BitVec 4))))) : Bool) : Bool)
                 then
                   (do
-                    let w__6 ← (( do readReg SEE ) : SailM Int )
-                    (pure (((w__6 <b 2823) : Bool))))
+                    let w__255 ← (( do readReg SEE ) : SailM Int )
+                    (pure (((w__255 <b 3139) : Bool))))
                 else (pure false) ) : SailM Bool )
-              if (w__7 : Bool)
+              if (w__256 : Bool)
               then
                 (do
-                  writeReg SEE 2823
-                  let i := (BitVec.slice __opcode 26 1)
+                  writeReg SEE 3139
                   let Rn := (BitVec.slice __opcode 16 4)
-                  let imm3 := (BitVec.slice __opcode 12 3)
                   let Rd := (BitVec.slice __opcode 8 4)
-                  let imm8 := (BitVec.slice __opcode 0 8)
-                  (decode_aarch32_instrs_ADD_i_T4enc_A_txt i Rn imm3 Rd imm8)
+                  let Rm := (BitVec.slice __opcode 0 4)
+                  (decode_aarch32_instrs_SHSUB16_T1enc_A_txt Rn Rd Rm)
                   (pure false))
               else
                 (do
-                  let w__9 ← (( do
-                    if (((((Sail.BitVec.castWidth (m := 11) (Sail.BitVec.extractLsb __opcode 31 21)) == (0b11101011000#11 : (BitVec 11))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                             __opcode 15 15)) == (0#1 : (BitVec 1)))) : Bool) : Bool)
+                  let w__258 ← (( do
+                    if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb __opcode 31 20)) == (0xFAC#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                               __opcode 15 12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                               __opcode 7 4)) == (0x2#4 : (BitVec 4))))) : Bool) : Bool)
                     then
                       (do
-                        let w__8 ← (( do readReg SEE ) : SailM Int )
-                        (pure (((w__8 <b 2827) : Bool))))
+                        let w__257 ← (( do readReg SEE ) : SailM Int )
+                        (pure (((w__257 <b 3141) : Bool))))
                     else (pure false) ) : SailM Bool )
-                  if (w__9 : Bool)
+                  if (w__258 : Bool)
                   then
                     (do
-                      writeReg SEE 2827
-                      let S := (BitVec.slice __opcode 20 1)
+                      writeReg SEE 3141
                       let Rn := (BitVec.slice __opcode 16 4)
-                      let imm3 := (BitVec.slice __opcode 12 3)
                       let Rd := (BitVec.slice __opcode 8 4)
-                      let imm2 := (BitVec.slice __opcode 6 2)
-                      let stype := (BitVec.slice __opcode 4 2)
                       let Rm := (BitVec.slice __opcode 0 4)
-                      if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access __opcode 15)])) != 0#1) : Bool)
-                      then sailThrow ((Error_ConstrainedUnpredictable ()))
-                      else
-                        (do
-                          (decode_aarch32_instrs_ADD_r_T3enc_A_txt S Rn imm3 Rd imm2 stype Rm))
+                      (decode_aarch32_instrs_SHSUB8_T1enc_A_txt Rn Rd Rm)
                       (pure false))
                   else
                     (do
-                      let w__11 ← (( do
-                        if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb __opcode 31
-                                 27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                   __opcode 25 21)) == (0b01000#5 : (BitVec 5))) && ((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                   __opcode 19 15)) == (0b11010#5 : (BitVec 5))))) : Bool) : Bool)
+                      let w__260 ← (( do
+                        if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb __opcode 31
+                                 20)) == (0xFB1#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
+                                 __opcode 7 6)) == (0b00#2 : (BitVec 2)))) : Bool) : Bool)
                         then
                           (do
-                            let w__10 ← (( do readReg SEE ) : SailM Int )
-                            (pure (((w__10 <b 2832) : Bool))))
+                            let w__259 ← (( do readReg SEE ) : SailM Int )
+                            (pure (((w__259 <b 3143) : Bool))))
                         else (pure false) ) : SailM Bool )
-                      if (w__11 : Bool)
+                      if (w__260 : Bool)
                       then
                         (do
-                          writeReg SEE 2832
-                          let i := (BitVec.slice __opcode 26 1)
-                          let S := (BitVec.slice __opcode 20 1)
-                          let imm3 := (BitVec.slice __opcode 12 3)
+                          writeReg SEE 3143
+                          let Rn := (BitVec.slice __opcode 16 4)
+                          let Ra := (BitVec.slice __opcode 12 4)
                           let Rd := (BitVec.slice __opcode 8 4)
-                          let imm8 := (BitVec.slice __opcode 0 8)
-                          (decode_aarch32_instrs_ADD_SP_i_T3enc_A_txt i S imm3 Rd imm8)
+                          let N := (BitVec.slice __opcode 5 1)
+                          let M := (BitVec.slice __opcode 4 1)
+                          let Rm := (BitVec.slice __opcode 0 4)
+                          (decode_aarch32_instrs_SMLABB_T1enc_A_txt Rn Ra Rd N M Rm)
                           (pure false))
                       else
                         (do
-                          let w__13 ← (( do
-                            if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb __opcode
-                                     31 27)) == (0b11110#5 : (BitVec 5))) && ((Sail.BitVec.castWidth (m := 11) (Sail.BitVec.extractLsb
-                                     __opcode 25 15)) == (0b10000011010#11 : (BitVec 11)))) : Bool) : Bool)
+                          let w__262 ← (( do
+                            if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb __opcode
+                                     31 20)) == (0xFB2#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
+                                     __opcode 7 5)) == (0b000#3 : (BitVec 3)))) : Bool) : Bool)
                             then
                               (do
-                                let w__12 ← (( do readReg SEE ) : SailM Int )
-                                (pure (((w__12 <b 2833) : Bool))))
+                                let w__261 ← (( do readReg SEE ) : SailM Int )
+                                (pure (((w__261 <b 3145) : Bool))))
                             else (pure false) ) : SailM Bool )
-                          if (w__13 : Bool)
+                          if (w__262 : Bool)
                           then
                             (do
-                              writeReg SEE 2833
-                              let i := (BitVec.slice __opcode 26 1)
-                              let imm3 := (BitVec.slice __opcode 12 3)
+                              writeReg SEE 3145
+                              let Rn := (BitVec.slice __opcode 16 4)
+                              let Ra := (BitVec.slice __opcode 12 4)
                               let Rd := (BitVec.slice __opcode 8 4)
-                              let imm8 := (BitVec.slice __opcode 0 8)
-                              (decode_aarch32_instrs_ADD_SP_i_T4enc_A_txt i imm3 Rd imm8)
+                              let M := (BitVec.slice __opcode 4 1)
+                              let Rm := (BitVec.slice __opcode 0 4)
+                              (decode_aarch32_instrs_SMLAD_T1enc_A_txt Rn Ra Rd M Rm)
                               (pure false))
                           else
                             (do
-                              let w__15 ← (( do
-                                if (((((Sail.BitVec.castWidth (m := 11) (Sail.BitVec.extractLsb
-                                         __opcode 31 21)) == (0b11101011000#11 : (BitVec 11))) && ((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                         __opcode 19 15)) == (0b11010#5 : (BitVec 5)))) : Bool) : Bool)
+                              let w__264 ← (( do
+                                if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                         __opcode 31 20)) == (0xFBC#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                         __opcode 7 4)) == (0x0#4 : (BitVec 4)))) : Bool) : Bool)
                                 then
                                   (do
-                                    let w__14 ← (( do readReg SEE ) : SailM Int )
-                                    (pure (((w__14 <b 2837) : Bool))))
+                                    let w__263 ← (( do readReg SEE ) : SailM Int )
+                                    (pure (((w__263 <b 3147) : Bool))))
                                 else (pure false) ) : SailM Bool )
-                              if (w__15 : Bool)
+                              if (w__264 : Bool)
                               then
                                 (do
-                                  writeReg SEE 2837
-                                  let S := (BitVec.slice __opcode 20 1)
-                                  let imm3 := (BitVec.slice __opcode 12 3)
-                                  let Rd := (BitVec.slice __opcode 8 4)
-                                  let imm2 := (BitVec.slice __opcode 6 2)
-                                  let stype := (BitVec.slice __opcode 4 2)
+                                  writeReg SEE 3147
+                                  let Rn := (BitVec.slice __opcode 16 4)
+                                  let RdLo := (BitVec.slice __opcode 12 4)
+                                  let RdHi := (BitVec.slice __opcode 8 4)
                                   let Rm := (BitVec.slice __opcode 0 4)
-                                  if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access __opcode 15)])) != 0#1) : Bool)
-                                  then sailThrow ((Error_ConstrainedUnpredictable ()))
-                                  else
-                                    (do
-                                      (decode_aarch32_instrs_ADD_SP_r_T3enc_A_txt S imm3 Rd imm2
-                                        stype Rm))
+                                  (decode_aarch32_instrs_SMLAL_T1enc_A_txt Rn RdLo RdHi Rm)
                                   (pure false))
                               else
                                 (do
-                                  let w__17 ← (( do
-                                    if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                             __opcode 31 27)) == (0b11110#5 : (BitVec 5))) && ((Sail.BitVec.castWidth (m := 11) (Sail.BitVec.extractLsb
-                                             __opcode 25 15)) == (0b10101011110#11 : (BitVec 11)))) : Bool) : Bool)
+                                  let w__266 ← (( do
+                                    if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                             __opcode 31 20)) == (0xFBC#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
+                                             __opcode 7 6)) == (0b10#2 : (BitVec 2)))) : Bool) : Bool)
                                     then
                                       (do
-                                        let w__16 ← (( do readReg SEE ) : SailM Int )
-                                        (pure (((w__16 <b 2841) : Bool))))
+                                        let w__265 ← (( do readReg SEE ) : SailM Int )
+                                        (pure (((w__265 <b 3149) : Bool))))
                                     else (pure false) ) : SailM Bool )
-                                  if (w__17 : Bool)
+                                  if (w__266 : Bool)
                                   then
                                     (do
-                                      writeReg SEE 2841
-                                      let i := (BitVec.slice __opcode 26 1)
-                                      let imm3 := (BitVec.slice __opcode 12 3)
-                                      let Rd := (BitVec.slice __opcode 8 4)
-                                      let imm8 := (BitVec.slice __opcode 0 8)
-                                      (decode_aarch32_instrs_ADR_T2enc_A_txt i imm3 Rd imm8)
+                                      writeReg SEE 3149
+                                      let Rn := (BitVec.slice __opcode 16 4)
+                                      let RdLo := (BitVec.slice __opcode 12 4)
+                                      let RdHi := (BitVec.slice __opcode 8 4)
+                                      let N := (BitVec.slice __opcode 5 1)
+                                      let M := (BitVec.slice __opcode 4 1)
+                                      let Rm := (BitVec.slice __opcode 0 4)
+                                      (decode_aarch32_instrs_SMLALBB_T1enc_A_txt Rn RdLo RdHi N M Rm)
                                       (pure false))
                                   else
                                     (do
-                                      let w__19 ← (( do
-                                        if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                                 __opcode 31 27)) == (0b11110#5 : (BitVec 5))) && ((Sail.BitVec.castWidth (m := 11) (Sail.BitVec.extractLsb
-                                                 __opcode 25 15)) == (0b10000011110#11 : (BitVec 11)))) : Bool) : Bool)
+                                      let w__268 ← (( do
+                                        if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                 __opcode 31 20)) == (0xFBC#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
+                                                 __opcode 7 5)) == (0b110#3 : (BitVec 3)))) : Bool) : Bool)
                                         then
                                           (do
-                                            let w__18 ← (( do readReg SEE ) : SailM Int )
-                                            (pure (((w__18 <b 2842) : Bool))))
+                                            let w__267 ← (( do readReg SEE ) : SailM Int )
+                                            (pure (((w__267 <b 3151) : Bool))))
                                         else (pure false) ) : SailM Bool )
-                                      if (w__19 : Bool)
+                                      if (w__268 : Bool)
                                       then
                                         (do
-                                          writeReg SEE 2842
-                                          let i := (BitVec.slice __opcode 26 1)
-                                          let imm3 := (BitVec.slice __opcode 12 3)
-                                          let Rd := (BitVec.slice __opcode 8 4)
-                                          let imm8 := (BitVec.slice __opcode 0 8)
-                                          (decode_aarch32_instrs_ADR_T3enc_A_txt i imm3 Rd imm8)
+                                          writeReg SEE 3151
+                                          let Rn := (BitVec.slice __opcode 16 4)
+                                          let RdLo := (BitVec.slice __opcode 12 4)
+                                          let RdHi := (BitVec.slice __opcode 8 4)
+                                          let M := (BitVec.slice __opcode 4 1)
+                                          let Rm := (BitVec.slice __opcode 0 4)
+                                          (decode_aarch32_instrs_SMLALD_T1enc_A_txt Rn RdLo RdHi M
+                                            Rm)
                                           (pure false))
                                       else
                                         (do
-                                          let w__21 ← (( do
-                                            if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                                     __opcode 31 27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                                       __opcode 25 21)) == (0b00000#5 : (BitVec 5))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                       __opcode 15 15)) == (0#1 : (BitVec 1))))) : Bool) : Bool)
+                                          let w__270 ← (( do
+                                            if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                     __opcode 31 20)) == (0xFB3#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
+                                                     __opcode 7 5)) == (0b000#3 : (BitVec 3)))) : Bool) : Bool)
                                             then
                                               (do
-                                                let w__20 ← (( do readReg SEE ) : SailM Int )
-                                                (pure (((w__20 <b 2844) : Bool))))
+                                                let w__269 ← (( do readReg SEE ) : SailM Int )
+                                                (pure (((w__269 <b 3153) : Bool))))
                                             else (pure false) ) : SailM Bool )
-                                          if (w__21 : Bool)
+                                          if (w__270 : Bool)
                                           then
                                             (do
-                                              writeReg SEE 2844
-                                              let i := (BitVec.slice __opcode 26 1)
-                                              let S := (BitVec.slice __opcode 20 1)
+                                              writeReg SEE 3153
                                               let Rn := (BitVec.slice __opcode 16 4)
-                                              let imm3 := (BitVec.slice __opcode 12 3)
+                                              let Ra := (BitVec.slice __opcode 12 4)
                                               let Rd := (BitVec.slice __opcode 8 4)
-                                              let imm8 := (BitVec.slice __opcode 0 8)
-                                              (decode_aarch32_instrs_AND_i_T1enc_A_txt i S Rn imm3
-                                                Rd imm8)
+                                              let M := (BitVec.slice __opcode 4 1)
+                                              let Rm := (BitVec.slice __opcode 0 4)
+                                              (decode_aarch32_instrs_SMLAWB_T1enc_A_txt Rn Ra Rd M
+                                                Rm)
                                               (pure false))
                                           else
                                             (do
-                                              let w__23 ← (( do
-                                                if (((((Sail.BitVec.castWidth (m := 11) (Sail.BitVec.extractLsb
-                                                         __opcode 31 21)) == (0b11101010000#11 : (BitVec 11))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                         __opcode 15 15)) == (0#1 : (BitVec 1)))) : Bool) : Bool)
+                                              let w__272 ← (( do
+                                                if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                         __opcode 31 20)) == (0xFB4#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
+                                                         __opcode 7 5)) == (0b000#3 : (BitVec 3)))) : Bool) : Bool)
                                                 then
                                                   (do
-                                                    let w__22 ← (( do readReg SEE ) : SailM Int )
-                                                    (pure (((w__22 <b 2847) : Bool))))
+                                                    let w__271 ← (( do readReg SEE ) : SailM Int )
+                                                    (pure (((w__271 <b 3155) : Bool))))
                                                 else (pure false) ) : SailM Bool )
-                                              if (w__23 : Bool)
+                                              if (w__272 : Bool)
                                               then
                                                 (do
-                                                  writeReg SEE 2847
-                                                  let S := (BitVec.slice __opcode 20 1)
+                                                  writeReg SEE 3155
                                                   let Rn := (BitVec.slice __opcode 16 4)
-                                                  let imm3 := (BitVec.slice __opcode 12 3)
+                                                  let Ra := (BitVec.slice __opcode 12 4)
                                                   let Rd := (BitVec.slice __opcode 8 4)
-                                                  let imm2 := (BitVec.slice __opcode 6 2)
-                                                  let stype := (BitVec.slice __opcode 4 2)
+                                                  let M := (BitVec.slice __opcode 4 1)
                                                   let Rm := (BitVec.slice __opcode 0 4)
-                                                  if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                           __opcode 15)])) != 0#1) : Bool)
-                                                  then
-                                                    sailThrow ((Error_ConstrainedUnpredictable ()))
-                                                  else
-                                                    (do
-                                                      (decode_aarch32_instrs_AND_r_T2enc_A_txt S Rn
-                                                        imm3 Rd imm2 stype Rm))
+                                                  (decode_aarch32_instrs_SMLSD_T1enc_A_txt Rn Ra Rd
+                                                    M Rm)
                                                   (pure false))
                                               else
                                                 (do
-                                                  let w__26 ← (( do
-                                                    if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                                             __opcode 31 27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
-                                                               __opcode 15 14)) == (0b10#2 : (BitVec 2))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                               __opcode 12 12)) == (0#1 : (BitVec 1))))) : Bool) : Bool)
+                                                  let w__274 ← (( do
+                                                    if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                             __opcode 31 20)) == (0xFBD#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
+                                                             __opcode 7 5)) == (0b110#3 : (BitVec 3)))) : Bool) : Bool)
                                                     then
                                                       (do
-                                                        if ((((Sail.BitVec.castWidth (m := 4) (BitVec.slice
-                                                               __opcode 22 4)) != 0b1111#4) : Bool) : Bool)
-                                                        then
-                                                          (do
-                                                            let w__24 ← (( do readReg SEE ) :
-                                                              SailM Int )
-                                                            (pure (((w__24 <b 2854) : Bool))))
-                                                        else (pure false))
+                                                        let w__273 ← (( do readReg SEE ) : SailM
+                                                          Int )
+                                                        (pure (((w__273 <b 3157) : Bool))))
                                                     else (pure false) ) : SailM Bool )
-                                                  if (w__26 : Bool)
+                                                  if (w__274 : Bool)
                                                   then
                                                     (do
-                                                      writeReg SEE 2854
-                                                      let S := (BitVec.slice __opcode 26 1)
-                                                      let cond := (BitVec.slice __opcode 22 4)
-                                                      let imm6 := (BitVec.slice __opcode 16 6)
-                                                      let J1 := (BitVec.slice __opcode 13 1)
-                                                      let J2 := (BitVec.slice __opcode 11 1)
-                                                      let imm11 := (BitVec.slice __opcode 0 11)
-                                                      (decode_aarch32_instrs_B_T3enc_A_txt S cond
-                                                        imm6 J1 J2 imm11)
+                                                      writeReg SEE 3157
+                                                      let Rn := (BitVec.slice __opcode 16 4)
+                                                      let RdLo := (BitVec.slice __opcode 12 4)
+                                                      let RdHi := (BitVec.slice __opcode 8 4)
+                                                      let M := (BitVec.slice __opcode 4 1)
+                                                      let Rm := (BitVec.slice __opcode 0 4)
+                                                      (decode_aarch32_instrs_SMLSLD_T1enc_A_txt Rn
+                                                        RdLo RdHi M Rm)
                                                       (pure false))
                                                   else
                                                     (do
-                                                      let w__28 ← (( do
-                                                        if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                                                 __opcode 31 27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
-                                                                   __opcode 15 14)) == (0b10#2 : (BitVec 2))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                   __opcode 12 12)) == (1#1 : (BitVec 1))))) : Bool) : Bool)
+                                                      let w__276 ← (( do
+                                                        if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                 __opcode 31 20)) == (0xFB5#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
+                                                                 __opcode 7 5)) == (0b000#3 : (BitVec 3)))) : Bool) : Bool)
                                                         then
                                                           (do
-                                                            let w__27 ← (( do readReg SEE ) :
+                                                            let w__275 ← (( do readReg SEE ) :
                                                               SailM Int )
-                                                            (pure (((w__27 <b 2855) : Bool))))
+                                                            (pure (((w__275 <b 3159) : Bool))))
                                                         else (pure false) ) : SailM Bool )
-                                                      if (w__28 : Bool)
+                                                      if (w__276 : Bool)
                                                       then
                                                         (do
-                                                          writeReg SEE 2855
-                                                          let S := (BitVec.slice __opcode 26 1)
-                                                          let imm10 := (BitVec.slice __opcode 16 10)
-                                                          let J1 := (BitVec.slice __opcode 13 1)
-                                                          let J2 := (BitVec.slice __opcode 11 1)
-                                                          let imm11 := (BitVec.slice __opcode 0 11)
-                                                          (decode_aarch32_instrs_B_T4enc_A_txt S
-                                                            imm10 J1 J2 imm11)
+                                                          writeReg SEE 3159
+                                                          let Rn := (BitVec.slice __opcode 16 4)
+                                                          let Ra := (BitVec.slice __opcode 12 4)
+                                                          let Rd := (BitVec.slice __opcode 8 4)
+                                                          let R := (BitVec.slice __opcode 4 1)
+                                                          let Rm := (BitVec.slice __opcode 0 4)
+                                                          (decode_aarch32_instrs_SMMLA_T1enc_A_txt
+                                                            Rn Ra Rd R Rm)
                                                           (pure false))
                                                       else
                                                         (do
-                                                          let w__30 ← (( do
-                                                            if (((((Sail.BitVec.castWidth (m := 17) (Sail.BitVec.extractLsb
-                                                                     __opcode 31 15)) == (0b11110011011011110#17 : (BitVec 17))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                     __opcode 5 5)) == (0#1 : (BitVec 1)))) : Bool) : Bool)
+                                                          let w__278 ← (( do
+                                                            if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                     __opcode 31 20)) == (0xFB6#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
+                                                                     __opcode 7 5)) == (0b000#3 : (BitVec 3)))) : Bool) : Bool)
                                                             then
                                                               (do
-                                                                let w__29 ← (( do readReg SEE ) :
+                                                                let w__277 ← (( do readReg SEE ) :
                                                                   SailM Int )
-                                                                (pure (((w__29 <b 2857) : Bool))))
+                                                                (pure (((w__277 <b 3161) : Bool))))
                                                             else (pure false) ) : SailM Bool )
-                                                          if (w__30 : Bool)
+                                                          if (w__278 : Bool)
                                                           then
                                                             (do
-                                                              writeReg SEE 2857
-                                                              let imm3 :=
-                                                                (BitVec.slice __opcode 12 3)
+                                                              writeReg SEE 3161
+                                                              let Rn := (BitVec.slice __opcode 16 4)
+                                                              let Ra := (BitVec.slice __opcode 12 4)
                                                               let Rd := (BitVec.slice __opcode 8 4)
-                                                              let imm2 :=
-                                                                (BitVec.slice __opcode 6 2)
-                                                              let msb := (BitVec.slice __opcode 0 5)
-                                                              if ((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                         __opcode 26)])) != 0#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                         __opcode 5)])) != 0#1)) : Bool)
-                                                              then
-                                                                sailThrow ((Error_ConstrainedUnpredictable
-                                                                  ()))
-                                                              else
-                                                                (do
-                                                                  (decode_aarch32_instrs_BFC_T1enc_A_txt
-                                                                    imm3 Rd imm2 msb))
+                                                              let R := (BitVec.slice __opcode 4 1)
+                                                              let Rm := (BitVec.slice __opcode 0 4)
+                                                              (decode_aarch32_instrs_SMMLS_T1enc_A_txt
+                                                                Rn Ra Rd R Rm)
                                                               (pure false))
                                                           else
                                                             (do
-                                                              let w__32 ← (( do
+                                                              let w__280 ← (( do
                                                                 if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
-                                                                         __opcode 31 20)) == (0xF36#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                           __opcode 15 15)) == (0#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                           __opcode 5 5)) == (0#1 : (BitVec 1))))) : Bool) : Bool)
+                                                                         __opcode 31 20)) == (0xFB5#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                           __opcode 15 12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
+                                                                           __opcode 7 5)) == (0b000#3 : (BitVec 3))))) : Bool) : Bool)
                                                                 then
                                                                   (do
-                                                                    let w__31 ← (( do readReg SEE
+                                                                    let w__279 ← (( do readReg SEE
                                                                       ) : SailM Int )
-                                                                    (pure (((w__31 <b 2859) : Bool))))
+                                                                    (pure (((w__279 <b 3163) : Bool))))
                                                                 else (pure false) ) : SailM Bool )
-                                                              if (w__32 : Bool)
+                                                              if (w__280 : Bool)
                                                               then
                                                                 (do
-                                                                  writeReg SEE 2859
+                                                                  writeReg SEE 3163
                                                                   let Rn :=
                                                                     (BitVec.slice __opcode 16 4)
-                                                                  let imm3 :=
-                                                                    (BitVec.slice __opcode 12 3)
                                                                   let Rd :=
                                                                     (BitVec.slice __opcode 8 4)
-                                                                  let imm2 :=
-                                                                    (BitVec.slice __opcode 6 2)
-                                                                  let msb :=
-                                                                    (BitVec.slice __opcode 0 5)
-                                                                  if ((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                             __opcode 26)])) != 0#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                             __opcode 5)])) != 0#1)) : Bool)
-                                                                  then
-                                                                    sailThrow ((Error_ConstrainedUnpredictable
-                                                                      ()))
-                                                                  else
-                                                                    (do
-                                                                      (decode_aarch32_instrs_BFI_T1enc_A_txt
-                                                                        Rn imm3 Rd imm2 msb))
+                                                                  let R :=
+                                                                    (BitVec.slice __opcode 4 1)
+                                                                  let Rm :=
+                                                                    (BitVec.slice __opcode 0 4)
+                                                                  (decode_aarch32_instrs_SMMUL_T1enc_A_txt
+                                                                    Rn Rd R Rm)
                                                                   (pure false))
                                                               else
                                                                 (do
-                                                                  let w__34 ← (( do
-                                                                    if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                                                             __opcode 31 27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                                                               __opcode 25 21)) == (0b00001#5 : (BitVec 5))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                               __opcode 15 15)) == (0#1 : (BitVec 1))))) : Bool) : Bool)
+                                                                  let w__282 ← (( do
+                                                                    if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                             __opcode 31 20)) == (0xFB2#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                               __opcode 15 12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
+                                                                               __opcode 7 5)) == (0b000#3 : (BitVec 3))))) : Bool) : Bool)
                                                                     then
                                                                       (do
-                                                                        let w__33 ← (( do
+                                                                        let w__281 ← (( do
                                                                           readReg SEE ) : SailM Int
                                                                           )
-                                                                        (pure (((w__33 <b 2861) : Bool))))
+                                                                        (pure (((w__281 <b 3165) : Bool))))
                                                                     else (pure false) ) : SailM Bool
                                                                     )
-                                                                  if (w__34 : Bool)
+                                                                  if (w__282 : Bool)
                                                                   then
                                                                     (do
-                                                                      writeReg SEE 2861
-                                                                      let i :=
-                                                                        (BitVec.slice __opcode 26 1)
-                                                                      let S :=
-                                                                        (BitVec.slice __opcode 20 1)
+                                                                      writeReg SEE 3165
                                                                       let Rn :=
                                                                         (BitVec.slice __opcode 16 4)
-                                                                      let imm3 :=
-                                                                        (BitVec.slice __opcode 12 3)
                                                                       let Rd :=
                                                                         (BitVec.slice __opcode 8 4)
-                                                                      let imm8 :=
-                                                                        (BitVec.slice __opcode 0 8)
-                                                                      (decode_aarch32_instrs_BIC_i_T1enc_A_txt
-                                                                        i S Rn imm3 Rd imm8)
+                                                                      let M :=
+                                                                        (BitVec.slice __opcode 4 1)
+                                                                      let Rm :=
+                                                                        (BitVec.slice __opcode 0 4)
+                                                                      (decode_aarch32_instrs_SMUAD_T1enc_A_txt
+                                                                        Rn Rd M Rm)
                                                                       (pure false))
                                                                   else
                                                                     (do
-                                                                      let w__36 ← (( do
-                                                                        if (((((Sail.BitVec.castWidth (m := 11) (Sail.BitVec.extractLsb
-                                                                                 __opcode 31 21)) == (0b11101010001#11 : (BitVec 11))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                                 __opcode 15 15)) == (0#1 : (BitVec 1)))) : Bool) : Bool)
+                                                                      let w__284 ← (( do
+                                                                        if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                 __opcode 31 20)) == (0xFB1#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                   __opcode 15 12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
+                                                                                   __opcode 7 6)) == (0b00#2 : (BitVec 2))))) : Bool) : Bool)
                                                                         then
                                                                           (do
-                                                                            let w__35 ← (( do
+                                                                            let w__283 ← (( do
                                                                               readReg SEE ) : SailM
                                                                               Int )
-                                                                            (pure (((w__35 <b 2864) : Bool))))
+                                                                            (pure (((w__283 <b 3167) : Bool))))
                                                                         else (pure false) ) : SailM
                                                                         Bool )
-                                                                      if (w__36 : Bool)
+                                                                      if (w__284 : Bool)
                                                                       then
                                                                         (do
-                                                                          writeReg SEE 2864
-                                                                          let S :=
-                                                                            (BitVec.slice __opcode
-                                                                              20 1)
+                                                                          writeReg SEE 3167
                                                                           let Rn :=
                                                                             (BitVec.slice __opcode
                                                                               16 4)
-                                                                          let imm3 :=
-                                                                            (BitVec.slice __opcode
-                                                                              12 3)
                                                                           let Rd :=
                                                                             (BitVec.slice __opcode 8
                                                                               4)
-                                                                          let imm2 :=
-                                                                            (BitVec.slice __opcode 6
-                                                                              2)
-                                                                          let stype :=
+                                                                          let N :=
+                                                                            (BitVec.slice __opcode 5
+                                                                              1)
+                                                                          let M :=
                                                                             (BitVec.slice __opcode 4
-                                                                              2)
+                                                                              1)
                                                                           let Rm :=
                                                                             (BitVec.slice __opcode 0
                                                                               4)
-                                                                          if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                   __opcode 15)])) != 0#1) : Bool)
-                                                                          then
-                                                                            sailThrow ((Error_ConstrainedUnpredictable
-                                                                              ()))
-                                                                          else
-                                                                            (do
-                                                                              (decode_aarch32_instrs_BIC_r_T2enc_A_txt
-                                                                                S Rn imm3 Rd imm2
-                                                                                stype Rm))
+                                                                          (decode_aarch32_instrs_SMULBB_T1enc_A_txt
+                                                                            Rn Rd N M Rm)
                                                                           (pure false))
                                                                       else
                                                                         (do
-                                                                          let w__38 ← (( do
-                                                                            if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                                                                     __opcode 31 27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
-                                                                                       __opcode 15
-                                                                                       14)) == (0b11#2 : (BitVec 2))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                                       __opcode 12
-                                                                                       12)) == (1#1 : (BitVec 1))))) : Bool) : Bool)
+                                                                          let w__286 ← (( do
+                                                                            if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                     __opcode 31 20)) == (0xFB8#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                     __opcode 7 4)) == (0x0#4 : (BitVec 4)))) : Bool) : Bool)
                                                                             then
                                                                               (do
-                                                                                let w__37 ← (( do
+                                                                                let w__285 ← (( do
                                                                                   readReg SEE ) :
                                                                                   SailM Int )
-                                                                                (pure (((w__37 <b 2870) : Bool))))
+                                                                                (pure (((w__285 <b 3169) : Bool))))
                                                                             else (pure false) ) :
                                                                             SailM Bool )
-                                                                          if (w__38 : Bool)
+                                                                          if (w__286 : Bool)
                                                                           then
                                                                             (do
-                                                                              writeReg SEE 2870
-                                                                              let S :=
+                                                                              writeReg SEE 3169
+                                                                              let Rn :=
                                                                                 (BitVec.slice
-                                                                                  __opcode 26 1)
-                                                                              let imm10 :=
+                                                                                  __opcode 16 4)
+                                                                              let RdLo :=
                                                                                 (BitVec.slice
-                                                                                  __opcode 16 10)
-                                                                              let J1 :=
+                                                                                  __opcode 12 4)
+                                                                              let RdHi :=
                                                                                 (BitVec.slice
-                                                                                  __opcode 13 1)
-                                                                              let J2 :=
+                                                                                  __opcode 8 4)
+                                                                              let Rm :=
                                                                                 (BitVec.slice
-                                                                                  __opcode 11 1)
-                                                                              let imm11 :=
-                                                                                (BitVec.slice
-                                                                                  __opcode 0 11)
-                                                                              (decode_aarch32_instrs_BL_i_T1enc_A_txt
-                                                                                S imm10 J1 J2 imm11)
+                                                                                  __opcode 0 4)
+                                                                              (decode_aarch32_instrs_SMULL_T1enc_A_txt
+                                                                                Rn RdLo RdHi Rm)
                                                                               (pure false))
                                                                           else
                                                                             (do
-                                                                              let w__40 ← (( do
-                                                                                if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
+                                                                              let w__288 ← (( do
+                                                                                if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
                                                                                          __opcode 31
-                                                                                         27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
+                                                                                         20)) == (0xFB3#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
                                                                                            __opcode
-                                                                                           15 14)) == (0b11#2 : (BitVec 2))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                           15 12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
                                                                                            __opcode
-                                                                                           12 12)) == (0#1 : (BitVec 1))))) : Bool) : Bool)
+                                                                                           7 5)) == (0b000#3 : (BitVec 3))))) : Bool) : Bool)
                                                                                 then
                                                                                   (do
-                                                                                    let w__39 ← (( do
+                                                                                    let w__287 ← (( do
                                                                                       readReg SEE )
                                                                                       : SailM Int )
-                                                                                    (pure (((w__39 <b 2871) : Bool))))
+                                                                                    (pure (((w__287 <b 3171) : Bool))))
                                                                                 else (pure false) )
                                                                                 : SailM Bool )
-                                                                              if (w__40 : Bool)
+                                                                              if (w__288 : Bool)
                                                                               then
                                                                                 (do
-                                                                                  writeReg SEE 2871
-                                                                                  let S :=
+                                                                                  writeReg SEE 3171
+                                                                                  let Rn :=
                                                                                     (BitVec.slice
-                                                                                      __opcode 26 1)
-                                                                                  let imm10H :=
+                                                                                      __opcode 16 4)
+                                                                                  let Rd :=
                                                                                     (BitVec.slice
-                                                                                      __opcode 16 10)
-                                                                                  let J1 :=
+                                                                                      __opcode 8 4)
+                                                                                  let M :=
                                                                                     (BitVec.slice
-                                                                                      __opcode 13 1)
-                                                                                  let J2 :=
+                                                                                      __opcode 4 1)
+                                                                                  let Rm :=
                                                                                     (BitVec.slice
-                                                                                      __opcode 11 1)
-                                                                                  let imm10L :=
-                                                                                    (BitVec.slice
-                                                                                      __opcode 1 10)
-                                                                                  let H :=
-                                                                                    (BitVec.slice
-                                                                                      __opcode 0 1)
-                                                                                  (decode_aarch32_instrs_BL_i_T2enc_A_txt
-                                                                                    S imm10H J1 J2
-                                                                                    imm10L H)
+                                                                                      __opcode 0 4)
+                                                                                  (decode_aarch32_instrs_SMULWB_T1enc_A_txt
+                                                                                    Rn Rd M Rm)
                                                                                   (pure false))
                                                                               else
                                                                                 (do
-                                                                                  let w__42 ← (( do
+                                                                                  let w__290 ← (( do
                                                                                     if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
                                                                                              __opcode
-                                                                                             31 20)) == (0xF3C#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 16) (Sail.BitVec.extractLsb
-                                                                                             __opcode
-                                                                                             15 0)) == (0x8F00#16 : (BitVec 16)))) : Bool) : Bool)
+                                                                                             31 20)) == (0xFB4#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                               __opcode
+                                                                                               15 12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb
+                                                                                               __opcode
+                                                                                               7 5)) == (0b000#3 : (BitVec 3))))) : Bool) : Bool)
                                                                                     then
                                                                                       (do
-                                                                                        let w__41 ← (( do
+                                                                                        let w__289 ← (( do
                                                                                           readReg SEE
                                                                                           ) : SailM
                                                                                           Int )
-                                                                                        (pure (((w__41 <b 2877) : Bool))))
+                                                                                        (pure (((w__289 <b 3173) : Bool))))
                                                                                     else
                                                                                       (pure false) )
                                                                                     : SailM Bool )
-                                                                                  if (w__42 : Bool)
+                                                                                  if (w__290 : Bool)
                                                                                   then
                                                                                     (do
-                                                                                      writeReg SEE 2877
-                                                                                      let Rm :=
+                                                                                      writeReg SEE 3173
+                                                                                      let Rn :=
                                                                                         (BitVec.slice
                                                                                           __opcode
                                                                                           16 4)
-                                                                                      if (((((((((((((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                       __opcode
-                                                                                                                       13)])) != 0#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                       __opcode
-                                                                                                                       8)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                     __opcode
-                                                                                                                     9)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                   __opcode
-                                                                                                                   10)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                 __opcode
-                                                                                                                 11)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                               __opcode
-                                                                                                               0)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                             __opcode
-                                                                                                             1)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                           __opcode
-                                                                                                           2)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                         __opcode
-                                                                                                         3)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                       __opcode
-                                                                                                       4)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                     __opcode
-                                                                                                     5)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                   __opcode
-                                                                                                   6)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                 __opcode
-                                                                                                 7)])) != 0#1)) : Bool)
-                                                                                      then
-                                                                                        sailThrow ((Error_ConstrainedUnpredictable
-                                                                                          ()))
-                                                                                      else
-                                                                                        (do
-                                                                                          (decode_aarch32_instrs_BXJ_T1enc_A_txt
-                                                                                            Rm))
+                                                                                      let Rd :=
+                                                                                        (BitVec.slice
+                                                                                          __opcode 8
+                                                                                          4)
+                                                                                      let M :=
+                                                                                        (BitVec.slice
+                                                                                          __opcode 4
+                                                                                          1)
+                                                                                      let Rm :=
+                                                                                        (BitVec.slice
+                                                                                          __opcode 0
+                                                                                          4)
+                                                                                      (decode_aarch32_instrs_SMUSD_T1enc_A_txt
+                                                                                        Rn Rd M Rm)
                                                                                       (pure false))
                                                                                   else
                                                                                     (do
-                                                                                      let w__44 ← (( do
-                                                                                        if (((__opcode == 0b11110011101111111000111100101111#32) : Bool) : Bool)
+                                                                                      let w__292 ← (( do
+                                                                                        if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                 __opcode
+                                                                                                 31
+                                                                                                 20)) == (0xF32#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                                   __opcode
+                                                                                                   15
+                                                                                                   12)) == (0x0#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                                   __opcode
+                                                                                                   7
+                                                                                                   4)) == (0x0#4 : (BitVec 4))))) : Bool) : Bool)
                                                                                         then
                                                                                           (do
-                                                                                            let w__43 ← (( do
+                                                                                            let w__291 ← (( do
                                                                                               readReg SEE
                                                                                               ) :
                                                                                               SailM
                                                                                               Int )
-                                                                                            (pure (((w__43 <b 2880) : Bool))))
+                                                                                            (pure (((w__291 <b 3175) : Bool))))
                                                                                         else
                                                                                           (pure false)
                                                                                         ) : SailM
                                                                                         Bool )
-                                                                                      if (w__44 : Bool)
+                                                                                      if (w__292 : Bool)
                                                                                       then
                                                                                         (do
-                                                                                          writeReg SEE 2880
-                                                                                          if (((((((((((((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                           __opcode
-                                                                                                                           16)])) != 1#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                           __opcode
-                                                                                                                           17)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                         __opcode
-                                                                                                                         18)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                       __opcode
-                                                                                                                       19)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                     __opcode
-                                                                                                                     13)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                   __opcode
-                                                                                                                   8)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                 __opcode
-                                                                                                                 9)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                               __opcode
-                                                                                                               10)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                             __opcode
-                                                                                                             11)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                           __opcode
-                                                                                                           0)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                         __opcode
-                                                                                                         1)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                          writeReg SEE 3175
+                                                                                          let Rn :=
+                                                                                            (BitVec.slice
+                                                                                              __opcode
+                                                                                              16 4)
+                                                                                          let Rd :=
+                                                                                            (BitVec.slice
+                                                                                              __opcode
+                                                                                              8 4)
+                                                                                          let sat_imm :=
+                                                                                            (BitVec.slice
+                                                                                              __opcode
+                                                                                              0 4)
+                                                                                          if (((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
                                                                                                        __opcode
-                                                                                                       2)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                       26)])) != 0#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                       __opcode
+                                                                                                       4)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
                                                                                                      __opcode
-                                                                                                     3)])) != 1#1)) : Bool)
+                                                                                                     5)])) != 0#1)) : Bool)
                                                                                           then
                                                                                             sailThrow ((Error_ConstrainedUnpredictable
                                                                                               ()))
                                                                                           else
                                                                                             (do
-                                                                                              (decode_aarch32_instrs_CLREX_T1enc_A_txt
-                                                                                                ()))
+                                                                                              (decode_aarch32_instrs_SSAT16_T1enc_A_txt
+                                                                                                Rn
+                                                                                                Rd
+                                                                                                sat_imm))
                                                                                           (pure false))
                                                                                       else
                                                                                         (do
-                                                                                          let w__46 ← (( do
-                                                                                            if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                          let w__294 ← (( do
+                                                                                            if (((((Sail.BitVec.castWidth (m := 10) (Sail.BitVec.extractLsb
                                                                                                      __opcode
                                                                                                      31
-                                                                                                     20)) == (0xFAB#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                                     22)) == (0b1111001100#10 : (BitVec 10))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
                                                                                                        __opcode
-                                                                                                       15
-                                                                                                       12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
-                                                                                                       __opcode
-                                                                                                       7
-                                                                                                       4)) == (0x8#4 : (BitVec 4))))) : Bool) : Bool)
+                                                                                                       20
+                                                                                                       20)) == (0#1 : (BitVec 1))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                         __opcode
+                                                                                                         15
+                                                                                                         15)) == (0#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                         __opcode
+                                                                                                         5
+                                                                                                         5)) == (0#1 : (BitVec 1)))))) : Bool) : Bool)
                                                                                             then
                                                                                               (do
-                                                                                                let w__45 ← (( do
+                                                                                                let w__293 ← (( do
                                                                                                   readReg SEE
                                                                                                   )
                                                                                                   :
                                                                                                   SailM
                                                                                                   Int
                                                                                                   )
-                                                                                                (pure (((w__45 <b 2882) : Bool))))
+                                                                                                (pure (((w__293 <b 3177) : Bool))))
                                                                                             else
                                                                                               (pure false)
                                                                                             ) :
                                                                                             SailM
                                                                                             Bool )
-                                                                                          if (w__46 : Bool)
+                                                                                          if (w__294 : Bool)
                                                                                           then
                                                                                             (do
-                                                                                              writeReg SEE 2882
+                                                                                              writeReg SEE 3177
+                                                                                              let sh :=
+                                                                                                (BitVec.slice
+                                                                                                  __opcode
+                                                                                                  21
+                                                                                                  1)
                                                                                               let Rn :=
                                                                                                 (BitVec.slice
                                                                                                   __opcode
                                                                                                   16
                                                                                                   4)
+                                                                                              let imm3 :=
+                                                                                                (BitVec.slice
+                                                                                                  __opcode
+                                                                                                  12
+                                                                                                  3)
                                                                                               let Rd :=
                                                                                                 (BitVec.slice
                                                                                                   __opcode
                                                                                                   8
                                                                                                   4)
-                                                                                              let Rm :=
+                                                                                              let imm2 :=
+                                                                                                (BitVec.slice
+                                                                                                  __opcode
+                                                                                                  6
+                                                                                                  2)
+                                                                                              let sat_imm :=
                                                                                                 (BitVec.slice
                                                                                                   __opcode
                                                                                                   0
-                                                                                                  4)
-                                                                                              (decode_aarch32_instrs_CLZ_T1enc_A_txt
-                                                                                                Rn
-                                                                                                Rd
-                                                                                                Rm)
+                                                                                                  5)
+                                                                                              if ((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                         __opcode
+                                                                                                         26)])) != 0#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                         __opcode
+                                                                                                         5)])) != 0#1)) : Bool)
+                                                                                              then
+                                                                                                sailThrow ((Error_ConstrainedUnpredictable
+                                                                                                  ()))
+                                                                                              else
+                                                                                                (do
+                                                                                                  (decode_aarch32_instrs_SSAT_T1enc_A_txt
+                                                                                                    sh
+                                                                                                    Rn
+                                                                                                    imm3
+                                                                                                    Rd
+                                                                                                    imm2
+                                                                                                    sat_imm))
                                                                                               (pure false))
                                                                                           else
                                                                                             (do
-                                                                                              let w__48 ← (( do
-                                                                                                if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
+                                                                                              let w__296 ← (( do
+                                                                                                if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
                                                                                                          __opcode
                                                                                                          31
-                                                                                                         27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 6) (Sail.BitVec.extractLsb
+                                                                                                         20)) == (0xFAE#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
                                                                                                            __opcode
-                                                                                                           25
-                                                                                                           20)) == (0b010001#6 : (BitVec 6))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                                                             __opcode
-                                                                                                             15
-                                                                                                             15)) == (0#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
-                                                                                                             __opcode
-                                                                                                             11
-                                                                                                             8)) == (0xF#4 : (BitVec 4)))))) : Bool) : Bool)
+                                                                                                           15
+                                                                                                           12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                                           __opcode
+                                                                                                           7
+                                                                                                           4)) == (0x0#4 : (BitVec 4))))) : Bool) : Bool)
                                                                                                 then
                                                                                                   (do
-                                                                                                    let w__47 ← (( do
+                                                                                                    let w__295 ← (( do
                                                                                                       readReg SEE
                                                                                                       )
                                                                                                       :
                                                                                                       SailM
                                                                                                       Int
                                                                                                       )
-                                                                                                    (pure (((w__47 <b 2884) : Bool))))
+                                                                                                    (pure (((w__295 <b 3179) : Bool))))
                                                                                                 else
                                                                                                   (pure false)
                                                                                                 ) :
                                                                                                 SailM
                                                                                                 Bool
                                                                                                 )
-                                                                                              if (w__48 : Bool)
+                                                                                              if (w__296 : Bool)
                                                                                               then
                                                                                                 (do
-                                                                                                  writeReg SEE 2884
-                                                                                                  let i :=
-                                                                                                    (BitVec.slice
-                                                                                                      __opcode
-                                                                                                      26
-                                                                                                      1)
+                                                                                                  writeReg SEE 3179
                                                                                                   let Rn :=
                                                                                                     (BitVec.slice
                                                                                                       __opcode
                                                                                                       16
                                                                                                       4)
-                                                                                                  let imm3 :=
+                                                                                                  let Rd :=
                                                                                                     (BitVec.slice
                                                                                                       __opcode
-                                                                                                      12
-                                                                                                      3)
-                                                                                                  let imm8 :=
+                                                                                                      8
+                                                                                                      4)
+                                                                                                  let Rm :=
                                                                                                     (BitVec.slice
                                                                                                       __opcode
                                                                                                       0
-                                                                                                      8)
-                                                                                                  (decode_aarch32_instrs_CMN_i_T1enc_A_txt
-                                                                                                    i
+                                                                                                      4)
+                                                                                                  (decode_aarch32_instrs_SSAX_T1enc_A_txt
                                                                                                     Rn
-                                                                                                    imm3
-                                                                                                    imm8)
+                                                                                                    Rd
+                                                                                                    Rm)
                                                                                                   (pure false))
                                                                                               else
                                                                                                 (do
-                                                                                                  let w__50 ← (( do
+                                                                                                  let w__298 ← (( do
                                                                                                     if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
                                                                                                              __opcode
                                                                                                              31
-                                                                                                             20)) == (0xEB1#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                             20)) == (0xFAD#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
                                                                                                                __opcode
                                                                                                                15
-                                                                                                               15)) == (0#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                                               12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
                                                                                                                __opcode
-                                                                                                               11
-                                                                                                               8)) == (0xF#4 : (BitVec 4))))) : Bool) : Bool)
+                                                                                                               7
+                                                                                                               4)) == (0x0#4 : (BitVec 4))))) : Bool) : Bool)
                                                                                                     then
                                                                                                       (do
-                                                                                                        let w__49 ← (( do
+                                                                                                        let w__297 ← (( do
                                                                                                           readReg SEE
                                                                                                           )
                                                                                                           :
                                                                                                           SailM
                                                                                                           Int
                                                                                                           )
-                                                                                                        (pure (((w__49 <b 2887) : Bool))))
+                                                                                                        (pure (((w__297 <b 3181) : Bool))))
                                                                                                     else
                                                                                                       (pure false)
                                                                                                     )
@@ -959,76 +872,53 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                     SailM
                                                                                                     Bool
                                                                                                     )
-                                                                                                  if (w__50 : Bool)
+                                                                                                  if (w__298 : Bool)
                                                                                                   then
                                                                                                     (do
-                                                                                                      writeReg SEE 2887
+                                                                                                      writeReg SEE 3181
                                                                                                       let Rn :=
                                                                                                         (BitVec.slice
                                                                                                           __opcode
                                                                                                           16
                                                                                                           4)
-                                                                                                      let imm3 :=
+                                                                                                      let Rd :=
                                                                                                         (BitVec.slice
                                                                                                           __opcode
-                                                                                                          12
-                                                                                                          3)
-                                                                                                      let imm2 :=
-                                                                                                        (BitVec.slice
-                                                                                                          __opcode
-                                                                                                          6
-                                                                                                          2)
-                                                                                                      let stype :=
-                                                                                                        (BitVec.slice
-                                                                                                          __opcode
-                                                                                                          4
-                                                                                                          2)
+                                                                                                          8
+                                                                                                          4)
                                                                                                       let Rm :=
                                                                                                         (BitVec.slice
                                                                                                           __opcode
                                                                                                           0
                                                                                                           4)
-                                                                                                      if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                               __opcode
-                                                                                                               15)])) != 0#1) : Bool)
-                                                                                                      then
-                                                                                                        sailThrow ((Error_ConstrainedUnpredictable
-                                                                                                          ()))
-                                                                                                      else
-                                                                                                        (do
-                                                                                                          (decode_aarch32_instrs_CMN_r_T2enc_A_txt
-                                                                                                            Rn
-                                                                                                            imm3
-                                                                                                            imm2
-                                                                                                            stype
-                                                                                                            Rm))
+                                                                                                      (decode_aarch32_instrs_SSUB16_T1enc_A_txt
+                                                                                                        Rn
+                                                                                                        Rd
+                                                                                                        Rm)
                                                                                                       (pure false))
                                                                                                   else
                                                                                                     (do
-                                                                                                      let w__52 ← (( do
-                                                                                                        if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
+                                                                                                      let w__300 ← (( do
+                                                                                                        if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
                                                                                                                  __opcode
                                                                                                                  31
-                                                                                                                 27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 6) (Sail.BitVec.extractLsb
+                                                                                                                 20)) == (0xFAC#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
                                                                                                                    __opcode
-                                                                                                                   25
-                                                                                                                   20)) == (0b011011#6 : (BitVec 6))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                                                                     __opcode
-                                                                                                                     15
-                                                                                                                     15)) == (0#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
-                                                                                                                     __opcode
-                                                                                                                     11
-                                                                                                                     8)) == (0xF#4 : (BitVec 4)))))) : Bool) : Bool)
+                                                                                                                   15
+                                                                                                                   12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                                                   __opcode
+                                                                                                                   7
+                                                                                                                   4)) == (0x0#4 : (BitVec 4))))) : Bool) : Bool)
                                                                                                         then
                                                                                                           (do
-                                                                                                            let w__51 ← (( do
+                                                                                                            let w__299 ← (( do
                                                                                                               readReg SEE
                                                                                                               )
                                                                                                               :
                                                                                                               SailM
                                                                                                               Int
                                                                                                               )
-                                                                                                            (pure (((w__51 <b 2891) : Bool))))
+                                                                                                            (pure (((w__299 <b 3183) : Bool))))
                                                                                                         else
                                                                                                           (pure false)
                                                                                                         )
@@ -1036,59 +926,56 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                         SailM
                                                                                                         Bool
                                                                                                         )
-                                                                                                      if (w__52 : Bool)
+                                                                                                      if (w__300 : Bool)
                                                                                                       then
                                                                                                         (do
-                                                                                                          writeReg SEE 2891
-                                                                                                          let i :=
-                                                                                                            (BitVec.slice
-                                                                                                              __opcode
-                                                                                                              26
-                                                                                                              1)
+                                                                                                          writeReg SEE 3183
                                                                                                           let Rn :=
                                                                                                             (BitVec.slice
                                                                                                               __opcode
                                                                                                               16
                                                                                                               4)
-                                                                                                          let imm3 :=
+                                                                                                          let Rd :=
                                                                                                             (BitVec.slice
                                                                                                               __opcode
-                                                                                                              12
-                                                                                                              3)
-                                                                                                          let imm8 :=
+                                                                                                              8
+                                                                                                              4)
+                                                                                                          let Rm :=
                                                                                                             (BitVec.slice
                                                                                                               __opcode
                                                                                                               0
-                                                                                                              8)
-                                                                                                          (decode_aarch32_instrs_CMP_i_T2enc_A_txt
-                                                                                                            i
+                                                                                                              4)
+                                                                                                          (decode_aarch32_instrs_SSUB8_T1enc_A_txt
                                                                                                             Rn
-                                                                                                            imm3
-                                                                                                            imm8)
+                                                                                                            Rd
+                                                                                                            Rm)
                                                                                                           (pure false))
                                                                                                       else
                                                                                                         (do
-                                                                                                          let w__54 ← (( do
-                                                                                                            if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                          let w__302 ← (( do
+                                                                                                            if (((((Sail.BitVec.castWidth (m := 7) (Sail.BitVec.extractLsb
                                                                                                                      __opcode
                                                                                                                      31
-                                                                                                                     20)) == (0xEBB#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                                     25)) == (0b1110110#7 : (BitVec 7))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
                                                                                                                        __opcode
-                                                                                                                       15
-                                                                                                                       15)) == (0#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
-                                                                                                                       __opcode
-                                                                                                                       11
-                                                                                                                       8)) == (0xF#4 : (BitVec 4))))) : Bool) : Bool)
+                                                                                                                       22
+                                                                                                                       22)) == (0#1 : (BitVec 1))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                                         __opcode
+                                                                                                                         20
+                                                                                                                         20)) == (0#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 8) (Sail.BitVec.extractLsb
+                                                                                                                         __opcode
+                                                                                                                         15
+                                                                                                                         8)) == (0x5E#8 : (BitVec 8)))))) : Bool) : Bool)
                                                                                                             then
                                                                                                               (do
-                                                                                                                let w__53 ← (( do
+                                                                                                                let w__301 ← (( do
                                                                                                                   readReg SEE
                                                                                                                   )
                                                                                                                   :
                                                                                                                   SailM
                                                                                                                   Int
                                                                                                                   )
-                                                                                                                (pure (((w__53 <b 2895) : Bool))))
+                                                                                                                (pure (((w__301 <b 3185) : Bool))))
                                                                                                             else
                                                                                                               (pure false)
                                                                                                             )
@@ -1096,67 +983,62 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                             SailM
                                                                                                             Bool
                                                                                                             )
-                                                                                                          if (w__54 : Bool)
+                                                                                                          if (w__302 : Bool)
                                                                                                           then
                                                                                                             (do
-                                                                                                              writeReg SEE 2895
+                                                                                                              writeReg SEE 3185
+                                                                                                              let P :=
+                                                                                                                (BitVec.slice
+                                                                                                                  __opcode
+                                                                                                                  24
+                                                                                                                  1)
+                                                                                                              let U :=
+                                                                                                                (BitVec.slice
+                                                                                                                  __opcode
+                                                                                                                  23
+                                                                                                                  1)
+                                                                                                              let W :=
+                                                                                                                (BitVec.slice
+                                                                                                                  __opcode
+                                                                                                                  21
+                                                                                                                  1)
                                                                                                               let Rn :=
                                                                                                                 (BitVec.slice
                                                                                                                   __opcode
                                                                                                                   16
                                                                                                                   4)
-                                                                                                              let imm3 :=
-                                                                                                                (BitVec.slice
-                                                                                                                  __opcode
-                                                                                                                  12
-                                                                                                                  3)
-                                                                                                              let imm2 :=
-                                                                                                                (BitVec.slice
-                                                                                                                  __opcode
-                                                                                                                  6
-                                                                                                                  2)
-                                                                                                              let stype :=
-                                                                                                                (BitVec.slice
-                                                                                                                  __opcode
-                                                                                                                  4
-                                                                                                                  2)
-                                                                                                              let Rm :=
+                                                                                                              let imm8 :=
                                                                                                                 (BitVec.slice
                                                                                                                   __opcode
                                                                                                                   0
-                                                                                                                  4)
-                                                                                                              if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                       __opcode
-                                                                                                                       15)])) != 0#1) : Bool)
-                                                                                                              then
-                                                                                                                sailThrow ((Error_ConstrainedUnpredictable
-                                                                                                                  ()))
-                                                                                                              else
-                                                                                                                (do
-                                                                                                                  (decode_aarch32_instrs_CMP_r_T3enc_A_txt
-                                                                                                                    Rn
-                                                                                                                    imm3
-                                                                                                                    imm2
-                                                                                                                    stype
-                                                                                                                    Rm))
+                                                                                                                  8)
+                                                                                                              (decode_aarch32_instrs_STC_T1enc_A_txt
+                                                                                                                P
+                                                                                                                U
+                                                                                                                W
+                                                                                                                Rn
+                                                                                                                imm8)
                                                                                                               (pure false))
                                                                                                           else
                                                                                                             (do
-                                                                                                              let w__56 ← (( do
-                                                                                                                if ((((Sail.BitVec.castWidth (m := 28) (Sail.BitVec.extractLsb
-                                                                                                                       __opcode
-                                                                                                                       31
-                                                                                                                       4)) == (0xF3AF80F#28 : (BitVec 28))) : Bool) : Bool)
+                                                                                                              let w__304 ← (( do
+                                                                                                                if (((((Sail.BitVec.castWidth (m := 10) (Sail.BitVec.extractLsb
+                                                                                                                         __opcode
+                                                                                                                         31
+                                                                                                                         22)) == (0b1110100010#10 : (BitVec 10))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                                         __opcode
+                                                                                                                         20
+                                                                                                                         20)) == (0#1 : (BitVec 1)))) : Bool) : Bool)
                                                                                                                 then
                                                                                                                   (do
-                                                                                                                    let w__55 ← (( do
+                                                                                                                    let w__303 ← (( do
                                                                                                                       readReg SEE
                                                                                                                       )
                                                                                                                       :
                                                                                                                       SailM
                                                                                                                       Int
                                                                                                                       )
-                                                                                                                    (pure (((w__55 <b 2898) : Bool))))
+                                                                                                                    (pure (((w__303 <b 3188) : Bool))))
                                                                                                                 else
                                                                                                                   (pure false)
                                                                                                                 )
@@ -1164,53 +1046,62 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                                 SailM
                                                                                                                 Bool
                                                                                                                 )
-                                                                                                              if (w__56 : Bool)
+                                                                                                              if (w__304 : Bool)
                                                                                                               then
                                                                                                                 (do
-                                                                                                                  writeReg SEE 2898
-                                                                                                                  let option_name :=
+                                                                                                                  writeReg SEE 3188
+                                                                                                                  let W :=
+                                                                                                                    (BitVec.slice
+                                                                                                                      __opcode
+                                                                                                                      21
+                                                                                                                      1)
+                                                                                                                  let Rn :=
+                                                                                                                    (BitVec.slice
+                                                                                                                      __opcode
+                                                                                                                      16
+                                                                                                                      4)
+                                                                                                                  let P :=
+                                                                                                                    (BitVec.slice
+                                                                                                                      __opcode
+                                                                                                                      15
+                                                                                                                      1)
+                                                                                                                  let M :=
+                                                                                                                    (BitVec.slice
+                                                                                                                      __opcode
+                                                                                                                      14
+                                                                                                                      1)
+                                                                                                                  let register_list :=
                                                                                                                     (BitVec.slice
                                                                                                                       __opcode
                                                                                                                       0
-                                                                                                                      4)
-                                                                                                                  if ((((((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                     __opcode
-                                                                                                                                     16)])) != 1#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                     __opcode
-                                                                                                                                     17)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                   __opcode
-                                                                                                                                   18)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                 __opcode
-                                                                                                                                 19)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                               __opcode
-                                                                                                                               13)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                             __opcode
-                                                                                                                             11)])) != 0#1)) : Bool)
-                                                                                                                  then
-                                                                                                                    sailThrow ((Error_ConstrainedUnpredictable
-                                                                                                                      ()))
-                                                                                                                  else
-                                                                                                                    (do
-                                                                                                                      (decode_aarch32_instrs_DBG_T1enc_A_txt
-                                                                                                                        option_name))
+                                                                                                                      14)
+                                                                                                                  (decode_aarch32_instrs_STM_T2enc_A_txt
+                                                                                                                    W
+                                                                                                                    Rn
+                                                                                                                    P
+                                                                                                                    M
+                                                                                                                    register_list)
                                                                                                                   (pure false))
                                                                                                               else
                                                                                                                 (do
-                                                                                                                  let w__58 ← (( do
-                                                                                                                    if ((((Sail.BitVec.castWidth (m := 28) (Sail.BitVec.extractLsb
-                                                                                                                           __opcode
-                                                                                                                           31
-                                                                                                                           4)) == (0xF3BF8F5#28 : (BitVec 28))) : Bool) : Bool)
+                                                                                                                  let w__306 ← (( do
+                                                                                                                    if (((((Sail.BitVec.castWidth (m := 10) (Sail.BitVec.extractLsb
+                                                                                                                             __opcode
+                                                                                                                             31
+                                                                                                                             22)) == (0b1110100100#10 : (BitVec 10))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                                             __opcode
+                                                                                                                             20
+                                                                                                                             20)) == (0#1 : (BitVec 1)))) : Bool) : Bool)
                                                                                                                     then
                                                                                                                       (do
-                                                                                                                        let w__57 ← (( do
+                                                                                                                        let w__305 ← (( do
                                                                                                                           readReg SEE
                                                                                                                           )
                                                                                                                           :
                                                                                                                           SailM
                                                                                                                           Int
                                                                                                                           )
-                                                                                                                        (pure (((w__57 <b 2900) : Bool))))
+                                                                                                                        (pure (((w__305 <b 3191) : Bool))))
                                                                                                                     else
                                                                                                                       (pure false)
                                                                                                                     )
@@ -1218,59 +1109,59 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                                     SailM
                                                                                                                     Bool
                                                                                                                     )
-                                                                                                                  if (w__58 : Bool)
+                                                                                                                  if (w__306 : Bool)
                                                                                                                   then
                                                                                                                     (do
-                                                                                                                      writeReg SEE 2900
-                                                                                                                      let option_name :=
+                                                                                                                      writeReg SEE 3191
+                                                                                                                      let W :=
+                                                                                                                        (BitVec.slice
+                                                                                                                          __opcode
+                                                                                                                          21
+                                                                                                                          1)
+                                                                                                                      let Rn :=
+                                                                                                                        (BitVec.slice
+                                                                                                                          __opcode
+                                                                                                                          16
+                                                                                                                          4)
+                                                                                                                      let P :=
+                                                                                                                        (BitVec.slice
+                                                                                                                          __opcode
+                                                                                                                          15
+                                                                                                                          1)
+                                                                                                                      let M :=
+                                                                                                                        (BitVec.slice
+                                                                                                                          __opcode
+                                                                                                                          14
+                                                                                                                          1)
+                                                                                                                      let register_list :=
                                                                                                                         (BitVec.slice
                                                                                                                           __opcode
                                                                                                                           0
-                                                                                                                          4)
-                                                                                                                      if (((((((((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                               __opcode
-                                                                                                                                               16)])) != 1#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                               __opcode
-                                                                                                                                               17)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                             __opcode
-                                                                                                                                             18)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                           __opcode
-                                                                                                                                           19)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                         __opcode
-                                                                                                                                         13)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                       __opcode
-                                                                                                                                       8)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                     __opcode
-                                                                                                                                     9)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                   __opcode
-                                                                                                                                   10)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                 __opcode
-                                                                                                                                 11)])) != 1#1)) : Bool)
-                                                                                                                      then
-                                                                                                                        sailThrow ((Error_ConstrainedUnpredictable
-                                                                                                                          ()))
-                                                                                                                      else
-                                                                                                                        (do
-                                                                                                                          (decode_aarch32_instrs_DMB_T1enc_A_txt
-                                                                                                                            option_name))
+                                                                                                                          14)
+                                                                                                                      (decode_aarch32_instrs_STMDB_T1enc_A_txt
+                                                                                                                        W
+                                                                                                                        Rn
+                                                                                                                        P
+                                                                                                                        M
+                                                                                                                        register_list)
                                                                                                                       (pure false))
                                                                                                                   else
                                                                                                                     (do
-                                                                                                                      let w__60 ← (( do
-                                                                                                                        if ((((Sail.BitVec.castWidth (m := 28) (Sail.BitVec.extractLsb
+                                                                                                                      let w__308 ← (( do
+                                                                                                                        if ((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
                                                                                                                                __opcode
                                                                                                                                31
-                                                                                                                               4)) == (0xF3BF8F4#28 : (BitVec 28))) : Bool) : Bool)
+                                                                                                                               20)) == (0xF88#12 : (BitVec 12))) : Bool) : Bool)
                                                                                                                         then
                                                                                                                           (do
-                                                                                                                            let w__59 ← (( do
+                                                                                                                            let w__307 ← (( do
                                                                                                                               readReg SEE
                                                                                                                               )
                                                                                                                               :
                                                                                                                               SailM
                                                                                                                               Int
                                                                                                                               )
-                                                                                                                            (pure (((w__59 <b 2902) : Bool))))
+                                                                                                                            (pure (((w__307 <b 3195) : Bool))))
                                                                                                                         else
                                                                                                                           (pure false)
                                                                                                                         )
@@ -1278,65 +1169,50 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                                         SailM
                                                                                                                         Bool
                                                                                                                         )
-                                                                                                                      if (w__60 : Bool)
+                                                                                                                      if (w__308 : Bool)
                                                                                                                       then
                                                                                                                         (do
-                                                                                                                          writeReg SEE 2902
-                                                                                                                          let option_name :=
+                                                                                                                          writeReg SEE 3195
+                                                                                                                          let Rn :=
+                                                                                                                            (BitVec.slice
+                                                                                                                              __opcode
+                                                                                                                              16
+                                                                                                                              4)
+                                                                                                                          let Rt :=
+                                                                                                                            (BitVec.slice
+                                                                                                                              __opcode
+                                                                                                                              12
+                                                                                                                              4)
+                                                                                                                          let imm12 :=
                                                                                                                             (BitVec.slice
                                                                                                                               __opcode
                                                                                                                               0
-                                                                                                                              4)
-                                                                                                                          if (((((((((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                   __opcode
-                                                                                                                                                   16)])) != 1#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                   __opcode
-                                                                                                                                                   17)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                 __opcode
-                                                                                                                                                 18)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                               __opcode
-                                                                                                                                               19)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                             __opcode
-                                                                                                                                             13)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                           __opcode
-                                                                                                                                           8)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                         __opcode
-                                                                                                                                         9)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                       __opcode
-                                                                                                                                       10)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                     __opcode
-                                                                                                                                     11)])) != 1#1)) : Bool)
-                                                                                                                          then
-                                                                                                                            sailThrow ((Error_ConstrainedUnpredictable
-                                                                                                                              ()))
-                                                                                                                          else
-                                                                                                                            (do
-                                                                                                                              (decode_aarch32_instrs_DSB_T1enc_A_txt
-                                                                                                                                option_name))
+                                                                                                                              12)
+                                                                                                                          (decode_aarch32_instrs_STRB_i_T2enc_A_txt
+                                                                                                                            Rn
+                                                                                                                            Rt
+                                                                                                                            imm12)
                                                                                                                           (pure false))
                                                                                                                       else
                                                                                                                         (do
-                                                                                                                          let w__62 ← (( do
-                                                                                                                            if (((((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
+                                                                                                                          let w__310 ← (( do
+                                                                                                                            if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
                                                                                                                                      __opcode
                                                                                                                                      31
-                                                                                                                                     27)) == (0b11110#5 : (BitVec 5))) && (((Sail.BitVec.castWidth (m := 5) (Sail.BitVec.extractLsb
-                                                                                                                                       __opcode
-                                                                                                                                       25
-                                                                                                                                       21)) == (0b00100#5 : (BitVec 5))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                                                                                       __opcode
-                                                                                                                                       15
-                                                                                                                                       15)) == (0#1 : (BitVec 1))))) : Bool) : Bool)
+                                                                                                                                     20)) == (0xF80#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                                                     __opcode
+                                                                                                                                     11
+                                                                                                                                     11)) == (1#1 : (BitVec 1)))) : Bool) : Bool)
                                                                                                                             then
                                                                                                                               (do
-                                                                                                                                let w__61 ← (( do
+                                                                                                                                let w__309 ← (( do
                                                                                                                                   readReg SEE
                                                                                                                                   )
                                                                                                                                   :
                                                                                                                                   SailM
                                                                                                                                   Int
                                                                                                                                   )
-                                                                                                                                (pure (((w__61 <b 2904) : Bool))))
+                                                                                                                                (pure (((w__309 <b 3196) : Bool))))
                                                                                                                             else
                                                                                                                               (pure false)
                                                                                                                             )
@@ -1344,68 +1220,68 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                                             SailM
                                                                                                                             Bool
                                                                                                                             )
-                                                                                                                          if (w__62 : Bool)
+                                                                                                                          if (w__310 : Bool)
                                                                                                                           then
                                                                                                                             (do
-                                                                                                                              writeReg SEE 2904
-                                                                                                                              let i :=
-                                                                                                                                (BitVec.slice
-                                                                                                                                  __opcode
-                                                                                                                                  26
-                                                                                                                                  1)
-                                                                                                                              let S :=
-                                                                                                                                (BitVec.slice
-                                                                                                                                  __opcode
-                                                                                                                                  20
-                                                                                                                                  1)
+                                                                                                                              writeReg SEE 3196
                                                                                                                               let Rn :=
                                                                                                                                 (BitVec.slice
                                                                                                                                   __opcode
                                                                                                                                   16
                                                                                                                                   4)
-                                                                                                                              let imm3 :=
+                                                                                                                              let Rt :=
                                                                                                                                 (BitVec.slice
                                                                                                                                   __opcode
                                                                                                                                   12
-                                                                                                                                  3)
-                                                                                                                              let Rd :=
+                                                                                                                                  4)
+                                                                                                                              let P :=
+                                                                                                                                (BitVec.slice
+                                                                                                                                  __opcode
+                                                                                                                                  10
+                                                                                                                                  1)
+                                                                                                                              let U :=
+                                                                                                                                (BitVec.slice
+                                                                                                                                  __opcode
+                                                                                                                                  9
+                                                                                                                                  1)
+                                                                                                                              let W :=
                                                                                                                                 (BitVec.slice
                                                                                                                                   __opcode
                                                                                                                                   8
-                                                                                                                                  4)
+                                                                                                                                  1)
                                                                                                                               let imm8 :=
                                                                                                                                 (BitVec.slice
                                                                                                                                   __opcode
                                                                                                                                   0
                                                                                                                                   8)
-                                                                                                                              (decode_aarch32_instrs_EOR_i_T1enc_A_txt
-                                                                                                                                i
-                                                                                                                                S
+                                                                                                                              (decode_aarch32_instrs_STRB_i_T3enc_A_txt
                                                                                                                                 Rn
-                                                                                                                                imm3
-                                                                                                                                Rd
+                                                                                                                                Rt
+                                                                                                                                P
+                                                                                                                                U
+                                                                                                                                W
                                                                                                                                 imm8)
                                                                                                                               (pure false))
                                                                                                                           else
                                                                                                                             (do
-                                                                                                                              let w__64 ← (( do
-                                                                                                                                if (((((Sail.BitVec.castWidth (m := 11) (Sail.BitVec.extractLsb
+                                                                                                                              let w__312 ← (( do
+                                                                                                                                if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
                                                                                                                                          __opcode
                                                                                                                                          31
-                                                                                                                                         21)) == (0b11101010100#11 : (BitVec 11))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                                                         20)) == (0xF80#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 6) (Sail.BitVec.extractLsb
                                                                                                                                          __opcode
-                                                                                                                                         15
-                                                                                                                                         15)) == (0#1 : (BitVec 1)))) : Bool) : Bool)
+                                                                                                                                         11
+                                                                                                                                         6)) == (0b000000#6 : (BitVec 6)))) : Bool) : Bool)
                                                                                                                                 then
                                                                                                                                   (do
-                                                                                                                                    let w__63 ← (( do
+                                                                                                                                    let w__311 ← (( do
                                                                                                                                       readReg SEE
                                                                                                                                       )
                                                                                                                                       :
                                                                                                                                       SailM
                                                                                                                                       Int
                                                                                                                                       )
-                                                                                                                                    (pure (((w__63 <b 2907) : Bool))))
+                                                                                                                                    (pure (((w__311 <b 3199) : Bool))))
                                                                                                                                 else
                                                                                                                                   (pure false)
                                                                                                                                 )
@@ -1413,36 +1289,21 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                                                 SailM
                                                                                                                                 Bool
                                                                                                                                 )
-                                                                                                                              if (w__64 : Bool)
+                                                                                                                              if (w__312 : Bool)
                                                                                                                               then
                                                                                                                                 (do
-                                                                                                                                  writeReg SEE 2907
-                                                                                                                                  let S :=
-                                                                                                                                    (BitVec.slice
-                                                                                                                                      __opcode
-                                                                                                                                      20
-                                                                                                                                      1)
+                                                                                                                                  writeReg SEE 3199
                                                                                                                                   let Rn :=
                                                                                                                                     (BitVec.slice
                                                                                                                                       __opcode
                                                                                                                                       16
                                                                                                                                       4)
-                                                                                                                                  let imm3 :=
+                                                                                                                                  let Rt :=
                                                                                                                                     (BitVec.slice
                                                                                                                                       __opcode
                                                                                                                                       12
-                                                                                                                                      3)
-                                                                                                                                  let Rd :=
-                                                                                                                                    (BitVec.slice
-                                                                                                                                      __opcode
-                                                                                                                                      8
                                                                                                                                       4)
                                                                                                                                   let imm2 :=
-                                                                                                                                    (BitVec.slice
-                                                                                                                                      __opcode
-                                                                                                                                      6
-                                                                                                                                      2)
-                                                                                                                                  let stype :=
                                                                                                                                     (BitVec.slice
                                                                                                                                       __opcode
                                                                                                                                       4
@@ -1452,40 +1313,32 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                                                       __opcode
                                                                                                                                       0
                                                                                                                                       4)
-                                                                                                                                  if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                           __opcode
-                                                                                                                                           15)])) != 0#1) : Bool)
-                                                                                                                                  then
-                                                                                                                                    sailThrow ((Error_ConstrainedUnpredictable
-                                                                                                                                      ()))
-                                                                                                                                  else
-                                                                                                                                    (do
-                                                                                                                                      (decode_aarch32_instrs_EOR_r_T2enc_A_txt
-                                                                                                                                        S
-                                                                                                                                        Rn
-                                                                                                                                        imm3
-                                                                                                                                        Rd
-                                                                                                                                        imm2
-                                                                                                                                        stype
-                                                                                                                                        Rm))
+                                                                                                                                  (decode_aarch32_instrs_STRB_r_T2enc_A_txt
+                                                                                                                                    Rn
+                                                                                                                                    Rt
+                                                                                                                                    imm2
+                                                                                                                                    Rm)
                                                                                                                                   (pure false))
                                                                                                                               else
                                                                                                                                 (do
-                                                                                                                                  let w__66 ← (( do
-                                                                                                                                    if ((((Sail.BitVec.castWidth (m := 28) (Sail.BitVec.extractLsb
-                                                                                                                                           __opcode
-                                                                                                                                           31
-                                                                                                                                           4)) == (0xF3BF8F6#28 : (BitVec 28))) : Bool) : Bool)
+                                                                                                                                  let w__314 ← (( do
+                                                                                                                                    if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                             __opcode
+                                                                                                                                             31
+                                                                                                                                             20)) == (0xF80#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                                                                             __opcode
+                                                                                                                                             11
+                                                                                                                                             8)) == (0xE#4 : (BitVec 4)))) : Bool) : Bool)
                                                                                                                                     then
                                                                                                                                       (do
-                                                                                                                                        let w__65 ← (( do
+                                                                                                                                        let w__313 ← (( do
                                                                                                                                           readReg SEE
                                                                                                                                           )
                                                                                                                                           :
                                                                                                                                           SailM
                                                                                                                                           Int
                                                                                                                                           )
-                                                                                                                                        (pure (((w__65 <b 2910) : Bool))))
+                                                                                                                                        (pure (((w__313 <b 3202) : Bool))))
                                                                                                                                     else
                                                                                                                                       (pure false)
                                                                                                                                     )
@@ -1493,68 +1346,53 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                                                     SailM
                                                                                                                                     Bool
                                                                                                                                     )
-                                                                                                                                  if (w__66 : Bool)
+                                                                                                                                  if (w__314 : Bool)
                                                                                                                                   then
                                                                                                                                     (do
-                                                                                                                                      writeReg SEE 2910
-                                                                                                                                      let option_name :=
+                                                                                                                                      writeReg SEE 3202
+                                                                                                                                      let Rn :=
+                                                                                                                                        (BitVec.slice
+                                                                                                                                          __opcode
+                                                                                                                                          16
+                                                                                                                                          4)
+                                                                                                                                      let Rt :=
+                                                                                                                                        (BitVec.slice
+                                                                                                                                          __opcode
+                                                                                                                                          12
+                                                                                                                                          4)
+                                                                                                                                      let imm8 :=
                                                                                                                                         (BitVec.slice
                                                                                                                                           __opcode
                                                                                                                                           0
-                                                                                                                                          4)
-                                                                                                                                      if (((((((((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                               __opcode
-                                                                                                                                                               16)])) != 1#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                               __opcode
-                                                                                                                                                               17)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                             __opcode
-                                                                                                                                                             18)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                           __opcode
-                                                                                                                                                           19)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                         __opcode
-                                                                                                                                                         13)])) != 0#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                       __opcode
-                                                                                                                                                       8)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                     __opcode
-                                                                                                                                                     9)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                   __opcode
-                                                                                                                                                   10)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
-                                                                                                                                                 __opcode
-                                                                                                                                                 11)])) != 1#1)) : Bool)
-                                                                                                                                      then
-                                                                                                                                        sailThrow ((Error_ConstrainedUnpredictable
-                                                                                                                                          ()))
-                                                                                                                                      else
-                                                                                                                                        (do
-                                                                                                                                          (decode_aarch32_instrs_ISB_T1enc_A_txt
-                                                                                                                                            option_name))
+                                                                                                                                          8)
+                                                                                                                                      (decode_aarch32_instrs_STRBT_T1enc_A_txt
+                                                                                                                                        Rn
+                                                                                                                                        Rt
+                                                                                                                                        imm8)
                                                                                                                                       (pure false))
                                                                                                                                   else
                                                                                                                                     (do
-                                                                                                                                      let w__68 ← (( do
+                                                                                                                                      let w__316 ← (( do
                                                                                                                                         if (((((Sail.BitVec.castWidth (m := 7) (Sail.BitVec.extractLsb
                                                                                                                                                  __opcode
                                                                                                                                                  31
-                                                                                                                                                 25)) == (0b1110110#7 : (BitVec 7))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                                                                 25)) == (0b1110100#7 : (BitVec 7))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
                                                                                                                                                    __opcode
                                                                                                                                                    22
-                                                                                                                                                   22)) == (0#1 : (BitVec 1))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                                                                                                     __opcode
-                                                                                                                                                     20
-                                                                                                                                                     20)) == (1#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 8) (Sail.BitVec.extractLsb
-                                                                                                                                                     __opcode
-                                                                                                                                                     15
-                                                                                                                                                     8)) == (0x5E#8 : (BitVec 8)))))) : Bool) : Bool)
+                                                                                                                                                   22)) == (1#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                                                                   __opcode
+                                                                                                                                                   20
+                                                                                                                                                   20)) == (0#1 : (BitVec 1))))) : Bool) : Bool)
                                                                                                                                         then
                                                                                                                                           (do
-                                                                                                                                            let w__67 ← (( do
+                                                                                                                                            let w__315 ← (( do
                                                                                                                                               readReg SEE
                                                                                                                                               )
                                                                                                                                               :
                                                                                                                                               SailM
                                                                                                                                               Int
                                                                                                                                               )
-                                                                                                                                            (pure (((w__67 <b 2913) : Bool))))
+                                                                                                                                            (pure (((w__315 <b 3204) : Bool))))
                                                                                                                                         else
                                                                                                                                           (pure false)
                                                                                                                                         )
@@ -1562,10 +1400,10 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                                                         SailM
                                                                                                                                         Bool
                                                                                                                                         )
-                                                                                                                                      if (w__68 : Bool)
+                                                                                                                                      if (w__316 : Bool)
                                                                                                                                       then
                                                                                                                                         (do
-                                                                                                                                          writeReg SEE 2913
+                                                                                                                                          writeReg SEE 3204
                                                                                                                                           let P :=
                                                                                                                                             (BitVec.slice
                                                                                                                                               __opcode
@@ -1586,41 +1424,47 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                                                               __opcode
                                                                                                                                               16
                                                                                                                                               4)
+                                                                                                                                          let Rt :=
+                                                                                                                                            (BitVec.slice
+                                                                                                                                              __opcode
+                                                                                                                                              12
+                                                                                                                                              4)
+                                                                                                                                          let Rt2 :=
+                                                                                                                                            (BitVec.slice
+                                                                                                                                              __opcode
+                                                                                                                                              8
+                                                                                                                                              4)
                                                                                                                                           let imm8 :=
                                                                                                                                             (BitVec.slice
                                                                                                                                               __opcode
                                                                                                                                               0
                                                                                                                                               8)
-                                                                                                                                          (decode_aarch32_instrs_LDC_i_T1enc_A_txt
+                                                                                                                                          (decode_aarch32_instrs_STRD_i_T1enc_A_txt
                                                                                                                                             P
                                                                                                                                             U
                                                                                                                                             W
                                                                                                                                             Rn
+                                                                                                                                            Rt
+                                                                                                                                            Rt2
                                                                                                                                             imm8)
                                                                                                                                           (pure false))
                                                                                                                                       else
                                                                                                                                         (do
-                                                                                                                                          let w__70 ← (( do
-                                                                                                                                            if (((((Sail.BitVec.castWidth (m := 7) (Sail.BitVec.extractLsb
-                                                                                                                                                     __opcode
-                                                                                                                                                     31
-                                                                                                                                                     25)) == (0b1110110#7 : (BitVec 7))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
-                                                                                                                                                       __opcode
-                                                                                                                                                       22
-                                                                                                                                                       22)) == (0#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 13) (Sail.BitVec.extractLsb
-                                                                                                                                                       __opcode
-                                                                                                                                                       20
-                                                                                                                                                       8)) == (0b1111101011110#13 : (BitVec 13))))) : Bool) : Bool)
+                                                                                                                                          let w__318 ← (( do
+                                                                                                                                            if ((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                                   __opcode
+                                                                                                                                                   31
+                                                                                                                                                   20)) == (0xE84#12 : (BitVec 12))) : Bool) : Bool)
                                                                                                                                             then
                                                                                                                                               (do
-                                                                                                                                                let w__69 ← (( do
+                                                                                                                                                let w__317 ← (( do
                                                                                                                                                   readReg SEE
                                                                                                                                                   )
                                                                                                                                                   :
                                                                                                                                                   SailM
                                                                                                                                                   Int
                                                                                                                                                   )
-                                                                                                                                                (pure (((w__69 <b 2915) : Bool))))
+                                                                                                                                                (pure (((w__317 <b 3207) : Bool))))
                                                                                                                                             else
                                                                                                                                               (pure false)
                                                                                                                                             )
@@ -1628,38 +1472,624 @@ def __DecodeT32__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
                                                                                                                                             SailM
                                                                                                                                             Bool
                                                                                                                                             )
-                                                                                                                                          if (w__70 : Bool)
+                                                                                                                                          if (w__318 : Bool)
                                                                                                                                           then
                                                                                                                                             (do
-                                                                                                                                              writeReg SEE 2915
-                                                                                                                                              let P :=
+                                                                                                                                              writeReg SEE 3207
+                                                                                                                                              let Rn :=
                                                                                                                                                 (BitVec.slice
                                                                                                                                                   __opcode
-                                                                                                                                                  24
-                                                                                                                                                  1)
-                                                                                                                                              let U :=
+                                                                                                                                                  16
+                                                                                                                                                  4)
+                                                                                                                                              let Rt :=
                                                                                                                                                 (BitVec.slice
                                                                                                                                                   __opcode
-                                                                                                                                                  23
-                                                                                                                                                  1)
-                                                                                                                                              let W :=
+                                                                                                                                                  12
+                                                                                                                                                  4)
+                                                                                                                                              let Rd :=
                                                                                                                                                 (BitVec.slice
                                                                                                                                                   __opcode
-                                                                                                                                                  21
-                                                                                                                                                  1)
+                                                                                                                                                  8
+                                                                                                                                                  4)
                                                                                                                                               let imm8 :=
                                                                                                                                                 (BitVec.slice
                                                                                                                                                   __opcode
                                                                                                                                                   0
                                                                                                                                                   8)
-                                                                                                                                              (decode_aarch32_instrs_LDC_l_T1enc_A_txt
-                                                                                                                                                P
-                                                                                                                                                U
-                                                                                                                                                W
+                                                                                                                                              (decode_aarch32_instrs_STREX_T1enc_A_txt
+                                                                                                                                                Rn
+                                                                                                                                                Rt
+                                                                                                                                                Rd
                                                                                                                                                 imm8)
                                                                                                                                               (pure false))
                                                                                                                                           else
-                                                                                                                                            (pure true)))))))))))))))))))))))))))))))))))
+                                                                                                                                            (do
+                                                                                                                                              let w__320 ← (( do
+                                                                                                                                                if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                                         __opcode
+                                                                                                                                                         31
+                                                                                                                                                         20)) == (0xE8C#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 8) (Sail.BitVec.extractLsb
+                                                                                                                                                         __opcode
+                                                                                                                                                         11
+                                                                                                                                                         4)) == (0xF4#8 : (BitVec 8)))) : Bool) : Bool)
+                                                                                                                                                then
+                                                                                                                                                  (do
+                                                                                                                                                    let w__319 ← (( do
+                                                                                                                                                      readReg SEE
+                                                                                                                                                      )
+                                                                                                                                                      :
+                                                                                                                                                      SailM
+                                                                                                                                                      Int
+                                                                                                                                                      )
+                                                                                                                                                    (pure (((w__319 <b 3209) : Bool))))
+                                                                                                                                                else
+                                                                                                                                                  (pure false)
+                                                                                                                                                )
+                                                                                                                                                :
+                                                                                                                                                SailM
+                                                                                                                                                Bool
+                                                                                                                                                )
+                                                                                                                                              if (w__320 : Bool)
+                                                                                                                                              then
+                                                                                                                                                (do
+                                                                                                                                                  writeReg SEE 3209
+                                                                                                                                                  let Rn :=
+                                                                                                                                                    (BitVec.slice
+                                                                                                                                                      __opcode
+                                                                                                                                                      16
+                                                                                                                                                      4)
+                                                                                                                                                  let Rt :=
+                                                                                                                                                    (BitVec.slice
+                                                                                                                                                      __opcode
+                                                                                                                                                      12
+                                                                                                                                                      4)
+                                                                                                                                                  let Rd :=
+                                                                                                                                                    (BitVec.slice
+                                                                                                                                                      __opcode
+                                                                                                                                                      0
+                                                                                                                                                      4)
+                                                                                                                                                  if ((((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                                                                                 __opcode
+                                                                                                                                                                 8)])) != 1#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                                                                                 __opcode
+                                                                                                                                                                 9)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                                                                               __opcode
+                                                                                                                                                               10)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                                                                             __opcode
+                                                                                                                                                             11)])) != 1#1)) : Bool)
+                                                                                                                                                  then
+                                                                                                                                                    sailThrow ((Error_ConstrainedUnpredictable
+                                                                                                                                                      ()))
+                                                                                                                                                  else
+                                                                                                                                                    (do
+                                                                                                                                                      (decode_aarch32_instrs_STREXB_T1enc_A_txt
+                                                                                                                                                        Rn
+                                                                                                                                                        Rt
+                                                                                                                                                        Rd))
+                                                                                                                                                  (pure false))
+                                                                                                                                              else
+                                                                                                                                                (do
+                                                                                                                                                  let w__322 ← (( do
+                                                                                                                                                    if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                                             __opcode
+                                                                                                                                                             31
+                                                                                                                                                             20)) == (0xE8C#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                                                                                             __opcode
+                                                                                                                                                             7
+                                                                                                                                                             4)) == (0x7#4 : (BitVec 4)))) : Bool) : Bool)
+                                                                                                                                                    then
+                                                                                                                                                      (do
+                                                                                                                                                        let w__321 ← (( do
+                                                                                                                                                          readReg SEE
+                                                                                                                                                          )
+                                                                                                                                                          :
+                                                                                                                                                          SailM
+                                                                                                                                                          Int
+                                                                                                                                                          )
+                                                                                                                                                        (pure (((w__321 <b 3211) : Bool))))
+                                                                                                                                                    else
+                                                                                                                                                      (pure false)
+                                                                                                                                                    )
+                                                                                                                                                    :
+                                                                                                                                                    SailM
+                                                                                                                                                    Bool
+                                                                                                                                                    )
+                                                                                                                                                  if (w__322 : Bool)
+                                                                                                                                                  then
+                                                                                                                                                    (do
+                                                                                                                                                      writeReg SEE 3211
+                                                                                                                                                      let Rn :=
+                                                                                                                                                        (BitVec.slice
+                                                                                                                                                          __opcode
+                                                                                                                                                          16
+                                                                                                                                                          4)
+                                                                                                                                                      let Rt :=
+                                                                                                                                                        (BitVec.slice
+                                                                                                                                                          __opcode
+                                                                                                                                                          12
+                                                                                                                                                          4)
+                                                                                                                                                      let Rt2 :=
+                                                                                                                                                        (BitVec.slice
+                                                                                                                                                          __opcode
+                                                                                                                                                          8
+                                                                                                                                                          4)
+                                                                                                                                                      let Rd :=
+                                                                                                                                                        (BitVec.slice
+                                                                                                                                                          __opcode
+                                                                                                                                                          0
+                                                                                                                                                          4)
+                                                                                                                                                      (decode_aarch32_instrs_STREXD_T1enc_A_txt
+                                                                                                                                                        Rn
+                                                                                                                                                        Rt
+                                                                                                                                                        Rt2
+                                                                                                                                                        Rd)
+                                                                                                                                                      (pure false))
+                                                                                                                                                  else
+                                                                                                                                                    (do
+                                                                                                                                                      let w__324 ← (( do
+                                                                                                                                                        if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                                                 __opcode
+                                                                                                                                                                 31
+                                                                                                                                                                 20)) == (0xE8C#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 8) (Sail.BitVec.extractLsb
+                                                                                                                                                                 __opcode
+                                                                                                                                                                 11
+                                                                                                                                                                 4)) == (0xF5#8 : (BitVec 8)))) : Bool) : Bool)
+                                                                                                                                                        then
+                                                                                                                                                          (do
+                                                                                                                                                            let w__323 ← (( do
+                                                                                                                                                              readReg SEE
+                                                                                                                                                              )
+                                                                                                                                                              :
+                                                                                                                                                              SailM
+                                                                                                                                                              Int
+                                                                                                                                                              )
+                                                                                                                                                            (pure (((w__323 <b 3213) : Bool))))
+                                                                                                                                                        else
+                                                                                                                                                          (pure false)
+                                                                                                                                                        )
+                                                                                                                                                        :
+                                                                                                                                                        SailM
+                                                                                                                                                        Bool
+                                                                                                                                                        )
+                                                                                                                                                      if (w__324 : Bool)
+                                                                                                                                                      then
+                                                                                                                                                        (do
+                                                                                                                                                          writeReg SEE 3213
+                                                                                                                                                          let Rn :=
+                                                                                                                                                            (BitVec.slice
+                                                                                                                                                              __opcode
+                                                                                                                                                              16
+                                                                                                                                                              4)
+                                                                                                                                                          let Rt :=
+                                                                                                                                                            (BitVec.slice
+                                                                                                                                                              __opcode
+                                                                                                                                                              12
+                                                                                                                                                              4)
+                                                                                                                                                          let Rd :=
+                                                                                                                                                            (BitVec.slice
+                                                                                                                                                              __opcode
+                                                                                                                                                              0
+                                                                                                                                                              4)
+                                                                                                                                                          if ((((((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                                                                                         __opcode
+                                                                                                                                                                         8)])) != 1#1) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                                                                                         __opcode
+                                                                                                                                                                         9)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                                                                                       __opcode
+                                                                                                                                                                       10)])) != 1#1)) || ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access
+                                                                                                                                                                     __opcode
+                                                                                                                                                                     11)])) != 1#1)) : Bool)
+                                                                                                                                                          then
+                                                                                                                                                            sailThrow ((Error_ConstrainedUnpredictable
+                                                                                                                                                              ()))
+                                                                                                                                                          else
+                                                                                                                                                            (do
+                                                                                                                                                              (decode_aarch32_instrs_STREXH_T1enc_A_txt
+                                                                                                                                                                Rn
+                                                                                                                                                                Rt
+                                                                                                                                                                Rd))
+                                                                                                                                                          (pure false))
+                                                                                                                                                      else
+                                                                                                                                                        (do
+                                                                                                                                                          let w__326 ← (( do
+                                                                                                                                                            if ((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                                                   __opcode
+                                                                                                                                                                   31
+                                                                                                                                                                   20)) == (0xF8A#12 : (BitVec 12))) : Bool) : Bool)
+                                                                                                                                                            then
+                                                                                                                                                              (do
+                                                                                                                                                                let w__325 ← (( do
+                                                                                                                                                                  readReg SEE
+                                                                                                                                                                  )
+                                                                                                                                                                  :
+                                                                                                                                                                  SailM
+                                                                                                                                                                  Int
+                                                                                                                                                                  )
+                                                                                                                                                                (pure (((w__325 <b 3216) : Bool))))
+                                                                                                                                                            else
+                                                                                                                                                              (pure false)
+                                                                                                                                                            )
+                                                                                                                                                            :
+                                                                                                                                                            SailM
+                                                                                                                                                            Bool
+                                                                                                                                                            )
+                                                                                                                                                          if (w__326 : Bool)
+                                                                                                                                                          then
+                                                                                                                                                            (do
+                                                                                                                                                              writeReg SEE 3216
+                                                                                                                                                              let Rn :=
+                                                                                                                                                                (BitVec.slice
+                                                                                                                                                                  __opcode
+                                                                                                                                                                  16
+                                                                                                                                                                  4)
+                                                                                                                                                              let Rt :=
+                                                                                                                                                                (BitVec.slice
+                                                                                                                                                                  __opcode
+                                                                                                                                                                  12
+                                                                                                                                                                  4)
+                                                                                                                                                              let imm12 :=
+                                                                                                                                                                (BitVec.slice
+                                                                                                                                                                  __opcode
+                                                                                                                                                                  0
+                                                                                                                                                                  12)
+                                                                                                                                                              (decode_aarch32_instrs_STRH_i_T2enc_A_txt
+                                                                                                                                                                Rn
+                                                                                                                                                                Rt
+                                                                                                                                                                imm12)
+                                                                                                                                                              (pure false))
+                                                                                                                                                          else
+                                                                                                                                                            (do
+                                                                                                                                                              let w__328 ← (( do
+                                                                                                                                                                if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                                                         __opcode
+                                                                                                                                                                         31
+                                                                                                                                                                         20)) == (0xF82#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                                                                                         __opcode
+                                                                                                                                                                         11
+                                                                                                                                                                         11)) == (1#1 : (BitVec 1)))) : Bool) : Bool)
+                                                                                                                                                                then
+                                                                                                                                                                  (do
+                                                                                                                                                                    let w__327 ← (( do
+                                                                                                                                                                      readReg SEE
+                                                                                                                                                                      )
+                                                                                                                                                                      :
+                                                                                                                                                                      SailM
+                                                                                                                                                                      Int
+                                                                                                                                                                      )
+                                                                                                                                                                    (pure (((w__327 <b 3217) : Bool))))
+                                                                                                                                                                else
+                                                                                                                                                                  (pure false)
+                                                                                                                                                                )
+                                                                                                                                                                :
+                                                                                                                                                                SailM
+                                                                                                                                                                Bool
+                                                                                                                                                                )
+                                                                                                                                                              if (w__328 : Bool)
+                                                                                                                                                              then
+                                                                                                                                                                (do
+                                                                                                                                                                  writeReg SEE 3217
+                                                                                                                                                                  let Rn :=
+                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                      __opcode
+                                                                                                                                                                      16
+                                                                                                                                                                      4)
+                                                                                                                                                                  let Rt :=
+                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                      __opcode
+                                                                                                                                                                      12
+                                                                                                                                                                      4)
+                                                                                                                                                                  let P :=
+                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                      __opcode
+                                                                                                                                                                      10
+                                                                                                                                                                      1)
+                                                                                                                                                                  let U :=
+                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                      __opcode
+                                                                                                                                                                      9
+                                                                                                                                                                      1)
+                                                                                                                                                                  let W :=
+                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                      __opcode
+                                                                                                                                                                      8
+                                                                                                                                                                      1)
+                                                                                                                                                                  let imm8 :=
+                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                      __opcode
+                                                                                                                                                                      0
+                                                                                                                                                                      8)
+                                                                                                                                                                  (decode_aarch32_instrs_STRH_i_T3enc_A_txt
+                                                                                                                                                                    Rn
+                                                                                                                                                                    Rt
+                                                                                                                                                                    P
+                                                                                                                                                                    U
+                                                                                                                                                                    W
+                                                                                                                                                                    imm8)
+                                                                                                                                                                  (pure false))
+                                                                                                                                                              else
+                                                                                                                                                                (do
+                                                                                                                                                                  let w__330 ← (( do
+                                                                                                                                                                    if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                                                             __opcode
+                                                                                                                                                                             31
+                                                                                                                                                                             20)) == (0xF82#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 6) (Sail.BitVec.extractLsb
+                                                                                                                                                                             __opcode
+                                                                                                                                                                             11
+                                                                                                                                                                             6)) == (0b000000#6 : (BitVec 6)))) : Bool) : Bool)
+                                                                                                                                                                    then
+                                                                                                                                                                      (do
+                                                                                                                                                                        let w__329 ← (( do
+                                                                                                                                                                          readReg SEE
+                                                                                                                                                                          )
+                                                                                                                                                                          :
+                                                                                                                                                                          SailM
+                                                                                                                                                                          Int
+                                                                                                                                                                          )
+                                                                                                                                                                        (pure (((w__329 <b 3220) : Bool))))
+                                                                                                                                                                    else
+                                                                                                                                                                      (pure false)
+                                                                                                                                                                    )
+                                                                                                                                                                    :
+                                                                                                                                                                    SailM
+                                                                                                                                                                    Bool
+                                                                                                                                                                    )
+                                                                                                                                                                  if (w__330 : Bool)
+                                                                                                                                                                  then
+                                                                                                                                                                    (do
+                                                                                                                                                                      writeReg SEE 3220
+                                                                                                                                                                      let Rn :=
+                                                                                                                                                                        (BitVec.slice
+                                                                                                                                                                          __opcode
+                                                                                                                                                                          16
+                                                                                                                                                                          4)
+                                                                                                                                                                      let Rt :=
+                                                                                                                                                                        (BitVec.slice
+                                                                                                                                                                          __opcode
+                                                                                                                                                                          12
+                                                                                                                                                                          4)
+                                                                                                                                                                      let imm2 :=
+                                                                                                                                                                        (BitVec.slice
+                                                                                                                                                                          __opcode
+                                                                                                                                                                          4
+                                                                                                                                                                          2)
+                                                                                                                                                                      let Rm :=
+                                                                                                                                                                        (BitVec.slice
+                                                                                                                                                                          __opcode
+                                                                                                                                                                          0
+                                                                                                                                                                          4)
+                                                                                                                                                                      (decode_aarch32_instrs_STRH_r_T2enc_A_txt
+                                                                                                                                                                        Rn
+                                                                                                                                                                        Rt
+                                                                                                                                                                        imm2
+                                                                                                                                                                        Rm)
+                                                                                                                                                                      (pure false))
+                                                                                                                                                                  else
+                                                                                                                                                                    (do
+                                                                                                                                                                      let w__332 ← (( do
+                                                                                                                                                                        if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                                                                 __opcode
+                                                                                                                                                                                 31
+                                                                                                                                                                                 20)) == (0xF82#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
+                                                                                                                                                                                 __opcode
+                                                                                                                                                                                 11
+                                                                                                                                                                                 8)) == (0xE#4 : (BitVec 4)))) : Bool) : Bool)
+                                                                                                                                                                        then
+                                                                                                                                                                          (do
+                                                                                                                                                                            let w__331 ← (( do
+                                                                                                                                                                              readReg SEE
+                                                                                                                                                                              )
+                                                                                                                                                                              :
+                                                                                                                                                                              SailM
+                                                                                                                                                                              Int
+                                                                                                                                                                              )
+                                                                                                                                                                            (pure (((w__331 <b 3223) : Bool))))
+                                                                                                                                                                        else
+                                                                                                                                                                          (pure false)
+                                                                                                                                                                        )
+                                                                                                                                                                        :
+                                                                                                                                                                        SailM
+                                                                                                                                                                        Bool
+                                                                                                                                                                        )
+                                                                                                                                                                      if (w__332 : Bool)
+                                                                                                                                                                      then
+                                                                                                                                                                        (do
+                                                                                                                                                                          writeReg SEE 3223
+                                                                                                                                                                          let Rn :=
+                                                                                                                                                                            (BitVec.slice
+                                                                                                                                                                              __opcode
+                                                                                                                                                                              16
+                                                                                                                                                                              4)
+                                                                                                                                                                          let Rt :=
+                                                                                                                                                                            (BitVec.slice
+                                                                                                                                                                              __opcode
+                                                                                                                                                                              12
+                                                                                                                                                                              4)
+                                                                                                                                                                          let imm8 :=
+                                                                                                                                                                            (BitVec.slice
+                                                                                                                                                                              __opcode
+                                                                                                                                                                              0
+                                                                                                                                                                              8)
+                                                                                                                                                                          (decode_aarch32_instrs_STRHT_T1enc_A_txt
+                                                                                                                                                                            Rn
+                                                                                                                                                                            Rt
+                                                                                                                                                                            imm8)
+                                                                                                                                                                          (pure false))
+                                                                                                                                                                      else
+                                                                                                                                                                        (do
+                                                                                                                                                                          let w__334 ← (( do
+                                                                                                                                                                            if ((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                                                                   __opcode
+                                                                                                                                                                                   31
+                                                                                                                                                                                   20)) == (0xF8C#12 : (BitVec 12))) : Bool) : Bool)
+                                                                                                                                                                            then
+                                                                                                                                                                              (do
+                                                                                                                                                                                let w__333 ← (( do
+                                                                                                                                                                                  readReg SEE
+                                                                                                                                                                                  )
+                                                                                                                                                                                  :
+                                                                                                                                                                                  SailM
+                                                                                                                                                                                  Int
+                                                                                                                                                                                  )
+                                                                                                                                                                                (pure (((w__333 <b 3227) : Bool))))
+                                                                                                                                                                            else
+                                                                                                                                                                              (pure false)
+                                                                                                                                                                            )
+                                                                                                                                                                            :
+                                                                                                                                                                            SailM
+                                                                                                                                                                            Bool
+                                                                                                                                                                            )
+                                                                                                                                                                          if (w__334 : Bool)
+                                                                                                                                                                          then
+                                                                                                                                                                            (do
+                                                                                                                                                                              writeReg SEE 3227
+                                                                                                                                                                              let Rn :=
+                                                                                                                                                                                (BitVec.slice
+                                                                                                                                                                                  __opcode
+                                                                                                                                                                                  16
+                                                                                                                                                                                  4)
+                                                                                                                                                                              let Rt :=
+                                                                                                                                                                                (BitVec.slice
+                                                                                                                                                                                  __opcode
+                                                                                                                                                                                  12
+                                                                                                                                                                                  4)
+                                                                                                                                                                              let imm12 :=
+                                                                                                                                                                                (BitVec.slice
+                                                                                                                                                                                  __opcode
+                                                                                                                                                                                  0
+                                                                                                                                                                                  12)
+                                                                                                                                                                              (decode_aarch32_instrs_STR_i_T3enc_A_txt
+                                                                                                                                                                                Rn
+                                                                                                                                                                                Rt
+                                                                                                                                                                                imm12)
+                                                                                                                                                                              (pure false))
+                                                                                                                                                                          else
+                                                                                                                                                                            (do
+                                                                                                                                                                              let w__336 ← (( do
+                                                                                                                                                                                if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                                                                         __opcode
+                                                                                                                                                                                         31
+                                                                                                                                                                                         20)) == (0xF84#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
+                                                                                                                                                                                         __opcode
+                                                                                                                                                                                         11
+                                                                                                                                                                                         11)) == (1#1 : (BitVec 1)))) : Bool) : Bool)
+                                                                                                                                                                                then
+                                                                                                                                                                                  (do
+                                                                                                                                                                                    let w__335 ← (( do
+                                                                                                                                                                                      readReg SEE
+                                                                                                                                                                                      )
+                                                                                                                                                                                      :
+                                                                                                                                                                                      SailM
+                                                                                                                                                                                      Int
+                                                                                                                                                                                      )
+                                                                                                                                                                                    (pure (((w__335 <b 3228) : Bool))))
+                                                                                                                                                                                else
+                                                                                                                                                                                  (pure false)
+                                                                                                                                                                                )
+                                                                                                                                                                                :
+                                                                                                                                                                                SailM
+                                                                                                                                                                                Bool
+                                                                                                                                                                                )
+                                                                                                                                                                              if (w__336 : Bool)
+                                                                                                                                                                              then
+                                                                                                                                                                                (do
+                                                                                                                                                                                  writeReg SEE 3228
+                                                                                                                                                                                  let Rn :=
+                                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                                      __opcode
+                                                                                                                                                                                      16
+                                                                                                                                                                                      4)
+                                                                                                                                                                                  let Rt :=
+                                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                                      __opcode
+                                                                                                                                                                                      12
+                                                                                                                                                                                      4)
+                                                                                                                                                                                  let P :=
+                                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                                      __opcode
+                                                                                                                                                                                      10
+                                                                                                                                                                                      1)
+                                                                                                                                                                                  let U :=
+                                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                                      __opcode
+                                                                                                                                                                                      9
+                                                                                                                                                                                      1)
+                                                                                                                                                                                  let W :=
+                                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                                      __opcode
+                                                                                                                                                                                      8
+                                                                                                                                                                                      1)
+                                                                                                                                                                                  let imm8 :=
+                                                                                                                                                                                    (BitVec.slice
+                                                                                                                                                                                      __opcode
+                                                                                                                                                                                      0
+                                                                                                                                                                                      8)
+                                                                                                                                                                                  (decode_aarch32_instrs_STR_i_T4enc_A_txt
+                                                                                                                                                                                    Rn
+                                                                                                                                                                                    Rt
+                                                                                                                                                                                    P
+                                                                                                                                                                                    U
+                                                                                                                                                                                    W
+                                                                                                                                                                                    imm8)
+                                                                                                                                                                                  (pure false))
+                                                                                                                                                                              else
+                                                                                                                                                                                (do
+                                                                                                                                                                                  let w__338 ← (( do
+                                                                                                                                                                                    if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
+                                                                                                                                                                                             __opcode
+                                                                                                                                                                                             31
+                                                                                                                                                                                             20)) == (0xF84#12 : (BitVec 12))) && ((Sail.BitVec.castWidth (m := 6) (Sail.BitVec.extractLsb
+                                                                                                                                                                                             __opcode
+                                                                                                                                                                                             11
+                                                                                                                                                                                             6)) == (0b000000#6 : (BitVec 6)))) : Bool) : Bool)
+                                                                                                                                                                                    then
+                                                                                                                                                                                      (do
+                                                                                                                                                                                        let w__337 ← (( do
+                                                                                                                                                                                          readReg SEE
+                                                                                                                                                                                          )
+                                                                                                                                                                                          :
+                                                                                                                                                                                          SailM
+                                                                                                                                                                                          Int
+                                                                                                                                                                                          )
+                                                                                                                                                                                        (pure (((w__337 <b 3231) : Bool))))
+                                                                                                                                                                                    else
+                                                                                                                                                                                      (pure false)
+                                                                                                                                                                                    )
+                                                                                                                                                                                    :
+                                                                                                                                                                                    SailM
+                                                                                                                                                                                    Bool
+                                                                                                                                                                                    )
+                                                                                                                                                                                  if (w__338 : Bool)
+                                                                                                                                                                                  then
+                                                                                                                                                                                    (do
+                                                                                                                                                                                      writeReg SEE 3231
+                                                                                                                                                                                      let Rn :=
+                                                                                                                                                                                        (BitVec.slice
+                                                                                                                                                                                          __opcode
+                                                                                                                                                                                          16
+                                                                                                                                                                                          4)
+                                                                                                                                                                                      let Rt :=
+                                                                                                                                                                                        (BitVec.slice
+                                                                                                                                                                                          __opcode
+                                                                                                                                                                                          12
+                                                                                                                                                                                          4)
+                                                                                                                                                                                      let imm2 :=
+                                                                                                                                                                                        (BitVec.slice
+                                                                                                                                                                                          __opcode
+                                                                                                                                                                                          4
+                                                                                                                                                                                          2)
+                                                                                                                                                                                      let Rm :=
+                                                                                                                                                                                        (BitVec.slice
+                                                                                                                                                                                          __opcode
+                                                                                                                                                                                          0
+                                                                                                                                                                                          4)
+                                                                                                                                                                                      (decode_aarch32_instrs_STR_r_T2enc_A_txt
+                                                                                                                                                                                        Rn
+                                                                                                                                                                                        Rt
+                                                                                                                                                                                        imm2
+                                                                                                                                                                                        Rm)
+                                                                                                                                                                                      (pure false))
+                                                                                                                                                                                  else
+                                                                                                                                                                                    (pure true)))))))))))))))))))))))))))))))))))))))))))))
 
 
 end ArmFull.Functions
