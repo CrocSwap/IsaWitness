@@ -1,3 +1,5 @@
+# RESOLVED (Doug D651, 2026-12-13 08:12Z: SatValid re-sign D618, docs/statements/l2-D618/)
+
 # Finding D616 (2026-12-13 04:17Z, cycle-design; confirmed by boss 04:21Z): three statements of this signed set are false
 
 This file is NOT part of the signed set (`SHA256SUMS` here is unchanged). It records a finding against it.
