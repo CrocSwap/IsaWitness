@@ -67,7 +67,6 @@ theorem card_of_exports
     [IsaWitness.ModelIface.Step.StepFacts]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryLivenessFetchKind.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
     [IsaWitness.Forms.Open @CensusEncQV2 S3FormV]
     [IsaWitness.Forms.Export.Inventory.MissingSysValid @CensusEncQV2 S3FormV]
