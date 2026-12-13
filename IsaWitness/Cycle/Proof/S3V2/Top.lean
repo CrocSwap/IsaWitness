@@ -459,25 +459,6 @@ private theorem restore_perm {A B : List Loc} (hp : A.Perm B) (hA : A.Pairwise D
     hp hA a r
 end IsaWitness.Std.Exception
 
--- v10 IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2:676
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView
-set_option autoImplicit false
-private theorem prog_runOK_execInv : ∀ {E : State → Prop} {ws : List Loc} {cs : List CallKind} {rks
-    : List RaiseKind}
-    {Q : ∀ {α : Type}, State → Call α → Prop} (sX : State) (W : Footprint)
-    (hWd : W.Pairwise Exception.Disj) (hwW : ∀ l ∈ ws, l ∈ W) (hws : ∀ l ∈ ws, l ∈ s3DataLocs)
-    (hCall : ∀ {α : Type} (c : Call α) s, c.kind ∈ cs → ExecInvW W sX s → Q s c →
-      RunOK2 (ExecInvW W sX) (ExecW sX) E ((c.run : SailM α) s))
-    (hRaise : ∀ (e : exception) s, RaiseKind.of e ∈ rks → ExecInvW W sX s →
-      RunOK2 (ExecInvW W sX) (ExecW sX) E (.error (.User e) s : EStateM.Result _ State Unit))
-    (p : Prog) (hQ : p.ViewQuiet Exception.Iesb.entryReadLocs) (hW : p.Writes ws) (hC : p.Calls cs)
-    (hR : p.Raises rks) (hCh : p.DrawsSafe) (hA : p.CallArgs Q (fun _ => True)), ∀ s, ExecInvW W sX
-        s → RunOK (ExecW sX) E (p.run s) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.prog_runOK_execInv
-end IsaWitness.Std.Cycle.Proof
-
 -- v10 IsaWitness.Std.Cycle.Proof.DcVa.Leaves:37
 namespace IsaWitness.Std.Cycle.Proof.DcVa
 open Sail ArmFull ArmFull.Functions
@@ -502,190 +483,6 @@ private theorem zva_sysLeafOK : ∀ {W : Footprint} {sX : State} (hC : (GapCtx c
         DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc :=
   IsaWitness.Cycle.Proof.S3V2Top.Facts.zva_sysLeafOK (canon := canon)
 end IsaWitness.Std.Cycle.Proof.DcVa
-
--- v10 IsaWitness.Std.Cycle.Proof.S3ReadTagFree:633
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Mem.Store IsaWitness.Std.Regime IsaWitness.Std.Translate
-open IsaWitness.Std.Kit.Closure.UserOnly (ReadBacked)
-open IsaWitness.Std.Mem IsaWitness.Std.Regime
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Exception IsaWitness.Std.Exception.Drive
-open IsaWitness.Std.UserView.Decode
-set_option autoImplicit false
-private theorem exclReadObligationNT : ExclReadObligationNT :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.exclReadObligationNT
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3ReadTagFree:638
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Mem.Store IsaWitness.Std.Regime IsaWitness.Std.Translate
-open IsaWitness.Std.Kit.Closure.UserOnly (ReadBacked)
-open IsaWitness.Std.Mem IsaWitness.Std.Regime
-open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Exception IsaWitness.Std.Exception.Drive
-open IsaWitness.Std.UserView.Decode
-set_option autoImplicit false
-private theorem simdHalvesReadPObligationNT : SimdHalvesReadPObligationNT :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.simdHalvesReadPObligationNT
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3StoreByteCrossValue:146
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Mem.Store IsaWitness.Std.Regime IsaWitness.Std.Translate
-open IsaWitness.Std.Kit.Closure.UserOnly (ReadBacked)
-set_option autoImplicit false
-private theorem memSet2DataByteCross_runOK2V : ∀ {W : Footprint} (hW : WriteFpOK W) {sX u : State}
-    (ha64 : sX.regs.PSTATE.nRW = 0#1) (hB : DataMemoryBacked sX) (h : ExecInvW W sX u) {va : BitVec
-        64} {n : Nat}
-    {acc : AccessDescriptor} {c : Translate.Cfg} (scope : Translate.InScope u va acc c)
-    (scopes : ∀ i < n, Translate.InScope u (va + BitVec.ofNat 64 i) acc c)
-    (store : Mem.Store.StoreAcc acc) (memory : Mem.Store.MemPremises u)
-    (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
-    (value : BitVec (n * 8)) (width : n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) (pair : Bool)
-    (misaligned : IsAligned__1 va (if pair then Int.toNatChecked ((n : Int).ediv 2) else (n : Int))
-        = false)
-    (crosses : ¬ Mem.Store.inQuantity16 va n) (little : Translate.runVal (BigEndian acc.acctype) u =
-        some false)
-    (ram : ∀ i < n, ∀ aligned (t : State), t.regs = u.regs → Translate.Proof.CrossingReadMemory u c
-        acc va n t.mem →
-      Translate.Proof.StoreWalked c acc va n u.mem t.mem →
-      ∀ alt ∈ (Translate.translate c (Translate.memOf t) (Translate.accessOf acc aligned) (va +
-          BitVec.ofNat 64 i)).alts,
-        ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
-          Translate.isMMIO pa = false ∧ pa + 1 ≤ 2 ^ 56 ∧
-          ∀ j < n, ∀ a ∈ (Translate.translate c (Translate.memOf u) (Translate.accessOf acc true)
-            (va + BitVec.ofNat 64 j)).reads, ∀ k < 8, pa ≠ a + k), RunOK2 (ExecInvW W sX) (ExecW sX)
-                (ReadAbortDone W sX) (Mem_set__2 va n acc pair false value u) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.memSet2DataByteCross_runOK2V
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3StoreCall:246
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Mem IsaWitness.Std.Regime
-open IsaWitness.Std.UserView IsaWitness.Std.Exception
-set_option autoImplicit false
-private theorem memSet1_runOK2 : ∀ {W : Footprint} (hW : WriteFpOK W) {sX u : State} (ha64 :
-    sX.regs.PSTATE.nRW = 0#1)
-    (hB : DataMemoryBacked sX) (h : ExecInvW W sX u) {va : BitVec 64} {n : Nat} {acc :
-        AccessDescriptor}
-    {c : Translate.Cfg} (scope : Translate.InScope u va acc c) (store : Mem.Store.StoreAcc acc)
-    (memory : Mem.Store.MemPremises u)
-    (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
-    (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) (quantity : Mem.Store.inQuantity16 va n)
-    (little : Translate.runVal (BigEndian acc.acctype) u = some false) (v : BitVec (n * 8))
-    (ram : ∀ alt ∈ (Translate.translate c (Translate.memOf u) (Translate.accessOf acc (IsAligned__1
-        va n)) va).alts,
-      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
-        (∀ i < n, Translate.isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56)
-    (htags : ∀ t, Mem_set__1 va n acc false v u = .ok () t → t.tags = u.tags), RunOK2 (ExecInvW W
-        sX) (ExecW sX) (ReadAbortDone W sX) (Mem_set__1 va n acc false v u) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.memSet1_runOK2
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3StoreCall:262
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Mem IsaWitness.Std.Regime
-open IsaWitness.Std.UserView IsaWitness.Std.Exception
-set_option autoImplicit false
-private theorem memSet1Pair_runOK2 : ∀ {W : Footprint} (hW : WriteFpOK W) {sX u : State} (ha64 :
-    sX.regs.PSTATE.nRW = 0#1)
-    (hB : DataMemoryBacked sX) (h : ExecInvW W sX u) {va : BitVec 64} {n : Nat} {acc :
-        AccessDescriptor}
-    {c : Translate.Cfg} (scope : Translate.InScope u va acc c) (store : Mem.Store.StoreAcc acc)
-    (gpr : acc.acctype = .AccessType_GPR) (memory : Mem.Store.MemPremises u) (width : n = 8 ∨ n =
-        16)
-    (quantity : Mem.Store.inQuantity16 va n) (little : Translate.runVal (BigEndian acc.acctype) u =
-        some false)
-    (v : BitVec (n * 8))
-    (ram : ∀ alt ∈ (Translate.translate c (Translate.memOf u)
-      (Translate.accessOf acc (Mem.Store.isAligned va (n / 2))) va).alts,
-      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
-        (∀ i < n, Translate.isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56)
-    (htags : ∀ t, Mem_set__1 va n acc true v u = .ok () t → t.tags = u.tags), RunOK2 (ExecInvW W sX)
-        (ExecW sX) (ReadAbortDone W sX) (Mem_set__1 va n acc true v u) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.memSet1Pair_runOK2
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3StoreCall:108
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Mem IsaWitness.Std.Regime
-open IsaWitness.Std.UserView IsaWitness.Std.Exception
-set_option autoImplicit false
-private theorem memSet2_runOK2 : ∀ {W : Footprint} (hW : WriteFpOK W) {sX u : State} (ha64 :
-    sX.regs.PSTATE.nRW = 0#1)
-    (hB : DataMemoryBacked sX) (h : ExecInvW W sX u) {va : BitVec 64} {n : Nat} {acc :
-        AccessDescriptor}
-    {c : Translate.Cfg} (scope : Translate.InScope u va acc c) (store : Mem.Store.StoreAcc acc)
-    (memory : Mem.Store.MemPremises u)
-    (noHalves : (acc.acctype == .AccessType_ASIMD && n == 16 && IsAligned__1 va 8) = false)
-    (width : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 ∨ n = 16) (quantity : Mem.Store.inQuantity16 va n)
-    (little : Translate.runVal (BigEndian acc.acctype) u = some false) (v : BitVec (n * 8))
-    (ram : ∀ alt ∈ (Translate.translate c (Translate.memOf u) (Translate.accessOf acc (IsAligned__1
-        va n)) va).alts,
-      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
-        (∀ i < n, Translate.isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56)
-    (htags : ∀ t, Mem_set__2 va n acc false false v u = .ok () t → t.tags = u.tags), RunOK2
-        (ExecInvW W sX) (ExecW sX) (ReadAbortDone W sX) (Mem_set__2 va n acc false false v u) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.memSet2_runOK2
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3StoreCall:180
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Mem IsaWitness.Std.Regime
-open IsaWitness.Std.UserView IsaWitness.Std.Exception
-set_option autoImplicit false
-private theorem memSet2Pair_runOK2 : ∀ {W : Footprint} (hW : WriteFpOK W) {sX u : State} (ha64 :
-    sX.regs.PSTATE.nRW = 0#1)
-    (hB : DataMemoryBacked sX) (h : ExecInvW W sX u) {va : BitVec 64} {n : Nat} {acc :
-        AccessDescriptor}
-    {c : Translate.Cfg} (scope : Translate.InScope u va acc c) (store : Mem.Store.StoreAcc acc)
-    (gpr : acc.acctype = .AccessType_GPR) (memory : Mem.Store.MemPremises u) (width : n = 8 ∨ n =
-        16)
-    (quantity : Mem.Store.inQuantity16 va n) (little : Translate.runVal (BigEndian acc.acctype) u =
-        some false)
-    (v : BitVec (n * 8))
-    (ram : ∀ alt ∈ (Translate.translate c (Translate.memOf u)
-      (Translate.accessOf acc (Mem.Store.isAligned va (n / 2))) va).alts,
-      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
-        (∀ i < n, Translate.isMMIO (pa + i) = false) ∧ pa + n ≤ 2 ^ 56)
-    (htags : ∀ t, Mem_set__2 va n acc true false v u = .ok () t → t.tags = u.tags), RunOK2 (ExecInvW
-        W sX) (ExecW sX) (ReadAbortDone W sX) (Mem_set__2 va n acc true false v u) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.memSet2Pair_runOK2
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3StoreSimd:219
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Mem.Store IsaWitness.Std.Regime
-set_option autoImplicit false
-private theorem memSet2SimdHalves_runOK2 : ∀ {W : Footprint} (hW : WriteFpOK W) {sX u : State}
-    (ha64 : sX.regs.PSTATE.nRW = 0#1) (hB : DataMemoryBacked sX) (h : ExecInvW W sX u) {va : BitVec
-        64}
-    {acc : AccessDescriptor} {c : Translate.Cfg} (scope : Translate.InScope u va acc c)
-    (store : Mem.Store.StoreAcc acc) (memory : Mem.Store.MemPremises u) (pair : Bool)
-    (eightAligned : va.toNat % 8 = 0) (simd : acc.acctype = .AccessType_ASIMD)
-    (little : Translate.runVal (BigEndian acc.acctype) u = some false) (value : BitVec 128)
-    (firstRam : ∀ alt ∈ (Translate.translate c (Translate.memOf u)
-      (Translate.accessOf acc (IsAligned__1 va (if pair then 8 else 16))) va).alts,
-      ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
-        (∀ i < 8, Translate.isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56)
-    (secondRam : ∀ low t,
-      Mem.Store.PairPost u (Translate.translate c (Translate.memOf u)
-        (Translate.accessOf acc (IsAligned__1 va (if pair then 8 else 16))) va) c.ee 8 low t →
-      Translate.InScope t (BitVec.addInt va 8) acc c ∧
-        ∀ alt ∈ (Translate.translate c (Translate.memOf t)
-          (Translate.accessOf acc (IsAligned__1 va (if pair then 8 else 16))) (BitVec.addInt va
-              8)).alts,
-          ∀ pa attrs ng gp, alt.outcome = .ok pa attrs ng gp →
-            (∀ i < 8, Translate.isMMIO (pa + i) = false) ∧ pa + 8 ≤ 2 ^ 56), RunOK2 (ExecInvW W sX)
-                (ExecW sX) (ReadAbortDone W sX) (Mem_set__2 va 16 acc pair false value u) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.memSet2SimdHalves_runOK2
-end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.Cycle.Proof.S3CallWriteV2:19
 namespace IsaWitness.Std.Cycle.Proof
@@ -796,40 +593,9 @@ private theorem prog_runOK_execInvTS_sets : ∀ {E : State → Prop} {cs : List 
       RunOK2 (ExecInvW W sX) (ExecW sX) E (.error (.User e) s : EStateM.Result _ State Unit))
     (p : Prog) (hQ : p.ViewQuietTS Exception.Iesb.entryReadLocs Term) (hW : ProgSetsSat (CensusSet
         W) p)
-    (hC : p.Calls cs) (hR : p.Raises rks) (hCh : p.DrawsSafe) (hA : p.CallArgs Q (fun _ => True)), ∀
-        s, ExecInvW W sX s → RunOK (ExecW sX) E (p.run s) :=
+    (hC : p.Calls cs) (hR : p.Raises rks) (hCh : p.DrawsSafe) (hF : p.FramesOK) (hA : p.CallArgs Q
+        (fun _ => True)), ∀ s, ExecInvW W sX s → RunOK (ExecW sX) E (p.run s) :=
   IsaWitness.Cycle.Proof.S3V2Top.Leaves.prog_runOK_execInvTS_sets
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3Exact:248
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView
-set_option autoImplicit false
-private theorem censusDataLocs_eq : censusDataLocs =
-    [.bInt .SEE, .bBitVec_8 .SPESampleSubclass, .bBitVec_2 .SPESampleClass, .bBool
-        .SPESampleSubclassValid,
-     .field .SP_EL0, .field .FPSR, .nzcv, .bBitVec_64 .SPESampleEvents, .field .SPESampleOpType,
-     .bBitVec_64 .GCSPR_EL0, .field .BTypeCompatible,
-     -- EL0-writable system state (sys forms, rows 5-8): PSTATE masks and controls (entry reads, so
-     -- T-mode only)
-     .pstate .D, .pstate .A, .pstate .I, .pstate .F, .pstate .DIT, .pstate .SSBS, .pstate .TCO,
-     .field .FPCR, .bBitVec_64 .TPIDR_EL0, .bBitVec_64 .TPIDR2_EL0,
-     .bBitVec_64 .PMCR_EL0, .bBitVec_64 .PMSELR_EL0, .bBitVec_64 .PMCCNTR_EL0, .bBitVec_64
-         .PMCNTENSET_EL0,
-     .bBitVec_64 .PMOVSCLR_EL0, .bBitVec_64 .PMCCFILTR_EL0, .bBitVec_64 .PMSWINC_EL0, .bBitVec_64
-         .PMXEVCNTR_EL0,
-     .bVector_BitVec_64_32 .PMEVCNTR_EL0, .bBitVec_64 .CNTV_CTL_EL0, .bBitVec_64 .CNTV_CVAL_EL0,
-     .bBitVec_64 .CNTP_CTL_EL0, .bBitVec_64 .CNTP_CVAL_EL0, .bInt .__clock_divider, .bInt
-         .__last_cycle_count,
-     -- exclusive monitor and wait state (ct-1)
-     .bBool .__ExclusiveMonitorSet, .bBitVec_1 .EventRegister, .bBool .IsWFEsleep, .bBool
-         .IsWFIsleep,
-     .bBitVec_32 ._DormantCtlReg, .field .RC, .bBitVec_64 .SCXTNUM_EL0, .bBitVec_64 .DBGDTRTX_EL0,
-     .bBitVec_64 .CNTHP_CTL_EL2, .bBitVec_64 .CNTHP_CVAL_EL2, .bBitVec_64 .CNTHV_CTL_EL2,
-         .bBitVec_64 .CNTHV_CVAL_EL2, .bBitVec_64 .CNTHPS_CTL_EL2, .bBitVec_64 .CNTHPS_CVAL_EL2,
-         .bBitVec_64 .CNTHVS_CTL_EL2, .bBitVec_64 .CNTHVS_CVAL_EL2] :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.censusDataLocs_eq
 end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.Cycle.Proof.S3DcClosed:12
@@ -854,6 +620,22 @@ private theorem drawsSafe_s3_free : ∀ (inv : InventoryWitnesses) (s : IsaWitne
           w.spec.cases →
         ∀ fields, (cs.prog real fields).DrawsSafe :=
   IsaWitness.Cycle.Proof.S3V2Top.Facts.drawsSafe_s3_free (canon := canon)
+end IsaWitness.Std.Cycle.Proof.S3PartTakenCensusV2
+
+-- v10 IsaWitness.Std.Cycle.Proof.S3DrawsInventoryFree:832
+namespace IsaWitness.Std.Cycle.Proof.S3PartTakenCensusV2
+open Sail ArmFull IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
+set_option maxHeartbeats 4000000
+set_option maxRecDepth 20000
+variable {canon : InventoryWitnesses} [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
+private theorem framesOk_s3_free : ∀ (inv : InventoryWitnesses) (s : IsaWitness.Std.State) (c :
+    Translate.Cfg)
+    (acc : AccessDescriptor), S3HypFullG canon inv s c acc → ∀ (f : Form) (w : FormWitness f), inv f
+        = some w →
+      ∀ (real : Type) [SailReal real] [SailReal.Laws real] (cs : Case w.spec.Fields), cs ∈
+          w.spec.cases →
+        ∀ fields, (cs.prog real fields).FramesOK :=
+  IsaWitness.Cycle.Proof.S3V2Top.Facts.framesOk_s3_free (canon := canon)
 end IsaWitness.Std.Cycle.Proof.S3PartTakenCensusV2
 
 -- v10 IsaWitness.Std.Cycle.Proof.S3El3TrapsGap:317
@@ -942,26 +724,6 @@ set_option autoImplicit false
 private theorem execInvW_featureAt_eq : ∀ {W : Footprint} {sX u : IsaWitness.Std.State}
     (hI : ExecInvW W sX u) (f : Feature), featureAt u.regs f = featureAt sX.regs f :=
   IsaWitness.Cycle.Proof.S3V2Top.Leaves.execInvW_featureAt_eq
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3PartTaken:802
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
-open IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Mem.ExclusiveMonitor IsaWitness.Std.Forms.Branch
-set_option autoImplicit false
-private theorem callT_runOK2_of_gaps : ∀ {Q : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop}
-    {W : Footprint} {sX u : IsaWitness.Std.State} {α : Type} (c : Call α) (hQ : Q u c) (hT :
-        PartTakenTerm c)
-    (sysCallsT : ∀ (field : PSTATEField) (operand : BitVec 4), Q u (.sys (.writePState field
-        operand)) →
-      RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.sys (.writePState field operand)).run u))
-    (sysRegCallsT : ∀ (op : SysOp), PartTakenTerm (Call.sys op) → (∀ f o, op ≠ .writePState f o) →
-      Q u (.sys op) → RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.sys op).run u))
-    (userSysCallsT : ∀ (op : UserSysOp), PartTakenTerm (Call.userSys op) → Q u (.userSys op) →
-      RunOK2 (ExecW sX) (ExecW sX) (CallTaken W sX) ((Call.userSys op).run u)), RunOK2 (ExecW sX)
-          (ExecW sX) (CallTaken W sX) ((c.run : SailM α) u) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.callT_runOK2_of_gaps
 end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.Cycle.Proof.S3PartTakenCensus:109
@@ -1060,29 +822,6 @@ private theorem s3_partReadyExec : (PartReadyExec canon) :=
   IsaWitness.Cycle.Proof.S3V2Top.Facts.s3_partReadyExec (canon := canon)
 end IsaWitness.Std.Cycle.Proof
 
--- v10 IsaWitness.Std.Cycle.Proof.S3TerminalCallStrict:218
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView
-set_option autoImplicit false
-private theorem prog_runOK_execInvTS : ∀ {E : State → Prop} {ws : List Loc} {cs : List CallKind}
-    {rks : List RaiseKind}
-    {Q : ∀ {α : Type}, State → Call α → Prop} {Term : ∀ {α : Type}, Call α → Prop}
-    (sX : State) (W : Footprint)
-    (hWd : W.Pairwise Exception.Disj) (hwW : ∀ l ∈ ws, l ∈ W) (hws : ∀ l ∈ ws, l ∈ s3DataLocs)
-    (hCall : ∀ {α : Type} (c : Call α) s, c.kind ∈ cs → ExecInvW W sX s → Q s c → ¬ Term c →
-      RunOK2 (ExecInvW W sX) (ExecW sX) E ((c.run : SailM α) s))
-    (hCallT : ∀ {α : Type} (c : Call α) s, c.kind ∈ cs → ExecInvW W sX s → Q s c → Term c →
-      RunOK2 (ExecW sX) (ExecW sX) E ((c.run : SailM α) s))
-    (hRaise : ∀ (e : exception) s, RaiseKind.of e ∈ rks → ExecInvW W sX s →
-      RunOK2 (ExecInvW W sX) (ExecW sX) E (.error (.User e) s : EStateM.Result _ State Unit))
-    (p : Prog) (hQ : p.ViewQuietTS Exception.Iesb.entryReadLocs Term) (hW : p.Writes ws) (hC :
-        p.Calls cs)
-    (hR : p.Raises rks) (hCh : p.DrawsSafe) (hA : p.CallArgs Q (fun _ => True)), ∀ s, ExecInvW W sX
-        s → RunOK (ExecW sX) E (p.run s) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.prog_runOK_execInvTS
-end IsaWitness.Std.Cycle.Proof
-
 -- v10 IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysGenArmPS:42
 namespace IsaWitness.Std.Cycle.Proof.SysGen
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -1121,6 +860,12 @@ theorem formRun_of_gaps_scopedCfgW {Q P S : ∀ {α : Type}, IsaWitness.Std.Stat
       ∀ (real : Type) [SailReal real] [SailReal.Laws real] (cs : Case w.spec.Fields), cs ∈
           w.spec.cases →
         ∀ fields, (cs.prog real fields).DrawsSafe)
+    (framesOk : ∀ (inv : InventoryWitnesses) (s : IsaWitness.Std.State) (c : Translate.Cfg)
+      (acc : AccessDescriptor), S3HypFullG canon inv s c acc → ∀ (f : Form) (w : FormWitness f), inv
+          f = some w →
+      ∀ (real : Type) [SailReal real] [SailReal.Laws real] (cs : Case w.spec.Fields), cs ∈
+          w.spec.cases →
+        ∀ fields, (cs.prog real fields).FramesOK)
     -- **Gap 1c (SEE-retry `ExecInvW` preservation)**: a shadowing form that raises `Error_See` from
     -- `sX`
     -- to `sExec` preserves `ExecInv` and modifies only `Register.SEE` (proved for all 3 shadowing
@@ -1418,6 +1163,7 @@ theorem formRun_of_gaps_scopedCfgW {Q P S : ∀ {α : Type}, IsaWitness.Std.Stat
       (d.witness.effects.calls_ok cs hcs real d.fields)
       (hRaisesAllowed real cs hcs d.fields)
       (drawsSafe inv s c acc H d.form d.witness hInv real cs hcs d.fields)
+      (framesOk inv s c acc H d.form d.witness hInv real cs hcs d.fields)
       (Prog.CallArgs.and (Prog.CallArgs.and (hCallArgs real cs hcs d.fields) hScope) hEsbR)
       sExec hStart
   exact hRunOK
@@ -1677,19 +1423,6 @@ private theorem sysCallsT_of_writePState : ∀ (hPS : ∀ {W : Footprint} {sX u 
   IsaWitness.Cycle.Proof.S3V2Top.Facts.sysCallsT_of_writePState (canon := canon)
 end IsaWitness.Std.Cycle.Proof
 
--- v10 IsaWitness.Std.Cycle.Proof.S3EsbWiring:72
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView
-set_option autoImplicit false
-variable {canon : InventoryWitnesses} [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
-private theorem esbCallFacts_reachExec : ∀ {inv : InventoryWitnesses} {s : State} {c :
-    Translate.Cfg} {acc : AccessDescriptor}
-    (H : S3HypG canon inv s c acc) {sF sX : State} {drawn : __InstrEnc × BitVec 32} {w : BitVec 32}
-    (hReach : ReachExec s sF sX drawn w) (h : EsbCallFacts s.regs), EsbCallFacts sX.regs :=
-  IsaWitness.Cycle.Proof.S3V2Top.Facts.esbCallFacts_reachExec (canon := canon)
-end IsaWitness.Std.Cycle.Proof
-
 -- v10 IsaWitness.Std.Cycle.Proof.S3UserSysCallsT:151
 namespace IsaWitness.Std.Cycle.Proof
 open Sail ArmFull ArmFull.Functions
@@ -1729,7 +1462,8 @@ theorem formRun_scoped_closed :
         (P := fun u c => WithWriteV2 @PartTakenQ Mem.security0 Mem.tmeFlag u c ∧ LandScopeQImp u c ∧
                            PmxevReadQ c)
         (census := S3PartTakenCensusV2.census_enc_v2) (drawsSafe :=
-            S3PartTakenCensusV2.drawsSafe_s3_free) (hP := fun u c hcfg h1 h2 =>
+            S3PartTakenCensusV2.drawsSafe_s3_free) (framesOk :=
+            S3PartTakenCensusV2.framesOk_s3_free) (hP := fun u c hcfg h1 h2 =>
             ⟨h1.1 (noDefect_of_callScope u c h2.1.1), landScopeQImp_of u c (formRunScope357 hcfg
             h2).1 h1.2, h2.2⟩)
         (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
@@ -1900,6 +1634,12 @@ theorem s3_partTaken_of_gaps2_scopedCfgW {Q P S : ∀ {α : Type}, IsaWitness.St
       ∀ (real : Type) [SailReal real] [SailReal.Laws real] (cs : Case w.spec.Fields), cs ∈
           w.spec.cases →
         ∀ fields, (cs.prog real fields).DrawsSafe)
+    (framesOk : ∀ (inv : InventoryWitnesses) (s : IsaWitness.Std.State) (c : Translate.Cfg)
+      (acc : AccessDescriptor), S3HypFullG canon inv s c acc → ∀ (f : Form) (w : FormWitness f), inv
+          f = some w →
+      ∀ (real : Type) [SailReal real] [SailReal.Laws real] (cs : Case w.spec.Fields), cs ∈
+          w.spec.cases →
+        ∀ fields, (cs.prog real fields).FramesOK)
     -- **Gap 1c (SEE-retry `ExecInvW` preservation)**: a shadowing form that raises `Error_See` from
     -- `sX`
     -- to `sExec` preserves `ExecInv` and modifies only `Register.SEE` (proved for all 3 shadowing
@@ -2197,6 +1937,7 @@ theorem s3_partTaken_of_gaps2_scopedCfgW {Q P S : ∀ {α : Type}, IsaWitness.St
       (d.witness.effects.calls_ok cs hcs real d.fields)
       (hRaisesAllowed real cs hcs d.fields)
       (drawsSafe inv s c acc H d.form d.witness hInv real cs hcs d.fields)
+      (framesOk inv s c acc H d.form d.witness hInv real cs hcs d.fields)
       (Prog.CallArgs.and (Prog.CallArgs.and (hCallArgs real cs hcs d.fields) hScope) hEsbR)
       sExec hStart
   rw [hRun] at hRunOK
@@ -2233,14 +1974,20 @@ theorem s3_partTaken_final_scoped357CfgW
       ∀ (real : Type) [SailReal real] [SailReal.Laws real] (cs : Case w.spec.Fields), cs ∈
           w.spec.cases →
         ∀ fields, (cs.prog real fields).DrawsSafe)
+    (framesOk : ∀ (inv : InventoryWitnesses) (s : IsaWitness.Std.State) (c : Translate.Cfg)
+      (acc : AccessDescriptor), S3HypFullG canon inv s c acc → ∀ (f : Form) (w : FormWitness f), inv
+          f = some w →
+      ∀ (real : Type) [SailReal real] [SailReal.Laws real] (cs : Case w.spec.Fields), cs ∈
+          w.spec.cases →
+        ∀ fields, (cs.prog real fields).FramesOK)
     (dcRes : (DcLeavesResV2 canon)) :
     (PartTakenScopedByCfg canon) @LandScopeQ357S :=
     s3_partTaken_of_gaps2_scopedCfgW (Q := @CensusEncQV2) (S := @LandScopeQ357S)
         (P := fun u c => WithWriteV2 @PartTakenQ Mem.security0 Mem.tmeFlag u c ∧ LandScopeQImp u c ∧
                            PmxevReadQ c)
-        (census := census) (drawsSafe := drawsSafe) (hP := fun u c hcfg h1 h2 =>
-            ⟨h1.1 (noDefect_of_callScope u c h2.1.1), landScopeQImp_of u c (landScopeQ357_of_S hcfg
-            h2).1 h1.2, h2.2⟩)
+        (census := census) (drawsSafe := drawsSafe) (framesOk := framesOk) (hP := fun u c hcfg h1
+            h2 => ⟨h1.1 (noDefect_of_callScope u c h2.1.1), landScopeQImp_of u c (landScopeQ357_of_S
+                    hcfg h2).1 h1.2, h2.2⟩)
         (seeRetryInv := fun H hcl hc0 hctx hrun hsee hEI =>
           S3SeeRetryFinal.seeRetryInv_of_link H.invCanon (drawsSafe _ _ _ _ H) hcl hc0 hctx hrun
               hsee hEI)
@@ -2307,7 +2054,7 @@ variable {canon : InventoryWitnesses} [IsaWitness.Cycle.Proof.S3V2Top.Facts cano
 The program scope carries the structural exclusions, including D357. -/
 theorem s3_partTaken_bound_finalV2 : (PartTakenScopedByCfg canon) @LandScopeQ357S :=
   s3_partTaken_final_scoped357CfgW S3PartTakenCensusV2.census_enc_v2
-    S3PartTakenCensusV2.drawsSafe_s3_free dcLeavesResV2_proved
+    S3PartTakenCensusV2.drawsSafe_s3_free S3PartTakenCensusV2.framesOk_s3_free dcLeavesResV2_proved
 end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.Cycle.Proof.S3EarlyEnd:53
