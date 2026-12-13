@@ -1276,4 +1276,3 @@ IsaWitness.Std.Kit.Memory.Internal.AtomicReads	IsaWitness.ModelIface.Step.Kit.Me
 IsaWitness.Std.Kit.SimdControlFacts	IsaWitness.ModelIface.Step.Kit.SimdControlFacts	l6-2	port		v10 Kit module in the Step closure; modsys: no ModelFacts statement uses it (12:34Z)
 IsaWitness.Std.Kit.SimdControlFacts.Defs	IsaWitness.ModelIface.Step.Kit.SimdControlFacts.Defs	l6-2	port		v10 Kit module in the Step closure; modsys: no ModelFacts statement uses it (12:34Z)
 IsaWitness.Std.Cycle.Proof.S5EndOfInstr	IsaWitness.ModelIface.Step.Cycle.Internal.S5EndOfInstr	cycle-design	port	15.70	CHEAP-60 S5 top (model unfolds, C9); bridge s5_endOfInstruction_holds : s5_endOfInstruction_stmt
-IsaWitness.Std.Cycle.Proof.S6Exception	IsaWitness.ModelIface.Step.Cycle.Internal.S6Exception	cycle-design	port	2.42	CHEAP-60 S6 top (model unfolds, C9); Arch facts via ArchFacts classes + new S6Frames; bridge s6_exceptionEntry_holds : s6_exceptionEntry_stmt

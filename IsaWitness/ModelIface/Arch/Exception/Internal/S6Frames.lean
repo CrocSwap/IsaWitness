@@ -30,9 +30,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.Observatio
 public import IsaWitness.ModelIface.Arch.Exception.Defs.EntryFps
 @[expose] public section
 /-!
-# IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.S6Frames
+# IsaWitness.ModelIface.Arch.Exception.Internal.S6Frames
 
-[F], NEW (SPRINT-90, D782, cycle-design): the six Arch exception-entry facts the S6 proof uses that
+NEW (SPRINT-90, D782, cycle-design; private to ModelIface.Arch): the six Arch exception-entry facts
+the S6 proof uses that
 no landed ArchFacts class states. Statements verbatim from arch/mi-p (`EntryIesbSuffix`,
 `EntryCuts`, `EntrySaveFrame`, `EntryPostFrame`, `EntryBrbeFrame`, `EntryBranchReads`);
 `EntrySeg2` is written out. Owner of the proofs:

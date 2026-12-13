@@ -10,10 +10,10 @@ import IsaWitness.ModelIface.Arch.Exception.Internal.EntrySpsrFrame
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySecurityState
 import IsaWitness.ModelIface.Arch.Exception.Internal.RepSplit
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.S6Frames
+public import IsaWitness.ModelIface.Arch.Exception.Internal.S6Frames
 import IsaWitness.ModelIface.Arch.Exception.Defs.EntryFps
 import IsaWitness.ModelIface.Arch.Exception.Internal.Head5
-import all IsaWitness.ModelIface.Arch.Exception.Internal.Entry
+import IsaWitness.ModelIface.Arch.Exception.Internal.Entry
 
 @[expose] public noncomputable section
 
