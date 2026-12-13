@@ -9,10 +9,13 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.FetchStmt
 public import IsaWitness.Cycle.Interface.Vocab
 public import IsaWitness.ModelIface.Step.Leak.Defs.LeakFacts
 public import IsaWitness.ModelIface.Step.Leak.Internal.LeakFetchND
+public import IsaWitness.ModelIface.Step.Leak.Internal.LeakNoOk
 
-/-! The `LeakFacts.Facts` instance (D809/D827). The 9 FetchND fields are proved in `LeakFetchND`
-(v10 ports). The other 8 are named OPEN fields of `OpenFacts` (D664, D840): the 3 Fault fields,
-`pcAlignmentFault_noOk` (needs the v10 `ev_head` closure tactic), and 4 translate/fault-fetch fields
+/-! The `LeakFacts.Facts` instance (D809/D827). 10 fields are proved (v10 ports): 9 in
+`LeakFetchND`,
+`pcAlignmentFault_noOk` in `LeakNoOk`. The other 7 are named OPEN fields of `OpenFacts` (D664,
+D840):
+the 3 Fault fields, and 4 translate/fault-fetch fields
 that need the v10 Leak walk analysis (`translateAddress_walkEventV3`, being ported in Step). -/
 
 @[expose] public noncomputable section
@@ -91,7 +94,6 @@ class _root_.IsaWitness.ModelIface.Step.LeakFacts.OpenFacts : Prop where
         (fun _ u => u.regs = s.regs ∧ Stable (i+1) u)),
     NormalOrTakenWith terminal (Mem_set__2 va n acc pair false v) s (fun _ t =>
         t.regs = s.regs ∧ Stable (1+(n-1)) t)
-  pcAlignmentFault_noOk : NoOk (AArch64_PCAlignmentFault ())
   translate_noData_cutV2 : ∀ {s t : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg}
     (scope : InScope s va acc c) (regs : t.regs =
       Register.__InstructionStep.set false (Register.BTypeCompatible.set false s.regs)) (mem : t.mem
@@ -135,7 +137,7 @@ instance : IsaWitness.ModelIface.Step.LeakFacts.Facts where
   store_quantity_abortV3 := IsaWitness.ModelIface.Step.LeakFacts.OpenFacts.store_quantity_abortV3
   memSet2_byteCross_indexed :=
       IsaWitness.ModelIface.Step.LeakFacts.OpenFacts.memSet2_byteCross_indexed
-  pcAlignmentFault_noOk := IsaWitness.ModelIface.Step.LeakFacts.OpenFacts.pcAlignmentFault_noOk
+  pcAlignmentFault_noOk := IsaWitness.Std.Leak.LeakInst.pcAlignmentFault_noOk
   translate_noData_cutV2 := IsaWitness.ModelIface.Step.LeakFacts.OpenFacts.translate_noData_cutV2
   fetch_fault_noData := IsaWitness.ModelIface.Step.LeakFacts.OpenFacts.fetch_fault_noData
   physMemReadNV2 := IsaWitness.Std.Leak.LeakInst.V2.physMemReadN
