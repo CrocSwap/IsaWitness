@@ -174,6 +174,16 @@ def pub_closure(v10, mod):
 V10_ROOT = None
 
 
+# signed Base drift vs v10 (rewrite FormSchema): Prog.setRegs lost its frames argument (g fp frames k -> g fp k)
+DRIFT = [(re.compile(r"\bsetRegs (\S+) _ _ (\S+)"), r"setRegs \1 _ \2"),
+         (re.compile(r"\bsetRegs _ _ _ (\S+)"), r"setRegs _ _ \1")]
+
+
+def drift(text):
+    for rx, rep in DRIFT: text = rx.sub(rep, text)
+    return text
+
+
 def port_module(src, step_of, imap, unmapped, me, facts=True):
     out, body, in_header, depth = [], [], True, 0
     for line in src.split("\n"):
@@ -215,7 +225,7 @@ def port_module(src, step_of, imap, unmapped, me, facts=True):
             if l in seen: continue
             seen.add(l)
         ded.append(l)
-    return "\n".join(ded + body)
+    return "\n".join(ded + [drift(l) for l in body])
 
 def brk(head, tail, ind="  "):
     """C6: 'head tail' on one line if it fits in 100, else tail on its own line at indentation ind."""

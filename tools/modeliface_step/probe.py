@@ -95,6 +95,7 @@ def main():
     ap.add_argument("--probe", type=int)
     ap.add_argument("--cpu", type=int, default=55)
     ap.add_argument("--classify")
+    ap.add_argument("--exclude", help="regex: modules never built (counted failed), e.g. a cone over the CPU cap")
     a = ap.parse_args()
     if a.classify: classify(a.classify); return
     files = step_files(a.repo)
@@ -145,7 +146,8 @@ def main():
     t0 = time.time(); n = sum(len(w) for w in ws)
     with cf.ThreadPoolExecutor(len(cores)) as ex, open(os.path.join(a.out, "times.tsv"), "a") as tf:
         for i, w in enumerate(ws):
-            ready = [m for m in w if all(status.get(d, 0) == 0 for d in imports(files[m]) if d in files)]
+            ready = [m for m in w if all(status.get(d, 0) == 0 for d in imports(files[m]) if d in files)
+                     and not (a.exclude and re.search(a.exclude, m))]
             for m in set(w) - set(ready):
                 status[m] = -1; open(os.path.join(a.out, "logs", m + ".log"), "w").write("SKIPPED: a Step dependency failed\n")
             for m, rc, dt in ex.map(run, ready):

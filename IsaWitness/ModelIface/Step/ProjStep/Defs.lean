@@ -63,7 +63,7 @@ abbrev Handler := ∀ {α : Type}, Call α → SailM α
 /-- A run with the calls interpreted by `H` (state-passing form). -/
 def Prog.runWith (H : Handler) : Prog → State → EStateM.Result (Sail.Error exception) State Unit
   | .done, s => .ok () s
-  | .setRegs g _ _ k, s => Prog.runWith H k { s with regs := g s s.regs }
+  | .setRegs g _ k, s => Prog.runWith H k { s with regs := g s s.regs }
   | .bump site k, s => Prog.runWith H k (bumpState site s)
   | .skip ks k, s => Prog.runWith H k (skipState (ks s.regs) s)
   | .peek f k, s => Prog.runWith H (k (f s.regs)) s
