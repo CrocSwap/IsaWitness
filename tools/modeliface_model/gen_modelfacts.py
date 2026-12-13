@@ -18,8 +18,25 @@ from pathlib import Path
 
 repo = Path(sys.argv[1])
 OUT = Path(os.environ.get("RW_GEN_OUT") or repo)
-P = repo / "IsaWitness/ModelIface/Core/P"
-IFACE = "IsaWitness/ModelIface/Core/Interface/ModelFacts"
+# D695 parameters (runtime-arch, for ArchFacts D693/D694). Defaults reproduce the ModelFacts output byte for byte.
+E = os.environ.get
+SRC_REL = E("MF_SRC", "IsaWitness/ModelIface/Core/P")                    # theorem sources (private tree)
+SRC_MOD = SRC_REL.replace("/", ".") + "."
+V10_PFX = E("MF_V10_PREFIX", "IsaWitness.Std.")                            # v10 defining-module prefix of rel
+IFACE = E("MF_IFACE", "IsaWitness/ModelIface/Core/Interface/ModelFacts")   # [F] class modules
+IFACE_MOD = IFACE.replace("/", ".")
+CLS_PFX = E("MF_CLASS_PREFIX", "IsaWitness.ModelIface.ModelFacts.")
+DEFS_REL = E("MF_DEFS", "IsaWitness/ModelIface/Core/Interface/ModelDefs")  # [F] defs mirror (<rel>.lean)
+DEFS_MOD = DEFS_REL.replace("/", ".")
+EXPORT = E("MF_EXPORT", "IsaWitness/ModelIface/Core/Export/ModelFacts.lean")
+EXPORT_MOD = EXPORT[:-5].replace("/", ".")
+TOOLIN = E("MF_TOOLIN", "tools/modeliface_model")                          # tools-map.tsv, umbrella-extra.tsv
+LIST = E("MF_LIST", TOOLIN + "/modelfacts.tsv")
+TOOLOUT = E("MF_TOOLOUT", "tools/modeliface_model")
+STEM = E("MF_STEM", "modelfacts")
+GEN = E("MF_GEN_NAME", "gen_modelfacts.py")
+EXTRA_NS = [d for d in E("MF_NS_DIRS", "").split(",") if d]                # more [F] dirs for namespace lookup
+P = repo / SRC_REL
 TOK = re.compile(r"[^\W\d][\w'!?]*")
 
 
@@ -251,7 +268,7 @@ def wrap(text, indent):
 
 
 F_NS = set()
-_ns_dirs = [repo / "IsaWitness/ModelIface/Core/Interface", repo / "IsaWitness/Base"]
+_ns_dirs = [repo / "IsaWitness/ModelIface/Core/Interface", repo / "IsaWitness/Base"] + [repo / d for d in EXTRA_NS]
 if os.environ.get("MF_TOOLS_SRC"):
     _ns_dirs.append(Path(os.environ["MF_TOOLS_SRC"]))   # Core.Tools ([T]) namespaces may be opened too
 for d in _ns_dirs:
@@ -271,11 +288,11 @@ for d in _ns_dirs:
             if m and "." in m.group(1):
                 full = ".".join(stack + m.group(1).split(".")[:-1]); parts = full.split(".")
                 F_NS.update(".".join(parts[:i]) for i in range(1, len(parts) + 1))
-rows = [l.split("\t") for l in (repo / "tools/modeliface_model/modelfacts.tsv").read_text().splitlines()[1:]
+rows = [l.split("\t") for l in (repo / LIST).read_text().splitlines()[1:]
         if l.strip()]
 want, citers, UNIV = {}, {}, {}
 for r in rows:
-    if r[1].startswith("IsaWitness.Std."):
+    if r[1].startswith(V10_PFX):
         want.setdefault(r[1], []).append(r[0])
         citers[r[0]] = {c.strip() for c in re.split(r"[,+ ]", r[2]) if c.strip()} if len(r) > 2 else set()
 fields_tsv, classes, missing = ["v10_name\tclass\tfield"], [], []
@@ -300,7 +317,7 @@ def held_defs(r):
 # D651: facts proved in Core.Tools helpers ([T], model tooling) are cited from Tools by ModelIface
 # consumers directly, not through a ModelFacts class (tools/modeliface_model/tools-map.tsv).
 TOOLS_RELS, in_tools = {}, []
-_tm = repo / "tools/modeliface_model/tools-map.tsv"
+_tm = repo / TOOLIN / "tools-map.tsv"
 if _tm.is_file():
     for _ln in _tm.read_text().splitlines()[1:]:
         _old, _new = _ln.split("\t")
@@ -311,14 +328,14 @@ if _tm.is_file():
 TOOLS_NAMES = dict(x.split("=", 1) for x in os.environ.get("MF_TOOLS_NAMES", "").split(",") if "=" in x)
 for mod in sorted(want):
     n_cls, n_fld = len(classes), len(fields_tsv)
-    rel = mod[len("IsaWitness.Std."):]
+    rel = mod[len(V10_PFX):]
     src = P / (rel.replace(".", "/") + ".lean")
     if not src.is_file() and rel in TOOLS_RELS:
         in_tools += [(n, TOOLS_RELS[rel]) for n in want[mod]]; continue
     if not src.is_file():
         missing += [(n, "no source " + str(src.relative_to(repo))) for n in want[mod]]; continue
     thms = parse_module(src)
-    cls = "IsaWitness.ModelIface.ModelFacts." + rel + ".Facts"   # not the bare short name: it would shadow
+    cls = CLS_PFX + rel + ".Facts"   # not the bare short name: it would shadow
     body, by_ns = [], {}
     for full in sorted(want[mod]):
         hit = [(s, t) for s, t in thms.items() if (t[0] + "." + s if t[0] else s) == full]
@@ -374,7 +391,7 @@ for mod in sorted(want):
             body.append(f"end {nsx}")
         body.append("")
     def defs_of(r):
-        return (repo / f"IsaWitness/ModelIface/Core/Interface/ModelDefs/{r.replace('.', '/')}.lean").is_file()
+        return (repo / f"{DEFS_REL}/{r.replace('.', '/')}.lean").is_file()
     imports, seen, todo = ["IsaWitness.ModelIface.Core.Interface.S1"], set(), [rel]
     while todo:                                 # [F] closure of the source's imports, through Core.P
         r = todo.pop()
@@ -382,13 +399,13 @@ for mod in sorted(want):
             continue
         seen.add(r)
         if defs_of(r):
-            imports.append(f"IsaWitness.ModelIface.Core.Interface.ModelDefs.{r}")
+            imports.append(f"{DEFS_MOD}.{r}")
         f2 = P / (r.replace(".", "/") + ".lean")
         if not f2.is_file():
             continue
         for m in re.findall(r"^(?:public )?(?:meta )?import\s+(\S+)", f2.read_text(), re.M):
-            if m.startswith("IsaWitness.ModelIface.Core.P."):
-                todo.append(m[len("IsaWitness.ModelIface.Core.P."):])
+            if m.startswith(SRC_MOD):
+                todo.append(m[len(SRC_MOD):])
             elif not m.startswith(("Lean", "Init")):
                 imports.append(m)
     ftoks = set(TOK.findall(" ".join(body)))
@@ -400,16 +417,16 @@ for mod in sorted(want):
         continue
     imports = [m for m in imports if not any(m.endswith("ModelDefs." + r) for r in PENDING)]
     head = ["module"] + [f"public import {m}" for m in dict.fromkeys(imports)] + [
-        "@[expose] public section", "/-!", f"# IsaWitness.ModelIface.Core.Interface.ModelFacts.{rel}", "",
-        "[F], D617; GENERATED by `tools/modeliface_model/gen_modelfacts.py`. Do not edit.", "-/",
+        "@[expose] public section", "/-!", f"# {IFACE_MOD}.{rel}", "",
+        f"[F], D617; GENERATED by `tools/modeliface_model/{GEN}`. Do not edit.", "-/",
         ""]
     out = OUT / IFACE / (rel.replace(".", "/") + ".lean")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(fit100(head + body)))
-exp = ["module"] + sorted({f"public import IsaWitness.ModelIface.Core.P.{rel}" for _, rel, _ in classes}) + \
-    sorted({f"public import IsaWitness.ModelIface.Core.Interface.ModelFacts.{rel}" for _, rel, _ in classes}) + [
-    "public section", "/-!", "# IsaWitness.ModelIface.Core.Export.ModelFacts", "",
-    "[X], D617; GENERATED by `tools/modeliface_model/gen_modelfacts.py`. Release uses these instances to",
+exp = ["module"] + sorted({f"public import {SRC_MOD}{rel}" for _, rel, _ in classes}) + \
+    sorted({f"public import {IFACE_MOD}.{rel}" for _, rel, _ in classes}) + [
+    "public section", "/-!", f"# {EXPORT_MOD}", "",
+    f"[X], D617; GENERATED by `tools/modeliface_model/{GEN}`. Release uses these instances to",
     "discharge the `ModelFacts.*` hypotheses of Arch and Step.", "-/", ""]
 for cname, rel, fs in classes:
     n = UNIV.get(cname, 0)
@@ -441,7 +458,7 @@ for _spec in [x for x in os.environ.get("MF_UMB_ADD", "").split(";") if x.strip(
 def ufields(cname):
     """Umbrella fields for one fact class: (field name, class term). A universe-polymorphic class (a
     `Sort _` fact such as `jpG`) cannot sit in a Prop field unapplied, so it is bundled at levels 0 and 1."""
-    base = cname[len("IsaWitness.ModelIface.ModelFacts."):].removesuffix(".Facts").replace(".", "_")
+    base = cname[len(CLS_PFX):].removesuffix(".Facts").replace(".", "_")
     n = UNIV.get(cname, 0)
     if not n:
         return [(base, cname)]
@@ -452,18 +469,18 @@ def ufields(cname):
 # whose instances Core.P proves. tools/modeliface_model/umbrella-extra.tsv:
 # umbrella <TAB> field <TAB> class <TAB> [F] module declaring it <TAB> Core.P module with the instance.
 EXTRA = {}
-_ue = repo / "tools/modeliface_model/umbrella-extra.tsv"
+_ue = repo / TOOLIN / "umbrella-extra.tsv"
 if _ue.is_file():
     for _ln in _ue.read_text().splitlines():
         if _ln.strip() and not _ln.startswith("#"):
             _w, _f, _c, _m, _p = _ln.split("\t")
             EXTRA.setdefault(_w, []).append((_f, _c, _m, _p))
 for who, cls in sorted(umbrellas.items()):
-    uname = f"IsaWitness.ModelIface.ModelFacts.For{who}"
+    uname = f"{CLS_PFX}For{who}"
     fs = [x for cname, _ in cls for x in ufields(cname)] + [(f, c) for f, c, _, _ in EXTRA.get(who, [])]
-    lines = ["module"] + sorted({f"public import IsaWitness.ModelIface.Core.Interface.ModelFacts.{rel}"
+    lines = ["module"] + sorted({f"public import {IFACE_MOD}.{rel}"
                                   for _, rel in cls} | {f"public import {m}" for _, _, m, _ in EXTRA.get(who, [])}) + [
-        "@[expose] public section", "/-!", f"# {uname} ([F], D617; GENERATED by gen_modelfacts.py)", "",
+        "@[expose] public section", "/-!", f"# {uname} ([F], D617; GENERATED by {GEN})", "",
         f"Every ModelFacts class that {who} cites, bundled: `variable [{uname}]` brings them all into scope.",
         "-/", "", f"class {uname} : Prop where"]
     lines += [f"  {f} : {t}" for f, t in fs] + [""]
@@ -471,16 +488,16 @@ for who, cls in sorted(umbrellas.items()):
     o2 = OUT / IFACE / f"For{who}.lean"
     o2.parent.mkdir(parents=True, exist_ok=True)
     o2.write_text("\n".join(fit100(lines)) + "\n")
-    exp[1:1] = [f"public import IsaWitness.ModelIface.Core.Interface.ModelFacts.For{who}"] + sorted(
+    exp[1:1] = [f"public import {IFACE_MOD}.For{who}"] + sorted(
         {f"import {pm}" for _, _, _, pm in EXTRA.get(who, [])})
     exp.append(f"instance : {uname} where")
     exp += [f"  {f} := inferInstance" for f, _ in fs] + [""]
 print("umbrellas", {w: len(c) for w, c in umbrellas.items()})
-(OUT / "IsaWitness/ModelIface/Core/Export").mkdir(parents=True, exist_ok=True)
-(OUT / "IsaWitness/ModelIface/Core/Export/ModelFacts.lean").write_text("\n".join(fit100(exp)))
-(OUT / "tools/modeliface_model").mkdir(parents=True, exist_ok=True)
-(OUT / "tools/modeliface_model/modelfacts-fields.tsv").write_text("\n".join(fields_tsv) + "\n")
-(OUT / "tools/modeliface_model/modelfacts-pending.tsv").write_text("\n".join(pending_rows) + "\n")
+(OUT / EXPORT).parent.mkdir(parents=True, exist_ok=True)
+(OUT / EXPORT).write_text("\n".join(fit100(exp)))
+(OUT / TOOLOUT).mkdir(parents=True, exist_ok=True)
+(OUT / TOOLOUT / f"{STEM}-fields.tsv").write_text("\n".join(fields_tsv) + "\n")
+(OUT / TOOLOUT / f"{STEM}-pending.tsv").write_text("\n".join(pending_rows) + "\n")
 print("pending (D623)", len(pending_rows) - 1)
 # The declaring module of each in-tools fact: a helper may have been split (e.g. LocAlg.Copy),
 # so look the short name up in the Tools sources (MF_TOOLS_SRC) when they are at hand.
@@ -500,28 +517,28 @@ if _tsrc.is_dir():
                 return mod
         return m
     in_tools = [(n, _where(n, m)) for n, m in in_tools]
-(OUT / "tools/modeliface_model/modelfacts-in-tools.tsv").write_text(
+(OUT / TOOLOUT / f"{STEM}-in-tools.tsv").write_text(
     "fact\ttools module\n" + "".join(f"{n}\t{m}\n" for n, m in sorted(in_tools)))
 # Import map for consumer ports (l6-2, D694): each v10 IsaWitness.Std.<rel> module that Core.P or
 # the Tools map knows -> the rewrite modules that replace it: its ModelFacts class module, its
 # ModelDefs def closure (<rel>, <rel>.Defs), and the Core.Tools modules holding its tools facts.
 _src_of = {n: mod for mod, ns_ in want.items() for n in ns_}
 _cls_rel = {rel for _, rel, _ in classes}
-_mdroot = repo / "IsaWitness/ModelIface/Core/Interface/ModelDefs"
+_mdroot = repo / DEFS_REL
 _rels = {".".join(f.relative_to(P).with_suffix("").parts) for f in P.rglob("*.lean")} | set(TOOLS_RELS)
 _imap = ["v10_module\treplacements"]
 for rel in sorted(_rels):
     reps = []
     if rel in _cls_rel:
-        reps.append(f"IsaWitness.ModelIface.Core.Interface.ModelFacts.{rel}")
+        reps.append(f"{IFACE_MOD}.{rel}")
     for r in (rel, rel + ".Defs"):
         if (_mdroot / (r.replace(".", "/") + ".lean")).is_file():
-            reps.append(f"IsaWitness.ModelIface.Core.Interface.ModelDefs.{r}")
+            reps.append(f"{DEFS_MOD}.{r}")
     if rel in TOOLS_RELS:
         reps.append(TOOLS_RELS[rel])
-    reps += [m for n, m in in_tools if _src_of.get(n) == "IsaWitness.Std." + rel]
+    reps += [m for n, m in in_tools if _src_of.get(n) == V10_PFX + rel]
     if reps:
-        _imap.append(f"IsaWitness.Std.{rel}\t{','.join(dict.fromkeys(reps))}")
+        _imap.append(f"{V10_PFX}{rel}\t{','.join(dict.fromkeys(reps))}")
 # v10 Kit.Tools.* / Kit.Pilot.* moved wholesale to Core.Tools (tools-map rows Core.Interface.Tools.*).
 if _tm.is_file():
     for _ln in _tm.read_text().splitlines()[1:]:
@@ -531,8 +548,8 @@ if _tm.is_file():
             _v10 = "IsaWitness.Std.Kit." + (_rest if _rest.startswith("Pilot.") else "Tools." + _rest)
             _imap.append(f"{_v10}\t{_new}")
 _imap = _imap[:1] + sorted(dict.fromkeys(_imap[1:]))
-(OUT / "tools/modeliface_model/modelfacts-importmap.tsv").write_text("\n".join(_imap) + "\n")
-(OUT / "tools/modeliface_model/modelfacts-classes.txt").write_text(
+(OUT / TOOLOUT / f"{STEM}-importmap.tsv").write_text("\n".join(_imap) + "\n")
+(OUT / TOOLOUT / f"{STEM}-classes.txt").write_text(
     "".join(f"{c}\n" for c, _, _ in sorted(classes)))
 print(f"classes {len(classes)} fields {len(fields_tsv) - 1} missing {len(missing)} in-tools {len(in_tools)}"
       f" importmap {len(_imap) - 1}")
