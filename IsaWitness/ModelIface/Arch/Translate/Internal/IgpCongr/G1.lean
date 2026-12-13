@@ -6,6 +6,7 @@ module
 public import IsaWitness.ModelIface.Arch.Translate.Internal.IgpCongr.Ttbr0r
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.Tactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.InstTactic
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.Arch.Interface.Translate.Equiv
@@ -39,5 +40,5 @@ namespace IsaWitness.Std.Translate.IgpCongr
 variable [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
 include hIgp
 #prop_gen_slice ArmFull.Functions.AArch64_GetS1TTWParams IgpKeep IgpKeepAuto 0 120 by
-    write_keep_tac IgpKeep IgpKeepAuto
+    write_keep_inst_tac IgpKeep IgpKeepAuto
 end IsaWitness.Std.Translate.IgpCongr

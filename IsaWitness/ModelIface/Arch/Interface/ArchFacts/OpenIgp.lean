@@ -17,8 +17,8 @@ long functions within the C4 budget; the IgpCongr chain takes this class as an i
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Kit.Closure.WKeep
 
-class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts : Prop where
-  translationRegime : ∀ (el : BitVec 2), WKeep Register.InGuardedPage (TranslationRegime el)
+class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts : Prop
+    where
   s1ttwParamsEL10 : ∀ (varange : VARange),
       WKeep Register.InGuardedPage (AArch64_S1TTWParamsEL10 varange)
   s1ttwParamsEL20 : ∀ (ss : SecurityState) (varange : VARange),

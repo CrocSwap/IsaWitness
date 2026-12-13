@@ -6,6 +6,7 @@ module
 public import IsaWitness.ModelIface.Arch.Translate.Internal.IgpCongr.E0Po
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.Tactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.InstTactic
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.Arch.Interface.Translate.Equiv
@@ -42,5 +43,5 @@ theorem _root_.IgpKeepAuto.ArmFull.Functions.CurrentSecurityState :
     prop_stmt% @ArmFull.Functions.CurrentSecurityState @IgpKeep := by
   intros
   unfold _root_.ArmFull.Functions.CurrentSecurityState
-  write_keep_tac IgpKeep IgpKeepAuto
+  write_keep_inst_tac IgpKeep IgpKeepAuto
 end IsaWitness.Std.Translate.IgpCongr

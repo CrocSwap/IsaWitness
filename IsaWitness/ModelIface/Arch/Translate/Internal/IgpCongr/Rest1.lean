@@ -6,6 +6,7 @@ module
 public import IsaWitness.ModelIface.Arch.Translate.Internal.IgpCongr.G2b
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.Tactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.InstTactic
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.Arch.Interface.Translate.Equiv
@@ -38,23 +39,21 @@ set_option Elab.async false
 namespace IsaWitness.Std.Translate.IgpCongr
 variable [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
 include hIgp
-#prop_gen_slice ArmFull.Functions.TranslationRegime IgpKeep IgpKeepAuto 45 49 by
-    write_keep_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.AArch64_S1Enabled IgpKeep IgpKeepAuto by
-    write_keep_tac IgpKeep IgpKeepAuto
-#prop_gen ArmFull.Functions.EL2Enabled IgpKeep IgpKeepAuto by write_keep_tac IgpKeep IgpKeepAuto
-#prop_gen ArmFull.Functions.HaveRME IgpKeep IgpKeepAuto by write_keep_tac IgpKeep IgpKeepAuto
+    write_keep_inst_tac IgpKeep IgpKeepAuto
+#prop_gen ArmFull.Functions.EL2Enabled IgpKeep IgpKeepAuto by write_keep_inst_tac IgpKeep IgpKeepAuto
+#prop_gen ArmFull.Functions.HaveRME IgpKeep IgpKeepAuto by write_keep_inst_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.AArch64_GetS1TTWParams IgpKeep IgpKeepAuto by
-    write_keep_tac IgpKeep IgpKeepAuto
+    write_keep_inst_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.AArch64_HaveS1TG IgpKeep IgpKeepAuto by
-    write_keep_tac IgpKeep IgpKeepAuto
+    write_keep_inst_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.AArch64_S1E0POEnabled IgpKeep IgpKeepAuto by
-    write_keep_tac IgpKeep IgpKeepAuto
+    write_keep_inst_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.AArch64_S1MinTxSZ IgpKeep IgpKeepAuto by
-    write_keep_tac IgpKeep IgpKeepAuto
+    write_keep_inst_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.AArch64_MaxTxSZ IgpKeep IgpKeepAuto by
-    write_keep_tac IgpKeep IgpKeepAuto
+    write_keep_inst_tac IgpKeep IgpKeepAuto
 #prop_gen ArmFull.Functions.S1ConstrainUnpredictableRESMAIR IgpKeep IgpKeepAuto by
-    write_keep_tac IgpKeep IgpKeepAuto
-#prop_gen ArmFull.Functions.AArch64_S1EPD IgpKeep IgpKeepAuto by write_keep_tac IgpKeep IgpKeepAuto
+    write_keep_inst_tac IgpKeep IgpKeepAuto
+#prop_gen ArmFull.Functions.AArch64_S1EPD IgpKeep IgpKeepAuto by write_keep_inst_tac IgpKeep IgpKeepAuto
 end IsaWitness.Std.Translate.IgpCongr

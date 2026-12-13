@@ -7,6 +7,7 @@ public import IsaWitness.ModelIface.Arch.Translate.Internal.IgpCongr.InHost
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.OpenIgp
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.Tactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.InstTactic
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.Arch.Interface.Translate.Equiv
@@ -18,17 +19,8 @@ include hMF
 /-!
 # Translation queries are unchanged by S1Translate's `InGuardedPage` write
 
-S1Translate records the guarded-page bit (`s'.regs = Register.InGuardedPage.set g s.regs`). Every
-query the
-translation re-evaluates afterwards (regime, stage-1 enables, TTW parameters, TxSZ / PA-size bounds,
-cache
-enables, debug-exception queries, security state) commutes with that write:
-`IgpKeepAuto.ArmFull.Functions.f`
-proves `IgpKeep (f args)`, i.e. `f args {s with regs := InGuardedPage.set g s.regs}` is `f args s`
-with the
-write applied to its final state. `runVal_igp` turns that into value equality. The lemmas are
-generated
-(`Kit.Closure.WKeep`, `#prop_gen`), callees included; nothing here is driven or hand-proved.
+`TranslationRegime` closes directly once `ev_known_inst` reuses `[hMF]` lemmas; the three long
+`S1TTWParamsEL*` builders are taken from `OpenIgp` (D875).
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
@@ -37,11 +29,11 @@ open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL IsaWitness.Std.Kit
 set_option Elab.async false
 
 namespace IsaWitness.Std.Translate.IgpCongr
+#prop_gen ArmFull.Functions.TranslationRegime IgpKeep IgpKeepAuto by
+    write_keep_inst_tac IgpKeep IgpKeepAuto
+
 variable [hIgp : IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
 include hIgp
-theorem _root_.IgpKeepAuto.ArmFull.Functions.TranslationRegime :
-    prop_stmt% @ArmFull.Functions.TranslationRegime @IgpKeep := by
-  intro x0; exact (IgpKeep.iff _).2 (hIgp.translationRegime x0)
 theorem _root_.IgpKeepAuto.ArmFull.Functions.AArch64_S1TTWParamsEL10 :
     prop_stmt% @ArmFull.Functions.AArch64_S1TTWParamsEL10 @IgpKeep := by
   intro x0; exact (IgpKeep.iff _).2 (hIgp.s1ttwParamsEL10 x0)
