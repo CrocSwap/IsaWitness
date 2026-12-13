@@ -1,0 +1,12 @@
+module
+public import CycleDeps
+open Lean in
+#eval show CoreM Unit from do
+  let env ← getEnv
+  let mut out : Array String := #[]
+  for (n, _) in env.constants.toList do
+    if n.hasMacroScopes then continue
+    let s := n.toString
+    if s.startsWith "ArmFull." || s.startsWith "Sail." || s.startsWith "IsaWitness." then out := out.push s
+  IO.FS.writeFile "/home/doug/fleet/sprint/rewrite/cycle-probe/modelnames.txt" (String.intercalate "\n" out.toList)
+  IO.println s!"model names: {out.size}"
