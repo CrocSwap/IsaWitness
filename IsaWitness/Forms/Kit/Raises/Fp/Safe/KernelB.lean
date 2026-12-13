@@ -31,7 +31,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-variable {real : Type} [Model.SailReal real] [SailReal.Laws real]
+variable {real : Type} [Model.SailReal real] [Model.SailReal.Laws real]
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 20000 in

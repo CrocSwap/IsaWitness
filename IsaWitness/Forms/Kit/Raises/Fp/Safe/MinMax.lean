@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 public section
 
-variable {real : Type} [Model.SailReal real] [SailReal.Laws real]
+variable {real : Type} [Model.SailReal real] [Model.SailReal.Laws real]
 
 theorem bumpAll_safe {α : Type} (sites : List Nat) (tail : Effects α) (safe : SafeRaises tail) :
     SafeRaises (MinMax.bumpAll sites tail) := by
@@ -36,7 +36,7 @@ theorem bumpAll_safe {α : Type} (sites : List Nat) (tail : Effects α) (safe : 
   | nil => exact safe
   | cons k ks ih => exact ih
 
-theorem signal_safe (e : FPExc) (fpcr : BitVec 64) : SafeRaises (Effects.signal e fpcr) := by
+theorem signal_safe (e : Model.FPExc) (fpcr : BitVec 64) : SafeRaises (Effects.signal e fpcr) := by
   unfold Effects.signal
   repeat (first | exact trivial | (simp only [SafeRaises]) | split | intro _)
 
@@ -110,7 +110,7 @@ theorem precisionConvertWithMode_safe (src dst : Format) (op : BitVec src.bits) 
   unfold Precision.convertWithMode Precision.convertBody
   repeat' first | exact unpackCV_safe _ _ _ | exact afterUnpack_safe _ _ _ _ _ _ | rk_fp_step
 
-omit [SailReal.Laws real] in
+omit [Model.SailReal.Laws real] in
 set_option maxHeartbeats 4000000 in
 theorem jsComplete_safe (op fpcr : BitVec 64) (u : JavaScriptToInt.Unpacked (real := real)) :
     SafeRaises (JavaScriptToInt.complete (real := real) op fpcr u) := by
@@ -119,7 +119,7 @@ theorem jsComplete_safe (op fpcr : BitVec 64) (u : JavaScriptToInt.Unpacked (rea
   dsimp only
   repeat' first | exact trivial | split | rk_fp_step
 
-omit [SailReal.Laws real] in
+omit [Model.SailReal.Laws real] in
 set_option maxHeartbeats 4000000 in
 /-- **`JavaScriptToInt.computation` raises only `Error_Undefined`** (FJCVTZS). -/
 theorem javaScriptToInt_computation_safe (op fpcr : BitVec 64) :

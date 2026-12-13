@@ -19,29 +19,29 @@ open IsaWitness.Forms.Kit.Raises.Rules
 
 variable {rs : List RaiseKind} {F : Type}
 
-theorem storeWith (i : Fin 32) {n : Nat} (value : State → BitVec n) (vlen : Regs → Int) :
+theorem storeWith (i : Fin 32) {n : Nat} (value : State → BitVec n) (vlen : Model.Regs → Int) :
     (SimdReg.storeWith i value vlen).Raises rs :=
   .choose fun _ => .setRegs .done
 
-theorem testRegs {c : Regs → Bool} {yes no : Prog} (hy : yes.Raises rs) (hn : no.Raises rs) :
+theorem testRegs {c : Model.Regs → Bool} {yes no : Prog} (hy : yes.Raises rs) (hn : no.Raises rs) :
     (SimdAccess.testRegs c yes no).Raises rs :=
   .test hy hn
 
-theorem writeV {n : Nat} (i : Fin 32) (value : Regs → BitVec n) :
+theorem writeV {n : Nat} (i : Fin 32) (value : Model.Regs → BitVec n) :
     (SimdReg.writeV i value).Raises rs := by
   unfold SimdReg.writeV
   exact testRegs (lengthSetup _ (askEnabled fun _ => storeWith _ _ _))
     (lengthSetup _ (askEnabled fun _ => storeWith _ _ _))
 
 theorem vectorResultProg (hU : UndefOK rs) {n : Nat} (sites : List Nat) (dst : Fin 32)
-    (value : Regs → BitVec n) : (VectorResult.prog sites dst value).Raises rs :=
+    (value : Model.Regs → BitVec n) : (VectorResult.prog sites dst value).Raises rs :=
   checkAdvSimd hU (bumps sites (writeV dst value))
 
-theorem gprResultProg (draws : List Nat) (dst : BitVec 5) (value : Regs → BitVec 64) :
+theorem gprResultProg (draws : List Nat) (dst : BitVec 5) (value : Model.Regs → BitVec 64) :
     (GprResult.prog draws dst value).Raises rs :=
   bumps draws (.setRegs .done)
 
-theorem featureWrap (hU : UndefOK rs) (f : Feature) {spec : BtiStep.ExecSpec F}
+theorem featureWrap (hU : UndefOK rs) (f : Model.Feature) {spec : BtiStep.ExecSpec F}
     (h : ∀ x, (spec.prog x).Raises rs) (x : F) : ((FeatureProgram.wrap f spec).prog x).Raises rs :=
   .test (h x) (undef hU)
 
