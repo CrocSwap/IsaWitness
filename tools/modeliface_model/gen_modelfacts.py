@@ -299,6 +299,8 @@ if os.environ.get("MF_TOOLS_SRC"):
     _ns_dirs.append(Path(os.environ["MF_TOOLS_SRC"]))   # Core.Tools ([T]) namespaces may be opened too
 for d in _ns_dirs:
     for f in d.rglob("*.lean") if d.is_dir() else []:
+        if (repo / IFACE) in f.parents:             # never our own output: a rerun must not read it
+            continue
         t = strip_comments(f.read_text())
         stack = []
         for line in t.split("\n"):
@@ -361,6 +363,9 @@ for mod in sorted(want):
     if not src.is_file():
         missing += [(n, "no source " + str(src.relative_to(repo))) for n in want[mod]]; continue
     thms = parse_module(src)
+    for _pp in sorted(src.with_suffix("").glob("Part*.lean")):   # D705 splits: theorems moved to Part<i>
+        for _k, _v in parse_module(_pp).items():
+            thms.setdefault(_k, _v)
     cls = CLS_PFX + rel + ".Facts"   # not the bare short name: it would shadow
     body, by_ns = [], {}
     for full in sorted(want[mod]):
