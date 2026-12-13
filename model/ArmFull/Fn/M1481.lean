@@ -126,7 +126,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int -/
-def TCR_EL1_SysRegWrite_97ed30db0464410e (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TCR_EL1_SysRegWrite_97ed30db0464410e (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
@@ -220,7 +220,7 @@ def TCR_EL1_SysRegWrite_97ed30db0464410e (el : (BitVec 2)) (op0 : (BitVec 2)) (o
 
 
 /-- Type quantifiers: t : Int -/
-def TFSR_EL1_SysRegWrite_ff5023e822575c45 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TFSR_EL1_SysRegWrite_ff5023e822575c45 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
@@ -333,7 +333,7 @@ def TFSR_EL1_SysRegWrite_ff5023e822575c45 (el : (BitVec 2)) (op0 : (BitVec 2)) (
 
 
 /-- Type quantifiers: t : Int -/
-def TFSR_EL2_SysRegWrite_e50f9758a2aeae18 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TFSR_EL2_SysRegWrite_e50f9758a2aeae18 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (EDSCR_read ()) ) : SailM (BitVec 32) )
@@ -490,7 +490,7 @@ def TFSR_EL2_SysRegWrite_e50f9758a2aeae18 (el : (BitVec 2)) (op0 : (BitVec 2)) (
 
 
 /-- Type quantifiers: t : Int -/
-def TPIDR_EL2_SysRegWrite_6e0625002baa042c (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TPIDR_EL2_SysRegWrite_6e0625002baa042c (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
@@ -544,7 +544,7 @@ def TPIDR_EL2_SysRegWrite_6e0625002baa042c (el : (BitVec 2)) (op0 : (BitVec 2)) 
 
 
 /-- Type quantifiers: t : Int -/
-def TRFCR_EL1_SysRegWrite_cc3bca184cf88f2f (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TRFCR_EL1_SysRegWrite_cc3bca184cf88f2f (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
@@ -657,7 +657,7 @@ def TRFCR_EL1_SysRegWrite_cc3bca184cf88f2f (el : (BitVec 2)) (op0 : (BitVec 2)) 
 
 
 /-- Type quantifiers: t : Int -/
-def TRFCR_EL2_SysRegWrite_75efd6fa24ddc2b7 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TRFCR_EL2_SysRegWrite_75efd6fa24ddc2b7 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (EDSCR_read ()) ) : SailM (BitVec 32) )

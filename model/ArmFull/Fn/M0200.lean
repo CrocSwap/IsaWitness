@@ -119,7 +119,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def SPE_PMBIDR_P_Read (_ : Unit) : SailM (BitVec 1) := do
+noncomputable def SPE_PMBIDR_P_Read (_ : Unit) : SailM (BitVec 1) := do
   let owning_ss ← (( do (undefined_SecurityState (← occLabel 2447) ()) ) : SailM SecurityState )
   let owning_el ← (( do (undefined_bitvector_at (← occLabel 2448) 2) ) : SailM (BitVec 2) )
   let w__0 ← (( do (ProfilingBufferOwner ()) ) : SailM (SecurityState × (BitVec 2)) )
@@ -148,7 +148,7 @@ def SPE_PMBIDR_P_Read (_ : Unit) : SailM (BitVec 1) := do
   (pure (w__6))
 
 
-def DACR_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def DACR_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_DACR_Type (← occLabel 2579) ()) ) : SailM DACR_Type )
   let w__2 ← (( do
     if ((← do
@@ -167,7 +167,7 @@ def DACR_read (_ : Unit) : SailM (BitVec 32) := do
       (DACR_NS_read ()))
 
 
-def BankedRegisterAccessValid (SYSm : (BitVec 5)) (mode : (BitVec 5)) : SailM Unit := do
+noncomputable def BankedRegisterAccessValid (SYSm : (BitVec 5)) (mode : (BitVec 5)) : SailM Unit := do
   let b__0 := SYSm
   if (((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb b__0 4 2)) == (0b000#3 : (BitVec 3))) : Bool)
   then
@@ -300,7 +300,7 @@ def BankedRegisterAccessValid (SYSm : (BitVec 5)) (mode : (BitVec 5)) : SailM Un
                                           | _ => sailThrow ((Error_Unpredictable ()))))))))))))
 
 
-def CPSRWriteByInstr (value_name : (BitVec 32)) (bytemask : (BitVec 4)) : SailM Unit := do
+noncomputable def CPSRWriteByInstr (value_name : (BitVec 32)) (bytemask : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let privileged : Bool := (w__0.EL != EL0)
   if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access bytemask 3)])) == 1#1) : Bool)
@@ -377,7 +377,7 @@ def CPSRWriteByInstr (value_name : (BitVec 32)) (bytemask : (BitVec 4)) : SailM 
   else (pure (()))
 
 
-def SPSRaccessValid (SYSm : (BitVec 5)) (mode : (BitVec 5)) : SailM Unit := do
+noncomputable def SPSRaccessValid (SYSm : (BitVec 5)) (mode : (BitVec 5)) : SailM Unit := do
   match SYSm with
   | 0b01110 =>
     (do
@@ -431,7 +431,7 @@ def SPSRaccessValid (SYSm : (BitVec 5)) (mode : (BitVec 5)) : SailM Unit := do
   | _ => sailThrow ((Error_Unpredictable ()))
 
 
-def AArch32_ClearEventCounters (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_ClearEventCounters (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (HaveAArch64 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -458,7 +458,7 @@ def AArch32_ClearEventCounters (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: n : Int -/
-def ICC_AP1R_EL1_read (n : Int) : SailM (BitVec 64) := do
+noncomputable def ICC_AP1R_EL1_read (n : Int) : SailM (BitVec 64) := do
   let r ← (( do (undefined_ICC_AP1R_EL1_Type (← occLabel 2815) ()) ) : SailM ICC_AP1R_EL1_Type )
   let w__2 ← (( do
     if ((← do
@@ -484,7 +484,7 @@ def ICC_AP1R_EL1_read (n : Int) : SailM (BitVec 64) := do
 
 
 /-- Type quantifiers: n : Int -/
-def ICC_AP1R_EL1_set (n : Int) (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def ICC_AP1R_EL1_set (n : Int) (value_name : (BitVec 64)) : SailM Unit := do
   let r : ICC_AP1R_EL1_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -507,7 +507,7 @@ def ICC_AP1R_EL1_set (n : Int) (value_name : (BitVec 64)) : SailM Unit := do
       writeReg ICC_AP1R_EL1_NS (vectorUpdate w__4 (Sail.Int.toNatChecked (n)) r))
 
 
-def CNTP_CVAL_write (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def CNTP_CVAL_write (value_name : (BitVec 64)) : SailM Unit := do
   let r : CNTP_CVAL_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -526,7 +526,7 @@ def CNTP_CVAL_write (value_name : (BitVec 64)) : SailM Unit := do
       (CNTP_CVAL_NS_write r))
 
 
-def AIFSR_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def AIFSR_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2835) 32) ) : SailM AIFSR_Type )
   let w__2 ← (( do
     if ((← do
@@ -545,7 +545,7 @@ def AIFSR_read (_ : Unit) : SailM (BitVec 32) := do
       (AIFSR_NS_read ()))
 
 
-def AIFSR_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def AIFSR_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : AIFSR_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -564,7 +564,7 @@ def AIFSR_write (value_name : (BitVec 32)) : SailM Unit := do
       (AIFSR_NS_write r))
 
 
-def DACR_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def DACR_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : DACR_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -583,7 +583,7 @@ def DACR_write (value_name : (BitVec 32)) : SailM Unit := do
       (DACR_NS_write r))
 
 
-def TPIDRURW_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def TPIDRURW_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2836) 32) ) : SailM TPIDRURW_Type )
   let w__2 ← (( do
     if ((← do
@@ -602,7 +602,7 @@ def TPIDRURW_read (_ : Unit) : SailM (BitVec 32) := do
       (TPIDRURW_NS_read ()))
 
 
-def TPIDRURW_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def TPIDRURW_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : TPIDRURW_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -621,7 +621,7 @@ def TPIDRURW_write (value_name : (BitVec 32)) : SailM Unit := do
       (TPIDRURW_NS_write r))
 
 
-def ADFSR_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def ADFSR_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2837) 32) ) : SailM ADFSR_Type )
   let w__2 ← (( do
     if ((← do
@@ -640,7 +640,7 @@ def ADFSR_read (_ : Unit) : SailM (BitVec 32) := do
       (ADFSR_NS_read ()))
 
 
-def ADFSR_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def ADFSR_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : ADFSR_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -659,7 +659,7 @@ def ADFSR_write (value_name : (BitVec 32)) : SailM Unit := do
       (ADFSR_NS_write r))
 
 
-def TPIDRURO_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def TPIDRURO_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2838) 32) ) : SailM TPIDRURO_Type )
   let w__2 ← (( do
     if ((← do
@@ -678,7 +678,7 @@ def TPIDRURO_read (_ : Unit) : SailM (BitVec 32) := do
       (TPIDRURO_NS_read ()))
 
 
-def TPIDRURO_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def TPIDRURO_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : TPIDRURO_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -697,7 +697,7 @@ def TPIDRURO_write (value_name : (BitVec 32)) : SailM Unit := do
       (TPIDRURO_NS_write r))
 
 
-def ACTLR_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def ACTLR_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2840) 32) ) : SailM ACTLR_Type )
   let w__2 ← (( do
     if ((← do
@@ -716,7 +716,7 @@ def ACTLR_read (_ : Unit) : SailM (BitVec 32) := do
       (ACTLR_NS_read ()))
 
 
-def ACTLR_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def ACTLR_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : ACTLR_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -736,7 +736,7 @@ def ACTLR_write (value_name : (BitVec 32)) : SailM Unit := do
 
 
 /-- Type quantifiers: n : Int -/
-def ICC_AP1R_read (n : Int) : SailM (BitVec 32) := do
+noncomputable def ICC_AP1R_read (n : Int) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2843) 32) ) : SailM ICC_AP1R_Type )
   let w__2 ← (( do
     if ((← do

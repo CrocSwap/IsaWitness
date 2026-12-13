@@ -113,7 +113,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: cp_num : Int -/
-def AArch32_SysRegRead (cp_num : Int) (instr : (BitVec 32)) (address : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_SysRegRead (cp_num : Int) (instr : (BitVec 32)) (address : (BitVec 32)) : SailM Unit := do
   let CRd : (BitVec 4) := (Sail.BitVec.extractLsb instr 15 12)
   if (((CRd == 0b0101#4) && ((cp_num == (BitVec.toNat 0xE#4)) : Bool)) : Bool)
   then
@@ -123,7 +123,7 @@ def AArch32_SysRegRead (cp_num : Int) (instr : (BitVec 32)) (address : (BitVec 3
 
 
 /-- Type quantifiers: cp_num : Int -/
-def AArch32_SysRegWriteM (cp_num : Int) (instr : (BitVec 32)) (address : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_SysRegWriteM (cp_num : Int) (instr : (BitVec 32)) (address : (BitVec 32)) : SailM Unit := do
   let CRd : (BitVec 4) := (Sail.BitVec.extractLsb instr 15 12)
   if (((CRd == 0b0101#4) && ((cp_num == (BitVec.toNat 0xE#4)) : Bool)) : Bool)
   then
@@ -132,7 +132,7 @@ def AArch32_SysRegWriteM (cp_num : Int) (instr : (BitVec 32)) (address : (BitVec
   else (pure (()))
 
 
-def decode_b_uncond_aarch64_instrs_branch_unconditional_immediate (imm26 : (BitVec 26)) (op : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_b_uncond_aarch64_instrs_branch_unconditional_immediate (imm26 : (BitVec 26)) (op : (BitVec 1)) : SailM Unit := do
   let branch_type : BranchType :=
     if ((op == 1#1) : Bool)
     then BranchType_DIRCALL
@@ -142,7 +142,7 @@ def decode_b_uncond_aarch64_instrs_branch_unconditional_immediate (imm26 : (BitV
   (execute_aarch64_instrs_branch_unconditional_immediate branch_type offset)
 
 
-def decode_bl_aarch64_instrs_branch_unconditional_immediate (imm26 : (BitVec 26)) (op : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_bl_aarch64_instrs_branch_unconditional_immediate (imm26 : (BitVec 26)) (op : (BitVec 1)) : SailM Unit := do
   let branch_type : BranchType :=
     if ((op == 1#1) : Bool)
     then BranchType_DIRCALL
@@ -152,7 +152,7 @@ def decode_bl_aarch64_instrs_branch_unconditional_immediate (imm26 : (BitVec 26)
   (execute_aarch64_instrs_branch_unconditional_immediate branch_type offset)
 
 
-def decode_blr_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_blr_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
   let n : Nat := (BitVec.toNat Rn)
   let branch_type ← (( do (undefined_BranchType (← occLabel 4005) ()) ) : SailM BranchType )
   let m : Int := (BitVec.toNat Rm)
@@ -220,7 +220,7 @@ def decode_blr_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (R
     (Sail.Int.toNatChecked (n)) pac source_is_sp use_key_a)
 
 
-def decode_blra_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_blra_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
   let n : Nat := (BitVec.toNat Rn)
   let branch_type ← (( do (undefined_BranchType (← occLabel 4006) ()) ) : SailM BranchType )
   let m : Int := (BitVec.toNat Rm)
@@ -288,7 +288,7 @@ def decode_blra_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (
     (Sail.Int.toNatChecked (n)) pac source_is_sp use_key_a)
 
 
-def decode_br_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_br_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
   let n : Nat := (BitVec.toNat Rn)
   let branch_type ← (( do (undefined_BranchType (← occLabel 4007) ()) ) : SailM BranchType )
   let m : Int := (BitVec.toNat Rm)
@@ -356,7 +356,7 @@ def decode_br_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn
     (Sail.Int.toNatChecked (n)) pac source_is_sp use_key_a)
 
 
-def decode_bra_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_bra_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
   let n : Nat := (BitVec.toNat Rn)
   let branch_type ← (( do (undefined_BranchType (← occLabel 4008) ()) ) : SailM BranchType )
   let m : Int := (BitVec.toNat Rm)
@@ -424,7 +424,7 @@ def decode_bra_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (R
     (Sail.Int.toNatChecked (n)) pac source_is_sp use_key_a)
 
 
-def decode_ret_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_ret_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
   let n : Nat := (BitVec.toNat Rn)
   let branch_type ← (( do (undefined_BranchType (← occLabel 4009) ()) ) : SailM BranchType )
   let m : Int := (BitVec.toNat Rm)
@@ -492,7 +492,7 @@ def decode_ret_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (R
     (Sail.Int.toNatChecked (n)) pac source_is_sp use_key_a)
 
 
-def decode_reta_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_reta_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) (op : (BitVec 2)) (Z : (BitVec 1)) : SailM Unit := do
   let n : Nat := (BitVec.toNat Rn)
   let branch_type ← (( do (undefined_BranchType (← occLabel 4010) ()) ) : SailM BranchType )
   let m : Int := (BitVec.toNat Rm)
@@ -560,7 +560,7 @@ def decode_reta_aarch64_instrs_branch_unconditional_register (Rm : (BitVec 5)) (
     (Sail.Int.toNatChecked (n)) pac source_is_sp use_key_a)
 
 
-def decode_FADDV_V_P_Z__ (size : (BitVec 2)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (Vd : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_FADDV_V_P_Z__ (size : (BitVec 2)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (Vd : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -620,7 +620,7 @@ def decode_FADDV_V_P_Z__ (size : (BitVec 2)) (Pg : (BitVec 3)) (Zn : (BitVec 5))
           | _ => (pure (()))))
 
 
-def decode_FMAXNMV_V_P_Z__ (size : (BitVec 2)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (Vd : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_FMAXNMV_V_P_Z__ (size : (BitVec 2)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (Vd : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -683,7 +683,7 @@ def decode_FMAXNMV_V_P_Z__ (size : (BitVec 2)) (Pg : (BitVec 3)) (Zn : (BitVec 5
           | _ => (pure (()))))
 
 
-def decode_FMINNMV_V_P_Z__ (size : (BitVec 2)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (Vd : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_FMINNMV_V_P_Z__ (size : (BitVec 2)) (Pg : (BitVec 3)) (Zn : (BitVec 5)) (Vd : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do

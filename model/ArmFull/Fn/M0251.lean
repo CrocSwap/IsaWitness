@@ -125,7 +125,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_AdvSIMDFPAccessTrap (target_el : (BitVec 2)) : SailM Unit := do
+noncomputable def AArch64_AdvSIMDFPAccessTrap (target_el : (BitVec 2)) : SailM Unit := do
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let except ← (( do (undefined_ExceptionRecord (← occLabel 1709) ()) ) : SailM ExceptionRecord
     )
@@ -158,7 +158,7 @@ def AArch64_AdvSIMDFPAccessTrap (target_el : (BitVec 2)) : SailM Unit := do
       (AArch64_TakeException target_el except preferred_exception_return vect_offset))
 
 
-def SVEAccessTrap (target_el : (BitVec 2)) : SailM Unit := do
+noncomputable def SVEAccessTrap (target_el : (BitVec 2)) : SailM Unit := do
   let w__3 ← (( do
     if ((← do
          (pure ((← do
@@ -193,7 +193,7 @@ def SVEAccessTrap (target_el : (BitVec 2)) : SailM Unit := do
       (AArch64_TakeException target_el except preferred_exception_return vect_offset))
 
 
-def SMEAccessTrap (etype : SMEExceptionType) (target_el_in : (BitVec 2)) : SailM Unit := do
+noncomputable def SMEAccessTrap (etype : SMEExceptionType) (target_el_in : (BitVec 2)) : SailM Unit := do
   let target_el : (BitVec 2) := target_el_in
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   ArmFull.assert ((BitVec.toNat target_el) ≥b (BitVec.toNat w__0.EL)) "sail-inputs/03-v8_base.sail:29361.45-29361.46"
@@ -240,7 +240,7 @@ def SMEAccessTrap (etype : SMEExceptionType) (target_el_in : (BitVec 2)) : SailM
       (AArch64_TakeException target_el except preferred_exception_return vect_offset))
 
 
-def GCSDataCheckException (gcsinst_type : GCSInstruction) : SailM Unit := do
+noncomputable def GCSDataCheckException (gcsinst_type : GCSInstruction) : SailM Unit := do
   let target_el ← (( do (undefined_bitvector_at (← occLabel 1760) 2) ) : SailM (BitVec 2) )
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
@@ -334,7 +334,7 @@ def GCSDataCheckException (gcsinst_type : GCSInstruction) : SailM Unit := do
   (AArch64_TakeException target_el except preferred_exception_return vect_offset)
 
 
-def EXLOCKException (_ : Unit) : SailM Unit := do
+noncomputable def EXLOCKException (_ : Unit) : SailM Unit := do
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
   let except ← (( do (ExceptionSyndrome Exception_GCSFail) ) : SailM ExceptionRecord )
@@ -348,7 +348,7 @@ def EXLOCKException (_ : Unit) : SailM Unit := do
   (AArch64_TakeException w__0.EL except preferred_exception_return vect_offset)
 
 
-def GCSSTRTrapException (target_el : (BitVec 2)) : SailM Unit := do
+noncomputable def GCSSTRTrapException (target_el : (BitVec 2)) : SailM Unit := do
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
   let except ← (( do (ExceptionSyndrome Exception_GCSFail) ) : SailM ExceptionRecord )
@@ -373,7 +373,7 @@ def GCSSTRTrapException (target_el : (BitVec 2)) : SailM Unit := do
 
 /-- Type quantifiers: destreg : Int, k_from_epilogue : Bool, k_option_a_name : Bool, sizereg : Int, srcreg
   : Int, k_wrong_option : Bool -/
-def MismatchedMemCpyException (option_a_name : Bool) (destreg : Int) (srcreg : Int) (sizereg : Int) (wrong_option : Bool) (from_epilogue : Bool) (options_name : (BitVec 4)) : SailM Unit := do
+noncomputable def MismatchedMemCpyException (option_a_name : Bool) (destreg : Int) (srcreg : Int) (sizereg : Int) (wrong_option : Bool) (from_epilogue : Bool) (options_name : (BitVec 4)) : SailM Unit := do
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
   let target_el ← (( do (MismatchedCpySetTargetEL ()) ) : SailM (BitVec 2) )
@@ -416,7 +416,7 @@ def MismatchedMemCpyException (option_a_name : Bool) (destreg : Int) (srcreg : I
 
 /-- Type quantifiers: datareg : Int, destreg : Int, k_from_epilogue : Bool, k_is_SETG : Bool, k_option_a_name
   : Bool, sizereg : Int, k_wrong_option : Bool -/
-def MismatchedMemSetException (option_a_name : Bool) (destreg : Int) (datareg : Int) (sizereg : Int) (wrong_option : Bool) (from_epilogue : Bool) (options_name : (BitVec 2)) (is_SETG : Bool) : SailM Unit := do
+noncomputable def MismatchedMemSetException (option_a_name : Bool) (destreg : Int) (datareg : Int) (sizereg : Int) (wrong_option : Bool) (from_epilogue : Bool) (options_name : (BitVec 2)) (is_SETG : Bool) : SailM Unit := do
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
   let target_el ← (( do (MismatchedCpySetTargetEL ()) ) : SailM (BitVec 2) )
@@ -462,7 +462,7 @@ def MismatchedMemSetException (option_a_name : Bool) (destreg : Int) (datareg : 
 
 
 /-- Type quantifiers: dreg : Int -/
-def TransactionStartTrap (dreg : Int) : SailM Unit := do
+noncomputable def TransactionStartTrap (dreg : Int) : SailM Unit := do
   let targetEL ← (( do (undefined_bitvector_at (← occLabel 1937) 2) ) : SailM (BitVec 2) )
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
@@ -496,7 +496,7 @@ def TransactionStartTrap (dreg : Int) : SailM Unit := do
   (AArch64_TakeException targetEL except preferred_exception_return vect_offset)
 
 
-def AArch64_CallSecureMonitor (immediate : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch64_CallSecureMonitor (immediate : (BitVec 16)) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveEL EL3)) : Bool)
@@ -521,7 +521,7 @@ def AArch64_CallSecureMonitor (immediate : (BitVec 16)) : SailM Unit := do
   (AArch64_TakeException EL3 except preferred_exception_return vect_offset)
 
 
-def AArch64_CallHypervisor (immediate : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch64_CallHypervisor (immediate : (BitVec 16)) : SailM Unit := do
   let w__0 ← (( do (HaveEL EL2) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:33592.22-33592.23"
   let w__1 ← (( do (UsingAArch32 ()) ) : SailM Bool )
@@ -546,7 +546,7 @@ def AArch64_CallHypervisor (immediate : (BitVec 16)) : SailM Unit := do
       (AArch64_TakeException EL2 except preferred_exception_return vect_offset))
 
 
-def AArch64_CallSupervisor (immediate_in : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch64_CallSupervisor (immediate_in : (BitVec 16)) : SailM Unit := do
   let immediate : (BitVec 16) := immediate_in
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   if (w__0 : Bool)
@@ -591,7 +591,7 @@ def AArch64_CallSupervisor (immediate_in : (BitVec 16)) : SailM Unit := do
           (AArch64_TakeException EL1 except preferred_exception_return vect_offset)))
 
 
-def AArch64_UndefinedFault (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_UndefinedFault (_ : Unit) : SailM Unit := do
   let route_to_el2 ← (( do
     if ((← do
          if ((← do
@@ -626,7 +626,7 @@ def AArch64_UndefinedFault (_ : Unit) : SailM Unit := do
           (AArch64_TakeException EL1 except preferred_exception_return vect_offset)))
 
 
-def AArch64_CheckIllegalState (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_CheckIllegalState (_ : Unit) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (.site 2402) ()) ) : SailM ExceptionRecord )
   let route_to_el2 ← (( do (undefined_bool_at (.site 2403) ()) ) : SailM Bool )
   let vect_offset ← (( do (undefined_int_at (.site 2404) ()) ) : SailM Int )
@@ -669,7 +669,7 @@ def AArch64_CheckIllegalState (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def LDST64BTrap (target_el : (BitVec 2)) (iss : (BitVec 25)) : SailM Unit := do
+noncomputable def LDST64BTrap (target_el : (BitVec 2)) (iss : (BitVec 25)) : SailM Unit := do
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
   let except ← (( do (ExceptionSyndrome Exception_LDST64BTrap) ) : SailM ExceptionRecord )
@@ -678,7 +678,7 @@ def LDST64BTrap (target_el : (BitVec 2)) (iss : (BitVec 25)) : SailM Unit := do
 
 
 /-- Type quantifiers: k_eret_with_pac : Bool, k_pac_uses_key_a : Bool -/
-def AArch64_CheckForERetTrap (eret_with_pac : Bool) (pac_uses_key_a : Bool) : SailM Unit := do
+noncomputable def AArch64_CheckForERetTrap (eret_with_pac : Bool) (pac_uses_key_a : Bool) : SailM Unit := do
   let vect_offset ← (( do (undefined_int_at (← occLabel 2408) ()) ) : SailM Int )
   let route_to_el2 : Bool := false
   let route_to_el2 ← (( do

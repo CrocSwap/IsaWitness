@@ -110,7 +110,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_pmull_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_mul_poly (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (size : (BitVec 2)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_pmull_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_mul_poly (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (size : (BitVec 2)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -145,7 +145,7 @@ def decode_pmull_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_mul_p
             (Sail.Int.toNatChecked (m)) (Sail.Int.toNatChecked (n)) (Sail.Int.toNatChecked (part)))))
 
 
-def decode_rbit_advsimd_aarch64_instrs_vector_arithmetic_unary_rbit (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_rbit_advsimd_aarch64_instrs_vector_arithmetic_unary_rbit (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let esize : Nat := 8
@@ -160,7 +160,7 @@ def decode_rbit_advsimd_aarch64_instrs_vector_arithmetic_unary_rbit (Rd : (BitVe
     (Sail.Int.toNatChecked (n)))
 
 
-def decode_rev16_advsimd_aarch64_instrs_vector_arithmetic_unary_rev (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_rev16_advsimd_aarch64_instrs_vector_arithmetic_unary_rev (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let esize : Int := (Int.shiftl 8 (BitVec.toNat size))
@@ -194,7 +194,7 @@ def decode_rev16_advsimd_aarch64_instrs_vector_arithmetic_unary_rev (Rd : (BitVe
         (Sail.Int.toNatChecked (n))))
 
 
-def decode_rev32_advsimd_aarch64_instrs_vector_arithmetic_unary_rev (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_rev32_advsimd_aarch64_instrs_vector_arithmetic_unary_rev (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let esize : Int := (Int.shiftl 8 (BitVec.toNat size))
@@ -228,7 +228,7 @@ def decode_rev32_advsimd_aarch64_instrs_vector_arithmetic_unary_rev (Rd : (BitVe
         (Sail.Int.toNatChecked (n))))
 
 
-def decode_rev64_advsimd_aarch64_instrs_vector_arithmetic_unary_rev (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_rev64_advsimd_aarch64_instrs_vector_arithmetic_unary_rev (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let esize : Int := (Int.shiftl 8 (BitVec.toNat size))
@@ -262,7 +262,7 @@ def decode_rev64_advsimd_aarch64_instrs_vector_arithmetic_unary_rev (Rd : (BitVe
         (Sail.Int.toNatChecked (n))))
 
 
-def decode_rshrn_advsimd_aarch64_instrs_vector_shift_right_narrow_logical (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (immb : (BitVec 3)) (immh : (BitVec 4)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_rshrn_advsimd_aarch64_instrs_vector_shift_right_narrow_logical (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (immb : (BitVec 3)) (immh : (BitVec 4)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   if ((immh == 0b0000#4) : Bool)
@@ -288,7 +288,7 @@ def decode_rshrn_advsimd_aarch64_instrs_vector_shift_right_narrow_logical (Rd : 
         (Sail.Int.toNatChecked (part)) round shift))
 
 
-def decode_shrn_advsimd_aarch64_instrs_vector_shift_right_narrow_logical (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (immb : (BitVec 3)) (immh : (BitVec 4)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_shrn_advsimd_aarch64_instrs_vector_shift_right_narrow_logical (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (immb : (BitVec 3)) (immh : (BitVec 4)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   if ((immh == 0b0000#4) : Bool)
@@ -314,7 +314,7 @@ def decode_shrn_advsimd_aarch64_instrs_vector_shift_right_narrow_logical (Rd : (
         (Sail.Int.toNatChecked (part)) round shift))
 
 
-def decode_saba_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (ac : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_saba_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (ac : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -341,7 +341,7 @@ def decode_saba_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd
         is_unsigned))
 
 
-def decode_sabd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (ac : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_sabd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (ac : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -368,7 +368,7 @@ def decode_sabd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd
         is_unsigned))
 
 
-def decode_uaba_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (ac : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_uaba_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (ac : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -395,7 +395,7 @@ def decode_uaba_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd
         is_unsigned))
 
 
-def decode_uabd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (ac : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_uabd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (ac : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -422,7 +422,7 @@ def decode_uabd_advsimd_aarch64_instrs_vector_arithmetic_binary_uniform_diff (Rd
         is_unsigned))
 
 
-def decode_sabal_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_sabal_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -446,7 +446,7 @@ def decode_sabal_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff 
         is_unsigned))
 
 
-def decode_sabdl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_sabdl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -470,7 +470,7 @@ def decode_sabdl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff 
         is_unsigned))
 
 
-def decode_uabal_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_uabal_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -494,7 +494,7 @@ def decode_uabal_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff 
         is_unsigned))
 
 
-def decode_uabdl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_uabdl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -518,7 +518,7 @@ def decode_uabdl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_diff 
         is_unsigned))
 
 
-def decode_sadalp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_sadalp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   if ((size == 0b11#2) : Bool)
@@ -543,7 +543,7 @@ def decode_sadalp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (R
         (Sail.Int.toNatChecked (n)) is_unsigned))
 
 
-def decode_saddlp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_saddlp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   if ((size == 0b11#2) : Bool)
@@ -568,7 +568,7 @@ def decode_saddlp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (R
         (Sail.Int.toNatChecked (n)) is_unsigned))
 
 
-def decode_uadalp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_uadalp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   if ((size == 0b11#2) : Bool)
@@ -593,7 +593,7 @@ def decode_uadalp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (R
         (Sail.Int.toNatChecked (n)) is_unsigned))
 
 
-def decode_uaddlp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_uaddlp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op : (BitVec 1)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   if ((size == 0b11#2) : Bool)
@@ -618,7 +618,7 @@ def decode_uaddlp_advsimd_aarch64_instrs_vector_arithmetic_unary_add_pairwise (R
         (Sail.Int.toNatChecked (n)) is_unsigned))
 
 
-def decode_saddl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_long (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o1 : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_saddl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_long (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o1 : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -642,7 +642,7 @@ def decode_saddl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_s
         sub_op is_unsigned))
 
 
-def decode_ssubl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_long (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o1 : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_ssubl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_long (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o1 : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -666,7 +666,7 @@ def decode_ssubl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_s
         sub_op is_unsigned))
 
 
-def decode_uaddl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_long (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o1 : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_uaddl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_long (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o1 : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -690,7 +690,7 @@ def decode_uaddl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_s
         sub_op is_unsigned))
 
 
-def decode_usubl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_long (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o1 : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_usubl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_sub_long (Rd : (BitVec 5)) (Rn : (BitVec 5)) (o1 : (BitVec 1)) (Rm : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   let m : Int := (BitVec.toNat Rm)
@@ -714,7 +714,7 @@ def decode_usubl_advsimd_aarch64_instrs_vector_arithmetic_binary_disparate_add_s
         sub_op is_unsigned))
 
 
-def decode_saddlv_advsimd_aarch64_instrs_vector_reduce_add_long (Rd : (BitVec 5)) (Rn : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_saddlv_advsimd_aarch64_instrs_vector_reduce_add_long (Rd : (BitVec 5)) (Rn : (BitVec 5)) (size : (BitVec 2)) (U : (BitVec 1)) (Q : (BitVec 1)) : SailM Unit := do
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
   if (((size +++ Q) == 0b100#3) : Bool)

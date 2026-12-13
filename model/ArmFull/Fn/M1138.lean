@@ -136,7 +136,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_highestAddressfirst : Bool, k_ispair : Bool, size : Nat, (size * 8) ≥ 0 -/
-def Mem_set__2 (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor) (ispair : Bool) (highestAddressfirst : Bool) (value_in_name : (BitVec (size * 8))) : SailM Unit := do
+noncomputable def Mem_set__2 (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor) (ispair : Bool) (highestAddressfirst : Bool) (value_in_name : (BitVec (size * 8))) : SailM Unit := do
   let c ← (( do (undefined_Constraint (← occLabel 1646) ()) ) : SailM Constraint )
   let joinedpair ← (( do (undefined_bool_at (← occLabel 1647) ()) ) : SailM Bool )
   let halfsize : Nat := (Sail.Int.toNatChecked ((Int.ediv size 2)))
@@ -331,7 +331,7 @@ def Mem_set__2 (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor)
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPTrigSMul (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
+noncomputable def FPTrigSMul (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
   let fptype ← (( do (undefined_FPType (← occLabel 1736) ()) ) : SailM FPType )
   let sign ← (( do (undefined_bitvector_at (← occLabel 1737) 1) ) : SailM (BitVec 1) )
   let value_name ← (( do (undefined_real_at (← occLabel 1738) ()) ) : SailM real )
@@ -354,7 +354,7 @@ def FPTrigSMul (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : 
 
 
 /-- Type quantifiers: k_N : Nat, x_in : Int, List.elem k_N [16, 32, 64] -/
-def FPTrigMAdd (x_in : Int) (op1 : (BitVec k_N)) (op2_in : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
+noncomputable def FPTrigMAdd (x_in : Int) (op1 : (BitVec k_N)) (op2_in : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
   ArmFull.assert (((Sail.BitVec.length op2_in) == 16) || (((Sail.BitVec.length op2_in) == 32) || ((Sail.BitVec.length
           op2_in) == 64))) "sail-inputs/03-v8_base.sail:30212.41-30212.42"
   let op2 : (BitVec k_N) := op2_in
@@ -376,7 +376,7 @@ def FPTrigMAdd (x_in : Int) (op1 : (BitVec k_N)) (op2_in : (BitVec k_N)) (fpcr :
 
 /-- Type quantifiers: k_ex10380552_ : Bool, k_N : Nat, esize : Nat, List.elem k_N
   [8, 16, 32, 64, 128, 256, 512, 1024, 2048] ∧ List.elem esize [8, 16, 32, 64] ∧ k_N ≥ esize -/
-def Reduce__1 (op : ReduceOp) (input : (BitVec k_N)) (esize : Nat) (altfp : Bool) : SailM (BitVec esize) := do
+noncomputable def Reduce__1 (op : ReduceOp) (input : (BitVec k_N)) (esize : Nat) (altfp : Bool) : SailM (BitVec esize) := do
   ArmFull.assert ((esize == 8) || ((esize == 16) || ((esize == 32) || (esize == 64)))) "sail-inputs/03-v8_base.sail:30839.63-30839.64"
   let result ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 1744)
@@ -442,7 +442,7 @@ decreasing_by all_goals first | assumption | (simp_wf; assumption) | simp_all
 
 
 /-- Type quantifiers: k_N : Nat, k_N = 32 -/
-def BFMulAddH_ZA (addend : (BitVec k_N)) (op1 : (BitVec (k_N / 2))) (op2 : (BitVec (k_N / 2))) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
+noncomputable def BFMulAddH_ZA (addend : (BitVec k_N)) (op1 : (BitVec (k_N / 2))) (op2 : (BitVec (k_N / 2))) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
   ArmFull.assert ((Sail.BitVec.length addend) == 32) "sail-inputs/03-v8_base.sail:32210.19-32210.20"
   let value1_name : (BitVec k_N) :=
     (Sail.BitVec.castWidth (op1 +++ (Zeros
@@ -454,7 +454,7 @@ def BFMulAddH_ZA (addend : (BitVec k_N)) (op1 : (BitVec (k_N / 2))) (op2 : (BitV
 
 
 /-- Type quantifiers: k_N : Nat, k_N = 128 -/
-def BFMatMulAdd (addend : (BitVec k_N)) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) : SailM (BitVec k_N) := do
+noncomputable def BFMatMulAdd (addend : (BitVec k_N)) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) : SailM (BitVec k_N) := do
   ArmFull.assert ((Sail.BitVec.length op2) == 128) "sail-inputs/03-v8_base.sail:32427.20-32427.21"
   let result ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 1826)
@@ -509,7 +509,7 @@ def BFMatMulAdd (addend : (BitVec k_N)) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)
   (Sail.Int.toNatChecked (esize : Int)) = 32 ∨
   (Sail.Int.toNatChecked (esize : Int)) = 64 ∨
   (not (k_N = (Sail.Int.toNatChecked (((esize : Int) *i (2 : Int)) *i (2 : Int))))) -/
-def FPMatMulAdd (addend : (BitVec k_N)) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (esize : Int) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
+noncomputable def FPMatMulAdd (addend : (BitVec k_N)) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (esize : Int) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
   ArmFull.assert ((Sail.BitVec.length op2) == ((esize *i 2) *i 2)) "sail-inputs/03-v8_base.sail:33013.30-33013.31"
   let result ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 1914)
@@ -585,7 +585,7 @@ def FPMatMulAdd (addend : (BitVec k_N)) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32] -/
-def FPRecipStep (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) : SailM (BitVec k_N) := do
+noncomputable def FPRecipStep (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) : SailM (BitVec k_N) := do
   let done ← (( do (undefined_bool_at (← occLabel 2735) ()) ) : SailM Bool )
   let inf1 ← (( do (undefined_bool_at (← occLabel 2736) ()) ) : SailM Bool )
   let inf2 ← (( do (undefined_bool_at (← occLabel 2737) ()) ) : SailM Bool )
@@ -641,7 +641,7 @@ def FPRecipStep (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) : SailM (BitVec k_N) :
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32] -/
-def FPRSqrtStep (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) : SailM (BitVec k_N) := do
+noncomputable def FPRSqrtStep (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) : SailM (BitVec k_N) := do
   let done ← (( do (undefined_bool_at (← occLabel 2748) ()) ) : SailM Bool )
   let inf1 ← (( do (undefined_bool_at (← occLabel 2749) ()) ) : SailM Bool )
   let inf2 ← (( do (undefined_bool_at (← occLabel 2750) ()) ) : SailM Bool )
@@ -697,19 +697,19 @@ def FPRSqrtStep (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) : SailM (BitVec k_N) :
 
 
 /-- Type quantifiers: size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def Mem_with_type_read (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) : SailM (BitVec (size * 8)) := do
+noncomputable def Mem_with_type_read (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) : SailM (BitVec (size * 8)) := do
   let ispair : Bool := false
   ((Sail.BitVec.castWidth ) <$> (Mem_with_type_read__1 address size accdesc ispair))
 
 
 /-- Type quantifiers: size : Nat, (size * 8) ≥ 0 -/
-def Mem_with_type_set (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) (value_in_name : (BitVec (size * 8))) : SailM Unit := do
+noncomputable def Mem_with_type_set (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) (value_in_name : (BitVec (size * 8))) : SailM Unit := do
   let ispair : Bool := false
   (Mem_with_type_set__1 address size accdesc ispair (Sail.BitVec.castWidth value_in_name))
 
 
 /-- Type quantifiers: t : Int -/
-def DC_GVA_SysOpsWrite_26c60f1734aa9835 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DC_GVA_SysOpsWrite_26c60f1734aa9835 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCTLR_EL1 ) : SailM (BitVec 64) )

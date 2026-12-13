@@ -110,7 +110,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_ldrsh_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm9 : (BitVec 9)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_ldrsh_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm9 : (BitVec 9)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
   let wback : Bool := true
   let postindex : Bool := false
   let scale : Int := (BitVec.toNat size)
@@ -220,7 +220,7 @@ def decode_ldrsh_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_i
     tagchecked wb_unknown wback)
 
 
-def decode_ldrsh_imm_aarch64_instrs_memory_single_general_immediate_unsigned (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_ldrsh_imm_aarch64_instrs_memory_single_general_immediate_unsigned (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
   let wback : Bool := false
   let postindex : Bool := false
   let scale : Int := (BitVec.toNat size)
@@ -330,7 +330,7 @@ def decode_ldrsh_imm_aarch64_instrs_memory_single_general_immediate_unsigned (Rt
     tagchecked wb_unknown wback)
 
 
-def decode_ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm9 : (BitVec 9)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_post_idx (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm9 : (BitVec 9)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
   let wback : Bool := true
   let postindex : Bool := true
   let scale : Int := (BitVec.toNat size)
@@ -440,7 +440,7 @@ def decode_ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_post_
     tagchecked wb_unknown wback)
 
 
-def decode_ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm9 : (BitVec 9)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm9 : (BitVec 9)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
   let wback : Bool := true
   let postindex : Bool := false
   let scale : Int := (BitVec.toNat size)
@@ -550,7 +550,7 @@ def decode_ldrsw_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_i
     tagchecked wb_unknown wback)
 
 
-def decode_ldrsw_imm_aarch64_instrs_memory_single_general_immediate_unsigned (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_ldrsw_imm_aarch64_instrs_memory_single_general_immediate_unsigned (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
   let wback : Bool := false
   let postindex : Bool := false
   let scale : Int := (BitVec.toNat size)
@@ -660,7 +660,7 @@ def decode_ldrsw_imm_aarch64_instrs_memory_single_general_immediate_unsigned (Rt
     tagchecked wb_unknown wback)
 
 
-def decode_str_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_post_idx (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm9 : (BitVec 9)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_str_imm_gen_aarch64_instrs_memory_single_general_immediate_signed_post_idx (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm9 : (BitVec 9)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
   let wback : Bool := true
   let postindex : Bool := true
   let scale : Int := (BitVec.toNat size)

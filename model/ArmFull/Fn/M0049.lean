@@ -104,7 +104,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def C47PickBPNOTIMPL (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickBPNOTIMPL (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1192) 0 1))) ) :
     SailM Nat )
@@ -113,7 +113,7 @@ def C47PickBPNOTIMPL (_ : Unit) : SailM Constraint := do
     else Constraint_UNKNOWN))
 
 
-def C47PickDATAOVERLAP (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickDATAOVERLAP (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1193) 0 2))) ) :
     SailM Nat )
@@ -125,7 +125,7 @@ def C47PickDATAOVERLAP (_ : Unit) : SailM Constraint := do
       else Constraint_UNKNOWN)))
 
 
-def C47PickDEVICETAGSTORE (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickDEVICETAGSTORE (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1194) 0 1))) ) :
     SailM Nat )
@@ -134,7 +134,7 @@ def C47PickDEVICETAGSTORE (_ : Unit) : SailM Constraint := do
     else Constraint_NONE))
 
 
-def C47PickDEVPAGE2 (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickDEVPAGE2 (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1195) 0 1))) ) :
     SailM Nat )
@@ -143,7 +143,7 @@ def C47PickDEVPAGE2 (_ : Unit) : SailM Constraint := do
     else Constraint_NONE))
 
 
-def C47PickINSTRDEVICE (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickINSTRDEVICE (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1196) 0 1))) ) :
     SailM Nat )
@@ -152,7 +152,7 @@ def C47PickINSTRDEVICE (_ : Unit) : SailM Constraint := do
     else Constraint_NONE))
 
 
-def C47PickLDPOVERLAP (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickLDPOVERLAP (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1197) 0 2))) ) :
     SailM Nat )
@@ -164,7 +164,7 @@ def C47PickLDPOVERLAP (_ : Unit) : SailM Constraint := do
       else Constraint_UNKNOWN)))
 
 
-def C47PickLS64UNSUPPORTED (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickLS64UNSUPPORTED (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1198) 0 1))) ) :
     SailM Nat )
@@ -173,7 +173,7 @@ def C47PickLS64UNSUPPORTED (_ : Unit) : SailM Constraint := do
     else Constraint_LIMITED_ATOMICITY))
 
 
-def C47PickMOPSOVERLAP31 (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickMOPSOVERLAP31 (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1199) 0 1))) ) :
     SailM Nat )
@@ -182,7 +182,7 @@ def C47PickMOPSOVERLAP31 (_ : Unit) : SailM Constraint := do
     else Constraint_UNDEF))
 
 
-def C47PickNVNV1 (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickNVNV1 (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1200) 0 2))) ) :
     SailM Nat )
@@ -194,7 +194,7 @@ def C47PickNVNV1 (_ : Unit) : SailM Constraint := do
       else Constraint_NVNV1_11)))
 
 
-def C47PickRESBPMASK (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickRESBPMASK (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1201) 0 2))) ) :
     SailM Nat )
@@ -206,7 +206,7 @@ def C47PickRESBPMASK (_ : Unit) : SailM Constraint := do
       else Constraint_UNKNOWN)))
 
 
-def C47PickRESTnSZ (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickRESTnSZ (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1202) 0 1))) ) :
     SailM Nat )
@@ -215,7 +215,7 @@ def C47PickRESTnSZ (_ : Unit) : SailM Constraint := do
     else Constraint_NONE))
 
 
-def C47PickRESWPMASK (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickRESWPMASK (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1203) 0 2))) ) :
     SailM Nat )
@@ -227,7 +227,7 @@ def C47PickRESWPMASK (_ : Unit) : SailM Constraint := do
       else Constraint_UNKNOWN)))
 
 
-def C47PickS2RESMEMATTR (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickS2RESMEMATTR (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1204) 0 2))) ) :
     SailM Nat )
@@ -239,7 +239,7 @@ def C47PickS2RESMEMATTR (_ : Unit) : SailM Constraint := do
       else Constraint_WB)))
 
 
-def C47PickSMD (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickSMD (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1205) 0 1))) ) :
     SailM Nat )
@@ -248,7 +248,7 @@ def C47PickSMD (_ : Unit) : SailM Constraint := do
     else Constraint_UNDEF))
 
 
-def C47PickShareability (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickShareability (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1206) 0 2))) ) :
     SailM Nat )
@@ -260,7 +260,7 @@ def C47PickShareability (_ : Unit) : SailM Constraint := do
       else Constraint_NSH)))
 
 
-def C47PickVMSR (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickVMSR (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1207) 0 1))) ) :
     SailM Nat )
@@ -269,7 +269,7 @@ def C47PickVMSR (_ : Unit) : SailM Constraint := do
     else Constraint_UNDEF))
 
 
-def C47PickWBOVERLAPLD (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickWBOVERLAPLD (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1208) 0 3))) ) :
     SailM Nat )
@@ -284,7 +284,7 @@ def C47PickWBOVERLAPLD (_ : Unit) : SailM Constraint := do
         else Constraint_WBSUPPRESS))))
 
 
-def C47PickWBOVERLAPST (_ : Unit) : SailM Constraint := do
+noncomputable def C47PickWBOVERLAPST (_ : Unit) : SailM Constraint := do
   let rank ← (( do
     ((fun n => Sail.Int.toNatChecked n) <$> ((undefined_range_at (← occLabel 1209) 0 3))) ) :
     SailM Nat )
@@ -299,7 +299,7 @@ def C47PickWBOVERLAPST (_ : Unit) : SailM Constraint := do
         else Constraint_UNKNOWN))))
 
 
-def S2CombineS1Shareability (s1_shareability : Shareability) (s2_shareability : Shareability) : Shareability :=
+noncomputable def S2CombineS1Shareability (s1_shareability : Shareability) (s2_shareability : Shareability) : Shareability :=
   if (((BEq.beq s1_shareability Shareability_OSH) || (BEq.beq s2_shareability Shareability_OSH)) : Bool)
   then Shareability_OSH
   else
@@ -308,7 +308,7 @@ def S2CombineS1Shareability (s1_shareability : Shareability) (s2_shareability : 
     else Shareability_NSH)
 
 
-def S2CombineS1Device (s1_device : DeviceType) (s2_device : DeviceType) : DeviceType :=
+noncomputable def S2CombineS1Device (s1_device : DeviceType) (s2_device : DeviceType) : DeviceType :=
   if (((BEq.beq s1_device DeviceType_nGnRnE) || (BEq.beq s2_device DeviceType_nGnRnE)) : Bool)
   then DeviceType_nGnRnE
   else
@@ -320,82 +320,82 @@ def S2CombineS1Device (s1_device : DeviceType) (s2_device : DeviceType) : Device
       else DeviceType_GRE))
 
 
-def undefined_GPCCR_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_GPCCR_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_GPCCR_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_GPCCR_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_GPCCR_EL3_Type_GPC (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_GPCCR_EL3_Type_GPC (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 16 16)
 
 
-def _update_GPCCR_EL3_Type_GPC (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_GPCCR_EL3_Type_GPC (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 16 16 x)
 
 
-def _get_GPCCR_EL3_Type_GPCP (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_GPCCR_EL3_Type_GPCP (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 17 17)
 
 
-def _update_GPCCR_EL3_Type_GPCP (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_GPCCR_EL3_Type_GPCP (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 17 17 x)
 
 
-def _get_GPCCR_EL3_Type_L0GPTSZ (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_GPCCR_EL3_Type_L0GPTSZ (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _update_GPCCR_EL3_Type_L0GPTSZ (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_GPCCR_EL3_Type_L0GPTSZ (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _get_GPCCR_EL3_Type_ORGN (v : (BitVec 64)) : (BitVec 2) :=
+noncomputable def _get_GPCCR_EL3_Type_ORGN (v : (BitVec 64)) : (BitVec 2) :=
   (Sail.BitVec.extractLsb v 11 10)
 
 
-def _update_GPCCR_EL3_Type_ORGN (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
+noncomputable def _update_GPCCR_EL3_Type_ORGN (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 11 10 x)
 
 
-def _get_GPCCR_EL3_Type_PGS (v : (BitVec 64)) : (BitVec 2) :=
+noncomputable def _get_GPCCR_EL3_Type_PGS (v : (BitVec 64)) : (BitVec 2) :=
   (Sail.BitVec.extractLsb v 15 14)
 
 
-def _update_GPCCR_EL3_Type_PGS (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
+noncomputable def _update_GPCCR_EL3_Type_PGS (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 14 x)
 
 
-def _get_GPCCR_EL3_Type_PPS (v : (BitVec 64)) : (BitVec 3) :=
+noncomputable def _get_GPCCR_EL3_Type_PPS (v : (BitVec 64)) : (BitVec 3) :=
   (Sail.BitVec.extractLsb v 2 0)
 
 
-def _update_GPCCR_EL3_Type_PPS (v : (BitVec 64)) (x : (BitVec 3)) : (BitVec 64) :=
+noncomputable def _update_GPCCR_EL3_Type_PPS (v : (BitVec 64)) (x : (BitVec 3)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 2 0 x)
 
 
-def undefined_GPTBR_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_GPTBR_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_GPTBR_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_GPTBR_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def GPTTLBCache (pgs : PGSe) (gpt_entry : GPTEntry) : Unit :=
+noncomputable def GPTTLBCache (pgs : PGSe) (gpt_entry : GPTEntry) : Unit :=
   ()
 
 
-def undefined_GICC_CTLR_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def undefined_GICC_CTLR_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 32) := do
   (undefined_bitvector_at (ℓ.child 0) 32)
 
 
 def GIC_PENDING_NONE : (BitVec 32) := 0x000003FF#32
 
 
-def AccessDescriptor_to_Access_kind (accdesc : AccessDescriptor) : (Access_kind arm_acc_type) :=
+noncomputable def AccessDescriptor_to_Access_kind (accdesc : AccessDescriptor) : (Access_kind arm_acc_type) :=
   match accdesc.acctype with
   | .AccessType_IFETCH => (AK_ifetch ())
   | .AccessType_GPR =>
@@ -440,12 +440,12 @@ def UART_BASE := 0x3C00#16
 
 
 /-- Type quantifiers: gpt_range : Int -/
-def SetTLBIncludesGPT (context : TLBContext) (gpt_range : Int) : Unit :=
+noncomputable def SetTLBIncludesGPT (context : TLBContext) (gpt_range : Int) : Unit :=
   ()
 
 
 /-- Type quantifiers: level : Int -/
-def ContiguousSize (d128 : (BitVec 1)) (tgx : TGx) (level : Int) : SailM Int := do
+noncomputable def ContiguousSize (d128 : (BitVec 1)) (tgx : TGx) (level : Int) : SailM Int := do
   if ((d128 == 1#1) : Bool)
   then
     (do
@@ -490,192 +490,192 @@ def ContiguousSize (d128 : (BitVec 1)) (tgx : TGx) (level : Int) : SailM Int := 
           (pure (5))))
 
 
-def TGxGranuleBits (tgx : TGx) : Int :=
+noncomputable def TGxGranuleBits (tgx : TGx) : Int :=
   match tgx with
   | .TGx_4KB => 12
   | .TGx_16KB => 14
   | .TGx_64KB => 16
 
 
-def HasUnprivileged (regime : Regime) : Bool :=
+noncomputable def HasUnprivileged (regime : Regime) : Bool :=
   ((BEq.beq regime Regime_EL20) || ((BEq.beq regime Regime_EL30) || (BEq.beq regime Regime_EL10)))
 
 
-def AArch64_GetVARange (va : (BitVec 64)) : VARange :=
+noncomputable def AArch64_GetVARange (va : (BitVec 64)) : VARange :=
   if (((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access va 55)])) == 0#1) : Bool)
   then VARange_LOWER
   else VARange_UPPER
 
 
-def undefined_MAIR2_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_MAIR2_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_MAIR2_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_MAIR2_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_MAIR_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_MAIR_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_MAIR_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_MAIR_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_PIRE0_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_PIRE0_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_PIRE0_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_PIRE0_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_PIR_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_PIR_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_PIR_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_PIR_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_TCR2_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_TCR2_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_TCR2_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_TCR2_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_TCR2_EL1_Type_DisCH1 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_TCR2_EL1_Type_DisCH1 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 15 15)
 
 
-def _update_TCR2_EL1_Type_DisCH1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_TCR2_EL1_Type_DisCH1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 15 x)
 
 
-def _update_TCR2_EL2_Type_DisCH1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_TCR2_EL2_Type_DisCH1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 15 x)
 
 
-def _get_TCR2_EL2_Type_DisCH1 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_TCR2_EL2_Type_DisCH1 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 15 15)
 
 
-def undefined_MAIR2_EL2_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_MAIR2_EL2_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_MAIR2_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_MAIR2_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_MAIR_EL2_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_MAIR_EL2_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_MAIR_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_MAIR_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_PIR_EL2_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_PIR_EL2_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_PIR_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_PIR_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_TCR2_EL2_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_TCR2_EL2_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_TCR2_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_TCR2_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_TCR2_EL2_Type_AMEC0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_TCR2_EL2_Type_AMEC0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 12 12)
 
 
-def _update_TCR2_EL2_Type_AMEC0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_TCR2_EL2_Type_AMEC0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 12 12 x)
 
 
-def _get_TCR2_EL2_Type_AMEC1 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_TCR2_EL2_Type_AMEC1 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 13 13)
 
 
-def _update_TCR2_EL2_Type_AMEC1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_TCR2_EL2_Type_AMEC1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 13 13 x)
 
 
-def _get_TCR2_EL2_Type_SKL0 (v : (BitVec 64)) : (BitVec 2) :=
+noncomputable def _get_TCR2_EL2_Type_SKL0 (v : (BitVec 64)) : (BitVec 2) :=
   (Sail.BitVec.extractLsb v 7 6)
 
 
-def _update_TCR2_EL2_Type_SKL0 (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
+noncomputable def _update_TCR2_EL2_Type_SKL0 (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 6 x)
 
 
-def _get_TCR2_EL2_Type_SKL1 (v : (BitVec 64)) : (BitVec 2) :=
+noncomputable def _get_TCR2_EL2_Type_SKL1 (v : (BitVec 64)) : (BitVec 2) :=
   (Sail.BitVec.extractLsb v 9 8)
 
 
-def _update_TCR2_EL2_Type_SKL1 (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
+noncomputable def _update_TCR2_EL2_Type_SKL1 (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 9 8 x)
 
 
-def undefined_PIRE0_EL2_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_PIRE0_EL2_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_PIRE0_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_PIRE0_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_MAIR2_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_MAIR2_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_MAIR2_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_MAIR2_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_MAIR_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_MAIR_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_MAIR_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_MAIR_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_PIR_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_PIR_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_PIR_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_PIR_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_SCTLR2_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_SCTLR2_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_SCTLR2_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_SCTLR2_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def undefined_TTBR0_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_TTBR0_EL3_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_TTBR0_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_TTBR0_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def PACCellInvShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def PACCellInvShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
   let outdata ← (( do (undefined_bitvector_at (← occLabel 1275) 64) ) : SailM (BitVec 64) )
   let outdata : (BitVec 64) :=
     (Sail.BitVec.updateSubrange outdata 3 0 (Sail.BitVec.extractLsb indata 15 12))
@@ -712,7 +712,7 @@ def PACCellInvShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
   (pure (outdata))
 
 
-def PACCellShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def PACCellShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
   let outdata ← (( do (undefined_bitvector_at (← occLabel 1276) 64) ) : SailM (BitVec 64) )
   let outdata : (BitVec 64) :=
     (Sail.BitVec.updateSubrange outdata 3 0 (Sail.BitVec.extractLsb indata 55 52))
@@ -750,7 +750,7 @@ def PACCellShuffle (indata : (BitVec 64)) : SailM (BitVec 64) := do
 
 
 /-- Type quantifiers: amount : Nat, 0 ≤ (4 - amount) ∧ (7 - amount) < 8 -/
-def RotCell (incell_name : (BitVec 4)) (amount : Nat) : SailM (BitVec 4) := do
+noncomputable def RotCell (incell_name : (BitVec 4)) (amount : Nat) : SailM (BitVec 4) := do
   let tmp ← (( do (undefined_bitvector_at (← occLabel 1278) 8) ) : SailM (BitVec 8) )
   let tmp : (BitVec 8) :=
     (Sail.BitVec.updateSubrange tmp 7 0
@@ -762,7 +762,7 @@ def RotCell (incell_name : (BitVec 4)) (amount : Nat) : SailM (BitVec 4) := do
 
 
 /-- Type quantifiers: n : Int, width : Nat, List.elem width [8, 16, 32, 64, 128] -/
-def V_read (n : Int) (width : Nat) : SailM (BitVec width) := do
+noncomputable def V_read (n : Int) (width : Nat) : SailM (BitVec width) := do
   ArmFull.assert ((n ≥b 0) && (n ≤b 31)) "sail-inputs/03-v8_base.sail:22346.27-22346.28"
   ArmFull.assert ((width == 8) || ((width == 16) || ((width == 32) || ((width == 64) || (width == 128))))) "sail-inputs/03-v8_base.sail:22347.78-22347.79"
   let w__0 ← (( do readReg _Z ) : SailM (Vector (BitVec 2048) 32) )
@@ -770,43 +770,43 @@ def V_read (n : Int) (width : Nat) : SailM (BitVec width) := do
       (GetElem?.getElem! w__0 (Sail.Int.toNatChecked (n))) (Sail.Int.toNatChecked ((width -i 1))) 0))))
 
 
-def undefined_CNTKCTL_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def undefined_CNTKCTL_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 32) := do
   (undefined_bitvector_at (ℓ.child 0) 32)
 
 
-def Mk_CNTKCTL_Type (v : (BitVec 32)) : (BitVec 32) :=
+noncomputable def Mk_CNTKCTL_Type (v : (BitVec 32)) : (BitVec 32) :=
   v
 
 
-def _get_CNTKCTL_Type_PL0PCTEN (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_CNTKCTL_Type_PL0PCTEN (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 0 0)
 
 
-def _update_CNTKCTL_Type_PL0PCTEN (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_CNTKCTL_Type_PL0PCTEN (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 0 0 x)
 
 
-def _get_CNTKCTL_Type_PL0PTEN (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_CNTKCTL_Type_PL0PTEN (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 9 9)
 
 
-def _update_CNTKCTL_Type_PL0PTEN (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_CNTKCTL_Type_PL0PTEN (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 9 9 x)
 
 
-def _get_CNTKCTL_Type_PL0VCTEN (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_CNTKCTL_Type_PL0VCTEN (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 1 1)
 
 
-def _update_CNTKCTL_Type_PL0VCTEN (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_CNTKCTL_Type_PL0VCTEN (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 1 1 x)
 
 
-def _get_CNTKCTL_Type_PL0VTEN (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_CNTKCTL_Type_PL0VTEN (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 8 8)
 
 
-def _update_CNTKCTL_Type_PL0VTEN (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_CNTKCTL_Type_PL0VTEN (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 8 8 x)
 
 

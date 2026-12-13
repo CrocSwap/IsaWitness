@@ -104,7 +104,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def num_of_Unpredictable (arg_ : Unpredictable) : Int :=
+noncomputable def num_of_Unpredictable (arg_ : Unpredictable) : Int :=
   match arg_ with
   | .Unpredictable_VMSR => 0
   | .Unpredictable_WBOVERLAPLD => 1
@@ -187,13 +187,13 @@ def num_of_Unpredictable (arg_ : Unpredictable) : Int :=
   | .Unpredictable_RESTC => 78
 
 
-def undefined_Constraint (ℓ : ChoiceLabel) (_ : Unit) : SailM Constraint := do
+noncomputable def undefined_Constraint (ℓ : ChoiceLabel) (_ : Unit) : SailM Constraint := do
   (internal_pick_at (ℓ.child 0)
     [Constraint_NONE, Constraint_UNKNOWN, Constraint_UNDEF, Constraint_UNDEFEL0, Constraint_NOP, Constraint_TRUE, Constraint_FALSE, Constraint_DISABLED, Constraint_UNCOND, Constraint_COND, Constraint_ADDITIONAL_DECODE, Constraint_WBSUPPRESS, Constraint_FAULT, Constraint_LIMITED_ATOMICITY, Constraint_NVNV1_00, Constraint_NVNV1_01, Constraint_NVNV1_11, Constraint_EL1TIMESTAMP, Constraint_EL2TIMESTAMP, Constraint_OSH, Constraint_ISH, Constraint_NSH, Constraint_NC, Constraint_WT, Constraint_WB, Constraint_FORCE, Constraint_FORCENOSLCHECK, Constraint_MAPTOALLOCATED, Constraint_PMSCR_PCT_VIRT])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 28 -/
-def Constraint_of_num (arg_ : Nat) : Constraint :=
+noncomputable def Constraint_of_num (arg_ : Nat) : Constraint :=
   match arg_ with
   | 0 => Constraint_NONE
   | 1 => Constraint_UNKNOWN
@@ -226,7 +226,7 @@ def Constraint_of_num (arg_ : Nat) : Constraint :=
   | _ => Constraint_PMSCR_PCT_VIRT
 
 
-def num_of_Constraint (arg_ : Constraint) : Int :=
+noncomputable def num_of_Constraint (arg_ : Constraint) : Int :=
   match arg_ with
   | .Constraint_NONE => 0
   | .Constraint_UNKNOWN => 1
@@ -259,13 +259,13 @@ def num_of_Constraint (arg_ : Constraint) : Int :=
   | .Constraint_PMSCR_PCT_VIRT => 28
 
 
-def undefined_RestrictType (ℓ : ChoiceLabel) (_ : Unit) : SailM RestrictType := do
+noncomputable def undefined_RestrictType (ℓ : ChoiceLabel) (_ : Unit) : SailM RestrictType := do
   (internal_pick_at (ℓ.child 0)
     [RestrictType_DataValue, RestrictType_ControlFlow, RestrictType_CachePrefetch, RestrictType_Other])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 3 -/
-def RestrictType_of_num (arg_ : Nat) : RestrictType :=
+noncomputable def RestrictType_of_num (arg_ : Nat) : RestrictType :=
   match arg_ with
   | 0 => RestrictType_DataValue
   | 1 => RestrictType_ControlFlow
@@ -273,7 +273,7 @@ def RestrictType_of_num (arg_ : Nat) : RestrictType :=
   | _ => RestrictType_Other
 
 
-def num_of_RestrictType (arg_ : RestrictType) : Int :=
+noncomputable def num_of_RestrictType (arg_ : RestrictType) : Int :=
   match arg_ with
   | .RestrictType_DataValue => 0
   | .RestrictType_ControlFlow => 1
@@ -281,13 +281,13 @@ def num_of_RestrictType (arg_ : RestrictType) : Int :=
   | .RestrictType_Other => 3
 
 
-def undefined_FPExc (ℓ : ChoiceLabel) (_ : Unit) : SailM FPExc := do
+noncomputable def undefined_FPExc (ℓ : ChoiceLabel) (_ : Unit) : SailM FPExc := do
   (internal_pick_at (ℓ.child 0)
     [FPExc_InvalidOp, FPExc_DivideByZero, FPExc_Overflow, FPExc_Underflow, FPExc_Inexact, FPExc_InputDenorm])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 5 -/
-def FPExc_of_num (arg_ : Nat) : FPExc :=
+noncomputable def FPExc_of_num (arg_ : Nat) : FPExc :=
   match arg_ with
   | 0 => FPExc_InvalidOp
   | 1 => FPExc_DivideByZero
@@ -297,7 +297,7 @@ def FPExc_of_num (arg_ : Nat) : FPExc :=
   | _ => FPExc_InputDenorm
 
 
-def num_of_FPExc (arg_ : FPExc) : Int :=
+noncomputable def num_of_FPExc (arg_ : FPExc) : Int :=
   match arg_ with
   | .FPExc_InvalidOp => 0
   | .FPExc_DivideByZero => 1
@@ -307,13 +307,13 @@ def num_of_FPExc (arg_ : FPExc) : Int :=
   | .FPExc_InputDenorm => 5
 
 
-def undefined_FPRounding (ℓ : ChoiceLabel) (_ : Unit) : SailM FPRounding := do
+noncomputable def undefined_FPRounding (ℓ : ChoiceLabel) (_ : Unit) : SailM FPRounding := do
   (internal_pick_at (ℓ.child 0)
     [FPRounding_TIEEVEN, FPRounding_POSINF, FPRounding_NEGINF, FPRounding_ZERO, FPRounding_TIEAWAY, FPRounding_ODD])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 5 -/
-def FPRounding_of_num (arg_ : Nat) : FPRounding :=
+noncomputable def FPRounding_of_num (arg_ : Nat) : FPRounding :=
   match arg_ with
   | 0 => FPRounding_TIEEVEN
   | 1 => FPRounding_POSINF
@@ -323,7 +323,7 @@ def FPRounding_of_num (arg_ : Nat) : FPRounding :=
   | _ => FPRounding_ODD
 
 
-def num_of_FPRounding (arg_ : FPRounding) : Int :=
+noncomputable def num_of_FPRounding (arg_ : FPRounding) : Int :=
   match arg_ with
   | .FPRounding_TIEEVEN => 0
   | .FPRounding_POSINF => 1
@@ -333,13 +333,13 @@ def num_of_FPRounding (arg_ : FPRounding) : Int :=
   | .FPRounding_ODD => 5
 
 
-def undefined_FPType (ℓ : ChoiceLabel) (_ : Unit) : SailM FPType := do
+noncomputable def undefined_FPType (ℓ : ChoiceLabel) (_ : Unit) : SailM FPType := do
   (internal_pick_at (ℓ.child 0)
     [FPType_Zero, FPType_Denormal, FPType_Nonzero, FPType_Infinity, FPType_QNaN, FPType_SNaN])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 5 -/
-def FPType_of_num (arg_ : Nat) : FPType :=
+noncomputable def FPType_of_num (arg_ : Nat) : FPType :=
   match arg_ with
   | 0 => FPType_Zero
   | 1 => FPType_Denormal
@@ -349,7 +349,7 @@ def FPType_of_num (arg_ : Nat) : FPType :=
   | _ => FPType_SNaN
 
 
-def num_of_FPType (arg_ : FPType) : Int :=
+noncomputable def num_of_FPType (arg_ : FPType) : Int :=
   match arg_ with
   | .FPType_Zero => 0
   | .FPType_Denormal => 1
@@ -360,7 +360,7 @@ def num_of_FPType (arg_ : FPType) : Int :=
 
 
 /-- Type quantifiers: n : Nat, 0 ≤ n ∧ n ≤ 30 -/
-def read_gpr (n : Nat) : SailM (BitVec 64) := do
+noncomputable def read_gpr (n : Nat) : SailM (BitVec 64) := do
   match n with
   | 0 =>
     (do
@@ -459,7 +459,7 @@ def read_gpr (n : Nat) : SailM (BitVec 64) := do
 
 /-- Type quantifiers: n : Nat, lo : Nat, hi : Nat, 0 ≤ n ∧ n ≤ 30 ∧
   0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ 63 -/
-def write_gpr_bits (n : Nat) (hi : Nat) (lo : Nat) (v : (BitVec (hi - lo + 1))) : SailM Unit := do
+noncomputable def write_gpr_bits (n : Nat) (hi : Nat) (lo : Nat) (v : (BitVec (hi - lo + 1))) : SailM Unit := do
   match n with
   | 0 =>
     (do
@@ -619,7 +619,7 @@ def write_gpr_bits (n : Nat) (hi : Nat) (lo : Nat) (v : (BitVec (hi - lo + 1))) 
 
 
 /-- Type quantifiers: n : Nat, 0 ≤ n ∧ n ≤ 30 -/
-def write_gpr (n : Nat) (v : (BitVec 64)) : SailM Unit := do
+noncomputable def write_gpr (n : Nat) (v : (BitVec 64)) : SailM Unit := do
   match n with
   | 0 =>
     (do
@@ -717,7 +717,7 @@ def write_gpr (n : Nat) (v : (BitVec 64)) : SailM Unit := do
 
 
 /-- Type quantifiers: n : Nat, 0 ≤ n ∧ n ≤ 30 -/
-def register_ref (n : Nat) : (RegisterRef (BitVec 64)) :=
+noncomputable def register_ref (n : Nat) : (RegisterRef (BitVec 64)) :=
   match n with
   | 0 => Register.R0
   | 1 => Register.R1

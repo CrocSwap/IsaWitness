@@ -146,14 +146,14 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: N : Nat, k_fpexc : Bool, N = 32 -/
-def FPRoundBF (op : real) (fpcr : (BitVec 64)) (rounding : FPRounding) (fpexc : Bool) (N : Nat) : SailM (BitVec N) := do
+noncomputable def FPRoundBF (op : real) (fpcr : (BitVec 64)) (rounding : FPRounding) (fpexc : Bool) (N : Nat) : SailM (BitVec N) := do
   ArmFull.assert (N == 32) "sail-inputs/03-v8_base.sail:32220.18-32220.19"
   let isbfloat16 : Bool := true
   ((Sail.BitVec.castWidth ) <$> (FPRoundBase__1 op fpcr rounding isbfloat16 fpexc N))
 
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, k_N = 32 -/
-def FPProcessNaNs4 (type1 : FPType) (type2 : FPType) (type3 : FPType) (type4 : FPType) (op1 : (BitVec (k_N / 2))) (op2 : (BitVec (k_N / 2))) (op3 : (BitVec (k_N / 2))) (op4 : (BitVec (k_N / 2))) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (Bool × (BitVec k_N)) := do
+noncomputable def FPProcessNaNs4 (type1 : FPType) (type2 : FPType) (type3 : FPType) (type4 : FPType) (op1 : (BitVec (k_N / 2))) (op2 : (BitVec (k_N / 2))) (op3 : (BitVec (k_N / 2))) (op4 : (BitVec (k_N / 2))) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (Bool × (BitVec k_N)) := do
   ArmFull.assert (SPEMaxCounters == 32) "sail-inputs/03-v8_base.sail:32280.19-32280.20"
   let result ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 1799)
@@ -267,7 +267,7 @@ def FPProcessNaNs4 (type1 : FPType) (type2 : FPType) (type3 : FPType) (type4 : F
 
 
 /-- Type quantifiers: k_N : Nat, k_honor_altfp : Bool, k_N = 16 -/
-def BFNeg__1 (op : (BitVec k_N)) (honor_altfp : Bool) : SailM (BitVec k_N) := SailME.run do
+noncomputable def BFNeg__1 (op : (BitVec k_N)) (honor_altfp : Bool) : SailM (BitVec k_N) := SailME.run do
   let fptype ← (( do (undefined_FPType (← occLabel 1828) ()) ) : SailME (BitVec k_N) FPType )
   ArmFull.assert ((Sail.BitVec.length op) == 16) "sail-inputs/03-v8_base.sail:32459.19-32459.20"
   let w__3 ← (( do
@@ -308,7 +308,7 @@ def BFNeg__1 (op : (BitVec k_N)) (honor_altfp : Bool) : SailM (BitVec k_N) := Sa
 
 
 /-- Type quantifiers: k_aligned : Bool -/
-def DebugMemWrite (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) (aligned : Bool) (data : (BitVec 8)) : SailM (PhysMemRetStatus × AddressDescriptor) := do
+noncomputable def DebugMemWrite (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) (aligned : Bool) (data : (BitVec 8)) : SailM (PhysMemRetStatus × AddressDescriptor) := do
   let memstatus ← (( do (__UNKNOWN_PhysMemRetStatus ()) ) : SailM PhysMemRetStatus )
   let size : Nat := 1
   let addrdesc ← (( do (AArch64_TranslateAddress vaddress accdesc aligned size) ) : SailM
@@ -322,7 +322,7 @@ def DebugMemWrite (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) (aligned
       (pure ((memstatus, addrdesc))))
 
 
-def AArch64_DC (regval : (BitVec 64)) (cachetype : CacheType) (cacheop : CacheOp) (opscope_in : CacheOpScope) : SailM Unit := do
+noncomputable def AArch64_DC (regval : (BitVec 64)) (cachetype : CacheType) (cacheop : CacheOp) (opscope_in : CacheOpScope) : SailM Unit := do
   let ss ← (( do (undefined_SecurityState (← occLabel 2487) ()) ) : SailM SecurityState )
   let opscope : CacheOpScope := opscope_in
   let cache ← (( do (undefined_CacheRecord (← occLabel 2488) ()) ) : SailM CacheRecord )
@@ -600,7 +600,7 @@ def AArch64_DC (regval : (BitVec 64)) (cachetype : CacheType) (cacheop : CacheOp
           (CACHE_OP cache)))
 
 
-def AArch64_IC__1 (regval : (BitVec 64)) (opscope : CacheOpScope) : SailM Unit := SailME.run do
+noncomputable def AArch64_IC__1 (regval : (BitVec 64)) (opscope : CacheOpScope) : SailM Unit := SailME.run do
   let ss ← (( do (undefined_SecurityState (← occLabel 2490) ()) ) : SailME Unit SecurityState )
   let cache ← (( do (undefined_CacheRecord (← occLabel 2491) ()) ) : SailME Unit CacheRecord )
   let cache : CacheRecord := { cache with acctype := AccessType_IC }
@@ -720,7 +720,7 @@ def AArch64_IC__1 (regval : (BitVec 64)) (opscope : CacheOpScope) : SailM Unit :
 
 
 /-- Type quantifiers: k_aligned : Bool, size : Int -/
-def AArch32_TranslateAddress (va : (BitVec 32)) (accdesc : AccessDescriptor) (aligned : Bool) (size : Int) : SailM AddressDescriptor := do
+noncomputable def AArch32_TranslateAddress (va : (BitVec 32)) (accdesc : AccessDescriptor) (aligned : Bool) (size : Int) : SailM AddressDescriptor := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let regime ← (( do (TranslationRegime w__0.EL) ) : SailM Regime )
   let w__1 ← (( do (RegimeUsingAArch32 regime) ) : SailM Bool )
@@ -748,7 +748,7 @@ def AArch32_TranslateAddress (va : (BitVec 32)) (accdesc : AccessDescriptor) (al
       (pure (result)))
 
 
-def CheckAdvSIMDEnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckAdvSIMDEnabled (_ : Unit) : SailM Unit := do
   let fpexc_check : Bool := true
   let advsimd : Bool := true
   (AArch32_CheckAdvSIMDOrFPEnabled fpexc_check advsimd)

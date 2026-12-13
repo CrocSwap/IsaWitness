@@ -144,7 +144,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def SSAdvance (_ : Unit) : SailM Unit := do
+noncomputable def SSAdvance (_ : Unit) : SailM Unit := do
   let target ← (( do (DebugTarget ()) ) : SailM (BitVec 2) )
   let step_enabled ← (( do
     if ((← do
@@ -170,7 +170,7 @@ def SSAdvance (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def AArch64_IncrementCycleCounter (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_IncrementCycleCounter (_ : Unit) : SailM Unit := do
   let w__8 ← (( do
     if ((← do
          (CountPMUEvents CYCLE_COUNTER_ID)) : Bool)
@@ -229,7 +229,7 @@ def AArch64_IncrementCycleCounter (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def CollectContextIDR1 (_ : Unit) : SailM Bool := do
+noncomputable def CollectContextIDR1 (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (StatisticalProfilingEnabled ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -256,7 +256,7 @@ def CollectContextIDR1 (_ : Unit) : SailM Bool := do
               (pure (((_get_PMSCR_EL1_Type_CX w__5) == 1#1))))))
 
 
-def CollectContextIDR2 (_ : Unit) : SailM Bool := do
+noncomputable def CollectContextIDR2 (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (StatisticalProfilingEnabled ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -271,7 +271,7 @@ def CollectContextIDR2 (_ : Unit) : SailM Bool := do
           (pure (((_get_PMSCR_EL2_Type_CX w__2) == 1#1)))))
 
 
-def CollectTimeStamp (_ : Unit) : SailM TimeStamp := SailME.run do
+noncomputable def CollectTimeStamp (_ : Unit) : SailM TimeStamp := SailME.run do
   let owning_el ← (( do (undefined_bitvector_at (.site 2426) 2) ) : SailME TimeStamp (BitVec 2) )
   let w__0 ← (( do (StatisticalProfilingEnabled ()) ) : SailME TimeStamp Bool )
   if ((! w__0) : Bool)
@@ -406,7 +406,7 @@ def CollectTimeStamp (_ : Unit) : SailM TimeStamp := SailME.run do
           (undefined_TimeStamp (.site 2429) ())))
 
 
-def MAIR0_NS_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def MAIR0_NS_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do readReg _MAIR0_NS ) : SailM MAIR0_Type )
   let w__0 ← (( do (ELUsingAArch32 EL3) ) : SailM Bool )
   if (w__0 : Bool)
@@ -439,7 +439,7 @@ def MAIR0_NS_read (_ : Unit) : SailM (BitVec 32) := do
           (pure (r))))
 
 
-def MAIR1_NS_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def MAIR1_NS_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do readReg _MAIR1_NS ) : SailM MAIR1_Type )
   let w__0 ← (( do (ELUsingAArch32 EL3) ) : SailM Bool )
   if (w__0 : Bool)
@@ -472,7 +472,7 @@ def MAIR1_NS_read (_ : Unit) : SailM (BitVec 32) := do
           (pure (r))))
 
 
-def AArch32_S1DCacheEnabled (regime : Regime) : SailM Bool := do
+noncomputable def AArch32_S1DCacheEnabled (regime : Regime) : SailM Bool := do
   match regime with
   | .Regime_EL30 =>
     (do
@@ -501,7 +501,7 @@ def AArch32_S1DCacheEnabled (regime : Regime) : SailM Bool := do
       (undefined_bool_at (← occLabel 2508) ()))
 
 
-def AArch32_S1ICacheEnabled (regime : Regime) : SailM Bool := do
+noncomputable def AArch32_S1ICacheEnabled (regime : Regime) : SailM Bool := do
   match regime with
   | .Regime_EL30 =>
     (do
@@ -530,7 +530,7 @@ def AArch32_S1ICacheEnabled (regime : Regime) : SailM Bool := do
       (undefined_bool_at (← occLabel 2509) ()))
 
 
-def AArch32_S1Enabled (regime : Regime) (ss : SecurityState) : SailM Bool := do
+noncomputable def AArch32_S1Enabled (regime : Regime) (ss : SecurityState) : SailM Bool := do
   if ((BEq.beq regime Regime_EL2) : Bool)
   then
     (do
@@ -599,7 +599,7 @@ def AArch32_S1Enabled (regime : Regime) (ss : SecurityState) : SailM Bool := do
                   else (pure false)))))
 
 
-def AArch32_TLBContextEL10 (ss : SecurityState) (va : (BitVec 32)) : SailM TLBContext := do
+noncomputable def AArch32_TLBContextEL10 (ss : SecurityState) (va : (BitVec 32)) : SailM TLBContext := do
   let tlbcontext ← (( do (undefined_TLBContext (← occLabel 2527) ()) ) : SailM TLBContext )
   let ttbcr ← (( do (undefined_TTBCR_Type (← occLabel 2528) ()) ) : SailM TTBCR_Type )
   let ttbr0 ← (( do (undefined_TTBR0_Type (← occLabel 2529) ()) ) : SailM TTBR0_Type )
@@ -675,7 +675,7 @@ def AArch32_TLBContextEL10 (ss : SecurityState) (va : (BitVec 32)) : SailM TLBCo
     (pure (tlbcontext)))
 
 
-def AArch32_OutputDomain (regime : Regime) (domain : (BitVec 4)) : SailM (BitVec 2) := do
+noncomputable def AArch32_OutputDomain (regime : Regime) (domain : (BitVec 4)) : SailM (BitVec 2) := do
   let Dn ← (( do (undefined_bitvector_at (← occLabel 2580) 2) ) : SailM (BitVec 2) )
   let index : Int := (2 *i (BitVec.toNat domain))
   let Dn ← (( do
@@ -714,7 +714,7 @@ def AArch32_OutputDomain (regime : Regime) (domain : (BitVec 4)) : SailM (BitVec
   else (pure (Dn))
 
 
-def AArch32_S1SDHasPermissionsFault (regime : Regime) (perms_in : Permissions) (memtype : MemType) (paspace : PASpace) (accdesc : AccessDescriptor) : SailM Bool := do
+noncomputable def AArch32_S1SDHasPermissionsFault (regime : Regime) (perms_in : Permissions) (memtype : MemType) (paspace : PASpace) (accdesc : AccessDescriptor) : SailM Bool := do
   let pan ← (( do (undefined_bitvector_at (← occLabel 2581) 1) ) : SailM (BitVec 1) )
   let r ← (( do (undefined_bitvector_at (← occLabel 2582) 1) ) : SailM (BitVec 1) )
   let w ← (( do (undefined_bitvector_at (← occLabel 2583) 1) ) : SailM (BitVec 1) )

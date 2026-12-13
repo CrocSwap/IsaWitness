@@ -1,0 +1,24 @@
+module
+public import CycleDraft.L2
+public import IsaWitness.Chip.GB10
+open IsaWitness.Chip IsaWitness.Cycle.L2 IsaWitness.Chip.GB10
+
+theorem gb10_valid_full : CycleChipValidFull gb10 where
+  aa64el0 := by decide
+  aa32el1 := by decide
+  aa32el2 := by decide
+  aa32el3 := by decide
+  noTme := by decide
+  noRme := by decide
+  noBrbe := by decide
+  noD128 := by decide
+  noMte4 := by decide
+  vectorLengths := by decide
+
+theorem gb10_valid : CycleChipValid gb10 where
+  toCycleChipValidFull := gb10_valid_full
+  noDebug89 := by decide
+  paBits := by decide
+  pmu := by decide
+  zeroBlock := by decide
+  debug := by decide

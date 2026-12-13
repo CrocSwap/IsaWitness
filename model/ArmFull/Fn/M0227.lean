@@ -155,7 +155,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: pl : Int, vl : Int -/
-def TakeTransactionCheckpoint (vl : Int) (pl : Int) : SailM Unit := do
+noncomputable def TakeTransactionCheckpoint (vl : Int) (pl : Int) : SailM Unit := do
   let w__0 ← (( do readReg TSTATE ) : SailM TMState )
   let w__1 ← (( do (SP_read ()) ) : SailM (BitVec 64) )
   writeReg TSTATE { w__0 with SP := w__1 }
@@ -313,7 +313,7 @@ def TakeTransactionCheckpoint (vl : Int) (pl : Int) : SailM Unit := do
 
 
 /-- Type quantifiers: k_cold : Bool -/
-def AArch64_AutoGen_ArchitectureReset (cold : Bool) : SailM Unit := do
+noncomputable def AArch64_AutoGen_ArchitectureReset (cold : Bool) : SailM Unit := do
   let split_c0 ← (( (AArch64_AutoGen_ArchitectureReset__seg0 cold) ) : SailM Bool )
   if (split_c0 : Bool)
   then
@@ -341,7 +341,7 @@ def AArch64_AutoGen_ArchitectureReset (cold : Bool) : SailM Unit := do
   else (pure ())
 
 
-def SPEGetRandomInterval (_ : Unit) : SailM (BitVec 8) := do
+noncomputable def SPEGetRandomInterval (_ : Unit) : SailM (BitVec 8) := do
   let new_byte ← (( do (undefined_bitvector_at (← occLabel 2430) 8) ) : SailM (BitVec 8) )
   let w__0 ← (( do readReg __SPE_LFSR_initialized ) : SailM Bool )
   if ((! w__0) : Bool)
@@ -393,7 +393,7 @@ def SPEGetRandomInterval (_ : Unit) : SailM (BitVec 8) := do
 
 
 /-- Type quantifiers: k_branch_conditional : Bool -/
-def BranchNotTaken (branchtype : BranchType) (branch_conditional : Bool) : SailM Unit := do
+noncomputable def BranchNotTaken (branchtype : BranchType) (branch_conditional : Bool) : SailM Unit := do
   let branchtaken : Bool := false
   let w__0 ← (( do (HaveStatisticalProfiling ()) ) : SailM Bool )
   if (w__0 : Bool)
@@ -404,7 +404,7 @@ def BranchNotTaken (branchtype : BranchType) (branch_conditional : Bool) : SailM
   else (pure (()))
 
 
-def AArch64_RestrictPrediction (val_name : (BitVec 64)) (restriction : RestrictType) : SailM Unit := do
+noncomputable def AArch64_RestrictPrediction (val_name : (BitVec 64)) (restriction : RestrictType) : SailM Unit := do
   let c ← (( do (undefined_ExecutionCntxt (← occLabel 2492) ()) ) : SailM ExecutionCntxt )
   let target_el : (BitVec 2) := (Sail.BitVec.extractLsb val_name 25 24)
   let w__2 ← (( do
@@ -516,7 +516,7 @@ def AArch64_RestrictPrediction (val_name : (BitVec 64)) (restriction : RestrictT
   (pure ((RESTRICT_PREDICTIONS c)))
 
 
-def AArch32_S1TTWParamsEL10 (va : (BitVec 32)) : SailM S1TTWParams := do
+noncomputable def AArch32_S1TTWParamsEL10 (va : (BitVec 32)) : SailM S1TTWParams := do
   let mair ← (( do (undefined_bitvector_at (← occLabel 2497) 64) ) : SailM (BitVec 64) )
   let sif ← (( do (undefined_bitvector_at (← occLabel 2498) 1) ) : SailM (BitVec 1) )
   let ttbcr ← (( do (undefined_TTBCR_Type (← occLabel 2499) ()) ) : SailM TTBCR_Type )
@@ -605,7 +605,7 @@ def AArch32_S1TTWParamsEL10 (va : (BitVec 32)) : SailM S1TTWParams := do
 
 
 /-- Type quantifiers: size : Int -/
-def AArch32_GetTranslationStartInfo (regime : Regime) (ss : SecurityState) (accdesc : AccessDescriptor) (va : (BitVec 32)) (size : Int) : SailM TranslationStartInfo := do
+noncomputable def AArch32_GetTranslationStartInfo (regime : Regime) (ss : SecurityState) (accdesc : AccessDescriptor) (va : (BitVec 32)) (size : Int) : SailM TranslationStartInfo := do
   let tlbcontext ← (( do (AArch32_GetS1TLBContext regime ss va) ) : SailM TLBContext )
   let tsi : TranslationStartInfo :=
     { ss := ss
@@ -620,7 +620,7 @@ def AArch32_GetTranslationStartInfo (regime : Regime) (ss : SecurityState) (accd
 
 
 /-- Type quantifiers: size : Int -/
-def AArch32_CheckVectorCatch (fault_in : FaultRecord) (vaddress : (BitVec 32)) (size : Int) : SailM FaultRecord := do
+noncomputable def AArch32_CheckVectorCatch (fault_in : FaultRecord) (vaddress : (BitVec 32)) (size : Int) : SailM FaultRecord := do
   let w__0 ← (( do (S1TranslationRegime__1 ()) ) : SailM (BitVec 2) )
   let w__1 ← (( do (ELUsingAArch32 w__0) ) : SailM Bool )
   ArmFull.assert w__1 "sail-inputs/03-v8_base.sail:40626.51-40626.52"
@@ -647,7 +647,7 @@ def AArch32_CheckVectorCatch (fault_in : FaultRecord) (vaddress : (BitVec 32)) (
   (pure (fault))
 
 
-def AArch32_RestrictPrediction (val_name : (BitVec 32)) (restriction : RestrictType) : SailM Unit := do
+noncomputable def AArch32_RestrictPrediction (val_name : (BitVec 32)) (restriction : RestrictType) : SailM Unit := do
   let c ← (( do (undefined_ExecutionCntxt (← occLabel 2694) ()) ) : SailM ExecutionCntxt )
   let target_el : (BitVec 2) := (Sail.BitVec.extractLsb val_name 25 24)
   let w__2 ← (( do
@@ -729,7 +729,7 @@ def AArch32_RestrictPrediction (val_name : (BitVec 32)) (restriction : RestrictT
 
 
 /-- Type quantifiers: n : Int -/
-def S_set (n : Int) (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def S_set (n : Int) (value_name : (BitVec 32)) : SailM Unit := do
   ArmFull.assert ((n ≥b 0) && (n ≤b 31)) "sail-inputs/03-v8_base.sail:42229.27-42229.28"
   let base : Nat := (Sail.Int.toNatChecked (((Nat.mod (Sail.Int.toNatChecked (n)) 4) *i 32)))
   let vreg ← (( do (V_read (Int.ediv (Sail.Int.toNatChecked (n)) 4) 128) ) : SailM (BitVec 128) )
@@ -740,7 +740,7 @@ def S_set (n : Int) (value_name : (BitVec 32)) : SailM Unit := do
 
 
 /-- Type quantifiers: n : Int -/
-def D_set (n : Int) (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def D_set (n : Int) (value_name : (BitVec 64)) : SailM Unit := do
   ArmFull.assert ((n ≥b 0) && (n ≤b 31)) "sail-inputs/03-v8_base.sail:42240.27-42240.28"
   let base : Nat := (Sail.Int.toNatChecked (((Nat.mod (Sail.Int.toNatChecked (n)) 2) *i 64)))
   let vreg ← (( do (V_read (Int.ediv (Sail.Int.toNatChecked (n)) 2) 128) ) : SailM (BitVec 128) )
@@ -751,16 +751,16 @@ def D_set (n : Int) (value_name : (BitVec 64)) : SailM Unit := do
 
 
 /-- Type quantifiers: n : Int -/
-def Q_set (n : Int) (value_name : (BitVec 128)) : SailM Unit := do
+noncomputable def Q_set (n : Int) (value_name : (BitVec 128)) : SailM Unit := do
   ArmFull.assert ((n ≥b 0) && (n ≤b 15)) "sail-inputs/03-v8_base.sail:42258.27-42258.28"
   (V_set n 128 value_name)
 
 
-def PCStoreValue (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def PCStoreValue (_ : Unit) : SailM (BitVec 32) := do
   (PC_read__1 ())
 
 
-def AArch32_ESBOperation (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_ESBOperation (_ : Unit) : SailM Unit := do
   let el ← (( do (undefined_bitvector_at (← occLabel 2770) 2) ) : SailM (BitVec 2) )
   let route_to_aarch64 ← (( do
     if ((← do

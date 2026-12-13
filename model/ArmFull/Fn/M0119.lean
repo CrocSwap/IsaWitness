@@ -114,33 +114,33 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def _set_DBGWCR_EL1_Type_PAC (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 2)) : SailM Unit := do
+noncomputable def _set_DBGWCR_EL1_Type_PAC (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 2)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_DBGWCR_EL1_Type_PAC r v)
 
 
-def _set_DBGWCR_Type_PAC (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 2)) : SailM Unit := do
+noncomputable def _set_DBGWCR_Type_PAC (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 2)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_DBGWCR_Type_PAC r v)
 
 
-def _set_DBGWCR_EL1_Type_WT (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 1)) : SailM Unit := do
+noncomputable def _set_DBGWCR_EL1_Type_WT (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 1)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_DBGWCR_EL1_Type_WT r v)
 
 
-def _set_DBGWCR_Type_WT (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 1)) : SailM Unit := do
+noncomputable def _set_DBGWCR_Type_WT (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 1)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_DBGWCR_Type_WT r v)
 
 
-def _set_PMCFGR_Type_WT (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 1)) : SailM Unit := do
+noncomputable def _set_PMCFGR_Type_WT (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 1)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_PMCFGR_Type_WT r v)
 
 
 /-- Type quantifiers: size : Nat, size > 0 -/
-def write_request (accdesc : AccessDescriptor) (ti : (Option TranslationInfo)) (size : Nat) (va : (BitVec 64)) (pa : (BitVec 56)) (value : (BitVec (8 * size))) : (Mem_write_request size 64 (BitVec 56) (Option TranslationInfo) arm_acc_type) :=
+noncomputable def write_request (accdesc : AccessDescriptor) (ti : (Option TranslationInfo)) (size : Nat) (va : (BitVec 64)) (pa : (BitVec 56)) (value : (BitVec (8 * size))) : (Mem_write_request size 64 (BitVec 56) (Option TranslationInfo) arm_acc_type) :=
   { access_kind := (AccessDescriptor_to_Access_kind accdesc)
     va := (some va)
     pa := pa
@@ -150,7 +150,7 @@ def write_request (accdesc : AccessDescriptor) (ti : (Option TranslationInfo)) (
     tag := none }
 
 
-def AArch64_S1POR (regime : Regime) : SailM (BitVec 64) := do
+noncomputable def AArch64_S1POR (regime : Regime) : SailM (BitVec 64) := do
   match regime with
   | .Regime_EL3 =>
     (do
@@ -173,7 +173,7 @@ def AArch64_S1POR (regime : Regime) : SailM (BitVec 64) := do
       (undefined_S1PORType (← occLabel 1441) ()))
 
 
-def AArch64_S1DCacheEnabled (regime : Regime) : SailM Bool := do
+noncomputable def AArch64_S1DCacheEnabled (regime : Regime) : SailM Bool := do
   match regime with
   | .Regime_EL3 =>
     (do
@@ -196,42 +196,42 @@ def AArch64_S1DCacheEnabled (regime : Regime) : SailM Bool := do
       (undefined_bool_at (← occLabel 1456) ()))
 
 
-def _set_MECID_P0_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
+noncomputable def _set_MECID_P0_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_MECID_P0_EL2_Type_MECID r v)
 
 
-def _set_MECID_A0_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
+noncomputable def _set_MECID_A0_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_MECID_A0_EL2_Type_MECID r v)
 
 
-def _set_MECID_A1_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
+noncomputable def _set_MECID_A1_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_MECID_A1_EL2_Type_MECID r v)
 
 
-def _set_MECID_P1_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
+noncomputable def _set_MECID_P1_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_MECID_P1_EL2_Type_MECID r v)
 
 
-def _set_MECID_RL_A_EL3_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
+noncomputable def _set_MECID_RL_A_EL3_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_MECID_RL_A_EL3_Type_MECID r v)
 
 
-def _set_VMECID_A_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
+noncomputable def _set_VMECID_A_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_VMECID_A_EL2_Type_MECID r v)
 
 
-def _set_VMECID_P_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
+noncomputable def _set_VMECID_P_EL2_Type_MECID (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 16)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_VMECID_P_EL2_Type_MECID r v)
 
 
-def AArch64_S1ICacheEnabled (regime : Regime) : SailM Bool := do
+noncomputable def AArch64_S1ICacheEnabled (regime : Regime) : SailM Bool := do
   match regime with
   | .Regime_EL3 =>
     (do
@@ -254,7 +254,7 @@ def AArch64_S1ICacheEnabled (regime : Regime) : SailM Bool := do
       (undefined_bool_at (← occLabel 1459) ()))
 
 
-def AArch64_S1EPD (regime : Regime) (va : (BitVec 64)) : SailM (BitVec 1) := do
+noncomputable def AArch64_S1EPD (regime : Regime) (va : (BitVec 64)) : SailM (BitVec 1) := do
   ArmFull.assert (HasUnprivileged regime) "sail-inputs/03-v8_base.sail:25161.34-25161.35"
   let varange : VARange := (AArch64_GetVARange va)
   match regime with
@@ -285,7 +285,7 @@ def AArch64_S1EPD (regime : Regime) (va : (BitVec 64)) : SailM (BitVec 1) := do
       (undefined_bitvector_at (← occLabel 1479) 1))
 
 
-def AArch64_S1StartLevel (walkparams : S1TTWParams) : Int :=
+noncomputable def AArch64_S1StartLevel (walkparams : S1TTWParams) : Int :=
   let iasize : Int := (AArch64_IASize walkparams.txsz)
   let granulebits : Int := (TGxGranuleBits walkparams.tgx)
   let descsizelog2 : Int :=
@@ -302,27 +302,27 @@ def AArch64_S1StartLevel (walkparams : S1TTWParams) : Int :=
   s1startlevel
 
 
-def _set_VSTCR_EL2_Type_SW (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 1)) : SailM Unit := do
+noncomputable def _set_VSTCR_EL2_Type_SW (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 1)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_VSTCR_EL2_Type_SW r v)
 
 
-def _set_FPSID_Type_SW (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 1)) : SailM Unit := do
+noncomputable def _set_FPSID_Type_SW (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 1)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_FPSID_Type_SW r v)
 
 
-def _set_PMUSERENR_EL0_Type_SW (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 1)) : SailM Unit := do
+noncomputable def _set_PMUSERENR_EL0_Type_SW (r_ref : (RegisterRef (BitVec 64))) (v : (BitVec 1)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 64) )
   writeRegRef r_ref (_update_PMUSERENR_EL0_Type_SW r v)
 
 
-def _set_PMUSERENR_Type_SW (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 1)) : SailM Unit := do
+noncomputable def _set_PMUSERENR_Type_SW (r_ref : (RegisterRef (BitVec 32))) (v : (BitVec 1)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 32) )
   writeRegRef r_ref (_update_PMUSERENR_Type_SW r v)
 
 
-def AArch64_S2DirectBasePermissions (permissions : Permissions) (accdesc : AccessDescriptor) : SailM S2AccessControls := do
+noncomputable def AArch64_S2DirectBasePermissions (permissions : Permissions) (accdesc : AccessDescriptor) : SailM S2AccessControls := do
   let s2perms ← (( do (undefined_S2AccessControls (← occLabel 1509) ()) ) : SailM
     S2AccessControls )
   let r : (BitVec 1) := (BitVec.setWidth 1 (BitVec.join1 [(BitVec.access permissions.s2ap 0)]))
@@ -365,7 +365,7 @@ def AArch64_S2DirectBasePermissions (permissions : Permissions) (accdesc : Acces
   (pure (s2perms))
 
 
-def AArch64_S2IndirectBasePermissions (permissions : Permissions) (accdesc : AccessDescriptor) : SailM S2AccessControls := do
+noncomputable def AArch64_S2IndirectBasePermissions (permissions : Permissions) (accdesc : AccessDescriptor) : SailM S2AccessControls := do
   let r ← (( do (undefined_bitvector_at (← occLabel 1512) 1) ) : SailM (BitVec 1) )
   let w ← (( do (undefined_bitvector_at (← occLabel 1513) 1) ) : SailM (BitVec 1) )
   let r_rcw ← (( do (undefined_bitvector_at (← occLabel 1514) 1) ) : SailM (BitVec 1) )
@@ -582,7 +582,7 @@ def AArch64_S2IndirectBasePermissions (permissions : Permissions) (accdesc : Acc
   (pure (s2perms))
 
 
-def AArch64_S2OverlayPermissions (permissions : Permissions) (accdesc : AccessDescriptor) : SailM S2AccessControls := do
+noncomputable def AArch64_S2OverlayPermissions (permissions : Permissions) (accdesc : AccessDescriptor) : SailM S2AccessControls := do
   let r ← (( do (undefined_bitvector_at (← occLabel 1524) 1) ) : SailM (BitVec 1) )
   let w ← (( do (undefined_bitvector_at (← occLabel 1525) 1) ) : SailM (BitVec 1) )
   let r_rcw ← (( do (undefined_bitvector_at (← occLabel 1526) 1) ) : SailM (BitVec 1) )

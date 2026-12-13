@@ -104,803 +104,803 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def _update_DBGAUTHSTATUS_EL1_Type_SNID (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
+noncomputable def _update_DBGAUTHSTATUS_EL1_Type_SNID (v : (BitVec 64)) (x : (BitVec 2)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 6 x)
 
 
-def _update_DBGAUTHSTATUS_Type_SNID (v : (BitVec 32)) (x : (BitVec 2)) : (BitVec 32) :=
+noncomputable def _update_DBGAUTHSTATUS_Type_SNID (v : (BitVec 32)) (x : (BitVec 2)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 7 6 x)
 
 
-def _update_PMAUTHSTATUS_Type_SNID (v : (BitVec 32)) (x : (BitVec 2)) : (BitVec 32) :=
+noncomputable def _update_PMAUTHSTATUS_Type_SNID (v : (BitVec 32)) (x : (BitVec 2)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 7 6 x)
 
 
-def _get_DBGAUTHSTATUS_Type_SNID (v : (BitVec 32)) : (BitVec 2) :=
+noncomputable def _get_DBGAUTHSTATUS_Type_SNID (v : (BitVec 32)) : (BitVec 2) :=
   (Sail.BitVec.extractLsb v 7 6)
 
 
-def _get_PMAUTHSTATUS_Type_SNID (v : (BitVec 32)) : (BitVec 2) :=
+noncomputable def _get_PMAUTHSTATUS_Type_SNID (v : (BitVec 32)) : (BitVec 2) :=
   (Sail.BitVec.extractLsb v 7 6)
 
 
-def Mk_ICC_SRE_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_ICC_SRE_EL3_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def Mk_ID_MMFR3_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_ID_MMFR3_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_ID_MMFR3_EL1_Type_BPMaint (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_EL1_Type_BPMaint (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 11 8)
 
 
-def _update_ID_MMFR3_EL1_Type_BPMaint (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_MMFR3_EL1_Type_BPMaint (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 11 8 x)
 
 
-def _get_ID_MMFR3_Type_BPMaint (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_Type_BPMaint (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 11 8)
 
 
-def _get_ID_MMFR3_EL1_Type_CMaintSW (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_EL1_Type_CMaintSW (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 7 4)
 
 
-def _update_ID_MMFR3_EL1_Type_CMaintSW (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_MMFR3_EL1_Type_CMaintSW (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 4 x)
 
 
-def _get_ID_MMFR3_Type_CMaintSW (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_Type_CMaintSW (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 7 4)
 
 
-def _get_ID_MMFR3_EL1_Type_CMaintVA (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_EL1_Type_CMaintVA (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 3 0)
 
 
-def _update_ID_MMFR3_EL1_Type_CMaintVA (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_MMFR3_EL1_Type_CMaintVA (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 3 0 x)
 
 
-def _get_ID_MMFR3_Type_CMaintVA (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_Type_CMaintVA (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 3 0)
 
 
-def _get_ID_MMFR3_EL1_Type_CMemSz (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_EL1_Type_CMemSz (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _update_ID_MMFR3_EL1_Type_CMemSz (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_MMFR3_EL1_Type_CMemSz (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _get_ID_MMFR3_Type_CMemSz (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_Type_CMemSz (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_ID_MMFR3_EL1_Type_CohWalk (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_EL1_Type_CohWalk (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _update_ID_MMFR3_EL1_Type_CohWalk (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_MMFR3_EL1_Type_CohWalk (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _get_ID_MMFR3_Type_CohWalk (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_Type_CohWalk (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_ID_MMFR3_EL1_Type_MaintBcst (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_EL1_Type_MaintBcst (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _update_ID_MMFR3_EL1_Type_MaintBcst (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_MMFR3_EL1_Type_MaintBcst (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _get_ID_MMFR3_Type_MaintBcst (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_Type_MaintBcst (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_ID_MMFR3_EL1_Type_Supersec (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_EL1_Type_Supersec (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _update_ID_MMFR3_EL1_Type_Supersec (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_MMFR3_EL1_Type_Supersec (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _get_ID_MMFR3_Type_Supersec (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_MMFR3_Type_Supersec (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def Mk_HDFGWTR_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_HDFGWTR_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_HDFGWTR_EL2_Type_OSLAR_EL1 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HDFGWTR_EL2_Type_OSLAR_EL1 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 8 8)
 
 
-def _update_HDFGWTR_EL2_Type_OSLAR_EL1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HDFGWTR_EL2_Type_OSLAR_EL1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 8 8 x)
 
 
-def _get_HDFGWTR_EL2_Type_PMCR_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HDFGWTR_EL2_Type_PMCR_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 21 21)
 
 
-def _update_HDFGWTR_EL2_Type_PMCR_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HDFGWTR_EL2_Type_PMCR_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 21 21 x)
 
 
-def _get_HDFGWTR_EL2_Type_PMSWINC_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HDFGWTR_EL2_Type_PMSWINC_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 20 20)
 
 
-def _update_HDFGWTR_EL2_Type_PMSWINC_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HDFGWTR_EL2_Type_PMSWINC_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 20 20 x)
 
 
-def _get_HDFGWTR_EL2_Type_TRCOSLAR (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HDFGWTR_EL2_Type_TRCOSLAR (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 42 42)
 
 
-def _update_HDFGWTR_EL2_Type_TRCOSLAR (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HDFGWTR_EL2_Type_TRCOSLAR (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 42 42 x)
 
 
-def _get_HDFGWTR_EL2_Type_TRFCR_EL1 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HDFGWTR_EL2_Type_TRFCR_EL1 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 49 49)
 
 
-def _update_HDFGWTR_EL2_Type_TRFCR_EL1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HDFGWTR_EL2_Type_TRFCR_EL1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 49 49 x)
 
 
-def _get_PMCEID1_EL0_Type_ID0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 0 0)
 
 
-def _update_PMCEID1_EL0_Type_ID0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 0 0 x)
 
 
-def _update_PMCEID0_EL0_Type_ID0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 0 0 x)
 
 
-def _update_PMCEID0_Type_ID0 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID0 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 0 0 x)
 
 
-def _update_PMCEID1_Type_ID0 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID0 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 0 0 x)
 
 
-def _get_PMCEID0_EL0_Type_ID0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 0 0)
 
 
-def _get_PMCEID0_Type_ID0 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID0 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 0 0)
 
 
-def _get_PMCEID1_Type_ID0 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID0 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 0 0)
 
 
-def _get_PMCEID1_EL0_Type_ID1 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID1 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 1 1)
 
 
-def _update_PMCEID1_EL0_Type_ID1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 1 1 x)
 
 
-def _update_PMCEID0_EL0_Type_ID1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 1 1 x)
 
 
-def _update_PMCEID0_Type_ID1 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID1 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 1 1 x)
 
 
-def _update_PMCEID1_Type_ID1 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID1 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 1 1 x)
 
 
-def _get_PMCEID0_EL0_Type_ID1 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID1 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 1 1)
 
 
-def _get_PMCEID0_Type_ID1 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID1 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 1 1)
 
 
-def _get_PMCEID1_Type_ID1 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID1 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 1 1)
 
 
-def _get_PMCEID1_EL0_Type_ID10 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID10 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 10 10)
 
 
-def _update_PMCEID1_EL0_Type_ID10 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID10 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 10 10 x)
 
 
-def _update_PMCEID0_EL0_Type_ID10 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID10 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 10 10 x)
 
 
-def _update_PMCEID0_Type_ID10 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID10 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 10 10 x)
 
 
-def _update_PMCEID1_Type_ID10 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID10 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 10 10 x)
 
 
-def _get_PMCEID0_EL0_Type_ID10 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID10 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 10 10)
 
 
-def _get_PMCEID0_Type_ID10 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID10 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 10 10)
 
 
-def _get_PMCEID1_Type_ID10 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID10 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 10 10)
 
 
-def _get_PMCEID1_EL0_Type_ID11 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID11 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 11 11)
 
 
-def _update_PMCEID1_EL0_Type_ID11 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID11 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 11 11 x)
 
 
-def _update_PMCEID0_EL0_Type_ID11 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID11 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 11 11 x)
 
 
-def _update_PMCEID0_Type_ID11 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID11 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 11 11 x)
 
 
-def _update_PMCEID1_Type_ID11 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID11 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 11 11 x)
 
 
-def _get_PMCEID0_EL0_Type_ID11 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID11 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 11 11)
 
 
-def _get_PMCEID0_Type_ID11 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID11 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 11 11)
 
 
-def _get_PMCEID1_Type_ID11 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID11 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 11 11)
 
 
-def _get_PMCEID1_EL0_Type_ID12 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID12 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 12 12)
 
 
-def _update_PMCEID1_EL0_Type_ID12 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID12 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 12 12 x)
 
 
-def _update_PMCEID0_EL0_Type_ID12 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID12 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 12 12 x)
 
 
-def _update_PMCEID0_Type_ID12 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID12 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 12 12 x)
 
 
-def _update_PMCEID1_Type_ID12 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID12 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 12 12 x)
 
 
-def _get_PMCEID0_EL0_Type_ID12 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID12 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 12 12)
 
 
-def _get_PMCEID0_Type_ID12 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID12 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 12 12)
 
 
-def _get_PMCEID1_Type_ID12 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID12 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 12 12)
 
 
-def _get_PMCEID1_EL0_Type_ID13 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID13 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 13 13)
 
 
-def _update_PMCEID1_EL0_Type_ID13 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID13 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 13 13 x)
 
 
-def _update_PMCEID0_EL0_Type_ID13 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID13 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 13 13 x)
 
 
-def _update_PMCEID0_Type_ID13 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID13 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 13 13 x)
 
 
-def _update_PMCEID1_Type_ID13 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID13 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 13 13 x)
 
 
-def _get_PMCEID0_EL0_Type_ID13 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID13 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 13 13)
 
 
-def _get_PMCEID0_Type_ID13 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID13 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 13 13)
 
 
-def _get_PMCEID1_Type_ID13 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID13 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 13 13)
 
 
-def _get_PMCEID1_EL0_Type_ID14 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID14 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 14 14)
 
 
-def _update_PMCEID1_EL0_Type_ID14 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID14 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 14 14 x)
 
 
-def _update_PMCEID0_EL0_Type_ID14 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID14 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 14 14 x)
 
 
-def _update_PMCEID0_Type_ID14 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID14 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 14 14 x)
 
 
-def _update_PMCEID1_Type_ID14 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID14 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 14 14 x)
 
 
-def _get_PMCEID0_EL0_Type_ID14 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID14 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 14 14)
 
 
-def _get_PMCEID0_Type_ID14 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID14 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 14 14)
 
 
-def _get_PMCEID1_Type_ID14 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID14 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 14 14)
 
 
-def _get_PMCEID1_EL0_Type_ID15 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID15 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 15 15)
 
 
-def _update_PMCEID1_EL0_Type_ID15 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID15 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 15 x)
 
 
-def _update_PMCEID0_EL0_Type_ID15 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID15 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 15 x)
 
 
-def _update_PMCEID0_Type_ID15 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID15 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 15 15 x)
 
 
-def _update_PMCEID1_Type_ID15 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID15 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 15 15 x)
 
 
-def _get_PMCEID0_EL0_Type_ID15 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID15 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 15 15)
 
 
-def _get_PMCEID0_Type_ID15 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID15 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 15 15)
 
 
-def _get_PMCEID1_Type_ID15 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID15 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 15 15)
 
 
-def _get_PMCEID1_EL0_Type_ID16 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID16 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 16 16)
 
 
-def _update_PMCEID1_EL0_Type_ID16 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID16 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 16 16 x)
 
 
-def _update_PMCEID0_EL0_Type_ID16 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID16 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 16 16 x)
 
 
-def _update_PMCEID0_Type_ID16 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID16 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 16 16 x)
 
 
-def _update_PMCEID1_Type_ID16 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID16 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 16 16 x)
 
 
-def _get_PMCEID0_EL0_Type_ID16 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID16 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 16 16)
 
 
-def _get_PMCEID0_Type_ID16 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID16 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 16 16)
 
 
-def _get_PMCEID1_Type_ID16 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID16 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 16 16)
 
 
-def _get_PMCEID1_EL0_Type_ID17 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID17 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 17 17)
 
 
-def _update_PMCEID1_EL0_Type_ID17 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID17 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 17 17 x)
 
 
-def _update_PMCEID0_EL0_Type_ID17 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID17 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 17 17 x)
 
 
-def _update_PMCEID0_Type_ID17 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID17 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 17 17 x)
 
 
-def _update_PMCEID1_Type_ID17 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID17 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 17 17 x)
 
 
-def _get_PMCEID0_EL0_Type_ID17 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID17 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 17 17)
 
 
-def _get_PMCEID0_Type_ID17 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID17 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 17 17)
 
 
-def _get_PMCEID1_Type_ID17 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID17 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 17 17)
 
 
-def _get_PMCEID1_EL0_Type_ID18 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID18 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 18 18)
 
 
-def _update_PMCEID1_EL0_Type_ID18 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID18 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 18 18 x)
 
 
-def _update_PMCEID0_EL0_Type_ID18 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID18 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 18 18 x)
 
 
-def _update_PMCEID0_Type_ID18 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID18 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 18 18 x)
 
 
-def _update_PMCEID1_Type_ID18 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID18 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 18 18 x)
 
 
-def _get_PMCEID0_EL0_Type_ID18 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID18 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 18 18)
 
 
-def _get_PMCEID0_Type_ID18 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID18 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 18 18)
 
 
-def _get_PMCEID1_Type_ID18 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID18 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 18 18)
 
 
-def _get_PMCEID1_EL0_Type_ID19 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID19 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 19 19)
 
 
-def _update_PMCEID1_EL0_Type_ID19 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID19 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 19 x)
 
 
-def _update_PMCEID0_EL0_Type_ID19 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID19 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 19 x)
 
 
-def _update_PMCEID0_Type_ID19 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID19 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 19 19 x)
 
 
-def _update_PMCEID1_Type_ID19 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID19 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 19 19 x)
 
 
-def _get_PMCEID0_EL0_Type_ID19 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID19 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 19 19)
 
 
-def _get_PMCEID0_Type_ID19 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID19 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 19 19)
 
 
-def _get_PMCEID1_Type_ID19 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID19 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 19 19)
 
 
-def _get_PMCEID1_EL0_Type_ID2 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID2 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 2 2)
 
 
-def _update_PMCEID1_EL0_Type_ID2 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID2 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 2 2 x)
 
 
-def _update_PMCEID0_EL0_Type_ID2 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID2 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 2 2 x)
 
 
-def _update_PMCEID0_Type_ID2 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID2 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 2 2 x)
 
 
-def _update_PMCEID1_Type_ID2 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID2 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 2 2 x)
 
 
-def _get_PMCEID0_EL0_Type_ID2 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID2 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 2 2)
 
 
-def _get_PMCEID0_Type_ID2 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID2 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 2 2)
 
 
-def _get_PMCEID1_Type_ID2 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID2 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 2 2)
 
 
-def _get_PMCEID1_EL0_Type_ID20 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID20 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 20 20)
 
 
-def _update_PMCEID1_EL0_Type_ID20 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID20 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 20 20 x)
 
 
-def _update_PMCEID0_EL0_Type_ID20 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID20 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 20 20 x)
 
 
-def _update_PMCEID0_Type_ID20 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID20 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 20 20 x)
 
 
-def _update_PMCEID1_Type_ID20 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID20 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 20 20 x)
 
 
-def _get_PMCEID0_EL0_Type_ID20 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID20 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 20 20)
 
 
-def _get_PMCEID0_Type_ID20 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID20 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 20 20)
 
 
-def _get_PMCEID1_Type_ID20 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID20 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 20 20)
 
 
-def _get_PMCEID1_EL0_Type_ID21 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID21 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 21 21)
 
 
-def _update_PMCEID1_EL0_Type_ID21 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID21 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 21 21 x)
 
 
-def _update_PMCEID0_EL0_Type_ID21 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID21 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 21 21 x)
 
 
-def _update_PMCEID0_Type_ID21 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID21 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 21 21 x)
 
 
-def _update_PMCEID1_Type_ID21 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID21 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 21 21 x)
 
 
-def _get_PMCEID0_EL0_Type_ID21 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID21 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 21 21)
 
 
-def _get_PMCEID0_Type_ID21 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID21 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 21 21)
 
 
-def _get_PMCEID1_Type_ID21 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID21 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 21 21)
 
 
-def _get_PMCEID1_EL0_Type_ID22 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID22 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 22 22)
 
 
-def _update_PMCEID1_EL0_Type_ID22 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID22 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 22 22 x)
 
 
-def _update_PMCEID0_EL0_Type_ID22 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID22 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 22 22 x)
 
 
-def _update_PMCEID0_Type_ID22 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID22 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 22 22 x)
 
 
-def _update_PMCEID1_Type_ID22 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID22 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 22 22 x)
 
 
-def _get_PMCEID0_EL0_Type_ID22 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID22 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 22 22)
 
 
-def _get_PMCEID0_Type_ID22 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID22 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 22 22)
 
 
-def _get_PMCEID1_Type_ID22 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID22 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 22 22)
 
 
-def _get_PMCEID1_EL0_Type_ID23 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID23 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 23 23)
 
 
-def _update_PMCEID1_EL0_Type_ID23 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID23 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 23 x)
 
 
-def _update_PMCEID0_EL0_Type_ID23 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID23 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 23 x)
 
 
-def _update_PMCEID0_Type_ID23 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID23 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 23 23 x)
 
 
-def _update_PMCEID1_Type_ID23 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID23 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 23 23 x)
 
 
-def _get_PMCEID0_EL0_Type_ID23 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID23 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 23 23)
 
 
-def _get_PMCEID0_Type_ID23 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID23 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 23 23)
 
 
-def _get_PMCEID1_Type_ID23 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID23 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 23 23)
 
 
-def _get_PMCEID1_EL0_Type_ID24 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID24 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 24 24)
 
 
-def _update_PMCEID1_EL0_Type_ID24 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID24 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 24 24 x)
 
 
-def _update_PMCEID0_EL0_Type_ID24 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID24 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 24 24 x)
 
 
-def _update_PMCEID0_Type_ID24 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID24 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 24 24 x)
 
 
-def _update_PMCEID1_Type_ID24 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID24 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 24 24 x)
 
 
-def _get_PMCEID0_EL0_Type_ID24 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID24 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 24 24)
 
 
-def _get_PMCEID0_Type_ID24 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID24 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 24 24)
 
 
-def _get_PMCEID1_Type_ID24 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID24 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 24 24)
 
 
-def _get_PMCEID1_EL0_Type_ID25 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID25 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 25 25)
 
 
-def _update_PMCEID1_EL0_Type_ID25 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID25 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 25 25 x)
 
 
-def _update_PMCEID0_EL0_Type_ID25 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID25 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 25 25 x)
 
 
-def _update_PMCEID0_Type_ID25 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID25 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 25 25 x)
 
 
-def _update_PMCEID1_Type_ID25 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID25 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 25 25 x)
 
 
-def _get_PMCEID0_EL0_Type_ID25 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID25 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 25 25)
 
 
-def _get_PMCEID0_Type_ID25 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID25 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 25 25)
 
 
-def _get_PMCEID1_Type_ID25 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID25 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 25 25)
 
 
-def _get_PMCEID1_EL0_Type_ID26 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID26 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 26 26)
 
 
-def _update_PMCEID1_EL0_Type_ID26 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID1_EL0_Type_ID26 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 26 26 x)
 
 
-def _update_PMCEID0_EL0_Type_ID26 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMCEID0_EL0_Type_ID26 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 26 26 x)
 
 
-def _update_PMCEID0_Type_ID26 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID0_Type_ID26 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 26 26 x)
 
 
-def _update_PMCEID1_Type_ID26 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_PMCEID1_Type_ID26 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 26 26 x)
 
 
-def _get_PMCEID0_EL0_Type_ID26 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_EL0_Type_ID26 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 26 26)
 
 
-def _get_PMCEID0_Type_ID26 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID0_Type_ID26 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 26 26)
 
 
-def _get_PMCEID1_Type_ID26 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_Type_ID26 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 26 26)
 
 
-def _get_PMCEID1_EL0_Type_ID27 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMCEID1_EL0_Type_ID27 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 27 27)
 
 

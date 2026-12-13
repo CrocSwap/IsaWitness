@@ -122,7 +122,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def DebugWriteExternalAbort (memstatus : PhysMemRetStatus) (addrdesc : AddressDescriptor) (start_vaddr : (BitVec 64)) : SailM Unit := do
+noncomputable def DebugWriteExternalAbort (memstatus : PhysMemRetStatus) (addrdesc : AddressDescriptor) (start_vaddr : (BitVec 64)) : SailM Unit := do
   let iswrite : Bool := true
   let handle_as_SError : Bool := false
   let async_external_abort : Bool := false
@@ -223,11 +223,11 @@ def DebugWriteExternalAbort (memstatus : PhysMemRetStatus) (addrdesc : AddressDe
           (Unreachable ())))
 
 
-def BRBEBranchOnISB (_ : Unit) : SailM Bool := do
+noncomputable def BRBEBranchOnISB (_ : Unit) : SailM Bool := do
   (__IMPDEF_boolean "ISB generates Branch records")
 
 
-def AArch32_EL2Enabled (ss : SecurityState) : SailM Bool := do
+noncomputable def AArch32_EL2Enabled (ss : SecurityState) : SailM Bool := do
   if ((BEq.beq ss SS_Secure) : Bool)
   then
     (do
@@ -256,7 +256,7 @@ def AArch32_EL2Enabled (ss : SecurityState) : SailM Bool := do
       (HaveEL EL2))
 
 
-def DBGDTR_EL0_read__1 (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def DBGDTR_EL0_read__1 (_ : Unit) : SailM (BitVec 64) := do
   let r ← (( do readReg _DBGDTR_EL0 ) : SailM DBGDTR_EL0_Type )
   let w__0 ← (( do (__IMPDEF_boolean "read") ) : SailM Bool )
   let r ← (( do
@@ -304,7 +304,7 @@ def DBGDTR_EL0_read__1 (_ : Unit) : SailM (BitVec 64) := do
 
 
 /-- Type quantifiers: k_enabled : Bool -/
-def __ConfigureV87 (enabled : Bool) : SailM Unit := do
+noncomputable def __ConfigureV87 (enabled : Bool) : SailM Unit := do
   writeReg v8Ap7_IMPLEMENTED enabled
   if (enabled : Bool)
   then
@@ -314,7 +314,7 @@ def __ConfigureV87 (enabled : Bool) : SailM Unit := do
 
 
 /-- Type quantifiers: k_enabled : Bool -/
-def __ConfigureV91 (enabled : Bool) : SailM Unit := do
+noncomputable def __ConfigureV91 (enabled : Bool) : SailM Unit := do
   writeReg v9Ap1_IMPLEMENTED enabled
   if (enabled : Bool)
   then
@@ -324,7 +324,7 @@ def __ConfigureV91 (enabled : Bool) : SailM Unit := do
   else (pure (()))
 
 
-def __set_SCTLR_EL1 (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def __set_SCTLR_EL1 (value_name : (BitVec 64)) : SailM Unit := do
   let r : SCTLR_EL1_Type := value_name
   let w__0 ← (( do readReg SCTLR_EL1 ) : SailM (BitVec 64) )
   writeReg SCTLR_EL1 (Sail.BitVec.updateSubrange w__0 4 0 (BitVec.slice r 0 5))
@@ -348,7 +348,7 @@ def __set_SCTLR_EL1 (value_name : (BitVec 64)) : SailM Unit := do
   else (pure (()))
 
 
-def __set_PMSSCR_EL1 (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def __set_PMSSCR_EL1 (value_name : (BitVec 64)) : SailM Unit := do
   let r : PMSSCR_EL1_Type := value_name
   let w__0 ← (( do readReg PMSSCR_EL1 ) : SailM (BitVec 64) )
   writeReg PMSSCR_EL1 (Sail.BitVec.updateSubrange w__0 63 1 (BitVec.slice r 1 63))
@@ -361,7 +361,7 @@ def __set_PMSSCR_EL1 (value_name : (BitVec 64)) : SailM Unit := do
   else (pure (()))
 
 
-def __set_FPCR (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def __set_FPCR (value_name : (BitVec 64)) : SailM Unit := do
   let r : FPCR_Type := value_name
   let w__0 ← (( do readReg FPCR ) : SailM (BitVec 64) )
   writeReg FPCR (Sail.BitVec.updateSubrange w__0 7 0 (BitVec.slice r 0 8))
@@ -439,7 +439,7 @@ def __set_FPCR (value_name : (BitVec 64)) : SailM Unit := do
   else (pure (()))
 
 
-def __set_FPEXC32_EL2 (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def __set_FPEXC32_EL2 (value_name : (BitVec 64)) : SailM Unit := do
   let r : FPEXC32_EL2_Type := value_name
   let w__0 ← (( do readReg FPEXC32_EL2 ) : SailM (BitVec 64) )
   writeReg FPEXC32_EL2 (Sail.BitVec.updateSubrange w__0 6 5 (BitVec.slice r 5 2))
@@ -501,7 +501,7 @@ def __set_FPEXC32_EL2 (value_name : (BitVec 64)) : SailM Unit := do
   else (pure (()))
 
 
-def __set_SCTLR_EL2 (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def __set_SCTLR_EL2 (value_name : (BitVec 64)) : SailM Unit := do
   let r : SCTLR_EL2_Type := value_name
   let w__0 ← (( do readReg SCTLR_EL2 ) : SailM (BitVec 64) )
   writeReg SCTLR_EL2 (Sail.BitVec.updateSubrange w__0 6 0 (BitVec.slice r 0 7))
@@ -516,7 +516,7 @@ def __set_SCTLR_EL2 (value_name : (BitVec 64)) : SailM Unit := do
   else (pure (()))
 
 
-def DBGDTR_EL0_write (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def DBGDTR_EL0_write (value_name : (BitVec 64)) : SailM Unit := do
   let r : DBGDTR_EL0_Type := value_name
   let w__0 ← (( do (__IMPDEF_boolean "read") ) : SailM Bool )
   if (w__0 : Bool)
@@ -557,7 +557,7 @@ def DBGDTR_EL0_write (value_name : (BitVec 64)) : SailM Unit := do
   writeReg _DBGDTR_EL0 r
 
 
-def __set_PMSNEVFR_EL1 (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def __set_PMSNEVFR_EL1 (value_name : (BitVec 64)) : SailM Unit := do
   let r : PMSNEVFR_EL1_Type := value_name
   let w__0 ← (( do
     (__IMPDEF_boolean "event 63 is not implemented, or filtering on event 63 is not supported") ) :

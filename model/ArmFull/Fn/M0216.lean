@@ -133,7 +133,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def BTypeCompatible_PACIXSP (_ : Unit) : SailM Bool := do
+noncomputable def BTypeCompatible_PACIXSP (_ : Unit) : SailM Bool := do
   let index ← (( do (undefined_int_at (← occLabel 1346) ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -164,7 +164,7 @@ def BTypeCompatible_PACIXSP (_ : Unit) : SailM Bool := do
 
 
 /-- Type quantifiers: size : Int -/
-def AArch64_UnalignedAccessFaults (accdesc : AccessDescriptor) (address : (BitVec 64)) (size : Int) : SailM Bool := do
+noncomputable def AArch64_UnalignedAccessFaults (accdesc : AccessDescriptor) (address : (BitVec 64)) (size : Int) : SailM Bool := do
   let w__0 ← (( do (AlignmentEnforced ()) ) : SailM Bool )
   if (w__0 : Bool)
   then (pure (true))
@@ -216,7 +216,7 @@ def AArch64_UnalignedAccessFaults (accdesc : AccessDescriptor) (address : (BitVe
                       else (pure (false)))))))
 
 
-def AArch64_AccessIsTagChecked (vaddr : (BitVec 64)) (accdesc : AccessDescriptor) : SailM Bool := do
+noncomputable def AArch64_AccessIsTagChecked (vaddr : (BitVec 64)) (accdesc : AccessDescriptor) : SailM Bool := do
   ArmFull.assert accdesc.tagchecked "sail-inputs/03-v8_base.sail:22856.29-22856.30"
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   if (w__0 : Bool)
@@ -276,7 +276,7 @@ def AArch64_AccessIsTagChecked (vaddr : (BitVec 64)) (accdesc : AccessDescriptor
 
 
 /-- Type quantifiers: k_ex10380537_ : Bool -/
-def C27bReservedBP32 (bt_in : (BitVec 4)) (context_aware : Bool) : SailM Bool := do
+noncomputable def C27bReservedBP32 (bt_in : (BitVec 4)) (context_aware : Bool) : SailM Bool := do
   let bt : (BitVec 4) := bt_in
   let reserved : Bool := false
   let w__1 ← (( do
@@ -341,7 +341,7 @@ def C27bReservedBP32 (bt_in : (BitVec 4)) (context_aware : Bool) : SailM Bool :=
 
 
 /-- Type quantifiers: n : Nat, 0 ≤ n ∧ n < 64 -/
-def IsBreakpointEnabled (n : Nat) : SailM Bool := do
+noncomputable def IsBreakpointEnabled (n : Nat) : SailM Bool := do
   let w__7 ← (( do
     if (((n >b 15) : Bool) : Bool)
     then
@@ -375,7 +375,7 @@ def IsBreakpointEnabled (n : Nat) : SailM Bool := do
 
 
 /-- Type quantifiers: n : Nat, 0 ≤ n ∧ n < 64 -/
-def IsWatchpointEnabled (n : Nat) : SailM Bool := do
+noncomputable def IsWatchpointEnabled (n : Nat) : SailM Bool := do
   let w__7 ← (( do
     if (((n >b 15) : Bool) : Bool)
     then
@@ -408,7 +408,7 @@ def IsWatchpointEnabled (n : Nat) : SailM Bool := do
       (pure (((_get_DBGWCR_EL1_Type_E (GetElem?.getElem! w__8 n)) == 1#1))))
 
 
-def AArch64_S1CheckPermissions (fault_in : FaultRecord) (regime : Regime) (walkstate : TTWState) (walkparams : S1TTWParams) (accdesc : AccessDescriptor) : SailM FaultRecord := do
+noncomputable def AArch64_S1CheckPermissions (fault_in : FaultRecord) (regime : Regime) (walkstate : TTWState) (walkparams : S1TTWParams) (accdesc : AccessDescriptor) : SailM FaultRecord := do
   let fault : FaultRecord := fault_in
   let permissions : Permissions := walkstate.permissions
   let s1perms ← (( do (AArch64_S1ComputePermissions regime walkstate walkparams accdesc) ) : SailM
@@ -579,7 +579,7 @@ def AArch64_S1CheckPermissions (fault_in : FaultRecord) (regime : Regime) (walks
               (pure (fault)))))
 
 
-def AArch64_TLBContextEL10 (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : SailM TLBContext := do
+noncomputable def AArch64_TLBContextEL10 (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : SailM TLBContext := do
   let tlbcontext ← (( do (undefined_TLBContext (← occLabel 1472) ()) ) : SailM TLBContext )
   let tlbcontext : TLBContext := { tlbcontext with ss := ss }
   let tlbcontext : TLBContext := { tlbcontext with regime := Regime_EL10 }
@@ -625,7 +625,7 @@ def AArch64_TLBContextEL10 (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : 
     (pure (tlbcontext)))
 
 
-def AArch64_S1TTBR (regime : Regime) (va : (BitVec 64)) : SailM (BitVec 128) := do
+noncomputable def AArch64_S1TTBR (regime : Regime) (va : (BitVec 64)) : SailM (BitVec 128) := do
   let varange : VARange := (AArch64_GetVARange va)
   match regime with
   | .Regime_EL3 =>
@@ -664,7 +664,7 @@ def AArch64_S1TTBR (regime : Regime) (va : (BitVec 64)) : SailM (BitVec 128) := 
 
 
 /-- Type quantifiers: k_N : Nat, k_s2fs1mro : Bool, k_N ≥ 0 -/
-def AArch64_S1NextWalkStateLeaf (currentstate : TTWState) (s2fs1mro : Bool) (regime : Regime) (ss : SecurityState) (walkparams : S1TTWParams) (descriptor : (BitVec k_N)) : SailM TTWState := do
+noncomputable def AArch64_S1NextWalkStateLeaf (currentstate : TTWState) (s2fs1mro : Bool) (regime : Regime) (ss : SecurityState) (walkparams : S1TTWParams) (descriptor : (BitVec k_N)) : SailM TTWState := do
   let nextstate ← (( do (undefined_TTWState (← occLabel 1486) ()) ) : SailM TTWState )
   let baseaddress ← (( do (undefined_FullAddress (← occLabel 1487) ()) ) : SailM FullAddress )
   let w__0 ← (( do

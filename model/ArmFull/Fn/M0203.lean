@@ -141,7 +141,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_route_to_monitor : Bool -/
-def AArch32_ReportPrefetchAbort (route_to_monitor : Bool) (fault : FaultRecord) (vaddress : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_ReportPrefetchAbort (route_to_monitor : Bool) (fault : FaultRecord) (vaddress : (BitVec 32)) : SailM Unit := do
   let long_format : Bool := false
   let w__1 ← (( do
     if ((route_to_monitor : Bool) : Bool)
@@ -185,7 +185,7 @@ def AArch32_ReportPrefetchAbort (route_to_monitor : Bool) (fault : FaultRecord) 
       (IFAR_write vaddress))
 
 
-def AArch64_AbortSyndrome (exceptype : Exception) (fault : FaultRecord) (vaddress : (BitVec 64)) (target_el : (BitVec 2)) : SailM ExceptionRecord := do
+noncomputable def AArch64_AbortSyndrome (exceptype : Exception) (fault : FaultRecord) (vaddress : (BitVec 64)) (target_el : (BitVec 2)) : SailM ExceptionRecord := do
   let except ← (( do (ExceptionSyndrome exceptype) ) : SailM ExceptionRecord )
   let d_side : Bool :=
     ((BEq.beq exceptype Exception_DataAbort) || ((BEq.beq exceptype Exception_NV2DataAbort) || ((BEq.beq
@@ -260,7 +260,7 @@ def AArch64_AbortSyndrome (exceptype : Exception) (fault : FaultRecord) (vaddres
   (pure (except))
 
 
-def IsMerging (fpcr : (BitVec 64)) : SailM Bool := do
+noncomputable def IsMerging (fpcr : (BitVec 64)) : SailM Bool := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -289,7 +289,7 @@ def IsMerging (fpcr : (BitVec 64)) : SailM Bool := do
         else (pure false)) && ((nep == 1#1) : Bool)))
 
 
-def AArch32_CheckTimerConditions (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_CheckTimerConditions (_ : Unit) : SailM Unit := do
   let status ← (( do (undefined_bool_at (.site 1165) ()) ) : SailM Bool )
   let offset : (BitVec 64) := (Zeros (n := 64))
   let w__0 ← (( do (HaveAArch64 ()) ) : SailM Bool )
@@ -399,13 +399,13 @@ def AArch32_CheckTimerConditions (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def PtrHasUpperAndLowerAddRanges (_ : Unit) : SailM Bool := do
+noncomputable def PtrHasUpperAndLowerAddRanges (_ : Unit) : SailM Bool := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let regime ← (( do (TranslationRegime w__0.EL) ) : SailM Regime )
   (pure ((HasUnprivileged regime)))
 
 
-def AArch64_AllocationTagAccessIsEnabled (el : (BitVec 2)) : SailM Bool := do
+noncomputable def AArch64_AllocationTagAccessIsEnabled (el : (BitVec 2)) : SailM Bool := do
   let w__1 ← (( do
     (pure ((← do
           let w__0 ← (( do readReg SCR_EL3 ) : SailM (BitVec 64) )
@@ -473,7 +473,7 @@ def AArch64_AllocationTagAccessIsEnabled (el : (BitVec 2)) : SailM Bool := do
               (undefined_bool_at (← occLabel 1347) ()))))
 
 
-def AArch64_EffectiveTCF (el : (BitVec 2)) : SailM (BitVec 2) := do
+noncomputable def AArch64_EffectiveTCF (el : (BitVec 2)) : SailM (BitVec 2) := do
   let tcf ← (( do (undefined_bitvector_at (← occLabel 1358) 2) ) : SailM (BitVec 2) )
   let regime ← (( do (TranslationRegime el) ) : SailM Regime )
   let tcf ← (( do
@@ -528,7 +528,7 @@ def AArch64_EffectiveTCF (el : (BitVec 2)) : SailM (BitVec 2) := do
   else (pure (tcf))
 
 
-def HaltOnBreakpointOrWatchpoint (_ : Unit) : SailM Bool := do
+noncomputable def HaltOnBreakpointOrWatchpoint (_ : Unit) : SailM Bool := do
   if ((← do
        if ((← do
             (HaltingAllowed ())) : Bool)
@@ -544,7 +544,7 @@ def HaltOnBreakpointOrWatchpoint (_ : Unit) : SailM Bool := do
   else (pure false)
 
 
-def AArch64_S1ComputePermissions (regime : Regime) (walkstate : TTWState) (walkparams : S1TTWParams) (accdesc : AccessDescriptor) : SailM S1AccessControls := do
+noncomputable def AArch64_S1ComputePermissions (regime : Regime) (walkstate : TTWState) (walkparams : S1TTWParams) (accdesc : AccessDescriptor) : SailM S1AccessControls := do
   let s1overlay_perms ← (( do (undefined_S1AccessControls (← occLabel 1454) ()) ) : SailM
     S1AccessControls )
   let permissions : Permissions := walkstate.permissions
@@ -607,7 +607,7 @@ def AArch64_S1ComputePermissions (regime : Regime) (walkstate : TTWState) (walkp
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def AArch64_S1ApplyOutputPerms (permissions_in : Permissions) (descriptor : (BitVec k_N)) (regime : Regime) (walkparams : S1TTWParams) : SailM Permissions := do
+noncomputable def AArch64_S1ApplyOutputPerms (permissions_in : Permissions) (descriptor : (BitVec k_N)) (regime : Regime) (walkparams : S1TTWParams) : SailM Permissions := do
   let bit_index ← (( do (undefined_int_at (← occLabel 1484) ()) ) : SailM Int )
   let permissions : Permissions := permissions_in
   let pi_index ← (( do (undefined_bitvector_at (← occLabel 1485) 4) ) : SailM (BitVec 4) )
@@ -727,7 +727,7 @@ def AArch64_S1ApplyOutputPerms (permissions_in : Permissions) (descriptor : (Bit
 
 
 /-- Type quantifiers: k_s1aarch64 : Bool -/
-def AArch64_GetS2TTWParams (ss : SecurityState) (ipaspace : PASpace) (s1aarch64 : Bool) : SailM S2TTWParams := do
+noncomputable def AArch64_GetS2TTWParams (ss : SecurityState) (ipaspace : PASpace) (s1aarch64 : Bool) : SailM S2TTWParams := do
   let walkparams ← (( do (undefined_S2TTWParams (← occLabel 1508) ()) ) : SailM S2TTWParams )
   if ((BEq.beq ss SS_NonSecure) : Bool)
   then

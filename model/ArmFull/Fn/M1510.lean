@@ -114,7 +114,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeA64_LoadStore__seg8 (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
+noncomputable def __DecodeA64_LoadStore__seg8 (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
   let w__570 ← (( do
     if (((((Sail.BitVec.castWidth (m := 11) (Sail.BitVec.extractLsb __opcode 31 21)) == (0b11011001111#11 : (BitVec 11))) && ((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb
              __opcode 11 10)) == (0b01#2 : (BitVec 2)))) : Bool) : Bool)
@@ -344,7 +344,7 @@ def __DecodeA64_LoadStore__seg8 (pc : Int) (__opcode : (BitVec 32)) : SailM Unit
 
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeA64_DataProcFPSIMD__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
+noncomputable def __DecodeA64_DataProcFPSIMD__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
   let w__1 ← (( do
     if (((((Sail.BitVec.castWidth (m := 8) (Sail.BitVec.extractLsb __opcode 31 24)) == (0x5E#8 : (BitVec 8))) && ((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb
              __opcode 21 10)) == (0x82E#12 : (BitVec 12)))) : Bool) : Bool)

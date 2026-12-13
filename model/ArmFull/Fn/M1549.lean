@@ -138,7 +138,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_ex10380684_ : Bool, t : Int -/
-def AArch64_AutoGen_SysRegWriteRestoringXt (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (crn : (BitVec 4)) (op2 : (BitVec 3)) (crm : (BitVec 4)) (t : Int) (restore_xt : Bool) (tempxt2 : (BitVec 64)) : SailM Unit := do
+noncomputable def AArch64_AutoGen_SysRegWriteRestoringXt (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (crn : (BitVec 4)) (op2 : (BitVec 3)) (crm : (BitVec 4)) (t : Int) (restore_xt : Bool) (tempxt2 : (BitVec 64)) : SailM Unit := do
   sailTryCatch ((do
       (AArch64_AutoGen_SysRegWrite el op0 op1 crn op2 crm t))) (fun the_exception => 
     match the_exception with
@@ -152,7 +152,7 @@ def AArch64_AutoGen_SysRegWriteRestoringXt (el : (BitVec 2)) (op0 : (BitVec 2)) 
           sailThrow (e)))
 
 
-def decode_mrrs_aarch64_instrs_system_register_system_128 (Rt : (BitVec 5)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (CRn : (BitVec 4)) (op1 : (BitVec 3)) (o0 : (BitVec 1)) (L : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_mrrs_aarch64_instrs_system_register_system_128 (Rt : (BitVec 5)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (CRn : (BitVec 4)) (op1 : (BitVec 3)) (o0 : (BitVec 1)) (L : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do (HaveSysReg128 ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -184,7 +184,7 @@ def decode_mrrs_aarch64_instrs_system_register_system_128 (Rt : (BitVec 5)) (op2
             (Sail.Int.toNatChecked (t)) (Sail.Int.toNatChecked (t2)))))
 
 
-def decode_msrr_aarch64_instrs_system_register_system_128 (Rt : (BitVec 5)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (CRn : (BitVec 4)) (op1 : (BitVec 3)) (o0 : (BitVec 1)) (L : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_msrr_aarch64_instrs_system_register_system_128 (Rt : (BitVec 5)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (CRn : (BitVec 4)) (op1 : (BitVec 3)) (o0 : (BitVec 1)) (L : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do (HaveSysReg128 ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -222,7 +222,7 @@ def decode_msrr_aarch64_instrs_system_register_system_128 (Rt : (BitVec 5)) (op2
   List.elem sys_op2 [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem sys_op1 [0, 1, 2, 3, 4, 5, 6, 7] ∧
   sys_op0 = 1 ∧ 0 ≤ sys_crn ∧ sys_crn ≤ 15 ∧ 0 ≤ sys_crm ∧ sys_crm ≤ 15 -/
-def execute_aarch64_instrs_system_sysops (has_result : Bool) (sys_crm : Nat) (sys_crn : Nat) (sys_op0 : Nat) (sys_op1 : Nat) (sys_op2 : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_sysops (has_result : Bool) (sys_crm : Nat) (sys_crn : Nat) (sys_op0 : Nat) (sys_op1 : Nat) (sys_op2 : Nat) (t : Nat) : SailM Unit := do
   if (has_result : Bool)
   then
     (do
@@ -233,7 +233,7 @@ def execute_aarch64_instrs_system_sysops (has_result : Bool) (sys_crm : Nat) (sy
 
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeA32_SysASIMDFP (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
+noncomputable def __DecodeA32_SysASIMDFP (pc : Int) (__opcode : (BitVec 32)) : SailM Unit := do
   let w__2 ← (( do
     if (((((Sail.BitVec.castWidth (m := 3) (Sail.BitVec.extractLsb __opcode 27 25)) == (0b110#3 : (BitVec 3))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb
                __opcode 22 22)) == (0#1 : (BitVec 1))) && (((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb

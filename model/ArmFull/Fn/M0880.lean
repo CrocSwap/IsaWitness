@@ -123,7 +123,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_ADDSPL_R_RI__ (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rd : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_ADDSPL_R_RI__ (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rd : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveSME ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -156,7 +156,7 @@ def decode_ADDSPL_R_RI__ (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rd : (BitVec 5))
       | _ => (pure (())))
 
 
-def decode_ADDSVL_R_RI__ (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rd : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_ADDSVL_R_RI__ (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rd : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveSME ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -196,7 +196,7 @@ def decode_ADDSVL_R_RI__ (Rn : (BitVec 5)) (imm6 : (BitVec 6)) (Rd : (BitVec 5))
   isize = 2 ∧
   List.elem imm [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ dstride = 8 ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 ∧ (is_VL VL) -/
-def execute_LUTI2_MZ2_ZTZ_8 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : Nat) (imm : Nat) (isize : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
+noncomputable def execute_LUTI2_MZ2_ZTZ_8 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : Nat) (imm : Nat) (isize : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
   let d : Int := d__arg
   (CheckStreamingSVEEnabled ())
   (CheckSMEZT0Enabled ())
@@ -251,7 +251,7 @@ def execute_LUTI2_MZ2_ZTZ_8 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : N
   isize = 4 ∧
   List.elem imm [0, 1, 2, 3] ∧
   List.elem esize [8, 16, 32, 64] ∧ dstride = 8 ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 ∧ (is_VL VL) -/
-def execute_LUTI4_MZ2_ZTZ_8 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : Nat) (imm : Nat) (isize : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
+noncomputable def execute_LUTI4_MZ2_ZTZ_8 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : Nat) (imm : Nat) (isize : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
   let d : Int := d__arg
   (CheckStreamingSVEEnabled ())
   (CheckSMEZT0Enabled ())
@@ -306,7 +306,7 @@ def execute_LUTI4_MZ2_ZTZ_8 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : N
   isize = 2 ∧
   List.elem imm [0, 1, 2, 3] ∧
   List.elem esize [8, 16, 32, 64] ∧ dstride = 4 ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 ∧ (is_VL VL) -/
-def execute_LUTI2_MZ4_ZTZ_4 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : Nat) (imm : Nat) (isize : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
+noncomputable def execute_LUTI2_MZ4_ZTZ_4 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : Nat) (imm : Nat) (isize : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
   let d : Int := d__arg
   (CheckStreamingSVEEnabled ())
   (CheckSMEZT0Enabled ())
@@ -361,7 +361,7 @@ def execute_LUTI2_MZ4_ZTZ_4 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : N
   isize = 4 ∧
   List.elem imm [0, 1] ∧
   List.elem esize [8, 16, 32, 64] ∧ dstride = 4 ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 ∧ (is_VL VL) -/
-def execute_LUTI4_MZ4_ZTZ_4 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : Nat) (imm : Nat) (isize : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
+noncomputable def execute_LUTI4_MZ4_ZTZ_4 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : Nat) (imm : Nat) (isize : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
   let d : Int := d__arg
   (CheckStreamingSVEEnabled ())
   (CheckSMEZT0Enabled ())
@@ -410,19 +410,19 @@ def execute_LUTI4_MZ4_ZTZ_4 (VL : Nat) (d__arg : Nat) (dstride : Nat) (esize : N
 
 
 /-- Type quantifiers: x_0 : Int -/
-def __DecodeA64_Unallocated1 (x_0 : Int) (x_1 : (BitVec 32)) : SailM Unit := do
+noncomputable def __DecodeA64_Unallocated1 (x_0 : Int) (x_1 : (BitVec 32)) : SailM Unit := do
   (__ArmCertEndOfDecode ())
   sailThrow ((Error_Undefined ()))
 
 
 /-- Type quantifiers: x_0 : Int -/
-def __DecodeA64_Unallocated2 (x_0 : Int) (x_1 : (BitVec 32)) : SailM Unit := do
+noncomputable def __DecodeA64_Unallocated2 (x_0 : Int) (x_1 : (BitVec 32)) : SailM Unit := do
   (__ArmCertEndOfDecode ())
   sailThrow ((Error_Undefined ()))
 
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeT32__seg2 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
+noncomputable def __DecodeT32__seg2 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
   let w__162 ← (( do
     if (((((Sail.BitVec.castWidth (m := 12) (Sail.BitVec.extractLsb __opcode 31 20)) == (0xFB0#12 : (BitVec 12))) && (((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
                __opcode 15 12)) == (0xF#4 : (BitVec 4))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb

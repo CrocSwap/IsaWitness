@@ -104,7 +104,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def num_of_AccessType (arg_ : AccessType) : Int :=
+noncomputable def num_of_AccessType (arg_ : AccessType) : Int :=
   match arg_ with
   | .AccessType_IFETCH => 0
   | .AccessType_GPR => 1
@@ -122,49 +122,49 @@ def num_of_AccessType (arg_ : AccessType) : Int :=
   | .AccessType_TTW => 13
 
 
-def undefined_MemOp (ℓ : ChoiceLabel) (_ : Unit) : SailM MemOp := do
+noncomputable def undefined_MemOp (ℓ : ChoiceLabel) (_ : Unit) : SailM MemOp := do
   (internal_pick_at (ℓ.child 0) [MemOp_LOAD, MemOp_STORE, MemOp_PREFETCH])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 2 -/
-def MemOp_of_num (arg_ : Nat) : MemOp :=
+noncomputable def MemOp_of_num (arg_ : Nat) : MemOp :=
   match arg_ with
   | 0 => MemOp_LOAD
   | 1 => MemOp_STORE
   | _ => MemOp_PREFETCH
 
 
-def num_of_MemOp (arg_ : MemOp) : Int :=
+noncomputable def num_of_MemOp (arg_ : MemOp) : Int :=
   match arg_ with
   | .MemOp_LOAD => 0
   | .MemOp_STORE => 1
   | .MemOp_PREFETCH => 2
 
 
-def undefined_VARange (ℓ : ChoiceLabel) (_ : Unit) : SailM VARange := do
+noncomputable def undefined_VARange (ℓ : ChoiceLabel) (_ : Unit) : SailM VARange := do
   (internal_pick_at (ℓ.child 0) [VARange_LOWER, VARange_UPPER])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 1 -/
-def VARange_of_num (arg_ : Nat) : VARange :=
+noncomputable def VARange_of_num (arg_ : Nat) : VARange :=
   match arg_ with
   | 0 => VARange_LOWER
   | _ => VARange_UPPER
 
 
-def num_of_VARange (arg_ : VARange) : Int :=
+noncomputable def num_of_VARange (arg_ : VARange) : Int :=
   match arg_ with
   | .VARange_LOWER => 0
   | .VARange_UPPER => 1
 
 
-def undefined_MemAtomicOp (ℓ : ChoiceLabel) (_ : Unit) : SailM MemAtomicOp := do
+noncomputable def undefined_MemAtomicOp (ℓ : ChoiceLabel) (_ : Unit) : SailM MemAtomicOp := do
   (internal_pick_at (ℓ.child 0)
     [MemAtomicOp_GCSSS1, MemAtomicOp_ADD, MemAtomicOp_BIC, MemAtomicOp_EOR, MemAtomicOp_ORR, MemAtomicOp_SMAX, MemAtomicOp_SMIN, MemAtomicOp_UMAX, MemAtomicOp_UMIN, MemAtomicOp_SWP, MemAtomicOp_CAS])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 10 -/
-def MemAtomicOp_of_num (arg_ : Nat) : MemAtomicOp :=
+noncomputable def MemAtomicOp_of_num (arg_ : Nat) : MemAtomicOp :=
   match arg_ with
   | 0 => MemAtomicOp_GCSSS1
   | 1 => MemAtomicOp_ADD
@@ -179,7 +179,7 @@ def MemAtomicOp_of_num (arg_ : Nat) : MemAtomicOp :=
   | _ => MemAtomicOp_CAS
 
 
-def num_of_MemAtomicOp (arg_ : MemAtomicOp) : Int :=
+noncomputable def num_of_MemAtomicOp (arg_ : MemAtomicOp) : Int :=
   match arg_ with
   | .MemAtomicOp_GCSSS1 => 0
   | .MemAtomicOp_ADD => 1
@@ -194,32 +194,32 @@ def num_of_MemAtomicOp (arg_ : MemAtomicOp) : Int :=
   | .MemAtomicOp_CAS => 10
 
 
-def undefined_CacheOp (ℓ : ChoiceLabel) (_ : Unit) : SailM CacheOp := do
+noncomputable def undefined_CacheOp (ℓ : ChoiceLabel) (_ : Unit) : SailM CacheOp := do
   (internal_pick_at (ℓ.child 0) [CacheOp_Clean, CacheOp_Invalidate, CacheOp_CleanInvalidate])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 2 -/
-def CacheOp_of_num (arg_ : Nat) : CacheOp :=
+noncomputable def CacheOp_of_num (arg_ : Nat) : CacheOp :=
   match arg_ with
   | 0 => CacheOp_Clean
   | 1 => CacheOp_Invalidate
   | _ => CacheOp_CleanInvalidate
 
 
-def num_of_CacheOp (arg_ : CacheOp) : Int :=
+noncomputable def num_of_CacheOp (arg_ : CacheOp) : Int :=
   match arg_ with
   | .CacheOp_Clean => 0
   | .CacheOp_Invalidate => 1
   | .CacheOp_CleanInvalidate => 2
 
 
-def undefined_CacheOpScope (ℓ : ChoiceLabel) (_ : Unit) : SailM CacheOpScope := do
+noncomputable def undefined_CacheOpScope (ℓ : ChoiceLabel) (_ : Unit) : SailM CacheOpScope := do
   (internal_pick_at (ℓ.child 0)
     [CacheOpScope_SetWay, CacheOpScope_PoU, CacheOpScope_PoC, CacheOpScope_PoE, CacheOpScope_PoP, CacheOpScope_PoDP, CacheOpScope_PoPA, CacheOpScope_ALLU, CacheOpScope_ALLUIS])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 8 -/
-def CacheOpScope_of_num (arg_ : Nat) : CacheOpScope :=
+noncomputable def CacheOpScope_of_num (arg_ : Nat) : CacheOpScope :=
   match arg_ with
   | 0 => CacheOpScope_SetWay
   | 1 => CacheOpScope_PoU
@@ -232,7 +232,7 @@ def CacheOpScope_of_num (arg_ : Nat) : CacheOpScope :=
   | _ => CacheOpScope_ALLUIS
 
 
-def num_of_CacheOpScope (arg_ : CacheOpScope) : Int :=
+noncomputable def num_of_CacheOpScope (arg_ : CacheOpScope) : Int :=
   match arg_ with
   | .CacheOpScope_SetWay => 0
   | .CacheOpScope_PoU => 1
@@ -245,13 +245,13 @@ def num_of_CacheOpScope (arg_ : CacheOpScope) : Int :=
   | .CacheOpScope_ALLUIS => 8
 
 
-def undefined_CacheType (ℓ : ChoiceLabel) (_ : Unit) : SailM CacheType := do
+noncomputable def undefined_CacheType (ℓ : ChoiceLabel) (_ : Unit) : SailM CacheType := do
   (internal_pick_at (ℓ.child 0)
     [CacheType_Data, CacheType_Tag, CacheType_Data_Tag, CacheType_Instruction])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 3 -/
-def CacheType_of_num (arg_ : Nat) : CacheType :=
+noncomputable def CacheType_of_num (arg_ : Nat) : CacheType :=
   match arg_ with
   | 0 => CacheType_Data
   | 1 => CacheType_Tag
@@ -259,7 +259,7 @@ def CacheType_of_num (arg_ : Nat) : CacheType :=
   | _ => CacheType_Instruction
 
 
-def num_of_CacheType (arg_ : CacheType) : Int :=
+noncomputable def num_of_CacheType (arg_ : CacheType) : Int :=
   match arg_ with
   | .CacheType_Data => 0
   | .CacheType_Tag => 1
@@ -267,13 +267,13 @@ def num_of_CacheType (arg_ : CacheType) : Int :=
   | .CacheType_Instruction => 3
 
 
-def undefined_CachePASpace (ℓ : ChoiceLabel) (_ : Unit) : SailM CachePASpace := do
+noncomputable def undefined_CachePASpace (ℓ : ChoiceLabel) (_ : Unit) : SailM CachePASpace := do
   (internal_pick_at (ℓ.child 0)
     [CPAS_NonSecure, CPAS_Any, CPAS_RealmNonSecure, CPAS_Realm, CPAS_Root, CPAS_SecureNonSecure, CPAS_Secure])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 6 -/
-def CachePASpace_of_num (arg_ : Nat) : CachePASpace :=
+noncomputable def CachePASpace_of_num (arg_ : Nat) : CachePASpace :=
   match arg_ with
   | 0 => CPAS_NonSecure
   | 1 => CPAS_Any
@@ -284,7 +284,7 @@ def CachePASpace_of_num (arg_ : Nat) : CachePASpace :=
   | _ => CPAS_Secure
 
 
-def num_of_CachePASpace (arg_ : CachePASpace) : Int :=
+noncomputable def num_of_CachePASpace (arg_ : CachePASpace) : Int :=
   match arg_ with
   | .CPAS_NonSecure => 0
   | .CPAS_Any => 1
@@ -295,30 +295,30 @@ def num_of_CachePASpace (arg_ : CachePASpace) : Int :=
   | .CPAS_Secure => 6
 
 
-def undefined_MemType (ℓ : ChoiceLabel) (_ : Unit) : SailM MemType := do
+noncomputable def undefined_MemType (ℓ : ChoiceLabel) (_ : Unit) : SailM MemType := do
   (internal_pick_at (ℓ.child 0) [MemType_Normal, MemType_Device])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 1 -/
-def MemType_of_num (arg_ : Nat) : MemType :=
+noncomputable def MemType_of_num (arg_ : Nat) : MemType :=
   match arg_ with
   | 0 => MemType_Normal
   | _ => MemType_Device
 
 
-def num_of_MemType (arg_ : MemType) : Int :=
+noncomputable def num_of_MemType (arg_ : MemType) : Int :=
   match arg_ with
   | .MemType_Normal => 0
   | .MemType_Device => 1
 
 
-def undefined_DeviceType (ℓ : ChoiceLabel) (_ : Unit) : SailM DeviceType := do
+noncomputable def undefined_DeviceType (ℓ : ChoiceLabel) (_ : Unit) : SailM DeviceType := do
   (internal_pick_at (ℓ.child 0)
     [DeviceType_GRE, DeviceType_nGRE, DeviceType_nGnRE, DeviceType_nGnRnE])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 3 -/
-def DeviceType_of_num (arg_ : Nat) : DeviceType :=
+noncomputable def DeviceType_of_num (arg_ : Nat) : DeviceType :=
   match arg_ with
   | 0 => DeviceType_GRE
   | 1 => DeviceType_nGRE
@@ -326,7 +326,7 @@ def DeviceType_of_num (arg_ : Nat) : DeviceType :=
   | _ => DeviceType_nGnRnE
 
 
-def num_of_DeviceType (arg_ : DeviceType) : Int :=
+noncomputable def num_of_DeviceType (arg_ : DeviceType) : Int :=
   match arg_ with
   | .DeviceType_GRE => 0
   | .DeviceType_nGRE => 1
@@ -334,7 +334,7 @@ def num_of_DeviceType (arg_ : DeviceType) : Int :=
   | .DeviceType_nGnRnE => 3
 
 
-def undefined_MemAttrHints (ℓ : ChoiceLabel) (_ : Unit) : SailM MemAttrHints := do
+noncomputable def undefined_MemAttrHints (ℓ : ChoiceLabel) (_ : Unit) : SailM MemAttrHints := do
   let w__0 ← (( do (undefined_bitvector_at (ℓ.child 0) 2) ) : SailM (BitVec 2) )
   let w__1 ← (( do (undefined_bitvector_at (ℓ.child 1) 2) ) : SailM (BitVec 2) )
   let w__2 ← (( do (undefined_bool_at (ℓ.child 2) ()) ) : SailM Bool )
@@ -367,51 +367,51 @@ def MemHint_RA : (BitVec 2) := 0b10#2
 def MemHint_RWA : (BitVec 2) := 0b11#2
 
 
-def undefined_Shareability (ℓ : ChoiceLabel) (_ : Unit) : SailM Shareability := do
+noncomputable def undefined_Shareability (ℓ : ChoiceLabel) (_ : Unit) : SailM Shareability := do
   (internal_pick_at (ℓ.child 0) [Shareability_NSH, Shareability_ISH, Shareability_OSH])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 2 -/
-def Shareability_of_num (arg_ : Nat) : Shareability :=
+noncomputable def Shareability_of_num (arg_ : Nat) : Shareability :=
   match arg_ with
   | 0 => Shareability_NSH
   | 1 => Shareability_ISH
   | _ => Shareability_OSH
 
 
-def num_of_Shareability (arg_ : Shareability) : Int :=
+noncomputable def num_of_Shareability (arg_ : Shareability) : Int :=
   match arg_ with
   | .Shareability_NSH => 0
   | .Shareability_ISH => 1
   | .Shareability_OSH => 2
 
 
-def undefined_MemTagType (ℓ : ChoiceLabel) (_ : Unit) : SailM MemTagType := do
+noncomputable def undefined_MemTagType (ℓ : ChoiceLabel) (_ : Unit) : SailM MemTagType := do
   (internal_pick_at (ℓ.child 0)
     [MemTag_Untagged, MemTag_AllocationTagged, MemTag_CanonicallyTagged])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 2 -/
-def MemTagType_of_num (arg_ : Nat) : MemTagType :=
+noncomputable def MemTagType_of_num (arg_ : Nat) : MemTagType :=
   match arg_ with
   | 0 => MemTag_Untagged
   | 1 => MemTag_AllocationTagged
   | _ => MemTag_CanonicallyTagged
 
 
-def num_of_MemTagType (arg_ : MemTagType) : Int :=
+noncomputable def num_of_MemTagType (arg_ : MemTagType) : Int :=
   match arg_ with
   | .MemTag_Untagged => 0
   | .MemTag_AllocationTagged => 1
   | .MemTag_CanonicallyTagged => 2
 
 
-def undefined_PASpace (ℓ : ChoiceLabel) (_ : Unit) : SailM PASpace := do
+noncomputable def undefined_PASpace (ℓ : ChoiceLabel) (_ : Unit) : SailM PASpace := do
   (internal_pick_at (ℓ.child 0) [PAS_NonSecure, PAS_Secure, PAS_Root, PAS_Realm])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 3 -/
-def PASpace_of_num (arg_ : Nat) : PASpace :=
+noncomputable def PASpace_of_num (arg_ : Nat) : PASpace :=
   match arg_ with
   | 0 => PAS_NonSecure
   | 1 => PAS_Secure
@@ -419,7 +419,7 @@ def PASpace_of_num (arg_ : Nat) : PASpace :=
   | _ => PAS_Realm
 
 
-def num_of_PASpace (arg_ : PASpace) : Int :=
+noncomputable def num_of_PASpace (arg_ : PASpace) : Int :=
   match arg_ with
   | .PAS_NonSecure => 0
   | .PAS_Secure => 1
@@ -427,12 +427,12 @@ def num_of_PASpace (arg_ : PASpace) : Int :=
   | .PAS_Realm => 3
 
 
-def undefined_GPCF (ℓ : ChoiceLabel) (_ : Unit) : SailM GPCF := do
+noncomputable def undefined_GPCF (ℓ : ChoiceLabel) (_ : Unit) : SailM GPCF := do
   (internal_pick_at (ℓ.child 0) [GPCF_None, GPCF_AddressSize, GPCF_Walk, GPCF_EABT, GPCF_Fail])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 4 -/
-def GPCF_of_num (arg_ : Nat) : GPCF :=
+noncomputable def GPCF_of_num (arg_ : Nat) : GPCF :=
   match arg_ with
   | 0 => GPCF_None
   | 1 => GPCF_AddressSize
@@ -441,7 +441,7 @@ def GPCF_of_num (arg_ : Nat) : GPCF :=
   | _ => GPCF_Fail
 
 
-def num_of_GPCF (arg_ : GPCF) : Int :=
+noncomputable def num_of_GPCF (arg_ : GPCF) : Int :=
   match arg_ with
   | .GPCF_None => 0
   | .GPCF_AddressSize => 1
@@ -450,13 +450,13 @@ def num_of_GPCF (arg_ : GPCF) : Int :=
   | .GPCF_Fail => 4
 
 
-def undefined_Fault (ℓ : ChoiceLabel) (_ : Unit) : SailM Fault := do
+noncomputable def undefined_Fault (ℓ : ChoiceLabel) (_ : Unit) : SailM Fault := do
   (internal_pick_at (ℓ.child 0)
     [Fault_None, Fault_AccessFlag, Fault_Alignment, Fault_Background, Fault_Domain, Fault_Permission, Fault_Translation, Fault_AddressSize, Fault_SyncExternal, Fault_SyncExternalOnWalk, Fault_SyncParity, Fault_SyncParityOnWalk, Fault_GPCFOnWalk, Fault_GPCFOnOutput, Fault_AsyncParity, Fault_AsyncExternal, Fault_TagCheck, Fault_Debug, Fault_TLBConflict, Fault_BranchTarget, Fault_HWUpdateAccessFlag, Fault_Lockdown, Fault_Exclusive, Fault_ICacheMaint])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 23 -/
-def Fault_of_num (arg_ : Nat) : Fault :=
+noncomputable def Fault_of_num (arg_ : Nat) : Fault :=
   match arg_ with
   | 0 => Fault_None
   | 1 => Fault_AccessFlag
@@ -484,7 +484,7 @@ def Fault_of_num (arg_ : Nat) : Fault :=
   | _ => Fault_ICacheMaint
 
 
-def num_of_Fault (arg_ : Fault) : Int :=
+noncomputable def num_of_Fault (arg_ : Fault) : Int :=
   match arg_ with
   | .Fault_None => 0
   | .Fault_AccessFlag => 1
@@ -512,13 +512,13 @@ def num_of_Fault (arg_ : Fault) : Int :=
   | .Fault_ICacheMaint => 23
 
 
-def undefined_ErrorState (ℓ : ChoiceLabel) (_ : Unit) : SailM ErrorState := do
+noncomputable def undefined_ErrorState (ℓ : ChoiceLabel) (_ : Unit) : SailM ErrorState := do
   (internal_pick_at (ℓ.child 0)
     [ErrorState_UC, ErrorState_UEU, ErrorState_UEO, ErrorState_UER, ErrorState_CE, ErrorState_Uncategorized, ErrorState_IMPDEF])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 6 -/
-def ErrorState_of_num (arg_ : Nat) : ErrorState :=
+noncomputable def ErrorState_of_num (arg_ : Nat) : ErrorState :=
   match arg_ with
   | 0 => ErrorState_UC
   | 1 => ErrorState_UEU
@@ -529,7 +529,7 @@ def ErrorState_of_num (arg_ : Nat) : ErrorState :=
   | _ => ErrorState_IMPDEF
 
 
-def num_of_ErrorState (arg_ : ErrorState) : Int :=
+noncomputable def num_of_ErrorState (arg_ : ErrorState) : Int :=
   match arg_ with
   | .ErrorState_UC => 0
   | .ErrorState_UEU => 1
@@ -540,7 +540,7 @@ def num_of_ErrorState (arg_ : ErrorState) : Int :=
   | .ErrorState_IMPDEF => 6
 
 
-def undefined_Permissions (ℓ : ChoiceLabel) (_ : Unit) : SailM Permissions := do
+noncomputable def undefined_Permissions (ℓ : ChoiceLabel) (_ : Unit) : SailM Permissions := do
   let w__0 ← (( do (undefined_bitvector_at (ℓ.child 0) 2) ) : SailM (BitVec 2) )
   let w__1 ← (( do (undefined_bitvector_at (ℓ.child 1) 1) ) : SailM (BitVec 1) )
   let w__2 ← (( do (undefined_bitvector_at (ℓ.child 2) 1) ) : SailM (BitVec 1) )
@@ -581,7 +581,7 @@ def undefined_Permissions (ℓ : ChoiceLabel) (_ : Unit) : SailM Permissions := 
            s2xn := w__18 }))
 
 
-def undefined_S1AccessControls (ℓ : ChoiceLabel) (_ : Unit) : SailM S1AccessControls := do
+noncomputable def undefined_S1AccessControls (ℓ : ChoiceLabel) (_ : Unit) : SailM S1AccessControls := do
   let w__0 ← (( do (undefined_bitvector_at (ℓ.child 0) 1) ) : SailM (BitVec 1) )
   let w__1 ← (( do (undefined_bitvector_at (ℓ.child 1) 1) ) : SailM (BitVec 1) )
   let w__2 ← (( do (undefined_bitvector_at (ℓ.child 2) 1) ) : SailM (BitVec 1) )
@@ -602,7 +602,7 @@ def undefined_S1AccessControls (ℓ : ChoiceLabel) (_ : Unit) : SailM S1AccessCo
            wxn := w__8 }))
 
 
-def undefined_S2AccessControls (ℓ : ChoiceLabel) (_ : Unit) : SailM S2AccessControls := do
+noncomputable def undefined_S2AccessControls (ℓ : ChoiceLabel) (_ : Unit) : SailM S2AccessControls := do
   let w__0 ← (( do (undefined_bitvector_at (ℓ.child 0) 1) ) : SailM (BitVec 1) )
   let w__1 ← (( do (undefined_bitvector_at (ℓ.child 1) 1) ) : SailM (BitVec 1) )
   let w__2 ← (( do (undefined_bitvector_at (ℓ.child 2) 1) ) : SailM (BitVec 1) )
@@ -639,13 +639,13 @@ def undefined_S2AccessControls (ℓ : ChoiceLabel) (_ : Unit) : SailM S2AccessCo
            ow_mmu := w__16 }))
 
 
-def undefined_MBReqDomain (ℓ : ChoiceLabel) (_ : Unit) : SailM MBReqDomain := do
+noncomputable def undefined_MBReqDomain (ℓ : ChoiceLabel) (_ : Unit) : SailM MBReqDomain := do
   (internal_pick_at (ℓ.child 0)
     [MBReqDomain_Nonshareable, MBReqDomain_InnerShareable, MBReqDomain_OuterShareable, MBReqDomain_FullSystem])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 3 -/
-def MBReqDomain_of_num (arg_ : Nat) : MBReqDomain :=
+noncomputable def MBReqDomain_of_num (arg_ : Nat) : MBReqDomain :=
   match arg_ with
   | 0 => MBReqDomain_Nonshareable
   | 1 => MBReqDomain_InnerShareable
@@ -653,7 +653,7 @@ def MBReqDomain_of_num (arg_ : Nat) : MBReqDomain :=
   | _ => MBReqDomain_FullSystem
 
 
-def num_of_MBReqDomain (arg_ : MBReqDomain) : Int :=
+noncomputable def num_of_MBReqDomain (arg_ : MBReqDomain) : Int :=
   match arg_ with
   | .MBReqDomain_Nonshareable => 0
   | .MBReqDomain_InnerShareable => 1
@@ -661,51 +661,51 @@ def num_of_MBReqDomain (arg_ : MBReqDomain) : Int :=
   | .MBReqDomain_FullSystem => 3
 
 
-def undefined_MBReqTypes (ℓ : ChoiceLabel) (_ : Unit) : SailM MBReqTypes := do
+noncomputable def undefined_MBReqTypes (ℓ : ChoiceLabel) (_ : Unit) : SailM MBReqTypes := do
   (internal_pick_at (ℓ.child 0) [MBReqTypes_Reads, MBReqTypes_Writes, MBReqTypes_All])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 2 -/
-def MBReqTypes_of_num (arg_ : Nat) : MBReqTypes :=
+noncomputable def MBReqTypes_of_num (arg_ : Nat) : MBReqTypes :=
   match arg_ with
   | 0 => MBReqTypes_Reads
   | 1 => MBReqTypes_Writes
   | _ => MBReqTypes_All
 
 
-def num_of_MBReqTypes (arg_ : MBReqTypes) : Int :=
+noncomputable def num_of_MBReqTypes (arg_ : MBReqTypes) : Int :=
   match arg_ with
   | .MBReqTypes_Reads => 0
   | .MBReqTypes_Writes => 1
   | .MBReqTypes_All => 2
 
 
-def undefined_PrefetchHint (ℓ : ChoiceLabel) (_ : Unit) : SailM PrefetchHint := do
+noncomputable def undefined_PrefetchHint (ℓ : ChoiceLabel) (_ : Unit) : SailM PrefetchHint := do
   (internal_pick_at (ℓ.child 0) [Prefetch_READ, Prefetch_WRITE, Prefetch_EXEC])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 2 -/
-def PrefetchHint_of_num (arg_ : Nat) : PrefetchHint :=
+noncomputable def PrefetchHint_of_num (arg_ : Nat) : PrefetchHint :=
   match arg_ with
   | 0 => Prefetch_READ
   | 1 => Prefetch_WRITE
   | _ => Prefetch_EXEC
 
 
-def num_of_PrefetchHint (arg_ : PrefetchHint) : Int :=
+noncomputable def num_of_PrefetchHint (arg_ : PrefetchHint) : Int :=
   match arg_ with
   | .Prefetch_READ => 0
   | .Prefetch_WRITE => 1
   | .Prefetch_EXEC => 2
 
 
-def undefined_Unpredictable (ℓ : ChoiceLabel) (_ : Unit) : SailM Unpredictable := do
+noncomputable def undefined_Unpredictable (ℓ : ChoiceLabel) (_ : Unit) : SailM Unpredictable := do
   (internal_pick_at (ℓ.child 0)
     [Unpredictable_VMSR, Unpredictable_WBOVERLAPLD, Unpredictable_WBOVERLAPST, Unpredictable_LDPOVERLAP, Unpredictable_BASEOVERLAP, Unpredictable_DATAOVERLAP, Unpredictable_DEVPAGE2, Unpredictable_INSTRDEVICE, Unpredictable_RESCPACR, Unpredictable_RESMAIR, Unpredictable_S1CTAGGED, Unpredictable_S2RESMEMATTR, Unpredictable_RESTEXCB, Unpredictable_RESPRRR, Unpredictable_RESDACR, Unpredictable_RESVTCRS, Unpredictable_RESTnSZ, Unpredictable_RESTCF, Unpredictable_DEVICETAGSTORE, Unpredictable_OORTnSZ, Unpredictable_LARGEIPA, Unpredictable_ESRCONDPASS, Unpredictable_ILZEROIT, Unpredictable_ILZEROT, Unpredictable_BPVECTORCATCHPRI, Unpredictable_VCMATCHHALF, Unpredictable_VCMATCHDAPA, Unpredictable_WPMASKANDBAS, Unpredictable_WPBASCONTIGUOUS, Unpredictable_RESWPMASK, Unpredictable_WPMASKEDBITS, Unpredictable_RESBPWPCTRL, Unpredictable_BPNOTIMPL, Unpredictable_RESBPTYPE, Unpredictable_RESMDSELR, Unpredictable_BPNOTCTXCMP, Unpredictable_BPMATCHHALF, Unpredictable_BPMISMATCHHALF, Unpredictable_BPLINKINGDISABLED, Unpredictable_RESBPMASK, Unpredictable_BPMASK, Unpredictable_BPMASKEDBITS, Unpredictable_BPLINKEDADDRMATCH, Unpredictable_RESTARTALIGNPC, Unpredictable_RESTARTZEROUPPERPC, Unpredictable_ZEROUPPER, Unpredictable_ERETZEROUPPERPC, Unpredictable_A32FORCEALIGNPC, Unpredictable_SMD, Unpredictable_NONFAULT, Unpredictable_SVEZEROUPPER, Unpredictable_SVELDNFDATA, Unpredictable_SVELDNFZERO, Unpredictable_CHECKSPNONEACTIVE, Unpredictable_SMEZEROUPPER, Unpredictable_NVNV1, Unpredictable_Shareability, Unpredictable_AFUPDATE, Unpredictable_DBUPDATE, Unpredictable_IESBinDebug, Unpredictable_BADPMSFCR, Unpredictable_ZEROBTYPE, Unpredictable_EL2TIMESTAMP, Unpredictable_EL1TIMESTAMP, Unpredictable_RESERVEDNSxB, Unpredictable_WFxTDEBUG, Unpredictable_LS64UNSUPPORTED, Unpredictable_MISALIGNEDATOMIC, Unpredictable_CLEARERRITEZERO, Unpredictable_ALUEXCEPTIONRETURN, Unpredictable_IGNORETRAPINDEBUG, Unpredictable_DBGxVR_RESS, Unpredictable_PMUEVENTCOUNTER, Unpredictable_PMSCR_PCT, Unpredictable_CounterReservedForEL2, Unpredictable_BRBFILTRATE, Unpredictable_MOPSOVERLAP31, Unpredictable_STOREONLYTAGCHECKEDCAS, Unpredictable_RESTC])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 78 -/
-def Unpredictable_of_num (arg_ : Nat) : Unpredictable :=
+noncomputable def Unpredictable_of_num (arg_ : Nat) : Unpredictable :=
   match arg_ with
   | 0 => Unpredictable_VMSR
   | 1 => Unpredictable_WBOVERLAPLD

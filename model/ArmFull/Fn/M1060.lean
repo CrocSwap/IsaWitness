@@ -114,7 +114,7 @@ open ATAccess
 /-- Type quantifiers: containers : Int, d : Nat, elements_per_container : Int, esize : Nat, m : Nat, regs
   : Nat, List.elem regs [1, 2] ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VREV16_Op_A_txt (containers : Int) (d : Nat) (elements_per_container : Int) (esize : Nat) (m : Nat) (regs : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VREV16_Op_A_txt (containers : Int) (d : Nat) (elements_per_container : Int) (esize : Nat) (m : Nat) (regs : Nat) : SailM Unit := do
   (CheckAdvSIMDEnabled ())
   let result ← (( do (undefined_bitvector_at (← occLabel 3711) 64) ) : SailM (BitVec 64) )
   let element ← (( do (undefined_int_at (← occLabel 3712) ()) ) : SailM Int )
@@ -170,7 +170,7 @@ def execute_aarch32_instrs_VREV16_Op_A_txt (containers : Int) (d : Nat) (element
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VRHADD_Op_A_txt (d__arg : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) (regs : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VRHADD_Op_A_txt (d__arg : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) (regs : Nat) (is_unsigned : Bool) : SailM Unit := do
   let d : Int := d__arg
   let op1 ← (( do (undefined_int_at (← occLabel 3714) ()) ) : SailM Int )
   let op2 ← (( do (undefined_int_at (← occLabel 3715) ()) ) : SailM Int )
@@ -219,7 +219,7 @@ def execute_aarch32_instrs_VRHADD_Op_A_txt (d__arg : Nat) (elements : Int) (esiz
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VRSHL_Op_A_txt (d__arg : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) (regs : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VRSHL_Op_A_txt (d__arg : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) (regs : Nat) (is_unsigned : Bool) : SailM Unit := do
   let d : Int := d__arg
   (CheckAdvSIMDEnabled ())
   let result ← (( do (undefined_int_at (← occLabel 3717) ()) ) : SailM Int )
@@ -270,7 +270,7 @@ def execute_aarch32_instrs_VRSHL_Op_A_txt (d__arg : Nat) (elements : Int) (esize
   m ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧
   List.elem elements [1, 2, 4, 8] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VRSHR_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VRSHR_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) (is_unsigned : Bool) : SailM Unit := do
   let d : Int := d__arg
   let result ← (( do (undefined_int_at (← occLabel 3718) ()) ) : SailM Int )
   (CheckAdvSIMDEnabled ())
@@ -312,7 +312,7 @@ def execute_aarch32_instrs_VRSHR_Op_A_txt (d__arg : Nat) (elements : Nat) (esize
   m ∧
   m ≤ 31 ∧
   List.elem esize [8, 16, 32] ∧ List.elem elements [2, 4, 8] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VRSHRN_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (shift_amount : Int) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VRSHRN_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (shift_amount : Int) : SailM Unit := do
   let d : Int := d__arg
   let result ← (( do (undefined_int_at (← occLabel 3721) ()) ) : SailM Int )
   (CheckAdvSIMDEnabled ())
@@ -348,7 +348,7 @@ def execute_aarch32_instrs_VRSHRN_Op_A_txt (d__arg : Nat) (elements : Nat) (esiz
   m ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧
   List.elem elements [1, 2, 4, 8] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VRSRA_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VRSRA_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) (is_unsigned : Bool) : SailM Unit := do
   let d : Int := d__arg
   let result ← (( do (undefined_int_at (← occLabel 3724) ()) ) : SailM Int )
   (CheckAdvSIMDEnabled ())
@@ -391,7 +391,7 @@ def execute_aarch32_instrs_VRSRA_Op_A_txt (d__arg : Nat) (elements : Nat) (esize
 /-- Type quantifiers: d__arg : Nat, elements : Int, esize : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VRSUBHN_Op_A_txt (d__arg : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VRSUBHN_Op_A_txt (d__arg : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let d : Int := d__arg
   let result ← (( do (undefined_int_at (← occLabel 3727) ()) ) : SailM Int )
   (CheckAdvSIMDEnabled ())
@@ -431,7 +431,7 @@ def execute_aarch32_instrs_VRSUBHN_Op_A_txt (d__arg : Nat) (elements : Int) (esi
   m ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧
   List.elem elements [1, 2, 4, 8] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VSHL_i_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VSHL_i_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) : SailM Unit := do
   let d : Int := d__arg
   (CheckAdvSIMDEnabled ())
   let loop_r_lower : Nat := 0
@@ -462,7 +462,7 @@ def execute_aarch32_instrs_VSHL_i_Op_A_txt (d__arg : Nat) (elements : Nat) (esiz
 
 /-- Type quantifiers: d__arg : Nat, elements : Int, esize : Nat, k_is_unsigned : Bool, m : Nat, shift_amount
   : Int, 0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VSHLL_Op_A_txt (d__arg : Nat) (elements : Int) (esize : Nat) (m : Nat) (shift_amount : Int) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VSHLL_Op_A_txt (d__arg : Nat) (elements : Int) (esize : Nat) (m : Nat) (shift_amount : Int) (is_unsigned : Bool) : SailM Unit := do
   let d : Int := d__arg
   let result ← (( do (undefined_int_at (← occLabel 3730) ()) ) : SailM Int )
   (CheckAdvSIMDEnabled ())
@@ -495,7 +495,7 @@ def execute_aarch32_instrs_VSHLL_Op_A_txt (d__arg : Nat) (elements : Int) (esize
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VSHL_r_Op_A_txt (d__arg : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) (regs : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VSHL_r_Op_A_txt (d__arg : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) (regs : Nat) (is_unsigned : Bool) : SailM Unit := do
   let d : Int := d__arg
   let shift ← (( do (undefined_int_at (← occLabel 3733) ()) ) : SailM Int )
   (CheckAdvSIMDEnabled ())
@@ -556,7 +556,7 @@ def execute_aarch32_instrs_VSHL_r_Op_A_txt (d__arg : Nat) (elements : Int) (esiz
   m ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧
   List.elem elements [1, 2, 4, 8] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VSHR_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VSHR_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) (is_unsigned : Bool) : SailM Unit := do
   let d : Int := d__arg
   let result ← (( do (undefined_int_at (← occLabel 3735) ()) ) : SailM Int )
   (CheckAdvSIMDEnabled ())
@@ -596,7 +596,7 @@ def execute_aarch32_instrs_VSHR_Op_A_txt (d__arg : Nat) (elements : Nat) (esize 
   m ∧
   m ≤ 31 ∧
   List.elem esize [8, 16, 32] ∧ List.elem elements [2, 4, 8] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VSHRN_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (shift_amount : Int) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VSHRN_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (shift_amount : Int) : SailM Unit := do
   let d : Int := d__arg
   let result ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 3738)
@@ -632,7 +632,7 @@ def execute_aarch32_instrs_VSHRN_Op_A_txt (d__arg : Nat) (elements : Nat) (esize
   m ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧
   List.elem elements [1, 2, 4, 8] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VSLI_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VSLI_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) : SailM Unit := do
   let d : Int := d__arg
   let shifted_op ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 3741)
@@ -679,7 +679,7 @@ def execute_aarch32_instrs_VSLI_Op_A_txt (d__arg : Nat) (elements : Nat) (esize 
   m ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧
   List.elem elements [1, 2, 4, 8] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VSRA_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VSRA_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) (is_unsigned : Bool) : SailM Unit := do
   let d : Int := d__arg
   let result ← (( do (undefined_int_at (← occLabel 3748) ()) ) : SailM Int )
   (CheckAdvSIMDEnabled ())
@@ -723,7 +723,7 @@ def execute_aarch32_instrs_VSRA_Op_A_txt (d__arg : Nat) (elements : Nat) (esize 
   m ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧
   List.elem elements [1, 2, 4, 8] ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VSRI_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VSRI_Op_A_txt (d__arg : Nat) (elements : Nat) (esize : Nat) (m : Nat) (regs : Nat) (shift_amount : Int) : SailM Unit := do
   let d : Int := d__arg
   let shifted_op ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 3751)

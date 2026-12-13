@@ -115,7 +115,7 @@ open ATAccess
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Nat, k_is_unsigned : Bool, 1 ≤ imm
   ∧ imm ≤ 16 ∧ esize = 64 ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_UQDECD_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat : (BitVec 5)) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UQDECD_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat : (BitVec 5)) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -145,7 +145,7 @@ def execute_UQDECD_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat :
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Nat, k_is_unsigned : Bool, 1 ≤ imm
   ∧ imm ≤ 16 ∧ esize = 16 ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_SQDECH_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat : (BitVec 5)) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_SQDECH_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat : (BitVec 5)) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -175,7 +175,7 @@ def execute_SQDECH_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat :
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Nat, k_is_unsigned : Bool, 1 ≤ imm
   ∧ imm ≤ 16 ∧ esize = 32 ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_SQDECW_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat : (BitVec 5)) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_SQDECW_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat : (BitVec 5)) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -205,7 +205,7 @@ def execute_SQDECW_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat :
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Nat, k_is_unsigned : Bool, 1 ≤ imm
   ∧ imm ≤ 16 ∧ esize = 64 ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_SQDECD_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat : (BitVec 5)) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_SQDECD_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat : (BitVec 5)) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -235,7 +235,7 @@ def execute_SQDECD_Z_ZS__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Nat) (pat :
 
 /-- Type quantifiers: esize : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [32, 64] -/
-def execute_CTERMEQ_RR__ (esize : Nat) (m : Nat) (n : Nat) (op : SVECmp) : SailM Unit := do
+noncomputable def execute_CTERMEQ_RR__ (esize : Nat) (m : Nat) (n : Nat) (op : SVECmp) : SailM Unit := do
   (CheckSVEEnabled ())
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n esize)) ) : SailM (BitVec esize) )
   let operand2 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read m esize)) ) : SailM (BitVec esize) )
@@ -265,7 +265,7 @@ def execute_CTERMEQ_RR__ (esize : Nat) (m : Nat) (n : Nat) (op : SVECmp) : SailM
 
 /-- Type quantifiers: esize : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [32, 64] -/
-def execute_CTERMNE_RR__ (esize : Nat) (m : Nat) (n : Nat) (op : SVECmp) : SailM Unit := do
+noncomputable def execute_CTERMNE_RR__ (esize : Nat) (m : Nat) (n : Nat) (op : SVECmp) : SailM Unit := do
   (CheckSVEEnabled ())
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n esize)) ) : SailM (BitVec esize) )
   let operand2 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read m esize)) ) : SailM (BitVec esize) )
@@ -295,7 +295,7 @@ def execute_CTERMNE_RR__ (esize : Nat) (m : Nat) (n : Nat) (op : SVECmp) : SailM
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, List.elem esize [8, 16, 32, 64] ∧
   0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FDUP_Z_I__ (VL : Nat) (d : Nat) (esize : Nat) (imm : (BitVec esize)) : SailM Unit := do
+noncomputable def execute_FDUP_Z_I__ (VL : Nat) (d : Nat) (esize : Nat) (imm : (BitVec esize)) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -316,7 +316,7 @@ def execute_FDUP_Z_I__ (VL : Nat) (d : Nat) (esize : Nat) (imm : (BitVec esize))
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, g : Nat, 0 ≤ g ∧
   g ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FCPY_Z_P_I__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
+noncomputable def execute_FCPY_Z_P_I__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (imm : (BitVec esize)) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -344,7 +344,7 @@ def execute_FCPY_Z_P_I__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (imm : (Bi
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, imm : Int, List.elem esize [8, 16, 32, 64] ∧
   0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_DUP_Z_I__ (VL : Nat) (d : Nat) (esize : Nat) (imm : Int) : SailM Unit := do
+noncomputable def execute_DUP_Z_I__ (VL : Nat) (d : Nat) (esize : Nat) (imm : Int) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -356,7 +356,7 @@ def execute_DUP_Z_I__ (VL : Nat) (d : Nat) (esize : Nat) (imm : Int) : SailM Uni
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, g : Nat, imm : Int, k_merging : Bool, 0 ≤ g
   ∧ g ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_CPY_Z_P_I__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (imm : Int) (merging : Bool) : SailM Unit := do
+noncomputable def execute_CPY_Z_P_I__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (imm : Int) (merging : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -397,7 +397,7 @@ def execute_CPY_Z_P_I__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (imm : Int)
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, g : Nat, imm : Int, k_merging : Bool, 0 ≤ g
   ∧ g ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_CPY_Z_O_I__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (imm : Int) (merging : Bool) : SailM Unit := do
+noncomputable def execute_CPY_Z_O_I__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (imm : Int) (merging : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -438,7 +438,7 @@ def execute_CPY_Z_O_I__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (imm : Int)
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, esize = 64 ∧
   0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_DUPM_Z_I__ (VL : Nat) (d : Nat) (esize : Nat) (imm : (BitVec esize)) : SailM Unit := do
+noncomputable def execute_DUPM_Z_I__ (VL : Nat) (d : Nat) (esize : Nat) (imm : (BitVec esize)) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let result : (BitVec VL) :=
@@ -452,7 +452,7 @@ def execute_DUPM_Z_I__ (VL : Nat) (d : Nat) (esize : Nat) (imm : (BitVec esize))
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_UXTB_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UXTB_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -497,7 +497,7 @@ def execute_UXTB_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_UXTH_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UXTH_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -543,7 +543,7 @@ def execute_UXTH_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_UXTW_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UXTW_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -589,7 +589,7 @@ def execute_UXTW_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_SXTB_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_SXTB_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -634,7 +634,7 @@ def execute_SXTB_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_SXTH_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_SXTH_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -680,7 +680,7 @@ def execute_SXTH_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_SXTW_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_SXTW_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -724,7 +724,7 @@ def execute_SXTW_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_ANDV_R_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_ANDV_R_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))

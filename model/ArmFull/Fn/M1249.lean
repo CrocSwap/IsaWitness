@@ -134,7 +134,7 @@ open ATAccess
 
 /-- Type quantifiers: n : Nat, k_postindex : Bool, t : Nat, k_writeback : Bool, k_zero_data : Bool, 0
   ≤ t ∧ t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_integer_tags_mcsettagpairpost (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (writeback : Bool) (zero_data : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_tags_mcsettagpairpost (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (writeback : Bool) (zero_data : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4984) 64) ) : SailM (BitVec 64) )
   let data ← (( do
     if ((t == 31) : Bool)
@@ -194,7 +194,7 @@ def execute_aarch64_instrs_integer_tags_mcsettagpairpost (n : Nat) (offset : (Bi
 
 /-- Type quantifiers: n : Nat, k_postindex : Bool, t : Nat, k_writeback : Bool, k_zero_data : Bool, 0
   ≤ t ∧ t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_integer_tags_mcsettagpost (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (writeback : Bool) (zero_data : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_tags_mcsettagpost (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (writeback : Bool) (zero_data : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4994) 64) ) : SailM (BitVec 64) )
   let address ← (( do
     if ((n == 31) : Bool)
@@ -251,7 +251,7 @@ def execute_aarch64_instrs_integer_tags_mcsettagpost (n : Nat) (offset : (BitVec
 
 /-- Type quantifiers: n : Nat, k_postindex : Bool, t : Nat, t2 : Nat, k_writeback : Bool, 0 ≤ t2
   ∧ t2 ≤ 31 ∧ 0 ≤ t ∧ t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_integer_tags_mcsettaganddatapairpost (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (t2 : Nat) (writeback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_tags_mcsettaganddatapairpost (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (t2 : Nat) (writeback : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4996) 64) ) : SailM (BitVec 64) )
   let address ← (( do
     if ((n == 31) : Bool)
@@ -298,7 +298,7 @@ def execute_aarch64_instrs_integer_tags_mcsettaganddatapairpost (n : Nat) (offse
 /-- Type quantifiers: datasize : Nat, n : Nat, offset : Int, k_postindex : Bool, k_rt_unknown : Bool, t
   : Nat, t2 : Nat, k_tagchecked : Bool, k_wb_unknown : Bool, k_wback : Bool, 0 ≤ t2 ∧
   t2 ≤ 31 ∧ 0 ≤ t ∧ t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 ∧ List.elem datasize [32, 64] -/
-def execute_aarch64_instrs_memory_ordered_pair_stilp (datasize : Nat) (memop : MemOp) (n : Nat) (offset : Int) (postindex : Bool) (rt_unknown : Bool) (t : Nat) (t2 : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_ordered_pair_stilp (datasize : Nat) (memop : MemOp) (n : Nat) (offset : Int) (postindex : Bool) (rt_unknown : Bool) (t : Nat) (t2 : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4997) 64) ) : SailM (BitVec 64) )
   let data1 ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 4998)
@@ -457,7 +457,7 @@ def execute_aarch64_instrs_memory_ordered_pair_stilp (datasize : Nat) (memop : M
 
 /-- Type quantifiers: n : Nat, k_postindex : Bool, t : Nat, k_writeback : Bool, k_zero_data : Bool, 0
   ≤ t ∧ t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_integer_tags_mcsettagpairandzerodatapost (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (writeback : Bool) (zero_data : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_tags_mcsettagpairandzerodatapost (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (writeback : Bool) (zero_data : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 5003) 64) ) : SailM (BitVec 64) )
   let data ← (( do
     if ((t == 31) : Bool)
@@ -517,7 +517,7 @@ def execute_aarch64_instrs_integer_tags_mcsettagpairandzerodatapost (n : Nat) (o
 
 /-- Type quantifiers: n : Nat, k_postindex : Bool, t : Nat, k_writeback : Bool, k_zero_data : Bool, 0
   ≤ t ∧ t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_integer_tags_mcsettagandzerodatapost (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (writeback : Bool) (zero_data : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_tags_mcsettagandzerodatapost (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (writeback : Bool) (zero_data : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 5004) 64) ) : SailM (BitVec 64) )
   let address ← (( do
     if ((n == 31) : Bool)
@@ -573,7 +573,7 @@ def execute_aarch64_instrs_integer_tags_mcsettagandzerodatapost (n : Nat) (offse
 
 
 /-- Type quantifiers: n : Nat, t : Nat, 0 ≤ t ∧ t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_integer_tags_mcsettagandzeroarray (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_tags_mcsettagandzeroarray (n : Nat) (t : Nat) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.EL == EL0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -613,7 +613,7 @@ def execute_aarch64_instrs_integer_tags_mcsettagandzeroarray (n : Nat) (t : Nat)
   (pure (()))
 
 
-def decode_FTSMUL_Z_ZZ__ (size : (BitVec 2)) (Zm : (BitVec 5)) (Zn : (BitVec 5)) (Zd : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_FTSMUL_Z_ZZ__ (size : (BitVec 2)) (Zm : (BitVec 5)) (Zn : (BitVec 5)) (Zd : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__0 ← (( do (HaveSVE ()) ) : SailM Bool )
   if ((! w__0) : Bool)
@@ -665,7 +665,7 @@ def decode_FTSMUL_Z_ZZ__ (size : (BitVec 2)) (Zm : (BitVec 5)) (Zn : (BitVec 5))
           | _ => (pure (()))))
 
 
-def decode_FTMAD_Z_ZZI__ (size : (BitVec 2)) (imm3 : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_FTMAD_Z_ZZI__ (size : (BitVec 2)) (imm3 : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__0 ← (( do (HaveSVE ()) ) : SailM Bool )
   if ((! w__0) : Bool)
@@ -720,7 +720,7 @@ def decode_FTMAD_Z_ZZI__ (size : (BitVec 2)) (imm3 : (BitVec 3)) (Zm : (BitVec 5
           | _ => (pure (()))))
 
 
-def decode_FMMLA_Z_ZZZ_S (Zm : (BitVec 5)) (Zn : (BitVec 5)) (Zda : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_FMMLA_Z_ZZZ_S (Zm : (BitVec 5)) (Zn : (BitVec 5)) (Zda : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do

@@ -112,7 +112,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeA64_DataProcFPSIMD__seg3 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
+noncomputable def __DecodeA64_DataProcFPSIMD__seg3 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
   let w__233 ← (( do
     if ((((Sail.BitVec.castWidth (m := 22) (Sail.BitVec.extractLsb __opcode 31 10)) == (0b0111111011111000110010#22 : (BitVec 22))) : Bool) : Bool)
     then

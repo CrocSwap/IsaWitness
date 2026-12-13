@@ -130,7 +130,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_autib_aarch64_instrs_integer_pac_autib_dp_1src (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Z : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_autib_aarch64_instrs_integer_pac_autib_dp_1src (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Z : (BitVec 1)) : SailM Unit := do
   let source_is_sp : Bool := false
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
@@ -164,7 +164,7 @@ def decode_autib_aarch64_instrs_integer_pac_autib_dp_1src (Rd : (BitVec 5)) (Rn 
         (Sail.Int.toNatChecked (n)) source_is_sp))
 
 
-def decode_autib_aarch64_instrs_integer_pac_autib_hint (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_autib_aarch64_instrs_integer_pac_autib_hint (op2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
   let d : Int := 17
   let n : Int := 0
   let source_is_sp : Bool := false
@@ -213,7 +213,7 @@ def decode_autib_aarch64_instrs_integer_pac_autib_hint (op2 : (BitVec 3)) (CRm :
 
 /-- Type quantifiers: a : Nat, d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ 0 ≤ a ∧ a ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha3_bcax (a : Nat) (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha3_bcax (a : Nat) (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -221,7 +221,7 @@ def execute_aarch64_instrs_vector_crypto_sha3_bcax (a : Nat) (d : Nat) (m : Nat)
   (V_set d 128 (Vn ^^^ (Vm &&& (Complement.complement Va))))
 
 
-def execute_aarch64_instrs_system_hints (op : SystemHintOp) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_hints (op : SystemHintOp) : SailM Unit := do
   match op with
   | .SystemHintOp_YIELD => (pure ((Hint_Yield ())))
   | .SystemHintOp_DGH => (pure ((Hint_DGH ())))
@@ -297,7 +297,7 @@ def execute_aarch64_instrs_system_hints (op : SystemHintOp) : SailM Unit := do
 
 /-- Type quantifiers: a : Nat, d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ 0 ≤ a ∧ a ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha3_eor3 (a : Nat) (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha3_eor3 (a : Nat) (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -305,7 +305,7 @@ def execute_aarch64_instrs_vector_crypto_sha3_eor3 (a : Nat) (d : Nat) (m : Nat)
   (V_set d 128 ((Vn ^^^ Vm) ^^^ Va))
 
 
-def decode_eret_aarch64_instrs_branch_unconditional_eret (op4 : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_eret_aarch64_instrs_branch_unconditional_eret (op4 : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.EL == EL0) : Bool)
   then
@@ -348,7 +348,7 @@ def decode_eret_aarch64_instrs_branch_unconditional_eret (op4 : (BitVec 5)) (Rn 
           (execute_aarch64_instrs_branch_unconditional_eret pac use_key_a)))
 
 
-def decode_ereta_aarch64_instrs_branch_unconditional_eret (op4 : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_ereta_aarch64_instrs_branch_unconditional_eret (op4 : (BitVec 5)) (Rn : (BitVec 5)) (M : (BitVec 1)) (A : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.EL == EL0) : Bool)
   then
@@ -393,7 +393,7 @@ def decode_ereta_aarch64_instrs_branch_unconditional_eret (op4 : (BitVec 5)) (Rn
 
 /-- Type quantifiers: d : Nat, datasize : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem datasize [16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_float_move_fp_select (condition : (BitVec 4)) (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_float_move_fp_select (condition : (BitVec 4)) (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckFPEnabled64 ())
   let w__0 ← (( do (ConditionHolds condition) ) : SailM Bool )
   let result ← (( do
@@ -409,14 +409,14 @@ def execute_aarch64_instrs_float_move_fp_select (condition : (BitVec 4)) (d : Na
 
 /-- Type quantifiers: d : Nat, datasize : Nat, List.elem datasize [16, 32, 64] ∧
   0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_float_move_fp_imm (d : Nat) (datasize : Nat) (imm : (BitVec datasize)) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_float_move_fp_imm (d : Nat) (datasize : Nat) (imm : (BitVec datasize)) : SailM Unit := do
   (CheckFPEnabled64 ())
   (V_set d datasize (Sail.BitVec.castWidth imm))
 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha3_rax1 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha3_rax1 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -427,7 +427,7 @@ def execute_aarch64_instrs_vector_crypto_sha3_rax1 (d : Nat) (m : Nat) (n : Nat)
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha3op_sha1_hash_choose (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha3op_sha1_hash_choose (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let x ← (( do (V_read d 128) ) : SailM (BitVec 128) )
   let y ← (( do (V_read n 32) ) : SailM (BitVec 32) )
@@ -458,7 +458,7 @@ def execute_aarch64_instrs_vector_crypto_sha3op_sha1_hash_choose (d : Nat) (m : 
 
 
 /-- Type quantifiers: d : Nat, n : Nat, 0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha2op_sha1_hash (d : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha2op_sha1_hash (d : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let operand ← (( do (V_read n 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (ROL operand 30) ) : SailM (BitVec 32) )
@@ -467,7 +467,7 @@ def execute_aarch64_instrs_vector_crypto_sha2op_sha1_hash (d : Nat) (n : Nat) : 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha3op_sha1_hash_majority (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha3op_sha1_hash_majority (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let x ← (( do (V_read d 128) ) : SailM (BitVec 128) )
   let y ← (( do (V_read n 32) ) : SailM (BitVec 32) )
@@ -499,7 +499,7 @@ def execute_aarch64_instrs_vector_crypto_sha3op_sha1_hash_majority (d : Nat) (m 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha3op_sha1_hash_parity (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha3op_sha1_hash_parity (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let x ← (( do (V_read d 128) ) : SailM (BitVec 128) )
   let y ← (( do (V_read n 32) ) : SailM (BitVec 32) )
@@ -531,7 +531,7 @@ def execute_aarch64_instrs_vector_crypto_sha3op_sha1_hash_parity (d : Nat) (m : 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha3op_sha1_sched0 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha3op_sha1_sched0 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let operand1 ← (( do (V_read d 128) ) : SailM (BitVec 128) )
   let operand2 ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -543,7 +543,7 @@ def execute_aarch64_instrs_vector_crypto_sha3op_sha1_sched0 (d : Nat) (m : Nat) 
 
 
 /-- Type quantifiers: d : Nat, n : Nat, 0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha2op_sha1_sched1 (d : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha2op_sha1_sched1 (d : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let operand1 ← (( do (V_read d 128) ) : SailM (BitVec 128) )
   let operand2 ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -563,7 +563,7 @@ def execute_aarch64_instrs_vector_crypto_sha2op_sha1_sched1 (d : Nat) (n : Nat) 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, k_part1 : Bool, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha3op_sha256_hash (d : Nat) (m : Nat) (n : Nat) (part1 : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha3op_sha256_hash (d : Nat) (m : Nat) (n : Nat) (part1 : Bool) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let result ← (( do (undefined_bitvector_at (← occLabel 4786) 128) ) : SailM (BitVec 128) )
   let result ← (( do
@@ -584,7 +584,7 @@ def execute_aarch64_instrs_vector_crypto_sha3op_sha256_hash (d : Nat) (m : Nat) 
 
 
 /-- Type quantifiers: d : Nat, n : Nat, 0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha2op_sha256_sched0 (d : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha2op_sha256_sched0 (d : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let operand1 ← (( do (V_read d 128) ) : SailM (BitVec 128) )
   let operand2 ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -613,7 +613,7 @@ def execute_aarch64_instrs_vector_crypto_sha2op_sha256_sched0 (d : Nat) (n : Nat
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha3op_sha256_sched1 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha3op_sha256_sched1 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let operand1 ← (( do (V_read d 128) ) : SailM (BitVec 128) )
   let operand2 ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -665,7 +665,7 @@ def execute_aarch64_instrs_vector_crypto_sha3op_sha256_sched1 (d : Nat) (m : Nat
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha512_sha512h (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha512_sha512h (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vtmp ← (( do (undefined_bitvector_at (← occLabel 4791) 128) ) : SailM (BitVec 128) )
   let x ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -706,7 +706,7 @@ def execute_aarch64_instrs_vector_crypto_sha512_sha512h (d : Nat) (m : Nat) (n :
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha512_sha512h2 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha512_sha512h2 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vtmp ← (( do (undefined_bitvector_at (← occLabel 4792) 128) ) : SailM (BitVec 128) )
   let x ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -748,7 +748,7 @@ def execute_aarch64_instrs_vector_crypto_sha512_sha512h2 (d : Nat) (m : Nat) (n 
 
 
 /-- Type quantifiers: d : Nat, n : Nat, 0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha512_sha512su0 (d : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha512_sha512su0 (d : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vtmp ← (( do (undefined_bitvector_at (← occLabel 4793) 128) ) : SailM (BitVec 128) )
   let x ← (( do (V_read n 128) ) : SailM (BitVec 128) )

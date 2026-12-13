@@ -128,7 +128,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_IMPDEFResets (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_IMPDEFResets (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg DCZID_EL0 ) : SailM (BitVec 64) )
   writeReg DCZID_EL0 (Sail.BitVec.updateSubrange w__0 4 4 0#1)
   let w__1 ← (( do readReg DCZID_EL0 ) : SailM (BitVec 64) )

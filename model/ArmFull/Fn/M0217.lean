@@ -129,7 +129,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_is_load : Bool -/
-def SPESampleLoadStore (is_load : Bool) (accdesc : AccessDescriptor) (addrdesc : AddressDescriptor) : SailM Unit := do
+noncomputable def SPESampleLoadStore (is_load : Bool) (accdesc : AccessDescriptor) (addrdesc : AddressDescriptor) : SailM Unit := do
   if (((BEq.beq accdesc.acctype AccessType_SPE) || ((BEq.beq accdesc.acctype AccessType_IFETCH) || ((BEq.beq
              accdesc.acctype AccessType_DC) || ((BEq.beq accdesc.acctype AccessType_TTW) || (BEq.beq
                accdesc.acctype AccessType_AT))))) : Bool)
@@ -196,7 +196,7 @@ def SPESampleLoadStore (is_load : Bool) (accdesc : AccessDescriptor) (addrdesc :
 
 
 /-- Type quantifiers: k_N : Nat, k_soft : Bool, List.elem k_N [64, 128] -/
-def RCWCheck (old : (BitVec k_N)) (new : (BitVec k_N)) (soft : Bool) : SailM (BitVec 4) := do
+noncomputable def RCWCheck (old : (BitVec k_N)) (new : (BitVec k_N)) (soft : Bool) : SailM (BitVec 4) := do
   ArmFull.assert (((Sail.BitVec.length old) == 64) || ((Sail.BitVec.length old) == 128)) "sail-inputs/03-v8_base.sail:28519.31-28519.32"
   let protectedbit : Nat :=
     if (((Sail.BitVec.length old) == 128) : Bool)
@@ -361,7 +361,7 @@ def RCWCheck (old : (BitVec k_N)) (new : (BitVec k_N)) (soft : Bool) : SailM (Bi
   (pure ((((n +++ z) +++ c) +++ v)))
 
 
-def AArch64_AddressWithAllocationTag (address : (BitVec 64)) (allocation_tag : (BitVec 4)) : SailM (BitVec 64) := do
+noncomputable def AArch64_AddressWithAllocationTag (address : (BitVec 64)) (allocation_tag : (BitVec 4)) : SailM (BitVec 64) := do
   let result : (BitVec 64) := address
   let tag ← (( do (undefined_bitvector_at (← occLabel 1664) 4) ) : SailM (BitVec 4) )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -375,7 +375,7 @@ def AArch64_AddressWithAllocationTag (address : (BitVec 64)) (allocation_tag : (
 
 
 /-- Type quantifiers: n : Int, width : Nat, width ≥ 0 -/
-def Z_read (n : Int) (width : Nat) : SailM (BitVec width) := do
+noncomputable def Z_read (n : Int) (width : Nat) : SailM (BitVec width) := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   ArmFull.assert ((n ≥b 0) && (n ≤b 31)) "sail-inputs/03-v8_base.sail:29656.27-29656.28"
   ArmFull.assert (width == VL) "sail-inputs/03-v8_base.sail:29657.22-29657.23"
@@ -387,7 +387,7 @@ def Z_read (n : Int) (width : Nat) : SailM (BitVec width) := do
 /-- Type quantifiers: n : Int, width : Nat, width ≥ 0 ∧
   (Sail.Int.toNatChecked (n : Int)) < 16 ∨
   (not ((Sail.Int.toNatChecked (n : Int)) ≥ 0 ∧ (Sail.Int.toNatChecked (n : Int)) ≤ 31)) -/
-def P_read (n : Int) (width : Nat) : SailM (BitVec width) := do
+noncomputable def P_read (n : Int) (width : Nat) : SailM (BitVec width) := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   ArmFull.assert ((n ≥b 0) && (n ≤b 31)) "sail-inputs/03-v8_base.sail:29667.27-29667.28"
   ArmFull.assert (width == (Int.ediv (Sail.Int.toNatChecked (VL)) 8)) "sail-inputs/03-v8_base.sail:29668.30-29668.31"
@@ -397,7 +397,7 @@ def P_read (n : Int) (width : Nat) : SailM (BitVec width) := do
 
 
 /-- Type quantifiers: width : Nat, width ≥ 0 -/
-def FFR_read (width : Nat) : SailM (BitVec width) := do
+noncomputable def FFR_read (width : Nat) : SailM (BitVec width) := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   ArmFull.assert (width == (Int.ediv (Sail.Int.toNatChecked (VL)) 8)) "sail-inputs/03-v8_base.sail:29676.30-29676.31"
   let w__0 ← (( do readReg _FFR ) : SailM (BitVec 256) )
@@ -406,7 +406,7 @@ def FFR_read (width : Nat) : SailM (BitVec width) := do
 
 
 /-- Type quantifiers: e : Int, esize : Int -/
-def ElemFFR_set (e : Int) (esize : Int) (value_name : (BitVec 1)) : SailM Unit := do
+noncomputable def ElemFFR_set (e : Int) (esize : Int) (value_name : (BitVec 1)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let psize : Int := (fdiv_int esize 8)
   let n : Int := (e *i psize)
@@ -419,7 +419,7 @@ def ElemFFR_set (e : Int) (esize : Int) (value_name : (BitVec 1)) : SailM Unit :
 
 
 /-- Type quantifiers: esize : Int -/
-def DecodePredCount (pattern : (BitVec 5)) (esize : Int) : SailM Int := do
+noncomputable def DecodePredCount (pattern : (BitVec 5)) (esize : Int) : SailM Int := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let elements : Int := (fdiv_int VL esize)
   let numElem ← (( do (undefined_int_at (← occLabel 1743) ()) ) : SailM Int )
@@ -519,7 +519,7 @@ def DecodePredCount (pattern : (BitVec 5)) (esize : Int) : SailM Int := do
 
 
 /-- Type quantifiers: esize : Int, slice_name : Int, tile : Int, width : Nat, width ≥ 0 -/
-def ZAhslice_read (tile : Int) (esize : Int) (slice_name : Int) (width : Nat) : SailM (BitVec width) := do
+noncomputable def ZAhslice_read (tile : Int) (esize : Int) (slice_name : Int) (width : Nat) : SailM (BitVec width) := do
   let SVL ← (( do (CurrentSVL_read ()) ) : SailM Int )
   ArmFull.assert ((esize == 8) || ((esize == 16) || ((esize == 32) || ((esize == 64) || (esize == 128))))) "sail-inputs/03-v8_base.sail:31169.78-31169.79"
   let tiles : Int := (Int.ediv (Sail.Int.toNatChecked (esize)) 8)
@@ -530,7 +530,7 @@ def ZAhslice_read (tile : Int) (esize : Int) (slice_name : Int) (width : Nat) : 
 
 
 /-- Type quantifiers: esize : Int, slice_name : Int, tile : Int, width : Nat, width ≥ 0 -/
-def ZAhslice_set (tile : Int) (esize : Int) (slice_name : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
+noncomputable def ZAhslice_set (tile : Int) (esize : Int) (slice_name : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
   let SVL ← (( do (CurrentSVL_read ()) ) : SailM Int )
   ArmFull.assert ((esize == 8) || ((esize == 16) || ((esize == 32) || ((esize == 64) || (esize == 128))))) "sail-inputs/03-v8_base.sail:31183.78-31183.79"
   let tiles : Int := (Int.ediv (Sail.Int.toNatChecked (esize)) 8)
@@ -541,7 +541,7 @@ def ZAhslice_set (tile : Int) (esize : Int) (slice_name : Int) (width : Nat) (va
 
 
 /-- Type quantifiers: width : Nat, width ≥ 0 -/
-def CounterToPredicate (pred : (BitVec 16)) (width : Nat) : SailM (BitVec width) := do
+noncomputable def CounterToPredicate (pred : (BitVec 16)) (width : Nat) : SailM (BitVec width) := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let count ← (( do (undefined_int_at (← occLabel 1754) ()) ) : SailM Int )
   let esize : Int := 8
@@ -630,7 +630,7 @@ def CounterToPredicate (pred : (BitVec 16)) (width : Nat) : SailM (BitVec width)
 
 /-- Type quantifiers: count_in : Int, elements : Int, esize : Int, k_invert_in : Bool, width : Nat, width
   ≥ 0 -/
-def EncodePredCount (esize : Int) (elements : Int) (count_in : Int) (invert_in : Bool) (width : Nat) : SailM (BitVec width) := do
+noncomputable def EncodePredCount (esize : Int) (elements : Int) (count_in : Int) (invert_in : Bool) (width : Nat) : SailM (BitVec width) := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let count : Int := count_in
   let invert : Bool := invert_in
@@ -673,7 +673,7 @@ def EncodePredCount (esize : Int) (elements : Int) (count_in : Int) (invert_in :
   (pure ((Sail.BitVec.castWidth w__0)))
 
 
-def AArch64_ESBOperation (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_ESBOperation (_ : Unit) : SailM Unit := do
   let implicit_esb ← (( do (undefined_bool_at (← occLabel 1930) ()) ) : SailM Bool )
   let target_el ← (( do (undefined_bitvector_at (← occLabel 1931) 2) ) : SailM (BitVec 2) )
   let masked ← (( do (undefined_bool_at (← occLabel 1932) ()) ) : SailM Bool )
@@ -721,7 +721,7 @@ def AArch64_ESBOperation (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: k_cold : Bool -/
-def AArch32_AutoGen_ArchitectureReset (cold : Bool) : SailM Unit := do
+noncomputable def AArch32_AutoGen_ArchitectureReset (cold : Bool) : SailM Unit := do
   let split_c0 ← (( (AArch32_AutoGen_ArchitectureReset__seg0 cold) ) : SailM Bool )
   if (split_c0 : Bool)
   then
@@ -739,7 +739,7 @@ def AArch32_AutoGen_ArchitectureReset (cold : Bool) : SailM Unit := do
 
 
 /-- Type quantifiers: k_cold : Bool -/
-def AArch64_AutoGen_ArchitectureReset__seg5 (cold : Bool) : SailM Unit := do
+noncomputable def AArch64_AutoGen_ArchitectureReset__seg5 (cold : Bool) : SailM Unit := do
   let w__1841 ← (( do
     if ((cold : Bool) : Bool)
     then

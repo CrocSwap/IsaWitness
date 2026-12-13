@@ -149,7 +149,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: lr_offset : Int, vect_offset : Int -/
-def AArch32_EnterMode (target_mode : (BitVec 5)) (preferred_exception_return : (BitVec 32)) (lr_offset : Int) (vect_offset : Int) : SailM Unit := do
+noncomputable def AArch32_EnterMode (target_mode : (BitVec 5)) (preferred_exception_return : (BitVec 32)) (lr_offset : Int) (vect_offset : Int) : SailM Unit := do
   let _ : Unit := (SynchronizeContext ())
   let w__2 ← (( do
     if ((← do
@@ -243,7 +243,7 @@ def AArch32_EnterMode (target_mode : (BitVec 5)) (preferred_exception_return : (
 
 
 /-- Type quantifiers: lr_offset : Int, vect_offset : Int -/
-def AArch32_EnterMonitorMode (preferred_exception_return : (BitVec 32)) (lr_offset : Int) (vect_offset : Int) : SailM Unit := do
+noncomputable def AArch32_EnterMonitorMode (preferred_exception_return : (BitVec 32)) (lr_offset : Int) (vect_offset : Int) : SailM Unit := do
   let _ : Unit := (SynchronizeContext ())
   let w__2 ← (( do
     if ((← do
@@ -327,7 +327,7 @@ def AArch32_EnterMonitorMode (preferred_exception_return : (BitVec 32)) (lr_offs
 
 
 /-- Type quantifiers: size : Int -/
-def AArch64_CheckDebug (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) (size : Int) : SailM FaultRecord := do
+noncomputable def AArch64_CheckDebug (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) (size : Int) : SailM FaultRecord := do
   let mask ← (( do (undefined_bitvector_at (← occLabel 1403) 1) ) : SailM (BitVec 1) )
   let ss ← (( do (undefined_SecurityState (← occLabel 1404) ()) ) : SailM SecurityState )
   let fault ← (( do (NoFault__1 accdesc) ) : SailM FaultRecord )
@@ -375,7 +375,7 @@ def AArch64_CheckDebug (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) (si
 
 
 /-- Type quantifiers: N : Nat, List.elem N [32, 64, 128] -/
-def AArch64_S2Walk (fault_in : FaultRecord) (ipa : AddressDescriptor) (walkparams : S2TTWParams) (accdesc : AccessDescriptor) (s1level : (Option Int)) (N : Nat) : SailM (FaultRecord × AddressDescriptor × TTWState × (BitVec N)) := SailME.run do
+noncomputable def AArch64_S2Walk (fault_in : FaultRecord) (ipa : AddressDescriptor) (walkparams : S2TTWParams) (accdesc : AccessDescriptor) (s1level : (Option Int)) (N : Nat) : SailM (FaultRecord × AddressDescriptor × TTWState × (BitVec N)) := SailME.run do
   let fault : FaultRecord := fault_in
   let ipa_64 : (BitVec 64) := (Sail.BitVec.zeroExtend ipa.paddress.address 64)
   let tlbcontext ← (( do (undefined_TLBContext (← occLabel 1574) ()) ) : SailME

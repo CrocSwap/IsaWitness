@@ -129,7 +129,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def SPEConstructRecord (_ : Unit) : SailM Unit := do
+noncomputable def SPEConstructRecord (_ : Unit) : SailM Unit := do
   let payload_size ← (( do (undefined_int_at (.site 2446) ()) ) : SailM Int )
   (SPEEmptyRecord ())
   let w__0 ← (( do readReg SPESampleContextEL1Valid ) : SailM Bool )
@@ -285,25 +285,25 @@ def SPEConstructRecord (_ : Unit) : SailM Unit := do
   (SPEWriteToBuffer ())
 
 
-def AArch32_IC (opscope : CacheOpScope) : SailM Unit := do
+noncomputable def AArch32_IC (opscope : CacheOpScope) : SailM Unit := do
   let regval ← (( do (__UNKNOWN_bits 32) ) : SailM (BitVec 32) )
   (AArch32_IC__1 regval opscope)
 
 
 /-- Type quantifiers: k_aligned : Bool, size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def AArch32_MemSingle_read (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) (aligned : Bool) : SailM (BitVec (size * 8)) := do
+noncomputable def AArch32_MemSingle_read (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) (aligned : Bool) : SailM (BitVec (size * 8)) := do
   let ispair : Bool := false
   ((Sail.BitVec.castWidth ) <$> (AArch32_MemSingle_read__1 address size accdesc aligned ispair))
 
 
 /-- Type quantifiers: k_aligned : Bool, size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def AArch32_MemSingle_set (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) (aligned : Bool) (value_name : (BitVec (size * 8))) : SailM Unit := do
+noncomputable def AArch32_MemSingle_set (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) (aligned : Bool) (value_name : (BitVec (size * 8))) : SailM Unit := do
   let ispair : Bool := false
   (AArch32_MemSingle_set__1 address size accdesc aligned ispair (Sail.BitVec.castWidth value_name))
 
 
 /-- Type quantifiers: t : Int -/
-def IC_IALLUIS_SysOpsWrite_3eb8cc845c2f9444 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def IC_IALLUIS_SysOpsWrite_3eb8cc845c2f9444 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
@@ -378,7 +378,7 @@ def IC_IALLUIS_SysOpsWrite_3eb8cc845c2f9444 (el : (BitVec 2)) (op0 : (BitVec 2))
 
 
 /-- Type quantifiers: t : Int -/
-def IC_IALLU_SysOpsWrite_11cf556c15dd6d58 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def IC_IALLU_SysOpsWrite_11cf556c15dd6d58 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
@@ -464,7 +464,7 @@ def IC_IALLU_SysOpsWrite_11cf556c15dd6d58 (el : (BitVec 2)) (op0 : (BitVec 2)) (
 
 
 /-- Type quantifiers: t : Int -/
-def DCCIMVAC_SysRegWrite32_9ec7bae67091217f (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DCCIMVAC_SysRegWrite32_9ec7bae67091217f (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -560,7 +560,7 @@ def DCCIMVAC_SysRegWrite32_9ec7bae67091217f (el : (BitVec 2)) (coproc : (BitVec 
 
 
 /-- Type quantifiers: t : Int -/
-def DCCISW_SysRegWrite32_419e334023bc59ed (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DCCISW_SysRegWrite32_419e334023bc59ed (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -656,7 +656,7 @@ def DCCISW_SysRegWrite32_419e334023bc59ed (el : (BitVec 2)) (coproc : (BitVec 4)
 
 
 /-- Type quantifiers: t : Int -/
-def DCCMVAC_SysRegWrite32_acc09968a78b7280 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DCCMVAC_SysRegWrite32_acc09968a78b7280 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )

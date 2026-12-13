@@ -104,343 +104,343 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def _update_SPSR_fiq_Type_V (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_SPSR_fiq_Type_V (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 28 28 x)
 
 
-def _update_SPSR_hyp_Type_V (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_SPSR_hyp_Type_V (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 28 28 x)
 
 
-def _update_SPSR_irq_Type_V (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_SPSR_irq_Type_V (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 28 28 x)
 
 
-def _update_SPSR_mon_Type_V (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_SPSR_mon_Type_V (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 28 28 x)
 
 
-def _update_SPSR_svc_Type_V (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_SPSR_svc_Type_V (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 28 28 x)
 
 
-def _update_SPSR_und_Type_V (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_SPSR_und_Type_V (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 28 28 x)
 
 
-def _get_DSPSR_EL0_Type_V (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_DSPSR_EL0_Type_V (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_DSPSR_Type_V (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_DSPSR_Type_V (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_FPSCR_Type_V (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_FPSCR_Type_V (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_GICR_INVALLR_Type_V (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_GICR_INVALLR_Type_V (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 63 63)
 
 
-def _get_GICR_INVLPIR_Type_V (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_GICR_INVLPIR_Type_V (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 63 63)
 
 
-def _get_SCTLR_Type_V (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_SCTLR_Type_V (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 13 13)
 
 
-def _get_SPSR_EL1_Type_V (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_EL1_Type_V (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_SPSR_EL2_Type_V (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_EL2_Type_V (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_SPSR_EL3_Type_V (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_EL3_Type_V (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_SPSR_abt_Type_V (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_abt_Type_V (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_SPSR_fiq_Type_V (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_fiq_Type_V (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_SPSR_hyp_Type_V (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_SPSR_hyp_Type_V (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_SPSR_irq_Type_V (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_irq_Type_V (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_SPSR_mon_Type_V (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_SPSR_mon_Type_V (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_SPSR_svc_Type_V (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_SPSR_svc_Type_V (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_SPSR_und_Type_V (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_und_Type_V (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _get_FPSR_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_FPSR_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _update_FPSR_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_FPSR_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_DSPSR_EL0_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_DSPSR_EL0_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_DSPSR_Type_Z (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_DSPSR_Type_Z (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_FPSCR_Type_Z (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_FPSCR_Type_Z (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_GICR_VPROPBASER_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_GICR_VPROPBASER_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 52 52 x)
 
 
-def _update_SPSR_EL1_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_SPSR_EL1_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_SPSR_EL2_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_SPSR_EL2_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_SPSR_EL3_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_SPSR_EL3_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_SPSR_abt_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_SPSR_abt_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_SPSR_fiq_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_SPSR_fiq_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_SPSR_hyp_Type_Z (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_SPSR_hyp_Type_Z (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_SPSR_irq_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_SPSR_irq_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_SPSR_mon_Type_Z (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_SPSR_mon_Type_Z (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_SPSR_svc_Type_Z (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_SPSR_svc_Type_Z (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_SPSR_und_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_SPSR_und_Type_Z (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _get_DSPSR_EL0_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_DSPSR_EL0_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_DSPSR_Type_Z (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_DSPSR_Type_Z (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_FPSCR_Type_Z (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_FPSCR_Type_Z (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_GICR_VPROPBASER_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_GICR_VPROPBASER_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 52 52)
 
 
-def _get_SPSR_EL1_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_EL1_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_SPSR_EL2_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_EL2_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_SPSR_EL3_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_EL3_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_SPSR_abt_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_abt_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_SPSR_fiq_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_fiq_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_SPSR_hyp_Type_Z (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_SPSR_hyp_Type_Z (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_SPSR_irq_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_irq_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_SPSR_mon_Type_Z (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_SPSR_mon_Type_Z (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_SPSR_svc_Type_Z (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_SPSR_svc_Type_Z (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _get_SPSR_und_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_SPSR_und_Type_Z (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def undefined_ICC_PMR_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def undefined_ICC_PMR_EL1_Type (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do
   (undefined_bitvector_at (ℓ.child 0) 64)
 
 
-def Mk_ICC_PMR_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_ICC_PMR_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_ICC_PMR_EL1_Type_Priority (v : (BitVec 64)) : (BitVec 8) :=
+noncomputable def _get_ICC_PMR_EL1_Type_Priority (v : (BitVec 64)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _update_ICC_PMR_EL1_Type_Priority (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
+noncomputable def _update_ICC_PMR_EL1_Type_Priority (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_GICC_PMR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
+noncomputable def _update_GICC_PMR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_GICC_RPR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
+noncomputable def _update_GICC_RPR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_GICV_PMR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
+noncomputable def _update_GICV_PMR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_GICV_RPR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
+noncomputable def _update_GICV_RPR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_ICC_PMR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
+noncomputable def _update_ICC_PMR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_ICC_RPR_EL1_Type_Priority (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
+noncomputable def _update_ICC_RPR_EL1_Type_Priority (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_ICC_RPR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
+noncomputable def _update_ICC_RPR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_ICH_LRC_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
+noncomputable def _update_ICH_LRC_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 23 16 x)
 
 
-def _update_ICH_LR_EL2_Type_Priority (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
+noncomputable def _update_ICH_LR_EL2_Type_Priority (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 55 48 x)
 
 
-def _update_ICV_PMR_EL1_Type_Priority (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
+noncomputable def _update_ICV_PMR_EL1_Type_Priority (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_ICV_PMR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
+noncomputable def _update_ICV_PMR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_ICV_RPR_EL1_Type_Priority (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
+noncomputable def _update_ICV_RPR_EL1_Type_Priority (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_ICV_RPR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
+noncomputable def _update_ICV_RPR_Type_Priority (v : (BitVec 32)) (x : (BitVec 8)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_SMPRI_EL1_Type_Priority (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_SMPRI_EL1_Type_Priority (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 3 0 x)
 
 
-def _get_GICC_PMR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
+noncomputable def _get_GICC_PMR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _get_GICC_RPR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
+noncomputable def _get_GICC_RPR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _get_GICV_PMR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
+noncomputable def _get_GICV_PMR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _get_GICV_RPR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
+noncomputable def _get_GICV_RPR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _get_ICC_PMR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
+noncomputable def _get_ICC_PMR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _get_ICC_RPR_EL1_Type_Priority (v : (BitVec 64)) : (BitVec 8) :=
+noncomputable def _get_ICC_RPR_EL1_Type_Priority (v : (BitVec 64)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _get_ICC_RPR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
+noncomputable def _get_ICC_RPR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _get_ICH_LRC_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
+noncomputable def _get_ICH_LRC_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 23 16)
 
 
-def _get_ICH_LR_EL2_Type_Priority (v : (BitVec 64)) : (BitVec 8) :=
+noncomputable def _get_ICH_LR_EL2_Type_Priority (v : (BitVec 64)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 55 48)
 
 
-def _get_ICV_PMR_EL1_Type_Priority (v : (BitVec 64)) : (BitVec 8) :=
+noncomputable def _get_ICV_PMR_EL1_Type_Priority (v : (BitVec 64)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _get_ICV_PMR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
+noncomputable def _get_ICV_PMR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _get_ICV_RPR_EL1_Type_Priority (v : (BitVec 64)) : (BitVec 8) :=
+noncomputable def _get_ICV_RPR_EL1_Type_Priority (v : (BitVec 64)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _get_ICV_RPR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
+noncomputable def _get_ICV_RPR_Type_Priority (v : (BitVec 32)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _get_SMPRI_EL1_Type_Priority (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_SMPRI_EL1_Type_Priority (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 3 0)
 
 
-def undefined_TMState (ℓ : ChoiceLabel) (_ : Unit) : SailM TMState := do
+noncomputable def undefined_TMState (ℓ : ChoiceLabel) (_ : Unit) : SailM TMState := do
   let w__0 ← (( do (undefined_int_at (ℓ.child 0) ()) ) : SailM Int )
   let w__1 ← (( do (undefined_int_at (ℓ.child 1) ()) ) : SailM Int )
   let w__2 ← (( do (undefined_bitvector_at (ℓ.child 2) 64) ) : SailM (BitVec 64) )
@@ -480,13 +480,13 @@ def undefined_TMState (ℓ : ChoiceLabel) (_ : Unit) : SailM TMState := do
            F := w__19 }))
 
 
-def undefined_TMFailure (ℓ : ChoiceLabel) (_ : Unit) : SailM TMFailure := do
+noncomputable def undefined_TMFailure (ℓ : ChoiceLabel) (_ : Unit) : SailM TMFailure := do
   (internal_pick_at (ℓ.child 0)
     [TMFailure_CNCL, TMFailure_DBG, TMFailure_ERR, TMFailure_NEST, TMFailure_SIZE, TMFailure_MEM, TMFailure_TRIVIAL, TMFailure_IMP])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 7 -/
-def TMFailure_of_num (arg_ : Nat) : TMFailure :=
+noncomputable def TMFailure_of_num (arg_ : Nat) : TMFailure :=
   match arg_ with
   | 0 => TMFailure_CNCL
   | 1 => TMFailure_DBG
@@ -498,7 +498,7 @@ def TMFailure_of_num (arg_ : Nat) : TMFailure :=
   | _ => TMFailure_IMP
 
 
-def num_of_TMFailure (arg_ : TMFailure) : Int :=
+noncomputable def num_of_TMFailure (arg_ : TMFailure) : Int :=
   match arg_ with
   | .TMFailure_CNCL => 0
   | .TMFailure_DBG => 1
@@ -510,19 +510,19 @@ def num_of_TMFailure (arg_ : TMFailure) : Int :=
   | .TMFailure_IMP => 7
 
 
-def undefined_PGSe (ℓ : ChoiceLabel) (_ : Unit) : SailM PGSe := do
+noncomputable def undefined_PGSe (ℓ : ChoiceLabel) (_ : Unit) : SailM PGSe := do
   (internal_pick_at (ℓ.child 0) [PGS_4KB, PGS_16KB, PGS_64KB])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 2 -/
-def PGSe_of_num (arg_ : Nat) : PGSe :=
+noncomputable def PGSe_of_num (arg_ : Nat) : PGSe :=
   match arg_ with
   | 0 => PGS_4KB
   | 1 => PGS_16KB
   | _ => PGS_64KB
 
 
-def num_of_PGSe (arg_ : PGSe) : Int :=
+noncomputable def num_of_PGSe (arg_ : PGSe) : Int :=
   match arg_ with
   | .PGS_4KB => 0
   | .PGS_16KB => 1
@@ -586,12 +586,12 @@ def GPTRange_64GB : Nat := 36
 def GPTRange_512GB : Nat := 39
 
 
-def undefined_GPTTable (ℓ : ChoiceLabel) (_ : Unit) : SailM GPTTable := do
+noncomputable def undefined_GPTTable (ℓ : ChoiceLabel) (_ : Unit) : SailM GPTTable := do
   let w__0 ← (( do (undefined_bitvector_at (ℓ.child 0) 56) ) : SailM (BitVec 56) )
   (pure ({ address := w__0 }))
 
 
-def undefined_GPTEntry (ℓ : ChoiceLabel) (_ : Unit) : SailM GPTEntry := do
+noncomputable def undefined_GPTEntry (ℓ : ChoiceLabel) (_ : Unit) : SailM GPTEntry := do
   let w__0 ← (( do (undefined_bitvector_at (ℓ.child 0) 4) ) : SailM (BitVec 4) )
   let w__1 ← (( do (undefined_int_at (ℓ.child 1) ()) ) : SailM Int )
   let w__2 ← (( do (undefined_int_at (ℓ.child 2) ()) ) : SailM Int )
@@ -613,13 +613,13 @@ def SPEMaxCounters : Nat := 32
 def SPEMaxRecordSize : Nat := 64
 
 
-def undefined_TimeStamp (ℓ : ChoiceLabel) (_ : Unit) : SailM TimeStamp := do
+noncomputable def undefined_TimeStamp (ℓ : ChoiceLabel) (_ : Unit) : SailM TimeStamp := do
   (internal_pick_at (ℓ.child 0)
     [TimeStamp_None, TimeStamp_CoreSight, TimeStamp_Physical, TimeStamp_OffsetPhysical, TimeStamp_Virtual])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 4 -/
-def TimeStamp_of_num (arg_ : Nat) : TimeStamp :=
+noncomputable def TimeStamp_of_num (arg_ : Nat) : TimeStamp :=
   match arg_ with
   | 0 => TimeStamp_None
   | 1 => TimeStamp_CoreSight
@@ -628,7 +628,7 @@ def TimeStamp_of_num (arg_ : Nat) : TimeStamp :=
   | _ => TimeStamp_Virtual
 
 
-def num_of_TimeStamp (arg_ : TimeStamp) : Int :=
+noncomputable def num_of_TimeStamp (arg_ : TimeStamp) : Int :=
   match arg_ with
   | .TimeStamp_None => 0
   | .TimeStamp_CoreSight => 1
@@ -637,13 +637,13 @@ def num_of_TimeStamp (arg_ : TimeStamp) : Int :=
   | .TimeStamp_Virtual => 4
 
 
-def undefined_OpType (ℓ : ChoiceLabel) (_ : Unit) : SailM OpType := do
+noncomputable def undefined_OpType (ℓ : ChoiceLabel) (_ : Unit) : SailM OpType := do
   (internal_pick_at (ℓ.child 0)
     [OpType_Load, OpType_Store, OpType_LoadAtomic, OpType_Branch, OpType_Other])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 4 -/
-def OpType_of_num (arg_ : Nat) : OpType :=
+noncomputable def OpType_of_num (arg_ : Nat) : OpType :=
   match arg_ with
   | 0 => OpType_Load
   | 1 => OpType_Store
@@ -652,7 +652,7 @@ def OpType_of_num (arg_ : Nat) : OpType :=
   | _ => OpType_Other
 
 
-def num_of_OpType (arg_ : OpType) : Int :=
+noncomputable def num_of_OpType (arg_ : OpType) : Int :=
   match arg_ with
   | .OpType_Load => 0
   | .OpType_Store => 1
@@ -685,32 +685,32 @@ def SPECounterPosIssueLatency : Nat := 1
 def SPECounterPosTranslationLatency : Nat := 2
 
 
-def undefined_CountOp (ℓ : ChoiceLabel) (_ : Unit) : SailM CountOp := do
+noncomputable def undefined_CountOp (ℓ : ChoiceLabel) (_ : Unit) : SailM CountOp := do
   (internal_pick_at (ℓ.child 0) [CountOp_CLZ, CountOp_CLS, CountOp_CNT])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 2 -/
-def CountOp_of_num (arg_ : Nat) : CountOp :=
+noncomputable def CountOp_of_num (arg_ : Nat) : CountOp :=
   match arg_ with
   | 0 => CountOp_CLZ
   | 1 => CountOp_CLS
   | _ => CountOp_CNT
 
 
-def num_of_CountOp (arg_ : CountOp) : Int :=
+noncomputable def num_of_CountOp (arg_ : CountOp) : Int :=
   match arg_ with
   | .CountOp_CLZ => 0
   | .CountOp_CLS => 1
   | .CountOp_CNT => 2
 
 
-def undefined_ExtendType (ℓ : ChoiceLabel) (_ : Unit) : SailM ExtendType := do
+noncomputable def undefined_ExtendType (ℓ : ChoiceLabel) (_ : Unit) : SailM ExtendType := do
   (internal_pick_at (ℓ.child 0)
     [ExtendType_SXTB, ExtendType_SXTH, ExtendType_SXTW, ExtendType_SXTX, ExtendType_UXTB, ExtendType_UXTH, ExtendType_UXTW, ExtendType_UXTX])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 7 -/
-def ExtendType_of_num (arg_ : Nat) : ExtendType :=
+noncomputable def ExtendType_of_num (arg_ : Nat) : ExtendType :=
   match arg_ with
   | 0 => ExtendType_SXTB
   | 1 => ExtendType_SXTH
@@ -722,7 +722,7 @@ def ExtendType_of_num (arg_ : Nat) : ExtendType :=
   | _ => ExtendType_UXTX
 
 
-def num_of_ExtendType (arg_ : ExtendType) : Int :=
+noncomputable def num_of_ExtendType (arg_ : ExtendType) : Int :=
   match arg_ with
   | .ExtendType_SXTB => 0
   | .ExtendType_SXTH => 1
@@ -734,13 +734,13 @@ def num_of_ExtendType (arg_ : ExtendType) : Int :=
   | .ExtendType_UXTX => 7
 
 
-def undefined_FPMaxMinOp (ℓ : ChoiceLabel) (_ : Unit) : SailM FPMaxMinOp := do
+noncomputable def undefined_FPMaxMinOp (ℓ : ChoiceLabel) (_ : Unit) : SailM FPMaxMinOp := do
   (internal_pick_at (ℓ.child 0)
     [FPMaxMinOp_MAX, FPMaxMinOp_MIN, FPMaxMinOp_MAXNUM, FPMaxMinOp_MINNUM])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 3 -/
-def FPMaxMinOp_of_num (arg_ : Nat) : FPMaxMinOp :=
+noncomputable def FPMaxMinOp_of_num (arg_ : Nat) : FPMaxMinOp :=
   match arg_ with
   | 0 => FPMaxMinOp_MAX
   | 1 => FPMaxMinOp_MIN
@@ -748,7 +748,7 @@ def FPMaxMinOp_of_num (arg_ : Nat) : FPMaxMinOp :=
   | _ => FPMaxMinOp_MINNUM
 
 
-def num_of_FPMaxMinOp (arg_ : FPMaxMinOp) : Int :=
+noncomputable def num_of_FPMaxMinOp (arg_ : FPMaxMinOp) : Int :=
   match arg_ with
   | .FPMaxMinOp_MAX => 0
   | .FPMaxMinOp_MIN => 1
@@ -756,12 +756,12 @@ def num_of_FPMaxMinOp (arg_ : FPMaxMinOp) : Int :=
   | .FPMaxMinOp_MINNUM => 3
 
 
-def undefined_FPUnaryOp (ℓ : ChoiceLabel) (_ : Unit) : SailM FPUnaryOp := do
+noncomputable def undefined_FPUnaryOp (ℓ : ChoiceLabel) (_ : Unit) : SailM FPUnaryOp := do
   (internal_pick_at (ℓ.child 0) [FPUnaryOp_ABS, FPUnaryOp_MOV, FPUnaryOp_NEG, FPUnaryOp_SQRT])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 3 -/
-def FPUnaryOp_of_num (arg_ : Nat) : FPUnaryOp :=
+noncomputable def FPUnaryOp_of_num (arg_ : Nat) : FPUnaryOp :=
   match arg_ with
   | 0 => FPUnaryOp_ABS
   | 1 => FPUnaryOp_MOV
@@ -769,7 +769,7 @@ def FPUnaryOp_of_num (arg_ : Nat) : FPUnaryOp :=
   | _ => FPUnaryOp_SQRT
 
 
-def num_of_FPUnaryOp (arg_ : FPUnaryOp) : Int :=
+noncomputable def num_of_FPUnaryOp (arg_ : FPUnaryOp) : Int :=
   match arg_ with
   | .FPUnaryOp_ABS => 0
   | .FPUnaryOp_MOV => 1
@@ -777,13 +777,13 @@ def num_of_FPUnaryOp (arg_ : FPUnaryOp) : Int :=
   | .FPUnaryOp_SQRT => 3
 
 
-def undefined_FPConvOp (ℓ : ChoiceLabel) (_ : Unit) : SailM FPConvOp := do
+noncomputable def undefined_FPConvOp (ℓ : ChoiceLabel) (_ : Unit) : SailM FPConvOp := do
   (internal_pick_at (ℓ.child 0)
     [FPConvOp_CVT_FtoI, FPConvOp_CVT_ItoF, FPConvOp_MOV_FtoI, FPConvOp_MOV_ItoF, FPConvOp_CVT_FtoI_JS])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 4 -/
-def FPConvOp_of_num (arg_ : Nat) : FPConvOp :=
+noncomputable def FPConvOp_of_num (arg_ : Nat) : FPConvOp :=
   match arg_ with
   | 0 => FPConvOp_CVT_FtoI
   | 1 => FPConvOp_CVT_ItoF
@@ -792,7 +792,7 @@ def FPConvOp_of_num (arg_ : Nat) : FPConvOp :=
   | _ => FPConvOp_CVT_FtoI_JS
 
 
-def num_of_FPConvOp (arg_ : FPConvOp) : Int :=
+noncomputable def num_of_FPConvOp (arg_ : FPConvOp) : Int :=
   match arg_ with
   | .FPConvOp_CVT_FtoI => 0
   | .FPConvOp_CVT_ItoF => 1
@@ -801,31 +801,31 @@ def num_of_FPConvOp (arg_ : FPConvOp) : Int :=
   | .FPConvOp_CVT_FtoI_JS => 4
 
 
-def undefined_MoveWideOp (ℓ : ChoiceLabel) (_ : Unit) : SailM MoveWideOp := do
+noncomputable def undefined_MoveWideOp (ℓ : ChoiceLabel) (_ : Unit) : SailM MoveWideOp := do
   (internal_pick_at (ℓ.child 0) [MoveWideOp_N, MoveWideOp_Z, MoveWideOp_K])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 2 -/
-def MoveWideOp_of_num (arg_ : Nat) : MoveWideOp :=
+noncomputable def MoveWideOp_of_num (arg_ : Nat) : MoveWideOp :=
   match arg_ with
   | 0 => MoveWideOp_N
   | 1 => MoveWideOp_Z
   | _ => MoveWideOp_K
 
 
-def num_of_MoveWideOp (arg_ : MoveWideOp) : Int :=
+noncomputable def num_of_MoveWideOp (arg_ : MoveWideOp) : Int :=
   match arg_ with
   | .MoveWideOp_N => 0
   | .MoveWideOp_Z => 1
   | .MoveWideOp_K => 2
 
 
-def undefined_ShiftType (ℓ : ChoiceLabel) (_ : Unit) : SailM ShiftType := do
+noncomputable def undefined_ShiftType (ℓ : ChoiceLabel) (_ : Unit) : SailM ShiftType := do
   (internal_pick_at (ℓ.child 0) [ShiftType_LSL, ShiftType_LSR, ShiftType_ASR, ShiftType_ROR])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 3 -/
-def ShiftType_of_num (arg_ : Nat) : ShiftType :=
+noncomputable def ShiftType_of_num (arg_ : Nat) : ShiftType :=
   match arg_ with
   | 0 => ShiftType_LSL
   | 1 => ShiftType_LSR
@@ -833,7 +833,7 @@ def ShiftType_of_num (arg_ : Nat) : ShiftType :=
   | _ => ShiftType_ROR
 
 
-def num_of_ShiftType (arg_ : ShiftType) : Int :=
+noncomputable def num_of_ShiftType (arg_ : ShiftType) : Int :=
   match arg_ with
   | .ShiftType_LSL => 0
   | .ShiftType_LSR => 1
@@ -841,19 +841,19 @@ def num_of_ShiftType (arg_ : ShiftType) : Int :=
   | .ShiftType_ROR => 3
 
 
-def undefined_LogicalOp (ℓ : ChoiceLabel) (_ : Unit) : SailM LogicalOp := do
+noncomputable def undefined_LogicalOp (ℓ : ChoiceLabel) (_ : Unit) : SailM LogicalOp := do
   (internal_pick_at (ℓ.child 0) [LogicalOp_AND, LogicalOp_EOR, LogicalOp_ORR])
 
 
 /-- Type quantifiers: arg_ : Nat, 0 ≤ arg_ ∧ arg_ ≤ 2 -/
-def LogicalOp_of_num (arg_ : Nat) : LogicalOp :=
+noncomputable def LogicalOp_of_num (arg_ : Nat) : LogicalOp :=
   match arg_ with
   | 0 => LogicalOp_AND
   | 1 => LogicalOp_EOR
   | _ => LogicalOp_ORR
 
 
-def num_of_LogicalOp (arg_ : LogicalOp) : Int :=
+noncomputable def num_of_LogicalOp (arg_ : LogicalOp) : Int :=
   match arg_ with
   | .LogicalOp_AND => 0
   | .LogicalOp_EOR => 1

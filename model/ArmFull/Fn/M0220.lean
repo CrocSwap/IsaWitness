@@ -133,7 +133,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int -/
-def CNTKCTL_SysRegRead32_9166ed3878001f60 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def CNTKCTL_SysRegRead32_9166ed3878001f60 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -163,7 +163,7 @@ def CNTKCTL_SysRegRead32_9166ed3878001f60 (el : (BitVec 2)) (coproc : (BitVec 4)
 
 
 /-- Type quantifiers: t : Int -/
-def DLR_SysRegRead32_8fb9614c85c3b992 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DLR_SysRegRead32_8fb9614c85c3b992 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do (Halted ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -174,7 +174,7 @@ def DLR_SysRegRead32_8fb9614c85c3b992 (el : (BitVec 2)) (coproc : (BitVec 4)) (o
 
 
 /-- Type quantifiers: t : Int -/
-def DSPSR2_SysRegRead32_6da9b04f72c6c3f2 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DSPSR2_SysRegRead32_6da9b04f72c6c3f2 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do (Halted ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -185,7 +185,7 @@ def DSPSR2_SysRegRead32_6da9b04f72c6c3f2 (el : (BitVec 2)) (coproc : (BitVec 4))
 
 
 /-- Type quantifiers: t : Int -/
-def DSPSR_SysRegRead32_b8ab5544c94609ec (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DSPSR_SysRegRead32_b8ab5544c94609ec (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do (Halted ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -196,7 +196,7 @@ def DSPSR_SysRegRead32_b8ab5544c94609ec (el : (BitVec 2)) (coproc : (BitVec 4)) 
 
 
 /-- Type quantifiers: t : Int -/
-def JMCR_SysRegRead32_f5fe518171c35ee0 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def JMCR_SysRegRead32_f5fe518171c35ee0 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -234,7 +234,7 @@ def JMCR_SysRegRead32_f5fe518171c35ee0 (el : (BitVec 2)) (coproc : (BitVec 4)) (
 
 
 /-- Type quantifiers: t : Int -/
-def JOSCR_SysRegRead32_64dbf044d539336d (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def JOSCR_SysRegRead32_64dbf044d539336d (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -272,7 +272,7 @@ def JOSCR_SysRegRead32_64dbf044d539336d (el : (BitVec 2)) (coproc : (BitVec 4)) 
 
 
 /-- Type quantifiers: t : Int -/
-def RMR_SysRegRead32_43cf65be6b4153a2 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def RMR_SysRegRead32_43cf65be6b4153a2 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__5 ← (( do
     if ((← do
          if ((← do
@@ -297,7 +297,7 @@ def RMR_SysRegRead32_43cf65be6b4153a2 (el : (BitVec 2)) (coproc : (BitVec 4)) (o
 
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def CNTHP_CVAL_SysRegRead64_bedb5ea1dc82962f (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def CNTHP_CVAL_SysRegRead64_bedb5ea1dc82962f (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCR ) : SailM (BitVec 32) )
@@ -338,7 +338,7 @@ def CNTHP_CVAL_SysRegRead64_bedb5ea1dc82962f (el : (BitVec 2)) (coproc : (BitVec
 
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def CNTVOFF_SysRegRead64_66c4d48806fce48e (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def CNTVOFF_SysRegRead64_66c4d48806fce48e (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCR ) : SailM (BitVec 32) )
@@ -379,7 +379,7 @@ def CNTVOFF_SysRegRead64_66c4d48806fce48e (el : (BitVec 2)) (coproc : (BitVec 4)
 
 
 /-- Type quantifiers: t : Int -/
-def CNTFRQ_SysRegWrite32_bb1fcec10c61c758 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def CNTFRQ_SysRegWrite32_bb1fcec10c61c758 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do (IsHighestEL w__0.EL) ) : SailM Bool )
   if (w__1 : Bool)
@@ -391,7 +391,7 @@ def CNTFRQ_SysRegWrite32_bb1fcec10c61c758 (el : (BitVec 2)) (coproc : (BitVec 4)
 
 
 /-- Type quantifiers: t : Int -/
-def CNTHCTL_SysRegWrite32_7d97fc0c6abe59e3 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def CNTHCTL_SysRegWrite32_7d97fc0c6abe59e3 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCR ) : SailM (BitVec 32) )
@@ -424,7 +424,7 @@ def CNTHCTL_SysRegWrite32_7d97fc0c6abe59e3 (el : (BitVec 2)) (coproc : (BitVec 4
 
 
 /-- Type quantifiers: t : Int -/
-def CNTHP_CTL_SysRegWrite32_ed680b861de2ac5b (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def CNTHP_CTL_SysRegWrite32_ed680b861de2ac5b (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCR ) : SailM (BitVec 32) )
@@ -457,7 +457,7 @@ def CNTHP_CTL_SysRegWrite32_ed680b861de2ac5b (el : (BitVec 2)) (coproc : (BitVec
 
 
 /-- Type quantifiers: t : Int -/
-def CNTHP_TVAL_SysRegWrite32_1a9db618df39c059 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def CNTHP_TVAL_SysRegWrite32_1a9db618df39c059 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCR ) : SailM (BitVec 32) )
@@ -495,7 +495,7 @@ def CNTHP_TVAL_SysRegWrite32_1a9db618df39c059 (el : (BitVec 2)) (coproc : (BitVe
 
 
 /-- Type quantifiers: t : Int -/
-def CNTKCTL_SysRegWrite32_e68a84be701ace4f (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def CNTKCTL_SysRegWrite32_e68a84be701ace4f (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -525,7 +525,7 @@ def CNTKCTL_SysRegWrite32_e68a84be701ace4f (el : (BitVec 2)) (coproc : (BitVec 4
 
 
 /-- Type quantifiers: t : Int -/
-def DLR_SysRegWrite32_aff2e156d6e1196e (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DLR_SysRegWrite32_aff2e156d6e1196e (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do (Halted ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -536,7 +536,7 @@ def DLR_SysRegWrite32_aff2e156d6e1196e (el : (BitVec 2)) (coproc : (BitVec 4)) (
 
 
 /-- Type quantifiers: t : Int -/
-def DSPSR2_SysRegWrite32_d1d98bc563bc83d5 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DSPSR2_SysRegWrite32_d1d98bc563bc83d5 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do (Halted ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -547,7 +547,7 @@ def DSPSR2_SysRegWrite32_d1d98bc563bc83d5 (el : (BitVec 2)) (coproc : (BitVec 4)
 
 
 /-- Type quantifiers: t : Int -/
-def DSPSR_SysRegWrite32_eb89215986db3057 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DSPSR_SysRegWrite32_eb89215986db3057 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do (Halted ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -558,7 +558,7 @@ def DSPSR_SysRegWrite32_eb89215986db3057 (el : (BitVec 2)) (coproc : (BitVec 4))
 
 
 /-- Type quantifiers: t : Int -/
-def RMR_SysRegWrite32_9dfdd4710efdf52a (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def RMR_SysRegWrite32_9dfdd4710efdf52a (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -601,7 +601,7 @@ def RMR_SysRegWrite32_9dfdd4710efdf52a (el : (BitVec 2)) (coproc : (BitVec 4)) (
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, s : Nat, k_setflags : Bool, 0 ≤ s ∧
   s ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_ADC_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_ADC_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 2918) 4) ) : SailM (BitVec 4) )
   let result ← (( do (undefined_bitvector_at (← occLabel 2919) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read s) ) : SailM (BitVec 32) )
@@ -631,7 +631,7 @@ def execute_aarch32_instrs_ADC_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Na
 
 /-- Type quantifiers: d : Nat, n : Nat, k_setflags : Bool, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_ADD_i_OpT_A_txt (d : Nat) (imm32 : (BitVec 32)) (n : Nat) (setflags : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_ADD_i_OpT_A_txt (d : Nat) (imm32 : (BitVec 32)) (n : Nat) (setflags : Bool) : SailM Unit := do
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 2922) 4) ) : SailM (BitVec 4) )
   let result ← (( do (undefined_bitvector_at (← occLabel 2923) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
@@ -655,7 +655,7 @@ def execute_aarch32_instrs_ADD_i_OpT_A_txt (d : Nat) (imm32 : (BitVec 32)) (n : 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, s : Nat, k_setflags : Bool, 0 ≤ s ∧
   s ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_ADD_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_ADD_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 2934) 4) ) : SailM (BitVec 4) )
   let result ← (( do (undefined_bitvector_at (← occLabel 2935) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read s) ) : SailM (BitVec 32) )
@@ -684,7 +684,7 @@ def execute_aarch32_instrs_ADD_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Na
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, s : Nat, k_setflags : Bool, 0 ≤ s ∧
   s ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_AND_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_AND_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
   let carry ← (( do (undefined_bitvector_at (← occLabel 2960) 1) ) : SailM (BitVec 1) )
   let shifted ← (( do (undefined_bitvector_at (← occLabel 2961) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read s) ) : SailM (BitVec 32) )
@@ -712,7 +712,7 @@ def execute_aarch32_instrs_AND_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Na
 
 /-- Type quantifiers: d : Nat, m : Nat, k_setflags : Bool, shift_n : Int, List.elem m
   [0, 1, 2, 3, 4, 5, 6, 7] ∧ List.elem d [0, 1, 2, 3, 4, 5, 6, 7] -/
-def execute_aarch32_instrs_ASR_i_Op_A_txt (d : Nat) (m : Nat) (setflags : Bool) (shift_n : Int) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_ASR_i_Op_A_txt (d : Nat) (m : Nat) (setflags : Bool) (shift_n : Int) : SailM Unit := do
   let carry ← (( do (undefined_bitvector_at (← occLabel 2962) 1) ) : SailM (BitVec 1) )
   let result ← (( do (undefined_bitvector_at (← occLabel 2963) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read m) ) : SailM (BitVec 32) )
@@ -738,7 +738,7 @@ def execute_aarch32_instrs_ASR_i_Op_A_txt (d : Nat) (m : Nat) (setflags : Bool) 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, k_setflags : Bool, List.elem n
   [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem m [0, 1, 2, 3, 4, 5, 6, 7] ∧ List.elem d [0, 1, 2, 3, 4, 5, 6, 7] -/
-def execute_aarch32_instrs_ASR_r_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (setflags : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_ASR_r_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (setflags : Bool) : SailM Unit := do
   let carry ← (( do (undefined_bitvector_at (← occLabel 2965) 1) ) : SailM (BitVec 1) )
   let result ← (( do (undefined_bitvector_at (← occLabel 2966) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read m) ) : SailM (BitVec 32) )

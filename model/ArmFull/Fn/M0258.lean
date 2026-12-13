@@ -140,7 +140,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def CheckSoftwareStep (_ : Unit) : SailM Unit := do
+noncomputable def CheckSoftwareStep (_ : Unit) : SailM Unit := do
   let step_enabled ← (( do
     if ((← do
          if ((← do
@@ -188,13 +188,13 @@ def CheckSoftwareStep (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: ec : Int -/
-def AArch32_TakeHypTrapException (ec : Int) : SailM Unit := do
+noncomputable def AArch32_TakeHypTrapException (ec : Int) : SailM Unit := do
   let w__0 ← (( do (ThisInstr ()) ) : SailM (BitVec 32) )
   let except ← (( do (AArch32_SystemAccessTrapSyndrome w__0 ec) ) : SailM ExceptionRecord )
   (AArch32_TakeHypTrapException__1 except)
 
 
-def AArch32_CallHypervisor (immediate : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch32_CallHypervisor (immediate : (BitVec 16)) : SailM Unit := do
   let w__0 ← (( do (HaveEL EL2) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:42939.22-42939.23"
   let w__1 ← (( do (ELUsingAArch32 EL2) ) : SailM Bool )
@@ -207,7 +207,7 @@ def AArch32_CallHypervisor (immediate : (BitVec 16)) : SailM Unit := do
       (AArch32_TakeHVCException immediate))
 
 
-def AArch32_CallSupervisor (immediate_in : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch32_CallSupervisor (immediate_in : (BitVec 16)) : SailM Unit := do
   let immediate : (BitVec 16) := immediate_in
   let w__0 ← (( do (AArch32_CurrentCond ()) ) : SailM (BitVec 4) )
   let immediate ← (( do
@@ -226,7 +226,7 @@ def AArch32_CallSupervisor (immediate_in : (BitVec 16)) : SailM Unit := do
       (AArch32_TakeSVCException immediate))
 
 
-def AArch32_CheckForSMCUndefOrTrap (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_CheckForSMCUndefOrTrap (_ : Unit) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2783) ()) ) : SailM ExceptionRecord
     )
   let route_to_hyp ← (( do (undefined_bool_at (← occLabel 2784) ()) ) : SailM Bool )
@@ -279,7 +279,7 @@ def AArch32_CheckForSMCUndefOrTrap (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: k_implicit_esb : Bool -/
-def AArch32_TakePhysicalSErrorException (implicit_esb : Bool) : SailM Unit := do
+noncomputable def AArch32_TakePhysicalSErrorException (implicit_esb : Bool) : SailM Unit := do
   let route_to_aarch64 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -437,7 +437,7 @@ def AArch32_TakePhysicalSErrorException (implicit_esb : Bool) : SailM Unit := do
               (Unreachable ()))))
 
 
-def AArch32_TakeVirtualSErrorException (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_TakeVirtualSErrorException (_ : Unit) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -555,7 +555,7 @@ def AArch32_TakeVirtualSErrorException (_ : Unit) : SailM Unit := do
   (AArch32_EnterMode M32_Abort preferred_exception_return lr_offset vect_offset)
 
 
-def AArch32_TakePhysicalIRQException (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_TakePhysicalIRQException (_ : Unit) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2793) ()) ) : SailM ExceptionRecord
     )
   let route_to_aarch64 ← (( do
@@ -680,7 +680,7 @@ def AArch32_TakePhysicalIRQException (_ : Unit) : SailM Unit := do
           (AArch32_EnterMode M32_IRQ preferred_exception_return lr_offset vect_offset)))
 
 
-def AArch32_TakeVirtualIRQException (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_TakeVirtualIRQException (_ : Unit) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -742,7 +742,7 @@ def AArch32_TakeVirtualIRQException (_ : Unit) : SailM Unit := do
   (AArch32_EnterMode M32_IRQ preferred_exception_return lr_offset vect_offset)
 
 
-def AArch32_TakePhysicalFIQException (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_TakePhysicalFIQException (_ : Unit) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2794) ()) ) : SailM ExceptionRecord
     )
   let route_to_aarch64 ← (( do

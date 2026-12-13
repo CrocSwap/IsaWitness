@@ -3,14 +3,15 @@
   "model_revision": "v10",
   "proof_commit": null,
   "modules": {
-    "ArmFull": 1560,
+    "ArmFull": 1569,
     "Sail": 11
   },
-  "source_manifest_sha256": "77724577e51e4e8248065a83f8722246d3ed349c2305ecd1535debeceaf84565",
+  "source_manifest_sha256": "4df68f12e9e32a8d641c6b1557d3e8aad5e9ec198e3da92e67f664ab43a7ada6",
   "sources": {
     "path": "model/sources",
-    "source_manifest_sha256": "95ffad27903e188e948bef6e150585fbc9d75014113c622672487b6c36ea2226",
+    "source_manifest_sha256": "d1dd61466fcc3e8c56130076cd7f694dbd23c1cf82044f664a3f180713ced859",
     "acceptance": "model/sources/ACCEPTANCE.json (v10, v9 record nested)"
   },
-  "proof_commit_note": "v9 value 83c8f981 dropped; set when v10 proofs land (R6)"
+  "proof_commit_note": "v9 value 83c8f981 dropped; set when v10 proofs land (R6)",
+  "post_pass_note": "v10 + perf_postpass (D553): same declarations and types; noncomputable, no Repr but BarrierExt, no Lean in the runtime, Defs split into ArmFull.DefsP.*"
 }

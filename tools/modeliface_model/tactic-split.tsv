@@ -1,0 +1,37 @@
+p_module	helper_module	first_line	occurrence	lines
+IsaWitness.ModelIface.Core.P.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic	/-- A join point proved once: `B v` from `H v` and `∀ jp, H jp → B jp` (the `ev_jp` proof shape). -/	1	2
+IsaWitness.ModelIface.Core.P.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic	open Lean Elab Tactic Meta in	1	37
+IsaWitness.ModelIface.Core.P.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic	/-- One head-directed step for the property whose closure proof is `C`. -/	1	2
+IsaWitness.ModelIface.Core.P.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic	macro_rules	1	47
+IsaWitness.ModelIface.Core.P.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic	/-- Primitive fallbacks by definitional unfolding (Sail wrappers such as `ArmFull.readReg`). -/	1	2
+IsaWitness.ModelIface.Core.P.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic	macro_rules	2	18
+IsaWitness.ModelIface.Core.P.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic	open Lean Elab Command Meta in	1	50
+IsaWitness.ModelIface.Core.P.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic	open Lean Elab Command Meta in	2	8
+IsaWitness.ModelIface.Core.P.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic	open Lean Elab Command in	1	4
+IsaWitness.ModelIface.Core.P.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic	open Lean Elab Command in	2	5
+IsaWitness.ModelIface.Core.P.Model.Closure.Core	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic	open Lean Elab Command in	3	18
+IsaWitness.ModelIface.Core.P.Model.Closure.RL.Defs	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.RL.Defs.Tactic	open Lean Elab Tactic Meta in	1	16
+IsaWitness.ModelIface.Core.P.Model.Closure.RL.Defs	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.RL.Defs.Tactic	/-- One head-directed step for the property whose closure proof is `C`. -/	1	2
+IsaWitness.ModelIface.Core.P.Model.Closure.RL.Defs	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.RL.Defs.Tactic	/-- Primitive fallbacks by definitional unfolding (Sail wrappers such as `ArmFull.readReg`). -/	1	2
+IsaWitness.ModelIface.Core.P.Model.Closure.RL	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.RL.Tactic	macro_rules	1	46
+IsaWitness.ModelIface.Core.P.Model.Closure.RL	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.RL.Tactic	macro_rules	2	17
+IsaWitness.ModelIface.Core.P.Model.Closure.CS	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CS.Tactic	open Lean Elab Tactic Meta in	1	16
+IsaWitness.ModelIface.Core.P.Model.Closure.CS	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CS.Tactic	/-- One head-directed step for the property whose closure proof is `C`. -/	1	2
+IsaWitness.ModelIface.Core.P.Model.Closure.CS	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CS.Tactic	macro_rules	1	46
+IsaWitness.ModelIface.Core.P.Model.Closure.CS	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CS.Tactic	/-- Primitive fallbacks by definitional unfolding (Sail wrappers such as `ArmFull.readReg`). -/	1	2
+IsaWitness.ModelIface.Core.P.Model.Closure.CS	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CS.Tactic	macro_rules	2	17
+IsaWitness.ModelIface.Core.P.Model.Closure.CSKeep	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CSKeep.Tactic	/-- Close a `CsKeep` goal over the ArmFull constructs, primitives (no `choose`) and generated callee lemmas. -/	1	9
+IsaWitness.ModelIface.Core.P.Model.Closure.CSKeep	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CSKeep.Tactic	/-- `CsAuto.f : ∀ xs, CsKeep (f xs)` for every monadic Sail function reachable from `root`. -/	1	3
+IsaWitness.ModelIface.Core.P.Model.Closure.CSKeep	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CSKeep.Tactic	/-- `#cs_gen` over positions `[lo, hi)` of the callee-first order. -/	1	3
+IsaWitness.ModelIface.Core.P.Model.Closure.CSKeep	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.CSKeep.Tactic	/-- Part `part` of stage `stage` of `#prop_gen_plan root small big` for `CsKeep` (parallel generation). -/	1	3
+IsaWitness.ModelIface.Core.P.Model.Closure.WKeep.Defs	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.Defs.Tactic	/-- Register side conditions: a read agrees across the write, a write commutes with it. -/	1	4
+IsaWitness.ModelIface.Core.P.Model.Closure.WKeep	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.Tactic	/-- `write_keep Name : R` defines `Name := WKeep R` (one constant per written register, for `#prop_gen`) and	1	19
+IsaWitness.ModelIface.Core.P.Model.Closure.WKeep	IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.WKeep.Tactic	/-- Close a `Name` goal (`write_keep Name : R`) over the ArmFull constructs and generated callee lemmas `pfx.f`. -/	1	14
+IsaWitness.ModelIface.Core.P.Kit.LoadStore.Single	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Single.Tactic	/-- The memory read, the register write and the SPE tail, after the base address. `h : Rt.toNat < 32`. -/	1	23
+IsaWitness.ModelIface.Core.P.Kit.LoadStore.Single	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Single.Tactic	/-- The data read, the memory write and the SPE tail, after the base address. `h : Rt.toNat < 32`. -/	1	18
+IsaWitness.ModelIface.Core.P.Kit.LoadStore.Writeback	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Writeback.Tactic	macro "wb_spe_close" : tactic => `(tactic| (first | exact speTail_run _ | exact fun t => speTail_run t))	1	1
+IsaWitness.ModelIface.Core.P.Kit.LoadStore.Writeback	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Writeback.Tactic	/-- The writeback and SPE tail, for either base. -/	1	5
+IsaWitness.ModelIface.Core.P.Kit.LoadStore.Writeback	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Writeback.Tactic	/-- The EL0 side goal of the SP writeback, at the state after the register write. -/	1	5
+IsaWitness.ModelIface.Core.P.Kit.LoadStore.Writeback	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Writeback.Tactic	/-- The memory read, the register write, the writeback and the SPE tail, after the base address. -/	1	25
+IsaWitness.ModelIface.Core.P.Kit.LoadStore.Writeback	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Writeback.Tactic	/-- After the store data: the memory write, the writeback and the SPE tail. -/	1	14
+IsaWitness.ModelIface.Core.P.Kit.LoadStore.Writeback	IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Writeback.Tactic	/-- The store data (`X[t]` or UNKNOWN), the memory write, the writeback and the SPE tail, after the base address. -/	1	10

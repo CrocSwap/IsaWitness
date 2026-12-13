@@ -113,7 +113,7 @@ open ATAccess
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_QADD_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_QADD_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let sat ← (( do (undefined_bool_at (← occLabel 3174) ()) ) : SailM Bool )
   let w__0 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let w__1 ← (( do (R_read n) ) : SailM (BitVec 32) )
@@ -131,7 +131,7 @@ def execute_aarch32_instrs_QADD_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM U
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_QASX_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_QASX_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__1 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let diff : Int :=
@@ -152,7 +152,7 @@ def execute_aarch32_instrs_QASX_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM U
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_QDADD_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_QDADD_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let doubled ← (( do (undefined_bitvector_at (← occLabel 3175) 32) ) : SailM (BitVec 32) )
   let sat1 ← (( do (undefined_bool_at (← occLabel 3176) ()) ) : SailM Bool )
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
@@ -176,7 +176,7 @@ def execute_aarch32_instrs_QDADD_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_QDSUB_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_QDSUB_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let doubled ← (( do (undefined_bitvector_at (← occLabel 3178) 32) ) : SailM (BitVec 32) )
   let sat1 ← (( do (undefined_bool_at (← occLabel 3179) ()) ) : SailM Bool )
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
@@ -200,7 +200,7 @@ def execute_aarch32_instrs_QDSUB_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_QSAX_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_QSAX_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__1 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let sum : Int :=
@@ -221,7 +221,7 @@ def execute_aarch32_instrs_QSAX_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM U
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_QSUB16_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_QSUB16_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__1 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let diff1 : Int :=
@@ -242,7 +242,7 @@ def execute_aarch32_instrs_QSUB16_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_QSUB8_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_QSUB8_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__1 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let diff1 : Int :=
@@ -279,7 +279,7 @@ def execute_aarch32_instrs_QSUB8_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_QSUB_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_QSUB_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let sat ← (( do (undefined_bool_at (← occLabel 3181) ()) ) : SailM Bool )
   let w__0 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let w__1 ← (( do (R_read n) ) : SailM (BitVec 32) )
@@ -296,7 +296,7 @@ def execute_aarch32_instrs_QSUB_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM U
 
 
 /-- Type quantifiers: d : Nat, m : Nat, 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_RBIT_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_RBIT_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
   let result ← (( do (undefined_bitvector_at (← occLabel 3182) 32) ) : SailM (BitVec 32) )
   let result ← (( do
     let loop_i_lower : Nat := 0
@@ -317,7 +317,7 @@ def execute_aarch32_instrs_RBIT_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: d : Nat, m : Nat, 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_REV16_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_REV16_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
   let result ← (( do (undefined_bitvector_at (← occLabel 3183) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let result :=
@@ -335,7 +335,7 @@ def execute_aarch32_instrs_REV16_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: d : Nat, m : Nat, 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_REV_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_REV_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
   let result ← (( do (undefined_bitvector_at (← occLabel 3184) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let result :=
@@ -353,7 +353,7 @@ def execute_aarch32_instrs_REV_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: d : Nat, m : Nat, 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_REVSH_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_REVSH_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
   let result ← (( do (undefined_bitvector_at (← occLabel 3185) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let result :=
@@ -367,7 +367,7 @@ def execute_aarch32_instrs_REVSH_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, k_setflags : Bool, List.elem n
   [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem m [0, 1, 2, 3, 4, 5, 6, 7] ∧ List.elem d [0, 1, 2, 3, 4, 5, 6, 7] -/
-def execute_aarch32_instrs_ROR_r_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (setflags : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_ROR_r_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (setflags : Bool) : SailM Unit := do
   let carry ← (( do (undefined_bitvector_at (← occLabel 3186) 1) ) : SailM (BitVec 1) )
   let result ← (( do (undefined_bitvector_at (← occLabel 3187) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read m) ) : SailM (BitVec 32) )
@@ -394,7 +394,7 @@ def execute_aarch32_instrs_ROR_r_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (setflag
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, s : Nat, k_setflags : Bool, 0 ≤ s ∧
   s ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_RSB_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_RSB_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 3196) 4) ) : SailM (BitVec 4) )
   let result ← (( do (undefined_bitvector_at (← occLabel 3197) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read s) ) : SailM (BitVec 32) )
@@ -424,7 +424,7 @@ def execute_aarch32_instrs_RSB_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Na
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, s : Nat, k_setflags : Bool, 0 ≤ s ∧
   s ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_RSC_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_RSC_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 3204) 4) ) : SailM (BitVec 4) )
   let result ← (( do (undefined_bitvector_at (← occLabel 3205) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read s) ) : SailM (BitVec 32) )
@@ -455,7 +455,7 @@ def execute_aarch32_instrs_RSC_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Na
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_SADD16_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SADD16_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__1 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let sum1 : Int :=
@@ -486,7 +486,7 @@ def execute_aarch32_instrs_SADD16_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_SADD8_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SADD8_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__1 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let sum1 : Int :=
@@ -547,7 +547,7 @@ def execute_aarch32_instrs_SADD8_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_SASX_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SASX_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__1 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let diff : Int :=
@@ -578,7 +578,7 @@ def execute_aarch32_instrs_SASX_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM U
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, s : Nat, k_setflags : Bool, 0 ≤ s ∧
   s ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_SBC_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SBC_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Nat) (setflags : Bool) (shift_t : SRType) : SailM Unit := do
   let nzcv ← (( do (undefined_bitvector_at (← occLabel 3216) 4) ) : SailM (BitVec 4) )
   let result ← (( do (undefined_bitvector_at (← occLabel 3217) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (R_read s) ) : SailM (BitVec 32) )
@@ -609,7 +609,7 @@ def execute_aarch32_instrs_SBC_rr_Op_A_txt (d : Nat) (m : Nat) (n : Nat) (s : Na
 
 /-- Type quantifiers: d : Nat, lsbit : Nat, msbit : Int, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ lsbit ∧ lsbit ≤ 31 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_SBFX_Op_A_txt (d : Nat) (lsbit : Nat) (msbit : Int) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SBFX_Op_A_txt (d : Nat) (lsbit : Nat) (msbit : Int) (n : Nat) : SailM Unit := do
   ArmFull.assert ((lsbit ≤b msbit) && (msbit <b 32)) "sail-inputs/14-instrs32.sail:11111.55-11111.56"
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
   (R_set d (sign_extend (Sail.BitVec.extractLsb w__0 (Sail.Int.toNatChecked (msbit)) lsbit) 32))
@@ -617,7 +617,7 @@ def execute_aarch32_instrs_SBFX_Op_A_txt (d : Nat) (lsbit : Nat) (msbit : Int) (
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_SDIV_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SDIV_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let result ← (( do (undefined_int_at (← occLabel 3218) ()) ) : SailM Int )
   let w__0 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let result ← (( do
@@ -636,7 +636,7 @@ def execute_aarch32_instrs_SDIV_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM U
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_SEL_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SEL_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read d) ) : SailM (BitVec 32) )
   let w__1 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__4 ← (( do
@@ -693,7 +693,7 @@ def execute_aarch32_instrs_SEL_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Un
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_SHADD16_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SHADD16_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__1 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let sum1 : Int :=
@@ -712,7 +712,7 @@ def execute_aarch32_instrs_SHADD16_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : Sail
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ 0 ≤ m ∧ m ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_SHADD8_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SHADD8_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__1 ← (( do (R_read m) ) : SailM (BitVec 32) )
   let sum1 : Int :=

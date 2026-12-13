@@ -1,0 +1,8 @@
+import @IFACE@
+open IsaWitness.Std IsaWitness.ModelIface
+
+/-- Recorder helper (not run at land): Loc.bit of every element in @ELS@, one per line, into bits.txt. -/
+def sgbLocs : List Loc :=
+  [@ELEMENTS@]
+
+#eval IO.FS.writeFile "bits.txt" ("\n".intercalate (sgbLocs.map (fun l => toString l.bit)) ++ "\n")

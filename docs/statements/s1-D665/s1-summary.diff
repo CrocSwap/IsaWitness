@@ -1,0 +1,5 @@
+--- docs/statements/s1-summary.lean.txt (signed D593)
++++ (D665)
+@@ line 175 (prog_respects) @@
+-    (hw : p.Writes ws) (hc : p.Calls cs) (hr : p.Raises ks)
++    (hw : p.Writes ws) (hc : p.Calls cs) (hr : p.Raises ks) (hfo : p.FramesOK)

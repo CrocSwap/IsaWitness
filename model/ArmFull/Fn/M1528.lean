@@ -131,7 +131,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeT16 (pc : Int) (__opcode : (BitVec 16)) : SailM Unit := do
+noncomputable def __DecodeT16 (pc : Int) (__opcode : (BitVec 16)) : SailM Unit := do
   let w__1 ← (( do
     if ((((Sail.BitVec.castWidth (m := 10) (Sail.BitVec.extractLsb __opcode 15 6)) == (0b0100000101#10 : (BitVec 10))) : Bool) : Bool)
     then

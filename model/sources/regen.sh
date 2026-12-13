@@ -51,7 +51,7 @@ done
   --lean-const-width-match --lean-split-dispatch 2500 --lean-split-dispatch-min 12000 \
   "${SPL[@]}" "${ORD[@]}") > "$OUT/generator.log" 2>&1
 
-# 4. Post-passes, in this order, on raw ArmFull + the raw lean-sail runtime.
+# 4. Post-passes (three, D553 adds perf_postpass), in this order, on raw ArmFull + the raw lean-sail runtime.
 cp -a "$OUT/raw/ArmFull/ArmFull" "$OUT/raw/ArmFull/ArmFull.lean" "$OUT/post/"
 cp -a "$SRC/runtime-raw/Sail" "$SRC/runtime-raw/Sail.lean" "$OUT/post/"
 python3 "$SRC/postpass/packed_module_postpass.py" "$OUT/post" \
@@ -61,6 +61,7 @@ python3 "$SRC/postpass/packed_module_postpass.py" "$OUT/post" \
   --meta-import Sail/ConcurrencyInterfaceV1.lean=ArmCert.BuildTools.ExposedHashable \
   --manifest "$OUT/postpass-module.json" > /dev/null
 python3 "$SRC/postpass/expose_syntax_postpass.py" "$OUT/post" --manifest "$OUT/postpass-syntax.json" > /dev/null
+python3 "$SRC/postpass/perf_postpass.py" "$OUT/post" --manifest "$OUT/postpass-perf.json" > /dev/null
 
 # 5. Compare.
 python3 "$SRC/check.py" "$OUT" "$REPO"

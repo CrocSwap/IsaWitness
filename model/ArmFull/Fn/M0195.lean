@@ -130,7 +130,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def IsSMEEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
+noncomputable def IsSMEEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
   let disabled ← (( do (undefined_bool_at (← occLabel 621) ()) ) : SailME Bool Bool )
   let w__0 ← (( do (ELUsingAArch32 el) ) : SailME Bool Bool )
   if (w__0 : Bool)
@@ -229,7 +229,7 @@ def IsSMEEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
       (pure (true)))
 
 
-def UpdateEDSCRFields (_ : Unit) : SailM Unit := do
+noncomputable def UpdateEDSCRFields (_ : Unit) : SailM Unit := do
   let ss ← (( do (undefined_SecurityState (← occLabel 622) ()) ) : SailM SecurityState )
   let w__0 ← (( do (Halted ()) ) : SailM Bool )
   if ((! w__0) : Bool)
@@ -422,7 +422,7 @@ def UpdateEDSCRFields (_ : Unit) : SailM Unit := do
       (EDSCR_write (_update_EDSCR_Type_RW w__36 RW)))
 
 
-def HaltingAllowed (_ : Unit) : SailM Bool := do
+noncomputable def HaltingAllowed (_ : Unit) : SailM Bool := do
   let w__2 ← (( do
     if ((← do
          (Halted ())) : Bool)
@@ -450,20 +450,20 @@ def HaltingAllowed (_ : Unit) : SailM Bool := do
           (ExternalRealmInvasiveDebugEnabled ())))
 
 
-def AArch32_GenerateDebugExceptions (_ : Unit) : SailM Bool := do
+noncomputable def AArch32_GenerateDebugExceptions (_ : Unit) : SailM Bool := do
   let ss ← (( do (CurrentSecurityState ()) ) : SailM SecurityState )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   (AArch32_GenerateDebugExceptionsFrom w__0.EL ss)
 
 
-def AArch64_GenerateDebugExceptions (_ : Unit) : SailM Bool := do
+noncomputable def AArch64_GenerateDebugExceptions (_ : Unit) : SailM Bool := do
   let ss ← (( do (CurrentSecurityState ()) ) : SailM SecurityState )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do readReg PSTATE ) : SailM ProcState )
   (AArch64_GenerateDebugExceptionsFrom w__0.EL ss w__1.D)
 
 
-def SCTLR_read__2 (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def SCTLR_read__2 (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_SCTLR_Type (← occLabel 666) ()) ) : SailM SCTLR_Type )
   let w__2 ← (( do
     if ((← do
@@ -490,12 +490,12 @@ def SCTLR_read__2 (_ : Unit) : SailM (BitVec 32) := do
       (pure (r)))
 
 
-def IsCurrentSecurityState (ss : SecurityState) : SailM Bool := do
+noncomputable def IsCurrentSecurityState (ss : SecurityState) : SailM Bool := do
   let w__0 ← (( do (CurrentSecurityState ()) ) : SailM SecurityState )
   (pure ((BEq.beq w__0 ss)))
 
 
-def AArch64_ReportException (except : ExceptionRecord) (target_el : (BitVec 2)) : SailM Unit := do
+noncomputable def AArch64_ReportException (except : ExceptionRecord) (target_el : (BitVec 2)) : SailM Unit := do
   let ec ← (( do (undefined_int_at (← occLabel 680) ()) ) : SailM Int )
   let il ← (( do (undefined_bitvector_at (← occLabel 681) 1) ) : SailM (BitVec 1) )
   let exceptype : Exception := except.exceptype
@@ -599,7 +599,7 @@ def AArch64_ReportException (except : ExceptionRecord) (target_el : (BitVec 2)) 
       else (pure (())))
 
 
-def VBAR_read__2 (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def VBAR_read__2 (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 705) 32) ) : SailM VBAR_Type )
   let w__2 ← (( do
     if ((← do
@@ -618,7 +618,7 @@ def VBAR_read__2 (_ : Unit) : SailM (BitVec 32) := do
       (VBAR_NS_read ()))
 
 
-def WFETrapDelay (target_el : (BitVec 2)) : SailM (Bool × Int) := do
+noncomputable def WFETrapDelay (target_el : (BitVec 2)) : SailM (Bool × Int) := do
   let delay_enabled ← (( do (undefined_bool_at (← occLabel 728) ()) ) : SailM Bool )
   let delay ← (( do (undefined_int_at (← occLabel 729) ()) ) : SailM Int )
   let questionMark := target_el
@@ -677,7 +677,7 @@ def WFETrapDelay (target_el : (BitVec 2)) : SailM (Bool × Int) := do
   (pure ((delay_enabled, delay)))
 
 
-def AArch64_ChkFeat (feat_select : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def AArch64_ChkFeat (feat_select : (BitVec 64)) : SailM (BitVec 64) := do
   let feat_en : (BitVec 64) := (Zeros (n := 64))
   let w__3 ← (( do
     if ((← do
@@ -695,7 +695,7 @@ def AArch64_ChkFeat (feat_select : (BitVec 64)) : SailM (BitVec 64) := do
   (pure ((feat_select &&& (Complement.complement feat_en))))
 
 
-def EffectiveTCMA (address : (BitVec 64)) (el : (BitVec 2)) : SailM (BitVec 1) := do
+noncomputable def EffectiveTCMA (address : (BitVec 64)) (el : (BitVec 2)) : SailM (BitVec 1) := do
   let tcma ← (( do (undefined_bitvector_at (← occLabel 740) 1) ) : SailM (BitVec 1) )
   let w__0 ← (( do (HaveEL el) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:11088.21-11088.22"

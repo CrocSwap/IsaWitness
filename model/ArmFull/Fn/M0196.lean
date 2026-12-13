@@ -130,7 +130,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_is_instr : Bool -/
-def EffectiveMTX (address : (BitVec 64)) (is_instr : Bool) (el : (BitVec 2)) : SailM (BitVec 1) := do
+noncomputable def EffectiveMTX (address : (BitVec 64)) (is_instr : Bool) (el : (BitVec 2)) : SailM (BitVec 1) := do
   let mtx ← (( do (undefined_bitvector_at (← occLabel 741) 1) ) : SailM (BitVec 1) )
   let w__0 ← (( do (HaveEL el) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:11122.21-11122.22"
@@ -198,7 +198,7 @@ def EffectiveMTX (address : (BitVec 64)) (is_instr : Bool) (el : (BitVec 2)) : S
               else (pure (mtx)))))
 
 
-def AltPARTIDspace (el : (BitVec 2)) (security : SecurityState) (primaryPIdSpace : PARTIDspaceType) : SailM PARTIDspaceType := do
+noncomputable def AltPARTIDspace (el : (BitVec 2)) (security : SecurityState) (primaryPIdSpace : PARTIDspaceType) : SailM PARTIDspaceType := do
   match security with
   | .SS_NonSecure =>
     (do
@@ -233,7 +233,7 @@ def AltPARTIDspace (el : (BitVec 2)) (security : SecurityState) (primaryPIdSpace
 
 
 /-- Type quantifiers: k_InD : Bool, k_InSM : Bool -/
-def genMPAM (el : (BitVec 2)) (InD : Bool) (InSM : Bool) (pspace : PARTIDspaceType) : SailM MPAMinfo := do
+noncomputable def genMPAM (el : (BitVec 2)) (InD : Bool) (InSM : Bool) (pspace : PARTIDspaceType) : SailM MPAMinfo := do
   let returninfo ← (( do (undefined_MPAMinfo (← occLabel 765) ()) ) : SailM MPAMinfo )
   let partidel ← (( do (undefined_bitvector_at (← occLabel 766) 16) ) : SailM PARTIDtype )
   let perr ← (( do (undefined_bool_at (← occLabel 767) ()) ) : SailM Bool )
@@ -270,7 +270,7 @@ def genMPAM (el : (BitVec 2)) (InD : Bool) (InSM : Bool) (pspace : PARTIDspaceTy
   (pure (returninfo))
 
 
-def TranslationRegime (el : (BitVec 2)) : SailM Regime := do
+noncomputable def TranslationRegime (el : (BitVec 2)) : SailM Regime := do
   if ((el == EL3) : Bool)
   then
     (do
@@ -324,7 +324,7 @@ def TranslationRegime (el : (BitVec 2)) : SailM Regime := do
                   (undefined_Regime (← occLabel 770) ())))))
 
 
-def TTBCR_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def TTBCR_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_TTBCR_Type (← occLabel 799) ()) ) : SailM TTBCR_Type )
   let w__2 ← (( do
     if ((← do
@@ -343,7 +343,7 @@ def TTBCR_read (_ : Unit) : SailM (BitVec 32) := do
       (TTBCR_NS_read ()))
 
 
-def CONTEXTIDR_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def CONTEXTIDR_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_CONTEXTIDR_Type (← occLabel 801) ()) ) : SailM CONTEXTIDR_Type )
   let w__2 ← (( do
     if ((← do
@@ -362,7 +362,7 @@ def CONTEXTIDR_read (_ : Unit) : SailM (BitVec 32) := do
       (CONTEXTIDR_NS_read ()))
 
 
-def TTBR0_read (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def TTBR0_read (_ : Unit) : SailM (BitVec 64) := do
   let r ← (( do (undefined_TTBR0_Type (← occLabel 803) ()) ) : SailM TTBR0_Type )
   let w__2 ← (( do
     if ((← do
@@ -381,7 +381,7 @@ def TTBR0_read (_ : Unit) : SailM (BitVec 64) := do
       readReg TTBR0_NS)
 
 
-def TTBR1_read (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def TTBR1_read (_ : Unit) : SailM (BitVec 64) := do
   let r ← (( do (undefined_TTBR1_Type (← occLabel 808) ()) ) : SailM TTBR1_Type )
   let w__2 ← (( do
     if ((← do
@@ -401,7 +401,7 @@ def TTBR1_read (_ : Unit) : SailM (BitVec 64) := do
 
 
 /-- Type quantifiers: n : Int -/
-def Rmode_set (n : Int) (mode : (BitVec 5)) (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def Rmode_set (n : Int) (mode : (BitVec 5)) (value_name : (BitVec 32)) : SailM Unit := do
   ArmFull.assert ((n ≥b 0) && (n ≤b 14)) "sail-inputs/03-v8_base.sail:13993.27-13993.28"
   let w__0 ← (( do (CurrentSecurityState ()) ) : SailM SecurityState )
   if ((bne w__0 SS_Secure) : Bool)
@@ -447,7 +447,7 @@ def Rmode_set (n : Int) (mode : (BitVec 5)) (value_name : (BitVec 32)) : SailM U
           (set_R_bits (Sail.Int.toNatChecked (w__6)) 31 0 value_name)))
 
 
-def DFAR_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def DFAR_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : DFAR_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -466,7 +466,7 @@ def DFAR_write (value_name : (BitVec 32)) : SailM Unit := do
       (DFAR_NS_write r))
 
 
-def DFSR_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def DFSR_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : DFSR_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -485,7 +485,7 @@ def DFSR_write (value_name : (BitVec 32)) : SailM Unit := do
       (DFSR_NS_write r))
 
 
-def IFSR_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def IFSR_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : IFSR_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -504,7 +504,7 @@ def IFSR_write (value_name : (BitVec 32)) : SailM Unit := do
       (IFSR_NS_write r))
 
 
-def IFAR_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def IFAR_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : IFAR_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -524,7 +524,7 @@ def IFAR_write (value_name : (BitVec 32)) : SailM Unit := do
 
 
 /-- Type quantifiers: k_d_side : Bool, k_pavalid : Bool -/
-def AArch64_FaultSyndrome (d_side : Bool) (fault : FaultRecord) (pavalid : Bool) : SailM ((BitVec 25) × (BitVec 24)) := do
+noncomputable def AArch64_FaultSyndrome (d_side : Bool) (fault : FaultRecord) (pavalid : Bool) : SailM ((BitVec 25) × (BitVec 24)) := do
   ArmFull.assert (bne fault.statuscode Fault_None) "sail-inputs/03-v8_base.sail:14749.41-14749.42"
   let iss : (BitVec 25) := (Zeros (n := 25))
   let iss2 : (BitVec 24) := (Zeros (n := 24))

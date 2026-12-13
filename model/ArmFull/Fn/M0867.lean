@@ -151,7 +151,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: CRm : Int, CRn : Int, nreg : Int -/
-def AArch32_CheckCP15InstrCoarseTraps (CRn : Int) (nreg : Int) (CRm : Int) : SailM Unit := do
+noncomputable def AArch32_CheckCP15InstrCoarseTraps (CRn : Int) (nreg : Int) (CRm : Int) : SailM Unit := do
   let major ← (( do (undefined_int_at (← occLabel 2712) ()) ) : SailM Int )
   let w__6 ← (( do
     if ((← do
@@ -244,7 +244,7 @@ def AArch32_CheckCP15InstrCoarseTraps (CRn : Int) (nreg : Int) (CRm : Int) : Sai
   else (pure (()))
 
 
-def AArch32_CheckAdvSIMDOrFPRegisterTraps (reg : (BitVec 4)) : SailM Unit := do
+noncomputable def AArch32_CheckAdvSIMDOrFPRegisterTraps (reg : (BitVec 4)) : SailM Unit := do
   let tid0 ← (( do (undefined_bitvector_at (← occLabel 2774) 1) ) : SailM (BitVec 1) )
   let tid3 ← (( do (undefined_bitvector_at (← occLabel 2775) 1) ) : SailM (BitVec 1) )
   let w__2 ← (( do
@@ -295,7 +295,7 @@ def AArch32_CheckAdvSIMDOrFPRegisterTraps (reg : (BitVec 4)) : SailM Unit := do
   else (pure (()))
 
 
-def AArch32_SoftwareBreakpoint (immediate : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch32_SoftwareBreakpoint (immediate : (BitVec 16)) : SailM Unit := do
   let w__8 ← (( do
     if ((← do
          if ((← do
@@ -335,7 +335,7 @@ def AArch32_SoftwareBreakpoint (immediate : (BitVec 16)) : SailM Unit := do
   (AArch32_Abort vaddress fault)
 
 
-def AArch32_CheckPCAlignment (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_CheckPCAlignment (_ : Unit) : SailM Unit := do
   let pc ← (( do (ThisInstrAddr 32) ) : SailM (BitVec 32) )
   let w__2 ← (( do
     (pure ((← do
@@ -360,7 +360,7 @@ def AArch32_CheckPCAlignment (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def TakeUnmaskedSErrorInterrupts (_ : Unit) : SailM Unit := do
+noncomputable def TakeUnmaskedSErrorInterrupts (_ : Unit) : SailM Unit := do
   let interrupt_req ← (( do (undefined_InterruptReq (← occLabel 2881) ()) ) : SailM InterruptReq
     )
   let interrupt_req : InterruptReq := { interrupt_req with take_SE := false }
@@ -377,7 +377,7 @@ def TakeUnmaskedSErrorInterrupts (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def AArch32_AutoGen_SysRegWrite64 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def AArch32_AutoGen_SysRegWrite64 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   if ((((CRm == 0b1100#4) && (coproc == 0b1111#4)) && (opc1 == 0b0000#4)) : Bool)
   then
     (do
@@ -666,7 +666,7 @@ def AArch32_AutoGen_SysRegWrite64 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 
 
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def AArch32_AutoGen_SysRegRead64 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def AArch32_AutoGen_SysRegRead64 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   if ((((CRm == 0b0010#4) && (coproc == 0b1110#4)) && (opc1 == 0b0000#4)) : Bool)
   then
     (do

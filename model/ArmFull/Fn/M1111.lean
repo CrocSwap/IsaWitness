@@ -118,7 +118,7 @@ open ATAccess
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_SHA1P_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SHA1P_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let t ← (( do (undefined_bitvector_at (← occLabel 3799) 32) ) : SailM (BitVec 32) )
   (CheckCryptoEnabled32 ())
   let x ← (( do (Q_read (Int.shiftl d 1)) ) : SailM (BitVec 128) )
@@ -151,7 +151,7 @@ def execute_aarch32_instrs_SHA1P_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_SHA1SU0_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SHA1SU0_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckCryptoEnabled32 ())
   let op1 ← (( do (Q_read (Int.shiftl d 1)) ) : SailM (BitVec 128) )
   let op2 ← (( do (Q_read (Int.shiftl n 1)) ) : SailM (BitVec 128) )
@@ -162,7 +162,7 @@ def execute_aarch32_instrs_SHA1SU0_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : Sail
 
 
 /-- Type quantifiers: d : Nat, m : Nat, 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_SHA1SU1_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SHA1SU1_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
   (CheckCryptoEnabled32 ())
   let X ← (( do (Q_read (Int.shiftl d 1)) ) : SailM (BitVec 128) )
   let Y ← (( do (Q_read (Int.shiftl m 1)) ) : SailM (BitVec 128) )
@@ -178,7 +178,7 @@ def execute_aarch32_instrs_SHA1SU1_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_SHA256H_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SHA256H_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckCryptoEnabled32 ())
   let X ← (( do (Q_read (Int.shiftl d 1)) ) : SailM (BitVec 128) )
   let Y ← (( do (Q_read (Int.shiftl n 1)) ) : SailM (BitVec 128) )
@@ -190,7 +190,7 @@ def execute_aarch32_instrs_SHA256H_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : Sail
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_SHA256H2_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SHA256H2_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckCryptoEnabled32 ())
   let X ← (( do (Q_read (Int.shiftl n 1)) ) : SailM (BitVec 128) )
   let Y ← (( do (Q_read (Int.shiftl d 1)) ) : SailM (BitVec 128) )
@@ -201,7 +201,7 @@ def execute_aarch32_instrs_SHA256H2_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : Sai
 
 
 /-- Type quantifiers: d : Nat, m : Nat, 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_SHA256SU0_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SHA256SU0_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
   let elt ← (( do (undefined_bitvector_at (← occLabel 3800) 32) ) : SailM (BitVec 32) )
   (CheckCryptoEnabled32 ())
   let result ← (( do (undefined_bitvector_at (← occLabel 3801) 128) ) : SailM (BitVec 128) )
@@ -229,7 +229,7 @@ def execute_aarch32_instrs_SHA256SU0_Op_A_txt (d : Nat) (m : Nat) : SailM Unit :
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_SHA256SU1_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SHA256SU1_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckCryptoEnabled32 ())
   let elt ← (( do (undefined_bitvector_at (← occLabel 3802) 32) ) : SailM (BitVec 32) )
   let result ← (( do (undefined_bitvector_at (← occLabel 3803) 128) ) : SailM (BitVec 128) )
@@ -278,7 +278,7 @@ def execute_aarch32_instrs_SHA256SU1_Op_A_txt (d : Nat) (m : Nat) (n : Nat) : Sa
   (Q_set (Int.shiftl d 1) result)
 
 
-def decode_aarch32_instrs_VSEL_A1enc_A_txt (D : (BitVec 1)) (cc : (BitVec 2)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (size : (BitVec 2)) (N : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VSEL_A1enc_A_txt (D : (BitVec 1)) (cc : (BitVec 2)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (size : (BitVec 2)) (N : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__2 ← (( do
     if (((size == 0b00#2) : Bool) : Bool)
     then (pure true)
@@ -335,7 +335,7 @@ def decode_aarch32_instrs_VSEL_A1enc_A_txt (D : (BitVec 1)) (cc : (BitVec 2)) (V
     (Sail.Int.toNatChecked (esize)) (Sail.Int.toNatChecked (m)) (Sail.Int.toNatChecked (n)))
 
 
-def decode_aarch32_instrs_VSEL_T1enc_A_txt (D : (BitVec 1)) (cc : (BitVec 2)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (size : (BitVec 2)) (N : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VSEL_T1enc_A_txt (D : (BitVec 1)) (cc : (BitVec 2)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (size : (BitVec 2)) (N : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (InITBlock ()) ) : SailM Bool )
   if (w__0 : Bool)
   then sailThrow ((Error_Unpredictable ()))
@@ -396,7 +396,7 @@ def decode_aarch32_instrs_VSEL_T1enc_A_txt (D : (BitVec 1)) (cc : (BitVec 2)) (V
     (Sail.Int.toNatChecked (esize)) (Sail.Int.toNatChecked (m)) (Sail.Int.toNatChecked (n)))
 
 
-def decode_aarch32_instrs_VDOT_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VDOT_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (HaveDOTPExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -418,7 +418,7 @@ def decode_aarch32_instrs_VDOT_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (V
     (Sail.Int.toNatChecked (m)) (Sail.Int.toNatChecked (n)) (Sail.Int.toNatChecked (regs)) is_signed)
 
 
-def decode_aarch32_instrs_VDOT_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VDOT_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (InITBlock ()) ) : SailM Bool )
   if (w__0 : Bool)
   then sailThrow ((Error_Unpredictable ()))
@@ -444,7 +444,7 @@ def decode_aarch32_instrs_VDOT_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (V
     (Sail.Int.toNatChecked (m)) (Sail.Int.toNatChecked (n)) (Sail.Int.toNatChecked (regs)) is_signed)
 
 
-def decode_aarch32_instrs_VDOT_s_A1enc_A_txt (op1 : (BitVec 1)) (D : (BitVec 1)) (op2 : (BitVec 2)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VDOT_s_A1enc_A_txt (op1 : (BitVec 1)) (D : (BitVec 1)) (op2 : (BitVec 2)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (HaveDOTPExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -468,7 +468,7 @@ def decode_aarch32_instrs_VDOT_s_A1enc_A_txt (op1 : (BitVec 1)) (D : (BitVec 1))
     (Sail.Int.toNatChecked (regs)) is_signed)
 
 
-def decode_aarch32_instrs_VDOT_s_T1enc_A_txt (op1 : (BitVec 1)) (D : (BitVec 1)) (op2 : (BitVec 2)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VDOT_s_T1enc_A_txt (op1 : (BitVec 1)) (D : (BitVec 1)) (op2 : (BitVec 2)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (InITBlock ()) ) : SailM Bool )
   if (w__0 : Bool)
   then sailThrow ((Error_Unpredictable ()))
@@ -496,7 +496,7 @@ def decode_aarch32_instrs_VDOT_s_T1enc_A_txt (op1 : (BitVec 1)) (D : (BitVec 1))
     (Sail.Int.toNatChecked (regs)) is_signed)
 
 
-def decode_aarch32_instrs_VDOT_bf16_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VDOT_bf16_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (HaveAArch32BF16Ext ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -516,7 +516,7 @@ def decode_aarch32_instrs_VDOT_bf16_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4
     (Sail.Int.toNatChecked (n)) (Sail.Int.toNatChecked (regs)))
 
 
-def decode_aarch32_instrs_VDOT_bf16_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VDOT_bf16_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (InITBlock ()) ) : SailM Bool )
   if (w__0 : Bool)
   then sailThrow ((Error_Unpredictable ()))
@@ -540,7 +540,7 @@ def decode_aarch32_instrs_VDOT_bf16_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4
     (Sail.Int.toNatChecked (n)) (Sail.Int.toNatChecked (regs)))
 
 
-def decode_aarch32_instrs_VDOT_bf16_i_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VDOT_bf16_i_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (HaveAArch32BF16Ext ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -562,7 +562,7 @@ def decode_aarch32_instrs_VDOT_bf16_i_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec
     (Sail.Int.toNatChecked (regs)))
 
 
-def decode_aarch32_instrs_VDOT_bf16_i_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VDOT_bf16_i_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (InITBlock ()) ) : SailM Bool )
   if (w__0 : Bool)
   then sailThrow ((Error_Unpredictable ()))
@@ -588,7 +588,7 @@ def decode_aarch32_instrs_VDOT_bf16_i_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec
     (Sail.Int.toNatChecked (regs)))
 
 
-def decode_aarch32_instrs_MMLA_A1enc_A_txt (B : (BitVec 1)) (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_MMLA_A1enc_A_txt (B : (BitVec 1)) (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (HaveAArch32Int8MatMulExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -623,7 +623,7 @@ def decode_aarch32_instrs_MMLA_A1enc_A_txt (B : (BitVec 1)) (D : (BitVec 1)) (Vn
     (Sail.Int.toNatChecked (n)) op1_unsigned op2_unsigned)
 
 
-def decode_aarch32_instrs_MMLA_T1enc_A_txt (B : (BitVec 1)) (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_MMLA_T1enc_A_txt (B : (BitVec 1)) (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (InITBlock ()) ) : SailM Bool )
   if (w__0 : Bool)
   then sailThrow ((Error_Unpredictable ()))
@@ -662,7 +662,7 @@ def decode_aarch32_instrs_MMLA_T1enc_A_txt (B : (BitVec 1)) (D : (BitVec 1)) (Vn
     (Sail.Int.toNatChecked (n)) op1_unsigned op2_unsigned)
 
 
-def decode_aarch32_instrs_VUSDOT_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VUSDOT_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (HaveAArch32Int8MatMulExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -682,7 +682,7 @@ def decode_aarch32_instrs_VUSDOT_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) 
     (Sail.Int.toNatChecked (n)) (Sail.Int.toNatChecked (regs)))
 
 
-def decode_aarch32_instrs_VUSDOT_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VUSDOT_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (InITBlock ()) ) : SailM Bool )
   if (w__0 : Bool)
   then sailThrow ((Error_Unpredictable ()))
@@ -706,7 +706,7 @@ def decode_aarch32_instrs_VUSDOT_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) 
     (Sail.Int.toNatChecked (n)) (Sail.Int.toNatChecked (regs)))
 
 
-def decode_aarch32_instrs_DOT_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_DOT_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (HaveAArch32Int8MatMulExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -730,7 +730,7 @@ def decode_aarch32_instrs_DOT_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd
     (Sail.Int.toNatChecked (regs)))
 
 
-def decode_aarch32_instrs_DOT_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_DOT_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (U : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (InITBlock ()) ) : SailM Bool )
   if (w__0 : Bool)
   then sailThrow ((Error_Unpredictable ()))

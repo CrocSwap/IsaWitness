@@ -128,7 +128,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_aarch32_instrs_CPS_T2enc_AS_txt (imod : (BitVec 2)) (M : (BitVec 1)) (A : (BitVec 1)) (I : (BitVec 1)) (F : (BitVec 1)) (mode : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_CPS_T2enc_AS_txt (imod : (BitVec 2)) (M : (BitVec 1)) (A : (BitVec 1)) (I : (BitVec 1)) (F : (BitVec 1)) (mode : (BitVec 5)) : SailM Unit := do
   if (((imod == 0b00#2) && (M == 0#1)) : Bool)
   then sailThrow ((Error_See "Hint instructions"))
   else (pure (()))
@@ -158,7 +158,7 @@ def decode_aarch32_instrs_CPS_T2enc_AS_txt (imod : (BitVec 2)) (M : (BitVec 1)) 
 
 
 /-- Type quantifiers: k_write_spsr : Bool -/
-def execute_aarch32_instrs_MSR_i_Op_AS_txt (imm32 : (BitVec 32)) (mask : (BitVec 4)) (write_spsr : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_MSR_i_Op_AS_txt (imm32 : (BitVec 32)) (mask : (BitVec 4)) (write_spsr : Bool) : SailM Unit := do
   if (write_spsr : Bool)
   then
     (do
@@ -182,7 +182,7 @@ def execute_aarch32_instrs_MSR_i_Op_AS_txt (imm32 : (BitVec 32)) (mask : (BitVec
 
 
 /-- Type quantifiers: increment_name : Int -/
-def PMUEvent__1 (pmuevent : (BitVec 16)) (increment_name : Int) : SailM Unit := do
+noncomputable def PMUEvent__1 (pmuevent : (BitVec 16)) (increment_name : Int) : SailM Unit := do
   let w__0 ← (( do readReg SPESampleInFlight ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -230,7 +230,7 @@ def PMUEvent__1 (pmuevent : (BitVec 16)) (increment_name : Int) : SailM Unit := 
       else (pure (())))
 
 
-def AArch64_BranchAddr (vaddress : (BitVec 64)) (el : (BitVec 2)) : SailM (BitVec 64) := do
+noncomputable def AArch64_BranchAddr (vaddress : (BitVec 64)) (el : (BitVec 2)) : SailM (BitVec 64) := do
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   ArmFull.assert (! w__0) "sail-inputs/03-v8_base.sail:6150.35-6150.36"
   let msbit ← (( do (AddrTop vaddress true el) ) : SailM Int )
@@ -256,18 +256,18 @@ def AArch64_BranchAddr (vaddress : (BitVec 64)) (el : (BitVec 2)) : SailM (BitVe
       (pure (w__4)))
 
 
-def PC_read__1 (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def PC_read__1 (_ : Unit) : SailM (BitVec 32) := do
   (R_read 15)
 
 
 /-- Type quantifiers: k_N : Nat, k_conditional : Bool, k_taken_flag : Bool, k_N ≥ 0 -/
-def SPEBranch (target : (BitVec k_N)) (branch_type : BranchType) (conditional : Bool) (taken_flag : Bool) : SailM Unit := do
+noncomputable def SPEBranch (target : (BitVec k_N)) (branch_type : BranchType) (conditional : Bool) (taken_flag : Bool) : SailM Unit := do
   let is_isb : Bool := false
   (SPEBranch__1 target branch_type conditional taken_flag is_isb)
 
 
 /-- Type quantifiers: width : Nat, width ≥ 0 -/
-def FFR_set (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
+noncomputable def FFR_set (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   ArmFull.assert (width == (Int.ediv (Sail.Int.toNatChecked (VL)) 8)) "sail-inputs/03-v8_base.sail:7013.30-7013.31"
   let w__0 ← (( do (ConstrainUnpredictableBool Unpredictable_SVEZEROUPPER) ) : SailM Bool )
@@ -282,7 +282,7 @@ def FFR_set (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
         (Sail.Int.toNatChecked ((width -i 1))) 0 (Sail.BitVec.castWidth value_name))))
 
 
-def IsFPEnabled (el : (BitVec 2)) : SailM Bool := do
+noncomputable def IsFPEnabled (el : (BitVec 2)) : SailM Bool := do
   let w__0 ← (( do (ELUsingAArch32 el) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -294,7 +294,7 @@ def IsFPEnabled (el : (BitVec 2)) : SailM Bool := do
 
 
 /-- Type quantifiers: n : Int, width : Nat, width ≥ 0 -/
-def P_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
+noncomputable def P_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   ArmFull.assert ((n ≥b 0) && (n ≤b 31)) "sail-inputs/03-v8_base.sail:7369.27-7369.28"
   ArmFull.assert (width == (Int.ediv (Sail.Int.toNatChecked (VL)) 8)) "sail-inputs/03-v8_base.sail:7370.30-7370.31"
@@ -318,7 +318,7 @@ def P_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := 
 
 
 /-- Type quantifiers: n : Int, width : Nat, List.elem width [8, 16, 32, 64, 128] -/
-def V_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
+noncomputable def V_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   ArmFull.assert ((n ≥b 0) && (n ≤b 31)) "sail-inputs/03-v8_base.sail:7427.27-7427.28"
   ArmFull.assert ((width == 8) || ((width == 16) || ((width == 32) || ((width == 64) || (width == 128))))) "sail-inputs/03-v8_base.sail:7428.78-7428.79"
@@ -347,7 +347,7 @@ def V_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := 
 
 
 /-- Type quantifiers: n : Int, width : Nat, width ≥ 0 -/
-def Z_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
+noncomputable def Z_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   ArmFull.assert ((n ≥b 0) && (n ≤b 31)) "sail-inputs/03-v8_base.sail:7455.27-7455.28"
   ArmFull.assert (width == VL) "sail-inputs/03-v8_base.sail:7456.22-7456.23"
@@ -369,7 +369,7 @@ def Z_set (n : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := 
 
 
 /-- Type quantifiers: k_N : Nat, k_illegal_psr_state : Bool, 31 < k_N -/
-def SetPSTATEFromPSR__1 (spsr_in : (BitVec k_N)) (illegal_psr_state : Bool) : SailM Unit := do
+noncomputable def SetPSTATEFromPSR__1 (spsr_in : (BitVec k_N)) (illegal_psr_state : Bool) : SailM Unit := do
   let spsr : (BitVec k_N) := spsr_in
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   let from_aarch64 : Bool := (! w__0)
@@ -595,7 +595,7 @@ def SetPSTATEFromPSR__1 (spsr_in : (BitVec k_N)) (illegal_psr_state : Bool) : Sa
       writeReg PSTATE { w__67 with F := (Sail.BitVec.extractLsb split_vec 0 0) })
 
 
-def AArch64_PendingUnmaskedPhysicalInterrupts (mask_in : (BitVec 3)) : SailM (Bool × Bool × Bool) := do
+noncomputable def AArch64_PendingUnmaskedPhysicalInterrupts (mask_in : (BitVec 3)) : SailM (Bool × Bool × Bool) := do
   let fiq ← (( do (undefined_bool_at (← occLabel 707) ()) ) : SailM Bool )
   let fiq_nmi ← (( do (undefined_bool_at (← occLabel 708) ()) ) : SailM Bool )
   let irq ← (( do (undefined_bool_at (← occLabel 709) ()) ) : SailM Bool )

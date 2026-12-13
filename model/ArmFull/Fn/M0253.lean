@@ -152,7 +152,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_SoftwareStepException (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_SoftwareStepException (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   ArmFull.assert (w__0.EL != EL3) "sail-inputs/03-v8_base.sail:34300.27-34300.28"
   let route_to_el2 ← (( do
@@ -218,7 +218,7 @@ def AArch64_SoftwareStepException (_ : Unit) : SailM Unit := do
       (AArch64_TakeException EL1 except preferred_exception_return vect_offset))
 
 
-def AArch64_PCAlignmentFault (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_PCAlignmentFault (_ : Unit) : SailM Unit := do
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
   let except ← (( do (ExceptionSyndrome Exception_PCAlignment) ) : SailM ExceptionRecord )
@@ -251,7 +251,7 @@ def AArch64_PCAlignmentFault (_ : Unit) : SailM Unit := do
   (AArch64_TakeException target_el except preferred_exception_return vect_offset)
 
 
-def AArch32_TakeHypTrapException__1 (except : ExceptionRecord) : SailM Unit := do
+noncomputable def AArch32_TakeHypTrapException__1 (except : ExceptionRecord) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -271,7 +271,7 @@ def AArch32_TakeHypTrapException__1 (except : ExceptionRecord) : SailM Unit := d
   (AArch32_EnterHypMode except preferred_exception_return vect_offset)
 
 
-def ALUExceptionReturn (address : (BitVec 32)) : SailM Unit := do
+noncomputable def ALUExceptionReturn (address : (BitVec 32)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.EL == EL2) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -304,7 +304,7 @@ def ALUExceptionReturn (address : (BitVec 32)) : SailM Unit := do
           (AArch32_ExceptionReturn address w__4)))
 
 
-def AArch32_TakeSMCException (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_TakeSMCException (_ : Unit) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveEL EL3)) : Bool)
@@ -321,7 +321,7 @@ def AArch32_TakeSMCException (_ : Unit) : SailM Unit := do
   (AArch32_EnterMonitorMode preferred_exception_return lr_offset vect_offset)
 
 
-def AArch32_TakeHVCException (immediate : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch32_TakeHVCException (immediate : (BitVec 16)) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveEL EL2)) : Bool)
@@ -347,7 +347,7 @@ def AArch32_TakeHVCException (immediate : (BitVec 16)) : SailM Unit := do
       (AArch32_EnterHypMode except preferred_exception_return (BitVec.toNat 0x14#8)))
 
 
-def AArch32_TakeSVCException (immediate : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch32_TakeSVCException (immediate : (BitVec 16)) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2776) ()) ) : SailM ExceptionRecord
     )
   (AArch32_ITAdvance ())
@@ -393,7 +393,7 @@ def AArch32_TakeSVCException (immediate : (BitVec 16)) : SailM Unit := do
       (AArch32_EnterMode M32_Svc preferred_exception_return lr_offset vect_offset))
 
 
-def AArch32_TakeMonitorTrapException (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_TakeMonitorTrapException (_ : Unit) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveEL EL3)) : Bool)
@@ -412,7 +412,7 @@ def AArch32_TakeMonitorTrapException (_ : Unit) : SailM Unit := do
   (AArch32_EnterMonitorMode preferred_exception_return lr_offset vect_offset)
 
 
-def AArch32_CheckForSVCTrap (immediate : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch32_CheckForSVCTrap (immediate : (BitVec 16)) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2780) ()) ) : SailM ExceptionRecord
     )
   let route_to_el2 ← (( do (undefined_bool_at (← occLabel 2781) ()) ) : SailM Bool )
@@ -480,7 +480,7 @@ def AArch32_CheckForSVCTrap (immediate : (BitVec 16)) : SailM Unit := do
   (pure (()))
 
 
-def AArch32_PMUCycle (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_PMUCycle (_ : Unit) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do (PMCR_read ()) ) : SailM (BitVec 32) )
@@ -548,7 +548,7 @@ def AArch32_PMUCycle (_ : Unit) : SailM Unit := do
               (CheckForPMUOverflow ()))))
 
 
-def execute_aarch32_instrs_ERET_Op_AS_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_ERET_Op_AS_txt (_ : Unit) : SailM Unit := do
   let new_pc_value ← (( do (undefined_bitvector_at (← occLabel 3775) 32) ) : SailM ELR_hyp_Type
     )
   let w__0 ← (( do (Halted ()) ) : SailM Bool )
@@ -595,7 +595,7 @@ def execute_aarch32_instrs_ERET_Op_AS_txt (_ : Unit) : SailM Unit := do
               (DebugRestorePSR ()))))
 
 
-def BranchTargetCheck (_ : Unit) : SailM Unit := do
+noncomputable def BranchTargetCheck (_ : Unit) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveBTIExt ())) : Bool)
@@ -633,7 +633,7 @@ def BranchTargetCheck (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def AArch64_CheckForWFxTrap (target_el : (BitVec 2)) (wfxtype : WFxType) : SailM Unit := do
+noncomputable def AArch64_CheckForWFxTrap (target_el : (BitVec 2)) (wfxtype : WFxType) : SailM Unit := do
   let w__0 ← (( do (HaveEL target_el) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:10688.28-10688.29"
   let is_wfe : Bool := ((BEq.beq wfxtype WFxType_WFE) || (BEq.beq wfxtype WFxType_WFET))
@@ -697,7 +697,7 @@ def AArch64_CheckForWFxTrap (target_el : (BitVec 2)) (wfxtype : WFxType) : SailM
   else (pure (()))
 
 
-def AArch64_Abort (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
+noncomputable def AArch64_Abort (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
   let w__0 ← (( do (IsDebugException fault) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -742,13 +742,13 @@ def AArch64_Abort (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit :=
               (AArch64_DataAbort vaddress fault))))
 
 
-def AArch32_TakeUndefInstrException (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_TakeUndefInstrException (_ : Unit) : SailM Unit := do
   let except ← (( do (ExceptionSyndrome Exception_Uncategorized) ) : SailM ExceptionRecord )
   (AArch32_TakeUndefInstrException__1 except)
 
 
 /-- Type quantifiers: k_data : Bool, k_is_combined : Bool -/
-def Auth (ptr : (BitVec 64)) (modifier : (BitVec 64)) (K : (BitVec 128)) (data : Bool) (key_number : (BitVec 1)) (is_combined : Bool) : SailM (BitVec 64) := do
+noncomputable def Auth (ptr : (BitVec 64)) (modifier : (BitVec 64)) (K : (BitVec 128)) (data : Bool) (key_number : (BitVec 1)) (is_combined : Bool) : SailM (BitVec 64) := do
   let result ← (( do (undefined_bitvector_at (← occLabel 1293) 64) ) : SailM (BitVec 64) )
   let original_ptr ← (( do (undefined_bitvector_at (← occLabel 1294) 64) ) : SailM (BitVec 64) )
   let error_code ← (( do (undefined_bitvector_at (← occLabel 1295) 2) ) : SailM (BitVec 2) )

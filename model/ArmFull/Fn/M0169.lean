@@ -136,7 +136,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def DecodeGPTBlock (pgs : PGSe) (entry : (BitVec 64)) : SailM (GPCF × GPTEntry) := do
+noncomputable def DecodeGPTBlock (pgs : PGSe) (entry : (BitVec 64)) : SailM (GPCF × GPTEntry) := do
   ArmFull.assert ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb entry 3 0)) == GPT_Block) "sail-inputs/03-v8_base.sail:19572.37-19572.38"
   let result ← (( do (undefined_GPTEntry (← occLabel 1227) ()) ) : SailM GPTEntry )
   if ((! (IsZero (Sail.BitVec.extractLsb entry 63 8))) : Bool)
@@ -166,7 +166,7 @@ def DecodeGPTBlock (pgs : PGSe) (entry : (BitVec 64)) : SailM (GPCF × GPTEntry)
           (pure ((GPCF_None, result)))))
 
 
-def DecodeGPTContiguous (pgs : PGSe) (entry : (BitVec 64)) : SailM (GPCF × GPTEntry) := SailME.run do
+noncomputable def DecodeGPTContiguous (pgs : PGSe) (entry : (BitVec 64)) : SailM (GPCF × GPTEntry) := SailME.run do
   ArmFull.assert ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb entry 3 0)) == GPT_Contig) "sail-inputs/03-v8_base.sail:19603.38-19603.39"
   let result ← (( do (undefined_GPTEntry (← occLabel 1228) ()) ) : SailME (GPCF × GPTEntry)
     GPTEntry )
@@ -206,7 +206,7 @@ def DecodeGPTContiguous (pgs : PGSe) (entry : (BitVec 64)) : SailM (GPCF × GPTE
 
 
 /-- Type quantifiers: index : Int -/
-def DecodeGPTGranules (pgs : PGSe) (index : Int) (entry : (BitVec 64)) : SailM (GPCF × GPTEntry) := SailME.run do
+noncomputable def DecodeGPTGranules (pgs : PGSe) (index : Int) (entry : (BitVec 64)) : SailM (GPCF × GPTEntry) := SailME.run do
   let result ← (( do (undefined_GPTEntry (← occLabel 1229) ()) ) : SailME (GPCF × GPTEntry)
     GPTEntry )
   let loop_i_lower : Nat := 0
@@ -236,7 +236,7 @@ def DecodeGPTGranules (pgs : PGSe) (index : Int) (entry : (BitVec 64)) : SailM (
   (pure ((GPCF_None, result)))
 
 
-def DecodeGPTTable (pgs : PGSe) (entry : (BitVec 64)) : SailM (GPCF × GPTTable) := do
+noncomputable def DecodeGPTTable (pgs : PGSe) (entry : (BitVec 64)) : SailM (GPCF × GPTTable) := do
   ArmFull.assert ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb entry 3 0)) == GPT_Table) "sail-inputs/03-v8_base.sail:19678.37-19678.38"
   let result ← (( do (undefined_GPTTable (← occLabel 1230) ()) ) : SailM GPTTable )
   if ((! (IsZero ((Sail.BitVec.extractLsb entry 63 52) +++ (Sail.BitVec.extractLsb entry 11 4)))) : Bool)
@@ -278,7 +278,7 @@ def DecodeGPTTable (pgs : PGSe) (entry : (BitVec 64)) : SailM (GPCF × GPTTable)
           else (pure ((GPCF_None, result)))))
 
 
-def AlignmentFault (accdesc : AccessDescriptor) : SailM FaultRecord := do
+noncomputable def AlignmentFault (accdesc : AccessDescriptor) : SailM FaultRecord := do
   let fault ← (( do (undefined_FaultRecord (← occLabel 1251) ()) ) : SailM FaultRecord )
   let fault : FaultRecord := { fault with statuscode := Fault_Alignment }
   let fault : FaultRecord := { fault with level := 0 }
@@ -292,7 +292,7 @@ def AlignmentFault (accdesc : AccessDescriptor) : SailM FaultRecord := do
   (pure (fault))
 
 
-def ExclusiveFault (accdesc : AccessDescriptor) : SailM FaultRecord := do
+noncomputable def ExclusiveFault (accdesc : AccessDescriptor) : SailM FaultRecord := do
   let fault ← (( do (undefined_FaultRecord (← occLabel 1252) ()) ) : SailM FaultRecord )
   let fault : FaultRecord := { fault with statuscode := Fault_Exclusive }
   let fault : FaultRecord := { fault with access := accdesc }
@@ -306,7 +306,7 @@ def ExclusiveFault (accdesc : AccessDescriptor) : SailM FaultRecord := do
 
 
 /-- Type quantifiers: k_isgeneric : Bool -/
-def ComputePAC (data : (BitVec 64)) (modifier : (BitVec 64)) (key0 : (BitVec 64)) (key1 : (BitVec 64)) (isgeneric : Bool) : SailM (BitVec 64) := do
+noncomputable def ComputePAC (data : (BitVec 64)) (modifier : (BitVec 64)) (key0 : (BitVec 64)) (key1 : (BitVec 64)) (isgeneric : Bool) : SailM (BitVec 64) := do
   let w__0 ← (( do (UsePACIMP isgeneric) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -334,7 +334,7 @@ def ComputePAC (data : (BitVec 64)) (modifier : (BitVec 64)) (key0 : (BitVec 64)
 
 
 /-- Type quantifiers: b : Int -/
-def NumContextAwareBreakpointsImplemented (b : Int) : SailM Int := do
+noncomputable def NumContextAwareBreakpointsImplemented (b : Int) : SailM Int := do
   (C27cEnsureDebugConfig ())
   let w__0 ← (( do readReg NUM_BREAKPOINTS ) : SailM Int )
   ArmFull.assert (b == w__0) "sail-inputs/29-armcert-c27c.sail:103.31-103.32"
@@ -342,7 +342,7 @@ def NumContextAwareBreakpointsImplemented (b : Int) : SailM Int := do
 
 
 /-- Type quantifiers: n : Nat, 0 ≤ n ∧ n < 64 -/
-def AArch64_WatchpointByteMatch (n : Nat) (vaddress : (BitVec 64)) : SailM Bool := SailME.run do
+noncomputable def AArch64_WatchpointByteMatch (n : Nat) (vaddress : (BitVec 64)) : SailM Bool := SailME.run do
   let LSB ← (( do (undefined_bitvector_at (← occLabel 1397) 8) ) : SailME Bool (BitVec 8) )
   let MSB ← (( do (undefined_bitvector_at (← occLabel 1398) 8) ) : SailME Bool (BitVec 8) )
   let top ← (( do (DebugAddrTop ()) ) : SailME Bool Int )
@@ -476,7 +476,7 @@ def AArch64_WatchpointByteMatch (n : Nat) (vaddress : (BitVec 64)) : SailM Bool 
 
 
 /-- Type quantifiers: size : Nat, size > 0 -/
-def PhysMemWrite (desc : AddressDescriptor) (size : Nat) (accdesc : AccessDescriptor) (translation_info : (Option TranslationInfo)) (data : (BitVec (8 * size))) : SailM PhysMemRetStatus := do
+noncomputable def PhysMemWrite (desc : AddressDescriptor) (size : Nat) (accdesc : AccessDescriptor) (translation_info : (Option TranslationInfo)) (data : (BitVec (8 * size))) : SailM PhysMemRetStatus := do
   let paddress := desc.paddress.address
   if (((size == 4) && ((Sail.BitVec.castWidth (m := 40) (Sail.BitVec.extractLsb paddress
            (Sail.Int.toNatChecked (((Sail.BitVec.length paddress) -i 1))) 16)) == (Sail.BitVec.castWidth (m := 40) (ZeroExtend1
@@ -508,7 +508,7 @@ def PhysMemWrite (desc : AddressDescriptor) (size : Nat) (accdesc : AccessDescri
 
 
 /-- Type quantifiers: k_N : Nat, 11 < k_N -/
-def AArch64_S2ApplyFWBMemAttrs (s1_memattrs : MemoryAttributes) (walkparams : S2TTWParams) (descriptor : (BitVec k_N)) : SailM MemoryAttributes := do
+noncomputable def AArch64_S2ApplyFWBMemAttrs (s1_memattrs : MemoryAttributes) (walkparams : S2TTWParams) (descriptor : (BitVec k_N)) : SailM MemoryAttributes := do
   let s2_device ← (( do (undefined_DeviceType (← occLabel 1552) ()) ) : SailM DeviceType )
   let memattrs ← (( do (undefined_MemoryAttributes (← occLabel 1553) ()) ) : SailM
     MemoryAttributes )
@@ -602,7 +602,7 @@ def AArch64_S2ApplyFWBMemAttrs (s1_memattrs : MemoryAttributes) (walkparams : S2
   (pure (memattrs))
 
 
-def AArch64_S2InitialTTWState (ss : SecurityState) (walkparams : S2TTWParams) : SailM TTWState := do
+noncomputable def AArch64_S2InitialTTWState (ss : SecurityState) (walkparams : S2TTWParams) : SailM TTWState := do
   let walkstate ← (( do (undefined_TTWState (← occLabel 1555) ()) ) : SailM TTWState )
   let tablebase ← (( do (undefined_FullAddress (← occLabel 1556) ()) ) : SailM FullAddress )
   let w__0 ← (( do (VTTBR_EL2_read ()) ) : SailM (BitVec 128) )
@@ -626,7 +626,7 @@ def AArch64_S2InitialTTWState (ss : SecurityState) (walkparams : S2TTWParams) : 
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def AArch64_S2NextWalkStateTable (currentstate : TTWState) (walkparams : S2TTWParams) (descriptor : (BitVec k_N)) : SailM TTWState := do
+noncomputable def AArch64_S2NextWalkStateTable (currentstate : TTWState) (walkparams : S2TTWParams) (descriptor : (BitVec k_N)) : SailM TTWState := do
   let skl ← (( do (undefined_bitvector_at (← occLabel 1564) 2) ) : SailM (BitVec 2) )
   let nextstate ← (( do (undefined_TTWState (← occLabel 1565) ()) ) : SailM TTWState )
   let tablebase ← (( do (undefined_FullAddress (← occLabel 1566) ()) ) : SailM FullAddress )
@@ -652,7 +652,7 @@ def AArch64_S2NextWalkStateTable (currentstate : TTWState) (walkparams : S2TTWPa
   (pure (nextstate))
 
 
-def AArch64_SS2InitialTTWState (walkparams : S2TTWParams) (ipaspace : PASpace) : SailM TTWState := do
+noncomputable def AArch64_SS2InitialTTWState (walkparams : S2TTWParams) (ipaspace : PASpace) : SailM TTWState := do
   let walkstate ← (( do (undefined_TTWState (← occLabel 1568) ()) ) : SailM TTWState )
   let tablebase ← (( do (undefined_FullAddress (← occLabel 1569) ()) ) : SailM FullAddress )
   let ttbr ← (( do (undefined_bitvector_at (← occLabel 1570) 128) ) : SailM (BitVec 128) )
@@ -691,7 +691,7 @@ def AArch64_SS2InitialTTWState (walkparams : S2TTWParams) (ipaspace : PASpace) :
   (pure (walkstate))
 
 
-def GCSReturnValueCheckEnabled (el : (BitVec 2)) : SailM Bool := do
+noncomputable def GCSReturnValueCheckEnabled (el : (BitVec 2)) : SailM Bool := do
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then (pure (false))
@@ -730,7 +730,7 @@ def GCSReturnValueCheckEnabled (el : (BitVec 2)) : SailM Bool := do
 
 
 /-- Type quantifiers: k_cold : Bool -/
-def AArch64_AutoGen_ArchitectureReset__seg4 (cold : Bool) : SailM Bool := do
+noncomputable def AArch64_AutoGen_ArchitectureReset__seg4 (cold : Bool) : SailM Bool := do
   let w__1465 ← (( do readReg MECID_P1_EL2 ) : SailM (BitVec 64) )
   writeReg MECID_P1_EL2 (Sail.BitVec.updateSubrange w__1465 63 16
     0b000000000000000000000000000000000000000000000000#48)

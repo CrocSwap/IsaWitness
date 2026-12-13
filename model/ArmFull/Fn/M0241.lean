@@ -144,7 +144,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_cold_reset : Bool -/
-def AArch64_ResetControlRegisters (cold_reset : Bool) : SailM Unit := do
+noncomputable def AArch64_ResetControlRegisters (cold_reset : Bool) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   writeReg PSTATE { w__0 with ZA := 0#1 }
   let w__1 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -157,7 +157,7 @@ def AArch64_ResetControlRegisters (cold_reset : Bool) : SailM Unit := do
   (pure ((_TLBInvalidate ())))
 
 
-def SPEToCollectSample (_ : Unit) : SailM Bool := SailME.run do
+noncomputable def SPEToCollectSample (_ : Unit) : SailM Bool := SailME.run do
   let w__0 ← (( do readReg PMSICR_EL1 ) : SailME Bool (BitVec 64) )
   if ((IsZero (_get_PMSICR_EL1_Type_COUNT w__0)) : Bool)
   then
@@ -210,7 +210,7 @@ def SPEToCollectSample (_ : Unit) : SailM Bool := SailME.run do
   (pure (false))
 
 
-def SPESampleMemCopy (_ : Unit) : SailM Unit := do
+noncomputable def SPESampleMemCopy (_ : Unit) : SailM Unit := do
   let loads_pass_filter ← (( do
     if ((← do
          let w__0 ← (( do readReg PMSFCR_EL1 ) : SailM (BitVec 64) )
@@ -253,13 +253,13 @@ def SPESampleMemCopy (_ : Unit) : SailM Unit := do
   else OpType_Store)
 
 
-def BRBEISB (_ : Unit) : SailM Unit := do
+noncomputable def BRBEISB (_ : Unit) : SailM Unit := do
   let branch_conditional : Bool := false
   let w__0 ← (( do (PC_read ()) ) : SailM (BitVec 64) )
   (BRBEBranch BranchType_DIR branch_conditional (BitVec.addInt w__0 4))
 
 
-def DRPSInstruction (_ : Unit) : SailM Unit := do
+noncomputable def DRPSInstruction (_ : Unit) : SailM Unit := do
   let _ : Unit := (SynchronizeContext ())
   let sync_errors ← (( do
     if ((← do
@@ -313,7 +313,7 @@ def DRPSInstruction (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: k_linked_to : Bool, n_in : Int -/
-def AArch32_BreakpointValueMatch (n_in : Int) (vaddress : (BitVec 32)) (linked_to : Bool) : SailM (Bool × Bool) := SailME.run do
+noncomputable def AArch32_BreakpointValueMatch (n_in : Int) (vaddress : (BitVec 32)) (linked_to : Bool) : SailM (Bool × Bool) := SailME.run do
   let n : Int := n_in
   let c ← (( do (undefined_Constraint (← occLabel 2649) ()) ) : SailME (Bool × Bool) Constraint
     )
@@ -555,14 +555,14 @@ def AArch32_BreakpointValueMatch (n_in : Int) (vaddress : (BitVec 32)) (linked_t
 
 
 /-- Type quantifiers: k_cold_reset : Bool -/
-def AArch32_ResetControlRegisters (cold_reset : Bool) : SailM Unit := do
+noncomputable def AArch32_ResetControlRegisters (cold_reset : Bool) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   writeReg PSTATE { w__0 with SS := 0#1 }
   (ResetControlRegisters cold_reset)
   (pure ((_TLBInvalidate ())))
 
 
-def gic_write_ram (offset : (BitVec 16)) (data : (BitVec 32)) : SailM Unit := do
+noncomputable def gic_write_ram (offset : (BitVec 16)) (data : (BitVec 32)) : SailM Unit := do
   let accdesc ← (( do (CreateAccDescGPR MemOp_STORE false true false) ) : SailM AccessDescriptor )
   let pa := (Sail.BitVec.zeroExtend (GIC_BASE +++ offset) 56)
   let w__0 ← (( do
@@ -576,11 +576,11 @@ def gic_write_ram (offset : (BitVec 16)) (data : (BitVec 32)) : SailM Unit := do
       throw Error.Exit)
 
 
-def decode_aarch32_instrs_DCPS1_T1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_DCPS1_T1enc_A_txt (_ : Unit) : SailM Unit := do
   (execute_aarch32_instrs_DCPS1_Op_A_txt ())
 
 
-def decode_aarch32_instrs_DCPS2_T1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_DCPS2_T1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (HaveEL EL2) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -588,7 +588,7 @@ def decode_aarch32_instrs_DCPS2_T1enc_A_txt (_ : Unit) : SailM Unit := do
   (execute_aarch32_instrs_DCPS2_Op_A_txt ())
 
 
-def decode_aarch32_instrs_DCPS3_T1enc_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_DCPS3_T1enc_A_txt (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -596,12 +596,12 @@ def decode_aarch32_instrs_DCPS3_T1enc_A_txt (_ : Unit) : SailM Unit := do
   (execute_aarch32_instrs_DCPS3_Op_A_txt ())
 
 
-def execute_aarch64_instrs_system_exceptions_debug_exception (target_level : (BitVec 2)) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_exceptions_debug_exception (target_level : (BitVec 2)) : SailM Unit := do
   (DCPSInstruction target_level)
 
 
 /-- Type quantifiers: k_interrupt : Bool, k_retry : Bool -/
-def FailTransaction__1 (cause : TMFailure) (retry : Bool) (interrupt : Bool) (reason : (BitVec 15)) : SailM Unit := do
+noncomputable def FailTransaction__1 (cause : TMFailure) (retry : Bool) (interrupt : Bool) (reason : (BitVec 15)) : SailM Unit := do
   ArmFull.assert ((! retry) || (! interrupt)) "sail-inputs/03-v8_base.sail:7584.48-7584.49"
   let w__3 ← (( do
     if ((← do
@@ -659,7 +659,7 @@ def FailTransaction__1 (cause : TMFailure) (retry : Bool) (interrupt : Bool) (re
   (EndOfInstruction ())
 
 
-def __ReadGIC (offset : (BitVec 16)) : SailM (BitVec 32) := do
+noncomputable def __ReadGIC (offset : (BitVec 16)) : SailM (BitVec 32) := do
   match offset with
   | 0x1004 => (pure (__GICD_TYPER))
   | 0x1800 => (pure (0xFFFFFFFF#32))
@@ -685,7 +685,7 @@ def __ReadGIC (offset : (BitVec 16)) : SailM (BitVec 32) := do
 
 
 /-- Type quantifiers: k_isbreakpnt : Bool, k_linked_in : Bool, linked_n_in : Int -/
-def AArch64_StateMatch (ssc_in : (BitVec 2)) (ssce_in : (BitVec 1)) (hmc_in : (BitVec 1)) (pxc_in : (BitVec 2)) (linked_in : Bool) (linked_n_in : Int) (isbreakpnt : Bool) (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) : SailM Bool := SailME.run do
+noncomputable def AArch64_StateMatch (ssc_in : (BitVec 2)) (ssce_in : (BitVec 1)) (hmc_in : (BitVec 1)) (pxc_in : (BitVec 2)) (linked_in : Bool) (linked_n_in : Int) (isbreakpnt : Bool) (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) : SailM Bool := SailME.run do
   let first_ctx_cmp ← (( do (undefined_int_at (← occLabel 1383) ()) ) : SailME Bool Int )
   let last_ctx_cmp ← (( do (undefined_int_at (← occLabel 1384) ()) ) : SailME Bool Int )
   let linked_to ← (( do (undefined_bool_at (← occLabel 1385) ()) ) : SailME Bool Bool )

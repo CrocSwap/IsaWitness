@@ -129,7 +129,7 @@ open ATAccess
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ esize = 32 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VFMAL_Op_A_txt (Q : (BitVec 1)) (d : Nat) (datasize : Nat) (esize : Nat) (m : Nat) (n : Nat) (regs : Nat) (sub_op : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VFMAL_Op_A_txt (Q : (BitVec 1)) (d : Nat) (datasize : Nat) (esize : Nat) (m : Nat) (n : Nat) (regs : Nat) (sub_op : Bool) : SailM Unit := do
   (CheckAdvSIMDEnabled ())
   let operand1 ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 3878)
@@ -232,7 +232,7 @@ def execute_aarch32_instrs_VFMAL_Op_A_txt (Q : (BitVec 1)) (d : Nat) (datasize :
   m ≤ 15 ∧
   List.elem index [0, 1, 2, 3] ∧
   esize = 32 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VFMAL_i_Op_A_txt (Q : (BitVec 1)) (d : Nat) (datasize : Nat) (esize : Nat) (index : Nat) (m : Nat) (n : Nat) (regs : Nat) (sub_op : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VFMAL_i_Op_A_txt (Q : (BitVec 1)) (d : Nat) (datasize : Nat) (esize : Nat) (index : Nat) (m : Nat) (n : Nat) (regs : Nat) (sub_op : Bool) : SailM Unit := do
   (CheckAdvSIMDEnabled ())
   let operand1 ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 3884)
@@ -321,7 +321,7 @@ def execute_aarch32_instrs_VFMAL_i_Op_A_txt (Q : (BitVec 1)) (d : Nat) (datasize
 
 
 /-- Type quantifiers: d : Nat, m : Nat, 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VCVT_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VCVT_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
   let operand ← (( do (undefined_bitvector_at (← occLabel 3894) 128) ) : SailM (BitVec 128) )
   let result ← (( do (undefined_bitvector_at (← occLabel 3895) 64) ) : SailM (BitVec 64) )
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
@@ -349,7 +349,7 @@ def execute_aarch32_instrs_VCVT_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: d : Nat, m : Nat, 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VCVTB_bf16_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VCVTB_bf16_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
   (CheckVFPEnabled true)
   let w__0 ← (( do (S_read d) ) : SailM (BitVec 32) )
   let w__1 ← (( do (S_read m) ) : SailM (BitVec 32) )
@@ -359,7 +359,7 @@ def execute_aarch32_instrs_VCVTB_bf16_Op_A_txt (d : Nat) (m : Nat) : SailM Unit 
 
 
 /-- Type quantifiers: d : Nat, m : Nat, 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VCVTT_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VCVTT_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
   (CheckVFPEnabled true)
   let w__0 ← (( do (S_read d) ) : SailM (BitVec 32) )
   let w__1 ← (( do (S_read m) ) : SailM (BitVec 32) )
@@ -370,7 +370,7 @@ def execute_aarch32_instrs_VCVTT_Op_A_txt (d : Nat) (m : Nat) : SailM Unit := do
 
 /-- Type quantifiers: d : Nat, elements : Nat, m : Nat, n : Nat, sel : Nat, List.elem sel [0, 1] ∧
   0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ elements = 4 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VFMA_bf_Op_A_txt (d : Nat) (elements : Nat) (m : Nat) (n : Nat) (sel : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VFMA_bf_Op_A_txt (d : Nat) (elements : Nat) (m : Nat) (n : Nat) (sel : Nat) : SailM Unit := do
   (CheckAdvSIMDEnabled ())
   let operand1 ← (( do (Q_read (Int.shiftl n 1)) ) : SailM (BitVec 128) )
   let operand2 ← (( do (Q_read (Int.shiftl m 1)) ) : SailM (BitVec 128) )
@@ -402,7 +402,7 @@ def execute_aarch32_instrs_VFMA_bf_Op_A_txt (d : Nat) (elements : Nat) (m : Nat)
   n ≤ 31 ∧
   List.elem m [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem i [0, 1, 2, 3] ∧ elements = 4 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VFMA_bfs_Op_A_txt (d : Nat) (elements : Nat) (i : Nat) (m : Nat) (n : Nat) (sel : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VFMA_bfs_Op_A_txt (d : Nat) (elements : Nat) (i : Nat) (m : Nat) (n : Nat) (sel : Nat) : SailM Unit := do
   (CheckAdvSIMDEnabled ())
   let operand1 ← (( do (Q_read (Int.shiftl n 1)) ) : SailM (BitVec 128) )
   let operand2 ← (( do (D_read m) ) : SailM (BitVec 64) )
@@ -429,7 +429,7 @@ def execute_aarch32_instrs_VFMA_bfs_Op_A_txt (d : Nat) (elements : Nat) (i : Nat
 
 
 /-- Type quantifiers: d : Nat, n : Nat, 0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_cvt_bf16_scalar (d : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_cvt_bf16_scalar (d : Nat) (n : Nat) : SailM Unit := do
   (CheckFPEnabled64 ())
   let operand ← (( do (V_read n 32) ) : SailM (BitVec 32) )
   let fpcr ← (( do (FPCR_read ()) ) : SailM FPCRType )
@@ -448,7 +448,7 @@ def execute_aarch64_instrs_vector_cvt_bf16_scalar (d : Nat) (n : Nat) : SailM Un
 
 /-- Type quantifiers: d : Nat, elements : Nat, n : Nat, part : Nat, List.elem part [0, 1] ∧
   0 ≤ n ∧ n ≤ 31 ∧ elements = 4 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_cvt_bf16_vector (d : Nat) (elements : Nat) (n : Nat) (part : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_cvt_bf16_vector (d : Nat) (elements : Nat) (n : Nat) (part : Nat) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do (V_read n 128) ) : SailM (BitVec 128) )
   let result ← (( do (undefined_bitvector_at (← occLabel 3974) 64) ) : SailM (BitVec 64) )
@@ -475,7 +475,7 @@ def execute_aarch64_instrs_vector_cvt_bf16_vector (d : Nat) (elements : Nat) (n 
   m ≤ 31 ∧
   List.elem i [0, 1, 2, 3] ∧
   List.elem elements [2, 4] ∧ List.elem datasize [64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_binary_element_bfdot (d : Nat) (datasize : Nat) (elements : Nat) (i : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_binary_element_bfdot (d : Nat) (datasize : Nat) (elements : Nat) (i : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -510,7 +510,7 @@ def execute_aarch64_instrs_vector_arithmetic_binary_element_bfdot (d : Nat) (dat
   n ≤ 31 ∧
   0 ≤ m ∧
   m ≤ 31 ∧ List.elem elements [2, 4] ∧ List.elem datasize [64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_bfdot (d : Nat) (datasize : Nat) (elements : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_bfdot (d : Nat) (datasize : Nat) (elements : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -548,7 +548,7 @@ def execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_int_bfdot (d : N
   n ≤ 31 ∧
   0 ≤ m ∧
   m ≤ 31 ∧ List.elem index [0, 1, 2, 3, 4, 5, 6, 7] ∧ elements = 4 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_bf16_long (d : Nat) (elements : Nat) (index : Nat) (m : Nat) (n : Nat) (sel : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_bf16_long (d : Nat) (elements : Nat) (index : Nat) (m : Nat) (n : Nat) (sel : Nat) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let result ← (( do (undefined_bitvector_at (← occLabel 3989) 128) ) : SailM (BitVec 128) )
   let operand1 ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -575,7 +575,7 @@ def execute_aarch64_instrs_vector_arithmetic_binary_element_mul_acc_bf16_long (d
 
 /-- Type quantifiers: d : Nat, elements : Nat, m : Nat, n : Nat, sel : Nat, List.elem sel [0, 1] ∧
   0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ elements = 4 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_acc_bf16_long (d : Nat) (elements : Nat) (m : Nat) (n : Nat) (sel : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_acc_bf16_long (d : Nat) (elements : Nat) (m : Nat) (n : Nat) (sel : Nat) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand1 ← (( do (V_read n 128) ) : SailM (BitVec 128) )
   let operand2 ← (( do (V_read m 128) ) : SailM (BitVec 128) )
@@ -600,7 +600,7 @@ def execute_aarch64_instrs_vector_arithmetic_binary_uniform_mul_acc_bf16_long (d
   (V_set d 128 result)
 
 
-def decode_cas_aarch64_instrs_memory_atomicops_cas_single (Rt : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (Rs : (BitVec 5)) (L : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_cas_aarch64_instrs_memory_atomicops_cas_single (Rt : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (Rs : (BitVec 5)) (L : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveAtomicExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -626,7 +626,7 @@ def decode_cas_aarch64_instrs_memory_atomicops_cas_single (Rt : (BitVec 5)) (Rn 
         (Sail.Int.toNatChecked (t)) tagchecked))
 
 
-def decode_casb_aarch64_instrs_memory_atomicops_cas_single (Rt : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (Rs : (BitVec 5)) (L : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_casb_aarch64_instrs_memory_atomicops_cas_single (Rt : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (Rs : (BitVec 5)) (L : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveAtomicExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -652,7 +652,7 @@ def decode_casb_aarch64_instrs_memory_atomicops_cas_single (Rt : (BitVec 5)) (Rn
         (Sail.Int.toNatChecked (t)) tagchecked))
 
 
-def decode_cash_aarch64_instrs_memory_atomicops_cas_single (Rt : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (Rs : (BitVec 5)) (L : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_cash_aarch64_instrs_memory_atomicops_cas_single (Rt : (BitVec 5)) (Rn : (BitVec 5)) (o0 : (BitVec 1)) (Rs : (BitVec 5)) (L : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveAtomicExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -678,7 +678,7 @@ def decode_cash_aarch64_instrs_memory_atomicops_cas_single (Rt : (BitVec 5)) (Rn
         (Sail.Int.toNatChecked (t)) tagchecked))
 
 
-def decode_casp_aarch64_instrs_memory_atomicops_cas_pair (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rt2 : (BitVec 5)) (o0 : (BitVec 1)) (Rs : (BitVec 5)) (L : (BitVec 1)) (sz : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_casp_aarch64_instrs_memory_atomicops_cas_pair (Rt : (BitVec 5)) (Rn : (BitVec 5)) (Rt2 : (BitVec 5)) (o0 : (BitVec 1)) (Rs : (BitVec 5)) (L : (BitVec 1)) (sz : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do (HaveAtomicExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -721,7 +721,7 @@ def decode_casp_aarch64_instrs_memory_atomicops_cas_pair (Rt : (BitVec 5)) (Rn :
   0 ≤ m ∧
   m ≤ 31 ∧
   List.elem esize [16, 32, 64] ∧ List.elem datasize [16, 32, 64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_sisd (abs : Bool) (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_binary_uniform_sub_fp16_sisd (abs : Bool) (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )

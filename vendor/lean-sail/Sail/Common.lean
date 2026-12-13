@@ -1,4 +1,4 @@
-module public import Sail.Attr public meta import ArmCert.BuildTools.ExposedRepr set_option backward.proofsInPublic true @[expose] public section
+module public import Sail.Attr set_option backward.proofsInPublic true @[expose] public section
 meta section
 /-
 This notation, unlike the default `++` notation, in not elaborated as a `binop`,
@@ -27,53 +27,41 @@ namespace BitVec
 
 abbrev length {w : Nat} (_ : BitVec w) : Nat := w
 
-@[simp_sail]
 def toNatInt {w : Nat} (x : BitVec w) : Int :=
   Int.ofNat x.toNat
 
-@[simp_sail]
 def signExtend {w : Nat} (x : BitVec w) (w' : Nat) : BitVec w' :=
   x.signExtend w'
 
-@[simp_sail]
 def zeroExtend {w : Nat} (x : BitVec w) (w' : Nat) : BitVec w' :=
   x.zeroExtend w'
 
-@[simp_sail]
 def truncate {w : Nat} (x : BitVec w) (w' : Nat) : BitVec w' :=
   x.truncate w'
 
-@[simp_sail]
 def truncateLsb {w : Nat} (x : BitVec w) (w' : Nat) : BitVec w' :=
   x.extractLsb' (w - w') w'
 
-@[simp_sail]
 def extractLsb {w : Nat} (x : BitVec w) (hi lo : Nat) : BitVec (hi - lo + 1) :=
   x.extractLsb hi lo
 
-@[simp_sail]
 def updateSubrange' {w : Nat} (x : BitVec w) (start len : Nat) (y : BitVec len) : BitVec w :=
   let mask := ~~~(((BitVec.allOnes len).zeroExtend w) <<< start)
   let y' := ((y.zeroExtend w) <<< start)
   (mask &&& x) ||| y'
 
-@[simp_sail]
 def slice {w : Nat} (x : BitVec w) (start len : Nat) : BitVec len :=
   x.extractLsb' start len
 
-@[simp_sail]
 def sliceBE {w : Nat} (x : BitVec w) (start len : Nat) : BitVec len :=
   x.extractLsb' (w - start - len) len
 
-@[simp_sail]
 def subrangeBE {w : Nat} (x : BitVec w) (lo hi : Nat) : BitVec (hi - lo + 1) :=
   x.extractLsb' (w - hi - 1) _
 
-@[simp_sail]
 def updateSubrange {w : Nat} (x : BitVec w) (hi lo : Nat) (y : BitVec (hi - lo + 1)) : BitVec w :=
   updateSubrange' x lo _ y
 
-@[simp_sail]
 def updateSubrangeBE {w : Nat} (x : BitVec w) (lo hi : Nat) (y : BitVec (hi - lo + 1)) : BitVec w :=
   updateSubrange' x (w - hi - 1) _ y
 
@@ -87,41 +75,31 @@ resize -- run executables with `LEAN_ABORT_ON_PANIC=1` to make it fatal). -/
 @[simp] theorem castWidth_eq {n : Nat} (x : BitVec n) : castWidth (m := n) x = x := by
   simp [castWidth]
 
-@[simp_sail]
 def replicateBits {w : Nat} (x : BitVec w) (i : Nat) := BitVec.replicate i x
 
-@[simp_sail]
 def access {w : Nat} (x : BitVec w) (i : Nat) : BitVec 1 :=
   BitVec.ofBool x[i]!
 
-@[simp_sail]
 def accessBE {w : Nat} (x : BitVec w) (i : Nat) : BitVec 1 :=
   BitVec.ofBool x[w - i - 1]!
 
-@[simp_sail]
 def addInt {w : Nat} (x : BitVec w) (i : Int) : BitVec w :=
   x + BitVec.ofInt w i
 
-@[simp_sail]
 def subInt (x : BitVec w) (i : Int) : BitVec w :=
   x - BitVec.ofInt w i
 
-@[simp_sail]
 def countLeadingZeros (x : BitVec w) : Nat := x.clz.toNat
 
-@[simp_sail]
 def countTrailingZeros (x : BitVec w) : Nat :=
   countLeadingZeros (x.reverse)
 
-@[simp_sail]
 def append' (x : BitVec n) (y : BitVec m) {mn}
     (hmn : mn = n + m := by (conv => rhs; simp); try rfl) : BitVec mn :=
   (x.append y).cast hmn.symm
 
-@[simp_sail]
 def update (x : BitVec m) (n : Nat) (b : BitVec 1) := updateSubrange' x n _ b
 
-@[simp_sail]
 def updateBE (x : BitVec m) (n : Nat) (b : BitVec 1) := updateSubrange' x (m - n - 1) _ b
 
 def toBin {w : Nat} (x : BitVec w) : String :=
@@ -133,7 +111,6 @@ def toFormatted {w : Nat} (x : BitVec w) : String :=
   else
     s!"0b{BitVec.toBin x}"
 
-@[simp_sail]
 def join1 (xs : List (BitVec 1)) : BitVec xs.length :=
   (BitVec.ofBoolListBE (xs.map fun x => x[0])).cast (by simp)
 
@@ -200,23 +177,18 @@ def valid_dec_bits (_ : Nat) (str : String) : Bool :=
   str.all fun (x : Char) => x.toLower ∈
     ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
-@[simp_sail]
 def shift_bits_left (bv : BitVec n) (sh : BitVec m) : BitVec n :=
   bv <<< sh
 
-@[simp_sail]
 def shift_bits_right (bv : BitVec n) (sh : BitVec m) : BitVec n :=
   bv >>> sh
 
-@[simp_sail]
 def shiftl (bv : BitVec n) (m : Nat) : BitVec n :=
   bv <<< m
 
-@[simp_sail]
 def shiftr (bv : BitVec n) (m : Nat) : BitVec n :=
   bv >>> m
 
-@[simp_sail]
 def pow2 := (2 ^ ·)
 
 namespace Nat
@@ -241,13 +213,11 @@ namespace Int
 
 def intAbs (x : Int) : Int := Int.ofNat (Int.natAbs x)
 
-@[simp_sail]
 def shiftl (a : Int) (n : Int) : Int :=
   match n with
   | Int.ofNat n => Sail.Nat.iterate (fun x => x * 2) n a
   | Int.negSucc n => Sail.Nat.iterate (fun x => x / 2) (n+1) a
 
-@[simp_sail]
 def shiftr (a : Int) (n : Int) : Int :=
   match n with
   | Int.ofNat n => Sail.Nat.iterate (fun x => x / 2) n a
@@ -266,7 +236,6 @@ def toHexUpper (i : Int) : String :=
 
 end Int
 
-@[simp_sail]
 def get_slice_int (len : Nat) (n : Int) (lo : Nat) : BitVec len :=
   BitVec.extractLsb' lo len (BitVec.ofInt (lo + len + 1) n)
 
@@ -275,11 +244,9 @@ two's-complement integer `n` with `x` (sail.c: `mpz_set` then `mpz_setbit`/`mpz_
 for each slice bit). All other bits of `n`, including its sign extension, are kept.
 `(n / 2^lo) % 2^len` is the current field (Int `/` and `%` are Euclidean, i.e. floor for
 the positive divisor, which is the two's-complement view for negative `n`). -/
-@[simp_sail]
 def set_slice_int (len : Nat) (n : Int) (lo : Nat) (x : BitVec len) : Int :=
   n - ((n / 2 ^ lo) % 2 ^ len) * 2 ^ lo + (x.toNat : Int) * 2 ^ lo
 
-@[simp_sail]
 def set_slice {n : Nat} (m : Nat) (bv : BitVec n) (start : Nat) (bv' : BitVec m) : BitVec n :=
   BitVec.updateSubrange' bv start m bv'
 
@@ -288,20 +255,16 @@ def String.leadingSpaces (s : String) : Nat :=
 
 abbrev Vector.length (_v : Vector α n) : Nat := n
 
-@[simp_sail]
 def vectorInit {n : Nat} (a : α) : Vector α n := Vector.replicate n a
 
-@[simp_sail]
 def vectorUpdate (v : Vector α m) (n : Nat) (a : α) := v.set! n a
 
-@[simp_sail]
 instance : HShiftLeft (BitVec w) Int (BitVec w) where
   hShiftLeft b i :=
     match i with
     | .ofNat n => BitVec.shiftLeft b n
     | .negSucc n => BitVec.ushiftRight b (n + 1)
 
-@[simp_sail]
 instance : HShiftRight (BitVec w) Int (BitVec w) where
   hShiftRight b i := b <<< (- i)
 
@@ -351,7 +314,6 @@ def Error.print : Error UE → String
 inductive Result (α : Type) (β : Type) where
   | Ok (_ : α)
   | Err (_ : β)
-  deriving Repr
 export Result(Ok Err)
 
 def Result.map (f: α → β) (r : Result α ε) : Result β ε := match r with

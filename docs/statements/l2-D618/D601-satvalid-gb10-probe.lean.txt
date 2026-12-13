@@ -1,0 +1,49 @@
+module
+public import CycleDraft.L2SatAmend
+public import IsaWitness.Chip.GB10.VheWitness
+open IsaWitness.Chip IsaWitness.Cycle.L2 IsaWitness.Chip.GB10
+
+def gb10Choices : SatChoices where
+  witnessPe := 0
+  pmuCounterCount := vheWitnessChoices.pmuCounterCount.value
+  tcrUnmeasured := vheWitnessChoices.tcrUnmeasured.value
+  sctlrUnmeasured := vheWitnessChoices.sctlrUnmeasured.value
+  scrUnmeasured := vheWitnessChoices.scrUnmeasured.value
+  inactiveControlWord := vheWitnessChoices.inactiveControlWord.value
+  edscrWord := vheWitnessChoices.edscrWord.value
+  cptrWord := vheWitnessChoices.cptrWord.value
+  idUnmeasured := vheWitnessChoices.idUnmeasured.value
+  unmeasuredFeature := vheWitnessChoices.unmeasuredFeature.value
+
+theorem gb10_valid_full : CycleChipValidFull gb10 where
+  aa64el0 := by decide
+  aa32el1 := by decide
+  aa32el2 := by decide
+  aa32el3 := by decide
+  noTme := by decide
+  noRme := by decide
+  noBrbe := by decide
+  noD128 := by decide
+  noMte4 := by decide
+  vectorLengths := by decide
+
+theorem gb10_valid : CycleChipValid gb10 where
+  toCycleChipValidFull := gb10_valid_full
+  noDebug89 := by decide
+  paBits := by decide
+  pmu := by decide
+  zeroBlock := by decide
+  debug := by decide
+
+set_option maxRecDepth 8000 in
+theorem gb10_satValid : SatValid gb10 gb10Choices where
+  valid := gb10_valid
+  pe := by decide
+  pmu := by decide
+  edscr := by decide
+  refR1 := by decide
+
+-- R1 lists every `Feature` constructor exactly once, in index order (258 constructors).
+set_option maxRecDepth 8000 in
+example : RefConfig.R1.features.map (fun p => ArmFull.Functions.num_of_Feature p.1) =
+    (List.range 258).map Int.ofNat := by decide

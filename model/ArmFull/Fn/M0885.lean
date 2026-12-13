@@ -120,7 +120,7 @@ open ATAccess
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha512_sha512su1 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha512_sha512su1 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vtmp ← (( do (undefined_bitvector_at (← occLabel 4794) 128) ) : SailM (BitVec 128) )
   let x ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -149,7 +149,7 @@ def execute_aarch64_instrs_vector_crypto_sha512_sha512su1 (d : Nat) (m : Nat) (n
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sm3_sm3partw1 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sm3_sm3partw1 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -201,7 +201,7 @@ def execute_aarch64_instrs_vector_crypto_sm3_sm3partw1 (d : Nat) (m : Nat) (n : 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sm3_sm3partw2 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sm3_sm3partw2 (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -230,7 +230,7 @@ def execute_aarch64_instrs_vector_crypto_sm3_sm3partw2 (d : Nat) (m : Nat) (n : 
 
 /-- Type quantifiers: a : Nat, d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ 0 ≤ a ∧ a ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sm3_sm3ss1 (a : Nat) (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sm3_sm3ss1 (a : Nat) (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -249,7 +249,7 @@ def execute_aarch64_instrs_vector_crypto_sm3_sm3ss1 (a : Nat) (d : Nat) (m : Nat
 
 /-- Type quantifiers: d : Nat, i : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem i [0, 1, 2, 3] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sm3_sm3tt1a (d : Nat) (i : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sm3_sm3tt1a (d : Nat) (i : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -278,7 +278,7 @@ def execute_aarch64_instrs_vector_crypto_sm3_sm3tt1a (d : Nat) (i : Nat) (m : Na
 
 /-- Type quantifiers: d : Nat, i : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem i [0, 1, 2, 3] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sm3_sm3tt1b (d : Nat) (i : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sm3_sm3tt1b (d : Nat) (i : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -309,7 +309,7 @@ def execute_aarch64_instrs_vector_crypto_sm3_sm3tt1b (d : Nat) (i : Nat) (m : Na
 
 /-- Type quantifiers: d : Nat, i : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem i [0, 1, 2, 3] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sm3_sm3tt2a (d : Nat) (i : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sm3_sm3tt2a (d : Nat) (i : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -339,7 +339,7 @@ def execute_aarch64_instrs_vector_crypto_sm3_sm3tt2a (d : Nat) (i : Nat) (m : Na
 
 /-- Type quantifiers: d : Nat, i : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem i [0, 1, 2, 3] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sm3_sm3tt2b (d : Nat) (i : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sm3_sm3tt2b (d : Nat) (i : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -370,7 +370,7 @@ def execute_aarch64_instrs_vector_crypto_sm3_sm3tt2b (d : Nat) (i : Nat) (m : Na
 
 
 /-- Type quantifiers: d : Nat, n : Nat, 0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sm4_sm4enc (d : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sm4_sm4enc (d : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
   let intval ← (( do (undefined_bitvector_at (← occLabel 4816) 32) ) : SailM (BitVec 32) )
@@ -424,7 +424,7 @@ def execute_aarch64_instrs_vector_crypto_sm4_sm4enc (d : Nat) (n : Nat) : SailM 
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sm4_sm4enckey (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sm4_sm4enckey (d : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let intval ← (( do (undefined_bitvector_at (← occLabel 4818) 32) ) : SailM (BitVec 32) )
@@ -482,11 +482,11 @@ def execute_aarch64_instrs_vector_crypto_sm4_sm4enckey (d : Nat) (m : Nat) (n : 
   List.elem sys_op2 [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem sys_op1 [0, 1, 2, 3, 4, 5, 6, 7] ∧
   sys_op0 = 1 ∧ 0 ≤ sys_crn ∧ sys_crn ≤ 15 ∧ 0 ≤ sys_crm ∧ sys_crm ≤ 15 -/
-def execute_aarch64_instrs_system_sysops_128 (sys_crm : Nat) (sys_crn : Nat) (sys_op0 : Nat) (sys_op1 : Nat) (sys_op2 : Nat) (t : Nat) (t2 : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_sysops_128 (sys_crm : Nat) (sys_crn : Nat) (sys_op0 : Nat) (sys_op1 : Nat) (sys_op2 : Nat) (t : Nat) (t2 : Nat) : SailM Unit := do
   (AArch64_SysInstr128 sys_op0 sys_op1 sys_crn sys_crm sys_op2 t t2)
 
 
-def decode_wfet_aarch64_instrs_system_sysinstwithreg_wfet (Rd : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_wfet_aarch64_instrs_system_sysinstwithreg_wfet (Rd : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatWFxT ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -500,7 +500,7 @@ def decode_wfet_aarch64_instrs_system_sysinstwithreg_wfet (Rd : (BitVec 5)) : Sa
       (execute_aarch64_instrs_system_sysinstwithreg_wfet (Sail.Int.toNatChecked (d))))
 
 
-def decode_wfit_aarch64_instrs_system_sysinstwithreg_wfit (Rd : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_wfit_aarch64_instrs_system_sysinstwithreg_wfit (Rd : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatWFxT ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -516,7 +516,7 @@ def decode_wfit_aarch64_instrs_system_sysinstwithreg_wfit (Rd : (BitVec 5)) : Sa
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_crypto_sha3_xar (d : Nat) (imm6 : (BitVec 6)) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_crypto_sha3_xar (d : Nat) (imm6 : (BitVec 6)) (m : Nat) (n : Nat) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDEnabled ())
   let Vm ← (( do (V_read m 128) ) : SailM (BitVec 128) )
   let Vn ← (( do (V_read n 128) ) : SailM (BitVec 128) )
@@ -528,7 +528,7 @@ def execute_aarch64_instrs_vector_crypto_sha3_xar (d : Nat) (imm6 : (BitVec 6)) 
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Int, List.elem esize [8, 16, 32, 64]
   ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_ADD_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM Unit := do
+noncomputable def execute_ADD_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -553,7 +553,7 @@ def execute_ADD_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM U
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Int, List.elem esize [8, 16, 32, 64]
   ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_SUB_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM Unit := do
+noncomputable def execute_SUB_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -578,7 +578,7 @@ def execute_SUB_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM U
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Int, List.elem esize [8, 16, 32, 64]
   ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_SUBR_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM Unit := do
+noncomputable def execute_SUBR_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -605,7 +605,7 @@ def execute_SUBR_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM 
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Int, List.elem esize [8, 16, 32, 64]
   ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_MUL_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM Unit := do
+noncomputable def execute_MUL_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -632,7 +632,7 @@ def execute_MUL_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) : SailM U
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Int, k_is_unsigned : Bool, List.elem
   esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_UMAX_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UMAX_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -659,7 +659,7 @@ def execute_UMAX_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsi
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Int, k_is_unsigned : Bool, List.elem
   esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_SMAX_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_SMAX_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -686,7 +686,7 @@ def execute_SMAX_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsi
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Int, k_is_unsigned : Bool, List.elem
   esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_UMIN_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UMIN_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -713,7 +713,7 @@ def execute_UMIN_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsi
 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, imm : Int, k_is_unsigned : Bool, List.elem
   esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_SMIN_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_SMIN_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -740,7 +740,7 @@ def execute_SMIN_Z_ZI__ (VL : Nat) (dn : Nat) (esize : Nat) (imm : Int) (is_unsi
 
 /-- Type quantifiers: VL : Nat, d : Nat, imm : Int, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_ADDPL_R_RI__ (VL : Nat) (d : Nat) (imm : Int) (n : Nat) : SailM Unit := do
+noncomputable def execute_ADDPL_R_RI__ (VL : Nat) (d : Nat) (imm : Int) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))

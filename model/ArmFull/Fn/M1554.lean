@@ -135,7 +135,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeA64 (pc : Int) (opcode : (BitVec 32)) : SailM Unit := do
+noncomputable def __DecodeA64 (pc : Int) (opcode : (BitVec 32)) : SailM Unit := do
   let v__0 := opcode
   if ((((Sail.BitVec.castWidth (m := 1) (Sail.BitVec.extractLsb v__0 31 31)) == (0#1 : (BitVec 1))) && ((Sail.BitVec.castWidth (m := 4) (Sail.BitVec.extractLsb
            v__0 28 25)) == (0x0#4 : (BitVec 4)))) : Bool)
@@ -199,7 +199,7 @@ def __DecodeA64 (pc : Int) (opcode : (BitVec 32)) : SailM Unit := do
                                       (__DecodeA64_DataProcFPSIMD pc opcode))))))))))
 
 
-def ExecuteA64 (instr : (BitVec 32)) : SailM Unit := do
+noncomputable def ExecuteA64 (instr : (BitVec 32)) : SailM Unit := do
   let w__0 ← (( do (Halted ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -227,7 +227,7 @@ def ExecuteA64 (instr : (BitVec 32)) : SailM Unit := do
       (__DecodeA64 (BitVec.toNat w__3) instr))
 
 
-def __TryDecodeExecute (enc : __InstrEnc) (instr : (BitVec 32)) : SailM Unit := do
+noncomputable def __TryDecodeExecute (enc : __InstrEnc) (instr : (BitVec 32)) : SailM Unit := do
   match enc with
   | .__A64 =>
     (do
@@ -243,7 +243,7 @@ def __TryDecodeExecute (enc : __InstrEnc) (instr : (BitVec 32)) : SailM Unit := 
       (ExecuteT32__1 instr))
 
 
-def __DecodeExecute (enc : __InstrEnc) (instr : (BitVec 32)) : SailM Unit := do
+noncomputable def __DecodeExecute (enc : __InstrEnc) (instr : (BitVec 32)) : SailM Unit := do
   sailTryCatch ((do
       (__TryDecodeExecute enc instr))) (fun the_exception => 
     match the_exception with
@@ -256,7 +256,7 @@ def __DecodeExecute (enc : __InstrEnc) (instr : (BitVec 32)) : SailM Unit := do
           else sailThrow (exn)))
 
 
-def __InstructionExecute (_ : Unit) : SailM Unit := do
+noncomputable def __InstructionExecute (_ : Unit) : SailM Unit := do
   let enc ← (( do (undefined___InstrEnc (.site 7637) ()) ) : SailM __InstrEnc )
   let instr ← (( do (undefined_bitvector_at (.site 7638) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do (EDSCR_read ()) ) : SailM (BitVec 32) )
@@ -359,7 +359,7 @@ def __InstructionExecute (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def __TopLevel (_ : Unit) : SailM Unit := do
+noncomputable def __TopLevel (_ : Unit) : SailM Unit := do
   let interrupt_taken ← (( do (undefined_bool_at (.site 7639) ()) ) : SailM Bool )
   let w__0 ← (( do (Halted ()) ) : SailM Bool )
   if (w__0 : Bool)

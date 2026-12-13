@@ -143,7 +143,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: crm : Int, crn : Int, op0 : Int, op1 : Int, op2 : Int, t : Int -/
-def AArch64_SysRegWrite (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : Int) (t : Int) : SailM Unit := SailME.run do
+noncomputable def AArch64_SysRegWrite (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : Int) (t : Int) : SailM Unit := SailME.run do
   let n ← (( do (undefined_int_at (← occLabel 2897) ()) ) : SailME Unit Int )
   let tempxt ← (( do (X_read t 64) ) : SailME Unit (BitVec 64) )
   let tempxt : (BitVec 64) :=

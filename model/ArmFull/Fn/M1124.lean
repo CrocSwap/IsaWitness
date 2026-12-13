@@ -145,7 +145,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_MemZero (regval : (BitVec 64)) (cachetype : CacheType) : SailM Unit := do
+noncomputable def AArch64_MemZero (regval : (BitVec 64)) (cachetype : CacheType) : SailM Unit := do
   let w__0 ← (( do readReg DCZID_EL0 ) : SailM (BitVec 64) )
   let size : Nat :=
     (Sail.Int.toNatChecked ((4 *i (2 ^i (BitVec.toNat (_get_DCZID_EL0_Type_BS w__0))))))
@@ -174,7 +174,7 @@ def AArch64_MemZero (regval : (BitVec 64)) (cachetype : CacheType) : SailM Unit 
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPHalvedSub (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
+noncomputable def FPHalvedSub (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM (BitVec k_N) := do
   let done ← (( do (undefined_bool_at (← occLabel 2721) ()) ) : SailM Bool )
   let inf1 ← (( do (undefined_bool_at (← occLabel 2722) ()) ) : SailM Bool )
   let inf2 ← (( do (undefined_bool_at (← occLabel 2723) ()) ) : SailM Bool )
@@ -262,7 +262,7 @@ def FPHalvedSub (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) :
 
 
 /-- Type quantifiers: k_ispair : Bool, size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def Mem_with_type_read__1 (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) (ispair : Bool) : SailM (BitVec (size * 8)) := do
+noncomputable def Mem_with_type_read__1 (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) (ispair : Bool) : SailM (BitVec (size * 8)) := do
   let c ← (( do (undefined_Constraint (← occLabel 2763) ()) ) : SailM Constraint )
   ArmFull.assert ((size == 1) || ((size == 2) || ((size == 4) || ((size == 8) || (size == 16))))) "sail-inputs/03-v8_base.sail:41991.69-41991.70"
   let halfsize : Nat := (Sail.Int.toNatChecked ((Int.ediv size 2)))
@@ -327,7 +327,7 @@ def Mem_with_type_read__1 (address : (BitVec 32)) (size : Nat) (accdesc : Access
 
 
 /-- Type quantifiers: k_ispair : Bool, size : Nat, (size * 8) ≥ 0 -/
-def Mem_with_type_set__1 (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) (ispair : Bool) (value_in_name : (BitVec (size * 8))) : SailM Unit := do
+noncomputable def Mem_with_type_set__1 (address : (BitVec 32)) (size : Nat) (accdesc : AccessDescriptor) (ispair : Bool) (value_in_name : (BitVec (size * 8))) : SailM Unit := do
   let c ← (( do (undefined_Constraint (← occLabel 2765) ()) ) : SailM Constraint )
   let halfsize : Nat := (Sail.Int.toNatChecked ((Int.ediv size 2)))
   let value_name : (BitVec (size * 8)) := value_in_name
@@ -386,7 +386,7 @@ def Mem_with_type_set__1 (address : (BitVec 32)) (size : Nat) (accdesc : AccessD
         (pure loop_vars)))
 
 
-def AArch32_CheckITEnabled (mask : (BitVec 4)) : SailM Unit := do
+noncomputable def AArch32_CheckITEnabled (mask : (BitVec 4)) : SailM Unit := do
   let accdesc ← (( do (undefined_AccessDescriptor (← occLabel 2787) ()) ) : SailM
     AccessDescriptor )
   let aligned ← (( do (undefined_bool_at (← occLabel 2788) ()) ) : SailM Bool )
@@ -451,7 +451,7 @@ def AArch32_CheckITEnabled (mask : (BitVec 4)) : SailM Unit := do
 
 
 /-- Type quantifiers: t : Int -/
-def ICIALLUIS_SysRegWrite32_33170c116ea45e36 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def ICIALLUIS_SysRegWrite32_33170c116ea45e36 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -580,7 +580,7 @@ def ICIALLUIS_SysRegWrite32_33170c116ea45e36 (el : (BitVec 2)) (coproc : (BitVec
 
 
 /-- Type quantifiers: t : Int -/
-def ICIALLU_SysRegWrite32_cbf11f5ea46a9ef3 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def ICIALLU_SysRegWrite32_cbf11f5ea46a9ef3 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -725,7 +725,7 @@ def ICIALLU_SysRegWrite32_cbf11f5ea46a9ef3 (el : (BitVec 2)) (coproc : (BitVec 4
               else (pure (())))))
 
 
-def decode_aarch32_instrs_MRC_A1enc_A_txt (cond : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (Rt : (BitVec 4)) (coproc : (BitVec 1)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_MRC_A1enc_A_txt (cond : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (Rt : (BitVec 4)) (coproc : (BitVec 1)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -740,7 +740,7 @@ def decode_aarch32_instrs_MRC_A1enc_A_txt (cond : (BitVec 4)) (opc1 : (BitVec 3)
   else (pure (()))
 
 
-def decode_aarch32_instrs_MRC_T1enc_A_txt (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (Rt : (BitVec 4)) (coproc : (BitVec 1)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_MRC_T1enc_A_txt (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (Rt : (BitVec 4)) (coproc : (BitVec 1)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then

@@ -134,7 +134,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: Vb : Int, n : Nat, 0 ≤ n ∧ n < 31 -/
-def PMUCountValue (n : Nat) (Vb : Int) : SailM Int := do
+noncomputable def PMUCountValue (n : Nat) (Vb : Int) : SailM Int := do
   let Vp ← (( do (undefined_bool_at (← occLabel 545) ()) ) : SailM Bool )
   let tc ← (( do (undefined_bitvector_at (← occLabel 546) 2) ) : SailM (BitVec 2) )
   let w__2 ← (( do
@@ -231,7 +231,7 @@ def PMUCountValue (n : Nat) (Vb : Int) : SailM Int := do
       (pure (v)))
 
 
-def BRBETimeStamp (_ : Unit) : SailM TimeStamp := SailME.run do
+noncomputable def BRBETimeStamp (_ : Unit) : SailM TimeStamp := SailME.run do
   let TS_el2 ← (( do (undefined_bitvector_at (.site 553) 2) ) : SailME TimeStamp (BitVec 2) )
   let w__0 ← (( do (HaveEL EL2) ) : SailME TimeStamp Bool )
   let TS_el2 ← (( do
@@ -298,7 +298,7 @@ def BRBETimeStamp (_ : Unit) : SailM TimeStamp := SailME.run do
       (undefined_TimeStamp (.site 554) ()))
 
 
-def GetTimestamp (timeStampType : TimeStamp) : SailM (BitVec 64) := do
+noncomputable def GetTimestamp (timeStampType : TimeStamp) : SailM (BitVec 64) := do
   match timeStampType with
   | .TimeStamp_Physical =>
     (do
@@ -325,7 +325,7 @@ def GetTimestamp (timeStampType : TimeStamp) : SailM (BitVec 64) := do
       (__IMPDEF_bits 64 "Coresight timestamp"))
 
 
-def UsePrimarySpaceEL2 (_ : Unit) : SailM Bool := do
+noncomputable def UsePrimarySpaceEL2 (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (MPAM3_EL3_read ()) ) : SailM (BitVec 64) )
   if (((_get_MPAM3_EL3_Type_ALTSP_HEN w__0) == 0#1) : Bool)
   then
@@ -345,7 +345,7 @@ def UsePrimarySpaceEL2 (_ : Unit) : SailM Bool := do
 
 
 /-- Type quantifiers: k_long_format : Bool -/
-def AArch32_CommonFaultStatus (fault : FaultRecord) (long_format : Bool) : SailM (BitVec 32) := do
+noncomputable def AArch32_CommonFaultStatus (fault : FaultRecord) (long_format : Bool) : SailM (BitVec 32) := do
   let target : (BitVec 32) := (Zeros (n := 32))
   let w__2 ← (( do
     if ((← do
@@ -391,7 +391,7 @@ def AArch32_CommonFaultStatus (fault : FaultRecord) (long_format : Bool) : SailM
 
 
 /-- Type quantifiers: k_s1aarch64 : Bool -/
-def S1DecodeMemAttrs (attr_in : (BitVec 8)) (sh : (BitVec 2)) (s1aarch64 : Bool) (walkparams : S1TTWParams) : SailM MemoryAttributes := do
+noncomputable def S1DecodeMemAttrs (attr_in : (BitVec 8)) (sh : (BitVec 2)) (s1aarch64 : Bool) (walkparams : S1TTWParams) : SailM MemoryAttributes := do
   let attr : (BitVec 8) := attr_in
   let w__0 ← (( do (S1ConstrainUnpredictableRESMAIR attr s1aarch64) ) : SailM Bool )
   let attr ← (( do
@@ -509,7 +509,7 @@ def S1DecodeMemAttrs (attr_in : (BitVec 8)) (sh : (BitVec 2)) (s1aarch64 : Bool)
   (pure (memattrs))
 
 
-def CreateAddressDescriptor (va : (BitVec 64)) (pa : FullAddress) (memattrs : MemoryAttributes) : SailM AddressDescriptor := do
+noncomputable def CreateAddressDescriptor (va : (BitVec 64)) (pa : FullAddress) (memattrs : MemoryAttributes) : SailM AddressDescriptor := do
   let addrdesc ← (( do (undefined_AddressDescriptor (← occLabel 1249) ()) ) : SailM
     AddressDescriptor )
   let addrdesc : AddressDescriptor := { addrdesc with paddress := pa }
@@ -521,7 +521,7 @@ def CreateAddressDescriptor (va : (BitVec 64)) (pa : FullAddress) (memattrs : Me
   (pure (addrdesc))
 
 
-def CreateFaultyAddressDescriptor (va : (BitVec 64)) (fault : FaultRecord) : SailM AddressDescriptor := do
+noncomputable def CreateFaultyAddressDescriptor (va : (BitVec 64)) (fault : FaultRecord) : SailM AddressDescriptor := do
   let addrdesc ← (( do (undefined_AddressDescriptor (← occLabel 1250) ()) ) : SailM
     AddressDescriptor )
   let addrdesc : AddressDescriptor := { addrdesc with vaddress := va }
@@ -530,7 +530,7 @@ def CreateFaultyAddressDescriptor (va : (BitVec 64)) (fault : FaultRecord) : Sai
 
 
 /-- Type quantifiers: k_N : Nat, 52 < k_N -/
-def AArch64_S2NextWalkStateLeaf (currentstate : TTWState) (ss : SecurityState) (walkparams : S2TTWParams) (ipa : AddressDescriptor) (descriptor : (BitVec k_N)) : SailM TTWState := do
+noncomputable def AArch64_S2NextWalkStateLeaf (currentstate : TTWState) (ss : SecurityState) (walkparams : S2TTWParams) (ipa : AddressDescriptor) (descriptor : (BitVec k_N)) : SailM TTWState := do
   let s2aarch64 ← (( do (undefined_bool_at (← occLabel 1561) ()) ) : SailM Bool )
   let nextstate ← (( do (undefined_TTWState (← occLabel 1562) ()) ) : SailM TTWState )
   let baseaddress ← (( do (undefined_FullAddress (← occLabel 1563) ()) ) : SailM FullAddress )
@@ -632,7 +632,7 @@ def AArch64_S2NextWalkStateLeaf (currentstate : TTWState) (ss : SecurityState) (
       (pure (nextstate)))
 
 
-def GetPendingPhysicalSError (_ : Unit) : SailM FaultRecord := do
+noncomputable def GetPendingPhysicalSError (_ : Unit) : SailM FaultRecord := do
   let fault ← (( do (__UNKNOWN_FaultRecord ()) ) : SailM FaultRecord )
   let w__0 ← (( do (undefined_bool_at (← occLabel 1918) ()) ) : SailM Bool )
   let w__1 : Fault :=
@@ -646,7 +646,7 @@ def GetPendingPhysicalSError (_ : Unit) : SailM FaultRecord := do
   (pure (fault))
 
 
-def DebugWriteFault (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
+noncomputable def DebugWriteFault (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
   let syndrome ← (( do (undefined_bitvector_at (← occLabel 2439) 64) ) : SailM (BitVec 64) )
   let syndrome ← (( do
     match fault.access.acctype with
@@ -709,7 +709,7 @@ def DebugWriteFault (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit 
       (Unreachable ()))
 
 
-def AArch64_TLBI_RVA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Xt : (BitVec 64)) : SailM Unit := do
+noncomputable def AArch64_TLBI_RVA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Xt : (BitVec 64)) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )

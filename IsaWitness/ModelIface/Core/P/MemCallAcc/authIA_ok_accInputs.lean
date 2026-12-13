@@ -1,0 +1,20 @@
+module
+public import IsaWitness.ModelIface.Core.Interface.MemCallAcc
+public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
+/-! Core.P (D641 follow-up, lane-c): the success-path `accInputs` frame of `AuthIA`, in the
+pattern of the six D641 frames. -/
+
+public section
+namespace IsaWitness.Std.Cycle.Proof.S3CallsQ
+
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
+    IsaWitness.Std.Kit.Core
+set_option autoImplicit false
+set_option maxRecDepth 20000
+set_option maxHeartbeats 1200000
+
+source_success_projection_frame authIA_ok_accInputs :
+  (fun (x y : BitVec 64) (c : Bool) => AuthIA x y c) using accInputs
+
+end IsaWitness.Std.Cycle.Proof.S3CallsQ
+end

@@ -112,7 +112,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_cold : Bool -/
-def AArch64_AutoGen_ArchitectureReset__seg2 (cold : Bool) : SailM Bool := do
+noncomputable def AArch64_AutoGen_ArchitectureReset__seg2 (cold : Bool) : SailM Bool := do
   let w__720 ← (( do readReg MVFR1_EL1 ) : SailM (BitVec 64) )
   writeReg MVFR1_EL1 (Sail.BitVec.updateSubrange w__720 63 0
     0b0000000000000000000000000000000000000000000000000000000000000000#64)
