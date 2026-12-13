@@ -56,24 +56,27 @@ structure SatValid (chip : ChipProfile) (ch : SatChoices) : Prop where
     ((chip.core ⟨ch.witnessPe, h⟩).microarchitecture.pmuEventCounterCounts.map (ch.pmuCounterCount ∈ ·)) = some true
   edscr : ch.edscrWord = 1#32 ∨ ch.edscrWord = 2#32
 
-/-- CHANGED (signed `gb10_cycle_satisfiable`, fault path): generic in `chip`/`ch`; V2 hypotheses. -/
-def cycle_satisfiable_stmt (canon : InventoryWitnesses) : Prop :=
+/-- CHANGED (signed `gb10_cycle_satisfiable`, fault path): generic in `chip`/`ch`; V2 hypotheses, now with `S3RunScope` at scope `S` (signed: `@LandScopeQ357S`). On the fault path no word is fetched, so no form executes and `S3RunScope` holds vacuously. The joint, non-vacuous check is the mapped form. -/
+def cycle_satisfiable_stmt (canon : InventoryWitnesses) (S : ∀ {α : Type}, State → Call α → Prop) : Prop :=
   ∀ (chip : ChipProfile) (ch : SatChoices), SatValid chip ch →
     ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor),
       MatchesChipCensus chip s.regs ∧ KernelMaintainedCfg s.regs ∧
       ModelTlbDisabled s ∧ ModelEmulatorOff s ∧
       s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧ s.regs.PSTATE.SS = 0#1 ∧
       CfgScope s ∧ ∀ inv : InventoryWitnesses, (∀ f w, inv f = some w → canon f = some w) →
-        S3RunHypsV2 canon inv s c acc
+        S3RunHypsV2 canon inv s c acc ∧
+        ∀ (real : Type) [SailReal real] [SailReal.Laws real], S3RunScope real S inv s
 
-/-- CHANGED (signed `gb10_cycle_satisfiable_mapped`): generic in `chip`/`ch`; V2 hypotheses. -/
-def cycle_satisfiable_mapped_stmt (canon : InventoryWitnesses) : Prop :=
+/-- CHANGED (signed `gb10_cycle_satisfiable_mapped`): generic in `chip`/`ch`; V2 hypotheses. Covers every premise of `cycle_stmt`, including `S3RunScope real S inv s` at the signed scope `@LandScopeQ357S` (a real run, ADD (immediate), meets the scope at every call), so `cycle_stmt` is not vacuous at that scope. -/
+def cycle_satisfiable_mapped_stmt (canon : InventoryWitnesses) (S : ∀ {α : Type}, State → Call α → Prop) :
+    Prop :=
   ∀ (chip : ChipProfile) (ch : SatChoices), SatValid chip ch →
     ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses),
       MatchesChipCensus chip s.regs ∧ KernelMaintainedCfg s.regs ∧
       ModelTlbDisabled s ∧ ModelEmulatorOff s ∧
       s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧ s.regs.PSTATE.SS = 0#1 ∧
       S3RunHypsV2 canon inv s c acc ∧ CfgScope s ∧ WitnessedRetry inv s c acc ∧
+      (∀ (real : Type) [SailReal real] [SailReal.Laws real], S3RunScope real S inv s) ∧
       ∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
         ∃ pa a g p, alt.outcome = .ok pa a g p ∧
           classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none

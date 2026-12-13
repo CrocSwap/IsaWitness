@@ -7,12 +7,10 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 set_option autoImplicit false
 
 /-! D601 draft (cycle-design): the L2 statements generic over `ChipProfile`, as Props, for
-l4-fidelity's re-sign
-package. Field/conclusion text is the signed L2 text (l2-gb10-cycle-statements, CycleL2Cfg) with
-    `gb10` → `chip`,
-`GB10ChipPart` → `CycleChipPart`, S3RunHyps/S3Conclusion → the S3 V2 thin hypotheses/conclusion. The
-    instance
-package proves each GB10 theorem as `<generic> gb10 (by decide) ...`. Draft, not signed. -/
+l4-fidelity's re-sign package. Field/conclusion text is the signed L2 text
+(l2-gb10-cycle-statements, CycleL2Cfg) with `gb10` → `chip`, `GB10ChipPart` → `CycleChipPart`,
+S3RunHyps/S3Conclusion → the S3 V2 thin hypotheses/conclusion. The instance package proves each
+GB10 theorem as `<generic> gb10 (by decide) ...`. Draft, not signed. -/
 
 namespace IsaWitness.Cycle.L2
 @[expose] public section
@@ -38,8 +36,7 @@ structure CycleChipPart (s : State) : Prop where
   noTme : featureAt s.regs .FEAT_TME = false
 
 /-- NEW (D601): the profile-data side conditions of the Full part: feature rows every core decides,
-and vector lengths
-ready. Decidable; an instance closes it by `decide`. -/
+and vector lengths ready. Decidable; an instance closes it by `decide`. -/
 structure CycleChipValidFull (chip : ChipProfile) : Prop where
   aa64el0 : chip.commonFeature .FEAT_AA64EL0 = some true
   aa32el1 : chip.commonFeature .FEAT_AA32EL1 = some false
@@ -53,13 +50,11 @@ structure CycleChipValidFull (chip : ChipProfile) : Prop where
   vectorLengths : ∀ i, (chip.core i).vectorLengthsReady
 
 /-- NEW (D601): census side conditions: every core decides the four census parameters, within the
-bounds
-that the census well-formedness lemmas require (`CoreMatchesCensus.paMax`, `.pmuWellFormed`,
-`.zeroBlockWellFormed`, `DebugResources.Matches.wellFormed`; debug count limit 16 without
-    FEAT_Debugv8p9).
-FLAG FOR DOUG: the data bounds are the lemmas' preconditions, plus two sufficient strengthenings:
-    TAG_GRANULE
-always (not only under FEAT_MTE2), and at most 2 context-aware breakpoints. GB10 meets both. -/
+bounds that the census well-formedness lemmas require (`CoreMatchesCensus.paMax`,
+`.pmuWellFormed`, `.zeroBlockWellFormed`, `DebugResources.Matches.wellFormed`; debug count limit
+16 without FEAT_Debugv8p9). FLAG FOR DOUG: the data bounds are the lemmas' preconditions, plus
+two sufficient strengthenings: TAG_GRANULE always (not only under FEAT_MTE2), and at most 2
+context-aware breakpoints. GB10 meets both. -/
 structure CycleChipValid (chip : ChipProfile) : Prop extends CycleChipValidFull chip where
   noDebug89 : chip.commonFeature .FEAT_Debugv8p9 = some false
   paBits : ∀ i, ((chip.core i).microarchitecture.physicalAddressBits.map
