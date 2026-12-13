@@ -106,7 +106,7 @@ source_projection_frame voBlock_pst :
 
 read_congr gpsr_values_congr : Drive.gpsr_spec
 
-private theorem savedPsr_query_congr (a s : State) (pa : a.regs.PSTATE = s.regs.PSTATE)
+theorem savedPsr_query_congr (a s : State) (pa : a.regs.PSTATE = s.regs.PSTATE)
     (feature : a.regs.FeatureImpl = s.regs.FeatureImpl)
     (a64 : s.regs.PSTATE.nRW = 0#1) {psr : BitVec 64}
     (atCut : Query (GetPSRFromPSTATE .AArch64_NonDebugState 64) a psr) :

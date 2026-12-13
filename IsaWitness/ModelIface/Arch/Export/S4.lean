@@ -8,6 +8,8 @@ public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Exc
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Bridge
 
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.HaltedOff
+import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Transport
+public import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryFrames
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.AbortRoute
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames
@@ -46,10 +48,10 @@ instance s4FramesFacts [Exception.EntryAbortRoute.Facts]
   haltedAt_of_off := HaltedOff.haltedAt_of_off
 
 /-- D847: `S4ExcFrames.Facts` from its OPEN part plus the proved fields. -/
-instance s4ExcFramesFacts [S4ExcFrames.Open] :
+instance s4ExcFramesFacts [Receipt.Lo32.Open] [S4ExcFrames.Open] :
     S4ExcFrames.Facts where
-  receipt_transport := S4ExcFrames.Open.receipt_transport
-  entryInertLocs_eq := S4ExcFrames.Open.entryInertLocs_eq
+  receipt_transport := IsaWitness.Std.Exception.Iesb.receipt_transport
+  entryInertLocs_eq := IsaWitness.Std.Exception.Iesb.entryInertLocs_eq
   fetchEntryFp_restore_cut := EntryFrames.fetchEntryFp_restore_cut
   fetchEntryFp_restore_igp := EntryFrames.fetchEntryFp_restore_igp
   fetchInstr_abort_of_parts := S4ExcFrames.Open.fetchInstr_abort_of_parts
