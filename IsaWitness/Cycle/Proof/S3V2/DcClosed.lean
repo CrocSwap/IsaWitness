@@ -57,7 +57,8 @@ private theorem zvaSize_eq (r : Regs) :
     simp [Int.natCast_mul, Int.natCast_pow]
   unfold zvaSize
   dsimp only
-  rw [e, Sail.Int.toNatChecked_of_nonneg _ (Int.natCast_nonneg _), Int.toNat_natCast]
+  exact (congrArg Sail.Int.toNatChecked e).trans
+    ((Sail.Int.toNatChecked_of_nonneg _ (Int.natCast_nonneg _)).trans (Int.toNat_natCast _))
 
 private theorem exec_el0_facts {W : Footprint} {sX u : State} (hu : ExecInvW W sX u) :
     u.regs.PSTATE.EL = EL0 ∧ noAArch32Above u.regs ∧
