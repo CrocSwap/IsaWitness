@@ -18,14 +18,17 @@ open IsaWitness.Std IsaWitness.ModelIface IsaWitness.Forms.Impl
 private theorem seeFrames (see : Int) (_s : State) :
     BtiStep.seeFootprint.Frames (fun r => Model.Register.SEE.set see r) := by
   intro r
-  have hbank : r.bank_Int.set Model.Bank_Int.SEE (r.bank_Int Model.Bank_Int.SEE) = r.bank_Int := by
+  have hbank :
+      (fun k => if k = Model.Bank_Int.SEE then r.bank_Int Model.Bank_Int.SEE
+        else if k = Model.Bank_Int.SEE then see else r.bank_Int k) = r.bank_Int := by
     funext k
-    unfold Model.RegMap.set
-    split
-    · rename_i h; subst h; rfl
-    · rfl
-  cases r
-  simp [BtiStep.seeFootprint, Footprint.restore, Loc.copy, Model.Register.SEE, hbank]
+    by_cases h : k = Model.Bank_Int.SEE
+    · subst h; simp
+    · simp [h]
+  change { r with bank_Int :=
+      fun k => if k = Model.Bank_Int.SEE then r.bank_Int Model.Bank_Int.SEE
+        else if k = Model.Bank_Int.SEE then see else r.bank_Int k } = r
+  rw [hbank]
 
 private structure CtrlClosed (P : Prog → Prop) : Prop where
   test : ∀ {c t e}, P t → P e → P (.test c t e)
