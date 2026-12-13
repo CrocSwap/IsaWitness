@@ -1,0 +1,41 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+module
+public import IsaWitness.Cycle.Proof.S3V2.StageBQuick
+public import IsaWitness.Cycle.Proof.S3V2.UserSysOtherGap
+
+/-!
+# [X] S3 V2 stage-B slice export (D899)
+
+Exports discharged `S3V2Top` OPEN fields from `Cycle.Proof.S3V2.{StageBQuick, UserSysOtherGap}`
+for `Release` consumption (C8/C14).
+-/
+
+set_option autoImplicit false
+namespace IsaWitness.Export.S3StageB
+open IsaWitness.Std.Cycle IsaWitness.Std.Cycle.Proof
+open IsaWitness.Cycle.Proof.S3V2.StageBQuick
+open IsaWitness.Cycle.Proof.S3V2.UserSysOtherGap
+
+public section
+
+theorem debugCalls_gap : S3V2F.debugCalls_gap :=
+  debugCalls_gap_proved
+
+theorem esbFacts_of_runR : S3V2F.esbFacts_of_runR :=
+  esbFacts_of_runR_proved
+
+theorem failDsbTransaction_gap {canon : InventoryWitnesses} :
+    S3V2F.failDsbTransaction_gap canon :=
+  failDsbTransaction_gap_proved
+
+theorem sysCallsT_of_writePState {canon : InventoryWitnesses} :
+    S3V2F.sysCallsT_of_writePState canon :=
+  sysCallsT_of_writePState_proved
+
+theorem userSysOtherCalls_gap [IsaWitness.ModelIface.ModelFacts.Kit.SysTableCore.Facts] :
+    S3V2F.userSysOtherCalls_gap :=
+  userSysOtherCalls_gap_proved
+
+end
+
+end IsaWitness.Export.S3StageB
