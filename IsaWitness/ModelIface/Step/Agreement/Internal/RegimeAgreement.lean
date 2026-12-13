@@ -99,9 +99,7 @@ theorem regimeInputs {V : List Loc} (mem : ∀ l ∈ regimeReads, l ∈ V)
     agree_b64 ha .SCR_EL3 (mem _ (by decide)), agree_b64 ha .HCR_EL2 (mem _ (by decide)),
     SimdAccess.agree_pstateField ha .EL (mem _ (by decide)),
     SimdAccess.agree_pstateField ha .nRW (mem _ (by decide))⟩
-  have h := ha (.bBitVec_32 .SCR) (mem _ (by decide))
-  have raw := congrArg (fun r => Register.SCR.get r) h
-  simpa [Loc.copy, Register.SCR, Regs.ref_BitVec_32, regmap_set_get] using raw
+  exact agree_b32 ha .SCR (mem _ (by decide))
 
 theorem RegimeInputs.haveEl {a b : Regs} (h : RegimeInputs a b) (el : BitVec 2) :
     Regime.haveEL a el = Regime.haveEL b el := by
@@ -405,13 +403,10 @@ public theorem allPstate_agree {V : List Loc} {a b : Regs} (ha : Agree V a b)
   have hT : a.PSTATE.T = b.PSTATE.T := agree_pstateField ha .T (mem _ (by decide))
   have hE : a.PSTATE.E = b.PSTATE.E := agree_pstateField ha .E (mem _ (by decide))
   have hM : a.PSTATE.M = b.PSTATE.M := agree_pstateField ha .M (mem _ (by decide))
-  cases pa : a.PSTATE
-  cases pb : b.PSTATE
-  simp only [ProcState.mk.injEq]
-  simp only [pa, pb] at hN hZ hC hV hD hA hI hF hEXLOCK hPAN hUAO hDIT hTCO hPM hPPEND hBTYPE
-  simp only [pa, pb] at hZA hSM hALLINT hSS hIL hEL hnRW hSP hQ hGE hSSBS hIT hJ hT hE hM
-  exact ⟨hN, hZ, hC, hV, hD, hA, hI, hF, hEXLOCK, hPAN, hUAO, hDIT, hTCO, hPM, hPPEND, hBTYPE,
-         hZA, hSM, hALLINT, hSS, hIL, hEL, hnRW, hSP, hQ, hGE, hSSBS, hIT, hJ, hT, hE, hM⟩
+  generalize a.PSTATE = pa at *
+  generalize b.PSTATE = pb at *
+  cases pa; cases pb
+  congr
 
 public theorem haveEl_agreement {V : List Loc} (mem : ∀ l ∈ regimeReads, l ∈ V) (el : BitVec 2) :
     ActionAgreement V SameNonRegs (HaveEL el) := by
