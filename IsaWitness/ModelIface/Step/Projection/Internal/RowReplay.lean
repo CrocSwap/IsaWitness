@@ -38,18 +38,24 @@ meta def rowFast (direct : Name) : Array IsaWitness.Replay.FastRule :=
     { idx := 11, isRun := false, head := ``ite, goals := [(1, 0), (0, 0)],
       rule := do mkAppM ``IsaWitness.Std.Kit.Closure.RL.iteG #[← c] }]
 
-meta initialize IsaWitness.Replay.registerFast `system_write
-  (rowFast ``IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct)
-meta initialize IsaWitness.Replay.registerFast `system_read
-  (rowFast ``IsaWitness.Std.UserView.ConcreteSystemReadScope.direct)
-meta initialize IsaWitness.Replay.registerFast `system_instr
-  (rowFast ``IsaWitness.Std.UserView.ConcreteSystemInstrScope.direct)
-meta initialize IsaWitness.Replay.registerFast `system_write128
-  (rowFast ``IsaWitness.Std.UserView.ConcreteSystemWrite128Scope.direct)
-meta initialize IsaWitness.Replay.registerFast `system_read128
-  (rowFast ``IsaWitness.Std.UserView.ConcreteSystemRead128Scope.direct)
-meta initialize IsaWitness.Replay.registerFast `system_instrresult
-  (rowFast ``IsaWitness.Std.UserView.ConcreteSystemInstrResultScope.direct)
+meta initialize
+  IsaWitness.Replay.registerFast `system_write
+    (rowFast ``IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct)
+meta initialize
+  IsaWitness.Replay.registerFast `system_read
+    (rowFast ``IsaWitness.Std.UserView.ConcreteSystemReadScope.direct)
+meta initialize
+  IsaWitness.Replay.registerFast `system_instr
+    (rowFast ``IsaWitness.Std.UserView.ConcreteSystemInstrScope.direct)
+meta initialize
+  IsaWitness.Replay.registerFast `system_write128
+    (rowFast ``IsaWitness.Std.UserView.ConcreteSystemWrite128Scope.direct)
+meta initialize
+  IsaWitness.Replay.registerFast `system_read128
+    (rowFast ``IsaWitness.Std.UserView.ConcreteSystemRead128Scope.direct)
+meta initialize
+  IsaWitness.Replay.registerFast `system_instrresult
+    (rowFast ``IsaWitness.Std.UserView.ConcreteSystemInstrResultScope.direct)
 
 /-- `rec_named_budget n [..]`: `rec_named` with the heartbeat limit raised to `n`
 (thousands) for the record step. A tactic-level `set_option maxHeartbeats` changes only the

@@ -188,7 +188,8 @@ def lib(target="step"):
             "      rule := do mkAppM ``IsaWitness.Std.Kit.Closure.RL.iteG #[← c] }]",
             ""]
     for fam, (_, scope, _, _) in FAMILIES.items():
-        out += [f"meta initialize IsaWitness.Replay.registerFast `{fam}", f"  (rowFast ``{UV}{scope}.direct)"]
+        # initialize takes a do block: a continuation must be indented past the element's column
+        out += ["meta initialize", f"  IsaWitness.Replay.registerFast `{fam}", f"    (rowFast ``{UV}{scope}.direct)"]
     out += [""]
     # the record walk saves and restores the state around every alternative it tries, so a handler
     # near the driver's 200000 budget can exceed it (MPAM1_EL1 in WriteRows05Part15: 7.3 s searched,
