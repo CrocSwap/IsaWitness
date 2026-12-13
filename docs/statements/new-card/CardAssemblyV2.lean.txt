@@ -1,0 +1,48 @@
+/-
+D542/D577 DRAFT (l4-fidelity, uncommitted). D577: S4/S5/S6/S7c as signed enter as hypotheses (open
+obligations: none is proved today in its signed form; see the provability findings F1-F5). Stand-in for `Release.Signed` (sink): assemble the card from the
+namespaces' exports. Every field but S3 and C1-C3 is closed here by the existing v9/v10 theorem; S3 and
+C1-C3 enter as hypotheses because their modules are not built in v10cold (in the rewrite they are the
+[X] exports `Cycle.main` / `Arch.facts`).
+-/
+module
+public import CardV2
+import all IsaWitness.Std.Cycle.Proof.S7Complete
+
+@[expose] public section
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.SummaryPhase0 IsaWitness.Std.Cycle.Proof
+namespace IsaWitness.Std.RewriteDraft
+set_option autoImplicit false
+
+theorem card_of_exports {S : ∀ {α : Type}, State → Call α → Prop} (s3 : S3ClassifiedScopedV2 S)
+    (hW : ∀ s c acc, WitnessedRetry fullInventory s c acc) (hTot : ∀ g, g ∉ excludedForms → (fullInventory g).isSome)
+    (c1 : ArchFacts.IdRegMrsTrap) (c2a : ArchFacts.CfgAtControlLocal) (c2b : ArchFacts.TranslationStable)
+    (c3a : ArchFacts.WalkUpdateIsFlags) (c3b : ArchFacts.UpdateBytesFrame)
+    (c3c : ArchFacts.CfgAtSharedWalkControls) (c3d : ArchFacts.WalkUpdatePreservesEl0Read)
+    (s4 : s4_fetchInstr_stmt) (s5 : s5_endOfInstruction_stmt) (s6 : s6_exceptionEntry_stmt)
+    (s7c : s7_decoder_coverage_stmt) : Card S where
+  s1Lattice := ⟨@Summary.le_refl, @Summary.le_trans, @Summary.le_join_left, @Summary.le_join_right,
+    @Summary.join_le, @Summary.bot_le⟩
+  s1Rules := ⟨@respects_iff_on, @respects_mono, @elChange_of_writes, @respects_pure, @respects_bind,
+    @respects_bind_join, @respects_ite, @respects_dite, @respects_tryCatch, @respects_readReg, @respects_logEvent,
+    @respects_occLabel, @respects_chooseAt, @respects_choose, @respects_memRead, @respects_throwUser,
+    @respects_throwFail, @respects_writeReg, @respects_writeByte, @respects_call, @respects_closedCS⟩
+  s1ProgRespects := @prog_respects
+  s3 := s3CardV2_of_signed s3 hTot hW
+  s4 := s4
+  s5 := s5
+  s6 := s6
+  s7Sound := @s7_classify_sound
+  s7Complete := @Proof.s7_classify_complete
+  s7DecodeAgrees := @Proof.s7_classify_decode_agrees
+  s7c := s7c
+  c1IdRegMrsTrap := c1
+  c2CfgAtControlLocal := c2a
+  c2TranslationStable := c2b
+  c3WalkUpdateIsFlags := c3a
+  c3UpdateBytesFrame := c3b
+  c3CfgAtSharedWalkControls := c3c
+  c3WalkUpdatePreservesEl0Read := c3d
+
+end IsaWitness.Std.RewriteDraft
+end
