@@ -55,7 +55,10 @@ def s4_fetchInstr_stmt : Prop :=
     (hacc : ifetchAcc s = some acc)
     (htr : FetchTranslationOutcome s s.regs._PC c acc)
     -- AMENDMENT D808 (Doug-approved 2026-12-13), as signed S3 Hyp hnoIllegal:
-    (hil : s.regs.PSTATE.IL = 0#1),
+    (hil : s.regs.PSTATE.IL = 0#1)
+    -- AMENDMENT S4-H5, as signed S3 Hyp noResidual (a faulting walk may set AF: oracle choice):
+    (hnoRes : (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true)
+      s.regs._PC).residuals = []),
     FetchOutcome s s.regs._PC c acc ∧
     ((∃ k lvl, ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true)
         s.regs._PC).alts,
