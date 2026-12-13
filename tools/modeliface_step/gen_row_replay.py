@@ -185,7 +185,7 @@ def lib(target="step"):
             f"  #[IsaWitness.Replay.FastRule.bind {ib[0]} false",
             "      (do mkAppM ``IsaWitness.Std.Kit.Closure.RL.ClosedRL.bind #[← c]),",
             f"    {{ idx := {ii[0]}, isRun := false, head := ``ite, goals := [(1, 0), (0, 0)],",
-            "      rule := do mkAppM ``IsaWitness.Std.Kit.Closure.RL.iteG #[← c] }]",
+            "      rule := do mkAppM ``IsaWitness.ModelIface.ModelFacts.Model.Closure.RL.Facts.iteG #[← c] }]",
             ""]
     for fam, (_, scope, _, _) in FAMILIES.items():
         # initialize takes a do block: a continuation must be indented past the element's column
