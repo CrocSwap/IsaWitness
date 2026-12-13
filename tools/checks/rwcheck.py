@@ -582,7 +582,8 @@ def pin_and_watch(proc, parts, placed, root):
             free = [c for c in cores if c not in busy] or cores
             try:
                 now = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[36])
-                core = now if now in free else free[0]
+                free.sort(key=lambda c: (parts[c] != A725_PART, c != now, c))   # A725 first: measured, not converted
+                core = free[0]
                 os.sched_setaffinity(pid, {core})
             except (OSError, ValueError, IndexError):
                 continue
