@@ -331,6 +331,24 @@ def wrap_line(line):
             d -= line[i] in ")]}⟩"
             if d == 0 and line.startswith(" => ", i):
                 return [line[:i + 3]] + wrap_line(" " * (ind + 4) + line[i + 4:])
+    # `{ p with f := a, g := b, .. }`: break after a field's comma, aligned with the first field
+    m = re.search(r"\{ [\w.]+ with ", line)
+    if m and m.start() < 60:
+        k = line.rfind(", ", m.end(), R.LINE_MAX - 1)
+        if k > m.end() and line[m.end():k].count("(") == line[m.end():k].count(")"):
+            return [line[:k + 1]] + wrap_line(" " * m.end() + line[k + 2:])
+    # a term tactic line (`exact/refine/apply t ..`, `have h := t ..`): break between t's top-level
+    # arguments (a `=>` inside parentheses does not matter), right of the line's start
+    m = re.match(r"\s*(?:exact|refine|apply|have [^:]*:=|let [^:]*:=|show) ", line)
+    if m:
+        ks = [k for k in depth_breaks(line, m.end()) if m.end() + 4 < k <= R.LINE_MAX]
+        if ks:
+            return [line[:ks[-1]]] + wrap_line(" " * (ind + 4) + line[ks[-1] + 1:])
+    # a command's clause line (`as X reusing [] .. by tac`): break at a space (no column checks)
+    if re.match(r"\s+(as|using|reusing|inlining|take|excluding) ", line):
+        ks = [k for k in depth_breaks(line, ind) if ind + 8 < k <= R.LINE_MAX]
+        if ks:
+            return [line[:ks[-1]]] + wrap_line(" " * ind + line[ks[-1] + 1:])
     # a first alternative `| refine/exact t a b ..`: break between t's arguments, right of the tactic
     m = re.match(r"(\s*)\| (refine|exact|apply) ", line)
     if m:
@@ -385,10 +403,12 @@ def wrap_line(line):
     # inside the last bracket list that crosses the limit: break after a comma, align after `[`
     # (also when the list closes before the limit and what follows it overflows: `simp only [..] at h`
     # must not break before `h`)
-    for m in reversed(list(re.finditer(r"\[", line[:R.LINE_MAX]))):
+    for m in reversed(list(re.finditer(r"[\[⟨]", line[:R.LINE_MAX]))):
         b = m.start()
         k = line.rfind(", ", b, R.LINE_MAX - 1)
-        if k > b and "]" not in line[b:k] and b < 60:
+        close = "]" if line[b] == "[" else "⟩"
+        if k > b and close not in line[b:k] and b < 60 and \
+                line[b:k].count("(") == line[b:k].count(")") and line[b:k].count("⟨") - (line[b] == "⟨") == line[b:k].count("⟩"):
             return [line[:k + 1]] + wrap_line(" " * (b + 1) + line[k + 2:])
     # `simpa [..] using e` / `simp .. using`: `using e` on its own line (read as part of the tactic)
     k = line.rfind(" using ")
@@ -448,6 +468,10 @@ def wrap_line(line):
             ks.append(i)
     if ks and "{" not in line[:ks[-1]]:
         return [line[:ks[-1]]] + wrap_line(" " * ind + line[ks[-1] + 1:])
+    if d < 0 or sum(c in "([⟨" for c in line) < sum(c in ")]⟩" for c in line):
+        ks = [k for k in depth_breaks(line, ind) if ind + 8 < k <= R.LINE_MAX]
+        if ks and "{" not in line[:ks[-1]]:
+            return [line[:ks[-1]]] + wrap_line(" " * (ind + 2) + line[ks[-1] + 1:])
     return [line]
 
 
