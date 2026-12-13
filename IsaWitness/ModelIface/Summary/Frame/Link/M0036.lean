@@ -4,19 +4,26 @@ module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0018
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0032
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0034
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0035
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -25,6 +32,18 @@ namespace IsaWitness.ModelIface.Summary
 open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
+
+theorem AArch32_BreakpointMatch (L : FLaws)
+    : g_respF% AArch32_BreakpointMatch :=
+  ok.ArmFull.Functions.AArch32_BreakpointMatch L ( AArch32_StateMatch L) ( S1TranslationRegime__1 L)
+    ( ELUsingAArch32 L) ( ConstrainUnpredictableBool L) ( NumBreakpointsImplemented L) (
+    AArch32_BreakpointValueMatch L) ( DBGBCR_read L)
+
+theorem AArch32_WatchpointMatch (L : FLaws)
+    : g_respF% AArch32_WatchpointMatch :=
+  ok.ArmFull.Functions.AArch32_WatchpointMatch L ( AArch32_StateMatch L) ( S1TranslationRegime__1 L)
+    ( ELUsingAArch32 L) ( NumWatchpointsImplemented L) ( AArch32_WatchpointByteMatch L) (
+    DBGWCR_read L)
 
 theorem AArch64_BreakpointMatch (L : FLaws)
     : g_respF% AArch64_BreakpointMatch :=
@@ -39,9 +58,44 @@ theorem AArch64_WatchpointMatch (L : FLaws)
     NumWatchpointsImplemented L) ( AArch64_WatchpointByteMatch L) ( AArch64_StateMatch L) (
     Havev8p9Debug L) ( HaveRME L) ( IsWatchpointEnabled L) ( PC_read L)
 
+theorem ALUWritePC (L : FLaws)
+    : g_respF% ALUWritePC :=
+  ok.ArmFull.Functions.ALUWritePC L ( BranchWritePC L) ( BXWritePC L) ( CurrentInstrSet L)
+
+theorem LoadWritePC (L : FLaws)
+    : g_respF% LoadWritePC :=
+  ok.ArmFull.Functions.LoadWritePC L ( BXWritePC L)
+
 theorem PhysMemRead (L : FLaws)
     : g_respF% PhysMemRead :=
   ok.ArmFull.Functions.PhysMemRead L ( __ReadGIC L)
+
+theorem execute_aarch32_instrs_BL_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_BL_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_BL_i_Op_A_txt L ( BranchWritePC L) ( LR_write L) (
+    SelectInstrSet L) ( PC_read__1 L) ( CurrentInstrSet L)
+
+theorem execute_aarch32_instrs_BLX_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_BLX_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_BLX_r_Op_A_txt L ( BXWritePC L) ( LR_write L) (
+    PC_read__1 L) ( R_read L) ( CurrentInstrSet L)
+
+theorem execute_aarch32_instrs_CBNZ_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_CBNZ_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_CBNZ_Op_A_txt L ( PC_read__1 L) ( R_read L) (
+    CBWritePC L)
+
+theorem execute_aarch32_instrs_BXJ_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_BXJ_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_BXJ_Op_A_txt L ( BXWritePC L) ( R_read L)
+
+theorem execute_aarch32_instrs_BX_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_BX_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_BX_Op_A_txt L ( BXWritePC L) ( R_read L)
+
+theorem execute_aarch32_instrs_B_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_B_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_B_Op_A_txt L ( BranchWritePC L) ( PC_read__1 L)
 
 theorem execute_aarch64_instrs_system_tme_tcancel (L : FLaws)
     : g_respF% execute_aarch64_instrs_system_tme_tcancel :=

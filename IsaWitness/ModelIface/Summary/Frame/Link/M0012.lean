@@ -11,12 +11,15 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0011
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -25,6 +28,11 @@ namespace IsaWitness.ModelIface.Summary
 open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
+
+theorem AArch32_SystemAccessTrapSyndrome (L : FLaws)
+    : g_respF% AArch32_SystemAccessTrapSyndrome :=
+  ok.ArmFull.Functions.AArch32_SystemAccessTrapSyndrome L ( ExceptionSyndrome L) ( Unreachable L) (
+    __UNKNOWN_bits L) ( undefined_ExceptionRecord L) ( ConditionSyndrome L)
 
 theorem AArch32_AbortSyndrome (L : FLaws)
     : g_respF% AArch32_AbortSyndrome :=
@@ -36,10 +44,26 @@ theorem AArch32_SelfHostedSecurePrivilegedInvasiveDebugEnabled (L : FLaws)
   ok.ArmFull.Functions.AArch32_SelfHostedSecurePrivilegedInvasiveDebugEnabled L ( HaveEL L) (
     NonSecureOnlyImplementation L)
 
+theorem AArch64_AArch32SystemAccessTrapSyndrome (L : FLaws)
+    : g_respF% AArch64_AArch32SystemAccessTrapSyndrome :=
+  ok.ArmFull.Functions.AArch64_AArch32SystemAccessTrapSyndrome L ( ExceptionSyndrome L) (
+    Unreachable L) ( __UNKNOWN_bits L) ( undefined_ExceptionRecord L) ( ConditionSyndrome L) (
+    LookUpRIndex L)
+
 theorem AArch64_BlockBBMSupportLevel (L : FLaws)
     : g_respF% AArch64_BlockBBMSupportLevel :=
   ok.ArmFull.Functions.AArch64_BlockBBMSupportLevel L ( HaveBlockBBM L) ( __IMPDEF_integer L) (
     __UNKNOWN_integer L)
+
+theorem AArch64_S1DecodeTG0 (L : FLaws)
+    : g_respF% AArch64_S1DecodeTG0 :=
+  ok.ArmFull.Functions.AArch64_S1DecodeTG0 L ( AArch64_HaveS1TG L) ( __IMPDEF_bits L) (
+    undefined_TGx L)
+
+theorem AArch64_S1DecodeTG1 (L : FLaws)
+    : g_respF% AArch64_S1DecodeTG1 :=
+  ok.ArmFull.Functions.AArch64_S1DecodeTG1 L ( AArch64_HaveS1TG L) ( __IMPDEF_bits L) (
+    undefined_TGx L)
 
 theorem AArch64_HaveS2TG (L : FLaws)
     : g_respF% AArch64_HaveS2TG :=
@@ -60,33 +84,22 @@ theorem AArch64_SystemAccessTrapSyndrome (L : FLaws)
   ok.ArmFull.Functions.AArch64_SystemAccessTrapSyndrome L ( ExceptionSyndrome L) ( ThisInstr L) (
     Unreachable L) ( undefined_ExceptionRecord L) ( ConditionSyndrome L)
 
-theorem AArch64_S1DecodeTG0 (L : FLaws)
-    : g_respF% AArch64_S1DecodeTG0 :=
-  ok.ArmFull.Functions.AArch64_S1DecodeTG0 L ( AArch64_HaveS1TG L) ( __IMPDEF_bits L) (
-    undefined_TGx L)
-
-theorem AArch64_S1DecodeTG1 (L : FLaws)
-    : g_respF% AArch64_S1DecodeTG1 :=
-  ok.ArmFull.Functions.AArch64_S1DecodeTG1 L ( AArch64_HaveS1TG L) ( __IMPDEF_bits L) (
-    undefined_TGx L)
+theorem ELUsingAArch32K (L : FLaws)
+    : g_respF% ELUsingAArch32K :=
+  ok.ArmFull.Functions.ELUsingAArch32K L ( IsSecureBelowEL3 L) ( ELStateUsingAArch32K L)
 
 theorem ExternalSecureInvasiveDebugEnabled (L : FLaws)
     : g_respF% ExternalSecureInvasiveDebugEnabled :=
   ok.ArmFull.Functions.ExternalSecureInvasiveDebugEnabled L ( SecureOnlyImplementation L) ( HaveEL
     L) ( ExternalInvasiveDebugEnabled L)
 
-theorem ELUsingAArch32K (L : FLaws)
-    : g_respF% ELUsingAArch32K :=
-  ok.ArmFull.Functions.ELUsingAArch32K L ( IsSecureBelowEL3 L) ( ELStateUsingAArch32K L)
+theorem FPSCR_read (L : FLaws)
+    : g_respF% FPSCR_read :=
+  ok.ArmFull.Functions.FPSCR_read L ( __get_FPSCR L) ( FPSCR_read__1 L)
 
 theorem FPCR_read (L : FLaws)
     : g_respF% FPCR_read :=
   ok.ArmFull.Functions.FPCR_read L ( __get_FPCR L)
-
-theorem HaveSecureState (L : FLaws)
-    : g_respF% HaveSecureState :=
-  ok.ArmFull.Functions.HaveSecureState L ( SecureOnlyImplementation L) ( HaveSecureEL2Ext L) (
-    HaveEL L) ( HaveRME L)
 
 theorem GetBRBENumRecords (L : FLaws)
     : g_respF% GetBRBENumRecords :=
@@ -95,6 +108,11 @@ theorem GetBRBENumRecords (L : FLaws)
 theorem GetNumEventCounters (L : FLaws)
     : g_respF% GetNumEventCounters :=
   ok.ArmFull.Functions.GetNumEventCounters L ( __IMPDEF_integer L)
+
+theorem HaveSecureState (L : FLaws)
+    : g_respF% HaveSecureState :=
+  ok.ArmFull.Functions.HaveSecureState L ( SecureOnlyImplementation L) ( HaveSecureEL2Ext L) (
+    HaveEL L) ( HaveRME L)
 
 theorem MaxBlockSizeCopiedBytes (L : FLaws)
     : g_respF% MaxBlockSizeCopiedBytes :=
@@ -115,6 +133,14 @@ theorem S1TLBLookup (L : FLaws)
 theorem S2TLBLookup (L : FLaws)
     : g_respF% S2TLBLookup :=
   ok.ArmFull.Functions.S2TLBLookup L ( __UNKNOWN_TLBLine L)
+
+theorem SPEGetDataSourcePayloadSize (L : FLaws)
+    : g_respF% SPEGetDataSourcePayloadSize :=
+  ok.ArmFull.Functions.SPEGetDataSourcePayloadSize L ( __IMPDEF_integer L)
+
+theorem SPEGetEventsPayloadSize (L : FLaws)
+    : g_respF% SPEGetEventsPayloadSize :=
+  ok.ArmFull.Functions.SPEGetEventsPayloadSize L ( __IMPDEF_integer L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

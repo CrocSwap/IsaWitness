@@ -5,11 +5,16 @@ public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0038
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0039
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -19,11 +24,53 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
+theorem CheckPendingExceptionCatch (L : FLaws)
+    : g_respF% CheckPendingExceptionCatch :=
+  ok.ArmFull.Functions.CheckPendingExceptionCatch L ( Havev8p8Debug L) ( Halt__1 L) ( HaltingAllowed
+    L)
+
+theorem CheckPendingOSUnlockCatch (L : FLaws)
+    : g_respF% CheckPendingOSUnlockCatch :=
+  ok.ArmFull.Functions.CheckPendingOSUnlockCatch L ( Halt__1 L) ( HaltingAllowed L)
+
+theorem CheckPendingResetCatch (L : FLaws)
+    : g_respF% CheckPendingResetCatch :=
+  ok.ArmFull.Functions.CheckPendingResetCatch L ( Halt__1 L) ( HaltingAllowed L)
+
 theorem GranuleProtectionCheck (L : FLaws)
     : g_respF% GranuleProtectionCheck :=
   ok.ArmFull.Functions.GranuleProtectionCheck L ( undefined_GPCFRecord L) ( GPTWalk L) ( AbovePPS L)
     ( undefined_GPTEntry L) ( GPCNoFault L) ( HaveRME L) ( GPCRegistersConsistent L) (
     TLBIncludesGPT L) ( GPICheck L) ( GPCFault L)
+
+theorem decode_aarch32_instrs_ADR_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ADR_A1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_ADR_A1enc_A_txt L ( ConditionPassed L) ( A32ExpandImm
+    L) ( execute_aarch32_instrs_ADR_Op_A_txt L)
+
+theorem decode_aarch32_instrs_ADR_A2enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ADR_A2enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_ADR_A2enc_A_txt L ( ConditionPassed L) ( A32ExpandImm
+    L) ( execute_aarch32_instrs_ADR_Op_A_txt L)
+
+theorem decode_aarch32_instrs_ADR_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ADR_T1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_ADR_T1enc_A_txt L ( ConditionPassed L) (
+    execute_aarch32_instrs_ADR_Op_A_txt L)
+
+theorem decode_aarch32_instrs_ADR_T2enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ADR_T2enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_ADR_T2enc_A_txt L ( ConditionPassed L) (
+    execute_aarch32_instrs_ADR_Op_A_txt L)
+
+theorem decode_aarch32_instrs_ADR_T3enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ADR_T3enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_ADR_T3enc_A_txt L ( ConditionPassed L) (
+    execute_aarch32_instrs_ADR_Op_A_txt L)
+
+theorem execute_aarch32_instrs_HLT_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_HLT_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_HLT_Op_A_txt L ( Halt__1 L)
 
 theorem execute_aarch64_instrs_system_exceptions_debug_halt (L : FLaws)
     : g_respF% execute_aarch64_instrs_system_exceptions_debug_halt :=

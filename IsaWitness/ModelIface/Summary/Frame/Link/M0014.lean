@@ -16,11 +16,11 @@ public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -98,6 +98,11 @@ theorem DebugTargetFrom (L : FLaws)
   ok.ArmFull.Functions.DebugTargetFrom L ( HaveSecureEL2Ext L) ( HCR_read L) ( HaveEL L) (
     ELUsingAArch32 L) ( HDCR_read L) ( HaveAArch64 L)
 
+theorem DoubleLockStatus (L : FLaws)
+    : g_respF% DoubleLockStatus :=
+  ok.ArmFull.Functions.DoubleLockStatus L ( ELUsingAArch32 L) ( HaveDoubleLock L) ( DBGPRCR_read L)
+    ( DBGOSDLR_read L) ( Halted L)
+
 theorem ExternalRootInvasiveDebugEnabled (L : FLaws)
     : g_respF% ExternalRootInvasiveDebugEnabled :=
   ok.ArmFull.Functions.ExternalRootInvasiveDebugEnabled L ( ExternalRealmInvasiveDebugEnabled L) (
@@ -109,16 +114,15 @@ theorem FPAdd_BF16 (L : FLaws)
   ok.ArmFull.Functions.FPAdd_BF16 L ( BFUnpack L) ( BFRound L) ( FPDefaultNaN__1 L) (
     undefined_FPType L) ( FPCR_read L) ( FPZero L) ( FPInfinity L)
 
-theorem DoubleLockStatus (L : FLaws)
-    : g_respF% DoubleLockStatus :=
-  ok.ArmFull.Functions.DoubleLockStatus L ( ELUsingAArch32 L) ( HaveDoubleLock L) ( DBGPRCR_read L)
-    ( DBGOSDLR_read L) ( Halted L)
-
 theorem ExternalSecureNoninvasiveDebugEnabled (L : FLaws)
     : g_respF% ExternalSecureNoninvasiveDebugEnabled :=
   ok.ArmFull.Functions.ExternalSecureNoninvasiveDebugEnabled L ( ExternalNoninvasiveDebugEnabled L)
     ( SecureOnlyImplementation L) ( HaveNoninvasiveDebugAuth L) ( HaveEL L) (
     ExternalSecureInvasiveDebugEnabled L)
+
+theorem GPCRegistersConsistent (L : FLaws)
+    : g_respF% GPCRegistersConsistent :=
+  ok.ArmFull.Functions.GPCRegistersConsistent L ( AArch64_PAMax L) ( DecodePPS L)
 
 theorem EffectiveSCR_EL3_NS (L : FLaws)
     : g_respF% EffectiveSCR_EL3_NS :=
@@ -128,10 +132,6 @@ theorem FPDefaultNaN (L : FLaws)
     : g_respF% FPDefaultNaN :=
   ok.ArmFull.Functions.FPDefaultNaN L ( FPDefaultNaN__1 L) ( FPCR_read L)
 
-theorem GPCRegistersConsistent (L : FLaws)
-    : g_respF% GPCRegistersConsistent :=
-  ok.ArmFull.Functions.GPCRegistersConsistent L ( AArch64_PAMax L) ( DecodePPS L)
-
 theorem IsVirtualSErrorPending (L : FLaws)
     : g_respF% IsVirtualSErrorPending :=
   ok.ArmFull.Functions.IsVirtualSErrorPending L ( HCR_read L) ( ELUsingAArch32 L)
@@ -140,6 +140,10 @@ theorem PMUCounterIsHyp (L : FLaws)
     : g_respF% PMUCounterIsHyp :=
   ok.ArmFull.Functions.PMUCounterIsHyp L ( HaveEL L) ( HaveFeatHPMN0 L) ( ConstrainUnpredictableBool
     L) ( HDCR_read L) ( GetNumEventCounters L) ( HaveAArch64 L)
+
+theorem RegimeUsingAArch32 (L : FLaws)
+    : g_respF% RegimeUsingAArch32 :=
+  ok.ArmFull.Functions.RegimeUsingAArch32 L ( ELUsingAArch32 L)
 
 theorem UpdateBranchRecordBuffer (L : FLaws)
     : g_respF% UpdateBranchRecordBuffer :=

@@ -2,20 +2,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0053
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0054
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0038
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0055
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0064
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0067
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0069
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0075
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0085
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0091
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0092
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0093
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0094
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0039
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -25,119 +15,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch64_AutoGen_SysOpsWrite (L : FLaws)
-    : g_respF% AArch64_AutoGen_SysOpsWrite :=
-  ok.ArmFull.Functions.AArch64_AutoGen_SysOpsWrite L ( TLBI_ALLE2IS_SysOpsWrite_8a96112ff6953240 L)
-    ( TLBI_IPAS2E1OS_SysOpsWrite_39b2c10069047b39 L) ( TLBI_VAAE1OS_SysOpsWrite_c65f7d2b6a47a2f3 L)
-    ( TLBI_VAE1OS_SysOpsWrite_8c67238bf7f814e9 L) ( TLBI_PAALL_SysOpsWrite_30c81768c02bd90b L) (
-    AT_S12E1W_SysOpsWrite_1152e7884348cb33 L) ( TLBI_RIPAS2LE1_SysOpsWrite_643a317b5666a6f1 L) (
-    GCSPOPX_SysOpsWrite_f5624b6324bc7c49 L) ( TLBI_RPALOS_SysOpsWrite_a11d11817d32a6eb L) (
-    TLBI_ASIDE1_SysOpsWrite_06d13305aa0971fa L) ( DC_GZVA_SysOpsWrite_6a4bc458b38a36cd L) (
-    AT_S1E3W_SysOpsWrite_6d38ab8c7cb15a2d L) ( TLBI_VALE3IS_SysOpsWrite_dae432255a8b0524 L) (
-    TLBI_VAE2IS_SysOpsWrite_b944414311b6f47e L) ( TLBI_RVAAE1IS_SysOpsWrite_1ddd15964002c062 L) (
-    TLBI_VAALE1_SysOpsWrite_51c1b09ad1bac112 L) ( TLBI_RVAALE1_SysOpsWrite_2add4c21d48f4ea4 L) (
-    TLBI_RVALE1OS_SysOpsWrite_4e52e85810812d01 L) ( DC_CVADP_SysOpsWrite_2fe8e7b346963113 L) (
-    TLBI_RVALE1_SysOpsWrite_cc74fa175b762bc3 L) ( TLBI_RVALE3IS_SysOpsWrite_7257c0dcb24e4a80 L) (
-    TLBI_RVALE2_SysOpsWrite_be8d66432234a830 L) ( TLBI_ALLE3_SysOpsWrite_f67a5db4b11c6ca5 L) (
-    TLBI_VMALLE1_SysOpsWrite_bcd60b78fb7e2b4a L) ( COSP_RCTX_SysOpsWrite_575f6b74afb13f3b L) (
-    TLBI_VAE3OS_SysOpsWrite_1c55c5510bb06701 L) ( TLBI_VALE1IS_SysOpsWrite_0978356bc7a2174b L) (
-    TLBI_RVAAE1IS_SysOpsWrite_18faceee87b47845 L) ( TLBI_RVAALE1_SysOpsWrite_57dbaa0ff0b8fdce L) (
-    GCSPOPCX_SysOpsWrite_8b33b35a7177cc05 L) ( TLBI_RIPAS2LE1OS_SysOpsWrite_54085ab636364748 L) (
-    DC_GVA_SysOpsWrite_26c60f1734aa9835 L) ( TLBI_VMALLE1IS_SysOpsWrite_b92e6f7b045bcd26 L) (
-    TLBI_RVAAE1OS_SysOpsWrite_b1f4b958ef6b7447 L) ( TLBI_VAAE1_SysOpsWrite_2fa40a87479f02d6 L) (
-    TLBI_VALE3_SysOpsWrite_6432751b5694bad8 L) ( TLBI_RVALE2_SysOpsWrite_a051bc1bccde7cd9 L) (
-    TLBI_RVALE1IS_SysOpsWrite_9c213afe5c766789 L) ( TLBI_IPAS2E1OS_SysOpsWrite_309d90a600b530a7 L) (
-    DC_IGDSW_SysOpsWrite_ad0a1d536c426f1f L) ( TLBI_ALLE3OS_SysOpsWrite_f5180bd2c6904111 L) (
-    TLBI_ALLE1OS_SysOpsWrite_614f5311238ca5e2 L) ( TLBI_RVALE2OS_SysOpsWrite_36a17e51dcbb19d2 L) (
-    TLBI_RVAALE1OS_SysOpsWrite_a50e7acf9414f0e5 L) ( AArch64_UnallocatedSysRegAccess L) (
-    TLBI_ALLE1OS_SysOpsWrite_a4cd3a06ce23d819 L) ( DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc L) (
-    AT_S1E3R_SysOpsWrite_260837ba334806bd L) ( TLBI_RVALE2IS_SysOpsWrite_ca640565cc2dea92 L) (
-    TLBI_ALLE2OS_SysOpsWrite_1134fdc29a86072a L) ( TLBI_VAE1IS_SysOpsWrite_c27f5fb50c845520 L) (
-    TLBI_VAE3_SysOpsWrite_41a4620adcceb248 L) ( DC_IGSW_SysOpsWrite_b40e0b982eab4603 L) (
-    TLBI_RVAE3OS_SysOpsWrite_51cc3eac56f81d7f L) ( TLBI_RPAOS_SysOpsWrite_a15697b49d6ed58f L) (
-    DC_IVAC_SysOpsWrite_9a59a62370daa1c9 L) ( TLBI_RIPAS2LE1IS_SysOpsWrite_34cdbedbc256d566 L) (
-    TLBI_RVAE3IS_SysOpsWrite_61186878beebdd00 L) ( TLBI_RVAE3OS_SysOpsWrite_b68e938dbaed6553 L) (
-    TLBI_VAALE1OS_SysOpsWrite_0f5703d12bddab98 L) ( TLBI_ALLE1IS_SysOpsWrite_549e403ce92161b6 L) (
-    TLBI_ASIDE1IS_SysOpsWrite_3a685bcc71f41a1f L) ( TLBI_RVAE3IS_SysOpsWrite_e7bda4e5b52e0dd2 L) (
-    TLBI_ALLE2OS_SysOpsWrite_b46584bc29297df9 L) ( TLBI_VAALE1OS_SysOpsWrite_29989c3f4da9352a L) (
-    TLBI_RIPAS2E1IS_SysOpsWrite_7f8b016dbe13814c L) ( TLBI_ALLE3_SysOpsWrite_154b769b60a9a83a L) (
-    TLBI_RVAE3_SysOpsWrite_9115183869722fc4 L) ( AT_S1E1W_SysOpsWrite_97fd2fc3596f8e01 L) (
-    CPP_RCTX_SysOpsWrite_40a73711d28892b9 L) ( TLBI_IPAS2E1IS_SysOpsWrite_4c58dae59e564c5f L) (
-    TLBI_VAALE1IS_SysOpsWrite_74cf3deb93f9c490 L) ( TLBI_VMALLE1_SysOpsWrite_d94c690b16646ffd L) (
-    AT_S1E2W_SysOpsWrite_f45a5d407163b4bd L) ( TLBI_VALE1_SysOpsWrite_21ea80b02f894ffa L) (
-    TLBI_VAE1_SysOpsWrite_cdcaa8b8b8d87463 L) ( GCSPUSHM_SysOpsWrite_7d31b427953fb1be L) (
-    DC_CGVAP_SysOpsWrite_884677eb0934135e L) ( DC_CGDVADP_SysOpsWrite_8e52ffae1d90dad3 L) (
-    DVP_RCTX_SysOpsWrite_a4d7cddd32aa439c L) ( DC_CGDVAP_SysOpsWrite_341059a5c0ebf49f L) (
-    TLBI_VAE2OS_SysOpsWrite_6f840e706adb25b2 L) ( TLBI_IPAS2E1IS_SysOpsWrite_ccc65f430a044914 L) (
-    TLBI_VAALE1_SysOpsWrite_a96cfc69a6f87bef L) ( AT_S12E0R_SysOpsWrite_0c5b1bd4a1d08392 L) (
-    TLBI_RVAE2IS_SysOpsWrite_f9126da69ce69c19 L) ( TLBI_VAAE1IS_SysOpsWrite_c037245209e28a04 L) (
-    TLBI_ASIDE1IS_SysOpsWrite_15d557e1f93ce504 L) ( TLBI_VMALLS12E1OS_SysOpsWrite_98d1faaee38ba3a7
-    L) ( TLBI_VAE3IS_SysOpsWrite_067b7469c1e1bb6d L) ( DC_CSW_SysOpsWrite_5e3c21c77aa230fd L) (
-    TLBI_VAE1IS_SysOpsWrite_4976b291164ac150 L) ( TLBI_VAE2_SysOpsWrite_ab883e6d7c8e2e48 L) (
-    TLBI_RVALE3OS_SysOpsWrite_bdb9e7fcdda16e82 L) ( TLBI_ALLE1IS_SysOpsWrite_03d7588893774850 L) (
-    TLBI_RVAE1OS_SysOpsWrite_46e21ce75556305b L) ( TLBI_VMALLS12E1OS_SysOpsWrite_1c9b124b11d1cf42 L)
-    ( TLBI_VAE2OS_SysOpsWrite_f8b097ac65738708 L) ( TLBI_ASIDE1_SysOpsWrite_43318f45323f6d95 L) (
-    TLBI_VMALLS12E1_SysOpsWrite_252a42c486a42c51 L) ( TLBI_RVAE2IS_SysOpsWrite_16afb405c0e2ea02 L) (
-    TLBI_RVAAE1_SysOpsWrite_acd078309ca68103 L) ( TLBI_RVAALE1IS_SysOpsWrite_32a7dfc802182d9a L) (
-    TLBI_RIPAS2E1_SysOpsWrite_1f3af7628a95cec3 L) ( TLBI_VALE1OS_SysOpsWrite_98a393eb5d247245 L) (
-    TLBI_VAAE1OS_SysOpsWrite_e3dbcbfec1559aff L) ( IC_IALLUIS_SysOpsWrite_3eb8cc845c2f9444 L) (
-    TLBI_VALE2_SysOpsWrite_2a4e0248c72159b4 L) ( TLBI_VAE2_SysOpsWrite_23241f5754371907 L) (
-    DC_CVAC_SysOpsWrite_a3e7839db596aa73 L) ( TLBI_RVALE3OS_SysOpsWrite_ac643f4910daad7d L) (
-    TLBI_VMALLE1OS_SysOpsWrite_9b7b764d81828e24 L) ( TLBI_RIPAS2LE1_SysOpsWrite_360bee3e5adad3b9 L)
-    ( TLBI_RVAALE1OS_SysOpsWrite_e3ba04498a146810 L) ( TLBI_RVAE2OS_SysOpsWrite_46b110246aedd461 L)
-    ( TLBI_VMALLE1OS_SysOpsWrite_71ae489ebaf642d0 L) ( AT_S12E0W_SysOpsWrite_ebaedef9bc851c96 L) (
-    TLBI_RVALE3_SysOpsWrite_c0f76daa7c4a5790 L) ( AT_S12E1R_SysOpsWrite_90c7bc3b4c4e8ad2 L) (
-    BRB_INJ_SysOpsWrite_9a0dba3ea5bd7523 L) ( DC_CIPAE_SysOpsWrite_ab72a0dcf6c65302 L) (
-    IC_IALLU_SysOpsWrite_11cf556c15dd6d58 L) ( TLBI_VMALLS12E1IS_SysOpsWrite_3dfe7b46e2ce9676 L) (
-    TLBI_ASIDE1OS_SysOpsWrite_5c902fb0e3a0ba5e L) ( TLBI_VAALE1IS_SysOpsWrite_210660f1a7d14921 L) (
-    AT_S1E2R_SysOpsWrite_759b68e4499a5900 L) ( DC_CIVAC_SysOpsWrite_aa1291714e4724c8 L) (
-    TLBI_RVAE3_SysOpsWrite_aa377993d94b4c2a L) ( TLBI_RVAE1IS_SysOpsWrite_2b703b96d2b79219 L) (
-    TLBI_RIPAS2E1IS_SysOpsWrite_f517d8205e0bc7df L) ( TLBI_RVALE2OS_SysOpsWrite_0b11b74e4b3a3cfe L)
-    ( TLBI_VALE2OS_SysOpsWrite_5e062a952a34f1d1 L) ( TLBI_RVAE1OS_SysOpsWrite_f77553e58265d00e L) (
-    TLBI_VALE3OS_SysOpsWrite_767bde9c297cce04 L) ( TLBI_RIPAS2LE1IS_SysOpsWrite_73eb52c0eda77b8c L)
-    ( TLBI_RVALE2IS_SysOpsWrite_c832bf01bcbc2cc0 L) ( TLBI_VALE2_SysOpsWrite_2fb1c62ae3ec4f94 L) (
-    TLBI_ALLE3IS_SysOpsWrite_f68dcd86f3998afd L) ( TLBI_RIPAS2E1OS_SysOpsWrite_ed6e64c76758f7a2 L) (
-    TLBI_ASIDE1OS_SysOpsWrite_c650faaab3ae9387 L) ( TLBI_VALE1IS_SysOpsWrite_9c420b123e788777 L) (
-    AT_S1E0R_SysOpsWrite_40187a824e445931 L) ( TLBI_VAE1_SysOpsWrite_30eaded0ddf7ab9d L) (
-    AT_S1E1R_SysOpsWrite_efb944f010174dbe L) ( TLBI_VAAE1_SysOpsWrite_155f359039903b2f L) (
-    TLBI_VALE2IS_SysOpsWrite_854ef2fc0be4152d L) ( DC_CIGDVAC_SysOpsWrite_2ef9f271e7e2809f L) (
-    GCSSS1_SysOpsWrite_5eb47650d9a586f4 L) ( TLBI_IPAS2LE1_SysOpsWrite_cf8d18b6c0e5014a L) (
-    AT_S1E1RP_SysOpsWrite_597c8bbb547c9cc7 L) ( TLBI_VAE3_SysOpsWrite_de8987d56f578140 L) (
-    TLBI_VALE1OS_SysOpsWrite_ea84e7b4286ea314 L) ( TLBI_RVALE1_SysOpsWrite_21535728b556e5b1 L) (
-    TLBI_RVAE2OS_SysOpsWrite_0ebf53e3aa0f8f7f L) ( DC_ISW_SysOpsWrite_d415f7441de61c87 L) (
-    TLBI_IPAS2LE1OS_SysOpsWrite_f065e8faf0d6b28c L) ( DC_CGDSW_SysOpsWrite_928589dc16baf135 L) (
-    DC_CIGDSW_SysOpsWrite_b520ae0cd5c0ff01 L) ( TLBI_IPAS2LE1IS_SysOpsWrite_9d56cb10a3da298e L) (
-    DC_CIGSW_SysOpsWrite_72fc6e114637ba18 L) ( TLBI_IPAS2E1_SysOpsWrite_97895c8e9b4d80f7 L) (
-    TLBI_VALE2IS_SysOpsWrite_b0e15fe998e26a14 L) ( TLBI_ALLE2IS_SysOpsWrite_710719471e64d3ba L) (
-    TLBI_VAE3OS_SysOpsWrite_b1a90c282b7de961 L) ( DC_CVAU_SysOpsWrite_994be56e554e4f7c L) (
-    TLBI_VALE3_SysOpsWrite_eb6afd5e3f195389 L) ( DC_CGSW_SysOpsWrite_1f93959761278ed4 L) (
-    IC_IVAU_SysOpsWrite_f40d5c6453a840a5 L) ( TLBI_VALE3IS_SysOpsWrite_4c94c8515b6e4dd8 L) (
-    TLBI_VALE3OS_SysOpsWrite_af6269968bb4ec2c L) ( TLBI_RVAE2_SysOpsWrite_b0982ca76d6c7651 L) (
-    DC_CIGDPAPA_SysOpsWrite_04c6858387bf2414 L) ( TLBI_VMALLS12E1IS_SysOpsWrite_94de5730f49bdd76 L)
-    ( DC_IGDVAC_SysOpsWrite_2b2dc8b1efa4218a L) ( TLBI_VMALLS12E1_SysOpsWrite_04d7802e0a5bffbf L) (
-    TLBI_ALLE1_SysOpsWrite_23dd50d9423d8d4d L) ( TLBI_VAE3IS_SysOpsWrite_26beb941bc870811 L) (
-    TLBI_RVALE3_SysOpsWrite_14a8b6cb081a1329 L) ( TLBI_VMALLE1IS_SysOpsWrite_8653d883f8306258 L) (
-    TLBI_ALLE1_SysOpsWrite_b217b426d8c641ae L) ( TLBI_RVALE1IS_SysOpsWrite_12cfd4d0d4a6c225 L) (
-    TLBI_PAALLOS_SysOpsWrite_b02935bd045e4472 L) ( DC_CIPAPA_SysOpsWrite_bec4067ecaf3ce6b L) (
-    TLBI_ALLE3IS_SysOpsWrite_95e13b1ef487429e L) ( TLBI_RVAAE1_SysOpsWrite_801459dbccf15998 L) (
-    TLBI_RIPAS2LE1OS_SysOpsWrite_d4ca3cdc19ea21bb L) ( AT_S1E0W_SysOpsWrite_5d5981498f3ff63f L) (
-    BRB_IALL_SysOpsWrite_dd273770082db6a6 L) ( DC_CIGDPAE_SysOpsWrite_8bfd8283adbf50a4 L) (
-    TLBI_VALE2OS_SysOpsWrite_9fccdf3bc89cf2de L) ( TLBI_IPAS2LE1OS_SysOpsWrite_41165e80f36dc5fa L) (
-    TLBI_ALLE2_SysOpsWrite_e9f6ac4ef52598b3 L) ( TLBI_RIPAS2E1_SysOpsWrite_49a01b03635148d3 L) (
-    DC_CGDVAC_SysOpsWrite_ec22b0e1f02114c3 L) ( AT_S1E1WP_SysOpsWrite_56bf9c5f4fdf95fa L) (
-    TLBI_ALLE3OS_SysOpsWrite_7d60d9e9832a86fc L) ( DC_CGVADP_SysOpsWrite_6e93030bf0a27352 L) (
-    TLBI_RVALE1OS_SysOpsWrite_45c25f2a662eaa2a L) ( DC_CVAP_SysOpsWrite_6979d303ac43aa55 L) (
-    TLBI_VALE1_SysOpsWrite_a60433fa9400576b L) ( GCSPUSHX_SysOpsWrite_c023a281d843c45a L) (
-    DC_IGVAC_SysOpsWrite_79e5a655957681f5 L) ( TLBI_ALLE2_SysOpsWrite_6a07d2a37a89d31f L) (
-    TLBI_RVAE1_SysOpsWrite_ab1d44d851006a7d L) ( TLBI_IPAS2LE1_SysOpsWrite_78a7997e8d77efab L) (
-    TLBI_RVAAE1OS_SysOpsWrite_c9ef60d478317354 L) ( TLBI_VAAE1IS_SysOpsWrite_b0e95e7b2139780d L) (
-    DC_CISW_SysOpsWrite_b065e0cdcdd8276d L) ( TLBI_IPAS2E1_SysOpsWrite_b3136916ac77cb10 L) (
-    TLBI_RVAE1IS_SysOpsWrite_2c882bcfeb863fe7 L) ( TLBI_RIPAS2E1OS_SysOpsWrite_2c91dee891ab3686 L) (
-    DC_CIGVAC_SysOpsWrite_8404661bd642a412 L) ( TLBI_RVAE2_SysOpsWrite_ae783e9b4ab84ab2 L) (
-    TLBI_IPAS2LE1IS_SysOpsWrite_48fbca66415d71e4 L) ( TLBI_VAE2IS_SysOpsWrite_ba6a5005f8e50b0a L) (
-    DC_CGVAC_SysOpsWrite_c31db9a0c232aa17 L) ( CFP_RCTX_SysOpsWrite_c7a3d5c0c069ede1 L) (
-    TLBI_VAE1OS_SysOpsWrite_7d3a74604ad2dbdf L) ( TLBI_RVAE1_SysOpsWrite_df0eae7799136807 L) (
-    TLBI_RVALE3IS_SysOpsWrite_879fb376d7b6807d L) ( TLBI_RVAALE1IS_SysOpsWrite_5a66384446cc9c01 L)
+theorem decode_sys_aarch64_instrs_system_sysops (L : FLaws)
+    : g_respF% decode_sys_aarch64_instrs_system_sysops :=
+  ok.ArmFull.Functions.decode_sys_aarch64_instrs_system_sysops L (
+    execute_aarch64_instrs_system_sysops L) ( __ArmCertEndOfDecode L) ( AArch64_CheckSystemAccess L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

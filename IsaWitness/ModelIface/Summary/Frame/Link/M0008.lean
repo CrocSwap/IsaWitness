@@ -4,6 +4,7 @@ module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
@@ -12,14 +13,16 @@ public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0027
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -39,6 +42,10 @@ theorem AArch32_CommonFaultStatus (L : FLaws)
   ok.ArmFull.Functions.AArch32_CommonFaultStatus L ( IsAsyncAbort__1 L) ( IsExternalAbort__1 L) (
     EncodeLDFSC L) ( AArch32_PEErrorState L) ( HaveRASExt L) ( EncodeSDFSC L) (
     AArch32_EncodeAsyncErrorSyndrome L)
+
+theorem AArch32_PARFaultStatusLD (L : FLaws)
+    : g_respF% AArch32_PARFaultStatusLD :=
+  ok.ArmFull.Functions.AArch32_PARFaultStatusLD L ( EncodeLDFSC L)
 
 theorem AArch64_PARFaultStatus (L : FLaws)
     : g_respF% AArch64_PARFaultStatus :=
@@ -65,14 +72,6 @@ theorem AArch64_TLBI_RIPAS2 (L : FLaws)
   ok.ArmFull.Functions.AArch64_TLBI_RIPAS2 L ( TLBI L) ( undefined_TLBIRecord L) ( Unreachable L) (
     TLBIRange L)
 
-theorem AArch64_TLBI_RVA (L : FLaws)
-    : g_respF% AArch64_TLBI_RVA :=
-  ok.ArmFull.Functions.AArch64_TLBI_RVA L ( TLBI L) ( undefined_TLBIRecord L) ( TLBIRange L)
-
-theorem AArch64_TLBI_RVAA (L : FLaws)
-    : g_respF% AArch64_TLBI_RVAA :=
-  ok.ArmFull.Functions.AArch64_TLBI_RVAA L ( TLBI L) ( undefined_TLBIRecord L) ( TLBIRange L)
-
 theorem AMEVCNTR0_EL0_SysRegWrite_57776cdcd88bec7e (L : FLaws)
     : g_respF% AMEVCNTR0_EL0_SysRegWrite_57776cdcd88bec7e :=
   ok.ArmFull.Functions.AMEVCNTR0_EL0_SysRegWrite_57776cdcd88bec7e L ( IsHighestEL L) (
@@ -92,6 +91,34 @@ theorem AMEVCNTR0_EL0_SysRegWrite_df6bb2663cab03ed (L : FLaws)
     : g_respF% AMEVCNTR0_EL0_SysRegWrite_df6bb2663cab03ed :=
   ok.ArmFull.Functions.AMEVCNTR0_EL0_SysRegWrite_df6bb2663cab03ed L ( IsHighestEL L) (
     AMEVCNTR0_EL0_set L) ( X_read L)
+
+theorem AArch64_TLBI_RVA (L : FLaws)
+    : g_respF% AArch64_TLBI_RVA :=
+  ok.ArmFull.Functions.AArch64_TLBI_RVA L ( TLBI L) ( undefined_TLBIRecord L) ( TLBIRange L)
+
+theorem AArch64_TLBI_RVAA (L : FLaws)
+    : g_respF% AArch64_TLBI_RVAA :=
+  ok.ArmFull.Functions.AArch64_TLBI_RVAA L ( TLBI L) ( undefined_TLBIRecord L) ( TLBIRange L)
+
+theorem AMCNTENCLR0_EL0_SysRegWrite_87e21241643a862e (L : FLaws)
+    : g_respF% AMCNTENCLR0_EL0_SysRegWrite_87e21241643a862e :=
+  ok.ArmFull.Functions.AMCNTENCLR0_EL0_SysRegWrite_87e21241643a862e L ( IsHighestEL L) ( X_read L)
+
+theorem AMCNTENCLR1_EL0_SysRegWrite_c63fb61a666d3a21 (L : FLaws)
+    : g_respF% AMCNTENCLR1_EL0_SysRegWrite_c63fb61a666d3a21 :=
+  ok.ArmFull.Functions.AMCNTENCLR1_EL0_SysRegWrite_c63fb61a666d3a21 L ( IsHighestEL L) ( X_read L)
+
+theorem AMCNTENSET0_EL0_SysRegWrite_b4e12b5dd3b0738a (L : FLaws)
+    : g_respF% AMCNTENSET0_EL0_SysRegWrite_b4e12b5dd3b0738a :=
+  ok.ArmFull.Functions.AMCNTENSET0_EL0_SysRegWrite_b4e12b5dd3b0738a L ( IsHighestEL L) ( X_read L)
+
+theorem AMCNTENSET1_EL0_SysRegWrite_a3bee0219e2d4b9e (L : FLaws)
+    : g_respF% AMCNTENSET1_EL0_SysRegWrite_a3bee0219e2d4b9e :=
+  ok.ArmFull.Functions.AMCNTENSET1_EL0_SysRegWrite_a3bee0219e2d4b9e L ( IsHighestEL L) ( X_read L)
+
+theorem AMCR_EL0_SysRegWrite_6a9019dd97aa8af1 (L : FLaws)
+    : g_respF% AMCR_EL0_SysRegWrite_6a9019dd97aa8af1 :=
+  ok.ArmFull.Functions.AMCR_EL0_SysRegWrite_6a9019dd97aa8af1 L ( IsHighestEL L) ( X_read L)
 
 theorem AMEVCNTR1_EL0_SysRegWrite_2bb86c4004ef9258 (L : FLaws)
     : g_respF% AMEVCNTR1_EL0_SysRegWrite_2bb86c4004ef9258 :=
@@ -173,25 +200,10 @@ theorem AMEVCNTR1_EL0_SysRegWrite_fe71412c61f10c5a (L : FLaws)
   ok.ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_fe71412c61f10c5a L ( IsG1ActivityMonitorImplemented
     L) ( IsHighestEL L) ( X_read L)
 
-theorem AMCNTENCLR0_EL0_SysRegWrite_87e21241643a862e (L : FLaws)
-    : g_respF% AMCNTENCLR0_EL0_SysRegWrite_87e21241643a862e :=
-  ok.ArmFull.Functions.AMCNTENCLR0_EL0_SysRegWrite_87e21241643a862e L ( IsHighestEL L) ( X_read L)
-
-theorem AMCNTENCLR1_EL0_SysRegWrite_c63fb61a666d3a21 (L : FLaws)
-    : g_respF% AMCNTENCLR1_EL0_SysRegWrite_c63fb61a666d3a21 :=
-  ok.ArmFull.Functions.AMCNTENCLR1_EL0_SysRegWrite_c63fb61a666d3a21 L ( IsHighestEL L) ( X_read L)
-
-theorem AMCNTENSET0_EL0_SysRegWrite_b4e12b5dd3b0738a (L : FLaws)
-    : g_respF% AMCNTENSET0_EL0_SysRegWrite_b4e12b5dd3b0738a :=
-  ok.ArmFull.Functions.AMCNTENSET0_EL0_SysRegWrite_b4e12b5dd3b0738a L ( IsHighestEL L) ( X_read L)
-
-theorem AMCNTENSET1_EL0_SysRegWrite_a3bee0219e2d4b9e (L : FLaws)
-    : g_respF% AMCNTENSET1_EL0_SysRegWrite_a3bee0219e2d4b9e :=
-  ok.ArmFull.Functions.AMCNTENSET1_EL0_SysRegWrite_a3bee0219e2d4b9e L ( IsHighestEL L) ( X_read L)
-
-theorem AMCR_EL0_SysRegWrite_6a9019dd97aa8af1 (L : FLaws)
-    : g_respF% AMCR_EL0_SysRegWrite_6a9019dd97aa8af1 :=
-  ok.ArmFull.Functions.AMCR_EL0_SysRegWrite_6a9019dd97aa8af1 L ( IsHighestEL L) ( X_read L)
+theorem BRBETimeStamp (L : FLaws)
+    : g_respF% BRBETimeStamp :=
+  ok.ArmFull.Functions.BRBETimeStamp L ( ConstrainUnpredictableBits L) ( Unreachable L) ( HaveEL L)
+    ( HaveECVExt L) ( undefined_TimeStamp L)
 
 theorem AlignmentFault (L : FLaws)
     : g_respF% AlignmentFault :=
@@ -200,6 +212,15 @@ theorem AlignmentFault (L : FLaws)
 theorem CNTFRQ_EL0_SysRegWrite_f59bce36e5e3ca32 (L : FLaws)
     : g_respF% CNTFRQ_EL0_SysRegWrite_f59bce36e5e3ca32 :=
   ok.ArmFull.Functions.CNTFRQ_EL0_SysRegWrite_f59bce36e5e3ca32 L ( IsHighestEL L) ( X_read L)
+
+theorem DebugWriteFault (L : FLaws)
+    : g_respF% DebugWriteFault :=
+  ok.ArmFull.Functions.DebugWriteFault L ( Unreachable L) ( EncodeLDFSC L) ( HaveRME L)
+
+theorem GetTimestamp (L : FLaws)
+    : g_respF% GetTimestamp :=
+  ok.ArmFull.Functions.GetTimestamp L ( PhysicalCountInt L) ( __IMPDEF_bits L) (
+    PhysicalOffsetIsValid L)
 
 theorem ExclusiveFault (L : FLaws)
     : g_respF% ExclusiveFault :=
@@ -210,6 +231,10 @@ theorem ImpDefInt (L : FLaws)
   ok.ArmFull.Functions.ImpDefInt L ( getNumWatchpoints L) ( getNumCtxBreakpoints L) (
     getNumBreakpoints L)
 
+theorem InITBlock (L : FLaws)
+    : g_respF% InITBlock :=
+  ok.ArmFull.Functions.InITBlock L ( CurrentInstrSet L)
+
 theorem NoFault (L : FLaws)
     : g_respF% NoFault :=
   ok.ArmFull.Functions.NoFault L ( undefined_FaultRecord L) ( GPCNoFault L) (
@@ -218,6 +243,11 @@ theorem NoFault (L : FLaws)
 theorem NoFault__1 (L : FLaws)
     : g_respF% NoFault__1 :=
   ok.ArmFull.Functions.NoFault__1 L ( undefined_FaultRecord L) ( GPCNoFault L)
+
+theorem PMUCountValue (L : FLaws)
+    : g_respF% PMUCountValue :=
+  ok.ArmFull.Functions.PMUCountValue L ( HavePMUv3TH L) ( ConstrainUnpredictableBits L) (
+    HavePMUv3EDGE L) ( HaveAArch64 L) ( undefined_Constraint L)
 
 theorem S1DecodeMemAttrs (L : FLaws)
     : g_respF% S1DecodeMemAttrs :=
@@ -248,6 +278,14 @@ theorem RVBAR_EL1_SysRegRead_c839c12def98ebc4 (L : FLaws)
 theorem RVBAR_EL3_SysRegRead_d57b9abefb0ea569 (L : FLaws)
     : g_respF% RVBAR_EL3_SysRegRead_d57b9abefb0ea569 :=
   ok.ArmFull.Functions.RVBAR_EL3_SysRegRead_d57b9abefb0ea569 L ( X_set L) ( IsHighestEL L)
+
+theorem SPSRWriteByInstr (L : FLaws)
+    : g_respF% SPSRWriteByInstr :=
+  ok.ArmFull.Functions.SPSRWriteByInstr L ( SPSR_read L) ( SPSR_set L)
+
+theorem SelectInstrSet (L : FLaws)
+    : g_respF% SelectInstrSet :=
+  ok.ArmFull.Functions.SelectInstrSet L ( CurrentInstrSet L)
 
 theorem UsePrimarySpaceEL2 (L : FLaws)
     : g_respF% UsePrimarySpaceEL2 :=

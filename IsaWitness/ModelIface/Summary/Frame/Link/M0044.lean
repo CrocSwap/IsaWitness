@@ -18,8 +18,11 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0018
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0021
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0023
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0029
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0030
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0033
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0037
@@ -67,6 +70,17 @@ theorem AArch32_EnterMode (L : FLaws)
     ELUsingAArch32 L) ( HavePANExt L) ( HaveSSBSExt L) ( R_set L) ( Halted L) ( EndOfInstruction L)
     ( CheckExceptionCatch L) ( SPSR_set L)
 
+theorem AArch32_CheckDebug (L : FLaws)
+    : g_respF% AArch32_CheckDebug :=
+  ok.ArmFull.Functions.AArch32_CheckDebug L ( AArch32_CheckBreakpoint L) ( AArch32_CheckVectorCatch
+    L) ( AArch32_CheckWatchpoint L) ( HaltOnBreakpointOrWatchpoint L) ( NoFault__1 L) (
+    AArch32_GenerateDebugExceptions L) ( ConstrainUnpredictableBool L) ( DBGDSCRext_read L)
+
+theorem AArch32_ExceptionReturn (L : FLaws)
+    : g_respF% AArch32_ExceptionReturn :=
+  ok.ArmFull.Functions.AArch32_ExceptionReturn L ( BranchTo L) ( AArch32_CurrentCond L) (
+    __UNKNOWN_bits L) ( SetPSTATEFromPSR L) ( SendEventLocal L) ( CheckExceptionCatch L)
+
 theorem AArch64_ExceptionReturn (L : FLaws)
     : g_respF% AArch64_ExceptionReturn :=
   ok.ArmFull.Functions.AArch64_ExceptionReturn L ( BRBEExceptionReturn L) ( BranchTo L) (
@@ -80,6 +94,12 @@ theorem AArch64_CheckDebug (L : FLaws)
   ok.ArmFull.Functions.AArch64_CheckDebug L ( CurrentSecurityState L) ( AArch64_CheckBreakpoint L) (
     AArch64_GenerateDebugExceptionsFrom L) ( HaltOnBreakpointOrWatchpoint L) ( NoFault__1 L) (
     AArch64_CheckWatchpoint L) ( undefined_SecurityState L) ( AArch64_GenerateDebugExceptions L)
+
+theorem AArch64_PMUCycle (L : FLaws)
+    : g_respF% AArch64_PMUCycle :=
+  ok.ArmFull.Functions.AArch64_PMUCycle L ( PMUEvent L) ( BRBEFreeze L) ( HavePMUv3 L) (
+    CountPMUEvents L) ( AArch64_IncrementEventCounter L) ( ShouldBRBEFreeze L) ( CheckForPMUOverflow
+    L) ( GetNumEventCounters L) ( AArch64_IncrementCycleCounter L)
 
 theorem AArch64_S2Walk (L : FLaws)
     : g_respF% AArch64_S2Walk :=

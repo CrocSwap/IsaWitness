@@ -17,6 +17,7 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0014
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0016
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0019
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
@@ -24,6 +25,8 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0030
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0032
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0036
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0037
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0041
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0042
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0044
@@ -41,6 +44,20 @@ public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0016
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0017
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -79,6 +96,27 @@ theorem AArch32_TakePhysicalIRQException (L : FLaws)
     L) ( HaveEL L) ( ELUsingAArch32 L) ( IsInHost L) ( AArch32_EnterMonitorMode L) ( EL2Enabled L) (
     ThisInstrAddr L) ( undefined_ExceptionRecord L)
 
+theorem AArch32_CheckForSMCUndefOrTrap (L : FLaws)
+    : g_respF% AArch32_CheckForSMCUndefOrTrap :=
+  ok.ArmFull.Functions.AArch32_CheckForSMCUndefOrTrap L ( AArch64_CheckForSMCUndefOrTrap L) (
+    ExceptionSyndrome L) ( AArch32_TakeHypTrapException__1 L) ( HCR_read L) ( HaveEL L) (
+    ELUsingAArch32 L) ( EL2Enabled L) ( undefined_ExceptionRecord L)
+
+theorem AArch32_TakeHypTrapException (L : FLaws)
+    : g_respF% AArch32_TakeHypTrapException :=
+  ok.ArmFull.Functions.AArch32_TakeHypTrapException L ( ThisInstr L) (
+    AArch32_TakeHypTrapException__1 L) ( AArch32_SystemAccessTrapSyndrome L)
+
+theorem AArch32_CallSupervisor (L : FLaws)
+    : g_respF% AArch32_CallSupervisor :=
+  ok.ArmFull.Functions.AArch32_CallSupervisor L ( AArch32_CurrentCond L) ( AArch32_TakeSVCException
+    L) ( AArch32_GeneralExceptionsToAArch64 L) ( AArch64_CallSupervisor L) ( __UNKNOWN_bits L)
+
+theorem AArch32_CallHypervisor (L : FLaws)
+    : g_respF% AArch32_CallHypervisor :=
+  ok.ArmFull.Functions.AArch32_CallHypervisor L ( AArch64_CallHypervisor L) ( HaveEL L) (
+    ELUsingAArch32 L) ( AArch32_TakeHVCException L)
+
 theorem AArch32_TakeVirtualSErrorException (L : FLaws)
     : g_respF% AArch32_TakeVirtualSErrorException :=
   ok.ArmFull.Functions.AArch32_TakeVirtualSErrorException L ( ClearPendingVirtualSError L) (
@@ -108,9 +146,18 @@ theorem AArch64_CheckFPAdvSIMDTrap (L : FLaws)
   ok.ArmFull.Functions.AArch64_CheckFPAdvSIMDTrap L ( HaveEL L) ( EL3SDDUndef L) ( EL2Enabled L) (
     HaveVirtHostExt L) ( EL3SDDUndefPriority L) ( AArch64_AdvSIMDFPAccessTrap L)
 
+theorem AArch64_CheckCP15InstrCoarseTraps (L : FLaws)
+    : g_respF% AArch64_CheckCP15InstrCoarseTraps :=
+  ok.ArmFull.Functions.AArch64_CheckCP15InstrCoarseTraps L ( ELUsingAArch32 L) ( IsInHost L) (
+    HaveFeatTIDCP1 L) ( AArch64_AArch32SystemAccessTrap L) ( EL2Enabled L) ( __IMPDEF_boolean L)
+
 theorem AArch64_CheckForWFxTrap (L : FLaws)
     : g_respF% AArch64_CheckForWFxTrap :=
   ok.ArmFull.Functions.AArch64_CheckForWFxTrap L ( HaveEL L) ( AArch64_WFxTrap L) ( SCTLR_read__1 L)
+
+theorem AArch64_CheckPCAlignment (L : FLaws)
+    : g_respF% AArch64_CheckPCAlignment :=
+  ok.ArmFull.Functions.AArch64_CheckPCAlignment L ( ThisInstrAddr L) ( AArch64_PCAlignmentFault L)
 
 theorem ACCDATA_EL1_SysRegRead_6deec7bc548bcc31 (L : FLaws)
     : g_respF% ACCDATA_EL1_SysRegRead_6deec7bc548bcc31 :=
@@ -124,10 +171,83 @@ theorem ACCDATA_EL1_SysRegWrite_8e0ffec0877851f7 (L : FLaws)
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
     __IMPDEF_boolean L)
 
+theorem AMCNTENCLR0_EL0_SysRegRead_21074600beb00df2 (L : FLaws)
+    : g_respF% AMCNTENCLR0_EL0_SysRegRead_21074600beb00df2 :=
+  ok.ArmFull.Functions.AMCNTENCLR0_EL0_SysRegRead_21074600beb00df2 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem AMCNTENCLR1_EL0_SysRegRead_4cb38b40de21160e (L : FLaws)
+    : g_respF% AMCNTENCLR1_EL0_SysRegRead_4cb38b40de21160e :=
+  ok.ArmFull.Functions.AMCNTENCLR1_EL0_SysRegRead_4cb38b40de21160e L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem AMCNTENSET0_EL0_SysRegRead_df359e5215fe4ea4 (L : FLaws)
+    : g_respF% AMCNTENSET0_EL0_SysRegRead_df359e5215fe4ea4 :=
+  ok.ArmFull.Functions.AMCNTENSET0_EL0_SysRegRead_df359e5215fe4ea4 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem AMCNTENSET1_EL0_SysRegRead_d259e0efa9006177 (L : FLaws)
+    : g_respF% AMCNTENSET1_EL0_SysRegRead_d259e0efa9006177 :=
+  ok.ArmFull.Functions.AMCNTENSET1_EL0_SysRegRead_d259e0efa9006177 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem AMEVCNTR0_EL0_SysRegRead_a4167a2ccc34a8ca (L : FLaws)
+    : g_respF% AMEVCNTR0_EL0_SysRegRead_a4167a2ccc34a8ca :=
+  ok.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_a4167a2ccc34a8ca L ( EDSCR_read L) (
+    AMEVCNTR0_EL0_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMEVCNTR0_EL0_SysRegRead_cc9416b67c23e421 (L : FLaws)
+    : g_respF% AMEVCNTR0_EL0_SysRegRead_cc9416b67c23e421 :=
+  ok.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_cc9416b67c23e421 L ( EDSCR_read L) (
+    AMEVCNTR0_EL0_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMEVCNTR0_EL0_SysRegRead_d036784f50549cc8 (L : FLaws)
+    : g_respF% AMEVCNTR0_EL0_SysRegRead_d036784f50549cc8 :=
+  ok.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_d036784f50549cc8 L ( EDSCR_read L) (
+    AMEVCNTR0_EL0_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMEVCNTR0_EL0_SysRegRead_f7357452cbdf2767 (L : FLaws)
+    : g_respF% AMEVCNTR0_EL0_SysRegRead_f7357452cbdf2767 :=
+  ok.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_f7357452cbdf2767 L ( EDSCR_read L) (
+    AMEVCNTR0_EL0_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
 theorem AMAIR2_EL2_SysRegRead_c6e17744cc03d54f (L : FLaws)
     : g_respF% AMAIR2_EL2_SysRegRead_c6e17744cc03d54f :=
   ok.ArmFull.Functions.AMAIR2_EL2_SysRegRead_c6e17744cc03d54f L ( EDSCR_read L) ( X_set L) ( HaveEL
     L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMAIR2_EL2_SysRegWrite_1e7d4e25c1dcc572 (L : FLaws)
+    : g_respF% AMAIR2_EL2_SysRegWrite_1e7d4e25c1dcc572 :=
+  ok.ArmFull.Functions.AMAIR2_EL2_SysRegWrite_1e7d4e25c1dcc572 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMCFGR_EL0_SysRegRead_ec6dd3c706fcda64 (L : FLaws)
+    : g_respF% AMCFGR_EL0_SysRegRead_ec6dd3c706fcda64 :=
+  ok.ArmFull.Functions.AMCFGR_EL0_SysRegRead_ec6dd3c706fcda64 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMCG1IDR_EL0_SysRegRead_0dbcfa52be452f1c (L : FLaws)
+    : g_respF% AMCG1IDR_EL0_SysRegRead_0dbcfa52be452f1c :=
+  ok.ArmFull.Functions.AMCG1IDR_EL0_SysRegRead_0dbcfa52be452f1c L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMCGCR_EL0_SysRegRead_06267c37ea5fd2cb (L : FLaws)
+    : g_respF% AMCGCR_EL0_SysRegRead_06267c37ea5fd2cb :=
+  ok.ArmFull.Functions.AMCGCR_EL0_SysRegRead_06267c37ea5fd2cb L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMCR_EL0_SysRegRead_fe2573ba12b8cf16 (L : FLaws)
+    : g_respF% AMCR_EL0_SysRegRead_fe2573ba12b8cf16 :=
+  ok.ArmFull.Functions.AMCR_EL0_SysRegRead_fe2573ba12b8cf16 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
 
 theorem AArch64_S1Walk (L : FLaws)
     : g_respF% AArch64_S1Walk :=
@@ -192,6 +312,16 @@ theorem AFSR1_EL2_SysRegRead_a12c342eb9f7885a (L : FLaws)
 theorem AFSR1_EL2_SysRegWrite_a63eac436b30cded (L : FLaws)
     : g_respF% AFSR1_EL2_SysRegWrite_a63eac436b30cded :=
   ok.ArmFull.Functions.AFSR1_EL2_SysRegWrite_a63eac436b30cded L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem AMAIR_EL2_SysRegRead_8a38edf51a31f5e0 (L : FLaws)
+    : g_respF% AMAIR_EL2_SysRegRead_8a38edf51a31f5e0 :=
+  ok.ArmFull.Functions.AMAIR_EL2_SysRegRead_8a38edf51a31f5e0 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem AMAIR_EL2_SysRegWrite_4119e8051bae499e (L : FLaws)
+    : g_respF% AMAIR_EL2_SysRegWrite_4119e8051bae499e :=
+  ok.ArmFull.Functions.AMAIR_EL2_SysRegWrite_4119e8051bae499e L ( AArch64_SystemAccessTrap L) (
     EL2Enabled L) ( X_read L)
 
 theorem AMEVCNTR1_EL0_SysRegRead_0ca7d1c44e1352f0 (L : FLaws)
@@ -290,54 +420,6 @@ theorem AMEVCNTR1_EL0_SysRegRead_fb04d104547be6cf (L : FLaws)
     L) ( EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
     IsHighestEL L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem AMCNTENCLR0_EL0_SysRegRead_21074600beb00df2 (L : FLaws)
-    : g_respF% AMCNTENCLR0_EL0_SysRegRead_21074600beb00df2 :=
-  ok.ArmFull.Functions.AMCNTENCLR0_EL0_SysRegRead_21074600beb00df2 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem AMCNTENCLR1_EL0_SysRegRead_4cb38b40de21160e (L : FLaws)
-    : g_respF% AMCNTENCLR1_EL0_SysRegRead_4cb38b40de21160e :=
-  ok.ArmFull.Functions.AMCNTENCLR1_EL0_SysRegRead_4cb38b40de21160e L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem AMCNTENSET0_EL0_SysRegRead_df359e5215fe4ea4 (L : FLaws)
-    : g_respF% AMCNTENSET0_EL0_SysRegRead_df359e5215fe4ea4 :=
-  ok.ArmFull.Functions.AMCNTENSET0_EL0_SysRegRead_df359e5215fe4ea4 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem AMCNTENSET1_EL0_SysRegRead_d259e0efa9006177 (L : FLaws)
-    : g_respF% AMCNTENSET1_EL0_SysRegRead_d259e0efa9006177 :=
-  ok.ArmFull.Functions.AMCNTENSET1_EL0_SysRegRead_d259e0efa9006177 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem AMEVCNTR0_EL0_SysRegRead_a4167a2ccc34a8ca (L : FLaws)
-    : g_respF% AMEVCNTR0_EL0_SysRegRead_a4167a2ccc34a8ca :=
-  ok.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_a4167a2ccc34a8ca L ( EDSCR_read L) (
-    AMEVCNTR0_EL0_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
-    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMEVCNTR0_EL0_SysRegRead_cc9416b67c23e421 (L : FLaws)
-    : g_respF% AMEVCNTR0_EL0_SysRegRead_cc9416b67c23e421 :=
-  ok.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_cc9416b67c23e421 L ( EDSCR_read L) (
-    AMEVCNTR0_EL0_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
-    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMEVCNTR0_EL0_SysRegRead_d036784f50549cc8 (L : FLaws)
-    : g_respF% AMEVCNTR0_EL0_SysRegRead_d036784f50549cc8 :=
-  ok.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_d036784f50549cc8 L ( EDSCR_read L) (
-    AMEVCNTR0_EL0_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
-    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMEVCNTR0_EL0_SysRegRead_f7357452cbdf2767 (L : FLaws)
-    : g_respF% AMEVCNTR0_EL0_SysRegRead_f7357452cbdf2767 :=
-  ok.ArmFull.Functions.AMEVCNTR0_EL0_SysRegRead_f7357452cbdf2767 L ( EDSCR_read L) (
-    AMEVCNTR0_EL0_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
-    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
-
 theorem AMEVTYPER1_EL0_SysRegRead_02ccdb3991a6241f (L : FLaws)
     : g_respF% AMEVTYPER1_EL0_SysRegRead_02ccdb3991a6241f :=
   ok.ArmFull.Functions.AMEVTYPER1_EL0_SysRegRead_02ccdb3991a6241f L ( IsG1ActivityMonitorImplemented
@@ -434,6 +516,26 @@ theorem AMEVTYPER1_EL0_SysRegRead_d44d986d5aa5ac28 (L : FLaws)
     L) ( EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
     IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
+theorem AMEVTYPER0_EL0_SysRegRead_0cc4dde298f89021 (L : FLaws)
+    : g_respF% AMEVTYPER0_EL0_SysRegRead_0cc4dde298f89021 :=
+  ok.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_0cc4dde298f89021 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMEVTYPER0_EL0_SysRegRead_109f5242c6f95a4b (L : FLaws)
+    : g_respF% AMEVTYPER0_EL0_SysRegRead_109f5242c6f95a4b :=
+  ok.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_109f5242c6f95a4b L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMEVTYPER0_EL0_SysRegRead_141bbfd1d5e601d1 (L : FLaws)
+    : g_respF% AMEVTYPER0_EL0_SysRegRead_141bbfd1d5e601d1 :=
+  ok.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_141bbfd1d5e601d1 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMEVTYPER0_EL0_SysRegRead_4f032bbf168e91d3 (L : FLaws)
+    : g_respF% AMEVTYPER0_EL0_SysRegRead_4f032bbf168e91d3 :=
+  ok.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_4f032bbf168e91d3 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
 theorem APDAKeyHi_EL1_SysRegRead_6f8bf97afb0e465f (L : FLaws)
     : g_respF% APDAKeyHi_EL1_SysRegRead_6f8bf97afb0e465f :=
   ok.ArmFull.Functions.APDAKeyHi_EL1_SysRegRead_6f8bf97afb0e465f L ( EDSCR_read L) ( X_set L) (
@@ -505,71 +607,6 @@ theorem APGAKeyLo_EL1_SysRegWrite_8f5946d931efbfec (L : FLaws)
   ok.ArmFull.Functions.APGAKeyLo_EL1_SysRegWrite_8f5946d931efbfec L ( EDSCR_read L) ( HaveEL L) (
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
     __IMPDEF_boolean L)
-
-theorem AMAIR2_EL2_SysRegWrite_1e7d4e25c1dcc572 (L : FLaws)
-    : g_respF% AMAIR2_EL2_SysRegWrite_1e7d4e25c1dcc572 :=
-  ok.ArmFull.Functions.AMAIR2_EL2_SysRegWrite_1e7d4e25c1dcc572 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMCFGR_EL0_SysRegRead_ec6dd3c706fcda64 (L : FLaws)
-    : g_respF% AMCFGR_EL0_SysRegRead_ec6dd3c706fcda64 :=
-  ok.ArmFull.Functions.AMCFGR_EL0_SysRegRead_ec6dd3c706fcda64 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMCG1IDR_EL0_SysRegRead_0dbcfa52be452f1c (L : FLaws)
-    : g_respF% AMCG1IDR_EL0_SysRegRead_0dbcfa52be452f1c :=
-  ok.ArmFull.Functions.AMCG1IDR_EL0_SysRegRead_0dbcfa52be452f1c L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMCGCR_EL0_SysRegRead_06267c37ea5fd2cb (L : FLaws)
-    : g_respF% AMCGCR_EL0_SysRegRead_06267c37ea5fd2cb :=
-  ok.ArmFull.Functions.AMCGCR_EL0_SysRegRead_06267c37ea5fd2cb L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMCR_EL0_SysRegRead_fe2573ba12b8cf16 (L : FLaws)
-    : g_respF% AMCR_EL0_SysRegRead_fe2573ba12b8cf16 :=
-  ok.ArmFull.Functions.AMCR_EL0_SysRegRead_fe2573ba12b8cf16 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
-    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMEVTYPER0_EL0_SysRegRead_0cc4dde298f89021 (L : FLaws)
-    : g_respF% AMEVTYPER0_EL0_SysRegRead_0cc4dde298f89021 :=
-  ok.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_0cc4dde298f89021 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMEVTYPER0_EL0_SysRegRead_109f5242c6f95a4b (L : FLaws)
-    : g_respF% AMEVTYPER0_EL0_SysRegRead_109f5242c6f95a4b :=
-  ok.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_109f5242c6f95a4b L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMEVTYPER0_EL0_SysRegRead_141bbfd1d5e601d1 (L : FLaws)
-    : g_respF% AMEVTYPER0_EL0_SysRegRead_141bbfd1d5e601d1 :=
-  ok.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_141bbfd1d5e601d1 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMEVTYPER0_EL0_SysRegRead_4f032bbf168e91d3 (L : FLaws)
-    : g_respF% AMEVTYPER0_EL0_SysRegRead_4f032bbf168e91d3 :=
-  ok.ArmFull.Functions.AMEVTYPER0_EL0_SysRegRead_4f032bbf168e91d3 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMUSERENR_EL0_SysRegRead_72607d8d9c634200 (L : FLaws)
-    : g_respF% AMUSERENR_EL0_SysRegRead_72607d8d9c634200 :=
-  ok.ArmFull.Functions.AMUSERENR_EL0_SysRegRead_72607d8d9c634200 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMUSERENR_EL0_SysRegWrite_048ed8e6dc551988 (L : FLaws)
-    : g_respF% AMUSERENR_EL0_SysRegWrite_048ed8e6dc551988 :=
-  ok.ArmFull.Functions.AMUSERENR_EL0_SysRegWrite_048ed8e6dc551988 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem AMAIR_EL2_SysRegRead_8a38edf51a31f5e0 (L : FLaws)
-    : g_respF% AMAIR_EL2_SysRegRead_8a38edf51a31f5e0 :=
-  ok.ArmFull.Functions.AMAIR_EL2_SysRegRead_8a38edf51a31f5e0 L ( X_set L) ( AArch64_SystemAccessTrap
-    L) ( EL2Enabled L)
-
-theorem AMAIR_EL2_SysRegWrite_4119e8051bae499e (L : FLaws)
-    : g_respF% AMAIR_EL2_SysRegWrite_4119e8051bae499e :=
-  ok.ArmFull.Functions.AMAIR_EL2_SysRegWrite_4119e8051bae499e L ( AArch64_SystemAccessTrap L) (
-    EL2Enabled L) ( X_read L)
 
 theorem APIAKeyHi_EL1_SysRegRead_369091161dd81da7 (L : FLaws)
     : g_respF% APIAKeyHi_EL1_SysRegRead_369091161dd81da7 :=
@@ -901,6 +938,57 @@ theorem BRBSRC_EL1_SysRegRead_42de11a512022e40 (L : FLaws)
     L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
     __IMPDEF_boolean L)
 
+theorem AMUSERENR_EL0_SysRegRead_72607d8d9c634200 (L : FLaws)
+    : g_respF% AMUSERENR_EL0_SysRegRead_72607d8d9c634200 :=
+  ok.ArmFull.Functions.AMUSERENR_EL0_SysRegRead_72607d8d9c634200 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem AMUSERENR_EL0_SysRegWrite_048ed8e6dc551988 (L : FLaws)
+    : g_respF% AMUSERENR_EL0_SysRegWrite_048ed8e6dc551988 :=
+  ok.ArmFull.Functions.AMUSERENR_EL0_SysRegWrite_048ed8e6dc551988 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem BRBCR_EL2_SysRegRead_7a9e81b09ce79591 (L : FLaws)
+    : g_respF% BRBCR_EL2_SysRegRead_7a9e81b09ce79591 :=
+  ok.ArmFull.Functions.BRBCR_EL2_SysRegRead_7a9e81b09ce79591 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem BRBCR_EL2_SysRegWrite_df7df73141024675 (L : FLaws)
+    : g_respF% BRBCR_EL2_SysRegWrite_df7df73141024675 :=
+  ok.ArmFull.Functions.BRBCR_EL2_SysRegWrite_df7df73141024675 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem Auth (L : FLaws)
+    : g_respF% Auth :=
+  ok.ArmFull.Functions.Auth L ( HaveEnhancedPAC2 L) ( CalculateBottomPACBit L) ( HaveFPAC L) (
+    HaveFPACCombined L) ( EffectiveMTX L) ( ComputePAC L) ( EffectiveTBI L) (
+    AArch64_PACFailException L)
+
+theorem AddPACGA (L : FLaws)
+    : g_respF% AddPACGA :=
+  ok.ArmFull.Functions.AddPACGA L ( HaveEL L) ( EL3SDDUndef L) ( EL2Enabled L) ( ComputePAC L) (
+    TrapPACUse L) ( EL3SDDUndefPriority L)
+
+theorem AddPACDA (L : FLaws)
+    : g_respF% AddPACDA :=
+  ok.ArmFull.Functions.AddPACDA L ( AddPAC L) ( S1TranslationRegime__1 L) ( HaveEL L) ( EL3SDDUndef
+    L) ( EL2Enabled L) ( TrapPACUse L) ( EL3SDDUndefPriority L)
+
+theorem AddPACDB (L : FLaws)
+    : g_respF% AddPACDB :=
+  ok.ArmFull.Functions.AddPACDB L ( AddPAC L) ( S1TranslationRegime__1 L) ( HaveEL L) ( EL3SDDUndef
+    L) ( EL2Enabled L) ( TrapPACUse L) ( EL3SDDUndefPriority L)
+
+theorem AddPACIA (L : FLaws)
+    : g_respF% AddPACIA :=
+  ok.ArmFull.Functions.AddPACIA L ( AddPAC L) ( S1TranslationRegime__1 L) ( HaveEL L) ( EL3SDDUndef
+    L) ( EL2Enabled L) ( TrapPACUse L) ( EL3SDDUndefPriority L)
+
+theorem AddPACIB (L : FLaws)
+    : g_respF% AddPACIB :=
+  ok.ArmFull.Functions.AddPACIB L ( AddPAC L) ( S1TranslationRegime__1 L) ( HaveEL L) ( EL3SDDUndef
+    L) ( EL2Enabled L) ( TrapPACUse L) ( EL3SDDUndefPriority L)
+
 theorem BRBSRC_EL1_SysRegRead_442e3527ac440384 (L : FLaws)
     : g_respF% BRBSRC_EL1_SysRegRead_442e3527ac440384 :=
   ok.ArmFull.Functions.BRBSRC_EL1_SysRegRead_442e3527ac440384 L ( EDSCR_read L) ( X_set L) ( HaveEL
@@ -1014,47 +1102,6 @@ theorem BRBSRC_EL1_SysRegRead_a985e159abb6644f (L : FLaws)
   ok.ArmFull.Functions.BRBSRC_EL1_SysRegRead_a985e159abb6644f L ( EDSCR_read L) ( X_set L) ( HaveEL
     L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
     __IMPDEF_boolean L)
-
-theorem BRBCR_EL2_SysRegRead_7a9e81b09ce79591 (L : FLaws)
-    : g_respF% BRBCR_EL2_SysRegRead_7a9e81b09ce79591 :=
-  ok.ArmFull.Functions.BRBCR_EL2_SysRegRead_7a9e81b09ce79591 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem BRBCR_EL2_SysRegWrite_df7df73141024675 (L : FLaws)
-    : g_respF% BRBCR_EL2_SysRegWrite_df7df73141024675 :=
-  ok.ArmFull.Functions.BRBCR_EL2_SysRegWrite_df7df73141024675 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem Auth (L : FLaws)
-    : g_respF% Auth :=
-  ok.ArmFull.Functions.Auth L ( HaveEnhancedPAC2 L) ( CalculateBottomPACBit L) ( HaveFPAC L) (
-    HaveFPACCombined L) ( EffectiveMTX L) ( ComputePAC L) ( EffectiveTBI L) (
-    AArch64_PACFailException L)
-
-theorem AddPACGA (L : FLaws)
-    : g_respF% AddPACGA :=
-  ok.ArmFull.Functions.AddPACGA L ( HaveEL L) ( EL3SDDUndef L) ( EL2Enabled L) ( ComputePAC L) (
-    TrapPACUse L) ( EL3SDDUndefPriority L)
-
-theorem AddPACDA (L : FLaws)
-    : g_respF% AddPACDA :=
-  ok.ArmFull.Functions.AddPACDA L ( AddPAC L) ( S1TranslationRegime__1 L) ( HaveEL L) ( EL3SDDUndef
-    L) ( EL2Enabled L) ( TrapPACUse L) ( EL3SDDUndefPriority L)
-
-theorem AddPACDB (L : FLaws)
-    : g_respF% AddPACDB :=
-  ok.ArmFull.Functions.AddPACDB L ( AddPAC L) ( S1TranslationRegime__1 L) ( HaveEL L) ( EL3SDDUndef
-    L) ( EL2Enabled L) ( TrapPACUse L) ( EL3SDDUndefPriority L)
-
-theorem AddPACIA (L : FLaws)
-    : g_respF% AddPACIA :=
-  ok.ArmFull.Functions.AddPACIA L ( AddPAC L) ( S1TranslationRegime__1 L) ( HaveEL L) ( EL3SDDUndef
-    L) ( EL2Enabled L) ( TrapPACUse L) ( EL3SDDUndefPriority L)
-
-theorem AddPACIB (L : FLaws)
-    : g_respF% AddPACIB :=
-  ok.ArmFull.Functions.AddPACIB L ( AddPAC L) ( S1TranslationRegime__1 L) ( HaveEL L) ( EL3SDDUndef
-    L) ( EL2Enabled L) ( TrapPACUse L) ( EL3SDDUndefPriority L)
 
 theorem BRBSRC_EL1_SysRegRead_b1d7d5499745f113 (L : FLaws)
     : g_respF% BRBSRC_EL1_SysRegRead_b1d7d5499745f113 :=
@@ -1352,16 +1399,6 @@ theorem CNTP_TVAL_EL0_SysRegWrite_eccdee10d8c7f39e (L : FLaws)
   ok.ArmFull.Functions.CNTP_TVAL_EL0_SysRegWrite_eccdee10d8c7f39e L ( PhysicalCountInt L) (
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
 
-theorem CPTR_EL2_SysRegRead_70f3036b7ed095c4 (L : FLaws)
-    : g_respF% CPTR_EL2_SysRegRead_70f3036b7ed095c4 :=
-  ok.ArmFull.Functions.CPTR_EL2_SysRegRead_70f3036b7ed095c4 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
-    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem CPTR_EL2_SysRegWrite_26c85eb30bcb8d19 (L : FLaws)
-    : g_respF% CPTR_EL2_SysRegWrite_26c85eb30bcb8d19 :=
-  ok.ArmFull.Functions.CPTR_EL2_SysRegWrite_26c85eb30bcb8d19 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
-
 theorem CNTVCT_EL0_SysRegRead_1d562372e622baf9 (L : FLaws)
     : g_respF% CNTVCT_EL0_SysRegRead_1d562372e622baf9 :=
   ok.ArmFull.Functions.CNTVCT_EL0_SysRegRead_1d562372e622baf9 L ( PhysicalCountInt L) ( X_set L) (
@@ -1380,16 +1417,6 @@ theorem CNTP_TVAL_EL0_SysRegRead_65dd187dcad1babf (L : FLaws)
 theorem CNTP_TVAL_EL0_SysRegWrite_4aac8466b90febf7 (L : FLaws)
     : g_respF% CNTP_TVAL_EL0_SysRegWrite_4aac8466b90febf7 :=
   ok.ArmFull.Functions.CNTP_TVAL_EL0_SysRegWrite_4aac8466b90febf7 L ( PhysicalCountInt L) (
-    ELUsingAArch32 L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L)
-
-theorem CNTV_TVAL_EL0_SysRegRead_f682815b8c52312a (L : FLaws)
-    : g_respF% CNTV_TVAL_EL0_SysRegRead_f682815b8c52312a :=
-  ok.ArmFull.Functions.CNTV_TVAL_EL0_SysRegRead_f682815b8c52312a L ( PhysicalCountInt L) ( X_set L)
-    ( ELUsingAArch32 L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( __UNKNOWN_bits L)
-
-theorem CNTV_TVAL_EL0_SysRegWrite_1d3b2670e7bc3a02 (L : FLaws)
-    : g_respF% CNTV_TVAL_EL0_SysRegWrite_1d3b2670e7bc3a02 :=
-  ok.ArmFull.Functions.CNTV_TVAL_EL0_SysRegWrite_1d3b2670e7bc3a02 L ( PhysicalCountInt L) (
     ELUsingAArch32 L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L)
 
 theorem CNTHPS_CTL_EL2_SysRegWrite_c59654dd3579a2a6 (L : FLaws)
@@ -1459,16 +1486,6 @@ theorem CFP_RCTX_SysOpsWrite_c7a3d5c0c069ede1 (L : FLaws)
   ok.ArmFull.Functions.CFP_RCTX_SysOpsWrite_c7a3d5c0c069ede1 L ( AArch64_RestrictPrediction L) (
     HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
 
-theorem COSP_RCTX_SysOpsWrite_575f6b74afb13f3b (L : FLaws)
-    : g_respF% COSP_RCTX_SysOpsWrite_575f6b74afb13f3b :=
-  ok.ArmFull.Functions.COSP_RCTX_SysOpsWrite_575f6b74afb13f3b L ( AArch64_RestrictPrediction L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
-
-theorem CPP_RCTX_SysOpsWrite_40a73711d28892b9 (L : FLaws)
-    : g_respF% CPP_RCTX_SysOpsWrite_40a73711d28892b9 :=
-  ok.ArmFull.Functions.CPP_RCTX_SysOpsWrite_40a73711d28892b9 L ( AArch64_RestrictPrediction L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
-
 theorem CCSIDR_EL1_SysRegRead_5f1582fb2f446af0 (L : FLaws)
     : g_respF% CCSIDR_EL1_SysRegRead_5f1582fb2f446af0 :=
   ok.ArmFull.Functions.CCSIDR_EL1_SysRegRead_5f1582fb2f446af0 L ( X_set L) ( HaveEL L) (
@@ -1477,21 +1494,6 @@ theorem CCSIDR_EL1_SysRegRead_5f1582fb2f446af0 (L : FLaws)
 theorem CLIDR_EL1_SysRegRead_e5c2643fd321419d (L : FLaws)
     : g_respF% CLIDR_EL1_SysRegRead_e5c2643fd321419d :=
   ok.ArmFull.Functions.CLIDR_EL1_SysRegRead_e5c2643fd321419d L ( X_set L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
-
-theorem CSSELR_EL1_SysRegRead_5913225fc951e4d2 (L : FLaws)
-    : g_respF% CSSELR_EL1_SysRegRead_5913225fc951e4d2 :=
-  ok.ArmFull.Functions.CSSELR_EL1_SysRegRead_5913225fc951e4d2 L ( X_set L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
-
-theorem CSSELR_EL1_SysRegWrite_cd9c3d82f382498a (L : FLaws)
-    : g_respF% CSSELR_EL1_SysRegWrite_cd9c3d82f382498a :=
-  ok.ArmFull.Functions.CSSELR_EL1_SysRegWrite_cd9c3d82f382498a L ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
-
-theorem CTR_EL0_SysRegRead_17103694dd49566e (L : FLaws)
-    : g_respF% CTR_EL0_SysRegRead_17103694dd49566e :=
-  ok.ArmFull.Functions.CTR_EL0_SysRegRead_17103694dd49566e L ( X_set L) ( HaveEL L) (
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
 
 theorem CCSIDR2_EL1_SysRegRead_7161997c851583ee (L : FLaws)
@@ -1518,10 +1520,6 @@ theorem CNTPS_CVAL_EL1_SysRegWrite_0efe14958ca47dee (L : FLaws)
     : g_respF% CNTPS_CVAL_EL1_SysRegWrite_0efe14958ca47dee :=
   ok.ArmFull.Functions.CNTPS_CVAL_EL1_SysRegWrite_0efe14958ca47dee L ( HaveEL L) (
     AArch64_SystemAccessTrap L) ( X_read L)
-
-theorem CheckGCSSTREnabled (L : FLaws)
-    : g_respF% CheckGCSSTREnabled :=
-  ok.ArmFull.Functions.CheckGCSSTREnabled L ( GCSSTRTrapException L) ( HaveEL L) ( EL2Enabled L)
 
 theorem CNTKCTL_EL1_SysRegRead_dfa3587117fd7e6d (L : FLaws)
     : g_respF% CNTKCTL_EL1_SysRegRead_dfa3587117fd7e6d :=
@@ -1607,21 +1605,6 @@ theorem CNTHV_CVAL_EL2_SysRegWrite_a0eabf75b26da37c (L : FLaws)
     : g_respF% CNTHV_CVAL_EL2_SysRegWrite_a0eabf75b26da37c :=
   ok.ArmFull.Functions.CNTHV_CVAL_EL2_SysRegWrite_a0eabf75b26da37c L ( AArch64_SystemAccessTrap L) (
     EL2Enabled L) ( X_read L)
-
-theorem CONTEXTIDR_EL2_SysRegRead_dc0e6b987e373678 (L : FLaws)
-    : g_respF% CONTEXTIDR_EL2_SysRegRead_dc0e6b987e373678 :=
-  ok.ArmFull.Functions.CONTEXTIDR_EL2_SysRegRead_dc0e6b987e373678 L ( X_set L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L)
-
-theorem CONTEXTIDR_EL2_SysRegWrite_8c6e5eeae39e62ee (L : FLaws)
-    : g_respF% CONTEXTIDR_EL2_SysRegWrite_8c6e5eeae39e62ee :=
-  ok.ArmFull.Functions.CONTEXTIDR_EL2_SysRegWrite_8c6e5eeae39e62ee L ( AArch64_SystemAccessTrap L) (
-    EL2Enabled L) ( X_read L)
-
-theorem CheckLDST64BEnabled (L : FLaws)
-    : g_respF% CheckLDST64BEnabled :=
-  ok.ArmFull.Functions.CheckLDST64BEnabled L ( IsHCRXEL2Enabled L) ( IsInHost L) ( EL2Enabled L) (
-    LDST64BTrap L)
 
 theorem DBGBCR_EL1_SysRegRead_0eb0d62ea2fda071 (L : FLaws)
     : g_respF% DBGBCR_EL1_SysRegRead_0eb0d62ea2fda071 :=
@@ -1831,6 +1814,137 @@ theorem DBGBCR_EL1_SysRegWrite_ffdc1fc8f6c7fc45 (L : FLaws)
     EffectiveMDSELR_EL1_BANK L) ( Halt L) ( HaveEL L) ( HaltingAllowed L) ( AArch64_SystemAccessTrap
     L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
 
+theorem DBGAUTHSTATUS_EL1_SysRegRead_d85001e86a493d96 (L : FLaws)
+    : g_respF% DBGAUTHSTATUS_EL1_SysRegRead_d85001e86a493d96 :=
+  ok.ArmFull.Functions.DBGAUTHSTATUS_EL1_SysRegRead_d85001e86a493d96 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem CPTR_EL2_SysRegRead_70f3036b7ed095c4 (L : FLaws)
+    : g_respF% CPTR_EL2_SysRegRead_70f3036b7ed095c4 :=
+  ok.ArmFull.Functions.CPTR_EL2_SysRegRead_70f3036b7ed095c4 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem CPTR_EL2_SysRegWrite_26c85eb30bcb8d19 (L : FLaws)
+    : g_respF% CPTR_EL2_SysRegWrite_26c85eb30bcb8d19 :=
+  ok.ArmFull.Functions.CPTR_EL2_SysRegWrite_26c85eb30bcb8d19 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem CNTV_TVAL_EL0_SysRegRead_f682815b8c52312a (L : FLaws)
+    : g_respF% CNTV_TVAL_EL0_SysRegRead_f682815b8c52312a :=
+  ok.ArmFull.Functions.CNTV_TVAL_EL0_SysRegRead_f682815b8c52312a L ( PhysicalCountInt L) ( X_set L)
+    ( ELUsingAArch32 L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( __UNKNOWN_bits L)
+
+theorem CNTV_TVAL_EL0_SysRegWrite_1d3b2670e7bc3a02 (L : FLaws)
+    : g_respF% CNTV_TVAL_EL0_SysRegWrite_1d3b2670e7bc3a02 :=
+  ok.ArmFull.Functions.CNTV_TVAL_EL0_SysRegWrite_1d3b2670e7bc3a02 L ( PhysicalCountInt L) (
+    ELUsingAArch32 L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L)
+
+theorem CheckSPAlignment (L : FLaws)
+    : g_respF% CheckSPAlignment :=
+  ok.ArmFull.Functions.CheckSPAlignment L ( AArch64_SPAlignmentFault L) ( SP_read L) ( SCTLR_read__1
+    L)
+
+theorem COSP_RCTX_SysOpsWrite_575f6b74afb13f3b (L : FLaws)
+    : g_respF% COSP_RCTX_SysOpsWrite_575f6b74afb13f3b :=
+  ok.ArmFull.Functions.COSP_RCTX_SysOpsWrite_575f6b74afb13f3b L ( AArch64_RestrictPrediction L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
+
+theorem CPP_RCTX_SysOpsWrite_40a73711d28892b9 (L : FLaws)
+    : g_respF% CPP_RCTX_SysOpsWrite_40a73711d28892b9 :=
+  ok.ArmFull.Functions.CPP_RCTX_SysOpsWrite_40a73711d28892b9 L ( AArch64_RestrictPrediction L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
+
+theorem CSSELR_EL1_SysRegRead_5913225fc951e4d2 (L : FLaws)
+    : g_respF% CSSELR_EL1_SysRegRead_5913225fc951e4d2 :=
+  ok.ArmFull.Functions.CSSELR_EL1_SysRegRead_5913225fc951e4d2 L ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem CSSELR_EL1_SysRegWrite_cd9c3d82f382498a (L : FLaws)
+    : g_respF% CSSELR_EL1_SysRegWrite_cd9c3d82f382498a :=
+  ok.ArmFull.Functions.CSSELR_EL1_SysRegWrite_cd9c3d82f382498a L ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
+
+theorem CTR_EL0_SysRegRead_17103694dd49566e (L : FLaws)
+    : g_respF% CTR_EL0_SysRegRead_17103694dd49566e :=
+  ok.ArmFull.Functions.CTR_EL0_SysRegRead_17103694dd49566e L ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem CheckOriginalSVEEnabled (L : FLaws)
+    : g_respF% CheckOriginalSVEEnabled :=
+  ok.ArmFull.Functions.CheckOriginalSVEEnabled L ( SVEAccessTrap L) ( HaveSVE L) ( HaveEL L) (
+    EL3SDDUndef L) ( IsInHost L) ( EL2Enabled L) ( HaveVirtHostExt L) ( EL3SDDUndefPriority L) (
+    AArch64_AdvSIMDFPAccessTrap L)
+
+theorem CheckSMEAccess (L : FLaws)
+    : g_respF% CheckSMEAccess :=
+  ok.ArmFull.Functions.CheckSMEAccess L ( SMEAccessTrap L) ( HaveEL L) ( IsInHost L) ( EL2Enabled L)
+    ( HaveVirtHostExt L)
+
+theorem CheckSMEEnabled (L : FLaws)
+    : g_respF% CheckSMEEnabled :=
+  ok.ArmFull.Functions.CheckSMEEnabled L ( SMEAccessTrap L) ( HaveEL L) ( IsInHost L) ( EL2Enabled
+    L) ( HaveVirtHostExt L) ( AArch64_AdvSIMDFPAccessTrap L)
+
+theorem DACR32_EL2_SysRegRead_7553854be98ecb11 (L : FLaws)
+    : g_respF% DACR32_EL2_SysRegRead_7553854be98ecb11 :=
+  ok.ArmFull.Functions.DACR32_EL2_SysRegRead_7553854be98ecb11 L ( HaveAArch32EL L) ( X_set L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L)
+
+theorem DACR32_EL2_SysRegWrite_94b89018206732e0 (L : FLaws)
+    : g_respF% DACR32_EL2_SysRegWrite_94b89018206732e0 :=
+  ok.ArmFull.Functions.DACR32_EL2_SysRegWrite_94b89018206732e0 L ( HaveAArch32EL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L)
+
+theorem CheckST64BV0Enabled (L : FLaws)
+    : g_respF% CheckST64BV0Enabled :=
+  ok.ArmFull.Functions.CheckST64BV0Enabled L ( IsHCRXEL2Enabled L) ( HaveEL L) ( EL3SDDUndef L) (
+    IsInHost L) ( EL2Enabled L) ( LDST64BTrap L) ( EL3SDDUndefPriority L)
+
+theorem CheckSMEZT0Enabled (L : FLaws)
+    : g_respF% CheckSMEZT0Enabled :=
+  ok.ArmFull.Functions.CheckSMEZT0Enabled L ( SMEAccessTrap L) ( HaveEL L) ( IsInHost L) (
+    EL2Enabled L)
+
+theorem CheckGCSSTREnabled (L : FLaws)
+    : g_respF% CheckGCSSTREnabled :=
+  ok.ArmFull.Functions.CheckGCSSTREnabled L ( GCSSTRTrapException L) ( HaveEL L) ( EL2Enabled L)
+
+theorem CONTEXTIDR_EL2_SysRegRead_dc0e6b987e373678 (L : FLaws)
+    : g_respF% CONTEXTIDR_EL2_SysRegRead_dc0e6b987e373678 :=
+  ok.ArmFull.Functions.CONTEXTIDR_EL2_SysRegRead_dc0e6b987e373678 L ( X_set L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L)
+
+theorem CONTEXTIDR_EL2_SysRegWrite_8c6e5eeae39e62ee (L : FLaws)
+    : g_respF% CONTEXTIDR_EL2_SysRegWrite_8c6e5eeae39e62ee :=
+  ok.ArmFull.Functions.CONTEXTIDR_EL2_SysRegWrite_8c6e5eeae39e62ee L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem DAIF_SysRegRead_102c97f1f2780854 (L : FLaws)
+    : g_respF% DAIF_SysRegRead_102c97f1f2780854 :=
+  ok.ArmFull.Functions.DAIF_SysRegRead_102c97f1f2780854 L ( X_set L) ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L)
+
+theorem DAIF_SysRegWrite_523f21b562245414 (L : FLaws)
+    : g_respF% DAIF_SysRegWrite_523f21b562245414 :=
+  ok.ArmFull.Functions.DAIF_SysRegWrite_523f21b562245414 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem CheckSoftwareStep (L : FLaws)
+    : g_respF% CheckSoftwareStep :=
+  ok.ArmFull.Functions.CheckSoftwareStep L ( AArch64_SoftwareStepException L) ( ELUsingAArch32 L) (
+    DebugTarget L) ( AArch64_GenerateDebugExceptions L)
+
+theorem CheckLDST64BEnabled (L : FLaws)
+    : g_respF% CheckLDST64BEnabled :=
+  ok.ArmFull.Functions.CheckLDST64BEnabled L ( IsHCRXEL2Enabled L) ( IsInHost L) ( EL2Enabled L) (
+    LDST64BTrap L)
+
+theorem CheckST64BVEnabled (L : FLaws)
+    : g_respF% CheckST64BVEnabled :=
+  ok.ArmFull.Functions.CheckST64BVEnabled L ( IsHCRXEL2Enabled L) ( IsInHost L) ( EL2Enabled L) (
+    LDST64BTrap L)
+
 theorem DBGBVR_EL1_SysRegRead_08fe9aa719e4e44c (L : FLaws)
     : g_respF% DBGBVR_EL1_SysRegRead_08fe9aa719e4e44c :=
   ok.ArmFull.Functions.DBGBVR_EL1_SysRegRead_08fe9aa719e4e44c L ( EDSCR_read L) (
@@ -1967,68 +2081,6 @@ theorem DBGBVR_EL1_SysRegWrite_55cdacc69a298806 (L : FLaws)
     EffectiveMDSELR_EL1_BANK L) ( Halt L) ( HaveEL L) ( HaltingAllowed L) ( AArch64_SystemAccessTrap
     L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem DBGAUTHSTATUS_EL1_SysRegRead_d85001e86a493d96 (L : FLaws)
-    : g_respF% DBGAUTHSTATUS_EL1_SysRegRead_d85001e86a493d96 :=
-  ok.ArmFull.Functions.DBGAUTHSTATUS_EL1_SysRegRead_d85001e86a493d96 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem CheckSPAlignment (L : FLaws)
-    : g_respF% CheckSPAlignment :=
-  ok.ArmFull.Functions.CheckSPAlignment L ( AArch64_SPAlignmentFault L) ( SP_read L) ( SCTLR_read__1
-    L)
-
-theorem CheckOriginalSVEEnabled (L : FLaws)
-    : g_respF% CheckOriginalSVEEnabled :=
-  ok.ArmFull.Functions.CheckOriginalSVEEnabled L ( SVEAccessTrap L) ( HaveSVE L) ( HaveEL L) (
-    EL3SDDUndef L) ( IsInHost L) ( EL2Enabled L) ( HaveVirtHostExt L) ( EL3SDDUndefPriority L) (
-    AArch64_AdvSIMDFPAccessTrap L)
-
-theorem CheckSMEAccess (L : FLaws)
-    : g_respF% CheckSMEAccess :=
-  ok.ArmFull.Functions.CheckSMEAccess L ( SMEAccessTrap L) ( HaveEL L) ( IsInHost L) ( EL2Enabled L)
-    ( HaveVirtHostExt L)
-
-theorem CheckSMEEnabled (L : FLaws)
-    : g_respF% CheckSMEEnabled :=
-  ok.ArmFull.Functions.CheckSMEEnabled L ( SMEAccessTrap L) ( HaveEL L) ( IsInHost L) ( EL2Enabled
-    L) ( HaveVirtHostExt L) ( AArch64_AdvSIMDFPAccessTrap L)
-
-theorem DACR32_EL2_SysRegRead_7553854be98ecb11 (L : FLaws)
-    : g_respF% DACR32_EL2_SysRegRead_7553854be98ecb11 :=
-  ok.ArmFull.Functions.DACR32_EL2_SysRegRead_7553854be98ecb11 L ( HaveAArch32EL L) ( X_set L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L)
-
-theorem DACR32_EL2_SysRegWrite_94b89018206732e0 (L : FLaws)
-    : g_respF% DACR32_EL2_SysRegWrite_94b89018206732e0 :=
-  ok.ArmFull.Functions.DACR32_EL2_SysRegWrite_94b89018206732e0 L ( HaveAArch32EL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L)
-
-theorem CheckST64BV0Enabled (L : FLaws)
-    : g_respF% CheckST64BV0Enabled :=
-  ok.ArmFull.Functions.CheckST64BV0Enabled L ( IsHCRXEL2Enabled L) ( HaveEL L) ( EL3SDDUndef L) (
-    IsInHost L) ( EL2Enabled L) ( LDST64BTrap L) ( EL3SDDUndefPriority L)
-
-theorem CheckSMEZT0Enabled (L : FLaws)
-    : g_respF% CheckSMEZT0Enabled :=
-  ok.ArmFull.Functions.CheckSMEZT0Enabled L ( SMEAccessTrap L) ( HaveEL L) ( IsInHost L) (
-    EL2Enabled L)
-
-theorem DAIF_SysRegRead_102c97f1f2780854 (L : FLaws)
-    : g_respF% DAIF_SysRegRead_102c97f1f2780854 :=
-  ok.ArmFull.Functions.DAIF_SysRegRead_102c97f1f2780854 L ( X_set L) ( AArch64_SystemAccessTrap L) (
-    EL2Enabled L)
-
-theorem DAIF_SysRegWrite_523f21b562245414 (L : FLaws)
-    : g_respF% DAIF_SysRegWrite_523f21b562245414 :=
-  ok.ArmFull.Functions.DAIF_SysRegWrite_523f21b562245414 L ( AArch64_SystemAccessTrap L) (
-    EL2Enabled L) ( X_read L)
-
-theorem CheckST64BVEnabled (L : FLaws)
-    : g_respF% CheckST64BVEnabled :=
-  ok.ArmFull.Functions.CheckST64BVEnabled L ( IsHCRXEL2Enabled L) ( IsInHost L) ( EL2Enabled L) (
-    LDST64BTrap L)
-
 theorem DBGBVR_EL1_SysRegWrite_5c1b36bf1cfddcd3 (L : FLaws)
     : g_respF% DBGBVR_EL1_SysRegWrite_5c1b36bf1cfddcd3 :=
   ok.ArmFull.Functions.DBGBVR_EL1_SysRegWrite_5c1b36bf1cfddcd3 L ( EDSCR_read L) (
@@ -2100,6 +2152,35 @@ theorem DBGBVR_EL1_SysRegWrite_ff943c25599ed8a6 (L : FLaws)
   ok.ArmFull.Functions.DBGBVR_EL1_SysRegWrite_ff943c25599ed8a6 L ( EDSCR_read L) (
     EffectiveMDSELR_EL1_BANK L) ( Halt L) ( HaveEL L) ( HaltingAllowed L) ( AArch64_SystemAccessTrap
     L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a (L : FLaws)
+    : g_respF% DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a :=
+  ok.ArmFull.Functions.DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem DBGCLAIMCLR_EL1_SysRegWrite_9e17f03f8d2d5748 (L : FLaws)
+    : g_respF% DBGCLAIMCLR_EL1_SysRegWrite_9e17f03f8d2d5748 :=
+  ok.ArmFull.Functions.DBGCLAIMCLR_EL1_SysRegWrite_9e17f03f8d2d5748 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 (L : FLaws)
+    : g_respF% DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 :=
+  ok.ArmFull.Functions.DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem DBGCLAIMSET_EL1_SysRegWrite_ebe44f0b96496255 (L : FLaws)
+    : g_respF% DBGCLAIMSET_EL1_SysRegWrite_ebe44f0b96496255 :=
+  ok.ArmFull.Functions.DBGCLAIMSET_EL1_SysRegWrite_ebe44f0b96496255 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf (L : FLaws)
+    : g_respF% DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf :=
+  ok.ArmFull.Functions.DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf L ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L)
 
 theorem DBGWCR_EL1_SysRegRead_0d4001a88a9206f8 (L : FLaws)
     : g_respF% DBGWCR_EL1_SysRegRead_0d4001a88a9206f8 :=
@@ -2475,29 +2556,11 @@ theorem DBGWVR_EL1_SysRegWrite_91254f0a6285bce0 (L : FLaws)
     EffectiveMDSELR_EL1_BANK L) ( Halt L) ( HaveEL L) ( HaltingAllowed L) ( AArch64_SystemAccessTrap
     L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a (L : FLaws)
-    : g_respF% DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a :=
-  ok.ArmFull.Functions.DBGCLAIMCLR_EL1_SysRegRead_ffbb497475eb383a L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem DBGCLAIMCLR_EL1_SysRegWrite_9e17f03f8d2d5748 (L : FLaws)
-    : g_respF% DBGCLAIMCLR_EL1_SysRegWrite_9e17f03f8d2d5748 :=
-  ok.ArmFull.Functions.DBGCLAIMCLR_EL1_SysRegWrite_9e17f03f8d2d5748 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 (L : FLaws)
-    : g_respF% DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 :=
-  ok.ArmFull.Functions.DBGCLAIMSET_EL1_SysRegRead_e478959c32681458 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem DBGCLAIMSET_EL1_SysRegWrite_ebe44f0b96496255 (L : FLaws)
-    : g_respF% DBGCLAIMSET_EL1_SysRegWrite_ebe44f0b96496255 :=
-  ok.ArmFull.Functions.DBGCLAIMSET_EL1_SysRegWrite_ebe44f0b96496255 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem DBGWVR_EL1_SysRegWrite_9a9c86f74847526f (L : FLaws)
+    : g_respF% DBGWVR_EL1_SysRegWrite_9a9c86f74847526f :=
+  ok.ArmFull.Functions.DBGWVR_EL1_SysRegWrite_9a9c86f74847526f L ( EDSCR_read L) (
+    EffectiveMDSELR_EL1_BANK L) ( Halt L) ( HaveEL L) ( HaltingAllowed L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
 
 theorem DBGPRCR_EL1_SysRegRead_cbb37eb996d3a77c (L : FLaws)
     : g_respF% DBGPRCR_EL1_SysRegRead_cbb37eb996d3a77c :=
@@ -2533,21 +2596,10 @@ theorem DBGDTR_EL0_SysRegWrite_a660c15660434176 (L : FLaws)
   ok.ArmFull.Functions.DBGDTR_EL0_SysRegWrite_a660c15660434176 L ( DBGDTR_EL0_write L) ( HaveEL L) (
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L)
 
-theorem DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf (L : FLaws)
-    : g_respF% DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf :=
-  ok.ArmFull.Functions.DBGDTRRX_EL0_SysRegRead_54d73d4619fa5dbf L ( X_set L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L)
-
 theorem DBGDTRTX_EL0_SysRegWrite_b44ad1253b524254 (L : FLaws)
     : g_respF% DBGDTRTX_EL0_SysRegWrite_b44ad1253b524254 :=
   ok.ArmFull.Functions.DBGDTRTX_EL0_SysRegWrite_b44ad1253b524254 L ( HaveEL L) (
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L)
-
-theorem DBGWVR_EL1_SysRegWrite_9a9c86f74847526f (L : FLaws)
-    : g_respF% DBGWVR_EL1_SysRegWrite_9a9c86f74847526f :=
-  ok.ArmFull.Functions.DBGWVR_EL1_SysRegWrite_9a9c86f74847526f L ( EDSCR_read L) (
-    EffectiveMDSELR_EL1_BANK L) ( Halt L) ( HaveEL L) ( HaltingAllowed L) ( AArch64_SystemAccessTrap
-    L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
 
 theorem DBGWVR_EL1_SysRegWrite_b09d023fdf3ab695 (L : FLaws)
     : g_respF% DBGWVR_EL1_SysRegWrite_b09d023fdf3ab695 :=
@@ -2669,6 +2721,32 @@ theorem ERXMISC2_EL1_SysRegRead_6ed4c8d1911e048a (L : FLaws)
     HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
     __IMPDEF_boolean L)
 
+theorem ELR_EL2_SysRegWrite_428ab6f83a3c959c (L : FLaws)
+    : g_respF% ELR_EL2_SysRegWrite_428ab6f83a3c959c :=
+  ok.ArmFull.Functions.ELR_EL2_SysRegWrite_428ab6f83a3c959c L ( EXLOCKException L) (
+    GetCurrentEXLOCKEN L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) (
+    X_read L) ( Halted L)
+
+theorem ELR_EL3_SysRegWrite_95989f8c3fc9cabc (L : FLaws)
+    : g_respF% ELR_EL3_SysRegWrite_95989f8c3fc9cabc :=
+  ok.ArmFull.Functions.ELR_EL3_SysRegWrite_95989f8c3fc9cabc L ( EXLOCKException L) (
+    GetCurrentEXLOCKEN L) ( IsFeatureImplemented L) ( X_read L) ( Halted L)
+
+theorem DVP_RCTX_SysOpsWrite_a4d7cddd32aa439c (L : FLaws)
+    : g_respF% DVP_RCTX_SysOpsWrite_a4d7cddd32aa439c :=
+  ok.ArmFull.Functions.DVP_RCTX_SysOpsWrite_a4d7cddd32aa439c L ( AArch64_RestrictPrediction L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
+
+theorem DCZID_EL0_SysRegRead_9bb2971f34b1558f (L : FLaws)
+    : g_respF% DCZID_EL0_SysRegRead_9bb2971f34b1558f :=
+  ok.ArmFull.Functions.DCZID_EL0_SysRegRead_9bb2971f34b1558f L ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem ELR_EL2_SysRegRead_98b7799847de6b3f (L : FLaws)
+    : g_respF% ELR_EL2_SysRegRead_98b7799847de6b3f :=
+  ok.ArmFull.Functions.ELR_EL2_SysRegRead_98b7799847de6b3f L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
 theorem ERXMISC2_EL1_SysRegWrite_f9de127bf1e8564c (L : FLaws)
     : g_respF% ERXMISC2_EL1_SysRegWrite_f9de127bf1e8564c :=
   ok.ArmFull.Functions.ERXMISC2_EL1_SysRegWrite_f9de127bf1e8564c L ( EDSCR_read L) ( HaveEL L) (
@@ -2729,6 +2807,30 @@ theorem ERXSTATUS_EL1_SysRegWrite_1a78a129cb7959a2 (L : FLaws)
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
     __IMPDEF_boolean L)
 
+theorem GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 (L : FLaws)
+    : g_respF% GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 :=
+  ok.ArmFull.Functions.GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem GCSCRE0_EL1_SysRegWrite_23a06c4b91079e78 (L : FLaws)
+    : g_respF% GCSCRE0_EL1_SysRegWrite_23a06c4b91079e78 :=
+  ok.ArmFull.Functions.GCSCRE0_EL1_SysRegWrite_23a06c4b91079e78 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 (L : FLaws)
+    : g_respF% GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 :=
+  ok.ArmFull.Functions.GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem GCSPR_EL0_SysRegWrite_5641ca6b298c3087 (L : FLaws)
+    : g_respF% GCSPR_EL0_SysRegWrite_5641ca6b298c3087 :=
+  ok.ArmFull.Functions.GCSPR_EL0_SysRegWrite_5641ca6b298c3087 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
 theorem FPCR_SysRegRead_48b824e8174adfc0 (L : FLaws)
     : g_respF% FPCR_SysRegRead_48b824e8174adfc0 :=
   ok.ArmFull.Functions.FPCR_SysRegRead_48b824e8174adfc0 L ( EDSCR_read L) ( X_set L) ( HaveEL L) (
@@ -2751,31 +2853,50 @@ theorem FPEXC32_EL2_SysRegWrite_5a68dce0d934d834 (L : FLaws)
     ( __set_FPEXC32_EL2 L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) (
     Halted L) ( __IMPDEF_boolean L)
 
-theorem ELR_EL2_SysRegWrite_428ab6f83a3c959c (L : FLaws)
-    : g_respF% ELR_EL2_SysRegWrite_428ab6f83a3c959c :=
-  ok.ArmFull.Functions.ELR_EL2_SysRegWrite_428ab6f83a3c959c L ( EXLOCKException L) (
-    GetCurrentEXLOCKEN L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) (
-    X_read L) ( Halted L)
+theorem FPSR_SysRegRead_f0c8f9b942affbc0 (L : FLaws)
+    : g_respF% FPSR_SysRegRead_f0c8f9b942affbc0 :=
+  ok.ArmFull.Functions.FPSR_SysRegRead_f0c8f9b942affbc0 L ( EDSCR_read L) ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem ELR_EL3_SysRegWrite_95989f8c3fc9cabc (L : FLaws)
-    : g_respF% ELR_EL3_SysRegWrite_95989f8c3fc9cabc :=
-  ok.ArmFull.Functions.ELR_EL3_SysRegWrite_95989f8c3fc9cabc L ( EXLOCKException L) (
-    GetCurrentEXLOCKEN L) ( IsFeatureImplemented L) ( X_read L) ( Halted L)
+theorem FPSR_SysRegWrite_d0a803d1b7d0c76d (L : FLaws)
+    : g_respF% FPSR_SysRegWrite_d0a803d1b7d0c76d :=
+  ok.ArmFull.Functions.FPSR_SysRegWrite_d0a803d1b7d0c76d L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem DVP_RCTX_SysOpsWrite_a4d7cddd32aa439c (L : FLaws)
-    : g_respF% DVP_RCTX_SysOpsWrite_a4d7cddd32aa439c :=
-  ok.ArmFull.Functions.DVP_RCTX_SysOpsWrite_a4d7cddd32aa439c L ( AArch64_RestrictPrediction L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
+theorem GCR_EL1_SysRegRead_62bd5315db9a2829 (L : FLaws)
+    : g_respF% GCR_EL1_SysRegRead_62bd5315db9a2829 :=
+  ok.ArmFull.Functions.GCR_EL1_SysRegRead_62bd5315db9a2829 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem DCZID_EL0_SysRegRead_9bb2971f34b1558f (L : FLaws)
-    : g_respF% DCZID_EL0_SysRegRead_9bb2971f34b1558f :=
-  ok.ArmFull.Functions.DCZID_EL0_SysRegRead_9bb2971f34b1558f L ( X_set L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+theorem GCR_EL1_SysRegWrite_f456e3e42b53d94b (L : FLaws)
+    : g_respF% GCR_EL1_SysRegWrite_f456e3e42b53d94b :=
+  ok.ArmFull.Functions.GCR_EL1_SysRegWrite_f456e3e42b53d94b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem ELR_EL2_SysRegRead_98b7799847de6b3f (L : FLaws)
-    : g_respF% ELR_EL2_SysRegRead_98b7799847de6b3f :=
-  ok.ArmFull.Functions.ELR_EL2_SysRegRead_98b7799847de6b3f L ( X_set L) ( AArch64_SystemAccessTrap
-    L) ( EL2Enabled L)
+theorem GCSCR_EL2_SysRegRead_cc7b26a3631eab6f (L : FLaws)
+    : g_respF% GCSCR_EL2_SysRegRead_cc7b26a3631eab6f :=
+  ok.ArmFull.Functions.GCSCR_EL2_SysRegRead_cc7b26a3631eab6f L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem GCSCR_EL2_SysRegWrite_69ee046b6f0cd4a2 (L : FLaws)
+    : g_respF% GCSCR_EL2_SysRegWrite_69ee046b6f0cd4a2 :=
+  ok.ArmFull.Functions.GCSCR_EL2_SysRegWrite_69ee046b6f0cd4a2 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem GCSPR_EL2_SysRegRead_9daadab9c1c453f3 (L : FLaws)
+    : g_respF% GCSPR_EL2_SysRegRead_9daadab9c1c453f3 :=
+  ok.ArmFull.Functions.GCSPR_EL2_SysRegRead_9daadab9c1c453f3 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem GCSPR_EL2_SysRegWrite_f0fb2104021e0393 (L : FLaws)
+    : g_respF% GCSPR_EL2_SysRegWrite_f0fb2104021e0393 :=
+  ok.ArmFull.Functions.GCSPR_EL2_SysRegWrite_f0fb2104021e0393 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem GMID_EL1_SysRegRead_df65333e6c977d08 (L : FLaws)
+    : g_respF% GMID_EL1_SysRegRead_df65333e6c977d08 :=
+  ok.ArmFull.Functions.GMID_EL1_SysRegRead_df65333e6c977d08 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L)
 
 theorem ESR_EL1_SysRegRead_0503f2c5949dd1a4 (L : FLaws)
     : g_respF% ESR_EL1_SysRegRead_0503f2c5949dd1a4 :=
@@ -2795,6 +2916,16 @@ theorem FAR_EL2_SysRegRead_49254d82e8554d12 (L : FLaws)
 theorem FAR_EL2_SysRegWrite_81edbabe253f2359 (L : FLaws)
     : g_respF% FAR_EL2_SysRegWrite_81edbabe253f2359 :=
   ok.ArmFull.Functions.FAR_EL2_SysRegWrite_81edbabe253f2359 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem HACR_EL2_SysRegRead_d6fb34f6f0d841c4 (L : FLaws)
+    : g_respF% HACR_EL2_SysRegRead_d6fb34f6f0d841c4 :=
+  ok.ArmFull.Functions.HACR_EL2_SysRegRead_d6fb34f6f0d841c4 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem HACR_EL2_SysRegWrite_a6347b2f3c503b39 (L : FLaws)
+    : g_respF% HACR_EL2_SysRegWrite_a6347b2f3c503b39 :=
+  ok.ArmFull.Functions.HACR_EL2_SysRegWrite_a6347b2f3c503b39 L ( AArch64_SystemAccessTrap L) (
     EL2Enabled L) ( X_read L)
 
 theorem ICC_IGRPEN0_EL1_SysRegRead_5872e0ee48947240 (L : FLaws)
@@ -2820,30 +2951,6 @@ theorem ICC_IGRPEN1_EL1_SysRegWrite_a249f92f5cac95a3 (L : FLaws)
   ok.ArmFull.Functions.ICC_IGRPEN1_EL1_SysRegWrite_a249f92f5cac95a3 L ( EDSCR_read L) (
     ICC_SRE_EL1_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( ICC_IGRPEN1_EL1_write L) (
     EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 (L : FLaws)
-    : g_respF% GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 :=
-  ok.ArmFull.Functions.GCSCRE0_EL1_SysRegRead_0250ee8c94b04721 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem GCSCRE0_EL1_SysRegWrite_23a06c4b91079e78 (L : FLaws)
-    : g_respF% GCSCRE0_EL1_SysRegWrite_23a06c4b91079e78 :=
-  ok.ArmFull.Functions.GCSCRE0_EL1_SysRegWrite_23a06c4b91079e78 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 (L : FLaws)
-    : g_respF% GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 :=
-  ok.ArmFull.Functions.GCSPR_EL0_SysRegRead_eb4ca18a2cca83d6 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem GCSPR_EL0_SysRegWrite_5641ca6b298c3087 (L : FLaws)
-    : g_respF% GCSPR_EL0_SysRegWrite_5641ca6b298c3087 :=
-  ok.ArmFull.Functions.GCSPR_EL0_SysRegWrite_5641ca6b298c3087 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
 
 theorem ICC_AP0R_EL1_SysRegRead_c5e122be1753fb85 (L : FLaws)
     : g_respF% ICC_AP0R_EL1_SysRegRead_c5e122be1753fb85 :=
@@ -2917,60 +3024,57 @@ theorem ICC_HPPIR1_EL1_SysRegRead_49e183ca83eb8361 (L : FLaws)
     ICC_SRE_EL1_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
     Halted L) ( __IMPDEF_boolean L)
 
-theorem FPSR_SysRegRead_f0c8f9b942affbc0 (L : FLaws)
-    : g_respF% FPSR_SysRegRead_f0c8f9b942affbc0 :=
-  ok.ArmFull.Functions.FPSR_SysRegRead_f0c8f9b942affbc0 L ( EDSCR_read L) ( X_set L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+theorem ICC_PMR_EL1_SysRegRead_538510958f22076c (L : FLaws)
+    : g_respF% ICC_PMR_EL1_SysRegRead_538510958f22076c :=
+  ok.ArmFull.Functions.ICC_PMR_EL1_SysRegRead_538510958f22076c L ( EDSCR_read L) ( ICC_SRE_EL1_read
+    L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) (
+    __IMPDEF_boolean L)
 
-theorem FPSR_SysRegWrite_d0a803d1b7d0c76d (L : FLaws)
-    : g_respF% FPSR_SysRegWrite_d0a803d1b7d0c76d :=
-  ok.ArmFull.Functions.FPSR_SysRegWrite_d0a803d1b7d0c76d L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+theorem ICC_PMR_EL1_SysRegWrite_4d3a3fb3d6e1e44e (L : FLaws)
+    : g_respF% ICC_PMR_EL1_SysRegWrite_4d3a3fb3d6e1e44e :=
+  ok.ArmFull.Functions.ICC_PMR_EL1_SysRegWrite_4d3a3fb3d6e1e44e L ( EDSCR_read L) ( ICC_SRE_EL1_read
+    L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
 
-theorem GCR_EL1_SysRegRead_62bd5315db9a2829 (L : FLaws)
-    : g_respF% GCR_EL1_SysRegRead_62bd5315db9a2829 :=
-  ok.ArmFull.Functions.GCR_EL1_SysRegRead_62bd5315db9a2829 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
-    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+theorem ICC_RPR_EL1_SysRegRead_ed1234736c835707 (L : FLaws)
+    : g_respF% ICC_RPR_EL1_SysRegRead_ed1234736c835707 :=
+  ok.ArmFull.Functions.ICC_RPR_EL1_SysRegRead_ed1234736c835707 L ( EDSCR_read L) ( ICC_SRE_EL1_read
+    L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) (
+    __IMPDEF_boolean L)
 
-theorem GCR_EL1_SysRegWrite_f456e3e42b53d94b (L : FLaws)
-    : g_respF% GCR_EL1_SysRegWrite_f456e3e42b53d94b :=
-  ok.ArmFull.Functions.GCR_EL1_SysRegWrite_f456e3e42b53d94b L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+theorem ICC_SGI0R_EL1_SysRegWrite_97ea36eebda9c84c (L : FLaws)
+    : g_respF% ICC_SGI0R_EL1_SysRegWrite_97ea36eebda9c84c :=
+  ok.ArmFull.Functions.ICC_SGI0R_EL1_SysRegWrite_97ea36eebda9c84c L ( EDSCR_read L) (
+    ICC_SRE_EL1_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) (
+    Halted L) ( __IMPDEF_boolean L)
 
-theorem GCSCR_EL2_SysRegRead_cc7b26a3631eab6f (L : FLaws)
-    : g_respF% GCSCR_EL2_SysRegRead_cc7b26a3631eab6f :=
-  ok.ArmFull.Functions.GCSCR_EL2_SysRegRead_cc7b26a3631eab6f L ( EDSCR_read L) ( X_set L) ( HaveEL
+theorem ICC_SGI1R_EL1_SysRegWrite_bd688469b6075cd1 (L : FLaws)
+    : g_respF% ICC_SGI1R_EL1_SysRegWrite_bd688469b6075cd1 :=
+  ok.ArmFull.Functions.ICC_SGI1R_EL1_SysRegWrite_bd688469b6075cd1 L ( EDSCR_read L) (
+    ICC_SRE_EL1_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) (
+    Halted L) ( __IMPDEF_boolean L)
+
+theorem ICC_SRE_EL1_SysRegRead_66e16dcbec736265 (L : FLaws)
+    : g_respF% ICC_SRE_EL1_SysRegRead_66e16dcbec736265 :=
+  ok.ArmFull.Functions.ICC_SRE_EL1_SysRegRead_66e16dcbec736265 L ( EDSCR_read L) ( ICC_SRE_EL1_read
+    L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem ICC_SRE_EL1_SysRegWrite_b4fd95205f21b2e7 (L : FLaws)
+    : g_respF% ICC_SRE_EL1_SysRegWrite_b4fd95205f21b2e7 :=
+  ok.ArmFull.Functions.ICC_SRE_EL1_SysRegWrite_b4fd95205f21b2e7 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ICC_SRE_EL1_write L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem ICC_SRE_EL2_SysRegRead_7b340e47907381fb (L : FLaws)
+    : g_respF% ICC_SRE_EL2_SysRegRead_7b340e47907381fb :=
+  ok.ArmFull.Functions.ICC_SRE_EL2_SysRegRead_7b340e47907381fb L ( EDSCR_read L) ( X_set L) ( HaveEL
     L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem GCSCR_EL2_SysRegWrite_69ee046b6f0cd4a2 (L : FLaws)
-    : g_respF% GCSCR_EL2_SysRegWrite_69ee046b6f0cd4a2 :=
-  ok.ArmFull.Functions.GCSCR_EL2_SysRegWrite_69ee046b6f0cd4a2 L ( EDSCR_read L) ( HaveEL L) (
+theorem ICC_SRE_EL2_SysRegWrite_84bc0d6cdc7c9072 (L : FLaws)
+    : g_respF% ICC_SRE_EL2_SysRegWrite_84bc0d6cdc7c9072 :=
+  ok.ArmFull.Functions.ICC_SRE_EL2_SysRegWrite_84bc0d6cdc7c9072 L ( EDSCR_read L) ( HaveEL L) (
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem GCSPR_EL2_SysRegRead_9daadab9c1c453f3 (L : FLaws)
-    : g_respF% GCSPR_EL2_SysRegRead_9daadab9c1c453f3 :=
-  ok.ArmFull.Functions.GCSPR_EL2_SysRegRead_9daadab9c1c453f3 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem GCSPR_EL2_SysRegWrite_f0fb2104021e0393 (L : FLaws)
-    : g_respF% GCSPR_EL2_SysRegWrite_f0fb2104021e0393 :=
-  ok.ArmFull.Functions.GCSPR_EL2_SysRegWrite_f0fb2104021e0393 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem GMID_EL1_SysRegRead_df65333e6c977d08 (L : FLaws)
-    : g_respF% GMID_EL1_SysRegRead_df65333e6c977d08 :=
-  ok.ArmFull.Functions.GMID_EL1_SysRegRead_df65333e6c977d08 L ( X_set L) ( AArch64_SystemAccessTrap
-    L) ( EL2Enabled L) ( IsFeatureImplemented L)
-
-theorem HACR_EL2_SysRegRead_d6fb34f6f0d841c4 (L : FLaws)
-    : g_respF% HACR_EL2_SysRegRead_d6fb34f6f0d841c4 :=
-  ok.ArmFull.Functions.HACR_EL2_SysRegRead_d6fb34f6f0d841c4 L ( X_set L) ( AArch64_SystemAccessTrap
-    L) ( EL2Enabled L)
-
-theorem HACR_EL2_SysRegWrite_a6347b2f3c503b39 (L : FLaws)
-    : g_respF% HACR_EL2_SysRegWrite_a6347b2f3c503b39 :=
-  ok.ArmFull.Functions.HACR_EL2_SysRegWrite_a6347b2f3c503b39 L ( AArch64_SystemAccessTrap L) (
-    EL2Enabled L) ( X_read L)
 
 theorem HPFAR_EL2_SysRegRead_9238fb9a3f4fb1bb (L : FLaws)
     : g_respF% HPFAR_EL2_SysRegRead_9238fb9a3f4fb1bb :=
@@ -2981,6 +3085,16 @@ theorem HPFAR_EL2_SysRegWrite_cc86ce0a0fcde19a (L : FLaws)
     : g_respF% HPFAR_EL2_SysRegWrite_cc86ce0a0fcde19a :=
   ok.ArmFull.Functions.HPFAR_EL2_SysRegWrite_cc86ce0a0fcde19a L ( AArch64_SystemAccessTrap L) (
     EL2Enabled L) ( X_read L)
+
+theorem ICH_EISR_EL2_SysRegRead_b94071bbed7793e6 (L : FLaws)
+    : g_respF% ICH_EISR_EL2_SysRegRead_b94071bbed7793e6 :=
+  ok.ArmFull.Functions.ICH_EISR_EL2_SysRegRead_b94071bbed7793e6 L ( X_set L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L)
+
+theorem ICH_ELRSR_EL2_SysRegRead_f3283fecb3432702 (L : FLaws)
+    : g_respF% ICH_ELRSR_EL2_SysRegRead_f3283fecb3432702 :=
+  ok.ArmFull.Functions.ICH_ELRSR_EL2_SysRegRead_f3283fecb3432702 L ( X_set L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L)
 
 theorem ICC_CTLR_EL3_SysRegRead_7a137fb26d669941 (L : FLaws)
     : g_respF% ICC_CTLR_EL3_SysRegRead_7a137fb26d669941 :=
@@ -3056,60 +3170,6 @@ theorem LORSA_EL1_SysRegWrite_8563a4250c047bc4 (L : FLaws)
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
     __IMPDEF_boolean L)
 
-theorem MDSELR_EL1_SysRegRead_793ed69a5a9eaab3 (L : FLaws)
-    : g_respF% MDSELR_EL1_SysRegRead_793ed69a5a9eaab3 :=
-  ok.ArmFull.Functions.MDSELR_EL1_SysRegRead_793ed69a5a9eaab3 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem MDSELR_EL1_SysRegWrite_96ef452973a846b6 (L : FLaws)
-    : g_respF% MDSELR_EL1_SysRegWrite_96ef452973a846b6 :=
-  ok.ArmFull.Functions.MDSELR_EL1_SysRegWrite_96ef452973a846b6 L ( __set_MDSELR_EL1 L) ( EDSCR_read
-    L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read
-    L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem ICC_PMR_EL1_SysRegRead_538510958f22076c (L : FLaws)
-    : g_respF% ICC_PMR_EL1_SysRegRead_538510958f22076c :=
-  ok.ArmFull.Functions.ICC_PMR_EL1_SysRegRead_538510958f22076c L ( EDSCR_read L) ( ICC_SRE_EL1_read
-    L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem ICC_PMR_EL1_SysRegWrite_4d3a3fb3d6e1e44e (L : FLaws)
-    : g_respF% ICC_PMR_EL1_SysRegWrite_4d3a3fb3d6e1e44e :=
-  ok.ArmFull.Functions.ICC_PMR_EL1_SysRegWrite_4d3a3fb3d6e1e44e L ( EDSCR_read L) ( ICC_SRE_EL1_read
-    L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem ICC_RPR_EL1_SysRegRead_ed1234736c835707 (L : FLaws)
-    : g_respF% ICC_RPR_EL1_SysRegRead_ed1234736c835707 :=
-  ok.ArmFull.Functions.ICC_RPR_EL1_SysRegRead_ed1234736c835707 L ( EDSCR_read L) ( ICC_SRE_EL1_read
-    L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem ICC_SGI0R_EL1_SysRegWrite_97ea36eebda9c84c (L : FLaws)
-    : g_respF% ICC_SGI0R_EL1_SysRegWrite_97ea36eebda9c84c :=
-  ok.ArmFull.Functions.ICC_SGI0R_EL1_SysRegWrite_97ea36eebda9c84c L ( EDSCR_read L) (
-    ICC_SRE_EL1_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) (
-    Halted L) ( __IMPDEF_boolean L)
-
-theorem ICC_SGI1R_EL1_SysRegWrite_bd688469b6075cd1 (L : FLaws)
-    : g_respF% ICC_SGI1R_EL1_SysRegWrite_bd688469b6075cd1 :=
-  ok.ArmFull.Functions.ICC_SGI1R_EL1_SysRegWrite_bd688469b6075cd1 L ( EDSCR_read L) (
-    ICC_SRE_EL1_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) (
-    Halted L) ( __IMPDEF_boolean L)
-
-theorem ICC_SRE_EL1_SysRegRead_66e16dcbec736265 (L : FLaws)
-    : g_respF% ICC_SRE_EL1_SysRegRead_66e16dcbec736265 :=
-  ok.ArmFull.Functions.ICC_SRE_EL1_SysRegRead_66e16dcbec736265 L ( EDSCR_read L) ( ICC_SRE_EL1_read
-    L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem ICC_SRE_EL1_SysRegWrite_b4fd95205f21b2e7 (L : FLaws)
-    : g_respF% ICC_SRE_EL1_SysRegWrite_b4fd95205f21b2e7 :=
-  ok.ArmFull.Functions.ICC_SRE_EL1_SysRegWrite_b4fd95205f21b2e7 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ICC_SRE_EL1_write L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
-
 theorem ICV_BPR1_EL1_SysRegRead_3b949083543338aa (L : FLaws)
     : g_respF% ICV_BPR1_EL1_SysRegRead_3b949083543338aa :=
   ok.ArmFull.Functions.ICV_BPR1_EL1_SysRegRead_3b949083543338aa L ( EDSCR_read L) ( ICC_SRE_EL1_read
@@ -3152,120 +3212,9 @@ theorem ICV_NMIAR1_EL1_SysRegRead_fc1b7cc86475bbcb (L : FLaws)
     ICC_SRE_EL1_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
     Halted L) ( __IMPDEF_boolean L)
 
-theorem ICC_SRE_EL2_SysRegRead_7b340e47907381fb (L : FLaws)
-    : g_respF% ICC_SRE_EL2_SysRegRead_7b340e47907381fb :=
-  ok.ArmFull.Functions.ICC_SRE_EL2_SysRegRead_7b340e47907381fb L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem ICC_SRE_EL2_SysRegWrite_84bc0d6cdc7c9072 (L : FLaws)
-    : g_respF% ICC_SRE_EL2_SysRegWrite_84bc0d6cdc7c9072 :=
-  ok.ArmFull.Functions.ICC_SRE_EL2_SysRegWrite_84bc0d6cdc7c9072 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem MAIR2_EL2_SysRegRead_88d9ce00117fb633 (L : FLaws)
-    : g_respF% MAIR2_EL2_SysRegRead_88d9ce00117fb633 :=
-  ok.ArmFull.Functions.MAIR2_EL2_SysRegRead_88d9ce00117fb633 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem MAIR2_EL2_SysRegWrite_e772542d41ef21f4 (L : FLaws)
-    : g_respF% MAIR2_EL2_SysRegWrite_e772542d41ef21f4 :=
-  ok.ArmFull.Functions.MAIR2_EL2_SysRegWrite_e772542d41ef21f4 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem MDCCINT_EL1_SysRegRead_8ab11d15362084e3 (L : FLaws)
-    : g_respF% MDCCINT_EL1_SysRegRead_8ab11d15362084e3 :=
-  ok.ArmFull.Functions.MDCCINT_EL1_SysRegRead_8ab11d15362084e3 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem MDCCINT_EL1_SysRegWrite_fbfdab04982e8c96 (L : FLaws)
-    : g_respF% MDCCINT_EL1_SysRegWrite_fbfdab04982e8c96 :=
-  ok.ArmFull.Functions.MDCCINT_EL1_SysRegWrite_fbfdab04982e8c96 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( Halted
-    L) ( __IMPDEF_boolean L)
-
-theorem MDCCSR_EL0_SysRegRead_01ce581683168bc2 (L : FLaws)
-    : g_respF% MDCCSR_EL0_SysRegRead_01ce581683168bc2 :=
-  ok.ArmFull.Functions.MDCCSR_EL0_SysRegRead_01ce581683168bc2 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem MDCR_EL2_SysRegRead_b8f16b372834c035 (L : FLaws)
-    : g_respF% MDCR_EL2_SysRegRead_b8f16b372834c035 :=
-  ok.ArmFull.Functions.MDCR_EL2_SysRegRead_b8f16b372834c035 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
-    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem MDCR_EL2_SysRegWrite_b68bb751a2e2a82d (L : FLaws)
-    : g_respF% MDCR_EL2_SysRegWrite_b68bb751a2e2a82d :=
-  ok.ArmFull.Functions.MDCR_EL2_SysRegWrite_b68bb751a2e2a82d L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem MDRAR_EL1_SysRegRead_9bbd6b527037e7d1 (L : FLaws)
-    : g_respF% MDRAR_EL1_SysRegRead_9bbd6b527037e7d1 :=
-  ok.ArmFull.Functions.MDRAR_EL1_SysRegRead_9bbd6b527037e7d1 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
-
-theorem MECID_A0_EL2_SysRegRead_d1ae9fcf467da39c (L : FLaws)
-    : g_respF% MECID_A0_EL2_SysRegRead_d1ae9fcf467da39c :=
-  ok.ArmFull.Functions.MECID_A0_EL2_SysRegRead_d1ae9fcf467da39c L ( IsCurrentSecurityState L) (
-    EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem MECID_A0_EL2_SysRegWrite_c9ecd55f732bd0ad (L : FLaws)
-    : g_respF% MECID_A0_EL2_SysRegWrite_c9ecd55f732bd0ad :=
-  ok.ArmFull.Functions.MECID_A0_EL2_SysRegWrite_c9ecd55f732bd0ad L ( IsCurrentSecurityState L) (
-    EDSCR_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem MECID_A1_EL2_SysRegRead_c4456c8d850c3339 (L : FLaws)
-    : g_respF% MECID_A1_EL2_SysRegRead_c4456c8d850c3339 :=
-  ok.ArmFull.Functions.MECID_A1_EL2_SysRegRead_c4456c8d850c3339 L ( IsCurrentSecurityState L) (
-    EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem MECID_A1_EL2_SysRegWrite_bc98456a1287bbce (L : FLaws)
-    : g_respF% MECID_A1_EL2_SysRegWrite_bc98456a1287bbce :=
-  ok.ArmFull.Functions.MECID_A1_EL2_SysRegWrite_bc98456a1287bbce L ( IsCurrentSecurityState L) (
-    EDSCR_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem MECID_P0_EL2_SysRegRead_63d80c0de4f28c1a (L : FLaws)
-    : g_respF% MECID_P0_EL2_SysRegRead_63d80c0de4f28c1a :=
-  ok.ArmFull.Functions.MECID_P0_EL2_SysRegRead_63d80c0de4f28c1a L ( IsCurrentSecurityState L) (
-    EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem MECID_P0_EL2_SysRegWrite_e612f6294b4993e5 (L : FLaws)
-    : g_respF% MECID_P0_EL2_SysRegWrite_e612f6294b4993e5 :=
-  ok.ArmFull.Functions.MECID_P0_EL2_SysRegWrite_e612f6294b4993e5 L ( IsCurrentSecurityState L) (
-    EDSCR_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem MECID_P1_EL2_SysRegRead_7875ab7fe28cd25b (L : FLaws)
-    : g_respF% MECID_P1_EL2_SysRegRead_7875ab7fe28cd25b :=
-  ok.ArmFull.Functions.MECID_P1_EL2_SysRegRead_7875ab7fe28cd25b L ( IsCurrentSecurityState L) (
-    EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem MECID_P1_EL2_SysRegWrite_3807276157365bf3 (L : FLaws)
-    : g_respF% MECID_P1_EL2_SysRegWrite_3807276157365bf3 :=
-  ok.ArmFull.Functions.MECID_P1_EL2_SysRegWrite_3807276157365bf3 L ( IsCurrentSecurityState L) (
-    EDSCR_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
-
-theorem MPAM0_EL1_SysRegRead_26602bb382f28735 (L : FLaws)
-    : g_respF% MPAM0_EL1_SysRegRead_26602bb382f28735 :=
-  ok.ArmFull.Functions.MPAM0_EL1_SysRegRead_26602bb382f28735 L ( EDSCR_read L) ( MPAM3_EL3_read L) (
-    X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L)
-
 theorem ISR_EL1_SysRegRead_9452dc797f0bae53 (L : FLaws)
     : g_respF% ISR_EL1_SysRegRead_9452dc797f0bae53 :=
   ok.ArmFull.Functions.ISR_EL1_SysRegRead_9452dc797f0bae53 L ( X_set L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
-
-theorem MIDR_EL1_SysRegRead_5aac357d91bc3b98 (L : FLaws)
-    : g_respF% MIDR_EL1_SysRegRead_5aac357d91bc3b98 :=
-  ok.ArmFull.Functions.MIDR_EL1_SysRegRead_5aac357d91bc3b98 L ( X_set L) ( HaveEL L) (
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
 
 theorem ID_AA64ISAR2_EL1_SysRegRead_c585336ab0c39b5d (L : FLaws)
@@ -3459,16 +3408,6 @@ theorem IFSR32_EL2_SysRegWrite_a0242d47ef5c27a4 (L : FLaws)
   ok.ArmFull.Functions.IFSR32_EL2_SysRegWrite_a0242d47ef5c27a4 L ( HaveAArch32EL L) (
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L)
 
-theorem ICH_EISR_EL2_SysRegRead_b94071bbed7793e6 (L : FLaws)
-    : g_respF% ICH_EISR_EL2_SysRegRead_b94071bbed7793e6 :=
-  ok.ArmFull.Functions.ICH_EISR_EL2_SysRegRead_b94071bbed7793e6 L ( X_set L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L)
-
-theorem ICH_ELRSR_EL2_SysRegRead_f3283fecb3432702 (L : FLaws)
-    : g_respF% ICH_ELRSR_EL2_SysRegRead_f3283fecb3432702 :=
-  ok.ArmFull.Functions.ICH_ELRSR_EL2_SysRegRead_f3283fecb3432702 L ( X_set L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L)
-
 theorem ICH_MISR_EL2_SysRegRead_c4aa5214cb9e1506 (L : FLaws)
     : g_respF% ICH_MISR_EL2_SysRegRead_c4aa5214cb9e1506 :=
   ok.ArmFull.Functions.ICH_MISR_EL2_SysRegRead_c4aa5214cb9e1506 L ( X_set L) (
@@ -3478,22 +3417,6 @@ theorem ICH_VTR_EL2_SysRegRead_35151b955e524a69 (L : FLaws)
     : g_respF% ICH_VTR_EL2_SysRegRead_35151b955e524a69 :=
   ok.ArmFull.Functions.ICH_VTR_EL2_SysRegRead_35151b955e524a69 L ( X_set L) (
     AArch64_SystemAccessTrap L) ( EL2Enabled L)
-
-theorem MAIR_EL2_SysRegRead_c37e0065b9939c9e (L : FLaws)
-    : g_respF% MAIR_EL2_SysRegRead_c37e0065b9939c9e :=
-  ok.ArmFull.Functions.MAIR_EL2_SysRegRead_c37e0065b9939c9e L ( X_set L) ( AArch64_SystemAccessTrap
-    L) ( EL2Enabled L)
-
-theorem MAIR_EL2_SysRegWrite_c3f5f844df66ccc8 (L : FLaws)
-    : g_respF% MAIR_EL2_SysRegWrite_c3f5f844df66ccc8 :=
-  ok.ArmFull.Functions.MAIR_EL2_SysRegWrite_c3f5f844df66ccc8 L ( AArch64_SystemAccessTrap L) (
-    EL2Enabled L) ( X_read L)
-
-theorem PMCR_EL0_SysRegRead_e26571c3d63ff1ee (L : FLaws)
-    : g_respF% PMCR_EL0_SysRegRead_e26571c3d63ff1ee :=
-  ok.ArmFull.Functions.PMCR_EL0_SysRegRead_e26571c3d63ff1ee L ( EDSCR_read L) ( X_set L) ( HaveEL L)
-    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( __get_PMCR_EL0 L) ( IsFeatureImplemented L) (
-    Halted L) ( __IMPDEF_boolean L)
 
 theorem PAR_EL1_SysRegRead128_8206ac7c9b0eef57 (L : FLaws)
     : g_respF% PAR_EL1_SysRegRead128_8206ac7c9b0eef57 :=
@@ -3506,6 +3429,331 @@ theorem PAR_EL1_SysRegWrite128_e67f3244d494abe6 (L : FLaws)
   ok.ArmFull.Functions.PAR_EL1_SysRegWrite128_e67f3244d494abe6 L ( PAR_EL1_write L) ( EDSCR_read L)
     ( IsHCRXEL2Enabled L) ( PAR_EL1_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
     L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem MDSELR_EL1_SysRegRead_793ed69a5a9eaab3 (L : FLaws)
+    : g_respF% MDSELR_EL1_SysRegRead_793ed69a5a9eaab3 :=
+  ok.ArmFull.Functions.MDSELR_EL1_SysRegRead_793ed69a5a9eaab3 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MDSELR_EL1_SysRegWrite_96ef452973a846b6 (L : FLaws)
+    : g_respF% MDSELR_EL1_SysRegWrite_96ef452973a846b6 :=
+  ok.ArmFull.Functions.MDSELR_EL1_SysRegWrite_96ef452973a846b6 L ( __set_MDSELR_EL1 L) ( EDSCR_read
+    L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read
+    L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem OSDLR_EL1_SysRegRead_b4a733586ba54671 (L : FLaws)
+    : g_respF% OSDLR_EL1_SysRegRead_b4a733586ba54671 :=
+  ok.ArmFull.Functions.OSDLR_EL1_SysRegRead_b4a733586ba54671 L ( EDSCR_read L) ( __get_OSDLR_EL1 L)
+    ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) (
+    Halted L) ( __IMPDEF_boolean L)
+
+theorem OSDLR_EL1_SysRegWrite_3d852917a7f252a5 (L : FLaws)
+    : g_respF% OSDLR_EL1_SysRegWrite_3d852917a7f252a5 :=
+  ok.ArmFull.Functions.OSDLR_EL1_SysRegWrite_3d852917a7f252a5 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem OSECCR_EL1_SysRegRead_2b476cb67a617cfe (L : FLaws)
+    : g_respF% OSECCR_EL1_SysRegRead_2b476cb67a617cfe :=
+  ok.ArmFull.Functions.OSECCR_EL1_SysRegRead_2b476cb67a617cfe L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( __UNKNOWN_bits L) (
+    Halted L) ( __IMPDEF_boolean L)
+
+theorem OSECCR_EL1_SysRegWrite_e6c17a3df51100b5 (L : FLaws)
+    : g_respF% OSECCR_EL1_SysRegWrite_e6c17a3df51100b5 :=
+  ok.ArmFull.Functions.OSECCR_EL1_SysRegWrite_e6c17a3df51100b5 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem OSLAR_EL1_SysRegWrite_749a6107662da2a0 (L : FLaws)
+    : g_respF% OSLAR_EL1_SysRegWrite_749a6107662da2a0 :=
+  ok.ArmFull.Functions.OSLAR_EL1_SysRegWrite_749a6107662da2a0 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem OSLSR_EL1_SysRegRead_ee8639dd7aebdefe (L : FLaws)
+    : g_respF% OSLSR_EL1_SysRegRead_ee8639dd7aebdefe :=
+  ok.ArmFull.Functions.OSLSR_EL1_SysRegRead_ee8639dd7aebdefe L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMCCFILTR_EL0_SysRegRead_5ac92cf4fcc5c832 (L : FLaws)
+    : g_respF% PMCCFILTR_EL0_SysRegRead_5ac92cf4fcc5c832 :=
+  ok.ArmFull.Functions.PMCCFILTR_EL0_SysRegRead_5ac92cf4fcc5c832 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMCCFILTR_EL0_SysRegWrite_458a865c1359047a (L : FLaws)
+    : g_respF% PMCCFILTR_EL0_SysRegWrite_458a865c1359047a :=
+  ok.ArmFull.Functions.PMCCFILTR_EL0_SysRegWrite_458a865c1359047a L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMCCNTR_EL0_SysRegRead_ec496c5d54ab7b85 (L : FLaws)
+    : g_respF% PMCCNTR_EL0_SysRegRead_ec496c5d54ab7b85 :=
+  ok.ArmFull.Functions.PMCCNTR_EL0_SysRegRead_ec496c5d54ab7b85 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMCCNTR_EL0_SysRegWrite_2c214c15e33f44d3 (L : FLaws)
+    : g_respF% PMCCNTR_EL0_SysRegWrite_2c214c15e33f44d3 :=
+  ok.ArmFull.Functions.PMCCNTR_EL0_SysRegWrite_2c214c15e33f44d3 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMCCNTSVR_EL1_SysRegRead_1c4e4329b1d511c2 (L : FLaws)
+    : g_respF% PMCCNTSVR_EL1_SysRegRead_1c4e4329b1d511c2 :=
+  ok.ArmFull.Functions.PMCCNTSVR_EL1_SysRegRead_1c4e4329b1d511c2 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMCEID0_EL0_SysRegRead_f2e86782f8f3f9b7 (L : FLaws)
+    : g_respF% PMCEID0_EL0_SysRegRead_f2e86782f8f3f9b7 :=
+  ok.ArmFull.Functions.PMCEID0_EL0_SysRegRead_f2e86782f8f3f9b7 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMCEID1_EL0_SysRegRead_88fe472f132d5d45 (L : FLaws)
+    : g_respF% PMCEID1_EL0_SysRegRead_88fe472f132d5d45 :=
+  ok.ArmFull.Functions.PMCEID1_EL0_SysRegRead_88fe472f132d5d45 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMCNTENCLR_EL0_SysRegRead_9c63b37a1be89728 (L : FLaws)
+    : g_respF% PMCNTENCLR_EL0_SysRegRead_9c63b37a1be89728 :=
+  ok.ArmFull.Functions.PMCNTENCLR_EL0_SysRegRead_9c63b37a1be89728 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMCNTENCLR_EL0_SysRegWrite_a090684957c3346b (L : FLaws)
+    : g_respF% PMCNTENCLR_EL0_SysRegWrite_a090684957c3346b :=
+  ok.ArmFull.Functions.PMCNTENCLR_EL0_SysRegWrite_a090684957c3346b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MAIR2_EL2_SysRegRead_88d9ce00117fb633 (L : FLaws)
+    : g_respF% MAIR2_EL2_SysRegRead_88d9ce00117fb633 :=
+  ok.ArmFull.Functions.MAIR2_EL2_SysRegRead_88d9ce00117fb633 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem MAIR2_EL2_SysRegWrite_e772542d41ef21f4 (L : FLaws)
+    : g_respF% MAIR2_EL2_SysRegWrite_e772542d41ef21f4 :=
+  ok.ArmFull.Functions.MAIR2_EL2_SysRegWrite_e772542d41ef21f4 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem MDCCINT_EL1_SysRegRead_8ab11d15362084e3 (L : FLaws)
+    : g_respF% MDCCINT_EL1_SysRegRead_8ab11d15362084e3 :=
+  ok.ArmFull.Functions.MDCCINT_EL1_SysRegRead_8ab11d15362084e3 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MDCCINT_EL1_SysRegWrite_fbfdab04982e8c96 (L : FLaws)
+    : g_respF% MDCCINT_EL1_SysRegWrite_fbfdab04982e8c96 :=
+  ok.ArmFull.Functions.MDCCINT_EL1_SysRegWrite_fbfdab04982e8c96 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( Halted
+    L) ( __IMPDEF_boolean L)
+
+theorem MDCCSR_EL0_SysRegRead_01ce581683168bc2 (L : FLaws)
+    : g_respF% MDCCSR_EL0_SysRegRead_01ce581683168bc2 :=
+  ok.ArmFull.Functions.MDCCSR_EL0_SysRegRead_01ce581683168bc2 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MDCR_EL2_SysRegRead_b8f16b372834c035 (L : FLaws)
+    : g_respF% MDCR_EL2_SysRegRead_b8f16b372834c035 :=
+  ok.ArmFull.Functions.MDCR_EL2_SysRegRead_b8f16b372834c035 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem MDCR_EL2_SysRegWrite_b68bb751a2e2a82d (L : FLaws)
+    : g_respF% MDCR_EL2_SysRegWrite_b68bb751a2e2a82d :=
+  ok.ArmFull.Functions.MDCR_EL2_SysRegWrite_b68bb751a2e2a82d L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem MDRAR_EL1_SysRegRead_9bbd6b527037e7d1 (L : FLaws)
+    : g_respF% MDRAR_EL1_SysRegRead_9bbd6b527037e7d1 :=
+  ok.ArmFull.Functions.MDRAR_EL1_SysRegRead_9bbd6b527037e7d1 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem OSDTRRX_EL1_SysRegRead_ed7388c985c3d430 (L : FLaws)
+    : g_respF% OSDTRRX_EL1_SysRegRead_ed7388c985c3d430 :=
+  ok.ArmFull.Functions.OSDTRRX_EL1_SysRegRead_ed7388c985c3d430 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem OSDTRRX_EL1_SysRegWrite_8dcacb00f53cccfe (L : FLaws)
+    : g_respF% OSDTRRX_EL1_SysRegWrite_8dcacb00f53cccfe :=
+  ok.ArmFull.Functions.OSDTRRX_EL1_SysRegWrite_8dcacb00f53cccfe L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( Halted
+    L) ( __IMPDEF_boolean L)
+
+theorem OSDTRTX_EL1_SysRegRead_9df6f1b9434b173d (L : FLaws)
+    : g_respF% OSDTRTX_EL1_SysRegRead_9df6f1b9434b173d :=
+  ok.ArmFull.Functions.OSDTRTX_EL1_SysRegRead_9df6f1b9434b173d L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem OSDTRTX_EL1_SysRegWrite_a6594f8c79e7c726 (L : FLaws)
+    : g_respF% OSDTRTX_EL1_SysRegWrite_a6594f8c79e7c726 :=
+  ok.ArmFull.Functions.OSDTRTX_EL1_SysRegWrite_a6594f8c79e7c726 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) ( X_read L) ( Halted
+    L) ( __IMPDEF_boolean L)
+
+theorem PIR_EL2_SysRegRead_e7b38688c081b516 (L : FLaws)
+    : g_respF% PIR_EL2_SysRegRead_e7b38688c081b516 :=
+  ok.ArmFull.Functions.PIR_EL2_SysRegRead_e7b38688c081b516 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PIR_EL2_SysRegWrite_7db7df9a9032c95e (L : FLaws)
+    : g_respF% PIR_EL2_SysRegWrite_7db7df9a9032c95e :=
+  ok.ArmFull.Functions.PIR_EL2_SysRegWrite_7db7df9a9032c95e L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem MECID_A0_EL2_SysRegRead_d1ae9fcf467da39c (L : FLaws)
+    : g_respF% MECID_A0_EL2_SysRegRead_d1ae9fcf467da39c :=
+  ok.ArmFull.Functions.MECID_A0_EL2_SysRegRead_d1ae9fcf467da39c L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MECID_A0_EL2_SysRegWrite_c9ecd55f732bd0ad (L : FLaws)
+    : g_respF% MECID_A0_EL2_SysRegWrite_c9ecd55f732bd0ad :=
+  ok.ArmFull.Functions.MECID_A0_EL2_SysRegWrite_c9ecd55f732bd0ad L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MECID_A1_EL2_SysRegRead_c4456c8d850c3339 (L : FLaws)
+    : g_respF% MECID_A1_EL2_SysRegRead_c4456c8d850c3339 :=
+  ok.ArmFull.Functions.MECID_A1_EL2_SysRegRead_c4456c8d850c3339 L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MECID_A1_EL2_SysRegWrite_bc98456a1287bbce (L : FLaws)
+    : g_respF% MECID_A1_EL2_SysRegWrite_bc98456a1287bbce :=
+  ok.ArmFull.Functions.MECID_A1_EL2_SysRegWrite_bc98456a1287bbce L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MECID_P0_EL2_SysRegRead_63d80c0de4f28c1a (L : FLaws)
+    : g_respF% MECID_P0_EL2_SysRegRead_63d80c0de4f28c1a :=
+  ok.ArmFull.Functions.MECID_P0_EL2_SysRegRead_63d80c0de4f28c1a L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MECID_P0_EL2_SysRegWrite_e612f6294b4993e5 (L : FLaws)
+    : g_respF% MECID_P0_EL2_SysRegWrite_e612f6294b4993e5 :=
+  ok.ArmFull.Functions.MECID_P0_EL2_SysRegWrite_e612f6294b4993e5 L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MECID_P1_EL2_SysRegRead_7875ab7fe28cd25b (L : FLaws)
+    : g_respF% MECID_P1_EL2_SysRegRead_7875ab7fe28cd25b :=
+  ok.ArmFull.Functions.MECID_P1_EL2_SysRegRead_7875ab7fe28cd25b L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MECID_P1_EL2_SysRegWrite_3807276157365bf3 (L : FLaws)
+    : g_respF% MECID_P1_EL2_SysRegWrite_3807276157365bf3 :=
+  ok.ArmFull.Functions.MECID_P1_EL2_SysRegWrite_3807276157365bf3 L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem MPAM0_EL1_SysRegRead_26602bb382f28735 (L : FLaws)
+    : g_respF% MPAM0_EL1_SysRegRead_26602bb382f28735 :=
+  ok.ArmFull.Functions.MPAM0_EL1_SysRegRead_26602bb382f28735 L ( EDSCR_read L) ( MPAM3_EL3_read L) (
+    X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L)
+
+theorem MPAM0_EL1_SysRegWrite_20837bf9c61cd88e (L : FLaws)
+    : g_respF% MPAM0_EL1_SysRegWrite_20837bf9c61cd88e :=
+  ok.ArmFull.Functions.MPAM0_EL1_SysRegWrite_20837bf9c61cd88e L ( EDSCR_read L) ( MPAM3_EL3_read L)
+    ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L)
+
+theorem MPAM2_EL2_SysRegRead_f89d395320b0f023 (L : FLaws)
+    : g_respF% MPAM2_EL2_SysRegRead_f89d395320b0f023 :=
+  ok.ArmFull.Functions.MPAM2_EL2_SysRegRead_f89d395320b0f023 L ( EDSCR_read L) ( MPAM3_EL3_read L) (
+    X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L)
+
+theorem MPAM2_EL2_SysRegWrite_50b38ada04e4d75f (L : FLaws)
+    : g_respF% MPAM2_EL2_SysRegWrite_50b38ada04e4d75f :=
+  ok.ArmFull.Functions.MPAM2_EL2_SysRegWrite_50b38ada04e4d75f L ( EDSCR_read L) ( MPAM3_EL3_read L)
+    ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( __set_MPAM2_EL2 L) ( X_read L) (
+    Halted L)
+
+theorem MPAMIDR_EL1_SysRegRead_e782b807b20cd739 (L : FLaws)
+    : g_respF% MPAMIDR_EL1_SysRegRead_e782b807b20cd739 :=
+  ok.ArmFull.Functions.MPAMIDR_EL1_SysRegRead_e782b807b20cd739 L ( __get_MPAMIDR_EL1 L) ( EDSCR_read
+    L) ( MPAM3_EL3_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    Halted L)
+
+theorem MPAMSM_EL1_SysRegRead_8b218aacc540b1cb (L : FLaws)
+    : g_respF% MPAMSM_EL1_SysRegRead_8b218aacc540b1cb :=
+  ok.ArmFull.Functions.MPAMSM_EL1_SysRegRead_8b218aacc540b1cb L ( EDSCR_read L) ( MPAM3_EL3_read L)
+    ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L)
+
+theorem MPAMSM_EL1_SysRegWrite_2a763b1f04834a78 (L : FLaws)
+    : g_respF% MPAMSM_EL1_SysRegWrite_2a763b1f04834a78 :=
+  ok.ArmFull.Functions.MPAMSM_EL1_SysRegWrite_2a763b1f04834a78 L ( EDSCR_read L) ( MPAM3_EL3_read L)
+    ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L)
+
+theorem PAR_EL1_SysRegRead_8d8d0b85bc9f516c (L : FLaws)
+    : g_respF% PAR_EL1_SysRegRead_8d8d0b85bc9f516c :=
+  ok.ArmFull.Functions.PAR_EL1_SysRegRead_8d8d0b85bc9f516c L ( PAR_EL1_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem PAR_EL1_SysRegWrite_0aa8c34fdfcc39e2 (L : FLaws)
+    : g_respF% PAR_EL1_SysRegWrite_0aa8c34fdfcc39e2 :=
+  ok.ArmFull.Functions.PAR_EL1_SysRegWrite_0aa8c34fdfcc39e2 L ( PAR_EL1_write L) ( PAR_EL1_read L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
+
+theorem MIDR_EL1_SysRegRead_5aac357d91bc3b98 (L : FLaws)
+    : g_respF% MIDR_EL1_SysRegRead_5aac357d91bc3b98 :=
+  ok.ArmFull.Functions.MIDR_EL1_SysRegRead_5aac357d91bc3b98 L ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem PMBIDR_EL1_SysRegRead_48dfa0662916d0ce (L : FLaws)
+    : g_respF% PMBIDR_EL1_SysRegRead_48dfa0662916d0ce :=
+  ok.ArmFull.Functions.PMBIDR_EL1_SysRegRead_48dfa0662916d0ce L ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem MVFR0_EL1_SysRegRead_dd15ac4d4e4917f3 (L : FLaws)
+    : g_respF% MVFR0_EL1_SysRegRead_dd15ac4d4e4917f3 :=
+  ok.ArmFull.Functions.MVFR0_EL1_SysRegRead_dd15ac4d4e4917f3 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem MVFR1_EL1_SysRegRead_ac66b9abd61faeb2 (L : FLaws)
+    : g_respF% MVFR1_EL1_SysRegRead_ac66b9abd61faeb2 :=
+  ok.ArmFull.Functions.MVFR1_EL1_SysRegRead_ac66b9abd61faeb2 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem MVFR2_EL1_SysRegRead_56cfaa06768c8d8a (L : FLaws)
+    : g_respF% MVFR2_EL1_SysRegRead_56cfaa06768c8d8a :=
+  ok.ArmFull.Functions.MVFR2_EL1_SysRegRead_56cfaa06768c8d8a L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem MAIR_EL2_SysRegRead_c37e0065b9939c9e (L : FLaws)
+    : g_respF% MAIR_EL2_SysRegRead_c37e0065b9939c9e :=
+  ok.ArmFull.Functions.MAIR_EL2_SysRegRead_c37e0065b9939c9e L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem MAIR_EL2_SysRegWrite_c3f5f844df66ccc8 (L : FLaws)
+    : g_respF% MAIR_EL2_SysRegWrite_c3f5f844df66ccc8 :=
+  ok.ArmFull.Functions.MAIR_EL2_SysRegWrite_c3f5f844df66ccc8 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem PFAR_EL2_SysRegRead_b491a80fcabf31ea (L : FLaws)
+    : g_respF% PFAR_EL2_SysRegRead_b491a80fcabf31ea :=
+  ok.ArmFull.Functions.PFAR_EL2_SysRegRead_b491a80fcabf31ea L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem PFAR_EL2_SysRegWrite_eb19d14238ffe508 (L : FLaws)
+    : g_respF% PFAR_EL2_SysRegWrite_eb19d14238ffe508 :=
+  ok.ArmFull.Functions.PFAR_EL2_SysRegWrite_eb19d14238ffe508 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem PMCR_EL0_SysRegRead_e26571c3d63ff1ee (L : FLaws)
+    : g_respF% PMCR_EL0_SysRegRead_e26571c3d63ff1ee :=
+  ok.ArmFull.Functions.PMCR_EL0_SysRegRead_e26571c3d63ff1ee L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( __get_PMCR_EL0 L) ( IsFeatureImplemented L) (
+    Halted L) ( __IMPDEF_boolean L)
 
 theorem PMEVCNTR_EL0_SysRegRead_0593376102dfa06d (L : FLaws)
     : g_respF% PMEVCNTR_EL0_SysRegRead_0593376102dfa06d :=
@@ -3627,95 +3875,257 @@ theorem PMEVCNTR_EL0_SysRegRead_748d6e2e7bd869de (L : FLaws)
     HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
     L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem OSDLR_EL1_SysRegRead_b4a733586ba54671 (L : FLaws)
-    : g_respF% OSDLR_EL1_SysRegRead_b4a733586ba54671 :=
-  ok.ArmFull.Functions.OSDLR_EL1_SysRegRead_b4a733586ba54671 L ( EDSCR_read L) ( __get_OSDLR_EL1 L)
-    ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) (
-    Halted L) ( __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegRead_776dc50ca01e0285 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegRead_776dc50ca01e0285 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_776dc50ca01e0285 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem OSDLR_EL1_SysRegWrite_3d852917a7f252a5 (L : FLaws)
-    : g_respF% OSDLR_EL1_SysRegWrite_3d852917a7f252a5 :=
-  ok.ArmFull.Functions.OSDLR_EL1_SysRegWrite_3d852917a7f252a5 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegRead_81c5bd2bbc23b640 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegRead_81c5bd2bbc23b640 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_81c5bd2bbc23b640 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem OSECCR_EL1_SysRegRead_2b476cb67a617cfe (L : FLaws)
-    : g_respF% OSECCR_EL1_SysRegRead_2b476cb67a617cfe :=
-  ok.ArmFull.Functions.OSECCR_EL1_SysRegRead_2b476cb67a617cfe L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( __UNKNOWN_bits L) (
-    Halted L) ( __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegRead_a360f253ceba1de0 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegRead_a360f253ceba1de0 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_a360f253ceba1de0 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem OSECCR_EL1_SysRegWrite_e6c17a3df51100b5 (L : FLaws)
-    : g_respF% OSECCR_EL1_SysRegWrite_e6c17a3df51100b5 :=
-  ok.ArmFull.Functions.OSECCR_EL1_SysRegWrite_e6c17a3df51100b5 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegRead_bddfd936634ddadc (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegRead_bddfd936634ddadc :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_bddfd936634ddadc L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem OSLAR_EL1_SysRegWrite_749a6107662da2a0 (L : FLaws)
-    : g_respF% OSLAR_EL1_SysRegWrite_749a6107662da2a0 :=
-  ok.ArmFull.Functions.OSLAR_EL1_SysRegWrite_749a6107662da2a0 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegRead_c3ba32793ae88442 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegRead_c3ba32793ae88442 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_c3ba32793ae88442 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem OSLSR_EL1_SysRegRead_ee8639dd7aebdefe (L : FLaws)
-    : g_respF% OSLSR_EL1_SysRegRead_ee8639dd7aebdefe :=
-  ok.ArmFull.Functions.OSLSR_EL1_SysRegRead_ee8639dd7aebdefe L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegRead_ca58b1e5989f1015 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegRead_ca58b1e5989f1015 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ca58b1e5989f1015 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem PMCCFILTR_EL0_SysRegRead_5ac92cf4fcc5c832 (L : FLaws)
-    : g_respF% PMCCFILTR_EL0_SysRegRead_5ac92cf4fcc5c832 :=
-  ok.ArmFull.Functions.PMCCFILTR_EL0_SysRegRead_5ac92cf4fcc5c832 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegRead_e23b48b5ac325a95 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegRead_e23b48b5ac325a95 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e23b48b5ac325a95 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem PMCCFILTR_EL0_SysRegWrite_458a865c1359047a (L : FLaws)
-    : g_respF% PMCCFILTR_EL0_SysRegWrite_458a865c1359047a :=
-  ok.ArmFull.Functions.PMCCFILTR_EL0_SysRegWrite_458a865c1359047a L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegRead_e5a283ed2b79bd84 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegRead_e5a283ed2b79bd84 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_e5a283ed2b79bd84 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem PMCCNTR_EL0_SysRegRead_ec496c5d54ab7b85 (L : FLaws)
-    : g_respF% PMCCNTR_EL0_SysRegRead_ec496c5d54ab7b85 :=
-  ok.ArmFull.Functions.PMCCNTR_EL0_SysRegRead_ec496c5d54ab7b85 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegRead_ed4b4b8084b6d41d (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegRead_ed4b4b8084b6d41d :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ed4b4b8084b6d41d L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem PMCCNTR_EL0_SysRegWrite_2c214c15e33f44d3 (L : FLaws)
-    : g_respF% PMCCNTR_EL0_SysRegWrite_2c214c15e33f44d3 :=
-  ok.ArmFull.Functions.PMCCNTR_EL0_SysRegWrite_2c214c15e33f44d3 L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegRead_ef3a8d2a7921c11c (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegRead_ef3a8d2a7921c11c :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_ef3a8d2a7921c11c L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem PMCCNTSVR_EL1_SysRegRead_1c4e4329b1d511c2 (L : FLaws)
-    : g_respF% PMCCNTSVR_EL1_SysRegRead_1c4e4329b1d511c2 :=
-  ok.ArmFull.Functions.PMCCNTSVR_EL1_SysRegRead_1c4e4329b1d511c2 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegRead_fccbe0710386c98a (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegRead_fccbe0710386c98a :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegRead_fccbe0710386c98a L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem PMCEID0_EL0_SysRegRead_f2e86782f8f3f9b7 (L : FLaws)
-    : g_respF% PMCEID0_EL0_SysRegRead_f2e86782f8f3f9b7 :=
-  ok.ArmFull.Functions.PMCEID0_EL0_SysRegRead_f2e86782f8f3f9b7 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegWrite_006921f0b11f4908 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_006921f0b11f4908 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_006921f0b11f4908 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem PMCEID1_EL0_SysRegRead_88fe472f132d5d45 (L : FLaws)
-    : g_respF% PMCEID1_EL0_SysRegRead_88fe472f132d5d45 :=
-  ok.ArmFull.Functions.PMCEID1_EL0_SysRegRead_88fe472f132d5d45 L ( EDSCR_read L) ( X_set L) ( HaveEL
-    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegWrite_02fb1d66fa57255c (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_02fb1d66fa57255c :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_02fb1d66fa57255c L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem PMCNTENCLR_EL0_SysRegRead_9c63b37a1be89728 (L : FLaws)
-    : g_respF% PMCNTENCLR_EL0_SysRegRead_9c63b37a1be89728 :=
-  ok.ArmFull.Functions.PMCNTENCLR_EL0_SysRegRead_9c63b37a1be89728 L ( EDSCR_read L) ( X_set L) (
-    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegWrite_09863871a70add8c (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_09863871a70add8c :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_09863871a70add8c L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
 
-theorem PMCNTENCLR_EL0_SysRegWrite_a090684957c3346b (L : FLaws)
-    : g_respF% PMCNTENCLR_EL0_SysRegWrite_a090684957c3346b :=
-  ok.ArmFull.Functions.PMCNTENCLR_EL0_SysRegWrite_a090684957c3346b L ( EDSCR_read L) ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
-    __IMPDEF_boolean L)
+theorem PMEVCNTR_EL0_SysRegWrite_1ce549036f40439b (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_1ce549036f40439b :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_1ce549036f40439b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_25e19c40a7659e27 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_25e19c40a7659e27 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_25e19c40a7659e27 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_28428b7f8542a82a (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_28428b7f8542a82a :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_28428b7f8542a82a L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_320d265a2d23e0ba (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_320d265a2d23e0ba :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_320d265a2d23e0ba L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_3e724035ba50ef26 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_3e724035ba50ef26 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_3e724035ba50ef26 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_46fa59434268506b (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_46fa59434268506b :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_46fa59434268506b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_5857ee61524b9c75 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_5857ee61524b9c75 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_5857ee61524b9c75 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_603c37a04504b19f (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_603c37a04504b19f :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_603c37a04504b19f L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_6fa8164f702c143b (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_6fa8164f702c143b :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_6fa8164f702c143b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_728c6036c90b35ce (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_728c6036c90b35ce :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_728c6036c90b35ce L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_77c9154118b31c0b (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_77c9154118b31c0b :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_77c9154118b31c0b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_7838a7b85145fa49 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_7838a7b85145fa49 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_7838a7b85145fa49 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_85d1907975c67ab9 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_85d1907975c67ab9 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_85d1907975c67ab9 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_86cfe4162e1d3fcf (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_86cfe4162e1d3fcf :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_86cfe4162e1d3fcf L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_87d6d2e24b5727f8 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_87d6d2e24b5727f8 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_87d6d2e24b5727f8 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_9232da1ea5d3e3e4 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_9232da1ea5d3e3e4 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_9232da1ea5d3e3e4 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_934ceed712a1fe87 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_934ceed712a1fe87 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_934ceed712a1fe87 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_97e51861c983d469 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_97e51861c983d469 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_97e51861c983d469 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_984883ae00534017 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_984883ae00534017 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_984883ae00534017 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_9af53f393498a306 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_9af53f393498a306 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_9af53f393498a306 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_9bc9d4832692907c (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_9bc9d4832692907c :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_9bc9d4832692907c L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_a6565ec15f45df72 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_a6565ec15f45df72 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_a6565ec15f45df72 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_a6cb14c3d935c495 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_a6cb14c3d935c495 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_a6cb14c3d935c495 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_ae5d8b12796ab9e6 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_ae5d8b12796ab9e6 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_ae5d8b12796ab9e6 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_d19f1d744e0cb4cf (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_d19f1d744e0cb4cf :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_d19f1d744e0cb4cf L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_dd76d9177614ce63 (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_dd76d9177614ce63 :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_dd76d9177614ce63 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_f3ccdb6f88982dfd (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_f3ccdb6f88982dfd :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_f3ccdb6f88982dfd L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTR_EL0_SysRegWrite_ff8724b529749d0c (L : FLaws)
+    : g_respF% PMEVCNTR_EL0_SysRegWrite_ff8724b529749d0c :=
+  ok.ArmFull.Functions.PMEVCNTR_EL0_SysRegWrite_ff8724b529749d0c L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
 
 theorem PMCNTENSET_EL0_SysRegRead_4d90af887d9c8c94 (L : FLaws)
     : g_respF% PMCNTENSET_EL0_SysRegRead_4d90af887d9c8c94 :=
@@ -3746,6 +4156,3765 @@ theorem PMECR_EL1_SysRegWrite_bfd14cc2e39e3a19 (L : FLaws)
   ok.ArmFull.Functions.PMECR_EL1_SysRegWrite_bfd14cc2e39e3a19 L ( EDSCR_read L) ( HaveEL L) (
     AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
     __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_073a4fe6d2f5a921 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_073a4fe6d2f5a921 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_073a4fe6d2f5a921 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_12c2ea6445066d74 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_12c2ea6445066d74 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_12c2ea6445066d74 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_13c3c0867de835a2 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_13c3c0867de835a2 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_13c3c0867de835a2 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_14beb5e8e42eceb3 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_14beb5e8e42eceb3 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_14beb5e8e42eceb3 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_161a91be0c63b6f4 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_161a91be0c63b6f4 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_161a91be0c63b6f4 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_187174725e559008 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_187174725e559008 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_187174725e559008 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_1a04be91449acb40 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_1a04be91449acb40 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_1a04be91449acb40 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_1dbe5107f25be020 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_1dbe5107f25be020 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_1dbe5107f25be020 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_1f37321b901f8989 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_1f37321b901f8989 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_1f37321b901f8989 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_264c590d45142978 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_264c590d45142978 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_264c590d45142978 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_303aca4655281092 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_303aca4655281092 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_303aca4655281092 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_3420cbf7b2d038f8 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_3420cbf7b2d038f8 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_3420cbf7b2d038f8 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_49df7d27e017454d (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_49df7d27e017454d :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_49df7d27e017454d L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_4d7b8571d7d827fa (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_4d7b8571d7d827fa :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_4d7b8571d7d827fa L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_50be283a37e4fd31 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_50be283a37e4fd31 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_50be283a37e4fd31 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_59df350d04568b64 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_59df350d04568b64 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_59df350d04568b64 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_6096f129eb2ac985 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_6096f129eb2ac985 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_6096f129eb2ac985 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_6f9a48444f4b276b (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_6f9a48444f4b276b :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_6f9a48444f4b276b L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_74117943f83c7293 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_74117943f83c7293 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_74117943f83c7293 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_82c0bc230c1e3204 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_82c0bc230c1e3204 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_82c0bc230c1e3204 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_953a504769c668b0 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_953a504769c668b0 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_953a504769c668b0 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_a6915f5d07275c6c (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_a6915f5d07275c6c :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_a6915f5d07275c6c L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_b06bc5007c474af3 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_b06bc5007c474af3 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b06bc5007c474af3 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_b0eea7edf1a1fecf (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_b0eea7edf1a1fecf :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b0eea7edf1a1fecf L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_b63b7d8fea5e18df (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_b63b7d8fea5e18df :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b63b7d8fea5e18df L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_b777b07a1ab3a531 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_b777b07a1ab3a531 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_b777b07a1ab3a531 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_c20edd6d6b9803a3 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_c20edd6d6b9803a3 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_c20edd6d6b9803a3 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_c8e002b2195e5a12 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_c8e002b2195e5a12 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_c8e002b2195e5a12 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_c8e92c1375bb4b38 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_c8e92c1375bb4b38 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_c8e92c1375bb4b38 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_cd99afc01b24bf2b (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_cd99afc01b24bf2b :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_cd99afc01b24bf2b L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegRead_d41d3960b7ebf0de (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegRead_d41d3960b7ebf0de :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegRead_d41d3960b7ebf0de L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_085f9c623183c27e (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_085f9c623183c27e :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_085f9c623183c27e L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_103d29a45c9a97d5 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_103d29a45c9a97d5 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_103d29a45c9a97d5 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_1fbed854e7b6ea60 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_1fbed854e7b6ea60 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_1fbed854e7b6ea60 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_22af59188966bea5 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_22af59188966bea5 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_22af59188966bea5 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_23d83a8d84cf4328 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_23d83a8d84cf4328 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_23d83a8d84cf4328 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_29f48446776d7ca1 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_29f48446776d7ca1 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_29f48446776d7ca1 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_30d204a558c459d3 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_30d204a558c459d3 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_30d204a558c459d3 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_3665adeaa18329a1 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_3665adeaa18329a1 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_3665adeaa18329a1 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_3e371a7e242c16d1 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_3e371a7e242c16d1 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_3e371a7e242c16d1 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_0219fbdb2658ca68 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_0219fbdb2658ca68 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_0219fbdb2658ca68 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_10cfea5393e5a113 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_10cfea5393e5a113 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_10cfea5393e5a113 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_36f90261f51de7a4 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_36f90261f51de7a4 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_36f90261f51de7a4 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_384f3a84fabf1c68 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_384f3a84fabf1c68 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_384f3a84fabf1c68 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_3f5ceece7b1ab633 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_3f5ceece7b1ab633 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_3f5ceece7b1ab633 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_4a27b429d70fb026 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_4a27b429d70fb026 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_4a27b429d70fb026 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_4c97fc2d1ca8cf1e (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_4c97fc2d1ca8cf1e :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_4c97fc2d1ca8cf1e L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_5646c848d2870ac9 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_5646c848d2870ac9 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_5646c848d2870ac9 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_59a2849f7eb3b332 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_59a2849f7eb3b332 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_59a2849f7eb3b332 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_59dd9f25ebd351ac (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_59dd9f25ebd351ac :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_59dd9f25ebd351ac L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_69c766eb655b6bd8 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_69c766eb655b6bd8 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_69c766eb655b6bd8 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_7000ac16a0f93cee (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_7000ac16a0f93cee :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_7000ac16a0f93cee L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_73e30fcdf9fe2edd (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_73e30fcdf9fe2edd :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_73e30fcdf9fe2edd L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_7d149b7cd797530b (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_7d149b7cd797530b :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_7d149b7cd797530b L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_82c544942be55f96 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_82c544942be55f96 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_82c544942be55f96 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_8418bd2288f058de (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_8418bd2288f058de :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_8418bd2288f058de L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_93e122dd4e325251 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_93e122dd4e325251 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_93e122dd4e325251 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_9541923a3ae283ea (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_9541923a3ae283ea :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_9541923a3ae283ea L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_ad118dbfadee9377 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_ad118dbfadee9377 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_ad118dbfadee9377 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_b1095a7af5788bf0 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_b1095a7af5788bf0 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_b1095a7af5788bf0 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_b5f18a055135ef08 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_b5f18a055135ef08 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_b5f18a055135ef08 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_b7a27d9b684d8f1b (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_b7a27d9b684d8f1b :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_b7a27d9b684d8f1b L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_bb81ca0d64a32b78 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_bb81ca0d64a32b78 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_bb81ca0d64a32b78 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_c0ae6177773c98b2 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_c0ae6177773c98b2 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_c0ae6177773c98b2 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_ce304be785bc43da (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_ce304be785bc43da :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_ce304be785bc43da L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_d3fed862ea81087f (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_d3fed862ea81087f :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_d3fed862ea81087f L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_dcb2c17a0373111a (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_dcb2c17a0373111a :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_dcb2c17a0373111a L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_e9a366e0017307cb (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_e9a366e0017307cb :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_e9a366e0017307cb L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_f8609d37ac8354cc (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_f8609d37ac8354cc :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_f8609d37ac8354cc L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_f925d17f40acee9c (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_f925d17f40acee9c :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_f925d17f40acee9c L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVCNTSVR_EL1_SysRegRead_fda3561b105a2867 (L : FLaws)
+    : g_respF% PMEVCNTSVR_EL1_SysRegRead_fda3561b105a2867 :=
+  ok.ArmFull.Functions.PMEVCNTSVR_EL1_SysRegRead_fda3561b105a2867 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_4512e22da5c9c652 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_4512e22da5c9c652 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_4512e22da5c9c652 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_4a98a0a209c3826c (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_4a98a0a209c3826c :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_4a98a0a209c3826c L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_4f241cdbcd0057d7 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_4f241cdbcd0057d7 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_4f241cdbcd0057d7 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_544bb3207feb251f (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_544bb3207feb251f :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_544bb3207feb251f L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_73822ad328f88229 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_73822ad328f88229 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_73822ad328f88229 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_83e6f39262ce431e (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_83e6f39262ce431e :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_83e6f39262ce431e L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_91074e3d22d815e7 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_91074e3d22d815e7 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_91074e3d22d815e7 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_983325f763a0f9db (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_983325f763a0f9db :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_983325f763a0f9db L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_99f3a73b00c28141 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_99f3a73b00c28141 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_99f3a73b00c28141 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_9ca8351299928290 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_9ca8351299928290 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_9ca8351299928290 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_bd30e84b2c72691b (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_bd30e84b2c72691b :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_bd30e84b2c72691b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_bee5b17c9678351b (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_bee5b17c9678351b :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_bee5b17c9678351b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_c1033a183cde77b2 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_c1033a183cde77b2 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_c1033a183cde77b2 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_c66160ca506190dd (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_c66160ca506190dd :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_c66160ca506190dd L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_cac95f0b279e6d98 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_cac95f0b279e6d98 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_cac95f0b279e6d98 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_cc8c66aa3d716152 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_cc8c66aa3d716152 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_cc8c66aa3d716152 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_d6920d44b4c15575 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_d6920d44b4c15575 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_d6920d44b4c15575 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_de0f20dc7b83e1f6 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_de0f20dc7b83e1f6 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_de0f20dc7b83e1f6 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_e54118d0bf5532f2 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_e54118d0bf5532f2 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_e54118d0bf5532f2 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_ec14374b532998b3 (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_ec14374b532998b3 :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_ec14374b532998b3 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_f69d469ebde727ad (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_f69d469ebde727ad :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_f69d469ebde727ad L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMEVTYPER_EL0_SysRegWrite_f759ab24c365c88f (L : FLaws)
+    : g_respF% PMEVTYPER_EL0_SysRegWrite_f759ab24c365c88f :=
+  ok.ArmFull.Functions.PMEVTYPER_EL0_SysRegWrite_f759ab24c365c88f L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMSSCR_EL1_SysRegWrite_13422cd11e2f6998 (L : FLaws)
+    : g_respF% PMSSCR_EL1_SysRegWrite_13422cd11e2f6998 :=
+  ok.ArmFull.Functions.PMSSCR_EL1_SysRegWrite_13422cd11e2f6998 L ( __set_PMSSCR_EL1 L) ( EDSCR_read
+    L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read
+    L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMXEVCNTR_EL0_SysRegRead_52bf82e65ceb6b97 (L : FLaws)
+    : g_respF% PMXEVCNTR_EL0_SysRegRead_52bf82e65ceb6b97 :=
+  ok.ArmFull.Functions.PMXEVCNTR_EL0_SysRegRead_52bf82e65ceb6b97 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMXEVCNTR_EL0_SysRegWrite_d3c59aa061d63534 (L : FLaws)
+    : g_respF% PMXEVCNTR_EL0_SysRegWrite_d3c59aa061d63534 :=
+  ok.ArmFull.Functions.PMXEVCNTR_EL0_SysRegWrite_d3c59aa061d63534 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMXEVTYPER_EL0_SysRegRead_822f8e38c465529c (L : FLaws)
+    : g_respF% PMXEVTYPER_EL0_SysRegRead_822f8e38c465529c :=
+  ok.ArmFull.Functions.PMXEVTYPER_EL0_SysRegRead_822f8e38c465529c L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled
+    L) ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMXEVTYPER_EL0_SysRegWrite_1b2a1f5e5253d48b (L : FLaws)
+    : g_respF% PMXEVTYPER_EL0_SysRegWrite_1b2a1f5e5253d48b :=
+  ok.ArmFull.Functions.PMXEVTYPER_EL0_SysRegWrite_1b2a1f5e5253d48b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_GetNumEventCountersAccessible L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem RCWMASK_EL1_SysRegRead128_7c7466f3a5148cfe (L : FLaws)
+    : g_respF% RCWMASK_EL1_SysRegRead128_7c7466f3a5148cfe :=
+  ok.ArmFull.Functions.RCWMASK_EL1_SysRegRead128_7c7466f3a5148cfe L ( EDSCR_read L) (
+    IsHCRXEL2Enabled L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem RCWMASK_EL1_SysRegWrite128_b8a59eaf95f35a5f (L : FLaws)
+    : g_respF% RCWMASK_EL1_SysRegWrite128_b8a59eaf95f35a5f :=
+  ok.ArmFull.Functions.RCWMASK_EL1_SysRegWrite128_b8a59eaf95f35a5f L ( EDSCR_read L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem RCWSMASK_EL1_SysRegRead128_7cac5e35b1fae5f9 (L : FLaws)
+    : g_respF% RCWSMASK_EL1_SysRegRead128_7cac5e35b1fae5f9 :=
+  ok.ArmFull.Functions.RCWSMASK_EL1_SysRegRead128_7cac5e35b1fae5f9 L ( EDSCR_read L) (
+    IsHCRXEL2Enabled L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem RCWSMASK_EL1_SysRegWrite128_d70b97b0479af313 (L : FLaws)
+    : g_respF% RCWSMASK_EL1_SysRegWrite128_d70b97b0479af313 :=
+  ok.ArmFull.Functions.RCWSMASK_EL1_SysRegWrite128_d70b97b0479af313 L ( EDSCR_read L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem PMIAR_EL1_SysRegRead_8a45c86d25fdd6b8 (L : FLaws)
+    : g_respF% PMIAR_EL1_SysRegRead_8a45c86d25fdd6b8 :=
+  ok.ArmFull.Functions.PMIAR_EL1_SysRegRead_8a45c86d25fdd6b8 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMIAR_EL1_SysRegWrite_38536ba4d2786fc7 (L : FLaws)
+    : g_respF% PMIAR_EL1_SysRegWrite_38536ba4d2786fc7 :=
+  ok.ArmFull.Functions.PMIAR_EL1_SysRegWrite_38536ba4d2786fc7 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMICFILTR_EL0_SysRegRead_b736a151969b8c3c (L : FLaws)
+    : g_respF% PMICFILTR_EL0_SysRegRead_b736a151969b8c3c :=
+  ok.ArmFull.Functions.PMICFILTR_EL0_SysRegRead_b736a151969b8c3c L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMICFILTR_EL0_SysRegWrite_b4d38d797e58f97d (L : FLaws)
+    : g_respF% PMICFILTR_EL0_SysRegWrite_b4d38d797e58f97d :=
+  ok.ArmFull.Functions.PMICFILTR_EL0_SysRegWrite_b4d38d797e58f97d L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMICNTR_EL0_SysRegRead_468ebcab1dcb0580 (L : FLaws)
+    : g_respF% PMICNTR_EL0_SysRegRead_468ebcab1dcb0580 :=
+  ok.ArmFull.Functions.PMICNTR_EL0_SysRegRead_468ebcab1dcb0580 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMICNTR_EL0_SysRegWrite_3dd1bd64ab0b0553 (L : FLaws)
+    : g_respF% PMICNTR_EL0_SysRegWrite_3dd1bd64ab0b0553 :=
+  ok.ArmFull.Functions.PMICNTR_EL0_SysRegWrite_3dd1bd64ab0b0553 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMICNTSVR_EL1_SysRegRead_1ebf8763b2140fc4 (L : FLaws)
+    : g_respF% PMICNTSVR_EL1_SysRegRead_1ebf8763b2140fc4 :=
+  ok.ArmFull.Functions.PMICNTSVR_EL1_SysRegRead_1ebf8763b2140fc4 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMINTENCLR_EL1_SysRegRead_fb98bdd5aa053775 (L : FLaws)
+    : g_respF% PMINTENCLR_EL1_SysRegRead_fb98bdd5aa053775 :=
+  ok.ArmFull.Functions.PMINTENCLR_EL1_SysRegRead_fb98bdd5aa053775 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMINTENCLR_EL1_SysRegWrite_8264587bba34a8f7 (L : FLaws)
+    : g_respF% PMINTENCLR_EL1_SysRegWrite_8264587bba34a8f7 :=
+  ok.ArmFull.Functions.PMINTENCLR_EL1_SysRegWrite_8264587bba34a8f7 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMINTENSET_EL1_SysRegRead_84b31efb21c9f5ab (L : FLaws)
+    : g_respF% PMINTENSET_EL1_SysRegRead_84b31efb21c9f5ab :=
+  ok.ArmFull.Functions.PMINTENSET_EL1_SysRegRead_84b31efb21c9f5ab L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMINTENSET_EL1_SysRegWrite_fa02a19125e05aaa (L : FLaws)
+    : g_respF% PMINTENSET_EL1_SysRegWrite_fa02a19125e05aaa :=
+  ok.ArmFull.Functions.PMINTENSET_EL1_SysRegWrite_fa02a19125e05aaa L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMMIR_EL1_SysRegRead_0052425c6ad862e6 (L : FLaws)
+    : g_respF% PMMIR_EL1_SysRegRead_0052425c6ad862e6 :=
+  ok.ArmFull.Functions.PMMIR_EL1_SysRegRead_0052425c6ad862e6 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMOVSCLR_EL0_SysRegRead_c99057064f1c4d43 (L : FLaws)
+    : g_respF% PMOVSCLR_EL0_SysRegRead_c99057064f1c4d43 :=
+  ok.ArmFull.Functions.PMOVSCLR_EL0_SysRegRead_c99057064f1c4d43 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMOVSCLR_EL0_SysRegWrite_2d0f89aad45ee87e (L : FLaws)
+    : g_respF% PMOVSCLR_EL0_SysRegWrite_2d0f89aad45ee87e :=
+  ok.ArmFull.Functions.PMOVSCLR_EL0_SysRegWrite_2d0f89aad45ee87e L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMOVSSET_EL0_SysRegRead_6d3f79f9beba4196 (L : FLaws)
+    : g_respF% PMOVSSET_EL0_SysRegRead_6d3f79f9beba4196 :=
+  ok.ArmFull.Functions.PMOVSSET_EL0_SysRegRead_6d3f79f9beba4196 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMOVSSET_EL0_SysRegWrite_669267b3fe0a189b (L : FLaws)
+    : g_respF% PMOVSSET_EL0_SysRegWrite_669267b3fe0a189b :=
+  ok.ArmFull.Functions.PMOVSSET_EL0_SysRegWrite_669267b3fe0a189b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMSCR_EL2_SysRegRead_7e9c76511198b62b (L : FLaws)
+    : g_respF% PMSCR_EL2_SysRegRead_7e9c76511198b62b :=
+  ok.ArmFull.Functions.PMSCR_EL2_SysRegRead_7e9c76511198b62b L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMSCR_EL2_SysRegWrite_7385521905c06717 (L : FLaws)
+    : g_respF% PMSCR_EL2_SysRegWrite_7385521905c06717 :=
+  ok.ArmFull.Functions.PMSCR_EL2_SysRegWrite_7385521905c06717 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMSELR_EL0_SysRegRead_597778422a5e1e61 (L : FLaws)
+    : g_respF% PMSELR_EL0_SysRegRead_597778422a5e1e61 :=
+  ok.ArmFull.Functions.PMSELR_EL0_SysRegRead_597778422a5e1e61 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMSELR_EL0_SysRegWrite_e127f02e29e8e39d (L : FLaws)
+    : g_respF% PMSELR_EL0_SysRegWrite_e127f02e29e8e39d :=
+  ok.ArmFull.Functions.PMSELR_EL0_SysRegWrite_e127f02e29e8e39d L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMSFCR_EL1_SysRegRead_6babf00bd8f977b2 (L : FLaws)
+    : g_respF% PMSFCR_EL1_SysRegRead_6babf00bd8f977b2 :=
+  ok.ArmFull.Functions.PMSFCR_EL1_SysRegRead_6babf00bd8f977b2 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMSFCR_EL1_SysRegWrite_a5237420ae2ed681 (L : FLaws)
+    : g_respF% PMSFCR_EL1_SysRegWrite_a5237420ae2ed681 :=
+  ok.ArmFull.Functions.PMSFCR_EL1_SysRegWrite_a5237420ae2ed681 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMSIDR_EL1_SysRegRead_51ea9fe85c485c1f (L : FLaws)
+    : g_respF% PMSIDR_EL1_SysRegRead_51ea9fe85c485c1f :=
+  ok.ArmFull.Functions.PMSIDR_EL1_SysRegRead_51ea9fe85c485c1f L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMSSCR_EL1_SysRegRead_a6c1e79f31190a60 (L : FLaws)
+    : g_respF% PMSSCR_EL1_SysRegRead_a6c1e79f31190a60 :=
+  ok.ArmFull.Functions.PMSSCR_EL1_SysRegRead_a6c1e79f31190a60 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMSWINC_EL0_SysRegWrite_47242e8bf7a2ab9a (L : FLaws)
+    : g_respF% PMSWINC_EL0_SysRegWrite_47242e8bf7a2ab9a :=
+  ok.ArmFull.Functions.PMSWINC_EL0_SysRegWrite_47242e8bf7a2ab9a L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMUACR_EL1_SysRegRead_ce94146f70da9e11 (L : FLaws)
+    : g_respF% PMUACR_EL1_SysRegRead_ce94146f70da9e11 :=
+  ok.ArmFull.Functions.PMUACR_EL1_SysRegRead_ce94146f70da9e11 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMUACR_EL1_SysRegWrite_5979643cbbbcd74b (L : FLaws)
+    : g_respF% PMUACR_EL1_SysRegWrite_5979643cbbbcd74b :=
+  ok.ArmFull.Functions.PMUACR_EL1_SysRegWrite_5979643cbbbcd74b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMUSERENR_EL0_SysRegRead_4984184853b93fa2 (L : FLaws)
+    : g_respF% PMUSERENR_EL0_SysRegRead_4984184853b93fa2 :=
+  ok.ArmFull.Functions.PMUSERENR_EL0_SysRegRead_4984184853b93fa2 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMUSERENR_EL0_SysRegWrite_f23002160e944ca2 (L : FLaws)
+    : g_respF% PMUSERENR_EL0_SysRegWrite_f23002160e944ca2 :=
+  ok.ArmFull.Functions.PMUSERENR_EL0_SysRegWrite_f23002160e944ca2 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem PMZR_EL0_SysRegWrite_f0787cf317b2b469 (L : FLaws)
+    : g_respF% PMZR_EL0_SysRegWrite_f0787cf317b2b469 :=
+  ok.ArmFull.Functions.PMZR_EL0_SysRegWrite_f0787cf317b2b469 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem POR_EL0_SysRegRead_b50bc065c1491be2 (L : FLaws)
+    : g_respF% POR_EL0_SysRegRead_b50bc065c1491be2 :=
+  ok.ArmFull.Functions.POR_EL0_SysRegRead_b50bc065c1491be2 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem POR_EL0_SysRegWrite_ebaa371431c9b104 (L : FLaws)
+    : g_respF% POR_EL0_SysRegWrite_ebaa371431c9b104 :=
+  ok.ArmFull.Functions.POR_EL0_SysRegWrite_ebaa371431c9b104 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem RCWMASK_EL1_SysRegRead_5e28ff06021a9b89 (L : FLaws)
+    : g_respF% RCWMASK_EL1_SysRegRead_5e28ff06021a9b89 :=
+  ok.ArmFull.Functions.RCWMASK_EL1_SysRegRead_5e28ff06021a9b89 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem RCWMASK_EL1_SysRegWrite_41a34d24e689c9c2 (L : FLaws)
+    : g_respF% RCWMASK_EL1_SysRegWrite_41a34d24e689c9c2 :=
+  ok.ArmFull.Functions.RCWMASK_EL1_SysRegWrite_41a34d24e689c9c2 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem RCWSMASK_EL1_SysRegRead_431036cb88e83e2a (L : FLaws)
+    : g_respF% RCWSMASK_EL1_SysRegRead_431036cb88e83e2a :=
+  ok.ArmFull.Functions.RCWSMASK_EL1_SysRegRead_431036cb88e83e2a L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem RCWSMASK_EL1_SysRegWrite_ac52083fadb4f430 (L : FLaws)
+    : g_respF% RCWSMASK_EL1_SysRegWrite_ac52083fadb4f430 :=
+  ok.ArmFull.Functions.RCWSMASK_EL1_SysRegWrite_ac52083fadb4f430 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem RNDRRS_SysRegRead_8cd65845e0b85be3 (L : FLaws)
+    : g_respF% RNDRRS_SysRegRead_8cd65845e0b85be3 :=
+  ok.ArmFull.Functions.RNDRRS_SysRegRead_8cd65845e0b85be3 L ( EDSCR_read L) ( X_set L) (
+    AArch64_SystemAccessTrap L) ( IsFeatureImplemented L) ( Halted L)
+
+theorem RNDR_SysRegRead_cb03dcf786233956 (L : FLaws)
+    : g_respF% RNDR_SysRegRead_cb03dcf786233956 :=
+  ok.ArmFull.Functions.RNDR_SysRegRead_cb03dcf786233956 L ( EDSCR_read L) ( X_set L) (
+    AArch64_SystemAccessTrap L) ( IsFeatureImplemented L) ( Halted L)
+
+theorem POR_EL2_SysRegRead_b9e6082fd3098e22 (L : FLaws)
+    : g_respF% POR_EL2_SysRegRead_b9e6082fd3098e22 :=
+  ok.ArmFull.Functions.POR_EL2_SysRegRead_b9e6082fd3098e22 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem POR_EL2_SysRegWrite_18f30a52eaaac96f (L : FLaws)
+    : g_respF% POR_EL2_SysRegWrite_18f30a52eaaac96f :=
+  ok.ArmFull.Functions.POR_EL2_SysRegWrite_18f30a52eaaac96f L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem RGSR_EL1_SysRegRead_64fa1a7b4e06fd7e (L : FLaws)
+    : g_respF% RGSR_EL1_SysRegRead_64fa1a7b4e06fd7e :=
+  ok.ArmFull.Functions.RGSR_EL1_SysRegRead_64fa1a7b4e06fd7e L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem RGSR_EL1_SysRegWrite_bd35adfccbaf05b5 (L : FLaws)
+    : g_respF% RGSR_EL1_SysRegWrite_bd35adfccbaf05b5 :=
+  ok.ArmFull.Functions.RGSR_EL1_SysRegWrite_bd35adfccbaf05b5 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem S1_op1_Cn_Cm_op2_SysOpsWrite128_8cc8b9dd1f9a8cdc (L : FLaws)
+    : g_respF% S1_op1_Cn_Cm_op2_SysOpsWrite128_8cc8b9dd1f9a8cdc :=
+  ok.ArmFull.Functions.S1_op1_Cn_Cm_op2_SysOpsWrite128_8cc8b9dd1f9a8cdc L (
+    AArch64_ImpDefSysInstr128 L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+
+theorem REVIDR_EL1_SysRegRead_ec0a78562653e4de (L : FLaws)
+    : g_respF% REVIDR_EL1_SysRegRead_ec0a78562653e4de :=
+  ok.ArmFull.Functions.REVIDR_EL1_SysRegRead_ec0a78562653e4de L ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem RMR_EL2_SysRegRead_0cc9a425a7ab6f44 (L : FLaws)
+    : g_respF% RMR_EL2_SysRegRead_0cc9a425a7ab6f44 :=
+  ok.ArmFull.Functions.RMR_EL2_SysRegRead_0cc9a425a7ab6f44 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsHighestEL L)
+
+theorem RMR_EL2_SysRegWrite_fb0b01388c042301 (L : FLaws)
+    : g_respF% RMR_EL2_SysRegWrite_fb0b01388c042301 :=
+  ok.ArmFull.Functions.RMR_EL2_SysRegWrite_fb0b01388c042301 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( IsHighestEL L) ( X_read L)
+
+theorem RVBAR_EL2_SysRegRead_4cac2371e78214e1 (L : FLaws)
+    : g_respF% RVBAR_EL2_SysRegRead_4cac2371e78214e1 :=
+  ok.ArmFull.Functions.RVBAR_EL2_SysRegRead_4cac2371e78214e1 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsHighestEL L)
+
+theorem SCXTNUM_EL0_SysRegRead_73b90ab9431e2a86 (L : FLaws)
+    : g_respF% SCXTNUM_EL0_SysRegRead_73b90ab9431e2a86 :=
+  ok.ArmFull.Functions.SCXTNUM_EL0_SysRegRead_73b90ab9431e2a86 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SCXTNUM_EL0_SysRegWrite_9142402a828d0db8 (L : FLaws)
+    : g_respF% SCXTNUM_EL0_SysRegWrite_9142402a828d0db8 :=
+  ok.ArmFull.Functions.SCXTNUM_EL0_SysRegWrite_9142402a828d0db8 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SMPRI_EL1_SysRegRead_ce73dae3ecbf18f6 (L : FLaws)
+    : g_respF% SMPRI_EL1_SysRegRead_ce73dae3ecbf18f6 :=
+  ok.ArmFull.Functions.SMPRI_EL1_SysRegRead_ce73dae3ecbf18f6 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SMPRI_EL1_SysRegWrite_e2f1d7169c8f876e (L : FLaws)
+    : g_respF% SMPRI_EL1_SysRegWrite_e2f1d7169c8f876e :=
+  ok.ArmFull.Functions.SMPRI_EL1_SysRegWrite_e2f1d7169c8f876e L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMCFGR_EL1_SysRegRead_3bbfca307eea028a (L : FLaws)
+    : g_respF% SPMCFGR_EL1_SysRegRead_3bbfca307eea028a :=
+  ok.ArmFull.Functions.SPMCFGR_EL1_SysRegRead_3bbfca307eea028a L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field
+    L)
+
+theorem SPMCGCR_EL1_SysRegRead_529e10a6261e7d96 (L : FLaws)
+    : g_respF% SPMCGCR_EL1_SysRegRead_529e10a6261e7d96 :=
+  ok.ArmFull.Functions.SPMCGCR_EL1_SysRegRead_529e10a6261e7d96 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field
+    L)
+
+theorem SPMCNTENCLR_EL0_SysRegRead_1114ed6fac10af30 (L : FLaws)
+    : g_respF% SPMCNTENCLR_EL0_SysRegRead_1114ed6fac10af30 :=
+  ok.ArmFull.Functions.SPMCNTENCLR_EL0_SysRegRead_1114ed6fac10af30 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMCNTENCLR_EL0_SysRegWrite_e212b08cd78070bd (L : FLaws)
+    : g_respF% SPMCNTENCLR_EL0_SysRegWrite_e212b08cd78070bd :=
+  ok.ArmFull.Functions.SPMCNTENCLR_EL0_SysRegWrite_e212b08cd78070bd L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMCNTENSET_EL0_SysRegRead_d76b56a27ec0166e (L : FLaws)
+    : g_respF% SPMCNTENSET_EL0_SysRegRead_d76b56a27ec0166e :=
+  ok.ArmFull.Functions.SPMCNTENSET_EL0_SysRegRead_d76b56a27ec0166e L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMCNTENSET_EL0_SysRegWrite_104b4f6a92dff98e (L : FLaws)
+    : g_respF% SPMCNTENSET_EL0_SysRegWrite_104b4f6a92dff98e :=
+  ok.ArmFull.Functions.SPMCNTENSET_EL0_SysRegWrite_104b4f6a92dff98e L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMCR_EL0_SysRegRead_8d094d8673390ddf (L : FLaws)
+    : g_respF% SPMCR_EL0_SysRegRead_8d094d8673390ddf :=
+  ok.ArmFull.Functions.SPMCR_EL0_SysRegRead_8d094d8673390ddf L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) ( __IMPDEF_boolean
+    L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMCR_EL0_SysRegWrite_869f53f4a7621978 (L : FLaws)
+    : g_respF% SPMCR_EL0_SysRegWrite_869f53f4a7621978 :=
+  ok.ArmFull.Functions.SPMCR_EL0_SysRegWrite_869f53f4a7621978 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMDEVAFF_EL1_SysRegRead_14639bbf25c1b503 (L : FLaws)
+    : g_respF% SPMDEVAFF_EL1_SysRegRead_14639bbf25c1b503 :=
+  ok.ArmFull.Functions.SPMDEVAFF_EL1_SysRegRead_14639bbf25c1b503 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L) (
+    __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMDEVARCH_EL1_SysRegRead_f379f5d64ab8b025 (L : FLaws)
+    : g_respF% SPMDEVARCH_EL1_SysRegRead_f379f5d64ab8b025 :=
+  ok.ArmFull.Functions.SPMDEVARCH_EL1_SysRegRead_f379f5d64ab8b025 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L) (
+    __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_17c3b03e92e863c8 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_17c3b03e92e863c8 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_17c3b03e92e863c8 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_21440ea7cf979c85 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_21440ea7cf979c85 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_21440ea7cf979c85 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_2a5f7477440a0d8c (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_2a5f7477440a0d8c :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_2a5f7477440a0d8c L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_2a6f6484aeebace8 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_2a6f6484aeebace8 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_2a6f6484aeebace8 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_3bbdde355e317836 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_3bbdde355e317836 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_3bbdde355e317836 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_3e60f4578776ee77 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_3e60f4578776ee77 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_3e60f4578776ee77 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_47746fabe04a4008 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_47746fabe04a4008 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_47746fabe04a4008 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_6629043b009838f2 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_6629043b009838f2 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_6629043b009838f2 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_678889e62977a375 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_678889e62977a375 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_678889e62977a375 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_7ed464eec50f477f (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_7ed464eec50f477f :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_7ed464eec50f477f L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_9efab29059e715cc (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_9efab29059e715cc :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_9efab29059e715cc L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_ab17ee4b9b9152f9 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_ab17ee4b9b9152f9 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_ab17ee4b9b9152f9 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_ab354cbb8f86428d (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_ab354cbb8f86428d :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_ab354cbb8f86428d L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_bcfc64cd2c6760f8 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_bcfc64cd2c6760f8 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_bcfc64cd2c6760f8 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_d23e4db3dd4c8878 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_d23e4db3dd4c8878 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_d23e4db3dd4c8878 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegRead_dd0fbaf64169b322 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegRead_dd0fbaf64169b322 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegRead_dd0fbaf64169b322 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_00cca0c3f5f0c589 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_00cca0c3f5f0c589 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_00cca0c3f5f0c589 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_07ced952b9f9c26f (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_07ced952b9f9c26f :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_07ced952b9f9c26f L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_08629c5414f88eb2 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_08629c5414f88eb2 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_08629c5414f88eb2 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_10b130ab758fd16f (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_10b130ab758fd16f :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_10b130ab758fd16f L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_27dc77fd10e2aefe (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_27dc77fd10e2aefe :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_27dc77fd10e2aefe L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_2ea680a33713cf5f (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_2ea680a33713cf5f :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_2ea680a33713cf5f L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_3653857cd3f8b570 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_3653857cd3f8b570 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_3653857cd3f8b570 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_4e419851d7f8c37f (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_4e419851d7f8c37f :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_4e419851d7f8c37f L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_5ea3d20a15000ec4 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_5ea3d20a15000ec4 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_5ea3d20a15000ec4 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_73acab900a26c809 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_73acab900a26c809 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_73acab900a26c809 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_824f3bcfe3c44081 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_824f3bcfe3c44081 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_824f3bcfe3c44081 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_8ab800439a780c49 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_8ab800439a780c49 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_8ab800439a780c49 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_9c9ce3a923ecf708 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_9c9ce3a923ecf708 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_9c9ce3a923ecf708 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_b2918213479c6eeb (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_b2918213479c6eeb :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_b2918213479c6eeb L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SCTLR2_EL2_SysRegRead_4e11a5aa656bf495 (L : FLaws)
+    : g_respF% SCTLR2_EL2_SysRegRead_4e11a5aa656bf495 :=
+  ok.ArmFull.Functions.SCTLR2_EL2_SysRegRead_4e11a5aa656bf495 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem SCTLR2_EL2_SysRegWrite_5e16f7d77f725c0b (L : FLaws)
+    : g_respF% SCTLR2_EL2_SysRegWrite_5e16f7d77f725c0b :=
+  ok.ArmFull.Functions.SCTLR2_EL2_SysRegWrite_5e16f7d77f725c0b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem SCXTNUM_EL2_SysRegRead_8bf0422effd0ab20 (L : FLaws)
+    : g_respF% SCXTNUM_EL2_SysRegRead_8bf0422effd0ab20 :=
+  ok.ArmFull.Functions.SCXTNUM_EL2_SysRegRead_8bf0422effd0ab20 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem SCXTNUM_EL2_SysRegWrite_79fa24deaac0a4f5 (L : FLaws)
+    : g_respF% SCXTNUM_EL2_SysRegWrite_79fa24deaac0a4f5 :=
+  ok.ArmFull.Functions.SCXTNUM_EL2_SysRegWrite_79fa24deaac0a4f5 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem SMCR_EL2_SysRegRead_c0f6766b3afb8b13 (L : FLaws)
+    : g_respF% SMCR_EL2_SysRegRead_c0f6766b3afb8b13 :=
+  ok.ArmFull.Functions.SMCR_EL2_SysRegRead_c0f6766b3afb8b13 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem SMCR_EL2_SysRegWrite_89c07e726ee82646 (L : FLaws)
+    : g_respF% SMCR_EL2_SysRegWrite_89c07e726ee82646 :=
+  ok.ArmFull.Functions.SMCR_EL2_SysRegWrite_89c07e726ee82646 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem SPMACCESSR_EL2_SysRegRead_aebb0159a0970aae (L : FLaws)
+    : g_respF% SPMACCESSR_EL2_SysRegRead_aebb0159a0970aae :=
+  ok.ArmFull.Functions.SPMACCESSR_EL2_SysRegRead_aebb0159a0970aae L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem SPMACCESSR_EL2_SysRegWrite_5752c6190c2458e4 (L : FLaws)
+    : g_respF% SPMACCESSR_EL2_SysRegWrite_5752c6190c2458e4 :=
+  ok.ArmFull.Functions.SPMACCESSR_EL2_SysRegWrite_5752c6190c2458e4 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem S3_op1_Cn_Cm_op2_SysRegRead128_6403c05d5d1898d5 (L : FLaws)
+    : g_respF% S3_op1_Cn_Cm_op2_SysRegRead128_6403c05d5d1898d5 :=
+  ok.ArmFull.Functions.S3_op1_Cn_Cm_op2_SysRegRead128_6403c05d5d1898d5 L ( EDSCR_read L) (
+    IsHCRXEL2Enabled L) ( IsSCTLR2EL1Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( IsSCTLR2EL2Enabled L) ( AArch64_ImpDefSysRegRead128 L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem S3_op1_Cn_Cm_op2_SysRegWrite128_54572e14feed5fe8 (L : FLaws)
+    : g_respF% S3_op1_Cn_Cm_op2_SysRegWrite128_54572e14feed5fe8 :=
+  ok.ArmFull.Functions.S3_op1_Cn_Cm_op2_SysRegWrite128_54572e14feed5fe8 L ( EDSCR_read L) (
+    IsHCRXEL2Enabled L) ( IsSCTLR2EL1Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( IsSCTLR2EL2Enabled L) ( AArch64_ImpDefSysRegWrite128 L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem S3_op1_Cn_Cm_op2_SysRegRead_9e206a297d1c5480 (L : FLaws)
+    : g_respF% S3_op1_Cn_Cm_op2_SysRegRead_9e206a297d1c5480 :=
+  ok.ArmFull.Functions.S3_op1_Cn_Cm_op2_SysRegRead_9e206a297d1c5480 L ( AArch64_ImpDefSysRegRead L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+
+theorem S3_op1_Cn_Cm_op2_SysRegWrite_7b9e3d26ebc2fd52 (L : FLaws)
+    : g_respF% S3_op1_Cn_Cm_op2_SysRegWrite_7b9e3d26ebc2fd52 :=
+  ok.ArmFull.Functions.S3_op1_Cn_Cm_op2_SysRegWrite_7b9e3d26ebc2fd52 L ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( AArch64_ImpDefSysRegWrite L)
+
+theorem SDER32_EL2_SysRegRead_6dbf529a9fc6ce3e (L : FLaws)
+    : g_respF% SDER32_EL2_SysRegRead_6dbf529a9fc6ce3e :=
+  ok.ArmFull.Functions.SDER32_EL2_SysRegRead_6dbf529a9fc6ce3e L ( HaveAArch32EL L) (
+    IsCurrentSecurityState L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L)
+
+theorem SDER32_EL2_SysRegWrite_cf03546943dc260a (L : FLaws)
+    : g_respF% SDER32_EL2_SysRegWrite_cf03546943dc260a :=
+  ok.ArmFull.Functions.SDER32_EL2_SysRegWrite_cf03546943dc260a L ( HaveAArch32EL L) (
+    IsCurrentSecurityState L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L)
+
+theorem SMIDR_EL1_SysRegRead_35f7ac0cb705482a (L : FLaws)
+    : g_respF% SMIDR_EL1_SysRegRead_35f7ac0cb705482a :=
+  ok.ArmFull.Functions.SMIDR_EL1_SysRegRead_35f7ac0cb705482a L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem SCTLR_EL2_SysRegWrite_3de2374320961a12 (L : FLaws)
+    : g_respF% SCTLR_EL2_SysRegWrite_3de2374320961a12 :=
+  ok.ArmFull.Functions.SCTLR_EL2_SysRegWrite_3de2374320961a12 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( __set_SCTLR_EL2 L) ( X_read L)
+
+theorem SCTLR_EL2_SysRegRead_e3c3d9b65d84cd42 (L : FLaws)
+    : g_respF% SCTLR_EL2_SysRegRead_e3c3d9b65d84cd42 :=
+  ok.ArmFull.Functions.SCTLR_EL2_SysRegRead_e3c3d9b65d84cd42 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem SMCR_EL3_SysRegRead_131f4d5255bb9624 (L : FLaws)
+    : g_respF% SMCR_EL3_SysRegRead_131f4d5255bb9624 :=
+  ok.ArmFull.Functions.SMCR_EL3_SysRegRead_131f4d5255bb9624 L ( X_set L) ( AArch64_SystemAccessTrap
+    L)
+
+theorem SMCR_EL3_SysRegWrite_f161cc4d183ca3de (L : FLaws)
+    : g_respF% SMCR_EL3_SysRegWrite_f161cc4d183ca3de :=
+  ok.ArmFull.Functions.SMCR_EL3_SysRegWrite_f161cc4d183ca3de L ( AArch64_SystemAccessTrap L) (
+    X_read L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_be305c61a9d21074 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_be305c61a9d21074 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_be305c61a9d21074 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVCNTR_EL0_SysRegWrite_e5c1db8ac0393d51 (L : FLaws)
+    : g_respF% SPMEVCNTR_EL0_SysRegWrite_e5c1db8ac0393d51 :=
+  ok.ArmFull.Functions.SPMEVCNTR_EL0_SysRegWrite_e5c1db8ac0393d51 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_0f60cc3cb4a8e9b3 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_0f60cc3cb4a8e9b3 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_0f60cc3cb4a8e9b3 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_310eb78ca3ffcdd5 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_310eb78ca3ffcdd5 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_310eb78ca3ffcdd5 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_3c202af9a88305f9 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_3c202af9a88305f9 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_3c202af9a88305f9 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_4309271c5c3f50c2 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_4309271c5c3f50c2 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_4309271c5c3f50c2 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_433638c7dd5d7f8c (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_433638c7dd5d7f8c :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_433638c7dd5d7f8c L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_51af2efaff004e74 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_51af2efaff004e74 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_51af2efaff004e74 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_53e34bafcb1745bf (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_53e34bafcb1745bf :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_53e34bafcb1745bf L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_5f57fc70d1c81668 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_5f57fc70d1c81668 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_5f57fc70d1c81668 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_811ad3f997f59858 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_811ad3f997f59858 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_811ad3f997f59858 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_a505a5c15b00753c (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_a505a5c15b00753c :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_a505a5c15b00753c L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_b92ce31d6b189d89 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_b92ce31d6b189d89 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_b92ce31d6b189d89 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_becf2c3488c0840f (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_becf2c3488c0840f :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_becf2c3488c0840f L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_c26a621e717d6ec0 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_c26a621e717d6ec0 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_c26a621e717d6ec0 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_d0361acb26713433 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_d0361acb26713433 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_d0361acb26713433 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_d72b4e2f828258be (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_d72b4e2f828258be :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_d72b4e2f828258be L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegRead_dc68673c986189cc (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegRead_dc68673c986189cc :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegRead_dc68673c986189cc L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_15fbb8b13e7509b3 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_15fbb8b13e7509b3 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_15fbb8b13e7509b3 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_229ceb05708f41b3 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_229ceb05708f41b3 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_229ceb05708f41b3 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_2a7524fd36300597 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_2a7524fd36300597 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_2a7524fd36300597 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_2b5e3e8ebfdd2403 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_2b5e3e8ebfdd2403 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_2b5e3e8ebfdd2403 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_3d27f26840346448 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_3d27f26840346448 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_3d27f26840346448 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_3d2d295e35e201a9 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_3d2d295e35e201a9 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_3d2d295e35e201a9 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_4603ea69874f5bc4 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_4603ea69874f5bc4 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_4603ea69874f5bc4 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_50419316a0793567 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_50419316a0793567 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_50419316a0793567 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_69501ae43204dc12 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_69501ae43204dc12 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_69501ae43204dc12 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_7e2235d697a1476e (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_7e2235d697a1476e :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_7e2235d697a1476e L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_a4da6c90289f656a (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_a4da6c90289f656a :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_a4da6c90289f656a L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_b606553f5e3a24b1 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_b606553f5e3a24b1 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_b606553f5e3a24b1 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_cb01e2f00db2e33f (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_cb01e2f00db2e33f :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_cb01e2f00db2e33f L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_e72797af60944ed4 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_e72797af60944ed4 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_e72797af60944ed4 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_f8ad05ef8935cee4 (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_f8ad05ef8935cee4 :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_f8ad05ef8935cee4 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILT2R_EL0_SysRegWrite_fc59638a1eed5ceb (L : FLaws)
+    : g_respF% SPMEVFILT2R_EL0_SysRegWrite_fc59638a1eed5ceb :=
+  ok.ArmFull.Functions.SPMEVFILT2R_EL0_SysRegWrite_fc59638a1eed5ceb L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_013cb2536335679a (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_013cb2536335679a :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_013cb2536335679a L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_2014e793fb76aa0b (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_2014e793fb76aa0b :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_2014e793fb76aa0b L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_2199824cc2c1b975 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_2199824cc2c1b975 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_2199824cc2c1b975 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_2f720274e00b27d8 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_2f720274e00b27d8 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_2f720274e00b27d8 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_56d1d9f5e0f84f06 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_56d1d9f5e0f84f06 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_56d1d9f5e0f84f06 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_67458b6de4d2f083 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_67458b6de4d2f083 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_67458b6de4d2f083 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_6a3366c40ed33a8b (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_6a3366c40ed33a8b :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_6a3366c40ed33a8b L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_87ded94d106ff97e (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_87ded94d106ff97e :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_87ded94d106ff97e L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_8c7e069d9db6465d (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_8c7e069d9db6465d :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_8c7e069d9db6465d L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_8d4f3607df002a1e (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_8d4f3607df002a1e :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_8d4f3607df002a1e L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_9b069b7382cb8ace (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_9b069b7382cb8ace :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_9b069b7382cb8ace L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_b7b783651f33ef8d (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_b7b783651f33ef8d :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_b7b783651f33ef8d L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_bdb381032f2d5abe (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_bdb381032f2d5abe :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_bdb381032f2d5abe L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_c542f9553bc934d3 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_c542f9553bc934d3 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_c542f9553bc934d3 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_ca2e4c8f2660e4c2 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_ca2e4c8f2660e4c2 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_ca2e4c8f2660e4c2 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegRead_d29d0353b14cc20b (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegRead_d29d0353b14cc20b :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegRead_d29d0353b14cc20b L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_182705557e8ea81d (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_182705557e8ea81d :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_182705557e8ea81d L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_20aefd1cb9d1a5ad (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_20aefd1cb9d1a5ad :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_20aefd1cb9d1a5ad L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_299c129e3abe1407 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_299c129e3abe1407 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_299c129e3abe1407 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_34f238c7595c6e75 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_34f238c7595c6e75 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_34f238c7595c6e75 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_437d4622cabaa331 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_437d4622cabaa331 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_437d4622cabaa331 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_63ddc3864e8582ee (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_63ddc3864e8582ee :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_63ddc3864e8582ee L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_6ac937d3ce7c080c (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_6ac937d3ce7c080c :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_6ac937d3ce7c080c L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_7801b81c1b7fe92f (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_7801b81c1b7fe92f :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_7801b81c1b7fe92f L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_800cff4b7bbd47cd (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_800cff4b7bbd47cd :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_800cff4b7bbd47cd L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_88a821bdd88ae64a (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_88a821bdd88ae64a :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_88a821bdd88ae64a L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_c6614df2d5b55f51 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_c6614df2d5b55f51 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_c6614df2d5b55f51 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_c7152a5fedd83db1 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_c7152a5fedd83db1 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_c7152a5fedd83db1 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_d5a6ac5fd18a3308 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_d5a6ac5fd18a3308 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_d5a6ac5fd18a3308 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_e6a6baf23bbccd94 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_e6a6baf23bbccd94 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_e6a6baf23bbccd94 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_ecb12bf267c7f798 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_ecb12bf267c7f798 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_ecb12bf267c7f798 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVFILTR_EL0_SysRegWrite_f1320088845e7cb6 (L : FLaws)
+    : g_respF% SPMEVFILTR_EL0_SysRegWrite_f1320088845e7cb6 :=
+  ok.ArmFull.Functions.SPMEVFILTR_EL0_SysRegWrite_f1320088845e7cb6 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_12d4102729189c27 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_12d4102729189c27 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_12d4102729189c27 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_4176d7bf912de1b6 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_4176d7bf912de1b6 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_4176d7bf912de1b6 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_63f86d87692f2f5f (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_63f86d87692f2f5f :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_63f86d87692f2f5f L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_6b1045c77e27556f (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_6b1045c77e27556f :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_6b1045c77e27556f L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_75ed658b96b65c13 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_75ed658b96b65c13 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_75ed658b96b65c13 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_833b4e297c71de6a (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_833b4e297c71de6a :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_833b4e297c71de6a L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_957f0f2e2a9b82fd (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_957f0f2e2a9b82fd :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_957f0f2e2a9b82fd L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_99a60c759c66512d (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_99a60c759c66512d :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_99a60c759c66512d L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_a31ff8f9d8fc694e (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_a31ff8f9d8fc694e :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_a31ff8f9d8fc694e L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_c0cff22e18b46a65 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_c0cff22e18b46a65 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_c0cff22e18b46a65 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_c2de0f8c4622eee8 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_c2de0f8c4622eee8 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_c2de0f8c4622eee8 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_e24de41e0c3b53d0 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_e24de41e0c3b53d0 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_e24de41e0c3b53d0 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_e7a481429e83f45a (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_e7a481429e83f45a :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_e7a481429e83f45a L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_ec65f2c5c1f0aa41 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_ec65f2c5c1f0aa41 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_ec65f2c5c1f0aa41 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_eff783e04019e7d0 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_eff783e04019e7d0 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_eff783e04019e7d0 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegRead_fa3705a120ccce47 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegRead_fa3705a120ccce47 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegRead_fa3705a120ccce47 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_098b2f43a6b02fc6 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_098b2f43a6b02fc6 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_098b2f43a6b02fc6 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_2378547a2e24476f (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_2378547a2e24476f :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_2378547a2e24476f L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_4393696836cb717a (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_4393696836cb717a :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_4393696836cb717a L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_46f7fc9c89e9ac28 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_46f7fc9c89e9ac28 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_46f7fc9c89e9ac28 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMSCR_EL1_SysRegRead_2d556bc720f0d5f6 (L : FLaws)
+    : g_respF% SPMSCR_EL1_SysRegRead_2d556bc720f0d5f6 :=
+  ok.ArmFull.Functions.SPMSCR_EL1_SysRegRead_2d556bc720f0d5f6 L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( X_set L) ( HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMSCR_EL1_SysRegWrite_ad1ae69a7d554d65 (L : FLaws)
+    : g_respF% SPMSCR_EL1_SysRegWrite_ad1ae69a7d554d65 :=
+  ok.ArmFull.Functions.SPMSCR_EL1_SysRegWrite_ad1ae69a7d554d65 L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L) (
+    __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_4cd57f5297b70cc6 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_4cd57f5297b70cc6 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_4cd57f5297b70cc6 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_5025c58a115fd550 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_5025c58a115fd550 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_5025c58a115fd550 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_7dce83dc121838ba (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_7dce83dc121838ba :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_7dce83dc121838ba L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_91f23b951f61a56d (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_91f23b951f61a56d :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_91f23b951f61a56d L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_93c3d2ea6e6e387c (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_93c3d2ea6e6e387c :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_93c3d2ea6e6e387c L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_99f1a4973d26a8c2 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_99f1a4973d26a8c2 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_99f1a4973d26a8c2 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_ccaf15f0e189ded0 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_ccaf15f0e189ded0 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_ccaf15f0e189ded0 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_d04d1aa656252a7a (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_d04d1aa656252a7a :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_d04d1aa656252a7a L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_dbe2b870ee80c8aa (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_dbe2b870ee80c8aa :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_dbe2b870ee80c8aa L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_df46bde4a98df889 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_df46bde4a98df889 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_df46bde4a98df889 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_f79086ccec170944 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_f79086ccec170944 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_f79086ccec170944 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMEVTYPER_EL0_SysRegWrite_f9120e686bac1284 (L : FLaws)
+    : g_respF% SPMEVTYPER_EL0_SysRegWrite_f9120e686bac1284 :=
+  ok.ArmFull.Functions.SPMEVTYPER_EL0_SysRegWrite_f9120e686bac1284 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMIIDR_EL1_SysRegRead_895b44f480e2fb64 (L : FLaws)
+    : g_respF% SPMIIDR_EL1_SysRegRead_895b44f480e2fb64 :=
+  ok.ArmFull.Functions.SPMIIDR_EL1_SysRegRead_895b44f480e2fb64 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field
+    L)
+
+theorem SPMINTENCLR_EL1_SysRegRead_6d6d9e36e779f16f (L : FLaws)
+    : g_respF% SPMINTENCLR_EL1_SysRegRead_6d6d9e36e779f16f :=
+  ok.ArmFull.Functions.SPMINTENCLR_EL1_SysRegRead_6d6d9e36e779f16f L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L) (
+    __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMINTENCLR_EL1_SysRegWrite_26843e073959385e (L : FLaws)
+    : g_respF% SPMINTENCLR_EL1_SysRegWrite_26843e073959385e :=
+  ok.ArmFull.Functions.SPMINTENCLR_EL1_SysRegWrite_26843e073959385e L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L) (
+    __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMINTENSET_EL1_SysRegRead_93608e9ab6758704 (L : FLaws)
+    : g_respF% SPMINTENSET_EL1_SysRegRead_93608e9ab6758704 :=
+  ok.ArmFull.Functions.SPMINTENSET_EL1_SysRegRead_93608e9ab6758704 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __IMPDEF_boolean L) (
+    __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMINTENSET_EL1_SysRegWrite_9368dd5ceffac1da (L : FLaws)
+    : g_respF% SPMINTENSET_EL1_SysRegWrite_9368dd5ceffac1da :=
+  ok.ArmFull.Functions.SPMINTENSET_EL1_SysRegWrite_9368dd5ceffac1da L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L) (
+    __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMOVSCLR_EL0_SysRegRead_f68ae6919a317d03 (L : FLaws)
+    : g_respF% SPMOVSCLR_EL0_SysRegRead_f68ae6919a317d03 :=
+  ok.ArmFull.Functions.SPMOVSCLR_EL0_SysRegRead_f68ae6919a317d03 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMOVSCLR_EL0_SysRegWrite_631efaee847d8a50 (L : FLaws)
+    : g_respF% SPMOVSCLR_EL0_SysRegWrite_631efaee847d8a50 :=
+  ok.ArmFull.Functions.SPMOVSCLR_EL0_SysRegWrite_631efaee847d8a50 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMOVSSET_EL0_SysRegRead_5f97da0caf1e7976 (L : FLaws)
+    : g_respF% SPMOVSSET_EL0_SysRegRead_5f97da0caf1e7976 :=
+  ok.ArmFull.Functions.SPMOVSSET_EL0_SysRegRead_5f97da0caf1e7976 L ( EDSCR_read L) ( X_set L) (
+    HaveEL L) ( __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L)
+    ( IsFeatureImplemented L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMOVSSET_EL0_SysRegWrite_2a7560d8e9955a98 (L : FLaws)
+    : g_respF% SPMOVSSET_EL0_SysRegWrite_2a7560d8e9955a98 :=
+  ok.ArmFull.Functions.SPMOVSSET_EL0_SysRegWrite_2a7560d8e9955a98 L ( EDSCR_read L) ( HaveEL L) (
+    __get_selected_SPMACCESSR_EL3_field L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( X_read L) ( Halted L) ( __get_selected_SPMACCESSR_EL1_field L) (
+    __IMPDEF_boolean L) ( __get_selected_SPMACCESSR_EL2_field L)
+
+theorem SPMSELR_EL0_SysRegRead_423f70f41ec02ca1 (L : FLaws)
+    : g_respF% SPMSELR_EL0_SysRegRead_423f70f41ec02ca1 :=
+  ok.ArmFull.Functions.SPMSELR_EL0_SysRegRead_423f70f41ec02ca1 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SPMSELR_EL0_SysRegWrite_3811b80bc21b4614 (L : FLaws)
+    : g_respF% SPMSELR_EL0_SysRegWrite_3811b80bc21b4614 :=
+  ok.ArmFull.Functions.SPMSELR_EL0_SysRegWrite_3811b80bc21b4614 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem SVCR_SysRegRead_bfac8039b65bb2b5 (L : FLaws)
+    : g_respF% SVCR_SysRegRead_bfac8039b65bb2b5 :=
+  ok.ArmFull.Functions.SVCR_SysRegRead_bfac8039b65bb2b5 L ( EDSCR_read L) ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem SVCR_SysRegWrite_6af153139ced98f4 (L : FLaws)
+    : g_respF% SVCR_SysRegWrite_6af153139ced98f4 :=
+  ok.ArmFull.Functions.SVCR_SysRegWrite_6af153139ced98f4 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( SetPSTATE_SVCR L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem TCR2_EL2_SysRegRead_5dd157d2d7e53a90 (L : FLaws)
+    : g_respF% TCR2_EL2_SysRegRead_5dd157d2d7e53a90 :=
+  ok.ArmFull.Functions.TCR2_EL2_SysRegRead_5dd157d2d7e53a90 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem TCR2_EL2_SysRegWrite_61260f52329ef360 (L : FLaws)
+    : g_respF% TCR2_EL2_SysRegWrite_61260f52329ef360 :=
+  ok.ArmFull.Functions.TCR2_EL2_SysRegWrite_61260f52329ef360 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem TFSRE0_EL1_SysRegRead_e7166fad237839bf (L : FLaws)
+    : g_respF% TFSRE0_EL1_SysRegRead_e7166fad237839bf :=
+  ok.ArmFull.Functions.TFSRE0_EL1_SysRegRead_e7166fad237839bf L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem TFSRE0_EL1_SysRegWrite_c83d8537b51ba0c0 (L : FLaws)
+    : g_respF% TFSRE0_EL1_SysRegWrite_c83d8537b51ba0c0 :=
+  ok.ArmFull.Functions.TFSRE0_EL1_SysRegWrite_c83d8537b51ba0c0 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem TFSR_EL2_SysRegRead_c301d170f18e0e34 (L : FLaws)
+    : g_respF% TFSR_EL2_SysRegRead_c301d170f18e0e34 :=
+  ok.ArmFull.Functions.TFSR_EL2_SysRegRead_c301d170f18e0e34 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem TFSR_EL2_SysRegWrite_0de052c6a803cdd2 (L : FLaws)
+    : g_respF% TFSR_EL2_SysRegWrite_0de052c6a803cdd2 :=
+  ok.ArmFull.Functions.TFSR_EL2_SysRegWrite_0de052c6a803cdd2 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem SPSR_EL2_SysRegWrite_5e3ca78864ff5189 (L : FLaws)
+    : g_respF% SPSR_EL2_SysRegWrite_5e3ca78864ff5189 :=
+  ok.ArmFull.Functions.SPSR_EL2_SysRegWrite_5e3ca78864ff5189 L ( EXLOCKException L) (
+    GetCurrentEXLOCKEN L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) (
+    X_read L) ( Halted L)
+
+theorem SPSR_EL3_SysRegWrite_456470f5b76b34d3 (L : FLaws)
+    : g_respF% SPSR_EL3_SysRegWrite_456470f5b76b34d3 :=
+  ok.ArmFull.Functions.SPSR_EL3_SysRegWrite_456470f5b76b34d3 L ( EXLOCKException L) (
+    GetCurrentEXLOCKEN L) ( IsFeatureImplemented L) ( X_read L) ( Halted L)
+
+theorem TLBIP_RVAAE1IS_SysOpsWrite128_137994942d296964 (L : FLaws)
+    : g_respF% TLBIP_RVAAE1IS_SysOpsWrite128_137994942d296964 :=
+  ok.ArmFull.Functions.TLBIP_RVAAE1IS_SysOpsWrite128_137994942d296964 L ( IsHCRXEL2Enabled L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAAE1IS_SysOpsWrite128_e47a2421133341a6 (L : FLaws)
+    : g_respF% TLBIP_RVAAE1IS_SysOpsWrite128_e47a2421133341a6 :=
+  ok.ArmFull.Functions.TLBIP_RVAAE1IS_SysOpsWrite128_e47a2421133341a6 L ( IsHCRXEL2Enabled L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAAE1OS_SysOpsWrite128_4d5abc17d7bbb375 (L : FLaws)
+    : g_respF% TLBIP_RVAAE1OS_SysOpsWrite128_4d5abc17d7bbb375 :=
+  ok.ArmFull.Functions.TLBIP_RVAAE1OS_SysOpsWrite128_4d5abc17d7bbb375 L ( IsHCRXEL2Enabled L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAAE1OS_SysOpsWrite128_6de8b9b690bdbc23 (L : FLaws)
+    : g_respF% TLBIP_RVAAE1OS_SysOpsWrite128_6de8b9b690bdbc23 :=
+  ok.ArmFull.Functions.TLBIP_RVAAE1OS_SysOpsWrite128_6de8b9b690bdbc23 L ( IsHCRXEL2Enabled L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAAE1_SysOpsWrite128_2226e9154de9d452 (L : FLaws)
+    : g_respF% TLBIP_RVAAE1_SysOpsWrite128_2226e9154de9d452 :=
+  ok.ArmFull.Functions.TLBIP_RVAAE1_SysOpsWrite128_2226e9154de9d452 L ( IsHCRXEL2Enabled L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) ( IsFeatureImplemented
+    L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAAE1_SysOpsWrite128_9de89135f49c3abe (L : FLaws)
+    : g_respF% TLBIP_RVAAE1_SysOpsWrite128_9de89135f49c3abe :=
+  ok.ArmFull.Functions.TLBIP_RVAAE1_SysOpsWrite128_9de89135f49c3abe L ( IsHCRXEL2Enabled L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) ( IsFeatureImplemented
+    L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAALE1IS_SysOpsWrite128_216de9de0e6c2edd (L : FLaws)
+    : g_respF% TLBIP_RVAALE1IS_SysOpsWrite128_216de9de0e6c2edd :=
+  ok.ArmFull.Functions.TLBIP_RVAALE1IS_SysOpsWrite128_216de9de0e6c2edd L ( IsHCRXEL2Enabled L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAALE1IS_SysOpsWrite128_b0040cdc6216868a (L : FLaws)
+    : g_respF% TLBIP_RVAALE1IS_SysOpsWrite128_b0040cdc6216868a :=
+  ok.ArmFull.Functions.TLBIP_RVAALE1IS_SysOpsWrite128_b0040cdc6216868a L ( IsHCRXEL2Enabled L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAALE1OS_SysOpsWrite128_4c5726524a6ca4f1 (L : FLaws)
+    : g_respF% TLBIP_RVAALE1OS_SysOpsWrite128_4c5726524a6ca4f1 :=
+  ok.ArmFull.Functions.TLBIP_RVAALE1OS_SysOpsWrite128_4c5726524a6ca4f1 L ( IsHCRXEL2Enabled L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAALE1OS_SysOpsWrite128_fb31802a92e4d6d3 (L : FLaws)
+    : g_respF% TLBIP_RVAALE1OS_SysOpsWrite128_fb31802a92e4d6d3 :=
+  ok.ArmFull.Functions.TLBIP_RVAALE1OS_SysOpsWrite128_fb31802a92e4d6d3 L ( IsHCRXEL2Enabled L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAALE1_SysOpsWrite128_23742d31e3585c34 (L : FLaws)
+    : g_respF% TLBIP_RVAALE1_SysOpsWrite128_23742d31e3585c34 :=
+  ok.ArmFull.Functions.TLBIP_RVAALE1_SysOpsWrite128_23742d31e3585c34 L ( IsHCRXEL2Enabled L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAALE1_SysOpsWrite128_af1f37b9406d3bd8 (L : FLaws)
+    : g_respF% TLBIP_RVAALE1_SysOpsWrite128_af1f37b9406d3bd8 :=
+  ok.ArmFull.Functions.TLBIP_RVAALE1_SysOpsWrite128_af1f37b9406d3bd8 L ( IsHCRXEL2Enabled L) (
+    HaveEL L) ( AArch64_SystemAccessTrap L) ( AArch64_TLBIP_RVAA L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE1IS_SysOpsWrite128_07c7343c7a06f43b (L : FLaws)
+    : g_respF% TLBIP_RVAE1IS_SysOpsWrite128_07c7343c7a06f43b :=
+  ok.ArmFull.Functions.TLBIP_RVAE1IS_SysOpsWrite128_07c7343c7a06f43b L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE1IS_SysOpsWrite128_7b5e59f759169cbe (L : FLaws)
+    : g_respF% TLBIP_RVAE1IS_SysOpsWrite128_7b5e59f759169cbe :=
+  ok.ArmFull.Functions.TLBIP_RVAE1IS_SysOpsWrite128_7b5e59f759169cbe L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE1OS_SysOpsWrite128_52f9177ad8036aaf (L : FLaws)
+    : g_respF% TLBIP_RVAE1OS_SysOpsWrite128_52f9177ad8036aaf :=
+  ok.ArmFull.Functions.TLBIP_RVAE1OS_SysOpsWrite128_52f9177ad8036aaf L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE1OS_SysOpsWrite128_953ff681e796131f (L : FLaws)
+    : g_respF% TLBIP_RVAE1OS_SysOpsWrite128_953ff681e796131f :=
+  ok.ArmFull.Functions.TLBIP_RVAE1OS_SysOpsWrite128_953ff681e796131f L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE1_SysOpsWrite128_b52389d29991d886 (L : FLaws)
+    : g_respF% TLBIP_RVAE1_SysOpsWrite128_b52389d29991d886 :=
+  ok.ArmFull.Functions.TLBIP_RVAE1_SysOpsWrite128_b52389d29991d886 L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE1_SysOpsWrite128_f48006a3d9b88992 (L : FLaws)
+    : g_respF% TLBIP_RVAE1_SysOpsWrite128_f48006a3d9b88992 :=
+  ok.ArmFull.Functions.TLBIP_RVAE1_SysOpsWrite128_f48006a3d9b88992 L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE1IS_SysOpsWrite128_224b4e2dae034d4f (L : FLaws)
+    : g_respF% TLBIP_RVALE1IS_SysOpsWrite128_224b4e2dae034d4f :=
+  ok.ArmFull.Functions.TLBIP_RVALE1IS_SysOpsWrite128_224b4e2dae034d4f L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE1IS_SysOpsWrite128_cf2c532882ecc547 (L : FLaws)
+    : g_respF% TLBIP_RVALE1IS_SysOpsWrite128_cf2c532882ecc547 :=
+  ok.ArmFull.Functions.TLBIP_RVALE1IS_SysOpsWrite128_cf2c532882ecc547 L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE1OS_SysOpsWrite128_1b08f32f781f6c38 (L : FLaws)
+    : g_respF% TLBIP_RVALE1OS_SysOpsWrite128_1b08f32f781f6c38 :=
+  ok.ArmFull.Functions.TLBIP_RVALE1OS_SysOpsWrite128_1b08f32f781f6c38 L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE1OS_SysOpsWrite128_61edb4ff984a675a (L : FLaws)
+    : g_respF% TLBIP_RVALE1OS_SysOpsWrite128_61edb4ff984a675a :=
+  ok.ArmFull.Functions.TLBIP_RVALE1OS_SysOpsWrite128_61edb4ff984a675a L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE1_SysOpsWrite128_1ab99e0606965efe (L : FLaws)
+    : g_respF% TLBIP_RVALE1_SysOpsWrite128_1ab99e0606965efe :=
+  ok.ArmFull.Functions.TLBIP_RVALE1_SysOpsWrite128_1ab99e0606965efe L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE1_SysOpsWrite128_a58a625d30647a57 (L : FLaws)
+    : g_respF% TLBIP_RVALE1_SysOpsWrite128_a58a625d30647a57 :=
+  ok.ArmFull.Functions.TLBIP_RVALE1_SysOpsWrite128_a58a625d30647a57 L ( AArch64_TLBIP_RVA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAAE1IS_SysOpsWrite128_6f38dc04822d7f72 (L : FLaws)
+    : g_respF% TLBIP_VAAE1IS_SysOpsWrite128_6f38dc04822d7f72 :=
+  ok.ArmFull.Functions.TLBIP_VAAE1IS_SysOpsWrite128_6f38dc04822d7f72 L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAAE1IS_SysOpsWrite128_b3b4c6858b271cb2 (L : FLaws)
+    : g_respF% TLBIP_VAAE1IS_SysOpsWrite128_b3b4c6858b271cb2 :=
+  ok.ArmFull.Functions.TLBIP_VAAE1IS_SysOpsWrite128_b3b4c6858b271cb2 L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAAE1OS_SysOpsWrite128_214fb682d8bbb61c (L : FLaws)
+    : g_respF% TLBIP_VAAE1OS_SysOpsWrite128_214fb682d8bbb61c :=
+  ok.ArmFull.Functions.TLBIP_VAAE1OS_SysOpsWrite128_214fb682d8bbb61c L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAAE1OS_SysOpsWrite128_edb83d9ce2a356a5 (L : FLaws)
+    : g_respF% TLBIP_VAAE1OS_SysOpsWrite128_edb83d9ce2a356a5 :=
+  ok.ArmFull.Functions.TLBIP_VAAE1OS_SysOpsWrite128_edb83d9ce2a356a5 L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAAE1_SysOpsWrite128_221a9e5bd861a7fa (L : FLaws)
+    : g_respF% TLBIP_VAAE1_SysOpsWrite128_221a9e5bd861a7fa :=
+  ok.ArmFull.Functions.TLBIP_VAAE1_SysOpsWrite128_221a9e5bd861a7fa L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAAE1_SysOpsWrite128_b6cdb1aa6c90e3df (L : FLaws)
+    : g_respF% TLBIP_VAAE1_SysOpsWrite128_b6cdb1aa6c90e3df :=
+  ok.ArmFull.Functions.TLBIP_VAAE1_SysOpsWrite128_b6cdb1aa6c90e3df L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAALE1IS_SysOpsWrite128_351b0a0a4456682c (L : FLaws)
+    : g_respF% TLBIP_VAALE1IS_SysOpsWrite128_351b0a0a4456682c :=
+  ok.ArmFull.Functions.TLBIP_VAALE1IS_SysOpsWrite128_351b0a0a4456682c L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAALE1IS_SysOpsWrite128_60f538ade9f32bfe (L : FLaws)
+    : g_respF% TLBIP_VAALE1IS_SysOpsWrite128_60f538ade9f32bfe :=
+  ok.ArmFull.Functions.TLBIP_VAALE1IS_SysOpsWrite128_60f538ade9f32bfe L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAALE1OS_SysOpsWrite128_323a394d866290cd (L : FLaws)
+    : g_respF% TLBIP_VAALE1OS_SysOpsWrite128_323a394d866290cd :=
+  ok.ArmFull.Functions.TLBIP_VAALE1OS_SysOpsWrite128_323a394d866290cd L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAALE1OS_SysOpsWrite128_4c241ac6279d85ce (L : FLaws)
+    : g_respF% TLBIP_VAALE1OS_SysOpsWrite128_4c241ac6279d85ce :=
+  ok.ArmFull.Functions.TLBIP_VAALE1OS_SysOpsWrite128_4c241ac6279d85ce L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAALE1_SysOpsWrite128_9ce40ceffd0fb221 (L : FLaws)
+    : g_respF% TLBIP_VAALE1_SysOpsWrite128_9ce40ceffd0fb221 :=
+  ok.ArmFull.Functions.TLBIP_VAALE1_SysOpsWrite128_9ce40ceffd0fb221 L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAALE1_SysOpsWrite128_ff6dfd8757e0cbb3 (L : FLaws)
+    : g_respF% TLBIP_VAALE1_SysOpsWrite128_ff6dfd8757e0cbb3 :=
+  ok.ArmFull.Functions.TLBIP_VAALE1_SysOpsWrite128_ff6dfd8757e0cbb3 L ( AArch64_TLBIP_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAE1IS_SysOpsWrite128_3c8e3a9292561f7f (L : FLaws)
+    : g_respF% TLBIP_VAE1IS_SysOpsWrite128_3c8e3a9292561f7f :=
+  ok.ArmFull.Functions.TLBIP_VAE1IS_SysOpsWrite128_3c8e3a9292561f7f L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAE1IS_SysOpsWrite128_642964df3a972e1f (L : FLaws)
+    : g_respF% TLBIP_VAE1IS_SysOpsWrite128_642964df3a972e1f :=
+  ok.ArmFull.Functions.TLBIP_VAE1IS_SysOpsWrite128_642964df3a972e1f L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAE1OS_SysOpsWrite128_4fca314b90574242 (L : FLaws)
+    : g_respF% TLBIP_VAE1OS_SysOpsWrite128_4fca314b90574242 :=
+  ok.ArmFull.Functions.TLBIP_VAE1OS_SysOpsWrite128_4fca314b90574242 L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAE1OS_SysOpsWrite128_5f990b510a7de734 (L : FLaws)
+    : g_respF% TLBIP_VAE1OS_SysOpsWrite128_5f990b510a7de734 :=
+  ok.ArmFull.Functions.TLBIP_VAE1OS_SysOpsWrite128_5f990b510a7de734 L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAE1_SysOpsWrite128_269036cb186b79de (L : FLaws)
+    : g_respF% TLBIP_VAE1_SysOpsWrite128_269036cb186b79de :=
+  ok.ArmFull.Functions.TLBIP_VAE1_SysOpsWrite128_269036cb186b79de L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAE1_SysOpsWrite128_2afef2540faab1fa (L : FLaws)
+    : g_respF% TLBIP_VAE1_SysOpsWrite128_2afef2540faab1fa :=
+  ok.ArmFull.Functions.TLBIP_VAE1_SysOpsWrite128_2afef2540faab1fa L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_IPAS2E1IS_SysOpsWrite128_18df36996791819c (L : FLaws)
+    : g_respF% TLBIP_IPAS2E1IS_SysOpsWrite128_18df36996791819c :=
+  ok.ArmFull.Functions.TLBIP_IPAS2E1IS_SysOpsWrite128_18df36996791819c L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_IPAS2E1OS_SysOpsWrite128_db7744f725bc7991 (L : FLaws)
+    : g_respF% TLBIP_IPAS2E1OS_SysOpsWrite128_db7744f725bc7991 :=
+  ok.ArmFull.Functions.TLBIP_IPAS2E1OS_SysOpsWrite128_db7744f725bc7991 L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_IPAS2E1_SysOpsWrite128_769364ab2331c0c6 (L : FLaws)
+    : g_respF% TLBIP_IPAS2E1_SysOpsWrite128_769364ab2331c0c6 :=
+  ok.ArmFull.Functions.TLBIP_IPAS2E1_SysOpsWrite128_769364ab2331c0c6 L ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_IPAS2LE1IS_SysOpsWrite128_ddc96d61f96d402c (L : FLaws)
+    : g_respF% TLBIP_IPAS2LE1IS_SysOpsWrite128_ddc96d61f96d402c :=
+  ok.ArmFull.Functions.TLBIP_IPAS2LE1IS_SysOpsWrite128_ddc96d61f96d402c L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_IPAS2LE1OS_SysOpsWrite128_eb8e7b685976ccc1 (L : FLaws)
+    : g_respF% TLBIP_IPAS2LE1OS_SysOpsWrite128_eb8e7b685976ccc1 :=
+  ok.ArmFull.Functions.TLBIP_IPAS2LE1OS_SysOpsWrite128_eb8e7b685976ccc1 L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_IPAS2LE1_SysOpsWrite128_0213d7545787eba6 (L : FLaws)
+    : g_respF% TLBIP_IPAS2LE1_SysOpsWrite128_0213d7545787eba6 :=
+  ok.ArmFull.Functions.TLBIP_IPAS2LE1_SysOpsWrite128_0213d7545787eba6 L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_RIPAS2E1IS_SysOpsWrite128_f1e0663ca68347ee (L : FLaws)
+    : g_respF% TLBIP_RIPAS2E1IS_SysOpsWrite128_f1e0663ca68347ee :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2E1IS_SysOpsWrite128_f1e0663ca68347ee L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RIPAS2E1OS_SysOpsWrite128_7ffb607d8c97e12e (L : FLaws)
+    : g_respF% TLBIP_RIPAS2E1OS_SysOpsWrite128_7ffb607d8c97e12e :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2E1OS_SysOpsWrite128_7ffb607d8c97e12e L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RIPAS2E1_SysOpsWrite128_027f5860c67e4500 (L : FLaws)
+    : g_respF% TLBIP_RIPAS2E1_SysOpsWrite128_027f5860c67e4500 :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2E1_SysOpsWrite128_027f5860c67e4500 L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RIPAS2LE1IS_SysOpsWrite128_e4198c9938d9ac42 (L : FLaws)
+    : g_respF% TLBIP_RIPAS2LE1IS_SysOpsWrite128_e4198c9938d9ac42 :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2LE1IS_SysOpsWrite128_e4198c9938d9ac42 L (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L) ( AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RIPAS2LE1OS_SysOpsWrite128_cd88b450d0aae1aa (L : FLaws)
+    : g_respF% TLBIP_RIPAS2LE1OS_SysOpsWrite128_cd88b450d0aae1aa :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2LE1OS_SysOpsWrite128_cd88b450d0aae1aa L (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L) ( AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RIPAS2LE1_SysOpsWrite128_6b2d10467902cb52 (L : FLaws)
+    : g_respF% TLBIP_RIPAS2LE1_SysOpsWrite128_6b2d10467902cb52 :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2LE1_SysOpsWrite128_6b2d10467902cb52 L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RVAE2IS_SysOpsWrite128_37a80b444583dcfc (L : FLaws)
+    : g_respF% TLBIP_RVAE2IS_SysOpsWrite128_37a80b444583dcfc :=
+  ok.ArmFull.Functions.TLBIP_RVAE2IS_SysOpsWrite128_37a80b444583dcfc L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE2OS_SysOpsWrite128_e6b87760c99e44b3 (L : FLaws)
+    : g_respF% TLBIP_RVAE2OS_SysOpsWrite128_e6b87760c99e44b3 :=
+  ok.ArmFull.Functions.TLBIP_RVAE2OS_SysOpsWrite128_e6b87760c99e44b3 L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE2_SysOpsWrite128_b5df47d526785ddb (L : FLaws)
+    : g_respF% TLBIP_RVAE2_SysOpsWrite128_b5df47d526785ddb :=
+  ok.ArmFull.Functions.TLBIP_RVAE2_SysOpsWrite128_b5df47d526785ddb L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE2IS_SysOpsWrite128_f13b8d96621db228 (L : FLaws)
+    : g_respF% TLBIP_RVALE2IS_SysOpsWrite128_f13b8d96621db228 :=
+  ok.ArmFull.Functions.TLBIP_RVALE2IS_SysOpsWrite128_f13b8d96621db228 L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE2OS_SysOpsWrite128_cdc44a4c2d2759bb (L : FLaws)
+    : g_respF% TLBIP_RVALE2OS_SysOpsWrite128_cdc44a4c2d2759bb :=
+  ok.ArmFull.Functions.TLBIP_RVALE2OS_SysOpsWrite128_cdc44a4c2d2759bb L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE2_SysOpsWrite128_58a5be41d9a1fad2 (L : FLaws)
+    : g_respF% TLBIP_RVALE2_SysOpsWrite128_58a5be41d9a1fad2 :=
+  ok.ArmFull.Functions.TLBIP_RVALE2_SysOpsWrite128_58a5be41d9a1fad2 L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBIP_VAE2IS_SysOpsWrite128_def0db16c10c82b4 (L : FLaws)
+    : g_respF% TLBIP_VAE2IS_SysOpsWrite128_def0db16c10c82b4 :=
+  ok.ArmFull.Functions.TLBIP_VAE2IS_SysOpsWrite128_def0db16c10c82b4 L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBIP_IPAS2E1IS_SysOpsWrite128_143f65c3f5ba3d9d (L : FLaws)
+    : g_respF% TLBIP_IPAS2E1IS_SysOpsWrite128_143f65c3f5ba3d9d :=
+  ok.ArmFull.Functions.TLBIP_IPAS2E1IS_SysOpsWrite128_143f65c3f5ba3d9d L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_IPAS2E1OS_SysOpsWrite128_27f384221424e41f (L : FLaws)
+    : g_respF% TLBIP_IPAS2E1OS_SysOpsWrite128_27f384221424e41f :=
+  ok.ArmFull.Functions.TLBIP_IPAS2E1OS_SysOpsWrite128_27f384221424e41f L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_IPAS2E1_SysOpsWrite128_97574c637b9ec852 (L : FLaws)
+    : g_respF% TLBIP_IPAS2E1_SysOpsWrite128_97574c637b9ec852 :=
+  ok.ArmFull.Functions.TLBIP_IPAS2E1_SysOpsWrite128_97574c637b9ec852 L ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_IPAS2LE1IS_SysOpsWrite128_0a969d7a2aebccaa (L : FLaws)
+    : g_respF% TLBIP_IPAS2LE1IS_SysOpsWrite128_0a969d7a2aebccaa :=
+  ok.ArmFull.Functions.TLBIP_IPAS2LE1IS_SysOpsWrite128_0a969d7a2aebccaa L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_IPAS2LE1OS_SysOpsWrite128_84c03ae163aa7f64 (L : FLaws)
+    : g_respF% TLBIP_IPAS2LE1OS_SysOpsWrite128_84c03ae163aa7f64 :=
+  ok.ArmFull.Functions.TLBIP_IPAS2LE1OS_SysOpsWrite128_84c03ae163aa7f64 L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_IPAS2LE1_SysOpsWrite128_a67ad741d30f9316 (L : FLaws)
+    : g_respF% TLBIP_IPAS2LE1_SysOpsWrite128_a67ad741d30f9316 :=
+  ok.ArmFull.Functions.TLBIP_IPAS2LE1_SysOpsWrite128_a67ad741d30f9316 L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBIP_IPAS2 L)
+
+theorem TLBIP_RIPAS2E1IS_SysOpsWrite128_5606c3b58f00738a (L : FLaws)
+    : g_respF% TLBIP_RIPAS2E1IS_SysOpsWrite128_5606c3b58f00738a :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2E1IS_SysOpsWrite128_5606c3b58f00738a L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RIPAS2E1OS_SysOpsWrite128_65e5b4cfbd986df8 (L : FLaws)
+    : g_respF% TLBIP_RIPAS2E1OS_SysOpsWrite128_65e5b4cfbd986df8 :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2E1OS_SysOpsWrite128_65e5b4cfbd986df8 L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RIPAS2E1_SysOpsWrite128_00618fa8e6f5ccba (L : FLaws)
+    : g_respF% TLBIP_RIPAS2E1_SysOpsWrite128_00618fa8e6f5ccba :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2E1_SysOpsWrite128_00618fa8e6f5ccba L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RIPAS2LE1IS_SysOpsWrite128_86e34ca39816527e (L : FLaws)
+    : g_respF% TLBIP_RIPAS2LE1IS_SysOpsWrite128_86e34ca39816527e :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2LE1IS_SysOpsWrite128_86e34ca39816527e L (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RIPAS2LE1OS_SysOpsWrite128_1423ee9208f18247 (L : FLaws)
+    : g_respF% TLBIP_RIPAS2LE1OS_SysOpsWrite128_1423ee9208f18247 :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2LE1OS_SysOpsWrite128_1423ee9208f18247 L (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RIPAS2LE1_SysOpsWrite128_2216f4b378e15ea4 (L : FLaws)
+    : g_respF% TLBIP_RIPAS2LE1_SysOpsWrite128_2216f4b378e15ea4 :=
+  ok.ArmFull.Functions.TLBIP_RIPAS2LE1_SysOpsWrite128_2216f4b378e15ea4 L ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBIP_RIPAS2 L)
+
+theorem TLBIP_RVAE2IS_SysOpsWrite128_2948c6fb18c42d37 (L : FLaws)
+    : g_respF% TLBIP_RVAE2IS_SysOpsWrite128_2948c6fb18c42d37 :=
+  ok.ArmFull.Functions.TLBIP_RVAE2IS_SysOpsWrite128_2948c6fb18c42d37 L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE2OS_SysOpsWrite128_056a89fd4c4c08d4 (L : FLaws)
+    : g_respF% TLBIP_RVAE2OS_SysOpsWrite128_056a89fd4c4c08d4 :=
+  ok.ArmFull.Functions.TLBIP_RVAE2OS_SysOpsWrite128_056a89fd4c4c08d4 L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE2_SysOpsWrite128_86fa76bdb392deaa (L : FLaws)
+    : g_respF% TLBIP_RVAE2_SysOpsWrite128_86fa76bdb392deaa :=
+  ok.ArmFull.Functions.TLBIP_RVAE2_SysOpsWrite128_86fa76bdb392deaa L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE2IS_SysOpsWrite128_6ce0d3b37f2eb132 (L : FLaws)
+    : g_respF% TLBIP_RVALE2IS_SysOpsWrite128_6ce0d3b37f2eb132 :=
+  ok.ArmFull.Functions.TLBIP_RVALE2IS_SysOpsWrite128_6ce0d3b37f2eb132 L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE2OS_SysOpsWrite128_4cbf07be986045b1 (L : FLaws)
+    : g_respF% TLBIP_RVALE2OS_SysOpsWrite128_4cbf07be986045b1 :=
+  ok.ArmFull.Functions.TLBIP_RVALE2OS_SysOpsWrite128_4cbf07be986045b1 L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE2_SysOpsWrite128_aba1731a5a045759 (L : FLaws)
+    : g_respF% TLBIP_RVALE2_SysOpsWrite128_aba1731a5a045759 :=
+  ok.ArmFull.Functions.TLBIP_RVALE2_SysOpsWrite128_aba1731a5a045759 L ( AArch64_TLBIP_RVA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VAE2IS_SysOpsWrite128_ed37b404a865a78e (L : FLaws)
+    : g_respF% TLBIP_VAE2IS_SysOpsWrite128_ed37b404a865a78e :=
+  ok.ArmFull.Functions.TLBIP_VAE2IS_SysOpsWrite128_ed37b404a865a78e L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBIP_VAE2OS_SysOpsWrite128_9f4cafd772ff7049 (L : FLaws)
+    : g_respF% TLBIP_VAE2OS_SysOpsWrite128_9f4cafd772ff7049 :=
+  ok.ArmFull.Functions.TLBIP_VAE2OS_SysOpsWrite128_9f4cafd772ff7049 L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem SPSR_EL2_SysRegRead_f8dd5a5a3ce06a92 (L : FLaws)
+    : g_respF% SPSR_EL2_SysRegRead_f8dd5a5a3ce06a92 :=
+  ok.ArmFull.Functions.SPSR_EL2_SysRegRead_f8dd5a5a3ce06a92 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem SPSR_abt_SysRegRead_ced162955bfdf7d0 (L : FLaws)
+    : g_respF% SPSR_abt_SysRegRead_ced162955bfdf7d0 :=
+  ok.ArmFull.Functions.SPSR_abt_SysRegRead_ced162955bfdf7d0 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem SPSR_abt_SysRegWrite_fcfb847bea953cff (L : FLaws)
+    : g_respF% SPSR_abt_SysRegWrite_fcfb847bea953cff :=
+  ok.ArmFull.Functions.SPSR_abt_SysRegWrite_fcfb847bea953cff L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem SPSR_fiq_SysRegRead_efae9f97878743e3 (L : FLaws)
+    : g_respF% SPSR_fiq_SysRegRead_efae9f97878743e3 :=
+  ok.ArmFull.Functions.SPSR_fiq_SysRegRead_efae9f97878743e3 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem SPSR_fiq_SysRegWrite_2563b670f1657883 (L : FLaws)
+    : g_respF% SPSR_fiq_SysRegWrite_2563b670f1657883 :=
+  ok.ArmFull.Functions.SPSR_fiq_SysRegWrite_2563b670f1657883 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem SPSR_irq_SysRegRead_3f8614ad01700094 (L : FLaws)
+    : g_respF% SPSR_irq_SysRegRead_3f8614ad01700094 :=
+  ok.ArmFull.Functions.SPSR_irq_SysRegRead_3f8614ad01700094 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem SPSR_irq_SysRegWrite_ce481d2491908c8e (L : FLaws)
+    : g_respF% SPSR_irq_SysRegWrite_ce481d2491908c8e :=
+  ok.ArmFull.Functions.SPSR_irq_SysRegWrite_ce481d2491908c8e L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem SPSR_und_SysRegRead_ffbc14073ddb1072 (L : FLaws)
+    : g_respF% SPSR_und_SysRegRead_ffbc14073ddb1072 :=
+  ok.ArmFull.Functions.SPSR_und_SysRegRead_ffbc14073ddb1072 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem SPSR_und_SysRegWrite_684160009ec60b5e (L : FLaws)
+    : g_respF% SPSR_und_SysRegWrite_684160009ec60b5e :=
+  ok.ArmFull.Functions.SPSR_und_SysRegWrite_684160009ec60b5e L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem TCR_EL2_SysRegRead_424c76a4449d67b2 (L : FLaws)
+    : g_respF% TCR_EL2_SysRegRead_424c76a4449d67b2 :=
+  ok.ArmFull.Functions.TCR_EL2_SysRegRead_424c76a4449d67b2 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem TCR_EL2_SysRegWrite_6c45c215eb6ac9ec (L : FLaws)
+    : g_respF% TCR_EL2_SysRegWrite_6c45c215eb6ac9ec :=
+  ok.ArmFull.Functions.TCR_EL2_SysRegWrite_6c45c215eb6ac9ec L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem TPIDR2_EL0_SysRegRead_71cf61d7c1b2b93d (L : FLaws)
+    : g_respF% TPIDR2_EL0_SysRegRead_71cf61d7c1b2b93d :=
+  ok.ArmFull.Functions.TPIDR2_EL0_SysRegRead_71cf61d7c1b2b93d L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem TPIDR2_EL0_SysRegWrite_6f661a4b0c2ce1c0 (L : FLaws)
+    : g_respF% TPIDR2_EL0_SysRegWrite_6f661a4b0c2ce1c0 :=
+  ok.ArmFull.Functions.TPIDR2_EL0_SysRegWrite_6f661a4b0c2ce1c0 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem TRFCR_EL2_SysRegRead_adc3a07d7fc07643 (L : FLaws)
+    : g_respF% TRFCR_EL2_SysRegRead_adc3a07d7fc07643 :=
+  ok.ArmFull.Functions.TRFCR_EL2_SysRegRead_adc3a07d7fc07643 L ( EDSCR_read L) ( X_set L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem TRFCR_EL2_SysRegWrite_20a366481946c8fe (L : FLaws)
+    : g_respF% TRFCR_EL2_SysRegWrite_20a366481946c8fe :=
+  ok.ArmFull.Functions.TRFCR_EL2_SysRegWrite_20a366481946c8fe L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem TTBR0_EL2_SysRegRead128_05dc18b820cc86b7 (L : FLaws)
+    : g_respF% TTBR0_EL2_SysRegRead128_05dc18b820cc86b7 :=
+  ok.ArmFull.Functions.TTBR0_EL2_SysRegRead128_05dc18b820cc86b7 L ( TTBR0_EL2_read L) ( Split L) (
+    EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem TTBR0_EL2_SysRegWrite128_db720477dd35bd78 (L : FLaws)
+    : g_respF% TTBR0_EL2_SysRegWrite128_db720477dd35bd78 :=
+  ok.ArmFull.Functions.TTBR0_EL2_SysRegWrite128_db720477dd35bd78 L ( TTBR0_EL2_read L) ( EDSCR_read
+    L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) (
+    TTBR0_EL2_write L) ( __IMPDEF_boolean L)
+
+theorem TTBR1_EL2_SysRegRead128_712360e50061655a (L : FLaws)
+    : g_respF% TTBR1_EL2_SysRegRead128_712360e50061655a :=
+  ok.ArmFull.Functions.TTBR1_EL2_SysRegRead128_712360e50061655a L ( Split L) ( EDSCR_read L) ( X_set
+    L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem TTBR1_EL2_SysRegWrite128_c87556637100112b (L : FLaws)
+    : g_respF% TTBR1_EL2_SysRegWrite128_c87556637100112b :=
+  ok.ArmFull.Functions.TTBR1_EL2_SysRegWrite128_c87556637100112b L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem TTBR0_EL2_SysRegRead_46a02b83889584ea (L : FLaws)
+    : g_respF% TTBR0_EL2_SysRegRead_46a02b83889584ea :=
+  ok.ArmFull.Functions.TTBR0_EL2_SysRegRead_46a02b83889584ea L ( TTBR0_EL2_read L) ( X_set L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L)
+
+theorem TTBR0_EL2_SysRegWrite_6f2504a3aff125cc (L : FLaws)
+    : g_respF% TTBR0_EL2_SysRegWrite_6f2504a3aff125cc :=
+  ok.ArmFull.Functions.TTBR0_EL2_SysRegWrite_6f2504a3aff125cc L ( TTBR0_EL2_read L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( TTBR0_EL2_write L)
+
+theorem TLBI_RVAAE1IS_SysOpsWrite_18faceee87b47845 (L : FLaws)
+    : g_respF% TLBI_RVAAE1IS_SysOpsWrite_18faceee87b47845 :=
+  ok.ArmFull.Functions.TLBI_RVAAE1IS_SysOpsWrite_18faceee87b47845 L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAAE1IS_SysOpsWrite_1ddd15964002c062 (L : FLaws)
+    : g_respF% TLBI_RVAAE1IS_SysOpsWrite_1ddd15964002c062 :=
+  ok.ArmFull.Functions.TLBI_RVAAE1IS_SysOpsWrite_1ddd15964002c062 L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAAE1OS_SysOpsWrite_b1f4b958ef6b7447 (L : FLaws)
+    : g_respF% TLBI_RVAAE1OS_SysOpsWrite_b1f4b958ef6b7447 :=
+  ok.ArmFull.Functions.TLBI_RVAAE1OS_SysOpsWrite_b1f4b958ef6b7447 L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAAE1OS_SysOpsWrite_c9ef60d478317354 (L : FLaws)
+    : g_respF% TLBI_RVAAE1OS_SysOpsWrite_c9ef60d478317354 :=
+  ok.ArmFull.Functions.TLBI_RVAAE1OS_SysOpsWrite_c9ef60d478317354 L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAAE1_SysOpsWrite_801459dbccf15998 (L : FLaws)
+    : g_respF% TLBI_RVAAE1_SysOpsWrite_801459dbccf15998 :=
+  ok.ArmFull.Functions.TLBI_RVAAE1_SysOpsWrite_801459dbccf15998 L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAAE1_SysOpsWrite_acd078309ca68103 (L : FLaws)
+    : g_respF% TLBI_RVAAE1_SysOpsWrite_acd078309ca68103 :=
+  ok.ArmFull.Functions.TLBI_RVAAE1_SysOpsWrite_acd078309ca68103 L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAALE1IS_SysOpsWrite_32a7dfc802182d9a (L : FLaws)
+    : g_respF% TLBI_RVAALE1IS_SysOpsWrite_32a7dfc802182d9a :=
+  ok.ArmFull.Functions.TLBI_RVAALE1IS_SysOpsWrite_32a7dfc802182d9a L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAALE1IS_SysOpsWrite_5a66384446cc9c01 (L : FLaws)
+    : g_respF% TLBI_RVAALE1IS_SysOpsWrite_5a66384446cc9c01 :=
+  ok.ArmFull.Functions.TLBI_RVAALE1IS_SysOpsWrite_5a66384446cc9c01 L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAALE1OS_SysOpsWrite_a50e7acf9414f0e5 (L : FLaws)
+    : g_respF% TLBI_RVAALE1OS_SysOpsWrite_a50e7acf9414f0e5 :=
+  ok.ArmFull.Functions.TLBI_RVAALE1OS_SysOpsWrite_a50e7acf9414f0e5 L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAALE1OS_SysOpsWrite_e3ba04498a146810 (L : FLaws)
+    : g_respF% TLBI_RVAALE1OS_SysOpsWrite_e3ba04498a146810 :=
+  ok.ArmFull.Functions.TLBI_RVAALE1OS_SysOpsWrite_e3ba04498a146810 L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAALE1_SysOpsWrite_2add4c21d48f4ea4 (L : FLaws)
+    : g_respF% TLBI_RVAALE1_SysOpsWrite_2add4c21d48f4ea4 :=
+  ok.ArmFull.Functions.TLBI_RVAALE1_SysOpsWrite_2add4c21d48f4ea4 L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAALE1_SysOpsWrite_57dbaa0ff0b8fdce (L : FLaws)
+    : g_respF% TLBI_RVAALE1_SysOpsWrite_57dbaa0ff0b8fdce :=
+  ok.ArmFull.Functions.TLBI_RVAALE1_SysOpsWrite_57dbaa0ff0b8fdce L ( AArch64_TLBI_RVAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_RVAE1IS_SysOpsWrite_2b703b96d2b79219 (L : FLaws)
+    : g_respF% TLBI_RVAE1IS_SysOpsWrite_2b703b96d2b79219 :=
+  ok.ArmFull.Functions.TLBI_RVAE1IS_SysOpsWrite_2b703b96d2b79219 L ( IsHCRXEL2Enabled L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVAE1IS_SysOpsWrite_2c882bcfeb863fe7 (L : FLaws)
+    : g_respF% TLBI_RVAE1IS_SysOpsWrite_2c882bcfeb863fe7 :=
+  ok.ArmFull.Functions.TLBI_RVAE1IS_SysOpsWrite_2c882bcfeb863fe7 L ( IsHCRXEL2Enabled L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVAE1OS_SysOpsWrite_46e21ce75556305b (L : FLaws)
+    : g_respF% TLBI_RVAE1OS_SysOpsWrite_46e21ce75556305b :=
+  ok.ArmFull.Functions.TLBI_RVAE1OS_SysOpsWrite_46e21ce75556305b L ( IsHCRXEL2Enabled L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVAE1OS_SysOpsWrite_f77553e58265d00e (L : FLaws)
+    : g_respF% TLBI_RVAE1OS_SysOpsWrite_f77553e58265d00e :=
+  ok.ArmFull.Functions.TLBI_RVAE1OS_SysOpsWrite_f77553e58265d00e L ( IsHCRXEL2Enabled L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVAE1_SysOpsWrite_ab1d44d851006a7d (L : FLaws)
+    : g_respF% TLBI_RVAE1_SysOpsWrite_ab1d44d851006a7d :=
+  ok.ArmFull.Functions.TLBI_RVAE1_SysOpsWrite_ab1d44d851006a7d L ( IsHCRXEL2Enabled L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVAE1_SysOpsWrite_df0eae7799136807 (L : FLaws)
+    : g_respF% TLBI_RVAE1_SysOpsWrite_df0eae7799136807 :=
+  ok.ArmFull.Functions.TLBI_RVAE1_SysOpsWrite_df0eae7799136807 L ( IsHCRXEL2Enabled L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE1IS_SysOpsWrite_12cfd4d0d4a6c225 (L : FLaws)
+    : g_respF% TLBI_RVALE1IS_SysOpsWrite_12cfd4d0d4a6c225 :=
+  ok.ArmFull.Functions.TLBI_RVALE1IS_SysOpsWrite_12cfd4d0d4a6c225 L ( IsHCRXEL2Enabled L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL
+    L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE1IS_SysOpsWrite_9c213afe5c766789 (L : FLaws)
+    : g_respF% TLBI_RVALE1IS_SysOpsWrite_9c213afe5c766789 :=
+  ok.ArmFull.Functions.TLBI_RVALE1IS_SysOpsWrite_9c213afe5c766789 L ( IsHCRXEL2Enabled L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL
+    L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE1OS_SysOpsWrite_45c25f2a662eaa2a (L : FLaws)
+    : g_respF% TLBI_RVALE1OS_SysOpsWrite_45c25f2a662eaa2a :=
+  ok.ArmFull.Functions.TLBI_RVALE1OS_SysOpsWrite_45c25f2a662eaa2a L ( IsHCRXEL2Enabled L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL
+    L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE1OS_SysOpsWrite_4e52e85810812d01 (L : FLaws)
+    : g_respF% TLBI_RVALE1OS_SysOpsWrite_4e52e85810812d01 :=
+  ok.ArmFull.Functions.TLBI_RVALE1OS_SysOpsWrite_4e52e85810812d01 L ( IsHCRXEL2Enabled L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL
+    L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE1_SysOpsWrite_21535728b556e5b1 (L : FLaws)
+    : g_respF% TLBI_RVALE1_SysOpsWrite_21535728b556e5b1 :=
+  ok.ArmFull.Functions.TLBI_RVALE1_SysOpsWrite_21535728b556e5b1 L ( IsHCRXEL2Enabled L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE1_SysOpsWrite_cc74fa175b762bc3 (L : FLaws)
+    : g_respF% TLBI_RVALE1_SysOpsWrite_cc74fa175b762bc3 :=
+  ok.ArmFull.Functions.TLBI_RVALE1_SysOpsWrite_cc74fa175b762bc3 L ( IsHCRXEL2Enabled L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBIP_VALE1IS_SysOpsWrite128_b7a50d0df5ca047e (L : FLaws)
+    : g_respF% TLBIP_VALE1IS_SysOpsWrite128_b7a50d0df5ca047e :=
+  ok.ArmFull.Functions.TLBIP_VALE1IS_SysOpsWrite128_b7a50d0df5ca047e L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VALE1IS_SysOpsWrite128_e79fa2efd56cba22 (L : FLaws)
+    : g_respF% TLBIP_VALE1IS_SysOpsWrite128_e79fa2efd56cba22 :=
+  ok.ArmFull.Functions.TLBIP_VALE1IS_SysOpsWrite128_e79fa2efd56cba22 L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VALE1OS_SysOpsWrite128_3cce7186e158fbef (L : FLaws)
+    : g_respF% TLBIP_VALE1OS_SysOpsWrite128_3cce7186e158fbef :=
+  ok.ArmFull.Functions.TLBIP_VALE1OS_SysOpsWrite128_3cce7186e158fbef L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VALE1OS_SysOpsWrite128_3dad834e560485db (L : FLaws)
+    : g_respF% TLBIP_VALE1OS_SysOpsWrite128_3dad834e560485db :=
+  ok.ArmFull.Functions.TLBIP_VALE1OS_SysOpsWrite128_3dad834e560485db L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VALE1_SysOpsWrite128_5f40ee04803f7fa0 (L : FLaws)
+    : g_respF% TLBIP_VALE1_SysOpsWrite128_5f40ee04803f7fa0 :=
+  ok.ArmFull.Functions.TLBIP_VALE1_SysOpsWrite128_5f40ee04803f7fa0 L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_VALE1_SysOpsWrite128_eee3bc60168bedcf (L : FLaws)
+    : g_respF% TLBIP_VALE1_SysOpsWrite128_eee3bc60168bedcf :=
+  ok.ArmFull.Functions.TLBIP_VALE1_SysOpsWrite128_eee3bc60168bedcf L ( AArch64_TLBIP_VA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_ASIDE1IS_SysOpsWrite_15d557e1f93ce504 (L : FLaws)
+    : g_respF% TLBI_ASIDE1IS_SysOpsWrite_15d557e1f93ce504 :=
+  ok.ArmFull.Functions.TLBI_ASIDE1IS_SysOpsWrite_15d557e1f93ce504 L ( IsHCRXEL2Enabled L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL
+    L) ( VMID_read L) ( X_read L) ( AArch64_TLBI_ASID L)
+
+theorem TLBI_ASIDE1IS_SysOpsWrite_3a685bcc71f41a1f (L : FLaws)
+    : g_respF% TLBI_ASIDE1IS_SysOpsWrite_3a685bcc71f41a1f :=
+  ok.ArmFull.Functions.TLBI_ASIDE1IS_SysOpsWrite_3a685bcc71f41a1f L ( IsHCRXEL2Enabled L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL
+    L) ( VMID_read L) ( X_read L) ( AArch64_TLBI_ASID L)
+
+theorem TLBI_ASIDE1OS_SysOpsWrite_5c902fb0e3a0ba5e (L : FLaws)
+    : g_respF% TLBI_ASIDE1OS_SysOpsWrite_5c902fb0e3a0ba5e :=
+  ok.ArmFull.Functions.TLBI_ASIDE1OS_SysOpsWrite_5c902fb0e3a0ba5e L ( IsHCRXEL2Enabled L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL
+    L) ( VMID_read L) ( X_read L) ( AArch64_TLBI_ASID L)
+
+theorem TLBI_ASIDE1OS_SysOpsWrite_c650faaab3ae9387 (L : FLaws)
+    : g_respF% TLBI_ASIDE1OS_SysOpsWrite_c650faaab3ae9387 :=
+  ok.ArmFull.Functions.TLBI_ASIDE1OS_SysOpsWrite_c650faaab3ae9387 L ( IsHCRXEL2Enabled L) ( HaveEL
+    L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL
+    L) ( VMID_read L) ( X_read L) ( AArch64_TLBI_ASID L)
+
+theorem TLBI_ASIDE1_SysOpsWrite_06d13305aa0971fa (L : FLaws)
+    : g_respF% TLBI_ASIDE1_SysOpsWrite_06d13305aa0971fa :=
+  ok.ArmFull.Functions.TLBI_ASIDE1_SysOpsWrite_06d13305aa0971fa L ( IsHCRXEL2Enabled L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L) ( AArch64_TLBI_ASID L)
+
+theorem TLBI_ASIDE1_SysOpsWrite_43318f45323f6d95 (L : FLaws)
+    : g_respF% TLBI_ASIDE1_SysOpsWrite_43318f45323f6d95 :=
+  ok.ArmFull.Functions.TLBI_ASIDE1_SysOpsWrite_43318f45323f6d95 L ( IsHCRXEL2Enabled L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L) ( AArch64_TLBI_ASID L)
+
+theorem TLBI_VAAE1IS_SysOpsWrite_b0e95e7b2139780d (L : FLaws)
+    : g_respF% TLBI_VAAE1IS_SysOpsWrite_b0e95e7b2139780d :=
+  ok.ArmFull.Functions.TLBI_VAAE1IS_SysOpsWrite_b0e95e7b2139780d L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAAE1IS_SysOpsWrite_c037245209e28a04 (L : FLaws)
+    : g_respF% TLBI_VAAE1IS_SysOpsWrite_c037245209e28a04 :=
+  ok.ArmFull.Functions.TLBI_VAAE1IS_SysOpsWrite_c037245209e28a04 L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAAE1OS_SysOpsWrite_c65f7d2b6a47a2f3 (L : FLaws)
+    : g_respF% TLBI_VAAE1OS_SysOpsWrite_c65f7d2b6a47a2f3 :=
+  ok.ArmFull.Functions.TLBI_VAAE1OS_SysOpsWrite_c65f7d2b6a47a2f3 L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAAE1OS_SysOpsWrite_e3dbcbfec1559aff (L : FLaws)
+    : g_respF% TLBI_VAAE1OS_SysOpsWrite_e3dbcbfec1559aff :=
+  ok.ArmFull.Functions.TLBI_VAAE1OS_SysOpsWrite_e3dbcbfec1559aff L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAAE1_SysOpsWrite_155f359039903b2f (L : FLaws)
+    : g_respF% TLBI_VAAE1_SysOpsWrite_155f359039903b2f :=
+  ok.ArmFull.Functions.TLBI_VAAE1_SysOpsWrite_155f359039903b2f L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAAE1_SysOpsWrite_2fa40a87479f02d6 (L : FLaws)
+    : g_respF% TLBI_VAAE1_SysOpsWrite_2fa40a87479f02d6 :=
+  ok.ArmFull.Functions.TLBI_VAAE1_SysOpsWrite_2fa40a87479f02d6 L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAALE1IS_SysOpsWrite_210660f1a7d14921 (L : FLaws)
+    : g_respF% TLBI_VAALE1IS_SysOpsWrite_210660f1a7d14921 :=
+  ok.ArmFull.Functions.TLBI_VAALE1IS_SysOpsWrite_210660f1a7d14921 L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAALE1IS_SysOpsWrite_74cf3deb93f9c490 (L : FLaws)
+    : g_respF% TLBI_VAALE1IS_SysOpsWrite_74cf3deb93f9c490 :=
+  ok.ArmFull.Functions.TLBI_VAALE1IS_SysOpsWrite_74cf3deb93f9c490 L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAALE1OS_SysOpsWrite_0f5703d12bddab98 (L : FLaws)
+    : g_respF% TLBI_VAALE1OS_SysOpsWrite_0f5703d12bddab98 :=
+  ok.ArmFull.Functions.TLBI_VAALE1OS_SysOpsWrite_0f5703d12bddab98 L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAALE1OS_SysOpsWrite_29989c3f4da9352a (L : FLaws)
+    : g_respF% TLBI_VAALE1OS_SysOpsWrite_29989c3f4da9352a :=
+  ok.ArmFull.Functions.TLBI_VAALE1OS_SysOpsWrite_29989c3f4da9352a L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAALE1_SysOpsWrite_51c1b09ad1bac112 (L : FLaws)
+    : g_respF% TLBI_VAALE1_SysOpsWrite_51c1b09ad1bac112 :=
+  ok.ArmFull.Functions.TLBI_VAALE1_SysOpsWrite_51c1b09ad1bac112 L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAALE1_SysOpsWrite_a96cfc69a6f87bef (L : FLaws)
+    : g_respF% TLBI_VAALE1_SysOpsWrite_a96cfc69a6f87bef :=
+  ok.ArmFull.Functions.TLBI_VAALE1_SysOpsWrite_a96cfc69a6f87bef L ( AArch64_TLBI_VAA L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAE1IS_SysOpsWrite_4976b291164ac150 (L : FLaws)
+    : g_respF% TLBI_VAE1IS_SysOpsWrite_4976b291164ac150 :=
+  ok.ArmFull.Functions.TLBI_VAE1IS_SysOpsWrite_4976b291164ac150 L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAE1IS_SysOpsWrite_c27f5fb50c845520 (L : FLaws)
+    : g_respF% TLBI_VAE1IS_SysOpsWrite_c27f5fb50c845520 :=
+  ok.ArmFull.Functions.TLBI_VAE1IS_SysOpsWrite_c27f5fb50c845520 L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAE1OS_SysOpsWrite_7d3a74604ad2dbdf (L : FLaws)
+    : g_respF% TLBI_VAE1OS_SysOpsWrite_7d3a74604ad2dbdf :=
+  ok.ArmFull.Functions.TLBI_VAE1OS_SysOpsWrite_7d3a74604ad2dbdf L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAE1OS_SysOpsWrite_8c67238bf7f814e9 (L : FLaws)
+    : g_respF% TLBI_VAE1OS_SysOpsWrite_8c67238bf7f814e9 :=
+  ok.ArmFull.Functions.TLBI_VAE1OS_SysOpsWrite_8c67238bf7f814e9 L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAE1_SysOpsWrite_30eaded0ddf7ab9d (L : FLaws)
+    : g_respF% TLBI_VAE1_SysOpsWrite_30eaded0ddf7ab9d :=
+  ok.ArmFull.Functions.TLBI_VAE1_SysOpsWrite_30eaded0ddf7ab9d L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VAE1_SysOpsWrite_cdcaa8b8b8d87463 (L : FLaws)
+    : g_respF% TLBI_VAE1_SysOpsWrite_cdcaa8b8b8d87463 :=
+  ok.ArmFull.Functions.TLBI_VAE1_SysOpsWrite_cdcaa8b8b8d87463 L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VALE1IS_SysOpsWrite_0978356bc7a2174b (L : FLaws)
+    : g_respF% TLBI_VALE1IS_SysOpsWrite_0978356bc7a2174b :=
+  ok.ArmFull.Functions.TLBI_VALE1IS_SysOpsWrite_0978356bc7a2174b L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VALE1IS_SysOpsWrite_9c420b123e788777 (L : FLaws)
+    : g_respF% TLBI_VALE1IS_SysOpsWrite_9c420b123e788777 :=
+  ok.ArmFull.Functions.TLBI_VALE1IS_SysOpsWrite_9c420b123e788777 L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VALE1OS_SysOpsWrite_98a393eb5d247245 (L : FLaws)
+    : g_respF% TLBI_VALE1OS_SysOpsWrite_98a393eb5d247245 :=
+  ok.ArmFull.Functions.TLBI_VALE1OS_SysOpsWrite_98a393eb5d247245 L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VALE1OS_SysOpsWrite_ea84e7b4286ea314 (L : FLaws)
+    : g_respF% TLBI_VALE1OS_SysOpsWrite_ea84e7b4286ea314 :=
+  ok.ArmFull.Functions.TLBI_VALE1OS_SysOpsWrite_ea84e7b4286ea314 L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VALE1_SysOpsWrite_21ea80b02f894ffa (L : FLaws)
+    : g_respF% TLBI_VALE1_SysOpsWrite_21ea80b02f894ffa :=
+  ok.ArmFull.Functions.TLBI_VALE1_SysOpsWrite_21ea80b02f894ffa L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VALE1_SysOpsWrite_a60433fa9400576b (L : FLaws)
+    : g_respF% TLBI_VALE1_SysOpsWrite_a60433fa9400576b :=
+  ok.ArmFull.Functions.TLBI_VALE1_SysOpsWrite_a60433fa9400576b L ( IsHCRXEL2Enabled L) (
+    AArch64_TLBI_VA L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VMALLE1IS_SysOpsWrite_8653d883f8306258 (L : FLaws)
+    : g_respF% TLBI_VMALLE1IS_SysOpsWrite_8653d883f8306258 :=
+  ok.ArmFull.Functions.TLBI_VMALLE1IS_SysOpsWrite_8653d883f8306258 L ( AArch64_TLBI_VMALL L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L)
+
+theorem TLBI_VMALLE1IS_SysOpsWrite_b92e6f7b045bcd26 (L : FLaws)
+    : g_respF% TLBI_VMALLE1IS_SysOpsWrite_b92e6f7b045bcd26 :=
+  ok.ArmFull.Functions.TLBI_VMALLE1IS_SysOpsWrite_b92e6f7b045bcd26 L ( AArch64_TLBI_VMALL L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L)
+
+theorem TLBI_VMALLE1OS_SysOpsWrite_71ae489ebaf642d0 (L : FLaws)
+    : g_respF% TLBI_VMALLE1OS_SysOpsWrite_71ae489ebaf642d0 :=
+  ok.ArmFull.Functions.TLBI_VMALLE1OS_SysOpsWrite_71ae489ebaf642d0 L ( AArch64_TLBI_VMALL L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L)
+
+theorem TLBI_VMALLE1OS_SysOpsWrite_9b7b764d81828e24 (L : FLaws)
+    : g_respF% TLBI_VMALLE1OS_SysOpsWrite_9b7b764d81828e24 :=
+  ok.ArmFull.Functions.TLBI_VMALLE1OS_SysOpsWrite_9b7b764d81828e24 L ( AArch64_TLBI_VMALL L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L)
+
+theorem TLBI_VMALLE1_SysOpsWrite_bcd60b78fb7e2b4a (L : FLaws)
+    : g_respF% TLBI_VMALLE1_SysOpsWrite_bcd60b78fb7e2b4a :=
+  ok.ArmFull.Functions.TLBI_VMALLE1_SysOpsWrite_bcd60b78fb7e2b4a L ( AArch64_TLBI_VMALL L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L)
+
+theorem TLBI_VMALLE1_SysOpsWrite_d94c690b16646ffd (L : FLaws)
+    : g_respF% TLBI_VMALLE1_SysOpsWrite_d94c690b16646ffd :=
+  ok.ArmFull.Functions.TLBI_VMALLE1_SysOpsWrite_d94c690b16646ffd L ( AArch64_TLBI_VMALL L) (
+    IsHCRXEL2Enabled L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( EL2Enabled L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L)
+
+theorem TPIDRRO_EL0_SysRegRead_914a0b925fac624e (L : FLaws)
+    : g_respF% TPIDRRO_EL0_SysRegRead_914a0b925fac624e :=
+  ok.ArmFull.Functions.TPIDRRO_EL0_SysRegRead_914a0b925fac624e L ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem TPIDRRO_EL0_SysRegWrite_7203698352c87d5e (L : FLaws)
+    : g_respF% TPIDRRO_EL0_SysRegWrite_7203698352c87d5e :=
+  ok.ArmFull.Functions.TPIDRRO_EL0_SysRegWrite_7203698352c87d5e L ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
+
+theorem TPIDR_EL0_SysRegRead_512297cd575d98fa (L : FLaws)
+    : g_respF% TPIDR_EL0_SysRegRead_512297cd575d98fa :=
+  ok.ArmFull.Functions.TPIDR_EL0_SysRegRead_512297cd575d98fa L ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem TPIDR_EL0_SysRegWrite_0cc7097850c46a2a (L : FLaws)
+    : g_respF% TPIDR_EL0_SysRegWrite_0cc7097850c46a2a :=
+  ok.ArmFull.Functions.TPIDR_EL0_SysRegWrite_0cc7097850c46a2a L ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
+
+theorem TPIDR_EL1_SysRegRead_cb207f415778832f (L : FLaws)
+    : g_respF% TPIDR_EL1_SysRegRead_cb207f415778832f :=
+  ok.ArmFull.Functions.TPIDR_EL1_SysRegRead_cb207f415778832f L ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem TPIDR_EL1_SysRegWrite_be51f1ab4eeaabd3 (L : FLaws)
+    : g_respF% TPIDR_EL1_SysRegWrite_be51f1ab4eeaabd3 :=
+  ok.ArmFull.Functions.TPIDR_EL1_SysRegWrite_be51f1ab4eeaabd3 L ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L)
+
+theorem TLBI_RIPAS2E1IS_SysOpsWrite_f517d8205e0bc7df (L : FLaws)
+    : g_respF% TLBI_RIPAS2E1IS_SysOpsWrite_f517d8205e0bc7df :=
+  ok.ArmFull.Functions.TLBI_RIPAS2E1IS_SysOpsWrite_f517d8205e0bc7df L ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RIPAS2E1OS_SysOpsWrite_2c91dee891ab3686 (L : FLaws)
+    : g_respF% TLBI_RIPAS2E1OS_SysOpsWrite_2c91dee891ab3686 :=
+  ok.ArmFull.Functions.TLBI_RIPAS2E1OS_SysOpsWrite_2c91dee891ab3686 L ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RIPAS2E1_SysOpsWrite_49a01b03635148d3 (L : FLaws)
+    : g_respF% TLBI_RIPAS2E1_SysOpsWrite_49a01b03635148d3 :=
+  ok.ArmFull.Functions.TLBI_RIPAS2E1_SysOpsWrite_49a01b03635148d3 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RIPAS2LE1IS_SysOpsWrite_73eb52c0eda77b8c (L : FLaws)
+    : g_respF% TLBI_RIPAS2LE1IS_SysOpsWrite_73eb52c0eda77b8c :=
+  ok.ArmFull.Functions.TLBI_RIPAS2LE1IS_SysOpsWrite_73eb52c0eda77b8c L ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RIPAS2LE1OS_SysOpsWrite_d4ca3cdc19ea21bb (L : FLaws)
+    : g_respF% TLBI_RIPAS2LE1OS_SysOpsWrite_d4ca3cdc19ea21bb :=
+  ok.ArmFull.Functions.TLBI_RIPAS2LE1OS_SysOpsWrite_d4ca3cdc19ea21bb L ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RIPAS2LE1_SysOpsWrite_360bee3e5adad3b9 (L : FLaws)
+    : g_respF% TLBI_RIPAS2LE1_SysOpsWrite_360bee3e5adad3b9 :=
+  ok.ArmFull.Functions.TLBI_RIPAS2LE1_SysOpsWrite_360bee3e5adad3b9 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) (
+    AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RVAE2IS_SysOpsWrite_f9126da69ce69c19 (L : FLaws)
+    : g_respF% TLBI_RVAE2IS_SysOpsWrite_f9126da69ce69c19 :=
+  ok.ArmFull.Functions.TLBI_RVAE2IS_SysOpsWrite_f9126da69ce69c19 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA
+    L) ( X_read L)
+
+theorem TLBI_RVAE2OS_SysOpsWrite_0ebf53e3aa0f8f7f (L : FLaws)
+    : g_respF% TLBI_RVAE2OS_SysOpsWrite_0ebf53e3aa0f8f7f :=
+  ok.ArmFull.Functions.TLBI_RVAE2OS_SysOpsWrite_0ebf53e3aa0f8f7f L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA
+    L) ( X_read L)
+
+theorem TLBI_RVAE2_SysOpsWrite_ae783e9b4ab84ab2 (L : FLaws)
+    : g_respF% TLBI_RVAE2_SysOpsWrite_ae783e9b4ab84ab2 :=
+  ok.ArmFull.Functions.TLBI_RVAE2_SysOpsWrite_ae783e9b4ab84ab2 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA
+    L) ( X_read L)
+
+theorem TLBI_RVALE2IS_SysOpsWrite_ca640565cc2dea92 (L : FLaws)
+    : g_respF% TLBI_RVALE2IS_SysOpsWrite_ca640565cc2dea92 :=
+  ok.ArmFull.Functions.TLBI_RVALE2IS_SysOpsWrite_ca640565cc2dea92 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA
+    L) ( X_read L)
+
+theorem TLBI_RVALE2OS_SysOpsWrite_0b11b74e4b3a3cfe (L : FLaws)
+    : g_respF% TLBI_RVALE2OS_SysOpsWrite_0b11b74e4b3a3cfe :=
+  ok.ArmFull.Functions.TLBI_RVALE2OS_SysOpsWrite_0b11b74e4b3a3cfe L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA
+    L) ( X_read L)
+
+theorem TLBI_RVALE2_SysOpsWrite_a051bc1bccde7cd9 (L : FLaws)
+    : g_respF% TLBI_RVALE2_SysOpsWrite_a051bc1bccde7cd9 :=
+  ok.ArmFull.Functions.TLBI_RVALE2_SysOpsWrite_a051bc1bccde7cd9 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA
+    L) ( X_read L)
+
+theorem TLBI_IPAS2E1IS_SysOpsWrite_4c58dae59e564c5f (L : FLaws)
+    : g_respF% TLBI_IPAS2E1IS_SysOpsWrite_4c58dae59e564c5f :=
+  ok.ArmFull.Functions.TLBI_IPAS2E1IS_SysOpsWrite_4c58dae59e564c5f L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBI_IPAS2E1OS_SysOpsWrite_39b2c10069047b39 (L : FLaws)
+    : g_respF% TLBI_IPAS2E1OS_SysOpsWrite_39b2c10069047b39 :=
+  ok.ArmFull.Functions.TLBI_IPAS2E1OS_SysOpsWrite_39b2c10069047b39 L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBI_IPAS2E1_SysOpsWrite_b3136916ac77cb10 (L : FLaws)
+    : g_respF% TLBI_IPAS2E1_SysOpsWrite_b3136916ac77cb10 :=
+  ok.ArmFull.Functions.TLBI_IPAS2E1_SysOpsWrite_b3136916ac77cb10 L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBI_IPAS2LE1IS_SysOpsWrite_48fbca66415d71e4 (L : FLaws)
+    : g_respF% TLBI_IPAS2LE1IS_SysOpsWrite_48fbca66415d71e4 :=
+  ok.ArmFull.Functions.TLBI_IPAS2LE1IS_SysOpsWrite_48fbca66415d71e4 L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBI_IPAS2LE1OS_SysOpsWrite_f065e8faf0d6b28c (L : FLaws)
+    : g_respF% TLBI_IPAS2LE1OS_SysOpsWrite_f065e8faf0d6b28c :=
+  ok.ArmFull.Functions.TLBI_IPAS2LE1OS_SysOpsWrite_f065e8faf0d6b28c L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBI_IPAS2LE1_SysOpsWrite_cf8d18b6c0e5014a (L : FLaws)
+    : g_respF% TLBI_IPAS2LE1_SysOpsWrite_cf8d18b6c0e5014a :=
+  ok.ArmFull.Functions.TLBI_IPAS2LE1_SysOpsWrite_cf8d18b6c0e5014a L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    VMID_read L) ( X_read L)
+
+theorem TLBI_VMALLS12E1IS_SysOpsWrite_94de5730f49bdd76 (L : FLaws)
+    : g_respF% TLBI_VMALLS12E1IS_SysOpsWrite_94de5730f49bdd76 :=
+  ok.ArmFull.Functions.TLBI_VMALLS12E1IS_SysOpsWrite_94de5730f49bdd76 L ( AArch64_TLBI_VMALL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( AArch64_TLBI_VMALLS12 L) ( IsFeatureImplemented L)
+    ( SecurityStateAtEL L) ( VMID_read L)
+
+theorem TLBI_VMALLS12E1OS_SysOpsWrite_98d1faaee38ba3a7 (L : FLaws)
+    : g_respF% TLBI_VMALLS12E1OS_SysOpsWrite_98d1faaee38ba3a7 :=
+  ok.ArmFull.Functions.TLBI_VMALLS12E1OS_SysOpsWrite_98d1faaee38ba3a7 L ( AArch64_TLBI_VMALL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( AArch64_TLBI_VMALLS12 L) ( IsFeatureImplemented L)
+    ( SecurityStateAtEL L) ( VMID_read L)
+
+theorem TLBI_VMALLS12E1_SysOpsWrite_252a42c486a42c51 (L : FLaws)
+    : g_respF% TLBI_VMALLS12E1_SysOpsWrite_252a42c486a42c51 :=
+  ok.ArmFull.Functions.TLBI_VMALLS12E1_SysOpsWrite_252a42c486a42c51 L ( AArch64_TLBI_VMALL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( AArch64_TLBI_VMALLS12 L) ( IsFeatureImplemented L)
+    ( SecurityStateAtEL L) ( VMID_read L)
+
+theorem TLBIP_VAE2OS_SysOpsWrite128_a8e74684c20ce76a (L : FLaws)
+    : g_respF% TLBIP_VAE2OS_SysOpsWrite128_a8e74684c20ce76a :=
+  ok.ArmFull.Functions.TLBIP_VAE2OS_SysOpsWrite128_a8e74684c20ce76a L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBIP_VAE2_SysOpsWrite128_6e51a4b4d32de64a (L : FLaws)
+    : g_respF% TLBIP_VAE2_SysOpsWrite128_6e51a4b4d32de64a :=
+  ok.ArmFull.Functions.TLBIP_VAE2_SysOpsWrite128_6e51a4b4d32de64a L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBIP_VALE2IS_SysOpsWrite128_78fde03af9aaffc2 (L : FLaws)
+    : g_respF% TLBIP_VALE2IS_SysOpsWrite128_78fde03af9aaffc2 :=
+  ok.ArmFull.Functions.TLBIP_VALE2IS_SysOpsWrite128_78fde03af9aaffc2 L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBIP_VALE2OS_SysOpsWrite128_a461faf4d3b82a3e (L : FLaws)
+    : g_respF% TLBIP_VALE2OS_SysOpsWrite128_a461faf4d3b82a3e :=
+  ok.ArmFull.Functions.TLBIP_VALE2OS_SysOpsWrite128_a461faf4d3b82a3e L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBIP_VALE2_SysOpsWrite128_9b47499d61569e08 (L : FLaws)
+    : g_respF% TLBIP_VALE2_SysOpsWrite128_9b47499d61569e08 :=
+  ok.ArmFull.Functions.TLBIP_VALE2_SysOpsWrite128_9b47499d61569e08 L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBI_ALLE1IS_SysOpsWrite_03d7588893774850 (L : FLaws)
+    : g_respF% TLBI_ALLE1IS_SysOpsWrite_03d7588893774850 :=
+  ok.ArmFull.Functions.TLBI_ALLE1IS_SysOpsWrite_03d7588893774850 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( IsFeatureImplemented L) ( SecurityStateAtEL L)
+
+theorem TLBI_ALLE1OS_SysOpsWrite_614f5311238ca5e2 (L : FLaws)
+    : g_respF% TLBI_ALLE1OS_SysOpsWrite_614f5311238ca5e2 :=
+  ok.ArmFull.Functions.TLBI_ALLE1OS_SysOpsWrite_614f5311238ca5e2 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( IsFeatureImplemented L) ( SecurityStateAtEL L)
+
+theorem TLBI_ALLE1_SysOpsWrite_23dd50d9423d8d4d (L : FLaws)
+    : g_respF% TLBI_ALLE1_SysOpsWrite_23dd50d9423d8d4d :=
+  ok.ArmFull.Functions.TLBI_ALLE1_SysOpsWrite_23dd50d9423d8d4d L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( IsFeatureImplemented L) ( SecurityStateAtEL L)
+
+theorem TLBI_ALLE2IS_SysOpsWrite_8a96112ff6953240 (L : FLaws)
+    : g_respF% TLBI_ALLE2IS_SysOpsWrite_8a96112ff6953240 :=
+  ok.ArmFull.Functions.TLBI_ALLE2IS_SysOpsWrite_8a96112ff6953240 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( IsFeatureImplemented L) ( SecurityStateAtEL L)
+
+theorem TLBI_ALLE2OS_SysOpsWrite_1134fdc29a86072a (L : FLaws)
+    : g_respF% TLBI_ALLE2OS_SysOpsWrite_1134fdc29a86072a :=
+  ok.ArmFull.Functions.TLBI_ALLE2OS_SysOpsWrite_1134fdc29a86072a L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( IsFeatureImplemented L) ( SecurityStateAtEL L)
+
+theorem TLBI_ALLE2_SysOpsWrite_6a07d2a37a89d31f (L : FLaws)
+    : g_respF% TLBI_ALLE2_SysOpsWrite_6a07d2a37a89d31f :=
+  ok.ArmFull.Functions.TLBI_ALLE2_SysOpsWrite_6a07d2a37a89d31f L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( IsFeatureImplemented L) ( SecurityStateAtEL L)
+
+theorem TLBI_VAE2IS_SysOpsWrite_b944414311b6f47e (L : FLaws)
+    : g_respF% TLBI_VAE2IS_SysOpsWrite_b944414311b6f47e :=
+  ok.ArmFull.Functions.TLBI_VAE2IS_SysOpsWrite_b944414311b6f47e L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBI_VAE2OS_SysOpsWrite_6f840e706adb25b2 (L : FLaws)
+    : g_respF% TLBI_VAE2OS_SysOpsWrite_6f840e706adb25b2 :=
+  ok.ArmFull.Functions.TLBI_VAE2OS_SysOpsWrite_6f840e706adb25b2 L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBI_VAE2_SysOpsWrite_ab883e6d7c8e2e48 (L : FLaws)
+    : g_respF% TLBI_VAE2_SysOpsWrite_ab883e6d7c8e2e48 :=
+  ok.ArmFull.Functions.TLBI_VAE2_SysOpsWrite_ab883e6d7c8e2e48 L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBI_VALE2IS_SysOpsWrite_854ef2fc0be4152d (L : FLaws)
+    : g_respF% TLBI_VALE2IS_SysOpsWrite_854ef2fc0be4152d :=
+  ok.ArmFull.Functions.TLBI_VALE2IS_SysOpsWrite_854ef2fc0be4152d L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBI_VALE2OS_SysOpsWrite_9fccdf3bc89cf2de (L : FLaws)
+    : g_respF% TLBI_VALE2OS_SysOpsWrite_9fccdf3bc89cf2de :=
+  ok.ArmFull.Functions.TLBI_VALE2OS_SysOpsWrite_9fccdf3bc89cf2de L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBI_VALE2_SysOpsWrite_2a4e0248c72159b4 (L : FLaws)
+    : g_respF% TLBI_VALE2_SysOpsWrite_2a4e0248c72159b4 :=
+  ok.ArmFull.Functions.TLBI_VALE2_SysOpsWrite_2a4e0248c72159b4 L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( SecurityStateAtEL L) (
+    X_read L)
+
+theorem TLBI_RIPAS2E1IS_SysOpsWrite_7f8b016dbe13814c (L : FLaws)
+    : g_respF% TLBI_RIPAS2E1IS_SysOpsWrite_7f8b016dbe13814c :=
+  ok.ArmFull.Functions.TLBI_RIPAS2E1IS_SysOpsWrite_7f8b016dbe13814c L ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RIPAS2E1OS_SysOpsWrite_ed6e64c76758f7a2 (L : FLaws)
+    : g_respF% TLBI_RIPAS2E1OS_SysOpsWrite_ed6e64c76758f7a2 :=
+  ok.ArmFull.Functions.TLBI_RIPAS2E1OS_SysOpsWrite_ed6e64c76758f7a2 L ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RIPAS2E1_SysOpsWrite_1f3af7628a95cec3 (L : FLaws)
+    : g_respF% TLBI_RIPAS2E1_SysOpsWrite_1f3af7628a95cec3 :=
+  ok.ArmFull.Functions.TLBI_RIPAS2E1_SysOpsWrite_1f3af7628a95cec3 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RIPAS2LE1IS_SysOpsWrite_34cdbedbc256d566 (L : FLaws)
+    : g_respF% TLBI_RIPAS2LE1IS_SysOpsWrite_34cdbedbc256d566 :=
+  ok.ArmFull.Functions.TLBI_RIPAS2LE1IS_SysOpsWrite_34cdbedbc256d566 L ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RIPAS2LE1OS_SysOpsWrite_54085ab636364748 (L : FLaws)
+    : g_respF% TLBI_RIPAS2LE1OS_SysOpsWrite_54085ab636364748 :=
+  ok.ArmFull.Functions.TLBI_RIPAS2LE1OS_SysOpsWrite_54085ab636364748 L ( AArch64_SystemAccessTrap L)
+    ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RIPAS2LE1_SysOpsWrite_643a317b5666a6f1 (L : FLaws)
+    : g_respF% TLBI_RIPAS2LE1_SysOpsWrite_643a317b5666a6f1 :=
+  ok.ArmFull.Functions.TLBI_RIPAS2LE1_SysOpsWrite_643a317b5666a6f1 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L) ( AArch64_TLBI_RIPAS2 L)
+
+theorem TLBI_RVAE2IS_SysOpsWrite_16afb405c0e2ea02 (L : FLaws)
+    : g_respF% TLBI_RVAE2IS_SysOpsWrite_16afb405c0e2ea02 :=
+  ok.ArmFull.Functions.TLBI_RVAE2IS_SysOpsWrite_16afb405c0e2ea02 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVAE2OS_SysOpsWrite_46b110246aedd461 (L : FLaws)
+    : g_respF% TLBI_RVAE2OS_SysOpsWrite_46b110246aedd461 :=
+  ok.ArmFull.Functions.TLBI_RVAE2OS_SysOpsWrite_46b110246aedd461 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVAE2_SysOpsWrite_b0982ca76d6c7651 (L : FLaws)
+    : g_respF% TLBI_RVAE2_SysOpsWrite_b0982ca76d6c7651 :=
+  ok.ArmFull.Functions.TLBI_RVAE2_SysOpsWrite_b0982ca76d6c7651 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE2IS_SysOpsWrite_c832bf01bcbc2cc0 (L : FLaws)
+    : g_respF% TLBI_RVALE2IS_SysOpsWrite_c832bf01bcbc2cc0 :=
+  ok.ArmFull.Functions.TLBI_RVALE2IS_SysOpsWrite_c832bf01bcbc2cc0 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE2OS_SysOpsWrite_36a17e51dcbb19d2 (L : FLaws)
+    : g_respF% TLBI_RVALE2OS_SysOpsWrite_36a17e51dcbb19d2 :=
+  ok.ArmFull.Functions.TLBI_RVALE2OS_SysOpsWrite_36a17e51dcbb19d2 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE2_SysOpsWrite_be8d66432234a830 (L : FLaws)
+    : g_respF% TLBI_RVALE2_SysOpsWrite_be8d66432234a830 :=
+  ok.ArmFull.Functions.TLBI_RVALE2_SysOpsWrite_be8d66432234a830 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_IPAS2E1IS_SysOpsWrite_ccc65f430a044914 (L : FLaws)
+    : g_respF% TLBI_IPAS2E1IS_SysOpsWrite_ccc65f430a044914 :=
+  ok.ArmFull.Functions.TLBI_IPAS2E1IS_SysOpsWrite_ccc65f430a044914 L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_IPAS2E1OS_SysOpsWrite_309d90a600b530a7 (L : FLaws)
+    : g_respF% TLBI_IPAS2E1OS_SysOpsWrite_309d90a600b530a7 :=
+  ok.ArmFull.Functions.TLBI_IPAS2E1OS_SysOpsWrite_309d90a600b530a7 L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_IPAS2E1_SysOpsWrite_97895c8e9b4d80f7 (L : FLaws)
+    : g_respF% TLBI_IPAS2E1_SysOpsWrite_97895c8e9b4d80f7 :=
+  ok.ArmFull.Functions.TLBI_IPAS2E1_SysOpsWrite_97895c8e9b4d80f7 L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_IPAS2LE1IS_SysOpsWrite_9d56cb10a3da298e (L : FLaws)
+    : g_respF% TLBI_IPAS2LE1IS_SysOpsWrite_9d56cb10a3da298e :=
+  ok.ArmFull.Functions.TLBI_IPAS2LE1IS_SysOpsWrite_9d56cb10a3da298e L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_IPAS2LE1OS_SysOpsWrite_41165e80f36dc5fa (L : FLaws)
+    : g_respF% TLBI_IPAS2LE1OS_SysOpsWrite_41165e80f36dc5fa :=
+  ok.ArmFull.Functions.TLBI_IPAS2LE1OS_SysOpsWrite_41165e80f36dc5fa L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_IPAS2LE1_SysOpsWrite_78a7997e8d77efab (L : FLaws)
+    : g_respF% TLBI_IPAS2LE1_SysOpsWrite_78a7997e8d77efab :=
+  ok.ArmFull.Functions.TLBI_IPAS2LE1_SysOpsWrite_78a7997e8d77efab L ( AArch64_TLBI_IPAS2 L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBI_VMALLS12E1IS_SysOpsWrite_3dfe7b46e2ce9676 (L : FLaws)
+    : g_respF% TLBI_VMALLS12E1IS_SysOpsWrite_3dfe7b46e2ce9676 :=
+  ok.ArmFull.Functions.TLBI_VMALLS12E1IS_SysOpsWrite_3dfe7b46e2ce9676 L ( AArch64_TLBI_VMALL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( AArch64_TLBI_VMALLS12 L) ( SecurityStateAtEL L) (
+    VMID_read L)
+
+theorem TLBI_VMALLS12E1OS_SysOpsWrite_1c9b124b11d1cf42 (L : FLaws)
+    : g_respF% TLBI_VMALLS12E1OS_SysOpsWrite_1c9b124b11d1cf42 :=
+  ok.ArmFull.Functions.TLBI_VMALLS12E1OS_SysOpsWrite_1c9b124b11d1cf42 L ( AArch64_TLBI_VMALL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( AArch64_TLBI_VMALLS12 L) ( SecurityStateAtEL L) (
+    VMID_read L)
+
+theorem TLBI_VMALLS12E1_SysOpsWrite_04d7802e0a5bffbf (L : FLaws)
+    : g_respF% TLBI_VMALLS12E1_SysOpsWrite_04d7802e0a5bffbf :=
+  ok.ArmFull.Functions.TLBI_VMALLS12E1_SysOpsWrite_04d7802e0a5bffbf L ( AArch64_TLBI_VMALL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( AArch64_TLBI_VMALLS12 L) ( SecurityStateAtEL L) (
+    VMID_read L)
+
+theorem TLBIP_VAE2_SysOpsWrite128_cf1b5c7d72a7a1dc (L : FLaws)
+    : g_respF% TLBIP_VAE2_SysOpsWrite128_cf1b5c7d72a7a1dc :=
+  ok.ArmFull.Functions.TLBIP_VAE2_SysOpsWrite128_cf1b5c7d72a7a1dc L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBIP_VALE2IS_SysOpsWrite128_678498d40a585a6e (L : FLaws)
+    : g_respF% TLBIP_VALE2IS_SysOpsWrite128_678498d40a585a6e :=
+  ok.ArmFull.Functions.TLBIP_VALE2IS_SysOpsWrite128_678498d40a585a6e L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBIP_VALE2OS_SysOpsWrite128_843e0c96a4c62b9d (L : FLaws)
+    : g_respF% TLBIP_VALE2OS_SysOpsWrite128_843e0c96a4c62b9d :=
+  ok.ArmFull.Functions.TLBIP_VALE2OS_SysOpsWrite128_843e0c96a4c62b9d L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBIP_VALE2_SysOpsWrite128_ad7af3eba7e26934 (L : FLaws)
+    : g_respF% TLBIP_VALE2_SysOpsWrite128_ad7af3eba7e26934 :=
+  ok.ArmFull.Functions.TLBIP_VALE2_SysOpsWrite128_ad7af3eba7e26934 L ( AArch64_TLBIP_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBI_ALLE1IS_SysOpsWrite_549e403ce92161b6 (L : FLaws)
+    : g_respF% TLBI_ALLE1IS_SysOpsWrite_549e403ce92161b6 :=
+  ok.ArmFull.Functions.TLBI_ALLE1IS_SysOpsWrite_549e403ce92161b6 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( SecurityStateAtEL L)
+
+theorem TLBI_ALLE1OS_SysOpsWrite_a4cd3a06ce23d819 (L : FLaws)
+    : g_respF% TLBI_ALLE1OS_SysOpsWrite_a4cd3a06ce23d819 :=
+  ok.ArmFull.Functions.TLBI_ALLE1OS_SysOpsWrite_a4cd3a06ce23d819 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( SecurityStateAtEL L)
+
+theorem TLBI_ALLE1_SysOpsWrite_b217b426d8c641ae (L : FLaws)
+    : g_respF% TLBI_ALLE1_SysOpsWrite_b217b426d8c641ae :=
+  ok.ArmFull.Functions.TLBI_ALLE1_SysOpsWrite_b217b426d8c641ae L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( SecurityStateAtEL L)
+
+theorem TLBI_ALLE2IS_SysOpsWrite_710719471e64d3ba (L : FLaws)
+    : g_respF% TLBI_ALLE2IS_SysOpsWrite_710719471e64d3ba :=
+  ok.ArmFull.Functions.TLBI_ALLE2IS_SysOpsWrite_710719471e64d3ba L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( SecurityStateAtEL L)
+
+theorem TLBI_ALLE2OS_SysOpsWrite_b46584bc29297df9 (L : FLaws)
+    : g_respF% TLBI_ALLE2OS_SysOpsWrite_b46584bc29297df9 :=
+  ok.ArmFull.Functions.TLBI_ALLE2OS_SysOpsWrite_b46584bc29297df9 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( SecurityStateAtEL L)
+
+theorem TLBI_ALLE2_SysOpsWrite_e9f6ac4ef52598b3 (L : FLaws)
+    : g_respF% TLBI_ALLE2_SysOpsWrite_e9f6ac4ef52598b3 :=
+  ok.ArmFull.Functions.TLBI_ALLE2_SysOpsWrite_e9f6ac4ef52598b3 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( AArch64_TLBI_ALL L) ( SecurityStateAtEL L)
+
+theorem TLBI_VAE2IS_SysOpsWrite_ba6a5005f8e50b0a (L : FLaws)
+    : g_respF% TLBI_VAE2IS_SysOpsWrite_ba6a5005f8e50b0a :=
+  ok.ArmFull.Functions.TLBI_VAE2IS_SysOpsWrite_ba6a5005f8e50b0a L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBI_VAE2OS_SysOpsWrite_f8b097ac65738708 (L : FLaws)
+    : g_respF% TLBI_VAE2OS_SysOpsWrite_f8b097ac65738708 :=
+  ok.ArmFull.Functions.TLBI_VAE2OS_SysOpsWrite_f8b097ac65738708 L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBI_VAE2_SysOpsWrite_23241f5754371907 (L : FLaws)
+    : g_respF% TLBI_VAE2_SysOpsWrite_23241f5754371907 :=
+  ok.ArmFull.Functions.TLBI_VAE2_SysOpsWrite_23241f5754371907 L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBI_VALE2IS_SysOpsWrite_b0e15fe998e26a14 (L : FLaws)
+    : g_respF% TLBI_VALE2IS_SysOpsWrite_b0e15fe998e26a14 :=
+  ok.ArmFull.Functions.TLBI_VALE2IS_SysOpsWrite_b0e15fe998e26a14 L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBI_VALE2OS_SysOpsWrite_5e062a952a34f1d1 (L : FLaws)
+    : g_respF% TLBI_VALE2OS_SysOpsWrite_5e062a952a34f1d1 :=
+  ok.ArmFull.Functions.TLBI_VALE2OS_SysOpsWrite_5e062a952a34f1d1 L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBI_VALE2_SysOpsWrite_2fb1c62ae3ec4f94 (L : FLaws)
+    : g_respF% TLBI_VALE2_SysOpsWrite_2fb1c62ae3ec4f94 :=
+  ok.ArmFull.Functions.TLBI_VALE2_SysOpsWrite_2fb1c62ae3ec4f94 L ( AArch64_TLBI_VA L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TTBR1_EL2_SysRegRead_0c064c5f1843df74 (L : FLaws)
+    : g_respF% TTBR1_EL2_SysRegRead_0c064c5f1843df74 :=
+  ok.ArmFull.Functions.TTBR1_EL2_SysRegRead_0c064c5f1843df74 L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem TTBR1_EL2_SysRegWrite_2b203badd6cd49c7 (L : FLaws)
+    : g_respF% TTBR1_EL2_SysRegWrite_2b203badd6cd49c7 :=
+  ok.ArmFull.Functions.TTBR1_EL2_SysRegWrite_2b203badd6cd49c7 L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem VBAR_EL2_SysRegRead_369573c45c9746cf (L : FLaws)
+    : g_respF% VBAR_EL2_SysRegRead_369573c45c9746cf :=
+  ok.ArmFull.Functions.VBAR_EL2_SysRegRead_369573c45c9746cf L ( X_set L) ( AArch64_SystemAccessTrap
+    L) ( EL2Enabled L)
+
+theorem VBAR_EL2_SysRegWrite_89ae3d074e337e2e (L : FLaws)
+    : g_respF% VBAR_EL2_SysRegWrite_89ae3d074e337e2e :=
+  ok.ArmFull.Functions.VBAR_EL2_SysRegWrite_89ae3d074e337e2e L ( AArch64_SystemAccessTrap L) (
+    EL2Enabled L) ( X_read L)
+
+theorem ZCR_EL2_SysRegRead_e12f14b3f5451ee5 (L : FLaws)
+    : g_respF% ZCR_EL2_SysRegRead_e12f14b3f5451ee5 :=
+  ok.ArmFull.Functions.ZCR_EL2_SysRegRead_e12f14b3f5451ee5 L ( EDSCR_read L) ( X_set L) ( HaveEL L)
+    ( AArch64_SystemAccessTrap L) ( EL2Enabled L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem ZCR_EL2_SysRegWrite_bd0a9b879ec59921 (L : FLaws)
+    : g_respF% ZCR_EL2_SysRegWrite_bd0a9b879ec59921 :=
+  ok.ArmFull.Functions.ZCR_EL2_SysRegWrite_bd0a9b879ec59921 L ( EDSCR_read L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( X_read L) ( Halted L) ( __IMPDEF_boolean L)
+
+theorem VMECID_A_EL2_SysRegRead_aa29d8316696b535 (L : FLaws)
+    : g_respF% VMECID_A_EL2_SysRegRead_aa29d8316696b535 :=
+  ok.ArmFull.Functions.VMECID_A_EL2_SysRegRead_aa29d8316696b535 L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem VMECID_A_EL2_SysRegWrite_d4d52ce2ee2e86c2 (L : FLaws)
+    : g_respF% VMECID_A_EL2_SysRegWrite_d4d52ce2ee2e86c2 :=
+  ok.ArmFull.Functions.VMECID_A_EL2_SysRegWrite_d4d52ce2ee2e86c2 L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem VMECID_P_EL2_SysRegRead_85067caadb2f69e9 (L : FLaws)
+    : g_respF% VMECID_P_EL2_SysRegRead_85067caadb2f69e9 :=
+  ok.ArmFull.Functions.VMECID_P_EL2_SysRegRead_85067caadb2f69e9 L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( X_set L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem VMECID_P_EL2_SysRegWrite_b0549714107a13fc (L : FLaws)
+    : g_respF% VMECID_P_EL2_SysRegWrite_b0549714107a13fc :=
+  ok.ArmFull.Functions.VMECID_P_EL2_SysRegWrite_b0549714107a13fc L ( IsCurrentSecurityState L) (
+    EDSCR_read L) ( HaveEL L) ( AArch64_SystemAccessTrap L) ( X_read L) ( Halted L) (
+    __IMPDEF_boolean L)
+
+theorem __CycleEnd (L : FLaws)
+    : g_respF% __CycleEnd :=
+  ok.ArmFull.Functions.__CycleEnd L ( AArch32_PMUCycle L) ( __EndCycle L) ( __UpdateSystemCounter L)
+    ( SPECycle L) ( UsingAArch32 L) ( AArch64_PMUCycle L)
+
+theorem VMPIDR_EL2_SysRegRead_6d0c680fdfd4837e (L : FLaws)
+    : g_respF% VMPIDR_EL2_SysRegRead_6d0c680fdfd4837e :=
+  ok.ArmFull.Functions.VMPIDR_EL2_SysRegRead_6d0c680fdfd4837e L ( X_set L) ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L)
+
+theorem ZCR_EL3_SysRegRead_db53f2dcbaed5b3a (L : FLaws)
+    : g_respF% ZCR_EL3_SysRegRead_db53f2dcbaed5b3a :=
+  ok.ArmFull.Functions.ZCR_EL3_SysRegRead_db53f2dcbaed5b3a L ( X_set L) ( AArch64_SystemAccessTrap
+    L)
+
+theorem ZCR_EL3_SysRegWrite_8b6f2f3c0ab9da70 (L : FLaws)
+    : g_respF% ZCR_EL3_SysRegWrite_8b6f2f3c0ab9da70 :=
+  ok.ArmFull.Functions.ZCR_EL3_SysRegWrite_8b6f2f3c0ab9da70 L ( AArch64_SystemAccessTrap L) ( X_read
+    L)
+
+theorem decode_aarch32_instrs_ERET_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ERET_T1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_ERET_T1enc_A_txt L (
+    execute_aarch32_instrs_ERET_Op_AS_txt L) ( InITBlock L) ( ConditionPassed L) ( LastInITBlock L)
+
+theorem decode_aarch32_instrs_ERET_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_ERET_A1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_ERET_A1enc_A_txt L (
+    execute_aarch32_instrs_ERET_Op_AS_txt L) ( ConditionPassed L)
+
+theorem execute_aarch32_instrs_MRS_br_Op_AS_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_MRS_br_Op_AS_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_MRS_br_Op_AS_txt L ( SPSRaccessValid L) (
+    AArch64_MonitorModeTrap L) ( Rmode_read L) ( ELUsingAArch32 L) ( BankedRegisterAccessValid L) (
+    ELR_hyp_read L) ( SPSR_svc_read L) ( R_set L) ( SPSR_hyp_read L)
+
+theorem execute_aarch32_instrs_MSR_br_Op_AS_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_MSR_br_Op_AS_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_MSR_br_Op_AS_txt L ( SPSRaccessValid L) ( Rmode_set L)
+    ( AArch64_MonitorModeTrap L) ( SPSR_svc_write L) ( ELUsingAArch32 L) ( SPSR_hyp_write L) (
+    BankedRegisterAccessValid L) ( SPSR_svc_read L) ( R_read L) ( ELR_hyp_write L) ( SPSR_hyp_read
+    L)
+
+theorem execute_aarch32_instrs_AND_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_AND_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_AND_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift_C L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_BIC_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_BIC_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_BIC_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift_C L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_EOR_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_EOR_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_EOR_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift_C L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_MOV_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_MOV_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_MOV_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift_C L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_MVN_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_MVN_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_MVN_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift_C L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_ORR_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_ORR_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_ORR_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift_C L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_ADC_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_ADC_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_ADC_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_ADD_SP_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_ADD_SP_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_ADD_SP_r_Op_A_txt L ( ALUExceptionReturn L) (
+    ALUWritePC L) ( Shift L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_ADD_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_ADD_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_ADD_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_RSB_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_RSB_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_RSB_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_RSC_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_RSC_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_RSC_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_SBC_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_SBC_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_SBC_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_SUB_SP_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_SUB_SP_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_SUB_SP_r_Op_A_txt L ( ALUExceptionReturn L) (
+    ALUWritePC L) ( Shift L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_SUB_r_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_SUB_r_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_SUB_r_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( Shift L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_ADC_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_ADC_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_ADC_i_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_ADD_SP_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_ADD_SP_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_ADD_SP_i_Op_A_txt L ( ALUExceptionReturn L) (
+    ALUWritePC L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_ADD_i_OpA_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_ADD_i_OpA_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_ADD_i_OpA_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_AND_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_AND_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_AND_i_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_BIC_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_BIC_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_BIC_i_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_EOR_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_EOR_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_EOR_i_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_MOV_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_MOV_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_MOV_i_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_set L)
+
+theorem execute_aarch32_instrs_MVN_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_MVN_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_MVN_i_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_set L)
+
+theorem execute_aarch32_instrs_ORR_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_ORR_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_ORR_i_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_RSB_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_RSB_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_RSB_i_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_RSC_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_RSC_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_RSC_i_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_SBC_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_SBC_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_SBC_i_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_SUB_SP_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_SUB_SP_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_SUB_SP_i_Op_A_txt L ( ALUExceptionReturn L) (
+    ALUWritePC L) ( R_read L) ( R_set L)
+
+theorem execute_aarch32_instrs_SUB_i_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_SUB_i_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_SUB_i_Op_A_txt L ( ALUExceptionReturn L) ( ALUWritePC
+    L) ( R_read L) ( R_set L)
+
+theorem execute_aarch64_instrs_system_tme_tstart (L : FLaws)
+    : g_respF% execute_aarch64_instrs_system_tme_tstart :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_system_tme_tstart L ( HaveSME L) ( IsTMEEnabled L) (
+    NextInstrAddr L) ( S1TranslationRegime__1 L) ( Unreachable L) ( TransactionStartTrap L) ( X_set
+    L) ( FailTransaction L) ( TakeTransactionCheckpoint L)
+
+theorem execute_aarch64_instrs_system_exceptions_runtime_hvc (L : FLaws)
+    : g_respF% execute_aarch64_instrs_system_exceptions_runtime_hvc :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_system_exceptions_runtime_hvc L (
+    AArch64_CallHypervisor L) ( HaveEL L) ( EL2Enabled L)
+
+theorem execute_aarch64_instrs_system_exceptions_debug_breakpoint (L : FLaws)
+    : g_respF% execute_aarch64_instrs_system_exceptions_debug_breakpoint :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_system_exceptions_debug_breakpoint L (
+    AArch64_SoftwareBreakpoint L)
+
+theorem execute_aarch64_instrs_system_exceptions_runtime_smc (L : FLaws)
+    : g_respF% execute_aarch64_instrs_system_exceptions_runtime_smc :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_system_exceptions_runtime_smc L (
+    AArch64_CheckForSMCUndefOrTrap L) ( AArch64_CallSecureMonitor L)
+
+theorem execute_aarch64_instrs_system_exceptions_runtime_svc (L : FLaws)
+    : g_respF% execute_aarch64_instrs_system_exceptions_runtime_svc :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_system_exceptions_runtime_svc L (
+    AArch64_CheckForSVCTrap L) ( AArch64_CallSupervisor L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

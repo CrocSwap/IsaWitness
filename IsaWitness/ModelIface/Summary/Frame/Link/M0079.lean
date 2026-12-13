@@ -2,8 +2,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0076
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0030
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0075
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -13,9 +15,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem Mem_set (L : FLaws)
-    : g_respF% Mem_set :=
-  ok.ArmFull.Functions.Mem_set L ( Mem_set__2 L)
+theorem AddGCSRecord (L : FLaws)
+    : g_respF% AddGCSRecord :=
+  ok.ArmFull.Functions.AddGCSRecord L ( Mem_set L) ( GetCurrentGCSPointer L) ( CreateAccDescGCS L) (
+    SetCurrentGCSPointer L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

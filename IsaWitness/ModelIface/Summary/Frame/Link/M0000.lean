@@ -15,15 +15,20 @@ public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0016
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0027
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0039
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -44,6 +49,10 @@ theorem AArch32_ITAdvance (L : FLaws)
 theorem AArch32_MAIRAttr (L : FLaws)
     : g_respF% AArch32_MAIRAttr :=
   ok.ArmFull.Functions.AArch32_MAIRAttr L
+
+theorem AArch32_PARInnerAttrs (L : FLaws)
+    : g_respF% AArch32_PARInnerAttrs :=
+  ok.ArmFull.Functions.AArch32_PARInnerAttrs L
 
 theorem AArch32_VAIsOutOfRange (L : FLaws)
     : g_respF% AArch32_VAIsOutOfRange :=
@@ -117,6 +126,30 @@ theorem AArch64_S2StartLevel (L : FLaws)
     : g_respF% AArch64_S2StartLevel :=
   ok.ArmFull.Functions.AArch64_S2StartLevel L
 
+theorem ACTLR2_NS_read (L : FLaws)
+    : g_respF% ACTLR2_NS_read :=
+  ok.ArmFull.Functions.ACTLR2_NS_read L
+
+theorem ACTLR2_NS_write (L : FLaws)
+    : g_respF% ACTLR2_NS_write :=
+  ok.ArmFull.Functions.ACTLR2_NS_write L
+
+theorem ACTLR_NS_read (L : FLaws)
+    : g_respF% ACTLR_NS_read :=
+  ok.ArmFull.Functions.ACTLR_NS_read L
+
+theorem ACTLR_NS_write (L : FLaws)
+    : g_respF% ACTLR_NS_write :=
+  ok.ArmFull.Functions.ACTLR_NS_write L
+
+theorem ADFSR_NS_read (L : FLaws)
+    : g_respF% ADFSR_NS_read :=
+  ok.ArmFull.Functions.ADFSR_NS_read L
+
+theorem ADFSR_NS_write (L : FLaws)
+    : g_respF% ADFSR_NS_write :=
+  ok.ArmFull.Functions.ADFSR_NS_write L
+
 theorem AESInvMixColumns (L : FLaws)
     : g_respF% AESInvMixColumns :=
   ok.ArmFull.Functions.AESInvMixColumns L
@@ -132,6 +165,34 @@ theorem AESMixColumns (L : FLaws)
 theorem AESSubBytes (L : FLaws)
     : g_respF% AESSubBytes :=
   ok.ArmFull.Functions.AESSubBytes L
+
+theorem AIDR_read (L : FLaws)
+    : g_respF% AIDR_read :=
+  ok.ArmFull.Functions.AIDR_read L
+
+theorem AIFSR_NS_read (L : FLaws)
+    : g_respF% AIFSR_NS_read :=
+  ok.ArmFull.Functions.AIFSR_NS_read L
+
+theorem AIFSR_NS_write (L : FLaws)
+    : g_respF% AIFSR_NS_write :=
+  ok.ArmFull.Functions.AIFSR_NS_write L
+
+theorem AMAIR0_NS_read (L : FLaws)
+    : g_respF% AMAIR0_NS_read :=
+  ok.ArmFull.Functions.AMAIR0_NS_read L
+
+theorem AMAIR0_NS_write (L : FLaws)
+    : g_respF% AMAIR0_NS_write :=
+  ok.ArmFull.Functions.AMAIR0_NS_write L
+
+theorem AMAIR1_NS_read (L : FLaws)
+    : g_respF% AMAIR1_NS_read :=
+  ok.ArmFull.Functions.AMAIR1_NS_read L
+
+theorem AMAIR1_NS_write (L : FLaws)
+    : g_respF% AMAIR1_NS_write :=
+  ok.ArmFull.Functions.AMAIR1_NS_write L
 
 theorem AMCFGR_read (L : FLaws)
     : g_respF% AMCFGR_read :=
@@ -196,6 +257,26 @@ theorem AMEVCNTR0_EL0_read (L : FLaws)
 theorem AMEVCNTR0_EL0_set (L : FLaws)
     : g_respF% AMEVCNTR0_EL0_set :=
   ok.ArmFull.Functions.AMEVCNTR0_EL0_set L
+
+theorem AMEVCNTR1_read (L : FLaws)
+    : g_respF% AMEVCNTR1_read :=
+  ok.ArmFull.Functions.AMEVCNTR1_read L
+
+theorem AMEVCNTR1_set (L : FLaws)
+    : g_respF% AMEVCNTR1_set :=
+  ok.ArmFull.Functions.AMEVCNTR1_set L
+
+theorem AMEVTYPER0_read (L : FLaws)
+    : g_respF% AMEVTYPER0_read :=
+  ok.ArmFull.Functions.AMEVTYPER0_read L
+
+theorem AMEVTYPER1_read (L : FLaws)
+    : g_respF% AMEVTYPER1_read :=
+  ok.ArmFull.Functions.AMEVTYPER1_read L
+
+theorem AMEVTYPER1_set (L : FLaws)
+    : g_respF% AMEVTYPER1_set :=
+  ok.ArmFull.Functions.AMEVTYPER1_set L
 
 theorem AMUSERENR_read (L : FLaws)
     : g_respF% AMUSERENR_read :=
@@ -357,6 +438,14 @@ theorem CLIDR_write (L : FLaws)
     : g_respF% CLIDR_write :=
   ok.ArmFull.Functions.CLIDR_write L
 
+theorem CNTFRQ_read (L : FLaws)
+    : g_respF% CNTFRQ_read :=
+  ok.ArmFull.Functions.CNTFRQ_read L
+
+theorem CNTFRQ_write (L : FLaws)
+    : g_respF% CNTFRQ_write :=
+  ok.ArmFull.Functions.CNTFRQ_write L
+
 theorem CNTHCTL_read (L : FLaws)
     : g_respF% CNTHCTL_read :=
   ok.ArmFull.Functions.CNTHCTL_read L
@@ -380,6 +469,14 @@ theorem CNTHP_CTL_read (L : FLaws)
 theorem CNTHP_CTL_write (L : FLaws)
     : g_respF% CNTHP_CTL_write :=
   ok.ArmFull.Functions.CNTHP_CTL_write L
+
+theorem CNTHP_CVAL_read (L : FLaws)
+    : g_respF% CNTHP_CVAL_read :=
+  ok.ArmFull.Functions.CNTHP_CVAL_read L
+
+theorem CNTHP_CVAL_write (L : FLaws)
+    : g_respF% CNTHP_CVAL_write :=
+  ok.ArmFull.Functions.CNTHP_CVAL_write L
 
 theorem CNTHVS_CTL_read (L : FLaws)
     : g_respF% CNTHVS_CTL_read :=
@@ -413,9 +510,21 @@ theorem CNTP_CTL_NS_write (L : FLaws)
     : g_respF% CNTP_CTL_NS_write :=
   ok.ArmFull.Functions.CNTP_CTL_NS_write L
 
+theorem CNTP_CVAL_NS_read (L : FLaws)
+    : g_respF% CNTP_CVAL_NS_read :=
+  ok.ArmFull.Functions.CNTP_CVAL_NS_read L
+
+theorem CNTP_CVAL_NS_write (L : FLaws)
+    : g_respF% CNTP_CVAL_NS_write :=
+  ok.ArmFull.Functions.CNTP_CVAL_NS_write L
+
 theorem CNTVOFF_read (L : FLaws)
     : g_respF% CNTVOFF_read :=
   ok.ArmFull.Functions.CNTVOFF_read L
+
+theorem CNTVOFF_write (L : FLaws)
+    : g_respF% CNTVOFF_write :=
+  ok.ArmFull.Functions.CNTVOFF_write L
 
 theorem CNTV_CTL_read (L : FLaws)
     : g_respF% CNTV_CTL_read :=
@@ -425,9 +534,21 @@ theorem CNTV_CTL_write (L : FLaws)
     : g_respF% CNTV_CTL_write :=
   ok.ArmFull.Functions.CNTV_CTL_write L
 
+theorem CNTV_CVAL_read (L : FLaws)
+    : g_respF% CNTV_CVAL_read :=
+  ok.ArmFull.Functions.CNTV_CVAL_read L
+
+theorem CNTV_CVAL_write (L : FLaws)
+    : g_respF% CNTV_CVAL_write :=
+  ok.ArmFull.Functions.CNTV_CVAL_write L
+
 theorem CONTEXTIDR_NS_read (L : FLaws)
     : g_respF% CONTEXTIDR_NS_read :=
   ok.ArmFull.Functions.CONTEXTIDR_NS_read L
+
+theorem CONTEXTIDR_NS_write (L : FLaws)
+    : g_respF% CONTEXTIDR_NS_write :=
+  ok.ArmFull.Functions.CONTEXTIDR_NS_write L
 
 theorem CPACR_read__1 (L : FLaws)
     : g_respF% CPACR_read__1 :=
@@ -489,6 +610,10 @@ theorem DACR_NS_read (L : FLaws)
     : g_respF% DACR_NS_read :=
   ok.ArmFull.Functions.DACR_NS_read L
 
+theorem DACR_NS_write (L : FLaws)
+    : g_respF% DACR_NS_write :=
+  ok.ArmFull.Functions.DACR_NS_write L
+
 theorem DBGAUTHSTATUS_read (L : FLaws)
     : g_respF% DBGAUTHSTATUS_read :=
   ok.ArmFull.Functions.DBGAUTHSTATUS_read L
@@ -496,6 +621,30 @@ theorem DBGAUTHSTATUS_read (L : FLaws)
 theorem DBGAUTHSTATUS_write (L : FLaws)
     : g_respF% DBGAUTHSTATUS_write :=
   ok.ArmFull.Functions.DBGAUTHSTATUS_write L
+
+theorem DBGBCR_read (L : FLaws)
+    : g_respF% DBGBCR_read :=
+  ok.ArmFull.Functions.DBGBCR_read L
+
+theorem DBGBCR_set (L : FLaws)
+    : g_respF% DBGBCR_set :=
+  ok.ArmFull.Functions.DBGBCR_set L
+
+theorem DBGBVR_read (L : FLaws)
+    : g_respF% DBGBVR_read :=
+  ok.ArmFull.Functions.DBGBVR_read L
+
+theorem DBGBVR_set (L : FLaws)
+    : g_respF% DBGBVR_set :=
+  ok.ArmFull.Functions.DBGBVR_set L
+
+theorem DBGBXVR_read (L : FLaws)
+    : g_respF% DBGBXVR_read :=
+  ok.ArmFull.Functions.DBGBXVR_read L
+
+theorem DBGBXVR_set (L : FLaws)
+    : g_respF% DBGBXVR_set :=
+  ok.ArmFull.Functions.DBGBXVR_set L
 
 theorem DBGCLAIMCLR_read (L : FLaws)
     : g_respF% DBGCLAIMCLR_read :=
@@ -537,6 +686,30 @@ theorem DBGDSCRint_write (L : FLaws)
     : g_respF% DBGDSCRint_write :=
   ok.ArmFull.Functions.DBGDSCRint_write L
 
+theorem DBGDTRRXext_read (L : FLaws)
+    : g_respF% DBGDTRRXext_read :=
+  ok.ArmFull.Functions.DBGDTRRXext_read L
+
+theorem DBGDTRRXext_write (L : FLaws)
+    : g_respF% DBGDTRRXext_write :=
+  ok.ArmFull.Functions.DBGDTRRXext_write L
+
+theorem DBGDTRRXint_read (L : FLaws)
+    : g_respF% DBGDTRRXint_read :=
+  ok.ArmFull.Functions.DBGDTRRXint_read L
+
+theorem DBGDTRTXext_read (L : FLaws)
+    : g_respF% DBGDTRTXext_read :=
+  ok.ArmFull.Functions.DBGDTRTXext_read L
+
+theorem DBGDTRTXext_write (L : FLaws)
+    : g_respF% DBGDTRTXext_write :=
+  ok.ArmFull.Functions.DBGDTRTXext_write L
+
+theorem DBGDTRTXint_write (L : FLaws)
+    : g_respF% DBGDTRTXint_write :=
+  ok.ArmFull.Functions.DBGDTRTXint_write L
+
 theorem DBGOSDLR_read (L : FLaws)
     : g_respF% DBGOSDLR_read :=
   ok.ArmFull.Functions.DBGOSDLR_read L
@@ -544,6 +717,14 @@ theorem DBGOSDLR_read (L : FLaws)
 theorem DBGOSDLR_write (L : FLaws)
     : g_respF% DBGOSDLR_write :=
   ok.ArmFull.Functions.DBGOSDLR_write L
+
+theorem DBGOSECCR_read (L : FLaws)
+    : g_respF% DBGOSECCR_read :=
+  ok.ArmFull.Functions.DBGOSECCR_read L
+
+theorem DBGOSECCR_write (L : FLaws)
+    : g_respF% DBGOSECCR_write :=
+  ok.ArmFull.Functions.DBGOSECCR_write L
 
 theorem DBGOSLSR_read (L : FLaws)
     : g_respF% DBGOSLSR_read :=
@@ -569,6 +750,26 @@ theorem DBGVCR_write (L : FLaws)
     : g_respF% DBGVCR_write :=
   ok.ArmFull.Functions.DBGVCR_write L
 
+theorem DBGWCR_read (L : FLaws)
+    : g_respF% DBGWCR_read :=
+  ok.ArmFull.Functions.DBGWCR_read L
+
+theorem DBGWCR_set (L : FLaws)
+    : g_respF% DBGWCR_set :=
+  ok.ArmFull.Functions.DBGWCR_set L
+
+theorem DBGWVR_read (L : FLaws)
+    : g_respF% DBGWVR_read :=
+  ok.ArmFull.Functions.DBGWVR_read L
+
+theorem DBGWVR_set (L : FLaws)
+    : g_respF% DBGWVR_set :=
+  ok.ArmFull.Functions.DBGWVR_set L
+
+theorem DFAR_NS_read (L : FLaws)
+    : g_respF% DFAR_NS_read :=
+  ok.ArmFull.Functions.DFAR_NS_read L
+
 theorem DFAR_NS_write (L : FLaws)
     : g_respF% DFAR_NS_write :=
   ok.ArmFull.Functions.DFAR_NS_write L
@@ -589,6 +790,10 @@ theorem DISR_write (L : FLaws)
     : g_respF% DISR_write :=
   ok.ArmFull.Functions.DISR_write L
 
+theorem DLR_read (L : FLaws)
+    : g_respF% DLR_read :=
+  ok.ArmFull.Functions.DLR_read L
+
 theorem DLR_write (L : FLaws)
     : g_respF% DLR_write :=
   ok.ArmFull.Functions.DLR_write L
@@ -600,6 +805,10 @@ theorem DSPSR2_read (L : FLaws)
 theorem DSPSR2_write (L : FLaws)
     : g_respF% DSPSR2_write :=
   ok.ArmFull.Functions.DSPSR2_write L
+
+theorem DSPSR_read (L : FLaws)
+    : g_respF% DSPSR_read :=
+  ok.ArmFull.Functions.DSPSR_read L
 
 theorem DSPSR_write (L : FLaws)
     : g_respF% DSPSR_write :=
@@ -616,6 +825,10 @@ theorem DataSynchronizationBarrier (L : FLaws)
 theorem DecodeBitMasks (L : FLaws)
     : g_respF% DecodeBitMasks :=
   ok.ArmFull.Functions.DecodeBitMasks L
+
+theorem Din_read (L : FLaws)
+    : g_respF% Din_read :=
+  ok.ArmFull.Functions.Din_read L
 
 theorem EDECCR_read (L : FLaws)
     : g_respF% EDECCR_read :=
@@ -641,6 +854,10 @@ theorem EDSCR_write (L : FLaws)
     : g_respF% EDSCR_write :=
   ok.ArmFull.Functions.EDSCR_write L
 
+theorem ELR_hyp_read (L : FLaws)
+    : g_respF% ELR_hyp_read :=
+  ok.ArmFull.Functions.ELR_hyp_read L
+
 theorem ELR_hyp_write (L : FLaws)
     : g_respF% ELR_hyp_write :=
   ok.ArmFull.Functions.ELR_hyp_write L
@@ -660,6 +877,118 @@ theorem ERRSELR_read (L : FLaws)
 theorem ERRSELR_write (L : FLaws)
     : g_respF% ERRSELR_write :=
   ok.ArmFull.Functions.ERRSELR_write L
+
+theorem ERXADDR2_read (L : FLaws)
+    : g_respF% ERXADDR2_read :=
+  ok.ArmFull.Functions.ERXADDR2_read L
+
+theorem ERXADDR2_write (L : FLaws)
+    : g_respF% ERXADDR2_write :=
+  ok.ArmFull.Functions.ERXADDR2_write L
+
+theorem ERXADDR_read (L : FLaws)
+    : g_respF% ERXADDR_read :=
+  ok.ArmFull.Functions.ERXADDR_read L
+
+theorem ERXADDR_write (L : FLaws)
+    : g_respF% ERXADDR_write :=
+  ok.ArmFull.Functions.ERXADDR_write L
+
+theorem ERXCTLR2_read (L : FLaws)
+    : g_respF% ERXCTLR2_read :=
+  ok.ArmFull.Functions.ERXCTLR2_read L
+
+theorem ERXCTLR2_write (L : FLaws)
+    : g_respF% ERXCTLR2_write :=
+  ok.ArmFull.Functions.ERXCTLR2_write L
+
+theorem ERXCTLR_read (L : FLaws)
+    : g_respF% ERXCTLR_read :=
+  ok.ArmFull.Functions.ERXCTLR_read L
+
+theorem ERXCTLR_write (L : FLaws)
+    : g_respF% ERXCTLR_write :=
+  ok.ArmFull.Functions.ERXCTLR_write L
+
+theorem ERXFR2_read (L : FLaws)
+    : g_respF% ERXFR2_read :=
+  ok.ArmFull.Functions.ERXFR2_read L
+
+theorem ERXFR_read (L : FLaws)
+    : g_respF% ERXFR_read :=
+  ok.ArmFull.Functions.ERXFR_read L
+
+theorem ERXMISC0_read (L : FLaws)
+    : g_respF% ERXMISC0_read :=
+  ok.ArmFull.Functions.ERXMISC0_read L
+
+theorem ERXMISC0_write (L : FLaws)
+    : g_respF% ERXMISC0_write :=
+  ok.ArmFull.Functions.ERXMISC0_write L
+
+theorem ERXMISC1_read (L : FLaws)
+    : g_respF% ERXMISC1_read :=
+  ok.ArmFull.Functions.ERXMISC1_read L
+
+theorem ERXMISC1_write (L : FLaws)
+    : g_respF% ERXMISC1_write :=
+  ok.ArmFull.Functions.ERXMISC1_write L
+
+theorem ERXMISC2_read (L : FLaws)
+    : g_respF% ERXMISC2_read :=
+  ok.ArmFull.Functions.ERXMISC2_read L
+
+theorem ERXMISC2_write (L : FLaws)
+    : g_respF% ERXMISC2_write :=
+  ok.ArmFull.Functions.ERXMISC2_write L
+
+theorem ERXMISC3_read (L : FLaws)
+    : g_respF% ERXMISC3_read :=
+  ok.ArmFull.Functions.ERXMISC3_read L
+
+theorem ERXMISC3_write (L : FLaws)
+    : g_respF% ERXMISC3_write :=
+  ok.ArmFull.Functions.ERXMISC3_write L
+
+theorem ERXMISC4_read (L : FLaws)
+    : g_respF% ERXMISC4_read :=
+  ok.ArmFull.Functions.ERXMISC4_read L
+
+theorem ERXMISC4_write (L : FLaws)
+    : g_respF% ERXMISC4_write :=
+  ok.ArmFull.Functions.ERXMISC4_write L
+
+theorem ERXMISC5_read (L : FLaws)
+    : g_respF% ERXMISC5_read :=
+  ok.ArmFull.Functions.ERXMISC5_read L
+
+theorem ERXMISC5_write (L : FLaws)
+    : g_respF% ERXMISC5_write :=
+  ok.ArmFull.Functions.ERXMISC5_write L
+
+theorem ERXMISC6_read (L : FLaws)
+    : g_respF% ERXMISC6_read :=
+  ok.ArmFull.Functions.ERXMISC6_read L
+
+theorem ERXMISC6_write (L : FLaws)
+    : g_respF% ERXMISC6_write :=
+  ok.ArmFull.Functions.ERXMISC6_write L
+
+theorem ERXMISC7_read (L : FLaws)
+    : g_respF% ERXMISC7_read :=
+  ok.ArmFull.Functions.ERXMISC7_read L
+
+theorem ERXMISC7_write (L : FLaws)
+    : g_respF% ERXMISC7_write :=
+  ok.ArmFull.Functions.ERXMISC7_write L
+
+theorem ERXSTATUS_read (L : FLaws)
+    : g_respF% ERXSTATUS_read :=
+  ok.ArmFull.Functions.ERXSTATUS_read L
+
+theorem ERXSTATUS_write (L : FLaws)
+    : g_respF% ERXSTATUS_write :=
+  ok.ArmFull.Functions.ERXSTATUS_write L
 
 theorem Elem_read (L : FLaws)
     : g_respF% Elem_read :=
@@ -733,6 +1062,10 @@ theorem FPSCR_write (L : FLaws)
     : g_respF% FPSCR_write :=
   ok.ArmFull.Functions.FPSCR_write L
 
+theorem FPThree (L : FLaws)
+    : g_respF% FPThree :=
+  ok.ArmFull.Functions.FPThree L
+
 theorem FPTrigMAddCoefficient_read (L : FLaws)
     : g_respF% FPTrigMAddCoefficient_read :=
   ok.ArmFull.Functions.FPTrigMAddCoefficient_read L
@@ -760,6 +1093,62 @@ theorem GetCacheInfo (L : FLaws)
 theorem GetCurrentGCSPointer (L : FLaws)
     : g_respF% GetCurrentGCSPointer :=
   ok.ArmFull.Functions.GetCurrentGCSPointer L
+
+theorem HACR_read (L : FLaws)
+    : g_respF% HACR_read :=
+  ok.ArmFull.Functions.HACR_read L
+
+theorem HACR_write (L : FLaws)
+    : g_respF% HACR_write :=
+  ok.ArmFull.Functions.HACR_write L
+
+theorem HACTLR2_read (L : FLaws)
+    : g_respF% HACTLR2_read :=
+  ok.ArmFull.Functions.HACTLR2_read L
+
+theorem HACTLR2_write (L : FLaws)
+    : g_respF% HACTLR2_write :=
+  ok.ArmFull.Functions.HACTLR2_write L
+
+theorem HACTLR_read (L : FLaws)
+    : g_respF% HACTLR_read :=
+  ok.ArmFull.Functions.HACTLR_read L
+
+theorem HACTLR_write (L : FLaws)
+    : g_respF% HACTLR_write :=
+  ok.ArmFull.Functions.HACTLR_write L
+
+theorem HADFSR_read (L : FLaws)
+    : g_respF% HADFSR_read :=
+  ok.ArmFull.Functions.HADFSR_read L
+
+theorem HADFSR_write (L : FLaws)
+    : g_respF% HADFSR_write :=
+  ok.ArmFull.Functions.HADFSR_write L
+
+theorem HAIFSR_read (L : FLaws)
+    : g_respF% HAIFSR_read :=
+  ok.ArmFull.Functions.HAIFSR_read L
+
+theorem HAIFSR_write (L : FLaws)
+    : g_respF% HAIFSR_write :=
+  ok.ArmFull.Functions.HAIFSR_write L
+
+theorem HAMAIR0_read (L : FLaws)
+    : g_respF% HAMAIR0_read :=
+  ok.ArmFull.Functions.HAMAIR0_read L
+
+theorem HAMAIR0_write (L : FLaws)
+    : g_respF% HAMAIR0_write :=
+  ok.ArmFull.Functions.HAMAIR0_write L
+
+theorem HAMAIR1_read (L : FLaws)
+    : g_respF% HAMAIR1_read :=
+  ok.ArmFull.Functions.HAMAIR1_read L
+
+theorem HAMAIR1_write (L : FLaws)
+    : g_respF% HAMAIR1_write :=
+  ok.ArmFull.Functions.HAMAIR1_write L
 
 theorem HCPTR_read (L : FLaws)
     : g_respF% HCPTR_read :=
@@ -813,9 +1202,17 @@ theorem HMAIR0_read (L : FLaws)
     : g_respF% HMAIR0_read :=
   ok.ArmFull.Functions.HMAIR0_read L
 
+theorem HMAIR0_write (L : FLaws)
+    : g_respF% HMAIR0_write :=
+  ok.ArmFull.Functions.HMAIR0_write L
+
 theorem HMAIR1_read (L : FLaws)
     : g_respF% HMAIR1_read :=
   ok.ArmFull.Functions.HMAIR1_read L
+
+theorem HMAIR1_write (L : FLaws)
+    : g_respF% HMAIR1_write :=
+  ok.ArmFull.Functions.HMAIR1_write L
 
 theorem HPFAR_read (L : FLaws)
     : g_respF% HPFAR_read :=
@@ -841,6 +1238,10 @@ theorem HSCTLR_write (L : FLaws)
     : g_respF% HSCTLR_write :=
   ok.ArmFull.Functions.HSCTLR_write L
 
+theorem HSR_read (L : FLaws)
+    : g_respF% HSR_read :=
+  ok.ArmFull.Functions.HSR_read L
+
 theorem HSR_write (L : FLaws)
     : g_respF% HSR_write :=
   ok.ArmFull.Functions.HSR_write L
@@ -860,6 +1261,14 @@ theorem HTCR_read (L : FLaws)
 theorem HTCR_write (L : FLaws)
     : g_respF% HTCR_write :=
   ok.ArmFull.Functions.HTCR_write L
+
+theorem HTPIDR_read (L : FLaws)
+    : g_respF% HTPIDR_read :=
+  ok.ArmFull.Functions.HTPIDR_read L
+
+theorem HTPIDR_write (L : FLaws)
+    : g_respF% HTPIDR_write :=
+  ok.ArmFull.Functions.HTPIDR_write L
 
 theorem HTRFCR_read (L : FLaws)
     : g_respF% HTRFCR_read :=
@@ -881,9 +1290,37 @@ theorem HasArchVersion (L : FLaws)
     : g_respF% HasArchVersion :=
   ok.ArmFull.Functions.HasArchVersion L
 
+theorem HasElapsed64Cycles (L : FLaws)
+    : g_respF% HasElapsed64Cycles :=
+  ok.ArmFull.Functions.HasElapsed64Cycles L
+
 theorem Hint_Branch (L : FLaws)
     : g_respF% Hint_Branch :=
   ok.ArmFull.Functions.Hint_Branch L
+
+theorem ICC_AP0R_read (L : FLaws)
+    : g_respF% ICC_AP0R_read :=
+  ok.ArmFull.Functions.ICC_AP0R_read L
+
+theorem ICC_AP0R_set (L : FLaws)
+    : g_respF% ICC_AP0R_set :=
+  ok.ArmFull.Functions.ICC_AP0R_set L
+
+theorem ICC_AP1R_NS_read (L : FLaws)
+    : g_respF% ICC_AP1R_NS_read :=
+  ok.ArmFull.Functions.ICC_AP1R_NS_read L
+
+theorem ICC_AP1R_NS_set (L : FLaws)
+    : g_respF% ICC_AP1R_NS_set :=
+  ok.ArmFull.Functions.ICC_AP1R_NS_set L
+
+theorem ICC_AP1R_S_read (L : FLaws)
+    : g_respF% ICC_AP1R_S_read :=
+  ok.ArmFull.Functions.ICC_AP1R_S_read L
+
+theorem ICC_AP1R_S_set (L : FLaws)
+    : g_respF% ICC_AP1R_S_set :=
+  ok.ArmFull.Functions.ICC_AP1R_S_set L
 
 theorem ICC_ASGI1R_read (L : FLaws)
     : g_respF% ICC_ASGI1R_read :=
@@ -1093,6 +1530,14 @@ theorem ICH_AP0R_EL2_SysRegWrite_ed1ffcaf90ab8639 (L : FLaws)
     : g_respF% ICH_AP0R_EL2_SysRegWrite_ed1ffcaf90ab8639 :=
   ok.ArmFull.Functions.ICH_AP0R_EL2_SysRegWrite_ed1ffcaf90ab8639 L
 
+theorem ICH_AP0R_read (L : FLaws)
+    : g_respF% ICH_AP0R_read :=
+  ok.ArmFull.Functions.ICH_AP0R_read L
+
+theorem ICH_AP0R_set (L : FLaws)
+    : g_respF% ICH_AP0R_set :=
+  ok.ArmFull.Functions.ICH_AP0R_set L
+
 theorem ICH_AP1R_EL2_SysRegRead_30ea39c810423a08 (L : FLaws)
     : g_respF% ICH_AP1R_EL2_SysRegRead_30ea39c810423a08 :=
   ok.ArmFull.Functions.ICH_AP1R_EL2_SysRegRead_30ea39c810423a08 L
@@ -1116,6 +1561,14 @@ theorem ICH_AP1R_EL2_SysRegWrite_9327d1291a4f4958 (L : FLaws)
 theorem ICH_AP1R_EL2_SysRegWrite_b4a60e153456008a (L : FLaws)
     : g_respF% ICH_AP1R_EL2_SysRegWrite_b4a60e153456008a :=
   ok.ArmFull.Functions.ICH_AP1R_EL2_SysRegWrite_b4a60e153456008a L
+
+theorem ICH_AP1R_read (L : FLaws)
+    : g_respF% ICH_AP1R_read :=
+  ok.ArmFull.Functions.ICH_AP1R_read L
+
+theorem ICH_AP1R_set (L : FLaws)
+    : g_respF% ICH_AP1R_set :=
+  ok.ArmFull.Functions.ICH_AP1R_set L
 
 theorem ICH_EISR_read (L : FLaws)
     : g_respF% ICH_EISR_read :=
@@ -1141,6 +1594,22 @@ theorem ICH_HCR_write (L : FLaws)
     : g_respF% ICH_HCR_write :=
   ok.ArmFull.Functions.ICH_HCR_write L
 
+theorem ICH_LRC_read (L : FLaws)
+    : g_respF% ICH_LRC_read :=
+  ok.ArmFull.Functions.ICH_LRC_read L
+
+theorem ICH_LRC_set (L : FLaws)
+    : g_respF% ICH_LRC_set :=
+  ok.ArmFull.Functions.ICH_LRC_set L
+
+theorem ICH_LR_read (L : FLaws)
+    : g_respF% ICH_LR_read :=
+  ok.ArmFull.Functions.ICH_LR_read L
+
+theorem ICH_LR_set (L : FLaws)
+    : g_respF% ICH_LR_set :=
+  ok.ArmFull.Functions.ICH_LR_set L
+
 theorem ICH_MISR_read (L : FLaws)
     : g_respF% ICH_MISR_read :=
   ok.ArmFull.Functions.ICH_MISR_read L
@@ -1164,6 +1633,22 @@ theorem ICH_VTR_read (L : FLaws)
 theorem ICH_VTR_write (L : FLaws)
     : g_respF% ICH_VTR_write :=
   ok.ArmFull.Functions.ICH_VTR_write L
+
+theorem ICV_AP0R_read (L : FLaws)
+    : g_respF% ICV_AP0R_read :=
+  ok.ArmFull.Functions.ICV_AP0R_read L
+
+theorem ICV_AP0R_set (L : FLaws)
+    : g_respF% ICV_AP0R_set :=
+  ok.ArmFull.Functions.ICV_AP0R_set L
+
+theorem ICV_AP1R_read (L : FLaws)
+    : g_respF% ICV_AP1R_read :=
+  ok.ArmFull.Functions.ICV_AP1R_read L
+
+theorem ICV_AP1R_set (L : FLaws)
+    : g_respF% ICV_AP1R_set :=
+  ok.ArmFull.Functions.ICV_AP1R_set L
 
 theorem ICV_BPR0_read (L : FLaws)
     : g_respF% ICV_BPR0_read :=
@@ -1429,6 +1914,10 @@ theorem ID_PFR2_write (L : FLaws)
     : g_respF% ID_PFR2_write :=
   ok.ArmFull.Functions.ID_PFR2_write L
 
+theorem IFAR_NS_read (L : FLaws)
+    : g_respF% IFAR_NS_read :=
+  ok.ArmFull.Functions.IFAR_NS_read L
+
 theorem IFAR_NS_write (L : FLaws)
     : g_respF% IFAR_NS_write :=
   ok.ArmFull.Functions.IFAR_NS_write L
@@ -1505,13 +1994,25 @@ theorem LS64InstructionSyndrome (L : FLaws)
     : g_respF% LS64InstructionSyndrome :=
   ok.ArmFull.Functions.LS64InstructionSyndrome L
 
+theorem LastInITBlock (L : FLaws)
+    : g_respF% LastInITBlock :=
+  ok.ArmFull.Functions.LastInITBlock L
+
 theorem MAIR0_S_read (L : FLaws)
     : g_respF% MAIR0_S_read :=
   ok.ArmFull.Functions.MAIR0_S_read L
 
+theorem MAIR0_S_write (L : FLaws)
+    : g_respF% MAIR0_S_write :=
+  ok.ArmFull.Functions.MAIR0_S_write L
+
 theorem MAIR1_S_read (L : FLaws)
     : g_respF% MAIR1_S_read :=
   ok.ArmFull.Functions.MAIR1_S_read L
+
+theorem MAIR1_S_write (L : FLaws)
+    : g_respF% MAIR1_S_write :=
+  ok.ArmFull.Functions.MAIR1_S_write L
 
 theorem MIDR_read (L : FLaws)
     : g_respF% MIDR_read :=
@@ -1605,17 +2106,41 @@ theorem PMCCFILTR_write (L : FLaws)
     : g_respF% PMCCFILTR_write :=
   ok.ArmFull.Functions.PMCCFILTR_write L
 
+theorem PMCCNTR_read (L : FLaws)
+    : g_respF% PMCCNTR_read :=
+  ok.ArmFull.Functions.PMCCNTR_read L
+
+theorem PMCCNTR_write (L : FLaws)
+    : g_respF% PMCCNTR_write :=
+  ok.ArmFull.Functions.PMCCNTR_write L
+
+theorem PMCEID0_read (L : FLaws)
+    : g_respF% PMCEID0_read :=
+  ok.ArmFull.Functions.PMCEID0_read L
+
 theorem PMCEID0_write (L : FLaws)
     : g_respF% PMCEID0_write :=
   ok.ArmFull.Functions.PMCEID0_write L
+
+theorem PMCEID1_read (L : FLaws)
+    : g_respF% PMCEID1_read :=
+  ok.ArmFull.Functions.PMCEID1_read L
 
 theorem PMCEID1_write (L : FLaws)
     : g_respF% PMCEID1_write :=
   ok.ArmFull.Functions.PMCEID1_write L
 
+theorem PMCEID2_read (L : FLaws)
+    : g_respF% PMCEID2_read :=
+  ok.ArmFull.Functions.PMCEID2_read L
+
 theorem PMCEID2_write (L : FLaws)
     : g_respF% PMCEID2_write :=
   ok.ArmFull.Functions.PMCEID2_write L
+
+theorem PMCEID3_read (L : FLaws)
+    : g_respF% PMCEID3_read :=
+  ok.ArmFull.Functions.PMCEID3_read L
 
 theorem PMCEID3_write (L : FLaws)
     : g_respF% PMCEID3_write :=
@@ -1625,9 +2150,17 @@ theorem PMCNTENCLR_read (L : FLaws)
     : g_respF% PMCNTENCLR_read :=
   ok.ArmFull.Functions.PMCNTENCLR_read L
 
+theorem PMCNTENCLR_write (L : FLaws)
+    : g_respF% PMCNTENCLR_write :=
+  ok.ArmFull.Functions.PMCNTENCLR_write L
+
 theorem PMCNTENSET_read (L : FLaws)
     : g_respF% PMCNTENSET_read :=
   ok.ArmFull.Functions.PMCNTENSET_read L
+
+theorem PMCNTENSET_write (L : FLaws)
+    : g_respF% PMCNTENSET_write :=
+  ok.ArmFull.Functions.PMCNTENSET_write L
 
 theorem PMCNTEN_read (L : FLaws)
     : g_respF% PMCNTEN_read :=
@@ -1645,13 +2178,37 @@ theorem PMCR_write (L : FLaws)
     : g_respF% PMCR_write :=
   ok.ArmFull.Functions.PMCR_write L
 
+theorem PMEVCNTR_read (L : FLaws)
+    : g_respF% PMEVCNTR_read :=
+  ok.ArmFull.Functions.PMEVCNTR_read L
+
+theorem PMEVCNTR_set (L : FLaws)
+    : g_respF% PMEVCNTR_set :=
+  ok.ArmFull.Functions.PMEVCNTR_set L
+
 theorem PMEVTYPER_read (L : FLaws)
     : g_respF% PMEVTYPER_read :=
   ok.ArmFull.Functions.PMEVTYPER_read L
 
+theorem PMEVTYPER_set (L : FLaws)
+    : g_respF% PMEVTYPER_set :=
+  ok.ArmFull.Functions.PMEVTYPER_set L
+
 theorem PMINTENCLR_read (L : FLaws)
     : g_respF% PMINTENCLR_read :=
   ok.ArmFull.Functions.PMINTENCLR_read L
+
+theorem PMINTENCLR_write (L : FLaws)
+    : g_respF% PMINTENCLR_write :=
+  ok.ArmFull.Functions.PMINTENCLR_write L
+
+theorem PMINTENSET_read (L : FLaws)
+    : g_respF% PMINTENSET_read :=
+  ok.ArmFull.Functions.PMINTENSET_read L
+
+theorem PMINTENSET_write (L : FLaws)
+    : g_respF% PMINTENSET_write :=
+  ok.ArmFull.Functions.PMINTENSET_write L
 
 theorem PMINTEN_read (L : FLaws)
     : g_respF% PMINTEN_read :=
@@ -1664,6 +2221,18 @@ theorem PMINTEN_write (L : FLaws)
 theorem PMOVSR_read (L : FLaws)
     : g_respF% PMOVSR_read :=
   ok.ArmFull.Functions.PMOVSR_read L
+
+theorem PMOVSR_write (L : FLaws)
+    : g_respF% PMOVSR_write :=
+  ok.ArmFull.Functions.PMOVSR_write L
+
+theorem PMOVSSET_read (L : FLaws)
+    : g_respF% PMOVSSET_read :=
+  ok.ArmFull.Functions.PMOVSSET_read L
+
+theorem PMOVSSET_write (L : FLaws)
+    : g_respF% PMOVSSET_write :=
+  ok.ArmFull.Functions.PMOVSSET_write L
 
 theorem PMOVS_read (L : FLaws)
     : g_respF% PMOVS_read :=
@@ -1725,9 +2294,17 @@ theorem RBankSelect (L : FLaws)
     : g_respF% RBankSelect :=
   ok.ArmFull.Functions.RBankSelect L
 
+theorem REVIDR_read (L : FLaws)
+    : g_respF% REVIDR_read :=
+  ok.ArmFull.Functions.REVIDR_read L
+
 theorem ROL (L : FLaws)
     : g_respF% ROL :=
   ok.ArmFull.Functions.ROL L
+
+theorem ROR_C (L : FLaws)
+    : g_respF% ROR_C :=
+  ok.ArmFull.Functions.ROR_C L
 
 theorem RShr (L : FLaws)
     : g_respF% RShr :=
@@ -1784,6 +2361,18 @@ theorem SETPreSizeChoice (L : FLaws)
 theorem SETSizeChoice (L : FLaws)
     : g_respF% SETSizeChoice :=
   ok.ArmFull.Functions.SETSizeChoice L
+
+theorem SPEAddByteToRecord (L : FLaws)
+    : g_respF% SPEAddByteToRecord :=
+  ok.ArmFull.Functions.SPEAddByteToRecord L
+
+theorem SPEBufferIsFull (L : FLaws)
+    : g_respF% SPEBufferIsFull :=
+  ok.ArmFull.Functions.SPEBufferIsFull L
+
+theorem SPEEmptyRecord (L : FLaws)
+    : g_respF% SPEEmptyRecord :=
+  ok.ArmFull.Functions.SPEEmptyRecord L
 
 theorem SPESampleAddOpOther__1 (L : FLaws)
     : g_respF% SPESampleAddOpOther__1 :=
@@ -1853,9 +2442,17 @@ theorem SetCurrentGCSPointer (L : FLaws)
     : g_respF% SetCurrentGCSPointer :=
   ok.ArmFull.Functions.SetCurrentGCSPointer L
 
+theorem SetEventRegister (L : FLaws)
+    : g_respF% SetEventRegister :=
+  ok.ArmFull.Functions.SetEventRegister L
+
 theorem SetInGuardedPage (L : FLaws)
     : g_respF% SetInGuardedPage :=
   ok.ArmFull.Functions.SetInGuardedPage L
+
+theorem SetInterruptRequestLevel (L : FLaws)
+    : g_respF% SetInterruptRequestLevel :=
+  ok.ArmFull.Functions.SetInterruptRequestLevel L
 
 theorem SignedSatQ (L : FLaws)
     : g_respF% SignedSatQ :=
@@ -1872,6 +2469,30 @@ theorem SpeculativeStoreBypassBarrierToVA (L : FLaws)
 theorem Split (L : FLaws)
     : g_respF% Split :=
   ok.ArmFull.Functions.Split L
+
+theorem TPIDRPRW_NS_read (L : FLaws)
+    : g_respF% TPIDRPRW_NS_read :=
+  ok.ArmFull.Functions.TPIDRPRW_NS_read L
+
+theorem TPIDRPRW_NS_write (L : FLaws)
+    : g_respF% TPIDRPRW_NS_write :=
+  ok.ArmFull.Functions.TPIDRPRW_NS_write L
+
+theorem TPIDRURO_NS_read (L : FLaws)
+    : g_respF% TPIDRURO_NS_read :=
+  ok.ArmFull.Functions.TPIDRURO_NS_read L
+
+theorem TPIDRURO_NS_write (L : FLaws)
+    : g_respF% TPIDRURO_NS_write :=
+  ok.ArmFull.Functions.TPIDRURO_NS_write L
+
+theorem TPIDRURW_NS_read (L : FLaws)
+    : g_respF% TPIDRURW_NS_read :=
+  ok.ArmFull.Functions.TPIDRURW_NS_read L
+
+theorem TPIDRURW_NS_write (L : FLaws)
+    : g_respF% TPIDRURW_NS_write :=
+  ok.ArmFull.Functions.TPIDRURW_NS_write L
 
 theorem TRFCR_read (L : FLaws)
     : g_respF% TRFCR_read :=
@@ -2005,13 +2626,25 @@ theorem ZT0_set (L : FLaws)
     : g_respF% ZT0_set :=
   ok.ArmFull.Functions.ZT0_set L
 
+theorem ZeroUnsignedSatQ (L : FLaws)
+    : g_respF% ZeroUnsignedSatQ :=
+  ok.ArmFull.Functions.ZeroUnsignedSatQ L
+
 theorem __ArmCertRequireVectorLength (L : FLaws)
     : g_respF% __ArmCertRequireVectorLength :=
   ok.ArmFull.Functions.__ArmCertRequireVectorLength L
 
+theorem __CheckForEmulatorTermination (L : FLaws)
+    : g_respF% __CheckForEmulatorTermination :=
+  ok.ArmFull.Functions.__CheckForEmulatorTermination L
+
 theorem __DefaultCond (L : FLaws)
     : g_respF% __DefaultCond :=
   ok.ArmFull.Functions.__DefaultCond L
+
+theorem __EndCycle (L : FLaws)
+    : g_respF% __EndCycle :=
+  ok.ArmFull.Functions.__EndCycle L
 
 theorem __GIC_AcknowledgeInterrupt (L : FLaws)
     : g_respF% __GIC_AcknowledgeInterrupt :=
@@ -2109,6 +2742,10 @@ theorem __set_CNTP_CTL_EL0 (L : FLaws)
     : g_respF% __set_CNTP_CTL_EL0 :=
   ok.ArmFull.Functions.__set_CNTP_CTL_EL0 L
 
+theorem __set_CNTP_CTL_S (L : FLaws)
+    : g_respF% __set_CNTP_CTL_S :=
+  ok.ArmFull.Functions.__set_CNTP_CTL_S L
+
 theorem __set_CNTV_CTL_EL0 (L : FLaws)
     : g_respF% __set_CNTV_CTL_EL0 :=
   ok.ArmFull.Functions.__set_CNTV_CTL_EL0 L
@@ -2132,6 +2769,14 @@ theorem asl_Int (L : FLaws)
 theorem end_translation (L : FLaws)
     : g_respF% end_translation :=
   ok.ArmFull.Functions.end_translation L
+
+theorem execute_aarch32_instrs_SETPAN_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_SETPAN_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_SETPAN_Op_A_txt L
+
+theorem execute_aarch32_instrs_UDF_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_UDF_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_UDF_Op_A_txt L
 
 theorem execute_aarch64_instrs_integer_flags_axflag (L : FLaws)
     : g_respF% execute_aarch64_instrs_integer_flags_axflag :=
@@ -2180,6 +2825,10 @@ theorem undefined_BranchType (L : FLaws)
 theorem undefined_CNTP_CTL_Type (L : FLaws)
     : g_respF% undefined_CNTP_CTL_Type :=
   ok.ArmFull.Functions.undefined_CNTP_CTL_Type L
+
+theorem undefined_CNTP_CVAL_Type (L : FLaws)
+    : g_respF% undefined_CNTP_CVAL_Type :=
+  ok.ArmFull.Functions.undefined_CNTP_CVAL_Type L
 
 theorem undefined_CONTEXTIDR_Type (L : FLaws)
     : g_respF% undefined_CONTEXTIDR_Type :=
@@ -2425,6 +3074,10 @@ theorem undefined_PrefetchHint (L : FLaws)
     : g_respF% undefined_PrefetchHint :=
   ok.ArmFull.Functions.undefined_PrefetchHint L
 
+theorem undefined_PrivilegeLevel (L : FLaws)
+    : g_respF% undefined_PrivilegeLevel :=
+  ok.ArmFull.Functions.undefined_PrivilegeLevel L
+
 theorem undefined_Regime (L : FLaws)
     : g_respF% undefined_Regime :=
   ok.ArmFull.Functions.undefined_Regime L
@@ -2464,6 +3117,10 @@ theorem undefined_SCTLR_Type (L : FLaws)
 theorem undefined_SDFType (L : FLaws)
     : g_respF% undefined_SDFType :=
   ok.ArmFull.Functions.undefined_SDFType L
+
+theorem undefined_SRType (L : FLaws)
+    : g_respF% undefined_SRType :=
+  ok.ArmFull.Functions.undefined_SRType L
 
 theorem undefined_SecurityState (L : FLaws)
     : g_respF% undefined_SecurityState :=
@@ -2517,6 +3174,10 @@ theorem undefined_TTBR1_Type (L : FLaws)
     : g_respF% undefined_TTBR1_Type :=
   ok.ArmFull.Functions.undefined_TTBR1_Type L
 
+theorem undefined_TimeStamp (L : FLaws)
+    : g_respF% undefined_TimeStamp :=
+  ok.ArmFull.Functions.undefined_TimeStamp L
+
 theorem undefined_VARange (L : FLaws)
     : g_respF% undefined_VARange :=
   ok.ArmFull.Functions.undefined_VARange L
@@ -2524,6 +3185,10 @@ theorem undefined_VARange (L : FLaws)
 theorem undefined_VBitOp (L : FLaws)
     : g_respF% undefined_VBitOp :=
   ok.ArmFull.Functions.undefined_VBitOp L
+
+theorem undefined___InstrEnc (L : FLaws)
+    : g_respF% undefined___InstrEnc :=
+  ok.ArmFull.Functions.undefined___InstrEnc L
 
 theorem write_gpr (L : FLaws)
     : g_respF% write_gpr :=

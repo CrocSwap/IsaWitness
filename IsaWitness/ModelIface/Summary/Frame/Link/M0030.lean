@@ -25,13 +25,16 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0029
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -41,6 +44,12 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
+theorem AArch32_ReservedBreakpointType (L : FLaws)
+    : g_respF% AArch32_ReservedBreakpointType :=
+  ok.ArmFull.Functions.AArch32_ReservedBreakpointType L ( NumContextAwareBreakpointsImplemented L) (
+    HaveEL L) ( HaltOnBreakpointOrWatchpoint L) ( C27bConstrainBP L) ( NumBreakpointsImplemented L)
+    ( __UNKNOWN_bits L) ( HaveVirtHostExt L) ( HaveV82Debug L) ( undefined_Constraint L)
+
 theorem AArch32_ResetSIMDFPRegisters (L : FLaws)
     : g_respF% AArch32_ResetSIMDFPRegisters :=
   ok.ArmFull.Functions.AArch32_ResetSIMDFPRegisters L ( Q_set L) ( __UNKNOWN_bits L)
@@ -49,11 +58,6 @@ theorem AArch32_GetS1TTWParams (L : FLaws)
     : g_respF% AArch32_GetS1TTWParams :=
   ok.ArmFull.Functions.AArch32_GetS1TTWParams L ( AArch32_S1TTWParamsEL30 L) (
     AArch32_S1TTWParamsEL2 L) ( AArch32_S1TTWParamsEL10 L) ( undefined_S1TTWParams L)
-
-theorem AArch64_GetTranslationStartInfo (L : FLaws)
-    : g_respF% AArch64_GetTranslationStartInfo :=
-  ok.ArmFull.Functions.AArch64_GetTranslationStartInfo L ( AArch64_GetS1TLBContext L) (
-    undefined_TGx L)
 
 theorem AArch64_ReservedBreakpointType (L : FLaws)
     : g_respF% AArch64_ReservedBreakpointType :=
@@ -69,6 +73,11 @@ theorem AArch64_S1DisabledOutput (L : FLaws)
     SetInGuardedPage L) ( CreateAddressDescriptor L) ( AArch64_GetS1TTWParams L) (
     AArch64_S1HasAlignmentFault L) ( AArch64_S1ICacheEnabled L) ( EL2Enabled L) (
     undefined_AddressDescriptor L) ( undefined_MemAttrHints L)
+
+theorem AArch64_GetTranslationStartInfo (L : FLaws)
+    : g_respF% AArch64_GetTranslationStartInfo :=
+  ok.ArmFull.Functions.AArch64_GetTranslationStartInfo L ( AArch64_GetS1TLBContext L) (
+    undefined_TGx L)
 
 theorem BRBEExceptionReturn (L : FLaws)
     : g_respF% BRBEExceptionReturn :=
@@ -86,11 +95,6 @@ theorem BRB_INJ (L : FLaws)
     : g_respF% BRB_INJ :=
   ok.ArmFull.Functions.BRB_INJ L ( PMUEvent L) ( UpdateBranchRecordBuffer L) (
     ConstrainUnpredictableBool L) ( __UNKNOWN_bits L)
-
-theorem CalculateBottomPACBit (L : FLaws)
-    : g_respF% CalculateBottomPACBit :=
-  ok.ArmFull.Functions.CalculateBottomPACBit L ( CurrentSecurityState L) ( AArch64_GetS1TTWParams L)
-    ( TranslationRegime L) ( AArch64_PACEffectiveTxSZ L)
 
 theorem CreateAccDescASIMD (L : FLaws)
     : g_respF% CreateAccDescASIMD :=
@@ -124,6 +128,10 @@ theorem CreateAccDescSME (L : FLaws)
 theorem CreateAccDescNV2 (L : FLaws)
     : g_respF% CreateAccDescNV2 :=
   ok.ArmFull.Functions.CreateAccDescNV2 L ( NewAccDesc L) ( HaveTME L) ( SecurityStateAtEL L)
+
+theorem CreateAccDescA32LSMD (L : FLaws)
+    : g_respF% CreateAccDescA32LSMD :=
+  ok.ArmFull.Functions.CreateAccDescA32LSMD L ( NewAccDesc L) ( HaveTME L)
 
 theorem CreateAccDescAcqRel (L : FLaws)
     : g_respF% CreateAccDescAcqRel :=
@@ -173,6 +181,15 @@ theorem CreateAccDescSTGMOPS (L : FLaws)
     : g_respF% CreateAccDescSTGMOPS :=
   ok.ArmFull.Functions.CreateAccDescSTGMOPS L ( NewAccDesc L) ( HaveTME L)
 
+theorem CalculateBottomPACBit (L : FLaws)
+    : g_respF% CalculateBottomPACBit :=
+  ok.ArmFull.Functions.CalculateBottomPACBit L ( CurrentSecurityState L) ( AArch64_GetS1TTWParams L)
+    ( TranslationRegime L) ( AArch64_PACEffectiveTxSZ L)
+
+theorem CreateAccDescSPE (L : FLaws)
+    : g_respF% CreateAccDescSPE :=
+  ok.ArmFull.Functions.CreateAccDescSPE L ( NewAccDesc L) ( GenMPAMatEL L)
+
 theorem CreateAccDescAT (L : FLaws)
     : g_respF% CreateAccDescAT :=
   ok.ArmFull.Functions.CreateAccDescAT L ( NewAccDesc L)
@@ -196,6 +213,10 @@ theorem CreateAccDescGPTW (L : FLaws)
 theorem CreateAccDescIC (L : FLaws)
     : g_respF% CreateAccDescIC :=
   ok.ArmFull.Functions.CreateAccDescIC L ( NewAccDesc L)
+
+theorem CreateAccDescIFetch (L : FLaws)
+    : g_respF% CreateAccDescIFetch :=
+  ok.ArmFull.Functions.CreateAccDescIFetch L ( NewAccDesc L)
 
 theorem CreateAccDescS1TTW (L : FLaws)
     : g_respF% CreateAccDescS1TTW :=
@@ -230,15 +251,72 @@ theorem RestoreTransactionCheckpoint (L : FLaws)
   ok.ArmFull.Functions.RestoreTransactionCheckpoint L ( CurrentVL_read L) (
     RestoreTransactionCheckpointParameterised L)
 
+theorem SPECollectRecord (L : FLaws)
+    : g_respF% SPECollectRecord :=
+  ok.ArmFull.Functions.SPECollectRecord L ( PMUEvent L) ( HaveStatisticalProfilingv1p2 L) (
+    StatisticalProfilingEnabled L) ( HaveSVE L) ( __IMPDEF_bits L) ( HaveTME L) (
+    ConstrainUnpredictableBool L) ( HaveStatisticalProfilingv1p1 L) ( HaveStatisticalProfilingFDS L)
+    ( HaveStatisticalProfilingv1p4 L)
+
 theorem SPEGetRandomBoolean (L : FLaws)
     : g_respF% SPEGetRandomBoolean :=
   ok.ArmFull.Functions.SPEGetRandomBoolean L ( SPEGetRandomInterval L)
+
+theorem SPEResetSampleCounter (L : FLaws)
+    : g_respF% SPEResetSampleCounter :=
+  ok.ArmFull.Functions.SPEResetSampleCounter L ( SPEGetRandomInterval L)
+
+theorem SPEBufferFilled (L : FLaws)
+    : g_respF% SPEBufferFilled :=
+  ok.ArmFull.Functions.SPEBufferFilled L ( PMUEvent L)
 
 theorem TakeUnmaskedPhysicalSErrorInterrupts (L : FLaws)
     : g_respF% TakeUnmaskedPhysicalSErrorInterrupts :=
   ok.ArmFull.Functions.TakeUnmaskedPhysicalSErrorInterrupts L (
     AArch64_PendingUnmaskedPhysicalInterrupts L) ( UsingAArch32 L) ( ThrowSError L) (
     AArch32_PendingUnmaskedPhysicalInterrupts L)
+
+theorem __DecodeA32_Media (L : FLaws)
+    : g_respF% __DecodeA32_Media :=
+  ok.ArmFull.Functions.__DecodeA32_Media L ( decode_aarch32_instrs_UXTH_A1enc_A_txt L) (
+    decode_aarch32_instrs_SSAT16_A1enc_A_txt L) ( decode_aarch32_instrs_USUB16_A1enc_A_txt L) (
+    decode_aarch32_instrs_SHSUB8_A1enc_A_txt L) ( decode_aarch32_instrs_SMMLS_A1enc_A_txt L) (
+    decode_aarch32_instrs_REVSH_A1enc_A_txt L) ( decode_aarch32_instrs_SDIV_A1enc_A_txt L) (
+    decode_aarch32_instrs_SMLAD_A1enc_A_txt L) ( decode_aarch32_instrs_USUB8_A1enc_A_txt L) (
+    decode_aarch32_instrs_USAT_A1enc_A_txt L) ( decode_aarch32_instrs_UXTAH_A1enc_A_txt L) (
+    decode_aarch32_instrs_SMLALD_A1enc_A_txt L) ( decode_aarch32_instrs_QSAX_A1enc_A_txt L) (
+    decode_aarch32_instrs_UASX_A1enc_A_txt L) ( decode_aarch32_instrs_UXTAB_A1enc_A_txt L) (
+    decode_aarch32_instrs_USAX_A1enc_A_txt L) ( decode_aarch32_instrs_SADD16_A1enc_A_txt L) (
+    decode_aarch32_instrs_UXTB16_A1enc_A_txt L) ( decode_aarch32_instrs_UHASX_A1enc_A_txt L) (
+    decode_aarch32_instrs_SXTAB_A1enc_A_txt L) ( decode_aarch32_instrs_SSUB16_A1enc_A_txt L) (
+    decode_aarch32_instrs_SXTH_A1enc_A_txt L) ( decode_aarch32_instrs_UADD16_A1enc_A_txt L) (
+    decode_aarch32_instrs_USAD8_A1enc_A_txt L) ( decode_aarch32_instrs_SHASX_A1enc_A_txt L) (
+    decode_aarch32_instrs_SBFX_A1enc_A_txt L) ( decode_aarch32_instrs_SHSAX_A1enc_A_txt L) (
+    decode_aarch32_instrs_UHSUB16_A1enc_A_txt L) ( decode_aarch32_instrs_UHADD16_A1enc_A_txt L) (
+    decode_aarch32_instrs_RBIT_A1enc_A_txt L) ( decode_aarch32_instrs_SHADD8_A1enc_A_txt L) (
+    decode_aarch32_instrs_UXTAB16_A1enc_A_txt L) ( decode_aarch32_instrs_UDF_A1enc_A_txt L) (
+    decode_aarch32_instrs_SMLSD_A1enc_A_txt L) ( decode_aarch32_instrs_SHADD16_A1enc_A_txt L) (
+    decode_aarch32_instrs_UDIV_A1enc_A_txt L) ( decode_aarch32_instrs_UQADD16_A1enc_A_txt L) (
+    decode_aarch32_instrs_UQSAX_A1enc_A_txt L) ( decode_aarch32_instrs_USADA8_A1enc_A_txt L) (
+    decode_aarch32_instrs_SEL_A1enc_A_txt L) ( decode_aarch32_instrs_QSUB16_A1enc_A_txt L) (
+    decode_aarch32_instrs_UBFX_A1enc_A_txt L) ( decode_aarch32_instrs_SSUB8_A1enc_A_txt L) (
+    decode_aarch32_instrs_UQSUB16_A1enc_A_txt L) ( decode_aarch32_instrs_UADD8_A1enc_A_txt L) (
+    decode_aarch32_instrs_BFI_A1enc_A_txt L) ( decode_aarch32_instrs_UHADD8_A1enc_A_txt L) (
+    decode_aarch32_instrs_QSUB8_A1enc_A_txt L) ( decode_aarch32_instrs_UQSUB8_A1enc_A_txt L) (
+    decode_aarch32_instrs_USAT16_A1enc_A_txt L) ( decode_aarch32_instrs_UXTB_A1enc_A_txt L) (
+    decode_aarch32_instrs_QADD8_A1enc_A_txt L) ( decode_aarch32_instrs_SASX_A1enc_A_txt L) (
+    decode_aarch32_instrs_SMMUL_A1enc_A_txt L) ( decode_aarch32_instrs_UQASX_A1enc_A_txt L) (
+    decode_aarch32_instrs_SXTAB16_A1enc_A_txt L) ( decode_aarch32_instrs_UHSAX_A1enc_A_txt L) (
+    decode_aarch32_instrs_SHSUB16_A1enc_A_txt L) ( decode_aarch32_instrs_SADD8_A1enc_A_txt L) (
+    decode_aarch32_instrs_SXTAH_A1enc_A_txt L) ( decode_aarch32_instrs_QASX_A1enc_A_txt L) (
+    decode_aarch32_instrs_SXTB16_A1enc_A_txt L) ( decode_aarch32_instrs_SMMLA_A1enc_A_txt L) (
+    decode_aarch32_instrs_SSAT_A1enc_A_txt L) ( decode_aarch32_instrs_REV_A1enc_A_txt L) (
+    decode_aarch32_instrs_UHSUB8_A1enc_A_txt L) ( decode_aarch32_instrs_SSAX_A1enc_A_txt L) (
+    decode_aarch32_instrs_QADD16_A1enc_A_txt L) ( decode_aarch32_instrs_PKH_A1enc_A_txt L) (
+    decode_aarch32_instrs_SMUAD_A1enc_A_txt L) ( decode_aarch32_instrs_SXTB_A1enc_A_txt L) (
+    decode_aarch32_instrs_BFC_A1enc_A_txt L) ( decode_aarch32_instrs_UQADD8_A1enc_A_txt L) (
+    decode_aarch32_instrs_SMUSD_A1enc_A_txt L) ( decode_aarch32_instrs_REV16_A1enc_A_txt L) (
+    decode_aarch32_instrs_SMLSLD_A1enc_A_txt L)
 
 theorem ZAslice_read (L : FLaws)
     : g_respF% ZAslice_read :=
@@ -247,6 +325,71 @@ theorem ZAslice_read (L : FLaws)
 theorem ZAslice_set (L : FLaws)
     : g_respF% ZAslice_set :=
   ok.ArmFull.Functions.ZAslice_set L ( ZAhslice_set L) ( ZAvslice_set L)
+
+theorem decode_aarch32_instrs_PLD_l_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_PLD_l_A1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_PLD_l_A1enc_A_txt L ( ConditionPassed L) (
+    execute_aarch32_instrs_PLD_l_Op_A_txt L)
+
+theorem decode_aarch32_instrs_PLD_l_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_PLD_l_T1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_PLD_l_T1enc_A_txt L ( ConditionPassed L) (
+    execute_aarch32_instrs_PLD_l_Op_A_txt L)
+
+theorem decode_aarch32_instrs_PLI_i_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_PLI_i_A1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_PLI_i_A1enc_A_txt L (
+    execute_aarch32_instrs_PLI_i_Op_A_txt L) ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_PLI_i_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_PLI_i_T1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_PLI_i_T1enc_A_txt L (
+    execute_aarch32_instrs_PLI_i_Op_A_txt L) ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_PLI_i_T2enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_PLI_i_T2enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_PLI_i_T2enc_A_txt L (
+    execute_aarch32_instrs_PLI_i_Op_A_txt L) ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_PLI_i_T3enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_PLI_i_T3enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_PLI_i_T3enc_A_txt L (
+    execute_aarch32_instrs_PLI_i_Op_A_txt L) ( ConditionPassed L)
+
+theorem decode_aarch32_instrs_SETEND_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_SETEND_T1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_SETEND_T1enc_A_txt L (
+    execute_aarch32_instrs_SETEND_Op_A_txt L) ( InITBlock L)
+
+theorem decode_aarch32_instrs_SETEND_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_SETEND_A1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_SETEND_A1enc_A_txt L (
+    execute_aarch32_instrs_SETEND_Op_A_txt L)
+
+theorem execute_aarch32_instrs_DCPS3_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_DCPS3_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_DCPS3_Op_A_txt L ( CurrentSecurityState L) ( DLR_write
+    L) ( DSPSR_write L) ( EDSCR_read L) ( AArch32_WriteMode L) ( SCTLR_read__2 L) (
+    HaveDoubleFaultExt L) ( ELUsingAArch32 L) ( HavePANExt L) ( MaybeZeroSVEUppers L) (
+    ConstrainUnpredictableBool L) ( HaveIESB L) ( UpdateEDSCRFields L) ( HaveUAOExt L) (
+    __UNKNOWN_bits L) ( EffectiveEA L) ( AArch64_MaybeZeroRegisterUppers L) ( Halted L)
+
+theorem execute_aarch32_instrs_DCPS1_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_DCPS1_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_DCPS1_Op_A_txt L ( HSCTLR_read L) ( DLR_write L) (
+    DSPSR_write L) ( HSR_write L) ( AArch32_WriteMode L) ( SCTLR_read__2 L) ( HCR_read L) (
+    SPSR_svc_write L) ( ELUsingAArch32 L) ( HavePANExt L) ( SPSR_hyp_write L) ( MaybeZeroSVEUppers
+    L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) ( HaveIESB L) ( UpdateEDSCRFields L) (
+    HaveUAOExt L) ( __UNKNOWN_bits L) ( ELR_hyp_write L) ( AArch64_MaybeZeroRegisterUppers L) (
+    Halted L)
+
+theorem execute_aarch32_instrs_DCPS2_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_DCPS2_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_DCPS2_Op_A_txt L ( HSCTLR_read L) ( DLR_write L) (
+    DSPSR_write L) ( HSR_write L) ( AArch32_WriteMode L) ( ELUsingAArch32 L) ( HavePANExt L) (
+    SPSR_hyp_write L) ( MaybeZeroSVEUppers L) ( EL2Enabled L) ( ConstrainUnpredictableBool L) (
+    HaveIESB L) ( UpdateEDSCRFields L) ( HaveUAOExt L) ( __UNKNOWN_bits L) ( ELR_hyp_write L) (
+    AArch64_MaybeZeroRegisterUppers L) ( Halted L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

@@ -2549,6 +2549,22 @@ theorem AArch64_CheckBreakpoint (L : FLaws)
     2, 2, 2, 2, 6, 4, 6, 2, 2, 2, 6, 46, 2, 48, 48, 6, 61, 6, 4, 2, 2, 6, 1, 2, 1, 2, 1, 48, 48, 7,
     2, 6, 4, 2, 0, 1, 7, 6, 2, 4, 3, 3, 1]
 
+theorem AArch64_CheckCP15InstrCoarseTraps (L : FLaws)
+    (h0 : g_respF% ELUsingAArch32)
+    (h1 : g_respF% IsInHost)
+    (h2 : g_respF% HaveFeatTIDCP1)
+    (h3 : g_respF% AArch64_AArch32SystemAccessTrap)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% __IMPDEF_boolean)
+    : g_respF% AArch64_CheckCP15InstrCoarseTraps := by
+  intros; g_unfoldF AArch64_CheckCP15InstrCoarseTraps
+  g_replay #[6, 6, 54, 55, 2, 6, 6, 4, 2, 0, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 6,
+    6, 4, 1, 3, 6, 1, 3, 7, 6, 6, 4, 1, 3, 6, 1, 3, 7, 6, 6, 52, 1, 3, 6, 1, 3, 2, 0, 6, 6, 52, 6,
+    1, 2, 0, 7, 4, 1, 7, 6, 1, 3, 6, 6, 52, 1, 3, 7, 6, 6, 4, 2, 0, 2, 0, 2, 0, 1, 7, 6, 6, 52, 1,
+    3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 6, 6, 52, 1, 3, 6, 1, 3, 2, 0, 2, 6, 61, 6, 6, 4, 6, 1, 6,
+    1, 2, 0, 7, 1, 6, 52, 6, 1, 6, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 6, 6, 52, 6, 1, 7, 4, 1, 2,
+    0, 4, 7, 6, 18, 3, 3, 1, 7, 6, 4, 3, 3, 1, 7, 6, 6, 6, 4, 7, 6, 52, 1, 1, 7, 4, 4, 3, 3]
+
 theorem AArch64_CheckDebug (L : FLaws)
     (h0 : g_respF% CurrentSecurityState)
     (h1 : g_respF% AArch64_CheckBreakpoint)
@@ -2652,6 +2668,17 @@ theorem AArch64_CheckForWFxTrap (L : FLaws)
   g_replay #[6, 4, 6, 61, 2, 6, 6, 54, 55, 2, 6, 7, 6, 7, 6, 4, 1, 6, 4, 1, 2, 1, 7, 6, 7, 6, 52,
     1, 6, 52, 1, 2, 1, 7, 6, 7, 6, 52, 1, 6, 52, 1, 2, 1, 1, 7, 4, 1]
 
+theorem AArch64_CheckIllegalState (L : FLaws)
+    (h0 : g_respF% ExceptionSyndrome)
+    (h1 : g_respF% EL2Enabled)
+    (h2 : g_respF% ThisInstrAddr)
+    (h3 : g_respF% undefined_ExceptionRecord)
+    (h4 : g_respF% AArch64_TakeException)
+    : g_respF% AArch64_CheckIllegalState := by
+  intros; g_unfoldF AArch64_CheckIllegalState
+  g_replay #[6, 4, 6, 55, 6, 55, 6, 52, 7, 6, 6, 52, 6, 1, 2, 0, 7, 6, 52, 1, 1, 7, 6, 4, 3, 6, 1,
+    3, 6, 4, 2, 6, 4, 6, 52, 7, 6, 52, 4, 7, 4, 4, 1]
+
 theorem AArch64_CheckNVCondsIfCurrentEL (L : FLaws)
     (h0 : g_respF% EL2Enabled)
     (h1 : g_respF% HaveNVExt)
@@ -2659,6 +2686,13 @@ theorem AArch64_CheckNVCondsIfCurrentEL (L : FLaws)
   intros; g_unfoldF AArch64_CheckNVCondsIfCurrentEL
   g_replay #[2, 6, 6, 4, 2, 0, 2, 0, 7, 6, 52, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 6, 52, 1, 3, 6, 1,
     3, 1]
+
+theorem AArch64_CheckPCAlignment (L : FLaws)
+    (h0 : g_respF% ThisInstrAddr)
+    (h1 : g_respF% AArch64_PCAlignmentFault)
+    : g_respF% AArch64_CheckPCAlignment := by
+  intros; g_unfoldF AArch64_CheckPCAlignment
+  g_replay #[6, 4, 7, 4, 1]
 
 theorem AArch64_CheckSystemAccess (L : FLaws)
     (h0 : g_respF% CheckTransactionalSystemAccess)
@@ -2673,6 +2707,27 @@ theorem AArch64_CheckTag (L : FLaws)
     : g_respF% AArch64_CheckTag := by
   intros; g_unfoldF AArch64_CheckTag
   g_replay #[7, 4, 1]
+
+theorem AArch64_CheckTimerConditions (L : FLaws)
+    (h0 : g_respF% CurrentSecurityState)
+    (h1 : g_respF% HaveSecureEL2Ext)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% IsTimerConditionMet)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% HaveRME)
+    (h6 : g_respF% HaveVirtHostExt)
+    (h7 : g_respF% HaveECVExt)
+    : g_respF% AArch64_CheckTimerConditions := by
+  intros; g_unfoldF AArch64_CheckTimerConditions
+  g_replay #[6, 55, 6, 55, 6, 55, 6, 4, 2, 6, 4, 6, 7, 6, 52, 6, 1, 2, 0, 7, 4, 1, 7, 6, 6, 52, 1,
+    3, 6, 1, 3, 1, 6, 7, 52, 2, 1, 6, 52, 6, 7, 6, 52, 2, 6, 6, 4, 6, 1, 7, 6, 52, 1, 1, 2, 6, 52,
+    6, 4, 2, 6, 52, 6, 5, 1, 1, 48, 48, 6, 6, 4, 2, 0, 7, 6, 52, 1, 1, 7, 6, 1, 3, 6, 6, 4, 7, 6,
+    4, 1, 1, 3, 6, 7, 6, 52, 6, 52, 6, 4, 2, 6, 52, 6, 5, 1, 1, 6, 6, 4, 2, 0, 7, 6, 52, 1, 1, 7,
+    6, 4, 3, 6, 1, 3, 6, 7, 6, 52, 6, 52, 6, 4, 2, 6, 52, 6, 5, 1, 1, 6, 52, 6, 7, 6, 52, 6, 52, 6,
+    4, 2, 6, 52, 6, 5, 1, 1, 6, 52, 6, 7, 6, 52, 2, 6, 6, 4, 6, 1, 7, 6, 52, 1, 1, 2, 6, 52, 6, 52,
+    6, 4, 2, 6, 52, 6, 5, 1, 1, 6, 6, 4, 2, 0, 7, 6, 52, 1, 1, 7, 6, 6, 4, 7, 1, 6, 4, 1, 3, 6, 1,
+    3, 6, 7, 6, 52, 6, 52, 6, 4, 2, 6, 52, 6, 5, 1, 1, 6, 6, 4, 2, 0, 7, 6, 52, 1, 1, 7, 6, 4, 3,
+    6, 1, 3, 7, 6, 52, 6, 52, 6, 4, 6, 52, 5, 1]
 
 theorem AArch64_CheckWatchpoint (L : FLaws)
     (h0 : g_respF% Halt)
@@ -2922,6 +2977,12 @@ theorem AArch64_ExclusiveMonitorsPass (L : FLaws)
   g_replay #[2, 2, 6, 4, 2, 6, 7, 4, 1, 2, 0, 7, 1, 6, 4, 2, 0, 6, 4, 2, 7, 4, 1, 7, 6, 4, 3, 3, 7,
     6, 6, 4, 4, 3, 3]
 
+theorem AArch64_ExecutingERETInstr (L : FLaws)
+    (h0 : g_respF% ThisInstr)
+    : g_respF% AArch64_ExecutingERETInstr := by
+  intros; g_unfoldF AArch64_ExecutingERETInstr
+  g_replay #[6, 4, 1]
+
 theorem AArch64_FPTrappedException (L : FLaws)
     (h0 : g_respF% ExceptionSyndrome)
     (h1 : g_respF% EL2Enabled)
@@ -3123,6 +3184,28 @@ theorem AArch64_ImpDefSysRegWrite128 (L : FLaws)
   intros; g_unfoldF AArch64_ImpDefSysRegWrite128
   g_replay #[18]
 
+theorem AArch64_IncrementCycleCounter (L : FLaws)
+    (h0 : g_respF% CountPMUEvents)
+    (h1 : g_respF% HasElapsed64Cycles)
+    (h2 : g_respF% HaveAArch32)
+    : g_respF% AArch64_IncrementCycleCounter := by
+  intros; g_unfoldF AArch64_IncrementCycleCounter
+  g_replay #[6, 6, 4, 7, 6, 4, 6, 1, 2, 0, 2, 0, 7, 1, 4, 7, 6, 1, 3, 6, 6, 52, 1, 3, 7, 6, 1, 3,
+    6, 6, 52, 1, 3, 1, 7, 6, 52, 2, 2, 6, 5, 2, 6, 4, 6, 7, 6, 52, 2, 1, 1, 2, 7, 6, 52, 6, 5, 6,
+    52, 5, 1, 1]
+
+theorem AArch64_IncrementEventCounter (L : FLaws)
+    (h0 : g_respF% HavePMUv3p5)
+    (h1 : g_respF% PMUEvent__2)
+    (h2 : g_respF% PMUCountValue)
+    (h3 : g_respF% PMUCounterIsHyp)
+    (h4 : g_respF% GetNumEventCounters)
+    : g_respF% AArch64_IncrementEventCounter := by
+  intros; g_unfoldF AArch64_IncrementEventCounter
+  g_replay #[2, 6, 52, 2, 6, 4, 2, 6, 6, 54, 55, 6, 4, 6, 7, 6, 52, 6, 5, 6, 4, 6, 7, 6, 52, 1, 6,
+    52, 1, 2, 2, 1, 6, 52, 6, 5, 2, 1, 48, 48, 2, 7, 6, 52, 6, 5, 6, 52, 6, 5, 6, 2, 0, 7, 6, 4, 6,
+    1, 1, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 7, 4, 1, 1]
+
 theorem AArch64_InstructionAbort (L : FLaws)
     (h0 : g_respF% AArch64_SyncExternalAbortTarget)
     (h1 : g_respF% IsExternalAbort__1)
@@ -3320,6 +3403,15 @@ theorem AArch64_MemZero (L : FLaws)
   g_replay #[6, 52, 2, 6, 61, 6, 4, 2, 0, 2, 2, 2, 6, 4, 2, 0, 7, 4, 1, 7, 6, 4, 3, 3, 7, 6, 61, 3,
     3]
 
+theorem AArch64_MonitorModeTrap (L : FLaws)
+    (h0 : g_respF% ExceptionSyndrome)
+    (h1 : g_respF% ThisInstrAddr)
+    (h2 : g_respF% IsSecureEL2Enabled)
+    (h3 : g_respF% AArch64_TakeException)
+    : g_respF% AArch64_MonitorModeTrap := by
+  intros; g_unfoldF AArch64_MonitorModeTrap
+  g_replay #[6, 4, 2, 6, 4, 6, 4, 2, 0, 4, 7, 6, 4, 3, 3]
+
 theorem AArch64_NSS2TTWParams (L : FLaws)
     (h0 : g_respF% HaveAccessFlagUpdateExt)
     (h1 : g_respF% Have128BitDescriptorExt)
@@ -3395,6 +3487,15 @@ theorem AArch64_PARFaultStatus (L : FLaws)
   intros; g_unfoldF AArch64_PARFaultStatus
   g_replay #[6, 6, 54, 55, 7, 6, 61, 2, 2, 1, 4]
 
+theorem AArch64_PCAlignmentFault (L : FLaws)
+    (h0 : g_respF% ExceptionSyndrome)
+    (h1 : g_respF% EL2Enabled)
+    (h2 : g_respF% ThisInstrAddr)
+    (h3 : g_respF% AArch64_TakeException)
+    : g_respF% AArch64_PCAlignmentFault := by
+  intros; g_unfoldF AArch64_PCAlignmentFault
+  g_replay #[6, 4, 2, 6, 4, 6, 4, 2, 2, 6, 52, 6, 7, 6, 52, 2, 1, 6, 6, 4, 7, 6, 52, 1, 1, 2, 1, 4]
+
 theorem AArch64_PEErrorState (L : FLaws)
     (h0 : g_respF% ReportErrorAsIMPDEF)
     (h1 : g_respF% IsExternalSyncAbort__1)
@@ -3414,6 +3515,22 @@ theorem AArch64_PEErrorState (L : FLaws)
     28, 31, 2, 0, 29, 31, 37, 4, 29, 28, 31, 3, 28, 28, 37, 4, 28, 31, 29, 28, 37, 4, 31, 31, 3,
     29, 31, 28, 28, 37, 4, 28, 31, 29, 31, 37, 4, 29, 28, 37, 4, 2, 31, 28, 28, 37, 4, 29, 31, 37,
     4, 2, 31, 29, 28, 28, 37, 4, 29, 50, 28, 37, 4, 29, 50, 31, 3, 3]
+
+theorem AArch64_PMUCycle (L : FLaws)
+    (h0 : g_respF% PMUEvent)
+    (h1 : g_respF% BRBEFreeze)
+    (h2 : g_respF% HavePMUv3)
+    (h3 : g_respF% CountPMUEvents)
+    (h4 : g_respF% AArch64_IncrementEventCounter)
+    (h5 : g_respF% ShouldBRBEFreeze)
+    (h6 : g_respF% CheckForPMUOverflow)
+    (h7 : g_respF% GetNumEventCounters)
+    (h8 : g_respF% AArch64_IncrementCycleCounter)
+    : g_respF% AArch64_PMUCycle := by
+  intros; g_unfoldF AArch64_PMUCycle
+  g_replay #[6, 6, 52, 6, 1, 7, 6, 52, 1, 1, 7, 6, 4, 7, 4, 1, 6, 4, 7, 1, 6, 4, 6, 4, 2, 0, 6, 4,
+    4, 7, 6, 2, 2, 2, 6, 46, 6, 61, 6, 4, 2, 0, 6, 61, 6, 52, 6, 5, 2, 1, 7, 6, 6, 61, 6, 52, 2, 4,
+    3, 3, 2, 1, 3, 3]
 
 theorem AArch64_PMUSwIncrement (L : FLaws)
     (h0 : g_respF% AArch64_GetNumEventCountersAccessible)
@@ -3472,6 +3589,531 @@ theorem AArch64_PhysicalSErrorSyndrome (L : FLaws)
     : g_respF% AArch64_PhysicalSErrorSyndrome := by
   intros; g_unfoldF AArch64_PhysicalSErrorSyndrome
   g_replay #[2, 6, 4, 6, 4, 7, 2, 1, 7, 2, 6, 4, 2, 1, 2, 2, 6, 4, 2, 2, 2, 1]
+
+theorem AArch64_PhysicalSErrorTarget (L : FLaws)
+    (h0 : g_respF% IsHCRXEL2Enabled)
+    (h1 : g_respF% IsSCTLR2EL1Enabled)
+    (h2 : g_respF% HaveDoubleFaultExt)
+    (h3 : g_respF% HaveDoubleFault2Ext)
+    (h4 : g_respF% HaveEL)
+    (h5 : g_respF% IsInHost)
+    (h6 : g_respF% EL2Enabled)
+    (h7 : g_respF% IsSCTLR2EL2Enabled)
+    (h8 : g_respF% __UNKNOWN_bits)
+    (h9 : g_respF% EffectiveEA)
+    : g_respF% AArch64_PhysicalSErrorTarget := by
+  intros; g_unfoldF AArch64_PhysicalSErrorTarget
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 7, 6, 4, 7, 6, 4, 1, 1, 1, 6, 2, 0, 7, 6, 52, 1,
+    1, 7, 6, 4, 3, 6, 1, 3, 6, 7, 6, 52, 2, 1, 6, 2, 0, 7, 6, 52, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6,
+    4, 6, 1, 7, 6, 52, 6, 52, 1, 1, 1, 6, 6, 54, 55, 6, 52, 2, 6, 7, 6, 4, 6, 1, 7, 1, 6, 52, 1, 7,
+    7, 6, 52, 6, 52, 6, 1, 7, 1, 6, 52, 1, 1, 7, 7, 6, 52, 1, 1, 7, 7, 6, 52, 1, 1, 1, 6, 4, 6, 7,
+    6, 6, 54, 55, 6, 52, 2, 6, 7, 6, 52, 2, 1, 7, 6, 4, 7, 6, 52, 1, 1, 7, 6, 4, 7, 6, 52, 1, 1, 7,
+    6, 4, 7, 6, 4, 7, 6, 52, 1, 1, 6, 4, 7, 6, 52, 1, 1, 1, 2, 1, 6, 6, 4, 7, 6, 52, 1, 1, 7, 6,
+    52, 6, 4, 2, 2, 1, 1, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6, 7, 6, 6, 4, 6, 1, 2, 0, 2, 0, 7, 6,
+    52, 6, 1, 2, 0, 7, 1, 6, 52, 6, 1, 6, 1, 7, 6, 4, 1, 1, 7, 6, 6, 52, 6, 1, 1, 3, 6, 1, 3, 1, 7,
+    6, 6, 52, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 2, 6, 6, 4, 2, 0, 6, 1, 7, 6, 52, 6, 1, 2, 0, 2,
+    0, 7, 1, 6, 52, 6, 1, 1, 7, 6, 6, 52, 6, 1, 1, 3, 6, 1, 3, 7, 6, 1, 3, 6, 6, 52, 1, 3, 1, 7, 6,
+    6, 52, 1, 3, 6, 1, 3, 2, 1, 2, 2, 1, 48, 48, 6, 6, 52, 6, 1, 1, 6, 6, 52, 6, 1, 2, 0, 6, 1, 1,
+    7, 6, 1, 3, 6, 4, 3, 6, 6, 52, 6, 1, 2, 0, 6, 1, 6, 1, 1, 7, 6, 1, 3, 6, 6, 52, 6, 1, 7, 6, 4,
+    1, 1, 3, 6, 6, 54, 55, 7, 2, 2, 1, 7, 2, 2, 1, 7, 2, 2, 1, 2, 6, 4, 2, 1]
+
+theorem AArch64_RLS2TTWParams (L : FLaws)
+    (h0 : g_respF% AArch64_NSS2TTWParams)
+    (h1 : g_respF% HaveFeatMEC)
+    (h2 : g_respF% IsSCTLR2EL2Enabled)
+    : g_respF% AArch64_RLS2TTWParams := by
+  intros; g_unfoldF AArch64_RLS2TTWParams
+  g_replay #[6, 4, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 1, 1, 2, 1]
+
+theorem AArch64_RaiseTagCheckFault (L : FLaws)
+    (h0 : g_respF% EL2Enabled)
+    (h1 : g_respF% ThisInstrAddr)
+    (h2 : g_respF% AArch64_AbortSyndrome)
+    (h3 : g_respF% AArch64_TakeException)
+    : g_respF% AArch64_RaiseTagCheckFault := by
+  intros; g_unfoldF AArch64_RaiseTagCheckFault
+  g_replay #[6, 4, 2, 2, 6, 52, 6, 7, 6, 52, 2, 1, 6, 6, 52, 6, 1, 2, 0, 7, 6, 52, 1, 1, 7, 6, 4,
+    3, 6, 1, 3, 2, 1, 6, 4, 4]
+
+theorem AArch64_RandomTag (L : FLaws)
+    (h0 : g_respF% AArch64_NextRandomTagBit)
+    : g_respF% AArch64_RandomTag := by
+  intros; g_unfoldF AArch64_RandomTag
+  g_replay #[6, 6, 54, 55, 2, 2, 2, 6, 46, 2, 2, 6, 4, 2, 6, 1, 2, 1, 2, 1]
+
+theorem AArch64_ReportException (L : FLaws)
+    (h0 : g_respF% CurrentSecurityState)
+    (h1 : g_respF% AArch64_ExceptionClass)
+    (h2 : g_respF% ESR_set)
+    (h3 : g_respF% PFAR_set)
+    (h4 : g_respF% FAR_set)
+    (h5 : g_respF% __UNKNOWN_bits)
+    (h6 : g_respF% IsSecureEL2Enabled)
+    (h7 : g_respF% HaveRME)
+    (h8 : g_respF% HavePFAR)
+    : g_respF% AArch64_ReportException := by
+  intros; g_unfoldF AArch64_ReportException
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 2, 6, 4, 48, 48, 2, 2, 2, 2, 2, 2, 2, 6, 4, 2, 0, 2, 0, 7,
+    2, 6, 4, 2, 4, 6, 6, 4, 7, 1, 6, 4, 1, 7, 6, 4, 4, 1, 7, 6, 6, 52, 6, 5, 6, 6, 4, 7, 6, 4, 1,
+    1, 7, 6, 52, 5, 6, 52, 5, 3, 6, 7, 6, 52, 6, 4, 5, 1, 3, 7, 6, 4, 3, 6, 6, 4, 4, 3]
+
+theorem AArch64_ReportTagCheckFault (L : FLaws)
+    : g_respF% AArch64_ReportTagCheckFault := by
+  intros; g_unfoldF AArch64_ReportTagCheckFault
+  g_replay #[2, 7, 6, 61, 6, 52, 5, 7, 7, 6, 52, 5, 6, 52, 5, 7, 7, 6, 52, 5, 6, 52, 5, 7, 7, 6,
+    52, 5, 6, 52, 5, 1]
+
+theorem AArch64_ReservedBreakpointType (L : FLaws)
+    (h0 : g_respF% HaveAArch32EL)
+    (h1 : g_respF% HaveFeatABLE)
+    (h2 : g_respF% NumContextAwareBreakpointsImplemented)
+    (h3 : g_respF% HaveEL)
+    (h4 : g_respF% C27bConstrainBP)
+    (h5 : g_respF% NumBreakpointsImplemented)
+    (h6 : g_respF% __UNKNOWN_bit)
+    (h7 : g_respF% __UNKNOWN_bits)
+    (h8 : g_respF% HaveVirtHostExt)
+    (h9 : g_respF% HaveV82Debug)
+    (h10 : g_respF% undefined_Constraint)
+    : g_respF% AArch64_ReservedBreakpointType := by
+  intros; g_unfoldF AArch64_ReservedBreakpointType
+  g_replay #[49, 2, 2, 2, 28, 37, 4, 28, 37, 4, 2, 28, 29, 2, 28, 29, 28, 37, 4, 31, 31, 2, 28, 2,
+    0, 29, 28, 37, 4, 31, 31, 29, 28, 28, 37, 4, 31, 3, 28, 31, 3, 2, 28, 2, 0, 29, 28, 37, 4, 31,
+    31, 29, 28, 28, 37, 4, 31, 3, 28, 31, 3, 2, 31, 2, 31, 28, 29, 28, 28, 37, 54, 37, 4, 28, 37,
+    4, 48, 48, 2, 2, 2, 28, 37, 61, 2, 0, 31, 29, 28, 28, 37, 4, 28, 37, 4, 50, 3, 3, 31, 48, 48,
+    31]
+
+theorem AArch64_ResetControlRegisters (L : FLaws)
+    (h0 : g_respF% ResetControlRegisters)
+    : g_respF% AArch64_ResetControlRegisters := by
+  intros; g_unfoldF AArch64_ResetControlRegisters
+  g_replay #[6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 52, 6, 5, 6, 4, 1]
+
+theorem AArch64_ResetGeneralRegisters (L : FLaws)
+    (h0 : g_respF% X_set)
+    (h1 : g_respF% __UNKNOWN_bits)
+    : g_respF% AArch64_ResetGeneralRegisters := by
+  intros; g_unfoldF AArch64_ResetGeneralRegisters
+  g_replay #[2, 2, 2, 6, 46, 6, 4, 6, 4, 2, 1, 2, 1]
+
+theorem AArch64_ResetSIMDFPRegisters (L : FLaws)
+    (h0 : g_respF% V_set)
+    (h1 : g_respF% __UNKNOWN_bits)
+    : g_respF% AArch64_ResetSIMDFPRegisters := by
+  intros; g_unfoldF AArch64_ResetSIMDFPRegisters
+  g_replay #[2, 2, 2, 6, 46, 6, 4, 6, 4, 2, 1, 2, 1]
+
+theorem AArch64_ResetSpecialRegisters (L : FLaws)
+    (h0 : g_respF% HaveAArch32EL)
+    (h1 : g_respF% HaveEL)
+    (h2 : g_respF% __UNKNOWN_bits)
+    : g_respF% AArch64_ResetSpecialRegisters := by
+  intros; g_unfoldF AArch64_ResetSpecialRegisters
+  g_replay #[6, 4, 6, 5, 6, 4, 6, 5, 6, 4, 6, 5, 6, 4, 6, 5, 6, 4, 2, 0, 6, 4, 2, 0, 6, 4, 2, 0, 6,
+    4, 6, 5, 6, 4, 5, 7, 6, 6, 52, 6, 4, 6, 5, 6, 52, 6, 4, 6, 5, 6, 52, 6, 4, 6, 5, 6, 52, 6, 4,
+    5, 3, 3, 7, 6, 6, 4, 6, 5, 6, 4, 6, 5, 6, 4, 5, 3, 3, 7, 6, 6, 4, 6, 5, 6, 4, 6, 5, 6, 4, 5, 3,
+    3]
+
+theorem AArch64_RestrictPrediction (L : FLaws)
+    (h0 : g_respF% TargetSecurityState)
+    (h1 : g_respF% HaveEL)
+    (h2 : g_respF% undefined_ExecutionCntxt)
+    (h3 : g_respF% IsInHost)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% ASID_read)
+    (h6 : g_respF% VMID_read)
+    (h7 : g_respF% HaveRME)
+    (h8 : g_respF% EndOfInstruction)
+    (h9 : g_respF% ELIsInHost)
+    : g_respF% AArch64_RestrictPrediction := by
+  intros; g_unfoldF AArch64_RestrictPrediction
+  g_replay #[6, 6, 54, 4, 2, 6, 6, 4, 6, 1, 7, 1, 6, 52, 1, 2, 0, 2, 2, 6, 4, 2, 0, 6, 6, 4, 6, 1,
+    6, 1, 1, 2, 0, 2, 2, 6, 4, 6, 7, 6, 6, 52, 6, 1, 2, 0, 7, 1, 6, 52, 1, 7, 6, 6, 4, 1, 3, 6, 1,
+    3, 7, 2, 2, 6, 4, 2, 1, 6, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 1, 2, 1, 6, 52, 6, 7, 2, 2,
+    6, 4, 2, 1, 2, 1, 2, 1, 7, 6, 4, 3, 3, 7, 6, 4, 3, 3, 7, 6, 4, 3, 3]
+
+theorem AArch64_RouteToSErrorOffset (L : FLaws)
+    (h0 : g_respF% IsSCTLR2EL1Enabled)
+    (h1 : g_respF% HaveDoubleFaultExt)
+    (h2 : g_respF% HaveDoubleFault2Ext)
+    (h3 : g_respF% IsSCTLR2EL2Enabled)
+    : g_respF% AArch64_RouteToSErrorOffset := by
+  intros; g_unfoldF AArch64_RouteToSErrorOffset
+  g_replay #[6, 4, 7, 1, 6, 6, 54, 55, 2, 6, 7, 6, 52, 2, 1, 7, 6, 6, 4, 7, 4, 1, 7, 6, 52, 2, 1,
+    1, 7, 6, 6, 4, 7, 4, 1, 7, 6, 52, 2, 1, 1, 1, 1]
+
+theorem AArch64_S1AMECFault (L : FLaws)
+    : g_respF% AArch64_S1AMECFault := by
+  intros; g_unfoldF AArch64_S1AMECFault
+  g_replay #[6, 61, 6, 7, 6, 61, 1, 1, 1]
+
+theorem AArch64_S1ApplyOutputPerms (L : FLaws)
+    (h0 : g_respF% AArch64_S1E0POEnabled)
+    (h1 : g_respF% EL2Enabled)
+    (h2 : g_respF% AArch64_S1POEnabled)
+    : g_respF% AArch64_S1ApplyOutputPerms := by
+  intros; g_unfoldF AArch64_S1ApplyOutputPerms
+  g_replay #[6, 6, 54, 55, 2, 6, 6, 54, 55, 6, 7, 6, 7, 6, 61, 2, 1, 6, 61, 2, 1, 2, 2, 2, 6, 61,
+    2, 1, 6, 2, 0, 1, 7, 6, 4, 3, 6, 1, 3, 6, 7, 6, 61, 2, 6, 61, 2, 1, 7, 6, 61, 2, 6, 61, 2, 2,
+    1, 6, 61, 2, 6, 61, 2, 1, 6, 61, 2, 1, 6, 4, 6, 7, 4, 1, 7, 7, 6, 61, 2, 1, 6, 61, 2, 1, 1]
+
+theorem AArch64_S1ApplyTablePerms (L : FLaws)
+    (h0 : g_respF% EL2Enabled)
+    : g_respF% AArch64_S1ApplyTablePerms := by
+  intros; g_unfoldF AArch64_S1ApplyTablePerms
+  g_replay #[2, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 2, 0, 1, 7, 6, 4, 3, 6,
+    1, 3, 7, 6, 7, 6, 61, 2, 2, 1, 6, 61, 2, 2, 1, 48, 48, 2, 2, 1, 7, 6, 7, 6, 61, 2, 2, 2, 1, 6,
+    61, 2, 2, 2, 1, 48, 48, 2, 2, 2, 1, 6, 7, 6, 61, 2, 2, 1, 6, 61, 2, 2, 1, 48, 48, 2, 2, 1]
+
+theorem AArch64_S1CheckPermissions (L : FLaws)
+    (h0 : g_respF% AArch64_S1ComputePermissions)
+    (h1 : g_respF% HaveGCS)
+    (h2 : g_respF% ConstrainUnpredictable)
+    (h3 : g_respF% __IMPDEF_boolean)
+    : g_respF% AArch64_S1CheckPermissions := by
+  intros; g_unfoldF AArch64_S1CheckPermissions
+  g_replay #[2, 2, 6, 4, 7, 7, 2, 2, 1, 6, 7, 6, 4, 1, 1, 2, 1, 7, 2, 1, 7, 7, 6, 7, 4, 1, 7, 2, 2,
+    1, 7, 2, 2, 1, 6, 7, 4, 1, 2, 1, 1, 6, 6, 4, 1, 2, 1]
+
+theorem AArch64_S1ComputePermissions (L : FLaws)
+    (h0 : g_respF% AArch64_S1OverlayPermissions)
+    (h1 : g_respF% AArch64_S1DirectBasePermissions)
+    (h2 : g_respF% AArch64_S1E0POEnabled)
+    (h3 : g_respF% AArch64_S1IndirectBasePermissions)
+    (h4 : g_respF% undefined_S1AccessControls)
+    (h5 : g_respF% AArch64_S1POEnabled)
+    : g_respF% AArch64_S1ComputePermissions := by
+  intros; g_unfoldF AArch64_S1ComputePermissions
+  g_replay #[6, 6, 54, 4, 2, 6, 6, 54, 4, 6, 7, 4, 4, 6, 7, 6, 4, 1, 1, 6, 7, 2, 1, 6, 7, 6, 4, 1,
+    1, 2, 1, 6, 7, 6, 4, 2, 2, 2, 1, 1, 2, 1]
+
+theorem AArch64_S1DCacheEnabled (L : FLaws)
+    : g_respF% AArch64_S1DCacheEnabled := by
+  intros; g_unfoldF AArch64_S1DCacheEnabled
+  g_replay #[48, 48, 6, 52, 1, 48, 6, 54, 55, 48, 6, 52, 1, 48, 6, 52, 1, 48, 6, 52, 1]
+
+theorem AArch64_S1DecodeTG0 (L : FLaws)
+    (h0 : g_respF% AArch64_HaveS1TG)
+    (h1 : g_respF% __IMPDEF_bits)
+    (h2 : g_respF% undefined_TGx)
+    : g_respF% AArch64_S1DecodeTG0 := by
+  intros; g_unfoldF AArch64_S1DecodeTG0
+  g_replay #[2, 6, 6, 54, 4, 6, 7, 4, 1, 2, 6, 4, 7, 6, 4, 2, 1, 1]
+
+theorem AArch64_S1DecodeTG1 (L : FLaws)
+    (h0 : g_respF% AArch64_HaveS1TG)
+    (h1 : g_respF% __IMPDEF_bits)
+    (h2 : g_respF% undefined_TGx)
+    : g_respF% AArch64_S1DecodeTG1 := by
+  intros; g_unfoldF AArch64_S1DecodeTG1
+  g_replay #[2, 6, 6, 54, 4, 6, 7, 4, 1, 2, 6, 4, 7, 6, 4, 2, 1, 1]
+
+theorem AArch64_S1DirectBasePermissions (L : FLaws)
+    (h0 : g_respF% HavePANExt)
+    (h1 : g_respF% undefined_S1AccessControls)
+    (h2 : g_respF% __IMPDEF_boolean)
+    : g_respF% AArch64_S1DirectBasePermissions := by
+  intros; g_unfoldF AArch64_S1DirectBasePermissions
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6,
+    6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 2, 6, 6, 54, 4, 6, 7, 48, 48, 2, 2, 6, 6, 4, 6, 1, 1, 6,
+    7, 6, 6, 4, 6, 1, 6, 1, 1, 2, 6, 6, 4, 6, 1, 6, 1, 1, 2, 6, 52, 2, 2, 2, 1, 1, 1, 48, 48, 2, 1,
+    48, 48, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1]
+
+theorem AArch64_S1DisabledOutput (L : FLaws)
+    (h0 : g_respF% AArch64_PAMax)
+    (h1 : g_respF% AArch64_S1DisabledOutputMECID)
+    (h2 : g_respF% undefined_FullAddress)
+    (h3 : g_respF% __UNKNOWN_AddressDescriptor)
+    (h4 : g_respF% undefined_MemoryAttributes)
+    (h5 : g_respF% SetInGuardedPage)
+    (h6 : g_respF% CreateAddressDescriptor)
+    (h7 : g_respF% AArch64_GetS1TTWParams)
+    (h8 : g_respF% AArch64_S1HasAlignmentFault)
+    (h9 : g_respF% AArch64_S1ICacheEnabled)
+    (h10 : g_respF% EL2Enabled)
+    (h11 : g_respF% undefined_AddressDescriptor)
+    (h12 : g_respF% undefined_MemAttrHints)
+    : g_respF% AArch64_S1DisabledOutput := by
+  intros; g_unfoldF AArch64_S1DisabledOutput
+  g_replay #[6, 6, 54, 4, 2, 6, 4, 2, 6, 4, 6, 6, 54, 4, 2, 2, 6, 6, 54, 4, 6, 2, 0, 1, 7, 6, 4, 3,
+    6, 1, 3, 6, 7, 6, 6, 54, 4, 2, 2, 2, 2, 2, 2, 2, 48, 48, 2, 1, 7, 6, 6, 54, 4, 6, 4, 2, 2, 2,
+    2, 2, 2, 2, 1, 2, 2, 2, 48, 48, 2, 1, 48, 48, 2, 2, 2, 6, 4, 6, 7, 2, 1, 6, 4, 2, 1, 7, 6, 4,
+    1, 6, 4, 2, 6, 4, 2, 1]
+
+theorem AArch64_S1DisabledOutputMECID (L : FLaws)
+    : g_respF% AArch64_S1DisabledOutputMECID := by
+  intros; g_unfoldF AArch64_S1DisabledOutputMECID
+  g_replay #[7, 1, 7, 1, 7, 1, 7, 6, 52, 1, 6, 52, 1]
+
+theorem AArch64_S1E0POEnabled (L : FLaws)
+    (h0 : g_respF% HaveS1POExt)
+    (h1 : g_respF% IsTCR2EL1Enabled)
+    (h2 : g_respF% IsTCR2EL2Enabled)
+    : g_respF% AArch64_S1E0POEnabled := by
+  intros; g_unfoldF AArch64_S1E0POEnabled
+  g_replay #[6, 61, 6, 4, 7, 1, 48, 48, 6, 54, 55, 48, 6, 54, 55, 48, 6, 54, 55, 48, 6, 4, 7, 6,
+    52, 1, 1, 48, 6, 4, 6, 1, 7, 6, 52, 1, 1]
+
+theorem AArch64_S1EPD (L : FLaws)
+    : g_respF% AArch64_S1EPD := by
+  intros; g_unfoldF AArch64_S1EPD
+  g_replay #[6, 61, 2, 48, 48, 6, 54, 55, 48, 6, 54, 55, 48, 6, 54, 55, 48, 7, 6, 52, 1, 6, 52, 1,
+    48, 7, 6, 52, 1, 6, 52, 1]
+
+theorem AArch64_S1Enabled (L : FLaws)
+    (h0 : g_respF% EL2Enabled)
+    : g_respF% AArch64_S1Enabled := by
+  intros; g_unfoldF AArch64_S1Enabled
+  g_replay #[48, 48, 6, 52, 1, 48, 6, 54, 55, 48, 6, 52, 1, 48, 6, 52, 1, 48, 6, 4, 6, 1, 2, 0, 7,
+    6, 52, 1, 1, 7, 6, 1, 3, 6, 6, 52, 6, 52, 1, 3]
+
+theorem AArch64_S1HasAlignmentFault (L : FLaws)
+    (h0 : g_respF% ConstrainUnpredictable)
+    (h1 : g_respF% HaveMTEExt)
+    : g_respF% AArch64_S1HasAlignmentFault := by
+  intros; g_unfoldF AArch64_S1HasAlignmentFault
+  g_replay #[7, 1, 6, 6, 4, 6, 1, 1, 7, 7, 6, 4, 1, 1, 1]
+
+theorem AArch64_S1ICacheEnabled (L : FLaws)
+    : g_respF% AArch64_S1ICacheEnabled := by
+  intros; g_unfoldF AArch64_S1ICacheEnabled
+  g_replay #[48, 48, 6, 52, 1, 48, 6, 54, 55, 48, 6, 52, 1, 48, 6, 52, 1, 48, 6, 52, 1]
+
+theorem AArch64_S1IndirectBasePermissions (L : FLaws)
+    (h0 : g_respF% HavePANExt)
+    (h1 : g_respF% undefined_S1AccessControls)
+    : g_respF% AArch64_S1IndirectBasePermissions := by
+  intros; g_unfoldF AArch64_S1IndirectBasePermissions
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6,
+    6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55,
+    6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 2, 6, 6, 54, 4, 48, 48, 2, 2, 6, 7, 2, 2, 6, 6, 4, 6,
+    1, 1, 6, 7, 6, 6, 52, 6, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1]
+
+theorem AArch64_S1InitialTTWState (L : FLaws)
+    (h0 : g_respF% AArch64_S1TTBaseAddress)
+    (h1 : g_respF% undefined_FullAddress)
+    (h2 : g_respF% WalkMemAttrs)
+    (h3 : g_respF% AArch64_S1TTBR)
+    (h4 : g_respF% undefined_Permissions)
+    (h5 : g_respF% undefined_TTWState)
+    : g_respF% AArch64_S1InitialTTWState := by
+  intros; g_unfoldF AArch64_S1InitialTTWState
+  g_replay #[6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 4, 6, 4, 2, 6, 4, 2, 2, 2, 2, 2, 2, 2, 6, 4, 2, 2,
+    2, 2, 1]
+
+theorem AArch64_S1MinTxSZ (L : FLaws)
+    (h0 : g_respF% Have56BitVAExt)
+    (h1 : g_respF% Have52BitVAExt)
+    : g_respF% AArch64_S1MinTxSZ := by
+  intros; g_unfoldF AArch64_S1MinTxSZ
+  g_replay #[6, 6, 4, 1, 7, 1, 6, 6, 4, 6, 1, 1, 2, 1]
+
+theorem AArch64_S1NextWalkStateLeaf (L : FLaws)
+    (h0 : g_respF% DecodePASpace)
+    (h1 : g_respF% undefined_FullAddress)
+    (h2 : g_respF% S1DecodeMemAttrs)
+    (h3 : g_respF% AArch64_S1ApplyOutputPerms)
+    (h4 : g_respF% AArch64_ContiguousBit)
+    (h5 : g_respF% AArch64_LeafBase)
+    (h6 : g_respF% HaveSecureState)
+    (h7 : g_respF% AArch64_MAIRAttr)
+    (h8 : g_respF% undefined_TTWState)
+    : g_respF% AArch64_S1NextWalkStateLeaf := by
+  intros; g_unfoldF AArch64_S1NextWalkStateLeaf
+  g_replay #[6, 6, 54, 4, 6, 6, 54, 4, 6, 4, 2, 6, 7, 6, 7, 6, 61, 1, 6, 61, 1, 2, 1, 7, 6, 6, 54,
+    55, 6, 6, 54, 55, 6, 7, 6, 61, 6, 61, 1, 6, 61, 1, 2, 2, 6, 4, 2, 6, 7, 6, 4, 1, 1, 2, 1, 7, 6,
+    7, 6, 61, 1, 6, 61, 1, 2, 1, 2, 1, 2, 2, 2, 6, 6, 54, 55, 6, 7, 7, 6, 61, 2, 1, 6, 61, 2, 1, 6,
+    61, 2, 1, 6, 6, 54, 55, 6, 7, 6, 61, 2, 1, 7, 2, 1, 6, 61, 2, 1, 6, 4, 2, 6, 4, 2, 6, 4, 2, 6,
+    6, 54, 55, 6, 7, 6, 61, 2, 1, 7, 6, 61, 1, 1, 2, 6, 7, 2, 1, 6, 61, 6, 4, 2, 1, 6, 7, 2, 1, 7,
+    2, 1, 6, 61, 2, 1, 7, 6, 61, 2, 1, 6, 61, 2, 1]
+
+theorem AArch64_S1NextWalkStateTable (L : FLaws)
+    (h0 : g_respF% undefined_FullAddress)
+    (h1 : g_respF% AArch64_NextTableBase)
+    (h2 : g_respF% AArch64_S1ApplyTablePerms)
+    (h3 : g_respF% undefined_TTWState)
+    : g_respF% AArch64_S1NextWalkStateTable := by
+  intros; g_unfoldF AArch64_S1NextWalkStateTable
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 4, 6, 6, 54, 4, 6, 4, 2, 6, 7, 6, 7, 6, 61, 1, 6, 61, 1, 2, 1,
+    2, 1, 2, 2, 6, 7, 6, 61, 2, 2, 1, 2, 1, 2, 2, 6, 7, 6, 4, 2, 1, 2, 1, 6, 6, 54, 55, 6, 7, 6,
+    61, 2, 1, 7, 6, 61, 1, 1, 2, 6, 7, 6, 61, 1, 1, 2, 1]
+
+theorem AArch64_S1OutputMECID (L : FLaws)
+    : g_respF% AArch64_S1OutputMECID := by
+  intros; g_unfoldF AArch64_S1OutputMECID
+  g_replay #[6, 61, 7, 1, 7, 1, 6, 7, 6, 61, 1, 1, 48, 48, 6, 52, 1, 48, 6, 54, 55, 48, 7, 6, 52,
+    1, 6, 52, 1, 48, 7, 7, 6, 52, 1, 6, 52, 1, 7, 6, 52, 1, 6, 52, 1, 48, 6, 52, 1]
+
+theorem AArch64_S1OverlayPermissions (L : FLaws)
+    (h0 : g_respF% AArch64_S1POR)
+    (h1 : g_respF% undefined_S1AccessControls)
+    : g_respF% AArch64_S1OverlayPermissions := by
+  intros; g_unfoldF AArch64_S1OverlayPermissions
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6,
+    6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 2, 6, 6, 54, 4, 6, 4, 2, 2, 48, 48, 6, 7, 6, 52, 2, 1,
+    1, 2, 2, 2, 2, 2, 2, 1]
+
+theorem AArch64_S1POEnabled (L : FLaws)
+    (h0 : g_respF% HaveS1POExt)
+    (h1 : g_respF% IsTCR2EL1Enabled)
+    (h2 : g_respF% IsTCR2EL2Enabled)
+    : g_respF% AArch64_S1POEnabled := by
+  intros; g_unfoldF AArch64_S1POEnabled
+  g_replay #[6, 4, 7, 1, 48, 48, 6, 52, 1, 48, 6, 54, 55, 48, 6, 4, 7, 6, 52, 1, 1, 48, 6, 4, 7, 6,
+    52, 1, 1, 48, 6, 4, 7, 6, 52, 1, 1]
+
+theorem AArch64_S1POR (L : FLaws)
+    (h0 : g_respF% undefined_S1PORType)
+    : g_respF% AArch64_S1POR := by
+  intros; g_unfoldF AArch64_S1POR
+  g_replay #[48, 48, 6, 52, 1, 48, 6, 54, 4, 48, 6, 52, 1, 48, 6, 52, 1, 48, 6, 52, 1]
+
+theorem AArch64_S1SLTTEntryAddress (L : FLaws)
+    (h0 : g_respF% undefined_FullAddress)
+    : g_respF% AArch64_S1SLTTEntryAddress := by
+  intros; g_unfoldF AArch64_S1SLTTEntryAddress
+  g_replay #[2, 2, 2, 2, 2, 2, 2, 6, 61, 6, 61, 2, 6, 6, 54, 4, 2, 2, 1]
+
+theorem AArch64_S1TTBR (L : FLaws)
+    (h0 : g_respF% TTBR0_EL2_read)
+    (h1 : g_respF% TTBR0_EL1_read)
+    (h2 : g_respF% TTBR1_EL1_read)
+    : g_respF% AArch64_S1TTBR := by
+  intros; g_unfoldF AArch64_S1TTBR
+  g_replay #[2, 48, 48, 6, 52, 1, 48, 6, 54, 55, 48, 6, 4, 1, 48, 7, 6, 4, 1, 6, 52, 1, 48, 7, 6,
+    4, 1, 6, 4, 1]
+
+theorem AArch64_S1TTBaseAddress (L : FLaws)
+    (h0 : g_respF% Have52BitPAExt)
+    (h1 : g_respF% Have56BitPAExt)
+    : g_respF% AArch64_S1TTBaseAddress := by
+  intros; g_unfoldF AArch64_S1TTBaseAddress
+  g_replay #[2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 4, 1, 6, 7, 2, 6, 7, 6, 61, 2, 1, 6, 61, 2, 1, 1, 6, 6,
+    4, 6, 1, 6, 1, 1, 7, 2, 6, 61, 6, 61, 2, 1, 6, 61, 2, 1, 48, 48, 2, 2, 1]
+
+theorem AArch64_S1TTWParamsEL10 (L : FLaws)
+    (h0 : g_respF% AArch64_HaveHPDExt)
+    (h1 : g_respF% HavePACExt)
+    (h2 : g_respF% HaveAccessFlagUpdateExt)
+    (h3 : g_respF% HaveS1PIExt)
+    (h4 : g_respF% Have128BitDescriptorExt)
+    (h5 : g_respF% HaveFeatCMOW)
+    (h6 : g_respF% HaveSecureEL2Ext)
+    (h7 : g_respF% HaveFeatMEC)
+    (h8 : g_respF% HaveTrapLoadStoreMultipleDeviceExt)
+    (h9 : g_respF% HaveSVE)
+    (h10 : g_respF% HaveEL)
+    (h11 : g_respF% TTBR0_EL1_read)
+    (h12 : g_respF% HaveTME)
+    (h13 : g_respF% HaveTHExt)
+    (h14 : g_respF% EL2Enabled)
+    (h15 : g_respF% AArch64_S1DecodeTG1)
+    (h16 : g_respF% IsSCTLR2EL2Enabled)
+    (h17 : g_respF% Have52BitIPAAndPASpaceExt)
+    (h18 : g_respF% HaveDirtyBitModifierExt)
+    (h19 : g_respF% HaveE0PDExt)
+    (h20 : g_respF% ConstrainUnpredictable)
+    (h21 : g_respF% HaveRME)
+    (h22 : g_respF% IsTCR2EL1Enabled)
+    (h23 : g_respF% HaveMTE2Ext)
+    (h24 : g_respF% HavePAN3Ext)
+    (h25 : g_respF% undefined_S1TTWParams)
+    (h26 : g_respF% AArch64_S1DecodeTG0)
+    (h27 : g_respF% HaveMTE4Ext)
+    (h28 : g_respF% TTBR1_EL1_read)
+    (h29 : g_respF% HaveAccessFlagUpdateForTableExt)
+    (h30 : g_respF% HaveAIEExt)
+    : g_respF% AArch64_S1TTWParamsEL10 := by
+  intros; g_unfoldF AArch64_S1TTWParamsEL10
+  g_replay #[6, 6, 54, 4, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 2, 1, 2, 1, 6, 7, 6, 52, 6, 4, 2, 6, 52,
+    2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 6, 4, 7, 1, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7,
+    6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1,
+    1, 2, 6, 7, 6, 4, 1, 1, 2, 6, 7, 6, 52, 1, 1, 2, 1, 6, 52, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52,
+    2, 6, 52, 2, 6, 52, 2, 6, 6, 4, 7, 1, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6,
+    4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 7, 6, 4, 1,
+    1, 2, 6, 7, 6, 52, 1, 1, 2, 1, 6, 52, 2, 6, 4, 6, 7, 6, 52, 2, 1, 1, 6, 6, 4, 7, 4, 1, 6, 7, 6,
+    52, 1, 1, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 6, 4, 7, 6, 4, 6, 1, 7, 1, 4, 1, 6, 7, 6, 52, 2,
+    1, 2, 1, 6, 4, 6, 7, 6, 52, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 1, 1, 6, 4, 6, 7, 6, 52, 2, 1, 2, 1,
+    6, 4, 6, 7, 6, 52, 6, 52, 7, 6, 4, 2, 1, 6, 52, 2, 1, 2, 1, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4,
+    6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 7, 4, 1, 6, 7, 6, 52, 2, 1, 2, 1, 6, 7, 2,
+    1, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 1, 1, 2, 1, 6, 4, 6, 7, 6, 52, 2, 7, 6, 52, 2, 1, 1, 1, 6, 4,
+    6, 7, 6, 7, 6, 52, 1, 1, 2, 1, 2, 1, 6, 6, 4, 6, 1, 7, 4, 1, 6, 7, 6, 52, 2, 1, 2, 1, 6, 6, 4,
+    6, 1, 7, 4, 1, 6, 7, 6, 52, 2, 1, 2, 1, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 1, 1, 2, 1]
+
+theorem AArch64_S1TTWParamsEL2 (L : FLaws)
+    (h0 : g_respF% AArch64_HaveHPDExt)
+    (h1 : g_respF% HavePACExt)
+    (h2 : g_respF% HaveAccessFlagUpdateExt)
+    (h3 : g_respF% HaveS1PIExt)
+    (h4 : g_respF% HaveSecureEL2Ext)
+    (h5 : g_respF% HaveFeatMEC)
+    (h6 : g_respF% HaveEL)
+    (h7 : g_respF% HaveTHExt)
+    (h8 : g_respF% IsSCTLR2EL2Enabled)
+    (h9 : g_respF% Have52BitIPAAndPASpaceExt)
+    (h10 : g_respF% HaveDirtyBitModifierExt)
+    (h11 : g_respF% HaveRME)
+    (h12 : g_respF% IsTCR2EL2Enabled)
+    (h13 : g_respF% undefined_S1TTWParams)
+    (h14 : g_respF% AArch64_S1DecodeTG0)
+    (h15 : g_respF% HaveMTE4Ext)
+    (h16 : g_respF% HaveAccessFlagUpdateForTableExt)
+    (h17 : g_respF% HaveAIEExt)
+    : g_respF% AArch64_S1TTWParamsEL2 := by
+  intros; g_unfoldF AArch64_S1TTWParamsEL2
+  g_replay #[6, 6, 54, 4, 6, 52, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52,
+    2, 6, 52, 2, 6, 4, 6, 7, 6, 52, 2, 1, 1, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 1, 1, 2, 6, 52, 2, 6,
+    52, 2, 6, 6, 4, 7, 6, 4, 6, 1, 7, 1, 4, 1, 6, 7, 6, 52, 2, 1, 2, 1, 6, 4, 6, 7, 6, 52, 1, 1, 2,
+    6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 6, 52, 2, 1, 1, 2, 6, 4, 6, 7, 6, 52, 6, 52, 2,
+    1, 1, 2, 6, 7, 4, 1, 6, 7, 6, 52, 6, 52, 2, 2, 1, 2, 1, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 1, 1, 2,
+    6, 4, 6, 7, 6, 52, 2, 1, 1, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 1, 1, 2,
+    6, 6, 4, 6, 1, 7, 4, 1, 6, 7, 6, 52, 2, 1, 2, 1, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 1, 1, 2, 6, 6,
+    4, 6, 1, 7, 4, 1, 7, 6, 52, 2, 1, 2, 1]
+
+theorem AArch64_S1TTWParamsEL20 (L : FLaws)
+    (h0 : g_respF% AArch64_HaveHPDExt)
+    (h1 : g_respF% HavePACExt)
+    (h2 : g_respF% HaveAccessFlagUpdateExt)
+    (h3 : g_respF% HaveS1PIExt)
+    (h4 : g_respF% Have128BitDescriptorExt)
+    (h5 : g_respF% HaveFeatCMOW)
+    (h6 : g_respF% TTBR0_EL2_read)
+    (h7 : g_respF% HaveSecureEL2Ext)
+    (h8 : g_respF% HaveFeatMEC)
+    (h9 : g_respF% HaveTrapLoadStoreMultipleDeviceExt)
+    (h10 : g_respF% HaveSVE)
+    (h11 : g_respF% HaveEL)
+    (h12 : g_respF% HaveTME)
+    (h13 : g_respF% HaveTHExt)
+    (h14 : g_respF% AArch64_S1DecodeTG1)
+    (h15 : g_respF% IsSCTLR2EL2Enabled)
+    (h16 : g_respF% Have52BitIPAAndPASpaceExt)
+    (h17 : g_respF% HaveDirtyBitModifierExt)
+    (h18 : g_respF% HaveE0PDExt)
+    (h19 : g_respF% HaveRME)
+    (h20 : g_respF% IsTCR2EL2Enabled)
+    (h21 : g_respF% HavePAN3Ext)
+    (h22 : g_respF% undefined_S1TTWParams)
+    (h23 : g_respF% AArch64_S1DecodeTG0)
+    (h24 : g_respF% HaveMTE4Ext)
+    (h25 : g_respF% HaveAccessFlagUpdateForTableExt)
+    (h26 : g_respF% HaveAIEExt)
+    : g_respF% AArch64_S1TTWParamsEL20 := by
+  intros; g_unfoldF AArch64_S1TTWParamsEL20
+  g_replay #[6, 6, 54, 4, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 2, 1, 2, 1, 6, 7, 6, 52, 6, 4, 2, 6, 52,
+    2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 6, 4, 7, 1, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7,
+    6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1,
+    1, 2, 6, 7, 6, 4, 1, 1, 2, 6, 7, 6, 52, 1, 1, 2, 1, 6, 52, 6, 4, 2, 6, 52, 2, 6, 52, 2, 6, 52,
+    2, 6, 52, 2, 6, 52, 2, 6, 6, 4, 7, 1, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6,
+    4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 7, 6, 52,
+    1, 1, 2, 6, 7, 6, 52, 1, 1, 2, 1, 6, 52, 2, 6, 4, 6, 7, 6, 52, 2, 1, 1, 6, 6, 4, 7, 4, 1, 6, 7,
+    6, 52, 1, 1, 2, 6, 52, 2, 6, 52, 2, 6, 52, 2, 6, 6, 4, 7, 6, 4, 6, 1, 7, 1, 4, 1, 6, 7, 6, 52,
+    2, 1, 2, 1, 6, 4, 6, 7, 6, 52, 2, 1, 2, 1, 6, 4, 6, 7, 6, 52, 1, 1, 2, 6, 4, 6, 7, 6, 52, 6,
+    52, 2, 1, 1, 2, 6, 4, 6, 7, 6, 52, 6, 52, 2, 1, 1, 2, 6, 7, 4, 1, 6, 7, 6, 52, 6, 52, 2, 2, 1,
+    2, 1, 6, 7, 2, 1, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 1, 1, 2, 1, 6, 4, 6, 7, 6, 52, 2, 6, 52, 2, 1,
+    1, 6, 4, 6, 7, 6, 7, 6, 52, 1, 1, 2, 1, 2, 1, 6, 6, 4, 6, 1, 7, 4, 1, 6, 7, 6, 52, 2, 1, 2, 1,
+    6, 6, 4, 6, 1, 7, 4, 1, 6, 7, 6, 52, 2, 1, 2, 1, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 1, 1, 2, 6, 6,
+    4, 6, 1, 7, 4, 1, 7, 6, 7, 6, 52, 1, 6, 52, 1, 2, 1, 2, 1]
 
 end ok.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

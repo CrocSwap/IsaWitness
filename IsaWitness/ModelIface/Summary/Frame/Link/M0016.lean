@@ -7,6 +7,7 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
@@ -16,9 +17,9 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0015
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -37,6 +38,11 @@ theorem AArch64_DecodeDescriptorType (L : FLaws)
     : g_respF% AArch64_DecodeDescriptorType :=
   ok.ArmFull.Functions.AArch64_DecodeDescriptorType L ( AArch64_BlockDescSupported L) (
     undefined_DescriptorType L)
+
+theorem AArch64_IncrementEventCounter (L : FLaws)
+    : g_respF% AArch64_IncrementEventCounter :=
+  ok.ArmFull.Functions.AArch64_IncrementEventCounter L ( HavePMUv3p5 L) ( PMUEvent__2 L) (
+    PMUCountValue L) ( PMUCounterIsHyp L) ( GetNumEventCounters L)
 
 theorem AArch64_OAOutOfRange (L : FLaws)
     : g_respF% AArch64_OAOutOfRange :=

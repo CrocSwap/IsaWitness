@@ -4,23 +4,28 @@ module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0024
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0030
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0031
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -29,6 +34,14 @@ namespace IsaWitness.ModelIface.Summary
 open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
+
+theorem AArch32_BreakpointValueMatch (L : FLaws)
+    : g_respF% AArch32_BreakpointValueMatch :=
+  ok.ArmFull.Functions.AArch32_BreakpointValueMatch L ( DBGBVR_read L) ( ELUsingAArch32 L) (
+    EL2Enabled L) ( ConstrainUnpredictableBool L) ( NumBreakpointsImplemented L) (
+    AArch32_ReservedBreakpointType L) ( ConstrainUnpredictableInteger L) ( Have16bitVMID L) (
+    CONTEXTIDR_read L) ( VTTBR_EL2_read L) ( DBGBXVR_read L) ( undefined_Constraint L) ( DBGBCR_read
+    L)
 
 theorem AArch64_BreakpointValueMatch (L : FLaws)
     : g_respF% AArch64_BreakpointValueMatch :=
@@ -54,6 +67,10 @@ theorem DRPSInstruction (L : FLaws)
     ConstrainUnpredictableBool L) ( HaveIESB L) ( DebugRestorePSR L) ( SCTLR_read__1 L) (
     EffectiveEA L)
 
+theorem SPEToCollectSample (L : FLaws)
+    : g_respF% SPEToCollectSample :=
+  ok.ArmFull.Functions.SPEToCollectSample L ( SPEGetRandomInterval L) ( SPEResetSampleCounter L)
+
 theorem SPESampleMemCopy (L : FLaws)
     : g_respF% SPESampleMemCopy :=
   ok.ArmFull.Functions.SPESampleMemCopy L ( SPEGetRandomBoolean L)
@@ -61,6 +78,21 @@ theorem SPESampleMemCopy (L : FLaws)
 theorem Strip (L : FLaws)
     : g_respF% Strip :=
   ok.ArmFull.Functions.Strip L ( CalculateBottomPACBit L) ( EffectiveMTX L) ( EffectiveTBI L)
+
+theorem decode_aarch32_instrs_DCPS2_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_DCPS2_T1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_DCPS2_T1enc_A_txt L (
+    execute_aarch32_instrs_DCPS2_Op_A_txt L) ( HaveEL L)
+
+theorem decode_aarch32_instrs_DCPS3_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_DCPS3_T1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_DCPS3_T1enc_A_txt L ( HaveEL L) (
+    execute_aarch32_instrs_DCPS3_Op_A_txt L)
+
+theorem decode_aarch32_instrs_DCPS1_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_DCPS1_T1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_DCPS1_T1enc_A_txt L (
+    execute_aarch32_instrs_DCPS1_Op_A_txt L)
 
 theorem execute_aarch64_instrs_system_exceptions_debug_exception (L : FLaws)
     : g_respF% execute_aarch64_instrs_system_exceptions_debug_exception :=

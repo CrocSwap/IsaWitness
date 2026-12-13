@@ -2,8 +2,14 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0054
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0067
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0070
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -13,9 +19,12 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AArch64_MemSingle_set (L : FLaws)
-    : g_respF% AArch64_MemSingle_set :=
-  ok.ArmFull.Functions.AArch64_MemSingle_set L ( AArch64_MemSingle_set__1 L)
+theorem Mem_read__2 (L : FLaws)
+    : g_respF% Mem_read__2 :=
+  ok.ArmFull.Functions.Mem_read__2 L ( AArch64_UnalignedAccessFaults L) ( HaveLSE2Ext L) (
+    HaveLRCPC3Ext L) ( BigEndian L) ( AlignmentFault L) ( AArch64_Abort L) ( AllInAlignedQuantity L)
+    ( AArch64_MemSingle_read L) ( ConstrainUnpredictable L) ( undefined_Constraint L) (
+    AArch64_MemSingle_read__1 L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

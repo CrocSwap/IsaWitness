@@ -12,6 +12,54 @@ open IsaWitness.ModelIface
 
 namespace ok.ArmFull.Functions
 
+theorem A32ExpandImm (L : FLaws)
+    (h0 : g_respF% A32ExpandImm_C)
+    : g_respF% A32ExpandImm := by
+  intros; g_unfoldF A32ExpandImm
+  g_replay #[6, 6, 54, 55, 6, 52, 6, 4, 48, 48, 1]
+
+theorem A32ExpandImm_C (L : FLaws)
+    (h0 : g_respF% Shift_C)
+    : g_respF% A32ExpandImm_C := by
+  intros; g_unfoldF A32ExpandImm_C
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 2, 6, 4, 48, 48, 2, 2, 1]
+
+theorem AArch32_AT (L : FLaws)
+    (h0 : g_respF% HaveAArch32EL)
+    (h1 : g_respF% AArch32_Abort)
+    (h2 : g_respF% AArch32_EncodePARSD)
+    (h3 : g_respF% undefined_SDFType)
+    (h4 : g_respF% start_translation)
+    (h5 : g_respF% AArch32_GetTranslationStartInfo)
+    (h6 : g_respF% AArch32_S1TranslateLD)
+    (h7 : g_respF% IsExternalAbort__1)
+    (h8 : g_respF% TTBCR_read)
+    (h9 : g_respF% AArch32_S1TranslateSD)
+    (h10 : g_respF% HCR_read)
+    (h11 : g_respF% HaveEL)
+    (h12 : g_respF% ELUsingAArch32)
+    (h13 : g_respF% end_translation)
+    (h14 : g_respF% NoFault__1)
+    (h15 : g_respF% EL2Enabled)
+    (h16 : g_respF% AArch32_S2Translate)
+    (h17 : g_respF% undefined_Regime)
+    (h18 : g_respF% undefined_SecurityState)
+    (h19 : g_respF% SecurityStateAtEL)
+    (h20 : g_respF% __UNKNOWN_bits)
+    (h21 : g_respF% TTBCR_NS_read)
+    (h22 : g_respF% undefined_AddressDescriptor)
+    (h23 : g_respF% PAR_write)
+    (h24 : g_respF% CreateAccDescAT)
+    (h25 : g_respF% AArch32_EncodePARLD)
+    : g_respF% AArch32_AT := by
+  intros; g_unfoldF AArch32_AT
+  g_replay #[2, 6, 6, 54, 4, 6, 6, 54, 4, 6, 6, 54, 55, 6, 7, 2, 2, 2, 1, 6, 7, 1, 7, 6, 4, 1, 1,
+    7, 2, 6, 52, 6, 4, 2, 6, 7, 4, 1, 2, 2, 6, 4, 2, 1, 2, 6, 4, 6, 7, 6, 4, 1, 6, 4, 1, 2, 2, 1,
+    48, 48, 6, 6, 54, 4, 6, 6, 54, 4, 2, 2, 2, 2, 6, 4, 6, 4, 6, 4, 6, 4, 6, 7, 6, 4, 2, 2, 1, 6,
+    4, 2, 2, 2, 2, 1, 6, 7, 6, 4, 2, 2, 1, 1, 2, 0, 2, 6, 4, 6, 2, 0, 7, 1, 7, 6, 52, 1, 1, 7, 6,
+    1, 3, 6, 7, 6, 4, 6, 1, 7, 1, 6, 4, 1, 1, 3, 7, 4, 4, 7, 6, 6, 6, 4, 7, 1, 6, 52, 6, 1, 2, 0,
+    1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 6, 4, 4, 1, 3, 3]
+
 theorem AArch32_Abort (L : FLaws)
     (h0 : g_respF% AArch32_TakeDataAbortException)
     (h1 : g_respF% IsDebugException)
@@ -329,6 +377,1279 @@ theorem AArch32_AutoGen_ArchitectureReset__seg1 (L : FLaws)
     4, 3, 6, 6, 4, 6, 4, 4, 3, 7, 6, 6, 4, 4, 3, 6, 6, 4, 6, 4, 4, 3, 7, 6, 6, 4, 4, 3, 6, 6, 4, 6,
     4, 4, 3, 7, 6, 6, 4, 4, 3, 6, 6, 4, 6, 4, 4, 3, 7, 6, 6, 4, 4, 3, 6, 6, 4, 6, 4, 4, 3]
 
+theorem AArch32_AutoGen_SysRegRead32 (L : FLaws)
+    (h0 : g_respF% HCR_SysRegRead32_9baa0bb29521adc6)
+    (h1 : g_respF% PMEVTYPER_SysRegRead32_b74d04d561403857)
+    (h2 : g_respF% DACR_SysRegRead32_a5e223b70013760e)
+    (h3 : g_respF% PMEVCNTR_SysRegRead32_01bab0512200ef97)
+    (h4 : g_respF% ICH_AP1R_SysRegRead32_893d03c9b3bc367a)
+    (h5 : g_respF% ICV_RPR_SysRegRead32_ce7e7d8c013c544d)
+    (h6 : g_respF% ICV_HPPIR1_SysRegRead32_b45bf9d6297cda27)
+    (h7 : g_respF% PMEVCNTR_SysRegRead32_42630578733f5de1)
+    (h8 : g_respF% HACTLR2_SysRegRead32_0445e99237541ba9)
+    (h9 : g_respF% ICC_IAR0_SysRegRead32_22d846d8001a81c5)
+    (h10 : g_respF% HVBAR_SysRegRead32_d6c8aecebbe5fd70)
+    (h11 : g_respF% ID_PFR0_SysRegRead32_aa91a2f0748f31d4)
+    (h12 : g_respF% DBGWCR_SysRegRead32_c04d3d89801ab85d)
+    (h13 : g_respF% DBGBXVR_SysRegRead32_718e496a0f71d413)
+    (h14 : g_respF% TPIDRURO_SysRegRead32_331a0b9503da6305)
+    (h15 : g_respF% DBGBVR_SysRegRead32_54fa7eb1a8a086d2)
+    (h16 : g_respF% ICH_LRC_SysRegRead32_2d5fdc0c0df5489a)
+    (h17 : g_respF% AMEVTYPER1_SysRegRead32_ecafc26f65f1dda2)
+    (h18 : g_respF% ICH_EISR_SysRegRead32_6c8baaadbfc73196)
+    (h19 : g_respF% ICH_ELRSR_SysRegRead32_1d9d4e5a379e315c)
+    (h20 : g_respF% ERXCTLR2_SysRegRead32_538545d1d2bef52f)
+    (h21 : g_respF% PMOVSR_SysRegRead32_3a98253be39f82fc)
+    (h22 : g_respF% ID_MMFR0_SysRegRead32_80f3ab2fd79cbbab)
+    (h23 : g_respF% DBGBXVR_SysRegRead32_fa2068509c645345)
+    (h24 : g_respF% ERXADDR2_SysRegRead32_ee8844bbda44b8b3)
+    (h25 : g_respF% DBGOSDLR_SysRegRead32_c1e6447a93f7efb4)
+    (h26 : g_respF% DBGBCR_SysRegRead32_5711831aec3ae94d)
+    (h27 : g_respF% DBGBXVR_SysRegRead32_56d437c5026e56e6)
+    (h28 : g_respF% ICH_LR_SysRegRead32_1d190d8da488b71c)
+    (h29 : g_respF% ICC_MSRE_SysRegRead32_79a8be5256989c32)
+    (h30 : g_respF% DBGWCR_SysRegRead32_c11448c554efe1b1)
+    (h31 : g_respF% PMEVTYPER_SysRegRead32_34d3c9683f50305a)
+    (h32 : g_respF% DBGBXVR_SysRegRead32_4c6fa7f444c624cb)
+    (h33 : g_respF% ICH_LRC_SysRegRead32_ebf1ecd69e0bcfb2)
+    (h34 : g_respF% AMAIR0_SysRegRead32_9c3a882cb83d441e)
+    (h35 : g_respF% DBGWCR_SysRegRead32_60f3efc31648e354)
+    (h36 : g_respF% ICH_LR_SysRegRead32_7cf030ba66b1e3f5)
+    (h37 : g_respF% DBGBXVR_SysRegRead32_e8fd3bc58d8acce2)
+    (h38 : g_respF% AMEVTYPER1_SysRegRead32_b4ee1ae1a6a9e5fe)
+    (h39 : g_respF% DLR_SysRegRead32_8fb9614c85c3b992)
+    (h40 : g_respF% ICH_LR_SysRegRead32_aff6b82779d5a019)
+    (h41 : g_respF% DBGBXVR_SysRegRead32_9a88c64f6ef204ae)
+    (h42 : g_respF% HSR_SysRegRead32_8b698f9bb5858477)
+    (h43 : g_respF% ID_ISAR0_SysRegRead32_bb26ec35196a236d)
+    (h44 : g_respF% DBGWFAR_SysRegRead32_eb3aaa02963f85c2)
+    (h45 : g_respF% HPFAR_SysRegRead32_985da2a8b12c2ec3)
+    (h46 : g_respF% PMEVCNTR_SysRegRead32_45099baba0e3c6c8)
+    (h47 : g_respF% ICH_LR_SysRegRead32_8e77adbc9c8c8d7d)
+    (h48 : g_respF% HCR2_SysRegRead32_f7ed44285bae255b)
+    (h49 : g_respF% ID_ISAR4_SysRegRead32_851598e56793628d)
+    (h50 : g_respF% DBGBVR_SysRegRead32_82067dc9734a6b24)
+    (h51 : g_respF% PMEVTYPER_SysRegRead32_b14a395988483b96)
+    (h52 : g_respF% PMEVCNTR_SysRegRead32_7153d356d6a0fa3b)
+    (h53 : g_respF% PMEVCNTR_SysRegRead32_6b342829d2da8112)
+    (h54 : g_respF% ID_DFR1_SysRegRead32_a7aac5df14f5281e)
+    (h55 : g_respF% ICC_SRE_SysRegRead32_4fd5ef8b1be9c965)
+    (h56 : g_respF% DBGAUTHSTATUS_SysRegRead32_e99aa927d23f6bfc)
+    (h57 : g_respF% ICH_LRC_SysRegRead32_7819c0333582e456)
+    (h58 : g_respF% DFAR_SysRegRead32_24eaaed98bd8c8b9)
+    (h59 : g_respF% TTBCR2_SysRegRead32_9005164b21d17bb0)
+    (h60 : g_respF% AMEVTYPER1_SysRegRead32_3f1d2f749c9eacac)
+    (h61 : g_respF% DSPSR2_SysRegRead32_6da9b04f72c6c3f2)
+    (h62 : g_respF% ICC_BPR0_SysRegRead32_7c3bac42de4de5ac)
+    (h63 : g_respF% PMCNTENCLR_SysRegRead32_fae3650c5f5d677d)
+    (h64 : g_respF% ICV_AP1R_SysRegRead32_c631f0bb4000bb22)
+    (h65 : g_respF% PMEVTYPER_SysRegRead32_70d9e1901968a9f9)
+    (h66 : g_respF% ICC_PMR_SysRegRead32_aa604b328cea6616)
+    (h67 : g_respF% PMEVCNTR_SysRegRead32_707b33e723e1c43a)
+    (h68 : g_respF% PMEVTYPER_SysRegRead32_8e1055d5eee8d8d8)
+    (h69 : g_respF% MVBAR_SysRegRead32_248e7559e6798c99)
+    (h70 : g_respF% PMEVCNTR_SysRegRead32_a6f4d7c9818fe27f)
+    (h71 : g_respF% ICH_LR_SysRegRead32_3dfad36dd01cdeec)
+    (h72 : g_respF% PMEVTYPER_SysRegRead32_e8862be86d9568ea)
+    (h73 : g_respF% CNTHP_CTL_SysRegRead32_5ea09b260a579171)
+    (h74 : g_respF% DBGBVR_SysRegRead32_4a2928b59ff2bd88)
+    (h75 : g_respF% DBGWCR_SysRegRead32_862efdc01d71fc1c)
+    (h76 : g_respF% PMINTENCLR_SysRegRead32_f6b2fae1205a00f6)
+    (h77 : g_respF% HRMR_SysRegRead32_ce0678ac4cae9992)
+    (h78 : g_respF% HACR_SysRegRead32_a717d701accd9575)
+    (h79 : g_respF% HMAIR0_SysRegRead32_f157e09e6f0e50a5)
+    (h80 : g_respF% AArch32_UnallocatedSysRegAccess)
+    (h81 : g_respF% DBGCLAIMCLR_SysRegRead32_42a543613e49cb33)
+    (h82 : g_respF% AMEVTYPER0_SysRegRead32_3d4ae79d0a2a83f7)
+    (h83 : g_respF% PMEVTYPER_SysRegRead32_9a798dcf0daf95cb)
+    (h84 : g_respF% PMEVTYPER_SysRegRead32_cee8110828f1d34e)
+    (h85 : g_respF% ERXADDR_SysRegRead32_ca0ccd8f0f00724b)
+    (h86 : g_respF% TTBR0_SysRegRead32_ba6eb6544c3c44a1)
+    (h87 : g_respF% AMCNTENSET0_SysRegRead32_941308a2fea42e28)
+    (h88 : g_respF% DBGWVR_SysRegRead32_00161ecd371e1b48)
+    (h89 : g_respF% DBGBXVR_SysRegRead32_e9303c37358e3794)
+    (h90 : g_respF% ID_ISAR5_SysRegRead32_32e7eeb4ddf57791)
+    (h91 : g_respF% PMEVCNTR_SysRegRead32_896d408c19840560)
+    (h92 : g_respF% ICH_LRC_SysRegRead32_5e3a0d745c54eaf7)
+    (h93 : g_respF% ACTLR_SysRegRead32_6cec3685fb7200c1)
+    (h94 : g_respF% DBGBCR_SysRegRead32_cdd1fd850dc45db5)
+    (h95 : g_respF% DBGBVR_SysRegRead32_aeb056e353dc1a63)
+    (h96 : g_respF% DBGBVR_SysRegRead32_3b08f67b830efeb5)
+    (h97 : g_respF% DBGBVR_SysRegRead32_00f589dd9b6e498d)
+    (h98 : g_respF% HADFSR_SysRegRead32_c586b2ce1fe8150f)
+    (h99 : g_respF% AMUSERENR_SysRegRead32_a8f18bf4f7170234)
+    (h100 : g_respF% CCSIDR2_SysRegRead32_b747ebd0fcc6df4e)
+    (h101 : g_respF% AMAIR1_SysRegRead32_abbf588378c53393)
+    (h102 : g_respF% DBGWVR_SysRegRead32_b4df3a7002c9f7a0)
+    (h103 : g_respF% AMEVTYPER1_SysRegRead32_aefd3ad06352acdf)
+    (h104 : g_respF% DBGWVR_SysRegRead32_a8d1c2ea29be76f1)
+    (h105 : g_respF% DBGWVR_SysRegRead32_4f5bca529a325f7f)
+    (h106 : g_respF% PMEVTYPER_SysRegRead32_e8227d66c6f9da2f)
+    (h107 : g_respF% PMEVCNTR_SysRegRead32_acccf1406f935146)
+    (h108 : g_respF% PMEVTYPER_SysRegRead32_d18be2a53d09e4e3)
+    (h109 : g_respF% PMEVCNTR_SysRegRead32_63ff5bc2709c8d46)
+    (h110 : g_respF% ID_PFR1_SysRegRead32_699454254ae0abbb)
+    (h111 : g_respF% ID_AFR0_SysRegRead32_49547d26babbff09)
+    (h112 : g_respF% PMCCNTR_SysRegRead32_5914763424cd4baf)
+    (h113 : g_respF% VPIDR_SysRegRead32_4e4cbaa7ba154382)
+    (h114 : g_respF% ICC_BPR1_SysRegRead32_afd3e126a3be69bd)
+    (h115 : g_respF% DFSR_SysRegRead32_094c65de67978ba7)
+    (h116 : g_respF% ICH_LRC_SysRegRead32_9d34a1da3a3d8af6)
+    (h117 : g_respF% DBGDTRTXext_SysRegRead32_dbe218a3250d179f)
+    (h118 : g_respF% PMUSERENR_SysRegRead32_a6257daec876c857)
+    (h119 : g_respF% AMEVTYPER1_SysRegRead32_6862bf1fd0c624fa)
+    (h120 : g_respF% JOSCR_SysRegRead32_64dbf044d539336d)
+    (h121 : g_respF% DBGBCR_SysRegRead32_f6f0a6ec5a19d902)
+    (h122 : g_respF% DBGWVR_SysRegRead32_2e5f3331ba566316)
+    (h123 : g_respF% DBGBCR_SysRegRead32_216d13962e754b99)
+    (h124 : g_respF% CNTHCTL_SysRegRead32_36df328680cb805f)
+    (h125 : g_respF% HAMAIR0_SysRegRead32_377efb316c773bdf)
+    (h126 : g_respF% PMEVTYPER_SysRegRead32_2680120d4a51efdc)
+    (h127 : g_respF% DBGOSLSR_SysRegRead32_7c8a1f5e56c0fe64)
+    (h128 : g_respF% ID_MMFR1_SysRegRead32_1bde596fb100a5b5)
+    (h129 : g_respF% DBGWVR_SysRegRead32_7cd7645018d2576e)
+    (h130 : g_respF% AMEVTYPER1_SysRegRead32_5da5d2022384b9e4)
+    (h131 : g_respF% TRFCR_SysRegRead32_4539d9acce538415)
+    (h132 : g_respF% DBGWCR_SysRegRead32_696fee9dbbdf30bb)
+    (h133 : g_respF% ID_ISAR3_SysRegRead32_417ae56f4d3a61c8)
+    (h134 : g_respF% IFSR_SysRegRead32_20bacf70303447cc)
+    (h135 : g_respF% HTPIDR_SysRegRead32_882efba325cc7f8f)
+    (h136 : g_respF% DBGBCR_SysRegRead32_2c7e30fbae6d4b48)
+    (h137 : g_respF% CPACR_SysRegRead32_3e95a711394f5115)
+    (h138 : g_respF% PMEVTYPER_SysRegRead32_345e68f734e8d287)
+    (h139 : g_respF% HTCR_SysRegRead32_ad0d0f0fabd96a9f)
+    (h140 : g_respF% ID_ISAR1_SysRegRead32_2151a78ccf12fa49)
+    (h141 : g_respF% ICH_AP0R_SysRegRead32_fa5d134ae7836c23)
+    (h142 : g_respF% DBGBVR_SysRegRead32_0d7192e87273fee3)
+    (h143 : g_respF% ERXMISC6_SysRegRead32_9abf31f5358e2067)
+    (h144 : g_respF% HACTLR_SysRegRead32_2bf8282054123267)
+    (h145 : g_respF% ICH_LR_SysRegRead32_1d761f8769ecc810)
+    (h146 : g_respF% DBGDSAR_SysRegRead32_94ff484a75802dcb)
+    (h147 : g_respF% DBGWVR_SysRegRead32_672b3a4673cc16b1)
+    (h148 : g_respF% PMEVCNTR_SysRegRead32_138cd582631ad0fb)
+    (h149 : g_respF% DBGDCCINT_SysRegRead32_ba602311e159b54c)
+    (h150 : g_respF% ICV_AP1R_SysRegRead32_06c655ca9c8e2c1e)
+    (h151 : g_respF% TTBCR_SysRegRead32_254407681da2385f)
+    (h152 : g_respF% PMEVTYPER_SysRegRead32_011983e256b06e5a)
+    (h153 : g_respF% ICH_LRC_SysRegRead32_1fc599a8419d7830)
+    (h154 : g_respF% DBGDTRRXext_SysRegRead32_4782be13f891eb2e)
+    (h155 : g_respF% DBGBXVR_SysRegRead32_dac7cb34b3ce5d73)
+    (h156 : g_respF% PMEVTYPER_SysRegRead32_ee465be2d00a40c6)
+    (h157 : g_respF% ICH_AP0R_SysRegRead32_f7de8d51fc141ec6)
+    (h158 : g_respF% PMINTENSET_SysRegRead32_44a5f589c4b56eb5)
+    (h159 : g_respF% ID_ISAR6_SysRegRead32_b87615d75481dd47)
+    (h160 : g_respF% CNTHVS_CTL_SysRegRead32_a44e5d4ed8fbfe64)
+    (h161 : g_respF% ICV_CTLR_SysRegRead32_084685ae7c38b87e)
+    (h162 : g_respF% PMOVSSET_SysRegRead32_c13d421fe8504cc2)
+    (h163 : g_respF% ICH_LRC_SysRegRead32_a29c320b6a841a2d)
+    (h164 : g_respF% CCSIDR_SysRegRead32_4e417948cc9050d5)
+    (h165 : g_respF% PMEVCNTR_SysRegRead32_1774c818fab12807)
+    (h166 : g_respF% DBGBVR_SysRegRead32_7ba934859e2de1ac)
+    (h167 : g_respF% PMEVCNTR_SysRegRead32_567f48afcd553f0b)
+    (h168 : g_respF% ICV_AP0R_SysRegRead32_72af30ac5c792211)
+    (h169 : g_respF% DBGDTRRXint_SysRegRead32_ce20085c05aae144)
+    (h170 : g_respF% AMCR_SysRegRead32_3740e4968cc5855a)
+    (h171 : g_respF% TPIDRPRW_SysRegRead32_2042d633efa21064)
+    (h172 : g_respF% PMEVCNTR_SysRegRead32_6a5d074d2473e341)
+    (h173 : g_respF% PMEVTYPER_SysRegRead32_b52dcbee696e133d)
+    (h174 : g_respF% DBGWVR_SysRegRead32_6a1d08c571006557)
+    (h175 : g_respF% DBGBCR_SysRegRead32_2a19913e0ff50654)
+    (h176 : g_respF% DBGWVR_SysRegRead32_de66eaaa5ee8659b)
+    (h177 : g_respF% PMXEVCNTR_SysRegRead32_3357c1d37107c40d)
+    (h178 : g_respF% SCTLR_SysRegRead32_e01eef2d08d9809d)
+    (h179 : g_respF% ID_PFR2_SysRegRead32_d658419137606f13)
+    (h180 : g_respF% PAR_SysRegRead32_6e09f827d9ae2cf7)
+    (h181 : g_respF% DBGWVR_SysRegRead32_0f5b4c975d3928f0)
+    (h182 : g_respF% PMEVTYPER_SysRegRead32_b777a7113ecfbff9)
+    (h183 : g_respF% PMEVCNTR_SysRegRead32_009022738d54bbb6)
+    (h184 : g_respF% PMEVCNTR_SysRegRead32_ab42fc938eac6b81)
+    (h185 : g_respF% JMCR_SysRegRead32_f5fe518171c35ee0)
+    (h186 : g_respF% DBGBVR_SysRegRead32_c4752bdaff15ec68)
+    (h187 : g_respF% ERXFR_SysRegRead32_38334a5a99e8eedf)
+    (h188 : g_respF% DBGWVR_SysRegRead32_328f6a9c09b12c20)
+    (h189 : g_respF% DISR_SysRegRead32_9f42ad0cc10a5f19)
+    (h190 : g_respF% DBGBXVR_SysRegRead32_52c85c2c5daef517)
+    (h191 : g_respF% PMCEID3_SysRegRead32_2032ab5473c7b6ab)
+    (h192 : g_respF% HSTR_SysRegRead32_1f7e6811bde077a5)
+    (h193 : g_respF% ICH_VTR_SysRegRead32_1187208e70ad69e9)
+    (h194 : g_respF% DBGBXVR_SysRegRead32_78ef58571ab2de22)
+    (h195 : g_respF% PMEVCNTR_SysRegRead32_029a264e693ebe08)
+    (h196 : g_respF% ERRSELR_SysRegRead32_89386228f05f3e86)
+    (h197 : g_respF% CSSELR_SysRegRead32_b9908a214e4391b4)
+    (h198 : g_respF% ICH_LRC_SysRegRead32_c7c19edd6493b5c7)
+    (h199 : g_respF% AIFSR_SysRegRead32_dcd7a0d08b788988)
+    (h200 : g_respF% ERRIDR_SysRegRead32_98e51b40bf051290)
+    (h201 : g_respF% PMEVCNTR_SysRegRead32_7f423837889a1eb7)
+    (h202 : g_respF% ERXMISC3_SysRegRead32_2387d2346ca52482)
+    (h203 : g_respF% DBGBCR_SysRegRead32_e0d675a59f2b5c3e)
+    (h204 : g_respF% AMCNTENCLR1_SysRegRead32_d9e05aee283dea2c)
+    (h205 : g_respF% DBGVCR_SysRegRead32_19db55a72a941c5f)
+    (h206 : g_respF% ICC_IAR1_SysRegRead32_8d514dfe4b6957fe)
+    (h207 : g_respF% AMCGCR_SysRegRead32_ec0083efd88e8df5)
+    (h208 : g_respF% AMEVTYPER0_SysRegRead32_d72cb28d75eca03e)
+    (h209 : g_respF% PMEVCNTR_SysRegRead32_4e38caf85e50badb)
+    (h210 : g_respF% JIDR_SysRegRead32_f362dc25ffe4f377)
+    (h211 : g_respF% AMEVTYPER1_SysRegRead32_bc839289c9bacd64)
+    (h212 : g_respF% DBGPRCR_SysRegRead32_ff2c6b0471b55490)
+    (h213 : g_respF% DSPSR_SysRegRead32_b8ab5544c94609ec)
+    (h214 : g_respF% PMEVTYPER_SysRegRead32_45af701dced58b54)
+    (h215 : g_respF% SDER_SysRegRead32_0b9374021ce6ef0e)
+    (h216 : g_respF% ICH_LRC_SysRegRead32_2f30eacc54c36948)
+    (h217 : g_respF% ICH_LR_SysRegRead32_91b224d16fef9888)
+    (h218 : g_respF% ID_MMFR5_SysRegRead32_e1f37b0c1fecac4d)
+    (h219 : g_respF% PMEVTYPER_SysRegRead32_2d5128aa6d782f92)
+    (h220 : g_respF% ICH_MISR_SysRegRead32_b1b3df82fdb149c6)
+    (h221 : g_respF% ICH_AP1R_SysRegRead32_0df0cbf9f8197fd3)
+    (h222 : g_respF% FCSEIDR_SysRegRead32_cb9b2f57b39997f9)
+    (h223 : g_respF% VDFSR_SysRegRead32_0530b84beb618cd2)
+    (h224 : g_respF% RMR_SysRegRead32_43cf65be6b4153a2)
+    (h225 : g_respF% HAMAIR1_SysRegRead32_b4da9627c11c58d9)
+    (h226 : g_respF% ERXMISC5_SysRegRead32_e7e0b0e38858a927)
+    (h227 : g_respF% ICH_VMCR_SysRegRead32_c4afb8cb8e0d0a5d)
+    (h228 : g_respF% ICV_AP0R_SysRegRead32_dc4d5081c52e9718)
+    (h229 : g_respF% DBGDEVID_SysRegRead32_66290830e754b76a)
+    (h230 : g_respF% DBGDRAR_SysRegRead32_421a9884bf20a229)
+    (h231 : g_respF% HDFAR_SysRegRead32_b442fa1081ced0da)
+    (h232 : g_respF% DBGBXVR_SysRegRead32_745a1f5c08c2c352)
+    (h233 : g_respF% DBGCLAIMSET_SysRegRead32_06784b0343d7d2f1)
+    (h234 : g_respF% ICC_HPPIR0_SysRegRead32_b32431f23ec6243a)
+    (h235 : g_respF% NSACR_SysRegRead32_a9b2f143c1a6ce93)
+    (h236 : g_respF% TCMTR_SysRegRead32_88195aa504d1c43a)
+    (h237 : g_respF% DBGDEVID1_SysRegRead32_faeb62347ce88c7a)
+    (h238 : g_respF% DBGBVR_SysRegRead32_4b2492f939b2d68d)
+    (h239 : g_respF% DBGWVR_SysRegRead32_f5ed12ff92151086)
+    (h240 : g_respF% DBGWCR_SysRegRead32_f40826807efdc23f)
+    (h241 : g_respF% AMEVTYPER1_SysRegRead32_a5bece13ef847a3b)
+    (h242 : g_respF% ADFSR_SysRegRead32_12834f15645083f8)
+    (h243 : g_respF% DBGWCR_SysRegRead32_a166e9fb14e381a7)
+    (h244 : g_respF% AMEVTYPER1_SysRegRead32_d76669b6678fb9d9)
+    (h245 : g_respF% PMEVTYPER_SysRegRead32_a724b3fb2f78856f)
+    (h246 : g_respF% PMEVCNTR_SysRegRead32_70f084c8c157c7b4)
+    (h247 : g_respF% PMEVTYPER_SysRegRead32_cad120e9f2cb9ca7)
+    (h248 : g_respF% AMEVTYPER1_SysRegRead32_72835fc6dfc4b11f)
+    (h249 : g_respF% TTBR1_SysRegRead32_bbb7c8fdac68a224)
+    (h250 : g_respF% ERXCTLR_SysRegRead32_223464c9a84e4bc3)
+    (h251 : g_respF% AMEVTYPER0_SysRegRead32_2bb2f6721c44cef6)
+    (h252 : g_respF% VMPIDR_SysRegRead32_e5aa49e29a7b94ba)
+    (h253 : g_respF% ID_MMFR2_SysRegRead32_9a2dcb4cb3946cb0)
+    (h254 : g_respF% ERXMISC2_SysRegRead32_17926cb7ab87a983)
+    (h255 : g_respF% AMCNTENSET1_SysRegRead32_7b7457f3c7ff281b)
+    (h256 : g_respF% PMEVCNTR_SysRegRead32_e863a7e57380d153)
+    (h257 : g_respF% HTRFCR_SysRegRead32_b1ffee03b0b71c5a)
+    (h258 : g_respF% ICC_MCTLR_SysRegRead32_f1e0f70708724584)
+    (h259 : g_respF% HSCTLR_SysRegRead32_7d1999deb1c478b9)
+    (h260 : g_respF% DBGWCR_SysRegRead32_fa67eb6a8f2349c1)
+    (h261 : g_respF% ID_MMFR3_SysRegRead32_e386d40c006b0b90)
+    (h262 : g_respF% DBGWCR_SysRegRead32_fba46a7399a2c310)
+    (h263 : g_respF% PMCEID2_SysRegRead32_68a39928b2956924)
+    (h264 : g_respF% CLIDR_SysRegRead32_1324f310591d527a)
+    (h265 : g_respF% PMEVTYPER_SysRegRead32_787de500d1f2ae74)
+    (h266 : g_respF% ERXMISC1_SysRegRead32_24c39414a2e1d0b1)
+    (h267 : g_respF% DBGBCR_SysRegRead32_cbd47314947043c8)
+    (h268 : g_respF% ICH_LR_SysRegRead32_9b173de940ca1870)
+    (h269 : g_respF% ID_MMFR4_SysRegRead32_8caa2bb66e738b87)
+    (h270 : g_respF% DBGBXVR_SysRegRead32_1c27a604d2b4f32b)
+    (h271 : g_respF% ACTLR2_SysRegRead32_b5235ae9298d37ab)
+    (h272 : g_respF% DBGBCR_SysRegRead32_01c2798f5fc44bfa)
+    (h273 : g_respF% ICH_LR_SysRegRead32_3bf5b46e983d4c12)
+    (h274 : g_respF% DBGWCR_SysRegRead32_e262457611dfe741)
+    (h275 : g_respF% AIDR_SysRegRead32_ce556bd47a2bd19b)
+    (h276 : g_respF% PMEVTYPER_SysRegRead32_4afbf88ec8f5d079)
+    (h277 : g_respF% PMXEVTYPER_SysRegRead32_7d423ea169145383)
+    (h278 : g_respF% ICH_LRC_SysRegRead32_792ff81aa718ff76)
+    (h279 : g_respF% ICV_AP0R_SysRegRead32_30ba9fd61ae1e604)
+    (h280 : g_respF% ICH_LRC_SysRegRead32_ce80e380eb49f8f4)
+    (h281 : g_respF% SDCR_SysRegRead32_c381e11131eb8dc4)
+    (h282 : g_respF% PMEVCNTR_SysRegRead32_039d4c0d22de13a2)
+    (h283 : g_respF% ICH_LR_SysRegRead32_ca0e018c3a31cc4a)
+    (h284 : g_respF% DBGWVR_SysRegRead32_9fd65afd85a62538)
+    (h285 : g_respF% ICH_AP0R_SysRegRead32_8a9ae74c0d05c4d8)
+    (h286 : g_respF% PMCNTENSET_SysRegRead32_2d54f3b38c0729f6)
+    (h287 : g_respF% PMEVCNTR_SysRegRead32_07d83a1ba6647217)
+    (h288 : g_respF% SCR_SysRegRead32_7742164cbe24da83)
+    (h289 : g_respF% ICH_AP1R_SysRegRead32_21b1b518e28be46b)
+    (h290 : g_respF% ICH_LR_SysRegRead32_3d583fbb8aa5513b)
+    (h291 : g_respF% ERXMISC4_SysRegRead32_6139ba68e2078794)
+    (h292 : g_respF% PMEVTYPER_SysRegRead32_33e8370847f18109)
+    (h293 : g_respF% PMEVCNTR_SysRegRead32_396f7b80977acfd5)
+    (h294 : g_respF% HAIFSR_SysRegRead32_6fddec5e27f03691)
+    (h295 : g_respF% PMEVTYPER_SysRegRead32_bfb617825f6df35a)
+    (h296 : g_respF% MIDR_SysRegRead32_54aebb004f1db6c9)
+    (h297 : g_respF% DBGBCR_SysRegRead32_4c18d60e0902660d)
+    (h298 : g_respF% HDCR_SysRegRead32_ca37580e50123c00)
+    (h299 : g_respF% PMEVCNTR_SysRegRead32_1560b599f2aebd5f)
+    (h300 : g_respF% PMEVCNTR_SysRegRead32_f577cb392ba87833)
+    (h301 : g_respF% CNTHPS_CTL_SysRegRead32_a99d410e49082e9f)
+    (h302 : g_respF% AMCNTENCLR0_SysRegRead32_4cd517564ca44d4e)
+    (h303 : g_respF% PMEVTYPER_SysRegRead32_b68c85bd6c592527)
+    (h304 : g_respF% AMEVTYPER0_SysRegRead32_2e79e456f9d1dcd3)
+    (h305 : g_respF% ICH_LR_SysRegRead32_1acb03f084987252)
+    (h306 : g_respF% DBGBCR_SysRegRead32_8fb0687c13a9ae99)
+    (h307 : g_respF% DBGWCR_SysRegRead32_427272e014730b50)
+    (h308 : g_respF% ICH_AP1R_SysRegRead32_19b0a11aa0aeb1f4)
+    (h309 : g_respF% ICH_LR_SysRegRead32_074065db8610395b)
+    (h310 : g_respF% REVIDR_SysRegRead32_423676c78008247b)
+    (h311 : g_respF% CNTHP_TVAL_SysRegRead32_fdd1a67f3e306983)
+    (h312 : g_respF% DBGDSCRint_SysRegRead32_4d6240b644e5e8d8)
+    (h313 : g_respF% VTCR_SysRegRead32_23b906196b602c93)
+    (h314 : g_respF% PMCR_SysRegRead32_fb694f2a3eabe8b5)
+    (h315 : g_respF% DBGBXVR_SysRegRead32_7511d8f154b2cfe2)
+    (h316 : g_respF% AMEVTYPER1_SysRegRead32_3d5ee14ab14e0600)
+    (h317 : g_respF% ICV_AP1R_SysRegRead32_97b8eb46fd54eb2b)
+    (h318 : g_respF% DBGDIDR_SysRegRead32_8ee636612218bdd3)
+    (h319 : g_respF% ICH_LRC_SysRegRead32_ede8f5720388c87c)
+    (h320 : g_respF% AMCFGR_SysRegRead32_f4b1155615a324f5)
+    (h321 : g_respF% ICH_LRC_SysRegRead32_ff6694005f1d0b3b)
+    (h322 : g_respF% ICH_LR_SysRegRead32_b53ec5837b358bc1)
+    (h323 : g_respF% DBGBXVR_SysRegRead32_8e4aad430b2ecf98)
+    (h324 : g_respF% DBGBVR_SysRegRead32_08fe9e5e419581ae)
+    (h325 : g_respF% ERXMISC0_SysRegRead32_945d1e7792b59484)
+    (h326 : g_respF% TPIDRURW_SysRegRead32_844b54dbacb876a1)
+    (h327 : g_respF% ICC_MGRPEN1_SysRegRead32_92bbab53b6030359)
+    (h328 : g_respF% PMEVCNTR_SysRegRead32_a0e4f3bc8390131d)
+    (h329 : g_respF% PMCEID0_SysRegRead32_827b64f588d9ff2d)
+    (h330 : g_respF% DBGBVR_SysRegRead32_c036021238cbadaa)
+    (h331 : g_respF% AMEVTYPER1_SysRegRead32_e5dbca925a693d3a)
+    (h332 : g_respF% NMRR_SysRegRead32_f8e132fd5a9e9c17)
+    (h333 : g_respF% PMEVTYPER_SysRegRead32_ade15d0dc858c933)
+    (h334 : g_respF% HIFAR_SysRegRead32_97075d5570b400a8)
+    (h335 : g_respF% DBGWCR_SysRegRead32_2c8e3f6807d0cbe3)
+    (h336 : g_respF% DBGBCR_SysRegRead32_0c66b90b6558a3cb)
+    (h337 : g_respF% ICH_LRC_SysRegRead32_604585b24b60fdae)
+    (h338 : g_respF% PMCCFILTR_SysRegRead32_1da10de344b09eac)
+    (h339 : g_respF% ERXFR2_SysRegRead32_2ed16754dcca71f1)
+    (h340 : g_respF% PMEVTYPER_SysRegRead32_019fd9c590c5493b)
+    (h341 : g_respF% ICH_LR_SysRegRead32_223cf2e0fdc1ff05)
+    (h342 : g_respF% DBGBVR_SysRegRead32_1730a99ffdcdb940)
+    (h343 : g_respF% ERXSTATUS_SysRegRead32_5466a91990979d70)
+    (h344 : g_respF% TLBTR_SysRegRead32_2cb899c86cc4ff56)
+    (h345 : g_respF% HCPTR_SysRegRead32_36b5e5e38803084d)
+    (h346 : g_respF% CNTV_TVAL_SysRegRead32_ac1a47c2d11f8dd9)
+    (h347 : g_respF% HMAIR1_SysRegRead32_fd5c958c2380e7ae)
+    (h348 : g_respF% VMPIDR_SysRegRead32_2f5b95225c646973)
+    (h349 : g_respF% PMEVCNTR_SysRegRead32_ae92cdab2a8b2c18)
+    (h350 : g_respF% ICV_IGRPEN0_SysRegRead32_762db4bb97023cca)
+    (h351 : g_respF% PMEVCNTR_SysRegRead32_83a06d357cd23a85)
+    (h352 : g_respF% DBGDSCRext_SysRegRead32_bbe7b972eea0caec)
+    (h353 : g_respF% AMEVTYPER1_SysRegRead32_727db649d7fd62f8)
+    (h354 : g_respF% ICC_HSRE_SysRegRead32_0e6b0f816b017dd6)
+    (h355 : g_respF% DBGBXVR_SysRegRead32_7ae84360e0b64934)
+    (h356 : g_respF% PMEVTYPER_SysRegRead32_3dc043fab8866695)
+    (h357 : g_respF% PMEVTYPER_SysRegRead32_5a6097f662a615bc)
+    (h358 : g_respF% DBGBCR_SysRegRead32_4aa006511c22539c)
+    (h359 : g_respF% DBGBVR_SysRegRead32_7547e126cd447504)
+    (h360 : g_respF% ICH_LR_SysRegRead32_45c00df4516639fa)
+    (h361 : g_respF% CTR_SysRegRead32_99a8e042837c333b)
+    (h362 : g_respF% ICH_HCR_SysRegRead32_49d2eca523adf51c)
+    (h363 : g_respF% CNTFRQ_SysRegRead32_4d7a0faa14f3d1f9)
+    (h364 : g_respF% DBGBCR_SysRegRead32_afe89ec5412ea81e)
+    (h365 : g_respF% DBGWCR_SysRegRead32_c49e6cc415f000b3)
+    (h366 : g_respF% DBGOSECCR_SysRegRead32_391dd35ddd37f699)
+    (h367 : g_respF% DBGBXVR_SysRegRead32_f467d6fedc917b46)
+    (h368 : g_respF% DBGWCR_SysRegRead32_c5e0186238203543)
+    (h369 : g_respF% PMMIR_SysRegRead32_39e2ebac78343651)
+    (h370 : g_respF% AMEVTYPER1_SysRegRead32_30353b694529c623)
+    (h371 : g_respF% CNTHP_TVAL_SysRegRead32_ea212b21a99af571)
+    (h372 : g_respF% ERXMISC7_SysRegRead32_99b78145ea2ea108)
+    (h373 : g_respF% VBAR_SysRegRead32_cbb282dd5c9d55ce)
+    (h374 : g_respF% PMSELR_SysRegRead32_cbb0200049a096ed)
+    (h375 : g_respF% DBGWVR_SysRegRead32_c6ca5289ed10ec19)
+    (h376 : g_respF% DBGWVR_SysRegRead32_4bb9af81a75faa61)
+    (h377 : g_respF% ICV_AP1R_SysRegRead32_f50b3adcd6cb4d7f)
+    (h378 : g_respF% AMEVTYPER1_SysRegRead32_3704564c9ad105a9)
+    (h379 : g_respF% DBGWCR_SysRegRead32_34b30f3cf3218c16)
+    (h380 : g_respF% DBGWCR_SysRegRead32_3b1b0be7aff03388)
+    (h381 : g_respF% PMCEID1_SysRegRead32_dc9c0fe15ac731b4)
+    (h382 : g_respF% ID_DFR0_SysRegRead32_cc2c637f50f14510)
+    (h383 : g_respF% PRRR_SysRegRead32_4a556a683141be75)
+    (h384 : g_respF% ICH_LRC_SysRegRead32_fa7f4e2cc52b6a12)
+    (h385 : g_respF% ICV_AP0R_SysRegRead32_c3c1719656dd9c14)
+    (h386 : g_respF% ICH_AP0R_SysRegRead32_941887291ce9d9ce)
+    (h387 : g_respF% DBGBCR_SysRegRead32_524a8653177fde8f)
+    (h388 : g_respF% IFAR_SysRegRead32_22cba1cec07771af)
+    (h389 : g_respF% ICH_LRC_SysRegRead32_376ab6d5a4721697)
+    (h390 : g_respF% DBGBVR_SysRegRead32_3127ee8e7174eb76)
+    (h391 : g_respF% DBGBVR_SysRegRead32_731a4ca5463f9ac4)
+    (h392 : g_respF% DBGWVR_SysRegRead32_da9f18e2f273c366)
+    (h393 : g_respF% DBGDEVID2_SysRegRead32_6baefcc664f89312)
+    (h394 : g_respF% CNTKCTL_SysRegRead32_9166ed3878001f60)
+    (h395 : g_respF% PMEVCNTR_SysRegRead32_d5dc3b561b7d1a1d)
+    (h396 : g_respF% VDISR_SysRegRead32_1bd7b149463ed2f1)
+    (h397 : g_respF% ID_ISAR2_SysRegRead32_24153ecb491475a1)
+    (h398 : g_respF% PMEVTYPER_SysRegRead32_2a2c31ce2d7ed27e)
+    (h399 : g_respF% DBGBCR_SysRegRead32_db1b198c49f933c0)
+    (h400 : g_respF% AMEVTYPER1_SysRegRead32_56620f65cf2520b9)
+    (h401 : g_respF% PMEVCNTR_SysRegRead32_3cff703cf4dc4c8d)
+    (h402 : g_respF% CONTEXTIDR_SysRegRead32_a8d33c511e223d46)
+    (h403 : g_respF% ICV_IGRPEN1_SysRegRead32_9335bbfc906f43aa)
+    (h404 : g_respF% PMEVTYPER_SysRegRead32_0ba0c427729d1f96)
+    (h405 : g_respF% ISR_SysRegRead32_6db4255755bcf0b1)
+    : g_respF% AArch32_AutoGen_SysRegRead32 := by
+  intros; g_unfoldF AArch32_AutoGen_SysRegRead32
+  g_replay #[7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 4]
+
+theorem AArch32_AutoGen_SysRegRead64 (L : FLaws)
+    (h0 : g_respF% AMEVCNTR1_SysRegRead64_2d5e01434567b282)
+    (h1 : g_respF% AMEVCNTR1_SysRegRead64_a118420696d1228f)
+    (h2 : g_respF% AMEVCNTR0_SysRegRead64_66e81afe82d2c192)
+    (h3 : g_respF% CNTVCT_SysRegRead64_6e373436952b9ca9)
+    (h4 : g_respF% AMEVCNTR1_SysRegRead64_fa3226080978524b)
+    (h5 : g_respF% DBGDSAR_SysRegRead64_2f971e6eb001648b)
+    (h6 : g_respF% PMCCNTR_SysRegRead64_1cf48d19bc879bd3)
+    (h7 : g_respF% CNTHP_CVAL_SysRegRead64_bedb5ea1dc82962f)
+    (h8 : g_respF% AMEVCNTR1_SysRegRead64_132f33bfb64bea99)
+    (h9 : g_respF% AMEVCNTR1_SysRegRead64_13f84beb778d3114)
+    (h10 : g_respF% TTBR0_SysRegRead64_9396816aa24cfa90)
+    (h11 : g_respF% AMEVCNTR0_SysRegRead64_bf8f308b8b559115)
+    (h12 : g_respF% AMEVCNTR1_SysRegRead64_cdf416f7d354cbf5)
+    (h13 : g_respF% AMEVCNTR1_SysRegRead64_6f64074808614759)
+    (h14 : g_respF% AMEVCNTR1_SysRegRead64_4e22e3365cdbab7d)
+    (h15 : g_respF% AMEVCNTR0_SysRegRead64_58cd2445e81e8975)
+    (h16 : g_respF% AMEVCNTR1_SysRegRead64_839ed88b8f796549)
+    (h17 : g_respF% DBGDRAR_SysRegRead64_89f87ddb7d53b509)
+    (h18 : g_respF% CNTHPS_CVAL_SysRegRead64_aa5fa6170d1a3db5)
+    (h19 : g_respF% AMEVCNTR1_SysRegRead64_51a9ce69caa26d97)
+    (h20 : g_respF% TTBR1_SysRegRead64_6988488afc2dce1a)
+    (h21 : g_respF% AMEVCNTR1_SysRegRead64_9c104b95f67d3b22)
+    (h22 : g_respF% AMEVCNTR1_SysRegRead64_d4ffe491a2456c2b)
+    (h23 : g_respF% CNTHV_CVAL_SysRegRead64_7bf312f271feb72e)
+    (h24 : g_respF% PAR_SysRegRead64_bd143a1fe560ae4b)
+    (h25 : g_respF% HTTBR_SysRegRead64_5b679aebf4474d8a)
+    (h26 : g_respF% AMEVCNTR0_SysRegRead64_2b274c768298c3f9)
+    (h27 : g_respF% CNTPCT_SysRegRead64_7dc4fea5bbad7fe9)
+    (h28 : g_respF% AMEVCNTR1_SysRegRead64_eefece484f7466c9)
+    (h29 : g_respF% CNTVOFF_SysRegRead64_66c4d48806fce48e)
+    (h30 : g_respF% AMEVCNTR1_SysRegRead64_4cd25036d674f8ac)
+    (h31 : g_respF% VTTBR_SysRegRead64_aec948eb11ac7d09)
+    (h32 : g_respF% AMEVCNTR1_SysRegRead64_141e5d18f9a75c13)
+    (h33 : g_respF% AMEVCNTR1_SysRegRead64_065fe37bc5a680bd)
+    : g_respF% AArch32_AutoGen_SysRegRead64 := by
+  intros; g_unfoldF AArch32_AutoGen_SysRegRead64
+  g_replay #[7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 18]
+
+theorem AArch32_AutoGen_SysRegWrite32 (L : FLaws)
+    (h0 : g_respF% PMEVTYPER_SysRegWrite32_30cfe1e62bad0f9c)
+    (h1 : g_respF% PMEVCNTR_SysRegWrite32_ae28080fa13bf9dd)
+    (h2 : g_respF% BPIMVA_SysRegWrite32_913ce21249c53f0d)
+    (h3 : g_respF% ICH_AP1R_SysRegWrite32_9d0709acdf26e0db)
+    (h4 : g_respF% FCSEIDR_SysRegWrite32_b64bdb1e5e7f2391)
+    (h5 : g_respF% PMEVTYPER_SysRegWrite32_a8d64216580bbaf2)
+    (h6 : g_respF% ERXADDR2_SysRegWrite32_9f92470c72b2a640)
+    (h7 : g_respF% DBGBCR_SysRegWrite32_df57cf6a3ef389f5)
+    (h8 : g_respF% PMEVTYPER_SysRegWrite32_0dcdf6f29f657a14)
+    (h9 : g_respF% BPIALL_SysRegWrite32_4a4889731f53da78)
+    (h10 : g_respF% DBGWCR_SysRegWrite32_ab8bacc16ba179ac)
+    (h11 : g_respF% ERRSELR_SysRegWrite32_e1b5ff755f2cd46d)
+    (h12 : g_respF% ICH_LR_SysRegWrite32_eaa9053ceb4916d6)
+    (h13 : g_respF% VDFSR_SysRegWrite32_a0962e93b6e4f29f)
+    (h14 : g_respF% DBGWVR_SysRegWrite32_73839b539e79472c)
+    (h15 : g_respF% DBGOSLAR_SysRegWrite32_38360f8339ba583f)
+    (h16 : g_respF% PMEVCNTR_SysRegWrite32_731843d10cb3a6ff)
+    (h17 : g_respF% DBGDCCINT_SysRegWrite32_6f112e4954747b48)
+    (h18 : g_respF% TLBIMVAALIS_SysRegWrite32_213090c663fe2ea7)
+    (h19 : g_respF% HCPTR_SysRegWrite32_793a7f8578c5645f)
+    (h20 : g_respF% DBGWCR_SysRegWrite32_370ee8f5d3ab6901)
+    (h21 : g_respF% TLBIMVAL_SysRegWrite32_db84fa64000a2011)
+    (h22 : g_respF% HCR_SysRegWrite32_968f9ec8dcacddcc)
+    (h23 : g_respF% PMEVCNTR_SysRegWrite32_a333b5034a3b86cb)
+    (h24 : g_respF% DBGBCR_SysRegWrite32_951097733e549f18)
+    (h25 : g_respF% AMEVTYPER1_SysRegWrite32_fe1a95b5287339db)
+    (h26 : g_respF% PMEVCNTR_SysRegWrite32_dabf302752d231bf)
+    (h27 : g_respF% ERXADDR_SysRegWrite32_5df6ccfc72dd739d)
+    (h28 : g_respF% ICH_LR_SysRegWrite32_d1e236ff7c3dc751)
+    (h29 : g_respF% AMEVTYPER1_SysRegWrite32_3549526a1f7ad5a9)
+    (h30 : g_respF% DCIMVAC_SysRegWrite32_5e319c6b6a0107ac)
+    (h31 : g_respF% AMEVTYPER1_SysRegWrite32_d612c920e0f1e095)
+    (h32 : g_respF% HAMAIR0_SysRegWrite32_8ce8a9ddd18b4f42)
+    (h33 : g_respF% DBGWCR_SysRegWrite32_3b90b969bb7720ca)
+    (h34 : g_respF% AMEVTYPER1_SysRegWrite32_d066b294b71fc9c6)
+    (h35 : g_respF% ATS1CPWP_SysRegWrite32_9f529f7ec0bf0000)
+    (h36 : g_respF% ICH_LRC_SysRegWrite32_9859737df8ae4807)
+    (h37 : g_respF% DBGDSCRext_SysRegWrite32_4b0433917fc9c43d)
+    (h38 : g_respF% DBGBVR_SysRegWrite32_582b75e31913750c)
+    (h39 : g_respF% PMCCFILTR_SysRegWrite32_380c0e93b25f3214)
+    (h40 : g_respF% DBGBVR_SysRegWrite32_f6af3de5c6306a23)
+    (h41 : g_respF% PMINTENCLR_SysRegWrite32_3861e4c2893d3032)
+    (h42 : g_respF% AMAIR0_SysRegWrite32_c80dd68970641167)
+    (h43 : g_respF% ICH_LRC_SysRegWrite32_fa0ed50b180dc30b)
+    (h44 : g_respF% TLBIMVAHIS_SysRegWrite32_5da1d1a785b555e8)
+    (h45 : g_respF% PMEVCNTR_SysRegWrite32_e848e1982619415c)
+    (h46 : g_respF% DBGCLAIMCLR_SysRegWrite32_12efe8296d991861)
+    (h47 : g_respF% PMCNTENCLR_SysRegWrite32_b4dfc0dbab472345)
+    (h48 : g_respF% ICH_AP0R_SysRegWrite32_e8bf01c9f2e53161)
+    (h49 : g_respF% DBGBXVR_SysRegWrite32_c8eb4615918df164)
+    (h50 : g_respF% DBGWVR_SysRegWrite32_e152ce10f0dfcadb)
+    (h51 : g_respF% CNTHVS_CTL_SysRegWrite32_018e2cf152f109f9)
+    (h52 : g_respF% PMCCNTR_SysRegWrite32_2765928b3dd6404e)
+    (h53 : g_respF% DCCIMVAC_SysRegWrite32_9ec7bae67091217f)
+    (h54 : g_respF% DBGWCR_SysRegWrite32_e4aea7ea030c28ea)
+    (h55 : g_respF% DBGBCR_SysRegWrite32_4811ff3f924f49d2)
+    (h56 : g_respF% HSCTLR_SysRegWrite32_1fcc439d9224580e)
+    (h57 : g_respF% HSR_SysRegWrite32_d1b5afc988459b67)
+    (h58 : g_respF% DCISW_SysRegWrite32_e734ad2cce77231d)
+    (h59 : g_respF% ICH_LRC_SysRegWrite32_5036a59d7b5ab1d9)
+    (h60 : g_respF% DBGWCR_SysRegWrite32_505cf952454e62f6)
+    (h61 : g_respF% PMEVCNTR_SysRegWrite32_3c9cffad5c0f5aa1)
+    (h62 : g_respF% ICC_MSRE_SysRegWrite32_3238a1354a48916c)
+    (h63 : g_respF% TLBIMVA_SysRegWrite32_f66a0ca0f4cc9ff0)
+    (h64 : g_respF% CP15DSB_SysRegWrite32_e8d50e04da138ecc)
+    (h65 : g_respF% AMCNTENSET0_SysRegWrite32_e19916620d98350a)
+    (h66 : g_respF% TLBIALLNSNH_SysRegWrite32_31faa2646b198591)
+    (h67 : g_respF% AArch32_UnallocatedSysRegAccess)
+    (h68 : g_respF% AMEVTYPER1_SysRegWrite32_1c15a0e3b00864c2)
+    (h69 : g_respF% ICH_LR_SysRegWrite32_a7e50c74ffa894c4)
+    (h70 : g_respF% ICH_LR_SysRegWrite32_64e5be949dba10fe)
+    (h71 : g_respF% DSPSR_SysRegWrite32_eb89215986db3057)
+    (h72 : g_respF% CNTKCTL_SysRegWrite32_e68a84be701ace4f)
+    (h73 : g_respF% DBGWCR_SysRegWrite32_7a1c0070fb5cde60)
+    (h74 : g_respF% PMEVCNTR_SysRegWrite32_77aaca2b0146bfed)
+    (h75 : g_respF% TLBIMVALIS_SysRegWrite32_ff59541f99afcbcf)
+    (h76 : g_respF% TLBIMVAAIS_SysRegWrite32_96d1aeda66ab1386)
+    (h77 : g_respF% ICH_LR_SysRegWrite32_8da50c378e183c13)
+    (h78 : g_respF% PMXEVTYPER_SysRegWrite32_853b58a36392d331)
+    (h79 : g_respF% AMEVTYPER1_SysRegWrite32_381d8337f3d30ba8)
+    (h80 : g_respF% DBGDTRRXext_SysRegWrite32_b2264bfa940c912c)
+    (h81 : g_respF% PMUSERENR_SysRegWrite32_5b91165bfc334c29)
+    (h82 : g_respF% ICH_LRC_SysRegWrite32_9511e78c9b2df1ea)
+    (h83 : g_respF% DBGBXVR_SysRegWrite32_3dce4e0d5dbdee9b)
+    (h84 : g_respF% AMUSERENR_SysRegWrite32_2ac4dae68b0ff25f)
+    (h85 : g_respF% CONTEXTIDR_SysRegWrite32_3295051c92606610)
+    (h86 : g_respF% DBGBXVR_SysRegWrite32_ec48b20803401d6a)
+    (h87 : g_respF% ICC_BPR0_SysRegWrite32_953ba2861abee74a)
+    (h88 : g_respF% PMXEVCNTR_SysRegWrite32_4f0aa881614b1f11)
+    (h89 : g_respF% SCR_SysRegWrite32_4891195fead51a46)
+    (h90 : g_respF% DBGWVR_SysRegWrite32_4a1275b1dbe9af28)
+    (h91 : g_respF% DBGWVR_SysRegWrite32_75d9d09012e8a36d)
+    (h92 : g_respF% ERXSTATUS_SysRegWrite32_5cd309fb6a56ceb4)
+    (h93 : g_respF% ICH_AP1R_SysRegWrite32_100dab3ceee19d37)
+    (h94 : g_respF% ICIMVAU_SysRegWrite32_98e4788d39c19ba0)
+    (h95 : g_respF% DACR_SysRegWrite32_bfabed8f69d486b5)
+    (h96 : g_respF% DBGBCR_SysRegWrite32_28709afae2cd2b96)
+    (h97 : g_respF% PMEVCNTR_SysRegWrite32_272a6440ad5e9b96)
+    (h98 : g_respF% ICH_AP0R_SysRegWrite32_0687237dd975d38e)
+    (h99 : g_respF% HIFAR_SysRegWrite32_d0cdc9f9cdd54922)
+    (h100 : g_respF% ICH_LRC_SysRegWrite32_a1a007d19312bc57)
+    (h101 : g_respF% ICIALLU_SysRegWrite32_cbf11f5ea46a9ef3)
+    (h102 : g_respF% AIFSR_SysRegWrite32_0ca6e826bb64fe73)
+    (h103 : g_respF% VBAR_SysRegWrite32_bc2b5cd33d4ee53c)
+    (h104 : g_respF% ITLBIMVA_SysRegWrite32_ff4131cdf091f782)
+    (h105 : g_respF% TTBR1_SysRegWrite32_388bd96b6dea14cc)
+    (h106 : g_respF% JMCR_SysRegWrite32_5cdfe87c581e3185)
+    (h107 : g_respF% PMEVTYPER_SysRegWrite32_5cfcde71ee84f007)
+    (h108 : g_respF% TLBIALLIS_SysRegWrite32_26b5c3b29f92f5ea)
+    (h109 : g_respF% ICC_EOIR1_SysRegWrite32_b67c881f4f810bd8)
+    (h110 : g_respF% ICC_MGRPEN1_SysRegWrite32_a295be12c6cd3191)
+    (h111 : g_respF% ATS1CUW_SysRegWrite32_eb4fd0807cfcfcfb)
+    (h112 : g_respF% DBGBCR_SysRegWrite32_56e01e085292f5f1)
+    (h113 : g_respF% DBGBCR_SysRegWrite32_77964c377a44e2ca)
+    (h114 : g_respF% ERXMISC2_SysRegWrite32_3da1683956813628)
+    (h115 : g_respF% DBGBCR_SysRegWrite32_e9d51eb4b51754d0)
+    (h116 : g_respF% DBGBVR_SysRegWrite32_bd28a7bc76c62bdd)
+    (h117 : g_respF% DBGWCR_SysRegWrite32_b843cfc47f6433bd)
+    (h118 : g_respF% HACTLR_SysRegWrite32_779af4815c28cfff)
+    (h119 : g_respF% CPACR_SysRegWrite32_512a962d4019b387)
+    (h120 : g_respF% ICH_VMCR_SysRegWrite32_2eb356e2f10a122b)
+    (h121 : g_respF% PMEVTYPER_SysRegWrite32_82b4f80451193782)
+    (h122 : g_respF% ERXMISC5_SysRegWrite32_2205a9b0403bca94)
+    (h123 : g_respF% PMEVTYPER_SysRegWrite32_1acb3b092d3b80ff)
+    (h124 : g_respF% TTBCR_SysRegWrite32_4607ff14cabf6694)
+    (h125 : g_respF% ATS12NSOPW_SysRegWrite32_ed16ee3eca6aefe5)
+    (h126 : g_respF% ICH_AP0R_SysRegWrite32_776121746bc0b6a3)
+    (h127 : g_respF% ICH_LRC_SysRegWrite32_5dd9fb114b3c7d62)
+    (h128 : g_respF% PMEVCNTR_SysRegWrite32_ea82053afec3aa68)
+    (h129 : g_respF% PMEVCNTR_SysRegWrite32_3f499998ad4dfc7e)
+    (h130 : g_respF% IFAR_SysRegWrite32_7cf35b53506c7522)
+    (h131 : g_respF% DBGBVR_SysRegWrite32_093d01ccd680c913)
+    (h132 : g_respF% DFSR_SysRegWrite32_d19afe00f293902c)
+    (h133 : g_respF% HTRFCR_SysRegWrite32_6d3975a6f673d36e)
+    (h134 : g_respF% ICH_LR_SysRegWrite32_c3bfb21b3a349563)
+    (h135 : g_respF% DBGBCR_SysRegWrite32_9fe4284f184fd88f)
+    (h136 : g_respF% VMPIDR_SysRegWrite32_954adcfdf7aeec04)
+    (h137 : g_respF% ICH_AP0R_SysRegWrite32_e8e0b6211baf6183)
+    (h138 : g_respF% TLBIMVAAL_SysRegWrite32_b622dab84122dbc0)
+    (h139 : g_respF% HACR_SysRegWrite32_5e68b66302bfb64c)
+    (h140 : g_respF% ICV_AP0R_SysRegWrite32_7420f74019631696)
+    (h141 : g_respF% PMEVCNTR_SysRegWrite32_8cf807c9cfa50ec9)
+    (h142 : g_respF% DBGWCR_SysRegWrite32_74267755c7b7026a)
+    (h143 : g_respF% TLBIMVAIS_SysRegWrite32_bfc80b2d7757a07f)
+    (h144 : g_respF% PMEVTYPER_SysRegWrite32_3e4eb9eb36921364)
+    (h145 : g_respF% DBGWCR_SysRegWrite32_ff5d8b7776f3598d)
+    (h146 : g_respF% PMEVTYPER_SysRegWrite32_6446dee6893e6f0c)
+    (h147 : g_respF% HRMR_SysRegWrite32_da3e01dd793ebd87)
+    (h148 : g_respF% AMEVTYPER1_SysRegWrite32_cb60b5ebc90e745e)
+    (h149 : g_respF% TRFCR_SysRegWrite32_e7012a38712cc44a)
+    (h150 : g_respF% ITLBIALL_SysRegWrite32_58b4810189599a79)
+    (h151 : g_respF% PMEVTYPER_SysRegWrite32_1340de29f3c858ee)
+    (h152 : g_respF% ATS1HW_SysRegWrite32_6bb51bbf34dda57b)
+    (h153 : g_respF% ICH_LRC_SysRegWrite32_26a1b63afe3dfd72)
+    (h154 : g_respF% PMEVTYPER_SysRegWrite32_d731b0e32007816c)
+    (h155 : g_respF% ICH_LRC_SysRegWrite32_dfd8b885b691ae03)
+    (h156 : g_respF% DBGWCR_SysRegWrite32_16fb8a88dc2a6a09)
+    (h157 : g_respF% DBGPRCR_SysRegWrite32_99fa790871277002)
+    (h158 : g_respF% DBGDTRTXint_SysRegWrite32_bf0ab983b07d829c)
+    (h159 : g_respF% PMEVTYPER_SysRegWrite32_1c8ef4dc87b91a11)
+    (h160 : g_respF% DBGBVR_SysRegWrite32_3fd7a5cc9728d4be)
+    (h161 : g_respF% ICH_AP1R_SysRegWrite32_28a69956588386f7)
+    (h162 : g_respF% HDCR_SysRegWrite32_b3fcbdce17e7337b)
+    (h163 : g_respF% ERXMISC4_SysRegWrite32_429dc75aabc49f53)
+    (h164 : g_respF% ITLBIASID_SysRegWrite32_4c595ca2314b7198)
+    (h165 : g_respF% PMOVSSET_SysRegWrite32_d042c47fdd8f3705)
+    (h166 : g_respF% RMR_SysRegWrite32_9dfdd4710efdf52a)
+    (h167 : g_respF% HMAIR1_SysRegWrite32_0de1027f448e168d)
+    (h168 : g_respF% ACTLR_SysRegWrite32_5d9dcbc79ea74dc0)
+    (h169 : g_respF% ICC_PMR_SysRegWrite32_b23a221ce6bd2853)
+    (h170 : g_respF% ICH_LR_SysRegWrite32_69f059200b508494)
+    (h171 : g_respF% TLBIIPAS2IS_SysRegWrite32_e4867c386886a0ac)
+    (h172 : g_respF% DBGBXVR_SysRegWrite32_3d0f51e1f9bc14d7)
+    (h173 : g_respF% ICV_AP0R_SysRegWrite32_f5921a0effda4992)
+    (h174 : g_respF% HSTR_SysRegWrite32_f0139fe1b83ebb72)
+    (h175 : g_respF% DBGBCR_SysRegWrite32_c3126c422a78b6f5)
+    (h176 : g_respF% DBGWCR_SysRegWrite32_31697201fd39cd98)
+    (h177 : g_respF% HDFAR_SysRegWrite32_6e5ea51e474140cb)
+    (h178 : g_respF% DISR_SysRegWrite32_797163d94eb0b6e5)
+    (h179 : g_respF% PMEVTYPER_SysRegWrite32_73416eaea2ea531d)
+    (h180 : g_respF% ICH_AP1R_SysRegWrite32_4eff4ec729dbfa39)
+    (h181 : g_respF% PMEVTYPER_SysRegWrite32_5e6a7eed513b84e1)
+    (h182 : g_respF% HACTLR2_SysRegWrite32_a03973fca410ae10)
+    (h183 : g_respF% ERXCTLR_SysRegWrite32_9a6bdb0b20151705)
+    (h184 : g_respF% DBGWVR_SysRegWrite32_4736e16210c07d51)
+    (h185 : g_respF% DBGBCR_SysRegWrite32_08e08cceb84c7c71)
+    (h186 : g_respF% DTLBIALL_SysRegWrite32_e0269c0064c12331)
+    (h187 : g_respF% DBGBCR_SysRegWrite32_122d009e13ded976)
+    (h188 : g_respF% DCCISW_SysRegWrite32_419e334023bc59ed)
+    (h189 : g_respF% DBGBXVR_SysRegWrite32_0917f327cafd0459)
+    (h190 : g_respF% ICV_AP0R_SysRegWrite32_c1e479184edb7511)
+    (h191 : g_respF% TTBR0_SysRegWrite32_455c3a8e0a51a871)
+    (h192 : g_respF% DBGWFAR_SysRegWrite32_a92f4990bd564fb8)
+    (h193 : g_respF% NMRR_SysRegWrite32_d7c63fb9ed572aa1)
+    (h194 : g_respF% VDISR_SysRegWrite32_d6e68a15b17084cf)
+    (h195 : g_respF% AMEVTYPER1_SysRegWrite32_c08be1aaf0c6ac78)
+    (h196 : g_respF% ICH_LR_SysRegWrite32_2360c70ac77c896c)
+    (h197 : g_respF% PMEVCNTR_SysRegWrite32_7ee2623ac7e31637)
+    (h198 : g_respF% TLBIALLNSNHIS_SysRegWrite32_934a7e1a0cc96b4a)
+    (h199 : g_respF% DBGBVR_SysRegWrite32_2e65ad9d6a265c11)
+    (h200 : g_respF% PMEVCNTR_SysRegWrite32_93be8ea1078adab4)
+    (h201 : g_respF% ATS12NSOUR_SysRegWrite32_c89f9455fa8ec3dc)
+    (h202 : g_respF% ERXCTLR2_SysRegWrite32_0da36f801d9231d1)
+    (h203 : g_respF% AMEVTYPER1_SysRegWrite32_4c73d953aff0e20b)
+    (h204 : g_respF% PMEVCNTR_SysRegWrite32_9dd8faac045ac370)
+    (h205 : g_respF% PMSELR_SysRegWrite32_3f6f0842c8047d3f)
+    (h206 : g_respF% PMEVTYPER_SysRegWrite32_3330ec8a9fad7b9b)
+    (h207 : g_respF% COSPRCTX_SysRegWrite32_4f4dd157b3f4905c)
+    (h208 : g_respF% ICH_LR_SysRegWrite32_66cfea86c7608fe1)
+    (h209 : g_respF% PMEVCNTR_SysRegWrite32_f95277b9a9856b04)
+    (h210 : g_respF% ATS1CPR_SysRegWrite32_810a4a7e2785c9d5)
+    (h211 : g_respF% DBGWVR_SysRegWrite32_1db5da1de86cc148)
+    (h212 : g_respF% DBGBVR_SysRegWrite32_43f4c896c92f0d6b)
+    (h213 : g_respF% ICH_LR_SysRegWrite32_514fb9fa160b7dee)
+    (h214 : g_respF% AMCR_SysRegWrite32_0a36aa89c00db4ab)
+    (h215 : g_respF% DBGWVR_SysRegWrite32_594886fdc2160e88)
+    (h216 : g_respF% TLBIASID_SysRegWrite32_fb38392a6a11d341)
+    (h217 : g_respF% ICH_LR_SysRegWrite32_f689ea0e1ff8a941)
+    (h218 : g_respF% DBGBXVR_SysRegWrite32_8266ce06319e0f6e)
+    (h219 : g_respF% DBGWVR_SysRegWrite32_78026fd71312533d)
+    (h220 : g_respF% ICV_AP1R_SysRegWrite32_fcd6d6e80a079de9)
+    (h221 : g_respF% PMEVCNTR_SysRegWrite32_80d48f0ea7518cab)
+    (h222 : g_respF% ICH_LRC_SysRegWrite32_386394d9b9080275)
+    (h223 : g_respF% DFAR_SysRegWrite32_27a6ae6fd1c0c709)
+    (h224 : g_respF% TLBIIPAS2L_SysRegWrite32_a0e257684d03ee99)
+    (h225 : g_respF% PMEVTYPER_SysRegWrite32_863b5087474e4a64)
+    (h226 : g_respF% AMEVTYPER1_SysRegWrite32_3f6816ffcd57dccb)
+    (h227 : g_respF% AMEVTYPER1_SysRegWrite32_4f4eada85dcde70a)
+    (h228 : g_respF% DBGWCR_SysRegWrite32_ef9a1ddd79a2bf16)
+    (h229 : g_respF% ICV_AP1R_SysRegWrite32_4f1e8bd1c2644b3a)
+    (h230 : g_respF% PMEVTYPER_SysRegWrite32_225a412cd5799c58)
+    (h231 : g_respF% DBGBCR_SysRegWrite32_2d689254949b32aa)
+    (h232 : g_respF% DBGDTRTXext_SysRegWrite32_ed4d54f3969e2f78)
+    (h233 : g_respF% ACTLR2_SysRegWrite32_282be907bf9b1055)
+    (h234 : g_respF% DBGBXVR_SysRegWrite32_ad72222be7819b11)
+    (h235 : g_respF% ICC_BPR1_SysRegWrite32_fa0a3cea06e15e3e)
+    (h236 : g_respF% ICH_LR_SysRegWrite32_721fa51d485f4b0a)
+    (h237 : g_respF% ATS12NSOPR_SysRegWrite32_29b73e1bf71ad72e)
+    (h238 : g_respF% PRRR_SysRegWrite32_d60dcdae1cc2429d)
+    (h239 : g_respF% ICH_LRC_SysRegWrite32_43a5c55815de94d9)
+    (h240 : g_respF% HMAIR0_SysRegWrite32_57f89dde47ed87b4)
+    (h241 : g_respF% DBGWCR_SysRegWrite32_c5827483af2959fc)
+    (h242 : g_respF% DBGBCR_SysRegWrite32_e67a829e0c397974)
+    (h243 : g_respF% ICV_IGRPEN0_SysRegWrite32_e641a403de7ed22c)
+    (h244 : g_respF% TLBIIPAS2_SysRegWrite32_0f58707a5d9a37dd)
+    (h245 : g_respF% PMSWINC_SysRegWrite32_9b4c9b84c8e7597b)
+    (h246 : g_respF% CNTHP_TVAL_SysRegWrite32_1a9db618df39c059)
+    (h247 : g_respF% ICH_LRC_SysRegWrite32_b623b068212a51e1)
+    (h248 : g_respF% AMEVTYPER1_SysRegWrite32_10f3aef13e8663a1)
+    (h249 : g_respF% ICV_AP1R_SysRegWrite32_f4f5f3a432a35847)
+    (h250 : g_respF% IFSR_SysRegWrite32_86456fc11d1622be)
+    (h251 : g_respF% TLBIMVALHIS_SysRegWrite32_89a451ea9208e882)
+    (h252 : g_respF% ICH_LR_SysRegWrite32_2e1b19b394d8f1f7)
+    (h253 : g_respF% CNTHPS_CTL_SysRegWrite32_420a204f985af014)
+    (h254 : g_respF% DBGOSECCR_SysRegWrite32_87878830bf235bef)
+    (h255 : g_respF% AMEVTYPER1_SysRegWrite32_5a1635be7bbcd05b)
+    (h256 : g_respF% PMEVTYPER_SysRegWrite32_8790f8c36b20943f)
+    (h257 : g_respF% ERXMISC3_SysRegWrite32_427198a3f5bc0b89)
+    (h258 : g_respF% TPIDRURO_SysRegWrite32_2b144f3027758b96)
+    (h259 : g_respF% ATS1CPRP_SysRegWrite32_42119243d95c582f)
+    (h260 : g_respF% DBGWVR_SysRegWrite32_13f080217ac19392)
+    (h261 : g_respF% CNTHP_CTL_SysRegWrite32_ed680b861de2ac5b)
+    (h262 : g_respF% TPIDRPRW_SysRegWrite32_5caaac18c68f924b)
+    (h263 : g_respF% DBGBVR_SysRegWrite32_6325f50ba95b0b24)
+    (h264 : g_respF% TLBIMVAA_SysRegWrite32_cb49c2a9a16e5968)
+    (h265 : g_respF% ADFSR_SysRegWrite32_750ccc4b21c14510)
+    (h266 : g_respF% ATS1CUR_SysRegWrite32_592c369d819e223e)
+    (h267 : g_respF% DBGBVR_SysRegWrite32_00f20f6c3bc04edd)
+    (h268 : g_respF% DCCMVAU_SysRegWrite32_39870f723165ce38)
+    (h269 : g_respF% PMEVTYPER_SysRegWrite32_4034283bec67f894)
+    (h270 : g_respF% PMEVCNTR_SysRegWrite32_85d8fbb3220badc7)
+    (h271 : g_respF% VPIDR_SysRegWrite32_deaaa2df067d2d32)
+    (h272 : g_respF% SDCR_SysRegWrite32_4a9ed44cdafd01dd)
+    (h273 : g_respF% DBGWCR_SysRegWrite32_ab57e15a1119cc89)
+    (h274 : g_respF% PMEVCNTR_SysRegWrite32_7b729c1912b85359)
+    (h275 : g_respF% MVBAR_SysRegWrite32_b51bf66bf3dc6e40)
+    (h276 : g_respF% ICC_DIR_SysRegWrite32_5d925e0a6cd7195a)
+    (h277 : g_respF% PMEVTYPER_SysRegWrite32_59d93d7cd130a144)
+    (h278 : g_respF% DBGCLAIMSET_SysRegWrite32_edbb66d3027b713a)
+    (h279 : g_respF% PMEVCNTR_SysRegWrite32_91fa7b9aaafbca9c)
+    (h280 : g_respF% DBGBCR_SysRegWrite32_ca879b07da5bfe93)
+    (h281 : g_respF% AMAIR1_SysRegWrite32_3836d7092d627787)
+    (h282 : g_respF% PMEVTYPER_SysRegWrite32_5328bc51c618fc92)
+    (h283 : g_respF% PMEVTYPER_SysRegWrite32_51fb35106f5676b7)
+    (h284 : g_respF% TLBIIPAS2LIS_SysRegWrite32_4ae44938f6bf59ab)
+    (h285 : g_respF% PMCR_SysRegWrite32_ed58155cb22a3fd6)
+    (h286 : g_respF% DBGWCR_SysRegWrite32_4f1045e329d8e2cf)
+    (h287 : g_respF% NSACR_SysRegWrite32_78181d9f16e34b35)
+    (h288 : g_respF% HTPIDR_SysRegWrite32_5bae00c8ab3297a3)
+    (h289 : g_respF% PMCNTENSET_SysRegWrite32_8b1fd246c8987e40)
+    (h290 : g_respF% DBGWVR_SysRegWrite32_e5618a29e5f06d6d)
+    (h291 : g_respF% PMEVCNTR_SysRegWrite32_379354bb12604d68)
+    (h292 : g_respF% PMEVCNTR_SysRegWrite32_65d523b551bc8ca5)
+    (h293 : g_respF% PMEVTYPER_SysRegWrite32_3fdce9a0d75c4d7a)
+    (h294 : g_respF% AMCNTENCLR0_SysRegWrite32_38bf5168732af700)
+    (h295 : g_respF% AMCNTENCLR1_SysRegWrite32_54f7ea48fcecb714)
+    (h296 : g_respF% DCCMVAC_SysRegWrite32_acc09968a78b7280)
+    (h297 : g_respF% CNTFRQ_SysRegWrite32_bb1fcec10c61c758)
+    (h298 : g_respF% ATS12NSOUW_SysRegWrite32_67f712d7e127f198)
+    (h299 : g_respF% PMEVTYPER_SysRegWrite32_6b959d889d3d66da)
+    (h300 : g_respF% JOSCR_SysRegWrite32_88e20b8662c98b9c)
+    (h301 : g_respF% DBGWVR_SysRegWrite32_b57dca3091b04393)
+    (h302 : g_respF% ICH_LRC_SysRegWrite32_bc7eed7f83c8b68e)
+    (h303 : g_respF% DBGBVR_SysRegWrite32_eb8ac00541cce6a9)
+    (h304 : g_respF% PMEVCNTR_SysRegWrite32_e55f104293c82cc7)
+    (h305 : g_respF% DBGWVR_SysRegWrite32_13a15cb94274721c)
+    (h306 : g_respF% ERXMISC7_SysRegWrite32_f7f96f4da3e8ae5b)
+    (h307 : g_respF% DBGBXVR_SysRegWrite32_f06f2fb407b44033)
+    (h308 : g_respF% TLBIMVAH_SysRegWrite32_4fb355f41064966b)
+    (h309 : g_respF% CNTHP_TVAL_SysRegWrite32_8e96a3fad1864250)
+    (h310 : g_respF% DBGBVR_SysRegWrite32_7386f767486da9e4)
+    (h311 : g_respF% CNTHCTL_SysRegWrite32_7d97fc0c6abe59e3)
+    (h312 : g_respF% PMEVTYPER_SysRegWrite32_172e7a30c1ece78a)
+    (h313 : g_respF% DCCSW_SysRegWrite32_0bd93e8a60e2ab27)
+    (h314 : g_respF% ICH_LRC_SysRegWrite32_f00162b6acc3532f)
+    (h315 : g_respF% CFPRCTX_SysRegWrite32_5c2c25bf2b1d12d6)
+    (h316 : g_respF% TPIDRURW_SysRegWrite32_cb192fad8255358c)
+    (h317 : g_respF% DBGBXVR_SysRegWrite32_b1bf8c267662673c)
+    (h318 : g_respF% DBGWCR_SysRegWrite32_0d78661888bb9fac)
+    (h319 : g_respF% ERXMISC0_SysRegWrite32_2c4882992476fc04)
+    (h320 : g_respF% PMEVCNTR_SysRegWrite32_b7abf79765976a11)
+    (h321 : g_respF% ICH_LRC_SysRegWrite32_e225401f886e4760)
+    (h322 : g_respF% PMEVCNTR_SysRegWrite32_77f99f1f07c86e99)
+    (h323 : g_respF% PMEVCNTR_SysRegWrite32_cdcaf594688625d5)
+    (h324 : g_respF% ICC_SRE_SysRegWrite32_9b4f583336a77d42)
+    (h325 : g_respF% ICV_AP1R_SysRegWrite32_726e2b6e8a63f123)
+    (h326 : g_respF% ICH_LR_SysRegWrite32_5f330d948f9246f1)
+    (h327 : g_respF% DBGVCR_SysRegWrite32_fc44294faccd3e66)
+    (h328 : g_respF% ICH_LR_SysRegWrite32_9a10116a6dad894d)
+    (h329 : g_respF% DBGBXVR_SysRegWrite32_116cb607b4f32fd9)
+    (h330 : g_respF% CSSELR_SysRegWrite32_707b283268d02f0f)
+    (h331 : g_respF% HCR2_SysRegWrite32_e09ead3d01a1f060)
+    (h332 : g_respF% PMEVTYPER_SysRegWrite32_5d6bbab43fdc82f0)
+    (h333 : g_respF% DBGOSDLR_SysRegWrite32_d7c248a695fd43a4)
+    (h334 : g_respF% ICH_LRC_SysRegWrite32_51763a756078a699)
+    (h335 : g_respF% CP15DMB_SysRegWrite32_d17f32fecbb5fdad)
+    (h336 : g_respF% DBGBVR_SysRegWrite32_d3b70c896b17af64)
+    (h337 : g_respF% HTCR_SysRegWrite32_0a66990c7e5298a5)
+    (h338 : g_respF% CP15ISB_SysRegWrite32_b2e3d8ab360938e2)
+    (h339 : g_respF% DBGWVR_SysRegWrite32_9c49de3c8c0f3437)
+    (h340 : g_respF% HAMAIR1_SysRegWrite32_65d7b8ceff16c815)
+    (h341 : g_respF% DSPSR2_SysRegWrite32_d1d98bc563bc83d5)
+    (h342 : g_respF% DBGBXVR_SysRegWrite32_afc6cb16977bd810)
+    (h343 : g_respF% ICV_EOIR0_SysRegWrite32_a5e151ee536f5632)
+    (h344 : g_respF% PMEVCNTR_SysRegWrite32_1b282b60cc4c6447)
+    (h345 : g_respF% PMEVCNTR_SysRegWrite32_659a321a15f83618)
+    (h346 : g_respF% PMEVCNTR_SysRegWrite32_1402236c25c3ee30)
+    (h347 : g_respF% ICV_AP0R_SysRegWrite32_b2c1de53009da653)
+    (h348 : g_respF% DLR_SysRegWrite32_aff2e156d6e1196e)
+    (h349 : g_respF% PMEVTYPER_SysRegWrite32_944684756672e51b)
+    (h350 : g_respF% SDER_SysRegWrite32_78d36c9dd1d8d07c)
+    (h351 : g_respF% VTCR_SysRegWrite32_481811658d5f359e)
+    (h352 : g_respF% ERXMISC6_SysRegWrite32_58612120811a96a6)
+    (h353 : g_respF% PMEVTYPER_SysRegWrite32_11835dd6069bfdf3)
+    (h354 : g_respF% ICV_IGRPEN1_SysRegWrite32_224f633a4805f3d5)
+    (h355 : g_respF% DBGBVR_SysRegWrite32_08e35fe5ecd207ba)
+    (h356 : g_respF% SCTLR_SysRegWrite32_88c9496795c226a4)
+    (h357 : g_respF% TLBIALLH_SysRegWrite32_ce3aa1e39dfad34d)
+    (h358 : g_respF% PMEVTYPER_SysRegWrite32_51b82d68052aa3e2)
+    (h359 : g_respF% PMEVCNTR_SysRegWrite32_9aa0227f42759948)
+    (h360 : g_respF% BPIALLIS_SysRegWrite32_17f454fbcdf975ae)
+    (h361 : g_respF% AMEVTYPER1_SysRegWrite32_a868a5149842a50f)
+    (h362 : g_respF% AMCNTENSET1_SysRegWrite32_c9fde2d74a2eae8e)
+    (h363 : g_respF% DBGBVR_SysRegWrite32_09f07ef9f7a6387c)
+    (h364 : g_respF% ERXMISC1_SysRegWrite32_2fd201afaaba07ad)
+    (h365 : g_respF% TLBIMVALH_SysRegWrite32_e910bf47238cb4c5)
+    (h366 : g_respF% ICV_CTLR_SysRegWrite32_6f9cee422585c5f5)
+    (h367 : g_respF% ICH_LR_SysRegWrite32_29c49b66d9046e0a)
+    (h368 : g_respF% DBGBXVR_SysRegWrite32_24b2754b78ed2b6a)
+    (h369 : g_respF% TLBIASIDIS_SysRegWrite32_03d2fed54ae109c3)
+    (h370 : g_respF% DBGBXVR_SysRegWrite32_b16f0d14e4620269)
+    (h371 : g_respF% PMEVTYPER_SysRegWrite32_7a2ddec1dbe177e8)
+    (h372 : g_respF% PAR_SysRegWrite32_b3494b8d6e542bfa)
+    (h373 : g_respF% DBGWVR_SysRegWrite32_47c683530a163238)
+    (h374 : g_respF% DBGBCR_SysRegWrite32_4d31a2bbe5418934)
+    (h375 : g_respF% DBGBVR_SysRegWrite32_1cb9715dee8f1c1b)
+    (h376 : g_respF% PMEVTYPER_SysRegWrite32_2577251aa43d9dc4)
+    (h377 : g_respF% PMEVCNTR_SysRegWrite32_aaa5edab79dc57c7)
+    (h378 : g_respF% PMEVCNTR_SysRegWrite32_9d177fd83b74425d)
+    (h379 : g_respF% HVBAR_SysRegWrite32_ebefed79e41064af)
+    (h380 : g_respF% ICIALLUIS_SysRegWrite32_33170c116ea45e36)
+    (h381 : g_respF% HAIFSR_SysRegWrite32_a1d071280f147e46)
+    (h382 : g_respF% ATS1HR_SysRegWrite32_dc67c53b4eef830a)
+    (h383 : g_respF% ICC_HSRE_SysRegWrite32_3352216733a79da7)
+    (h384 : g_respF% TLBIALLHIS_SysRegWrite32_3f104fb53eee9e89)
+    (h385 : g_respF% DBGWVR_SysRegWrite32_02f0bae942bffd2c)
+    (h386 : g_respF% HADFSR_SysRegWrite32_700a8776afbb1761)
+    (h387 : g_respF% PMEVTYPER_SysRegWrite32_fc6d24db3b587aa8)
+    (h388 : g_respF% PMINTENSET_SysRegWrite32_068b645854413351)
+    (h389 : g_respF% DBGBVR_SysRegWrite32_bf3ed59977f70f6c)
+    (h390 : g_respF% ATS1CPW_SysRegWrite32_c343c707514145e0)
+    (h391 : g_respF% DBGBXVR_SysRegWrite32_4720fe7969390f72)
+    (h392 : g_respF% ICH_LRC_SysRegWrite32_ed5a361acf9b81f0)
+    (h393 : g_respF% DVPRCTX_SysRegWrite32_60021502cabbda39)
+    (h394 : g_respF% DBGBXVR_SysRegWrite32_9d5393fe9638bbc0)
+    (h395 : g_respF% PMOVSR_SysRegWrite32_afe1ff69a9fde1bd)
+    (h396 : g_respF% DBGBXVR_SysRegWrite32_3d25e640561e27b0)
+    (h397 : g_respF% DTLBIASID_SysRegWrite32_58b10d925491a590)
+    (h398 : g_respF% AMEVTYPER1_SysRegWrite32_405b1a2a28f91a31)
+    (h399 : g_respF% TLBIALL_SysRegWrite32_b21af7f2b4a8cf08)
+    (h400 : g_respF% TTBCR2_SysRegWrite32_06c6fc8db37664f3)
+    (h401 : g_respF% CPPRCTX_SysRegWrite32_07d924e6f4753edc)
+    (h402 : g_respF% ICC_MCTLR_SysRegWrite32_c2e3c881e988dc90)
+    (h403 : g_respF% HPFAR_SysRegWrite32_8aeb6030fddd52c2)
+    (h404 : g_respF% CNTV_TVAL_SysRegWrite32_903e727583f63e89)
+    (h405 : g_respF% AMEVTYPER1_SysRegWrite32_5157ae2713cc2d9d)
+    (h406 : g_respF% DBGWVR_SysRegWrite32_605dd081b6345b68)
+    (h407 : g_respF% ICH_HCR_SysRegWrite32_391df800f72b5649)
+    (h408 : g_respF% DBGBCR_SysRegWrite32_c77332e4c2ad23f2)
+    (h409 : g_respF% DTLBIMVA_SysRegWrite32_4d3bdab2ea1d893d)
+    : g_respF% AArch32_AutoGen_SysRegWrite32 := by
+  intros; g_unfoldF AArch32_AutoGen_SysRegWrite32
+  g_replay #[7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 4]
+
+theorem AArch32_AutoGen_SysRegWrite64 (L : FLaws)
+    (h0 : g_respF% AMEVCNTR1_SysRegWrite64_18488936f5130285)
+    (h1 : g_respF% PAR_SysRegWrite64_867d7cbf8d644296)
+    (h2 : g_respF% AMEVCNTR1_SysRegWrite64_469c861805be726d)
+    (h3 : g_respF% TTBR1_SysRegWrite64_7d88e184b6073f76)
+    (h4 : g_respF% AMEVCNTR1_SysRegWrite64_4a0c18bf00eccda4)
+    (h5 : g_respF% AMEVCNTR1_SysRegWrite64_8ea485840df13e8b)
+    (h6 : g_respF% TTBR0_SysRegWrite64_c1a707eccbf8dd96)
+    (h7 : g_respF% AMEVCNTR0_SysRegWrite64_a509b10e64184e5e)
+    (h8 : g_respF% CNTHV_CVAL_SysRegWrite64_e72c3c45ec57bc51)
+    (h9 : g_respF% AMEVCNTR1_SysRegWrite64_a0a98205a8cc86f4)
+    (h10 : g_respF% AMEVCNTR1_SysRegWrite64_80489a0c42f5990f)
+    (h11 : g_respF% CNTHPS_CVAL_SysRegWrite64_34fa93164860ce59)
+    (h12 : g_respF% AMEVCNTR1_SysRegWrite64_6aa1c0a95da044bc)
+    (h13 : g_respF% CNTHP_CVAL_SysRegWrite64_558ce8493f8ab75e)
+    (h14 : g_respF% AMEVCNTR1_SysRegWrite64_9589f0d5bbc35480)
+    (h15 : g_respF% VTTBR_SysRegWrite64_ab86e13c6c48344f)
+    (h16 : g_respF% AMEVCNTR1_SysRegWrite64_06329c412b3ab5ff)
+    (h17 : g_respF% AMEVCNTR1_SysRegWrite64_1415f513493b61c8)
+    (h18 : g_respF% AMEVCNTR1_SysRegWrite64_3cf44094d12f6f9a)
+    (h19 : g_respF% AMEVCNTR0_SysRegWrite64_125e5d1a241e0a34)
+    (h20 : g_respF% AMEVCNTR1_SysRegWrite64_8a065d943b8f719e)
+    (h21 : g_respF% ICC_ASGI1R_SysRegWrite64_29140bc551f7529b)
+    (h22 : g_respF% CNTVOFF_SysRegWrite64_772809c07f941c73)
+    (h23 : g_respF% AMEVCNTR1_SysRegWrite64_caa18a28b827223b)
+    (h24 : g_respF% AMEVCNTR1_SysRegWrite64_ec5133758c2bd694)
+    (h25 : g_respF% PMCCNTR_SysRegWrite64_51a4ab1690d771a1)
+    (h26 : g_respF% AMEVCNTR1_SysRegWrite64_683d5eccd985c418)
+    (h27 : g_respF% AMEVCNTR1_SysRegWrite64_8df7cb996ace4301)
+    (h28 : g_respF% AMEVCNTR0_SysRegWrite64_00363288e0ffc481)
+    (h29 : g_respF% ICC_SGI1R_SysRegWrite64_e5d73969c7266f22)
+    (h30 : g_respF% HTTBR_SysRegWrite64_3e34efab7aaa3ec6)
+    (h31 : g_respF% AMEVCNTR0_SysRegWrite64_ffac5e218d5b074d)
+    (h32 : g_respF% ICC_SGI0R_SysRegWrite64_3055f033253258da)
+    : g_respF% AArch32_AutoGen_SysRegWrite64 := by
+  intros; g_unfoldF AArch32_AutoGen_SysRegWrite64
+  g_replay #[7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7, 4, 7,
+    4, 7, 4, 7, 4, 18]
+
+theorem AArch32_BreakpointMatch (L : FLaws)
+    (h0 : g_respF% AArch32_StateMatch)
+    (h1 : g_respF% S1TranslationRegime__1)
+    (h2 : g_respF% ELUsingAArch32)
+    (h3 : g_respF% ConstrainUnpredictableBool)
+    (h4 : g_respF% NumBreakpointsImplemented)
+    (h5 : g_respF% AArch32_BreakpointValueMatch)
+    (h6 : g_respF% DBGBCR_read)
+    : g_respF% AArch32_BreakpointMatch := by
+  intros; g_unfoldF AArch32_BreakpointMatch
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6, 4, 6, 61, 6, 4, 6,
+    61, 6, 4, 2, 2, 6, 4, 2, 2, 2, 6, 4, 2, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 48, 48, 2, 2, 6, 7, 6, 4,
+    2, 2, 6, 7, 4, 1, 6, 7, 4, 1, 1, 1, 6, 7, 6, 4, 1, 1, 6, 7, 6, 7, 4, 1, 6, 7, 4, 1, 1, 1, 2, 2,
+    1]
+
+theorem AArch32_BreakpointValueMatch (L : FLaws)
+    (h0 : g_respF% DBGBVR_read)
+    (h1 : g_respF% ELUsingAArch32)
+    (h2 : g_respF% EL2Enabled)
+    (h3 : g_respF% ConstrainUnpredictableBool)
+    (h4 : g_respF% NumBreakpointsImplemented)
+    (h5 : g_respF% AArch32_ReservedBreakpointType)
+    (h6 : g_respF% ConstrainUnpredictableInteger)
+    (h7 : g_respF% Have16bitVMID)
+    (h8 : g_respF% CONTEXTIDR_read)
+    (h9 : g_respF% VTTBR_EL2_read)
+    (h10 : g_respF% DBGBXVR_read)
+    (h11 : g_respF% undefined_Constraint)
+    (h12 : g_respF% DBGBCR_read)
+    : g_respF% AArch32_BreakpointValueMatch := by
+  intros; g_unfoldF AArch32_BreakpointValueMatch
+  g_replay #[49, 2, 28, 28, 37, 54, 37, 4, 28, 37, 4, 28, 29, 28, 37, 4, 28, 37, 4, 48, 48, 2, 2,
+    28, 37, 61, 2, 0, 31, 29, 28, 50, 3, 3, 31, 48, 48, 2, 28, 37, 61, 28, 37, 4, 29, 31, 28, 37,
+    4, 2, 28, 37, 4, 2, 2, 29, 31, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 29, 31, 2, 2, 28, 29,
+    2, 28, 37, 61, 28, 37, 4, 2, 2, 28, 37, 4, 28, 31, 31, 29, 28, 37, 52, 28, 31, 29, 28, 37, 4,
+    28, 37, 4, 31, 31, 31, 28, 29, 28, 28, 37, 54, 37, 55, 28, 28, 37, 54, 37, 55, 28, 37, 4, 28,
+    29, 28, 37, 52, 2, 28, 37, 4, 2, 31, 28, 28, 37, 4, 28, 31, 29, 31, 28, 37, 52, 31, 29, 28, 37,
+    4, 2, 28, 37, 4, 2, 31, 28, 37, 4, 2, 28, 37, 4, 2, 31, 28, 37, 52, 28, 31, 2, 0, 2, 0, 31, 29,
+    28, 37, 4, 3, 28, 31, 3, 29, 28, 31, 3, 28, 28, 37, 52, 31, 3, 29, 28, 37, 52, 28, 31, 2, 0, 2,
+    0, 29, 28, 37, 4, 28, 37, 52, 31, 31, 29, 28, 28, 37, 4, 31, 3, 28, 31, 3, 29, 28, 37, 4, 3,
+    28, 31, 3, 31, 2, 2, 2, 31, 29, 28, 28, 37, 4, 29, 50, 31, 3, 3]
+
+theorem AArch32_CallHypervisor (L : FLaws)
+    (h0 : g_respF% AArch64_CallHypervisor)
+    (h1 : g_respF% HaveEL)
+    (h2 : g_respF% ELUsingAArch32)
+    (h3 : g_respF% AArch32_TakeHVCException)
+    : g_respF% AArch32_CallHypervisor := by
+  intros; g_unfoldF AArch32_CallHypervisor
+  g_replay #[6, 4, 6, 61, 6, 4, 7, 4, 4]
+
+theorem AArch32_CallSupervisor (L : FLaws)
+    (h0 : g_respF% AArch32_CurrentCond)
+    (h1 : g_respF% AArch32_TakeSVCException)
+    (h2 : g_respF% AArch32_GeneralExceptionsToAArch64)
+    (h3 : g_respF% AArch64_CallSupervisor)
+    (h4 : g_respF% __UNKNOWN_bits)
+    : g_respF% AArch32_CallSupervisor := by
+  intros; g_unfoldF AArch32_CallSupervisor
+  g_replay #[2, 6, 4, 6, 7, 4, 1, 6, 4, 7, 4, 4]
+
+theorem AArch32_CheckAdvSIMDOrFPEnabled (L : FLaws)
+    (h0 : g_respF% CurrentSecurityState)
+    (h1 : g_respF% AArch64_CheckFPAdvSIMDEnabled)
+    (h2 : g_respF% CPACR_read__1)
+    (h3 : g_respF% HaveEL)
+    (h4 : g_respF% ELUsingAArch32)
+    (h5 : g_respF% __IMPDEF_bits)
+    (h6 : g_respF% EL2Enabled)
+    (h7 : g_respF% ConstrainUnpredictableBool)
+    (h8 : g_respF% AArch64_CheckFPEnabled)
+    (h9 : g_respF% FPEXC_read)
+    (h10 : g_respF% AArch32_CheckFPAdvSIMDTrap)
+    : g_respF% AArch32_CheckAdvSIMDOrFPEnabled := by
+  intros; g_unfoldF AArch32_CheckAdvSIMDOrFPEnabled
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 52, 6, 1, 2, 0, 7, 6, 4, 6, 1, 7, 1,
+    6, 4, 6, 1, 7, 6, 52, 1, 1, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 7, 6, 4, 4, 6, 6, 52, 6, 1, 2, 0, 2,
+    0, 2, 0, 7, 6, 4, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 6, 6, 4, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6,
+    1, 3, 7, 6, 7, 6, 52, 1, 1, 2, 0, 4, 7, 6, 6, 4, 7, 18, 1, 3, 3, 6, 4, 2, 6, 4, 2, 6, 6, 4, 2,
+    0, 7, 6, 4, 1, 1, 7, 6, 4, 3, 6, 1, 3, 6, 7, 6, 52, 2, 6, 52, 2, 1, 1, 48, 48, 6, 52, 2, 0, 6,
+    7, 6, 4, 1, 1, 2, 0, 4, 7, 6, 18, 3, 3, 7, 6, 2, 0, 6, 6, 54, 55, 6, 48, 70, 11, 71, 47, 47, 1,
+    11, 71, 47, 47, 6, 52, 2, 1, 11, 71, 47, 47, 4, 0, 1, 2, 7, 18, 1, 7, 6, 18, 3, 3, 3, 3]
+
+theorem AArch32_CheckAdvSIMDOrFPRegisterTraps (L : FLaws)
+    (h0 : g_respF% HCR_read)
+    (h1 : g_respF% ELUsingAArch32)
+    (h2 : g_respF% AArch64_AArch32SystemAccessTrap)
+    (h3 : g_respF% EL2Enabled)
+    (h4 : g_respF% AArch32_SystemAccessTrap)
+    : g_respF% AArch32_CheckAdvSIMDOrFPRegisterTraps := by
+  intros; g_unfoldF AArch32_CheckAdvSIMDOrFPRegisterTraps
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 52, 6, 1, 7, 4, 1, 7, 6, 4, 6, 7, 6, 4, 1, 6, 52, 1,
+    6, 4, 6, 7, 6, 4, 1, 6, 52, 1, 7, 6, 4, 7, 4, 4, 1, 1]
+
+theorem AArch32_CheckBreakpoint (L : FLaws)
+    (h0 : g_respF% AArch32_BreakpointMatch)
+    (h1 : g_respF% Halt)
+    (h2 : g_respF% S1TranslationRegime__1)
+    (h3 : g_respF% ELUsingAArch32)
+    (h4 : g_respF% HaltOnBreakpointOrWatchpoint)
+    (h5 : g_respF% NumBreakpointsImplemented)
+    : g_respF% AArch32_CheckBreakpoint := by
+  intros; g_unfoldF AArch32_CheckBreakpoint
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6, 4, 6, 61, 6, 61, 2, 2, 2, 6, 4, 6,
+    2, 2, 2, 6, 46, 2, 48, 48, 6, 61, 6, 4, 2, 2, 2, 2, 6, 1, 2, 1, 2, 1, 48, 48, 6, 7, 4, 1, 7, 2,
+    6, 4, 1, 2, 1]
+
+theorem AArch32_CheckCP15InstrCoarseTraps (L : FLaws)
+    (h0 : g_respF% HSTR_read)
+    (h1 : g_respF% AArch64_CheckCP15InstrCoarseTraps)
+    (h2 : g_respF% HCR_read)
+    (h3 : g_respF% ELUsingAArch32)
+    (h4 : g_respF% AArch64_AArch32SystemAccessTrap)
+    (h5 : g_respF% EL2Enabled)
+    (h6 : g_respF% AArch32_SystemAccessTrap)
+    (h7 : g_respF% __IMPDEF_boolean)
+    : g_respF% AArch32_CheckCP15InstrCoarseTraps := by
+  intros; g_unfoldF AArch32_CheckCP15InstrCoarseTraps
+  g_replay #[6, 6, 54, 55, 6, 6, 52, 6, 1, 7, 6, 4, 6, 1, 7, 1, 6, 4, 7, 6, 4, 1, 1, 1, 2, 0, 2, 6,
+    6, 52, 6, 1, 2, 0, 7, 4, 1, 7, 6, 1, 3, 6, 6, 52, 1, 3, 7, 2, 6, 61, 6, 2, 0, 7, 1, 6, 4, 6, 1,
+    6, 1, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 7, 6, 6, 52, 6, 1, 7, 4, 1, 2, 0, 6, 4, 7, 4, 4, 7, 6, 18,
+    3, 3, 1, 1, 7, 6, 4, 3, 3]
+
+theorem AArch32_CheckDebug (L : FLaws)
+    (h0 : g_respF% AArch32_CheckBreakpoint)
+    (h1 : g_respF% AArch32_CheckVectorCatch)
+    (h2 : g_respF% AArch32_CheckWatchpoint)
+    (h3 : g_respF% HaltOnBreakpointOrWatchpoint)
+    (h4 : g_respF% NoFault__1)
+    (h5 : g_respF% AArch32_GenerateDebugExceptions)
+    (h6 : g_respF% ConstrainUnpredictableBool)
+    (h7 : g_respF% DBGDSCRext_read)
+    : g_respF% AArch32_CheckDebug := by
+  intros; g_unfoldF AArch32_CheckDebug
+  g_replay #[6, 4, 2, 2, 6, 6, 4, 7, 6, 4, 1, 1, 6, 4, 6, 4, 6, 7, 4, 1, 6, 7, 7, 4, 7, 4, 1, 1, 7,
+    4, 1]
+
+theorem AArch32_CheckFPAdvSIMDTrap (L : FLaws)
+    (h0 : g_respF% CurrentSecurityState)
+    (h1 : g_respF% ExceptionSyndrome)
+    (h2 : g_respF% AArch32_TakeHypTrapException__1)
+    (h3 : g_respF% HaveEL)
+    (h4 : g_respF% ELUsingAArch32)
+    (h5 : g_respF% EL3SDDUndef)
+    (h6 : g_respF% HCPTR_read)
+    (h7 : g_respF% EL2Enabled)
+    (h8 : g_respF% AArch32_TakeUndefInstrException__1)
+    (h9 : g_respF% undefined_SecurityState)
+    (h10 : g_respF% undefined_ExceptionRecord)
+    (h11 : g_respF% ConditionSyndrome)
+    (h12 : g_respF% AArch64_CheckFPAdvSIMDTrap)
+    (h13 : g_respF% EL3SDDUndefPriority)
+    (h14 : g_respF% AArch64_AdvSIMDFPAccessTrap)
+    : g_respF% AArch32_CheckFPAdvSIMDTrap := by
+  intros; g_unfoldF AArch32_CheckFPAdvSIMDTrap
+  g_replay #[6, 6, 54, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 4, 6, 6, 4, 7, 6, 4, 1, 1, 7, 4, 6,
+    6, 4, 2, 0, 2, 0, 7, 4, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 6, 6, 4, 1, 3, 6, 1, 3, 2, 0, 6, 4,
+    6, 6, 4, 1, 2, 0, 6, 6, 4, 7, 6, 4, 1, 1, 7, 6, 52, 7, 6, 4, 7, 18, 4, 1, 1, 7, 6, 6, 4, 2, 6,
+    4, 2, 6, 6, 4, 7, 4, 1, 6, 7, 6, 52, 2, 6, 52, 2, 1, 1, 48, 48, 7, 6, 4, 2, 6, 4, 2, 2, 6, 52,
+    7, 4, 4, 1, 3, 3, 7, 6, 18, 3, 3]
+
+theorem AArch32_CheckForSMCUndefOrTrap (L : FLaws)
+    (h0 : g_respF% AArch64_CheckForSMCUndefOrTrap)
+    (h1 : g_respF% ExceptionSyndrome)
+    (h2 : g_respF% AArch32_TakeHypTrapException__1)
+    (h3 : g_respF% HCR_read)
+    (h4 : g_respF% HaveEL)
+    (h5 : g_respF% ELUsingAArch32)
+    (h6 : g_respF% EL2Enabled)
+    (h7 : g_respF% undefined_ExceptionRecord)
+    : g_respF% AArch32_CheckForSMCUndefOrTrap := by
+  intros; g_unfoldF AArch32_CheckForSMCUndefOrTrap
+  g_replay #[6, 6, 54, 4, 6, 6, 54, 55, 6, 6, 4, 6, 1, 7, 1, 6, 52, 1, 2, 0, 6, 6, 4, 7, 6, 4, 1,
+    1, 7, 4, 6, 6, 4, 2, 0, 7, 6, 4, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 6, 4, 4, 1, 7, 6, 18, 3,
+    3]
+
+theorem AArch32_CheckForSVCTrap (L : FLaws)
+    (h0 : g_respF% ExceptionSyndrome)
+    (h1 : g_respF% HaveFGTExt)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% ELUsingAArch32)
+    (h4 : g_respF% EL2Enabled)
+    (h5 : g_respF% ThisInstrAddr)
+    (h6 : g_respF% undefined_ExceptionRecord)
+    (h7 : g_respF% AArch64_TakeException)
+    : g_respF% AArch32_CheckForSVCTrap := by
+  intros; g_unfoldF AArch32_CheckForSVCTrap
+  g_replay #[6, 6, 54, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 6, 7, 2, 6, 52, 6, 7, 6, 4, 6, 1, 2, 0,
+    2, 0, 7, 6, 52, 6, 52, 6, 1, 7, 6, 4, 6, 1, 7, 1, 6, 52, 1, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3,
+    7, 6, 4, 3, 6, 1, 3, 1, 2, 0, 1, 7, 6, 6, 4, 2, 2, 2, 6, 4, 2, 4, 3, 3, 1, 2, 1]
+
+theorem AArch32_CheckForWFxTrap (L : FLaws)
+    (h0 : g_respF% AArch64_CheckForWFxTrap)
+    (h1 : g_respF% AArch32_TakeMonitorTrapException)
+    (h2 : g_respF% ExceptionSyndrome)
+    (h3 : g_respF% SCTLR_read__2)
+    (h4 : g_respF% AArch32_TakeHypTrapException__1)
+    (h5 : g_respF% HCR_read)
+    (h6 : g_respF% HaveEL)
+    (h7 : g_respF% ELUsingAArch32)
+    (h8 : g_respF% EL2Enabled)
+    (h9 : g_respF% AArch64_WFxTrap)
+    (h10 : g_respF% AArch32_TakeUndefInstrException)
+    (h11 : g_respF% undefined_ExceptionRecord)
+    (h12 : g_respF% ConditionSyndrome)
+    : g_respF% AArch32_CheckForWFxTrap := by
+  intros; g_unfoldF AArch32_CheckForWFxTrap
+  g_replay #[6, 6, 54, 4, 6, 4, 6, 61, 6, 4, 7, 4, 2, 6, 6, 54, 55, 2, 6, 7, 6, 7, 6, 4, 1, 6, 4,
+    1, 2, 1, 7, 6, 7, 6, 4, 1, 6, 4, 1, 2, 1, 7, 6, 7, 6, 52, 1, 6, 52, 1, 2, 1, 1, 7, 6, 2, 0, 2,
+    0, 7, 6, 52, 1, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 2, 0, 7, 4, 7, 6, 4, 2, 6,
+    4, 2, 2, 4, 4, 7, 6, 4, 3, 3, 1]
+
+theorem AArch32_CheckITEnabled (L : FLaws)
+    (h0 : g_respF% HSCTLR_read)
+    (h1 : g_respF% AArch32_MemSingle_read)
+    (h2 : g_respF% undefined_AccessDescriptor)
+    (h3 : g_respF% CreateAccDescIFetch)
+    (h4 : g_respF% SCTLR_read__2)
+    (h5 : g_respF% NextInstrAddr)
+    (h6 : g_respF% ELUsingAArch32)
+    (h7 : g_respF% SCTLR_read__1)
+    : g_respF% AArch32_CheckITEnabled := by
+  intros; g_unfoldF AArch32_CheckITEnabled
+  g_replay #[6, 6, 54, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 7, 6, 4, 2, 1, 6, 4,
+    7, 6, 4, 1, 6, 4, 1, 7, 2, 0, 6, 4, 2, 6, 4, 6, 4, 7, 18, 1, 7, 6, 18, 3, 3, 1]
+
+theorem AArch32_CheckIllegalState (L : FLaws)
+    (h0 : g_respF% AArch32_GeneralExceptionsToAArch64)
+    (h1 : g_respF% AArch32_EnterHypMode)
+    (h2 : g_respF% AArch64_CheckIllegalState)
+    (h3 : g_respF% ExceptionSyndrome)
+    (h4 : g_respF% HCR_read)
+    (h5 : g_respF% EL2Enabled)
+    (h6 : g_respF% AArch32_TakeUndefInstrException)
+    (h7 : g_respF% ThisInstrAddr)
+    (h8 : g_respF% undefined_ExceptionRecord)
+    : g_respF% AArch32_CheckIllegalState := by
+  intros; g_unfoldF AArch32_CheckIllegalState
+  g_replay #[6, 4, 6, 55, 6, 55, 6, 4, 7, 4, 6, 52, 7, 6, 6, 52, 6, 1, 2, 0, 7, 6, 4, 1, 1, 7, 6,
+    4, 3, 6, 1, 3, 6, 4, 2, 6, 6, 52, 6, 1, 1, 7, 6, 4, 6, 52, 7, 4, 4, 4, 1]
+
+theorem AArch32_CheckPCAlignment (L : FLaws)
+    (h0 : g_respF% AArch32_Abort)
+    (h1 : g_respF% AArch32_GeneralExceptionsToAArch64)
+    (h2 : g_respF% CreateAccDescIFetch)
+    (h3 : g_respF% NoFault__1)
+    (h4 : g_respF% ThisInstrAddr)
+    (h5 : g_respF% CurrentInstrSet)
+    (h6 : g_respF% AArch64_PCAlignmentFault)
+    : g_respF% AArch32_CheckPCAlignment := by
+  intros; g_unfoldF AArch32_CheckPCAlignment
+  g_replay #[6, 4, 6, 6, 4, 6, 1, 6, 1, 1, 7, 6, 4, 2, 0, 6, 4, 6, 4, 2, 4, 7, 6, 4, 3, 3, 1]
+
+theorem AArch32_CheckSETENDEnabled (L : FLaws)
+    (h0 : g_respF% HSCTLR_read)
+    (h1 : g_respF% SCTLR_read__2)
+    (h2 : g_respF% ELUsingAArch32)
+    (h3 : g_respF% SCTLR_read__1)
+    : g_respF% AArch32_CheckSETENDEnabled := by
+  intros; g_unfoldF AArch32_CheckSETENDEnabled
+  g_replay #[6, 6, 54, 55, 6, 52, 6, 7, 6, 4, 2, 1, 6, 4, 7, 6, 4, 1, 6, 4, 1, 2, 0, 2, 1, 7, 6,
+    18, 3, 3]
+
+theorem AArch32_CheckTimerConditions (L : FLaws)
+    (h0 : g_respF% CNTP_CVAL_NS_read)
+    (h1 : g_respF% CNTHP_CTL_read)
+    (h2 : g_respF% CNTHP_CVAL_read)
+    (h3 : g_respF% CNTP_CTL_write)
+    (h4 : g_respF% CNTHP_CTL_write)
+    (h5 : g_respF% HaveEL)
+    (h6 : g_respF% IsTimerConditionMet)
+    (h7 : g_respF% CNTP_CVAL_read)
+    (h8 : g_respF% CNTP_CTL_NS_read)
+    (h9 : g_respF% HaveAArch64)
+    (h10 : g_respF% CNTP_CTL_NS_write)
+    (h11 : g_respF% CNTP_CTL_read)
+    : g_respF% AArch32_CheckTimerConditions := by
+  intros; g_unfoldF AArch32_CheckTimerConditions
+  g_replay #[6, 55, 2, 6, 4, 6, 61, 6, 4, 6, 7, 6, 52, 6, 7, 6, 52, 6, 52, 6, 4, 2, 6, 52, 6, 5, 1,
+    1, 6, 4, 7, 6, 4, 6, 4, 6, 4, 2, 6, 4, 6, 4, 1, 1, 6, 4, 7, 6, 4, 6, 4, 6, 4, 2, 6, 4, 6, 4, 1,
+    1, 6, 6, 4, 7, 6, 4, 1, 1, 6, 7, 6, 4, 6, 4, 6, 4, 2, 6, 4, 6, 4, 1, 1, 6, 52, 7, 6, 52, 6, 52,
+    6, 52, 6, 4, 6, 52, 5, 1]
+
+theorem AArch32_CheckVectorCatch (L : FLaws)
+    (h0 : g_respF% S1TranslationRegime__1)
+    (h1 : g_respF% AArch32_VCRMatch)
+    (h2 : g_respF% ELUsingAArch32)
+    (h3 : g_respF% ConstrainUnpredictableBool)
+    : g_respF% AArch32_CheckVectorCatch := by
+  intros; g_unfoldF AArch32_CheckVectorCatch
+  g_replay #[6, 4, 6, 4, 6, 61, 2, 6, 4, 6, 7, 4, 1, 6, 7, 4, 1, 2, 1]
+
+theorem AArch32_CheckWatchpoint (L : FLaws)
+    (h0 : g_respF% Halt)
+    (h1 : g_respF% S1TranslationRegime__1)
+    (h2 : g_respF% ELUsingAArch32)
+    (h3 : g_respF% NumWatchpointsImplemented)
+    (h4 : g_respF% HaltOnBreakpointOrWatchpoint)
+    (h5 : g_respF% AArch32_WatchpointMatch)
+    (h6 : g_respF% __IMPDEF_boolean)
+    : g_respF% AArch32_CheckWatchpoint := by
+  intros; g_unfoldF AArch32_CheckWatchpoint
+  g_replay #[49, 28, 28, 37, 54, 37, 55, 28, 37, 4, 28, 37, 4, 28, 37, 61, 2, 2, 0, 2, 28, 37, 4,
+    28, 2, 2, 2, 28, 45, 2, 2, 28, 37, 61, 28, 37, 4, 2, 28, 31, 2, 31, 2, 31, 28, 29, 37, 4, 31,
+    29, 2, 28, 37, 5, 28, 37, 4, 31, 2, 31, 29, 28, 29, 50, 28, 37, 4, 29, 50, 31, 3, 28, 29, 50,
+    31, 3]
+
+theorem AArch32_ClearEventCounters (L : FLaws)
+    (h0 : g_respF% AArch64_ClearEventCounters)
+    (h1 : g_respF% HaveAArch64)
+    (h2 : g_respF% PMEVCNTR_set)
+    (h3 : g_respF% AArch32_GetNumEventCountersAccessible)
+    : g_respF% AArch32_ClearEventCounters := by
+  intros; g_unfoldF AArch32_ClearEventCounters
+  g_replay #[6, 4, 7, 4, 6, 4, 7, 2, 2, 2, 6, 46, 6, 61, 6, 61, 6, 4, 2, 1, 2, 1, 1]
+
 theorem AArch32_CommonFaultStatus (L : FLaws)
     (h0 : g_respF% IsAsyncAbort__1)
     (h1 : g_respF% IsExternalAbort__1)
@@ -346,6 +1667,58 @@ theorem AArch32_CurrentCond (L : FLaws)
     : g_respF% AArch32_CurrentCond := by
   intros; g_unfoldF AArch32_CurrentCond
   g_replay #[52]
+
+theorem AArch32_DC (L : FLaws)
+    (h0 : g_respF% undefined_CacheRecord)
+    (h1 : g_respF% AArch32_Abort)
+    (h2 : g_respF% __IMPDEF_integer)
+    (h3 : g_respF% DCInstNeedsTranslation)
+    (h4 : g_respF% CACHE_OP)
+    (h5 : g_respF% CreateAccDescDC)
+    (h6 : g_respF% HCR_read)
+    (h7 : g_respF% ELUsingAArch32)
+    (h8 : g_respF% DecodeSW)
+    (h9 : g_respF% AArch32_TranslateAddress)
+    (h10 : g_respF% EL2Enabled)
+    (h11 : g_respF% ASID_read)
+    (h12 : g_respF% __UNKNOWN_Shareability)
+    (h13 : g_respF% __UNKNOWN_FullAddress)
+    (h14 : g_respF% SecurityStateAtEL)
+    (h15 : g_respF% VMID_read)
+    : g_respF% AArch32_DC := by
+  intros; g_unfoldF AArch32_DC
+  g_replay #[6, 6, 54, 4, 2, 2, 2, 2, 6, 52, 6, 4, 2, 7, 2, 6, 4, 48, 48, 2, 2, 2, 6, 2, 0, 2, 0,
+    7, 6, 4, 6, 1, 2, 0, 7, 1, 6, 4, 7, 6, 4, 6, 1, 7, 1, 6, 4, 6, 4, 1, 1, 7, 6, 6, 52, 6, 1, 7,
+    1, 6, 52, 6, 52, 1, 3, 6, 1, 3, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 6, 52, 1, 3, 6, 1, 3, 2, 4, 6, 4,
+    6, 7, 6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 7, 2, 6, 4, 2, 1, 2, 1, 2, 1, 6, 52, 6, 7, 2, 6, 4, 2, 1,
+    2, 1, 6, 4, 2, 2, 6, 7, 6, 4, 2, 6, 6, 52, 6, 1, 1, 6, 61, 6, 61, 2, 1, 1, 48, 48, 2, 2, 2, 6,
+    7, 2, 6, 4, 6, 4, 2, 0, 2, 2, 1, 7, 6, 4, 3, 3, 6, 4, 2, 6, 4, 2, 1, 6, 2, 0, 2, 0, 7, 6, 4, 6,
+    1, 2, 0, 7, 1, 6, 4, 7, 6, 4, 6, 4, 1, 1, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 1, 7, 6, 4, 3, 6,
+    1, 3, 7, 6, 6, 52, 1, 3, 6, 1, 3, 2, 4]
+
+theorem AArch32_DTLBI_ALL (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_DTLBI_ALL := by
+  intros; g_unfoldF AArch32_DTLBI_ALL
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2,
+    2, 6, 4, 2, 1]
+
+theorem AArch32_DTLBI_ASID (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_DTLBI_ASID := by
+  intros; g_unfoldF AArch32_DTLBI_ASID
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2,
+    2, 2, 2, 6, 4, 2, 1]
+
+theorem AArch32_DTLBI_VA (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_DTLBI_VA := by
+  intros; g_unfoldF AArch32_DTLBI_VA
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 6, 4, 2, 1]
 
 theorem AArch32_DefaultTEXDecode (L : FLaws)
     (h0 : g_respF% undefined_MemoryAttributes)
@@ -368,12 +1741,70 @@ theorem AArch32_EL2Enabled (L : FLaws)
   intros; g_unfoldF AArch32_EL2Enabled
   g_replay #[7, 6, 6, 4, 7, 4, 1, 7, 1, 6, 4, 7, 6, 52, 1, 4, 4]
 
+theorem AArch32_ESBOperation (L : FLaws)
+    (h0 : g_respF% CurrentSecurityState)
+    (h1 : g_respF% IsSynchronizablePhysicalSErrorPending)
+    (h2 : g_respF% AArch64_ESBOperation)
+    (h3 : g_respF% ExternalDebugInterruptsDisabled)
+    (h4 : g_respF% HCR_read)
+    (h5 : g_respF% HaveEL)
+    (h6 : g_respF% ELUsingAArch32)
+    (h7 : g_respF% ELFromM32)
+    (h8 : g_respF% AArch32_PhysicalSErrorSyndrome)
+    (h9 : g_respF% EL2Enabled)
+    (h10 : g_respF% DISR_write)
+    (h11 : g_respF% EffectiveEA)
+    (h12 : g_respF% Halted)
+    : g_respF% AArch32_ESBOperation := by
+  intros; g_unfoldF AArch32_ESBOperation
+  g_replay #[6, 6, 54, 55, 6, 6, 52, 6, 1, 7, 6, 4, 1, 1, 6, 2, 0, 7, 6, 4, 1, 1, 7, 6, 4, 3, 6, 1,
+    3, 6, 7, 6, 52, 6, 1, 7, 1, 6, 52, 1, 1, 6, 2, 0, 7, 6, 4, 1, 1, 7, 6, 4, 3, 6, 1, 3, 6, 7, 6,
+    4, 2, 1, 1, 7, 4, 6, 6, 4, 2, 0, 7, 6, 4, 1, 1, 7, 6, 4, 3, 6, 1, 3, 6, 6, 52, 6, 1, 2, 0, 2,
+    0, 7, 6, 4, 6, 1, 7, 1, 6, 4, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 1, 3, 6, 6, 52, 1, 3, 6, 6, 54,
+    55, 6, 7, 1, 6, 7, 1, 6, 52, 1, 2, 1, 6, 6, 54, 55, 6, 4, 6, 7, 1, 7, 6, 52, 6, 1, 7, 6, 4, 6,
+    1, 7, 1, 6, 4, 6, 1, 7, 6, 4, 1, 1, 1, 7, 1, 6, 52, 1, 6, 52, 2, 6, 4, 48, 48, 2, 6, 6, 4, 7,
+    1, 4, 2, 6, 7, 4, 1, 7, 2, 2, 6, 4, 2, 6, 4, 1, 1]
+
 theorem AArch32_EncodeAsyncErrorSyndrome (L : FLaws)
     (h0 : g_respF% Unreachable)
     : g_respF% AArch32_EncodeAsyncErrorSyndrome := by
   intros; g_unfoldF AArch32_EncodeAsyncErrorSyndrome
   g_replay #[48, 48, 1, 48, 1, 48, 1, 48, 1, 48, 6, 4, 6, 54, 55, 48, 6, 4, 6, 54, 55, 48, 6, 4, 6,
     54, 55]
+
+theorem AArch32_EncodePARLD (L : FLaws)
+    (h0 : g_respF% AArch32_PARFaultStatusLD)
+    (h1 : g_respF% __IMPDEF_bit)
+    (h2 : g_respF% __IMPDEF_bits)
+    (h3 : g_respF% PAR_read)
+    (h4 : g_respF% __UNKNOWN_bit)
+    (h5 : g_respF% EncodePARAttrs)
+    (h6 : g_respF% ReportedPARShareability)
+    (h7 : g_respF% ReportedPARAttrs)
+    (h8 : g_respF% PAR_write)
+    : g_respF% AArch32_EncodePARLD := by
+  intros; g_unfoldF AArch32_EncodePARLD
+  g_replay #[7, 6, 6, 54, 55, 6, 7, 4, 2, 1, 2, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6,
+    4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4,
+    6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 4]
+
+theorem AArch32_EncodePARSD (L : FLaws)
+    (h0 : g_respF% AArch32_PARFaultStatusSD)
+    (h1 : g_respF% AArch32_ReportedInnerAttrs)
+    (h2 : g_respF% __IMPDEF_bit)
+    (h3 : g_respF% __IMPDEF_bits)
+    (h4 : g_respF% PAR_read)
+    (h5 : g_respF% __UNKNOWN_bit)
+    (h6 : g_respF% AArch32_ReportedOuterAttrs)
+    (h7 : g_respF% ReportedPARShareability)
+    (h8 : g_respF% PAR_write)
+    (h9 : g_respF% AArch32_PAROuterAttrs)
+    (h10 : g_respF% AArch32_PARInnerAttrs)
+    : g_respF% AArch32_EncodePARSD := by
+  intros; g_unfoldF AArch32_EncodePARSD
+  g_replay #[2, 7, 2, 6, 6, 54, 55, 6, 7, 4, 2, 1, 2, 2, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4,
+    6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4,
+    6, 4, 6, 4, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 4, 4]
 
 theorem AArch32_EnterHypMode (L : FLaws)
     (h0 : g_respF% AArch32_ReportHypEntry)
@@ -533,6 +1964,30 @@ theorem AArch32_ExceptionClass (L : FLaws)
     6, 4, 1, 48, 6, 4, 1, 48, 6, 4, 1, 48, 48, 6, 7, 6, 52, 1, 1, 2, 2, 6, 6, 54, 55, 6, 7, 6, 4,
     2, 1, 1, 1]
 
+theorem AArch32_ExceptionReturn (L : FLaws)
+    (h0 : g_respF% BranchTo)
+    (h1 : g_respF% AArch32_CurrentCond)
+    (h2 : g_respF% __UNKNOWN_bits)
+    (h3 : g_respF% SetPSTATEFromPSR)
+    (h4 : g_respF% SendEventLocal)
+    (h5 : g_respF% CheckExceptionCatch)
+    : g_respF% AArch32_ExceptionReturn := by
+  intros; g_unfoldF AArch32_ExceptionReturn
+  g_replay #[2, 2, 6, 5, 6, 4, 2, 6, 4, 6, 52, 6, 7, 6, 4, 2, 1, 6, 52, 2, 1, 6, 4, 2, 6, 4, 4]
+
+theorem AArch32_ExclusiveMonitorsPass (L : FLaws)
+    (h0 : g_respF% IsExclusiveLocal)
+    (h1 : g_respF% AArch32_Abort)
+    (h2 : g_respF% AArch32_IsExclusiveVA)
+    (h3 : g_respF% AlignmentFault)
+    (h4 : g_respF% AArch32_TranslateAddress)
+    (h5 : g_respF% IsExclusiveGlobal)
+    (h6 : g_respF% CreateAccDescExLDST)
+    : g_respF% AArch32_ExclusiveMonitorsPass := by
+  intros; g_unfoldF AArch32_ExclusiveMonitorsPass
+  g_replay #[2, 2, 6, 4, 2, 2, 0, 6, 4, 7, 1, 6, 4, 2, 0, 6, 4, 2, 7, 4, 1, 7, 6, 4, 3, 3, 7, 6, 6,
+    4, 4, 3, 3]
+
 theorem AArch32_FPTrappedException (L : FLaws)
     (h0 : g_respF% FPEXC_write)
     (h1 : g_respF% AArch64_FPTrappedException)
@@ -560,6 +2015,21 @@ theorem AArch32_FaultSyndrome (L : FLaws)
   g_replay #[6, 61, 2, 2, 6, 6, 4, 7, 4, 1, 6, 7, 6, 4, 6, 4, 2, 1, 1, 6, 7, 6, 6, 4, 6, 1, 7, 6,
     4, 6, 1, 7, 1, 6, 4, 6, 1, 6, 1, 7, 4, 1, 1, 2, 2, 7, 2, 1, 7, 6, 4, 2, 1, 6, 7, 4, 1, 7, 6, 4,
     2, 1, 2, 1, 1, 6, 4, 2, 2, 6, 4, 2, 1]
+
+theorem AArch32_FullTranslate (L : FLaws)
+    (h0 : g_respF% AArch32_S1TranslateLD)
+    (h1 : g_respF% TTBCR_read)
+    (h2 : g_respF% AArch32_S1TranslateSD)
+    (h3 : g_respF% TranslationRegime)
+    (h4 : g_respF% NoFault__1)
+    (h5 : g_respF% EL2Enabled)
+    (h6 : g_respF% AArch32_S2Translate)
+    (h7 : g_respF% undefined_AddressDescriptor)
+    (h8 : g_respF% CreateFaultyAddressDescriptor)
+    : g_respF% AArch32_FullTranslate := by
+  intros; g_unfoldF AArch32_FullTranslate
+  g_replay #[6, 4, 6, 4, 6, 6, 54, 4, 6, 7, 1, 6, 4, 1, 6, 7, 6, 4, 48, 48, 2, 2, 1, 6, 4, 48, 48,
+    2, 2, 1, 48, 48, 7, 4, 6, 7, 4, 1, 7, 2, 6, 6, 54, 4, 6, 4, 2, 2, 7, 4, 1, 1]
 
 theorem AArch32_GeneralExceptionsToAArch64 (L : FLaws)
     (h0 : g_respF% ELUsingAArch32)
@@ -657,6 +2127,35 @@ theorem AArch32_HaveHPDExt (L : FLaws)
     : g_respF% AArch32_HaveHPDExt := by
   intros; g_unfoldF AArch32_HaveHPDExt
   g_replay #[4]
+
+theorem AArch32_IC (L : FLaws)
+    (h0 : g_respF% AArch32_IC__1)
+    (h1 : g_respF% __UNKNOWN_bits)
+    : g_respF% AArch32_IC := by
+  intros; g_unfoldF AArch32_IC
+  g_replay #[6, 4, 4]
+
+theorem AArch32_IC__1 (L : FLaws)
+    (h0 : g_respF% undefined_CacheRecord)
+    (h1 : g_respF% AArch32_Abort)
+    (h2 : g_respF% ICInstNeedsTranslation)
+    (h3 : g_respF% CACHE_OP)
+    (h4 : g_respF% HCR_read)
+    (h5 : g_respF% AArch32_TranslateAddress)
+    (h6 : g_respF% EL2Enabled)
+    (h7 : g_respF% ASID_read)
+    (h8 : g_respF% __UNKNOWN_FullAddress)
+    (h9 : g_respF% SecurityStateAtEL)
+    (h10 : g_respF% VMID_read)
+    (h11 : g_respF% CreateAccDescIC)
+    : g_respF% AArch32_IC__1 := by
+  intros; g_unfoldF AArch32_IC__1
+  g_replay #[49, 28, 28, 37, 54, 37, 55, 28, 28, 37, 54, 37, 4, 2, 2, 2, 2, 28, 37, 52, 28, 37, 4,
+    2, 29, 28, 29, 31, 2, 0, 2, 0, 29, 28, 37, 4, 31, 31, 29, 28, 37, 4, 3, 28, 31, 3, 29, 28, 28,
+    37, 52, 31, 3, 28, 31, 3, 2, 2, 37, 4, 28, 37, 61, 28, 37, 4, 28, 29, 28, 28, 37, 52, 28, 31,
+    29, 31, 28, 37, 52, 31, 29, 2, 28, 37, 4, 2, 31, 2, 31, 2, 31, 28, 37, 52, 28, 29, 2, 28, 37,
+    4, 2, 31, 2, 31, 28, 37, 4, 2, 2, 2, 29, 28, 37, 4, 2, 28, 37, 4, 50, 2, 2, 28, 37, 4, 28, 37,
+    4, 2, 0, 2, 37, 4, 29, 28, 37, 4, 3, 3]
 
 theorem AArch32_IMPDEFResets (L : FLaws)
     (h0 : g_respF% FPEXC_write)
@@ -788,6 +2287,68 @@ theorem AArch32_ITAdvance (L : FLaws)
   intros; g_unfoldF AArch32_ITAdvance
   g_replay #[6, 52, 7, 6, 52, 5, 6, 52, 6, 52, 6, 52, 5]
 
+theorem AArch32_ITLBI_ALL (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_ITLBI_ALL := by
+  intros; g_unfoldF AArch32_ITLBI_ALL
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2,
+    2, 6, 4, 2, 1]
+
+theorem AArch32_ITLBI_ASID (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_ITLBI_ASID := by
+  intros; g_unfoldF AArch32_ITLBI_ASID
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2,
+    2, 2, 2, 6, 4, 2, 1]
+
+theorem AArch32_ITLBI_VA (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_ITLBI_VA := by
+  intros; g_unfoldF AArch32_ITLBI_VA
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 6, 4, 2, 1]
+
+theorem AArch32_IncrementCycleCounter (L : FLaws)
+    (h0 : g_respF% PMCCNTR_write)
+    (h1 : g_respF% PMCCNTR_read)
+    (h2 : g_respF% CountPMUEvents)
+    (h3 : g_respF% HasElapsed64Cycles)
+    (h4 : g_respF% PMOVSSET_read)
+    (h5 : g_respF% PMOVSR_read)
+    (h6 : g_respF% PMOVSR_write)
+    (h7 : g_respF% PMOVSSET_write)
+    (h8 : g_respF% PMCR_read)
+    : g_respF% AArch32_IncrementCycleCounter := by
+  intros; g_unfoldF AArch32_IncrementCycleCounter
+  g_replay #[6, 6, 4, 7, 6, 4, 6, 1, 2, 0, 7, 1, 4, 7, 6, 1, 3, 6, 6, 4, 1, 3, 1, 7, 6, 4, 2, 2, 6,
+    4, 6, 4, 2, 7, 6, 4, 6, 4, 6, 4, 4, 1, 1]
+
+theorem AArch32_IncrementEventCounter (L : FLaws)
+    (h0 : g_respF% AArch64_IncrementEventCounter)
+    (h1 : g_respF% PMOVSSET_read)
+    (h2 : g_respF% PMOVSR_read)
+    (h3 : g_respF% PMUEvent__2)
+    (h4 : g_respF% PMUCountValue)
+    (h5 : g_respF% PMOVSR_write)
+    (h6 : g_respF% PMOVSSET_write)
+    (h7 : g_respF% GetNumEventCounters)
+    (h8 : g_respF% HaveAArch64)
+    (h9 : g_respF% PMEVCNTR_read)
+    (h10 : g_respF% PMEVCNTR_set)
+    : g_respF% AArch32_IncrementEventCounter := by
+  intros; g_unfoldF AArch32_IncrementEventCounter
+  g_replay #[6, 4, 7, 6, 57, 6, 61, 4, 6, 4, 2, 6, 4, 2, 6, 4, 2, 7, 6, 4, 6, 4, 6, 4, 6, 4, 6, 7,
+    6, 4, 1, 1, 7, 4, 1, 1]
+
+theorem AArch32_IsExclusiveVA (L : FLaws)
+    (h0 : g_respF% __UNKNOWN_boolean)
+    : g_respF% AArch32_IsExclusiveVA := by
+  intros; g_unfoldF AArch32_IsExclusiveVA
+  g_replay #[4]
+
 theorem AArch32_IsFPEnabled (L : FLaws)
     (h0 : g_respF% CurrentSecurityState)
     (h1 : g_respF% CPACR_read__1)
@@ -806,10 +2367,51 @@ theorem AArch32_IsFPEnabled (L : FLaws)
     47, 31, 30, 71, 47, 47, 31, 30, 71, 47, 47, 37, 4, 0, 31, 2, 29, 50, 31, 3, 3, 29, 28, 28, 37,
     52, 29, 50, 31, 3, 3]
 
+theorem AArch32_LDC (L : FLaws)
+    (h0 : g_respF% DBGDTRTXint_LDC_da4baa792b999a1f)
+    : g_respF% AArch32_LDC := by
+  intros; g_unfoldF AArch32_LDC
+  g_replay #[7, 4, 18]
+
 theorem AArch32_MAIRAttr (L : FLaws)
     : g_respF% AArch32_MAIRAttr := by
   intros; g_unfoldF AArch32_MAIRAttr
   g_replay #[6, 61, 2, 6, 61, 1]
+
+theorem AArch32_MemSingle_read (L : FLaws)
+    (h0 : g_respF% AArch32_MemSingle_read__1)
+    : g_respF% AArch32_MemSingle_read := by
+  intros; g_unfoldF AArch32_MemSingle_read
+  g_replay #[2, 12, 4]
+
+theorem AArch32_MemSingle_read__1 (L : FLaws)
+    (h0 : g_respF% AArch32_Abort)
+    (h1 : g_respF% HandleExternalReadAbort)
+    (h2 : g_respF% AArch32_TranslateAddress)
+    (h3 : g_respF% undefined_PhysMemRetStatus)
+    (h4 : g_respF% PhysMemRead)
+    (h5 : g_respF% SPESampleLoadStore)
+    : g_respF% AArch32_MemSingle_read__1 := by
+  intros; g_unfoldF AArch32_MemSingle_read__1
+  g_replay #[6, 61, 6, 6, 54, 12, 55, 2, 6, 61, 6, 4, 2, 0, 6, 52, 2, 0, 6, 6, 54, 4, 6, 12, 4, 48,
+    48, 2, 2, 2, 0, 1, 7, 6, 4, 3, 3, 7, 6, 2, 4, 3, 3, 7, 6, 4, 3, 3]
+
+theorem AArch32_MemSingle_set (L : FLaws)
+    (h0 : g_respF% AArch32_MemSingle_set__1)
+    : g_respF% AArch32_MemSingle_set := by
+  intros; g_unfoldF AArch32_MemSingle_set
+  g_replay #[2, 4]
+
+theorem AArch32_MemSingle_set__1 (L : FLaws)
+    (h0 : g_respF% AArch32_Abort)
+    (h1 : g_respF% PhysMemWrite)
+    (h2 : g_respF% AArch32_TranslateAddress)
+    (h3 : g_respF% SPESampleLoadStore)
+    (h4 : g_respF% HandleExternalWriteAbort)
+    : g_respF% AArch32_MemSingle_set__1 := by
+  intros; g_unfoldF AArch32_MemSingle_set__1
+  g_replay #[6, 61, 2, 6, 61, 6, 4, 2, 0, 2, 6, 52, 2, 0, 6, 4, 7, 4, 1, 7, 6, 2, 4, 3, 3, 7, 6, 4,
+    3, 3]
 
 theorem AArch32_OutputDomain (L : FLaws)
     (h0 : g_respF% HaveAArch32EL)
@@ -820,6 +2422,30 @@ theorem AArch32_OutputDomain (L : FLaws)
   intros; g_unfoldF AArch32_OutputDomain
   g_replay #[6, 6, 54, 55, 2, 6, 7, 6, 52, 2, 1, 6, 4, 7, 6, 4, 2, 1, 6, 4, 2, 1, 7, 6, 4, 48, 48,
     1, 1]
+
+theorem AArch32_PARFaultStatusLD (L : FLaws)
+    (h0 : g_respF% EncodeLDFSC)
+    : g_respF% AArch32_PARFaultStatusLD := by
+  intros; g_unfoldF AArch32_PARFaultStatusLD
+  g_replay #[6, 6, 54, 55, 7, 6, 61, 2, 2, 1, 4]
+
+theorem AArch32_PARFaultStatusSD (L : FLaws)
+    (h0 : g_respF% IsExternalAbort__1)
+    (h1 : g_respF% EncodeSDFSC)
+    : g_respF% AArch32_PARFaultStatusSD := by
+  intros; g_unfoldF AArch32_PARFaultStatusSD
+  g_replay #[6, 6, 54, 55, 6, 4, 2, 2, 6, 4, 2, 1]
+
+theorem AArch32_PARInnerAttrs (L : FLaws)
+    : g_respF% AArch32_PARInnerAttrs := by
+  intros; g_unfoldF AArch32_PARInnerAttrs
+  g_replay #[6, 6, 54, 55, 2, 1]
+
+theorem AArch32_PAROuterAttrs (L : FLaws)
+    (h0 : g_respF% __UNKNOWN_bits)
+    : g_respF% AArch32_PAROuterAttrs := by
+  intros; g_unfoldF AArch32_PAROuterAttrs
+  g_replay #[6, 6, 54, 55, 7, 4, 2, 2, 1]
 
 theorem AArch32_PEErrorState (L : FLaws)
     (h0 : g_respF% ReportErrorAsUC)
@@ -833,6 +2459,36 @@ theorem AArch32_PEErrorState (L : FLaws)
   intros; g_unfoldF AArch32_PEErrorState
   g_replay #[6, 6, 4, 6, 1, 2, 0, 7, 1, 4, 7, 6, 1, 3, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 3, 7, 1, 6, 6,
     4, 6, 1, 7, 1, 4, 7, 1, 6, 6, 4, 7, 1, 4, 2, 1]
+
+theorem AArch32_PMUCycle (L : FLaws)
+    (h0 : g_respF% PMUEvent)
+    (h1 : g_respF% BRBEFreeze)
+    (h2 : g_respF% HavePMUv3)
+    (h3 : g_respF% CountPMUEvents)
+    (h4 : g_respF% ShouldBRBEFreeze)
+    (h5 : g_respF% AArch32_IncrementEventCounter)
+    (h6 : g_respF% HDCR_read)
+    (h7 : g_respF% CheckForPMUOverflow)
+    (h8 : g_respF% PMCR_read)
+    (h9 : g_respF% GetNumEventCounters)
+    (h10 : g_respF% HaveAArch64)
+    (h11 : g_respF% AArch64_PMUCycle)
+    (h12 : g_respF% AArch32_IncrementCycleCounter)
+    : g_respF% AArch32_PMUCycle := by
+  intros; g_unfoldF AArch32_PMUCycle
+  g_replay #[6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 6, 4, 7, 4, 1, 6, 4, 7, 4, 6, 4, 7, 1, 6, 4, 6, 4, 2,
+    0, 6, 4, 4, 7, 6, 2, 2, 2, 6, 46, 6, 61, 6, 4, 2, 0, 6, 61, 6, 52, 6, 5, 2, 1, 7, 6, 6, 61, 6,
+    52, 2, 4, 3, 3, 2, 1, 3, 3]
+
+theorem AArch32_PMUSwIncrement (L : FLaws)
+    (h0 : g_respF% PMUEvent__2)
+    (h1 : g_respF% HDCR_read)
+    (h2 : g_respF% PMCR_read)
+    (h3 : g_respF% AArch32_GetNumEventCountersAccessible)
+    : g_respF% AArch32_PMUSwIncrement := by
+  intros; g_unfoldF AArch32_PMUSwIncrement
+  g_replay #[6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 7, 1, 6, 4, 7, 2, 2, 2, 6, 46, 6, 61, 7, 6, 4, 2, 1, 2,
+    1, 2, 1, 1]
 
 theorem AArch32_PendingUnmaskedPhysicalInterrupts (L : FLaws)
     (h0 : g_respF% CurrentSecurityState)
@@ -940,6 +2596,34 @@ theorem AArch32_ReportPrefetchAbort (L : FLaws)
   g_replay #[2, 6, 7, 6, 4, 1, 1, 6, 7, 6, 52, 6, 1, 2, 0, 7, 1, 6, 4, 1, 7, 6, 1, 3, 6, 6, 52, 1,
     3, 6, 4, 2, 1, 6, 4, 7, 6, 5, 4, 6, 4, 4]
 
+theorem AArch32_ReportedInnerAttrs (L : FLaws)
+    (h0 : g_respF% __UNKNOWN_bits)
+    : g_respF% AArch32_ReportedInnerAttrs := by
+  intros; g_unfoldF AArch32_ReportedInnerAttrs
+  g_replay #[4]
+
+theorem AArch32_ReportedOuterAttrs (L : FLaws)
+    (h0 : g_respF% __UNKNOWN_bits)
+    : g_respF% AArch32_ReportedOuterAttrs := by
+  intros; g_unfoldF AArch32_ReportedOuterAttrs
+  g_replay #[4]
+
+theorem AArch32_ReservedBreakpointType (L : FLaws)
+    (h0 : g_respF% NumContextAwareBreakpointsImplemented)
+    (h1 : g_respF% HaveEL)
+    (h2 : g_respF% HaltOnBreakpointOrWatchpoint)
+    (h3 : g_respF% C27bConstrainBP)
+    (h4 : g_respF% NumBreakpointsImplemented)
+    (h5 : g_respF% __UNKNOWN_bits)
+    (h6 : g_respF% HaveVirtHostExt)
+    (h7 : g_respF% HaveV82Debug)
+    (h8 : g_respF% undefined_Constraint)
+    : g_respF% AArch32_ReservedBreakpointType := by
+  intros; g_unfoldF AArch32_ReservedBreakpointType
+  g_replay #[49, 2, 2, 28, 37, 4, 28, 37, 4, 2, 28, 29, 37, 4, 31, 2, 2, 28, 29, 28, 37, 4, 31, 31,
+    2, 28, 2, 0, 29, 28, 37, 4, 31, 31, 29, 28, 28, 37, 4, 31, 3, 28, 31, 3, 2, 28, 29, 28, 28, 37,
+    54, 37, 4, 28, 37, 4, 48, 48, 2, 2, 28, 37, 61, 2, 0, 31, 29, 28, 28, 37, 4, 50, 3, 3, 31, 31]
+
 theorem AArch32_ResetControlRegisters (L : FLaws)
     (h0 : g_respF% ResetControlRegisters)
     : g_respF% AArch32_ResetControlRegisters := by
@@ -978,6 +2662,21 @@ theorem AArch32_ResetSpecialRegisters (L : FLaws)
   g_replay #[6, 52, 6, 4, 6, 5, 6, 52, 6, 4, 6, 5, 6, 4, 6, 4, 6, 4, 6, 52, 6, 4, 6, 5, 6, 52, 6,
     4, 6, 5, 6, 4, 2, 0, 6, 4, 2, 0, 6, 4, 6, 4, 6, 4, 4, 7, 6, 6, 4, 5, 3, 3, 7, 6, 6, 4, 6, 4, 6,
     4, 4, 3, 3]
+
+theorem AArch32_RestrictPrediction (L : FLaws)
+    (h0 : g_respF% TargetSecurityState)
+    (h1 : g_respF% HaveEL)
+    (h2 : g_respF% undefined_ExecutionCntxt)
+    (h3 : g_respF% EL2Enabled)
+    (h4 : g_respF% ASID_read)
+    (h5 : g_respF% VMID_read)
+    (h6 : g_respF% __UNKNOWN_bit)
+    (h7 : g_respF% EndOfInstruction)
+    : g_respF% AArch32_RestrictPrediction := by
+  intros; g_unfoldF AArch32_RestrictPrediction
+  g_replay #[6, 6, 54, 4, 2, 6, 6, 4, 6, 1, 7, 1, 6, 52, 1, 2, 0, 2, 6, 4, 6, 4, 2, 2, 6, 4, 6, 7,
+    6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 7, 2, 2, 6, 4, 2, 1, 2, 1, 2, 1, 6, 52, 6, 7, 2, 2, 6, 4, 2, 1,
+    2, 1, 2, 1, 7, 6, 4, 3, 3]
 
 theorem AArch32_S1DCacheEnabled (L : FLaws)
     (h0 : g_respF% HaveAArch32EL)
@@ -1357,12 +3056,240 @@ theorem AArch32_SDStageOA (L : FLaws)
   intros; g_unfoldF AArch32_SDStageOA
   g_replay #[2, 2, 2, 6, 6, 54, 4, 2, 2, 1]
 
+theorem AArch32_STC (L : FLaws)
+    (h0 : g_respF% DBGDTRRXint_STC_521dc9133ebece9c)
+    : g_respF% AArch32_STC := by
+  intros; g_unfoldF AArch32_STC
+  g_replay #[7, 4, 18]
+
 theorem AArch32_SelfHostedSecurePrivilegedInvasiveDebugEnabled (L : FLaws)
     (h0 : g_respF% HaveEL)
     (h1 : g_respF% NonSecureOnlyImplementation)
     : g_respF% AArch32_SelfHostedSecurePrivilegedInvasiveDebugEnabled := by
   intros; g_unfoldF AArch32_SelfHostedSecurePrivilegedInvasiveDebugEnabled
   g_replay #[6, 6, 4, 6, 1, 7, 4, 1, 7, 1, 6, 52, 6, 1, 7, 6, 52, 1, 1]
+
+theorem AArch32_SetExclusiveMonitors (L : FLaws)
+    (h0 : g_respF% AArch32_Abort)
+    (h1 : g_respF% AlignmentFault)
+    (h2 : g_respF% AArch32_TranslateAddress)
+    (h3 : g_respF% CreateAccDescExLDST)
+    : g_respF% AArch32_SetExclusiveMonitors := by
+  intros; g_unfoldF AArch32_SetExclusiveMonitors
+  g_replay #[6, 5, 2, 2, 6, 4, 2, 2, 0, 6, 4, 1, 7, 6, 6, 4, 4, 3, 3]
+
+theorem AArch32_SoftwareBreakpoint (L : FLaws)
+    (h0 : g_respF% AArch64_SoftwareBreakpoint)
+    (h1 : g_respF% AArch32_Abort)
+    (h2 : g_respF% CreateAccDescIFetch)
+    (h3 : g_respF% ELUsingAArch32)
+    (h4 : g_respF% NoFault__1)
+    (h5 : g_respF% EL2Enabled)
+    (h6 : g_respF% __UNKNOWN_bits)
+    : g_respF% AArch32_SoftwareBreakpoint := by
+  intros; g_unfoldF AArch32_SoftwareBreakpoint
+  g_replay #[6, 6, 4, 2, 0, 2, 0, 7, 1, 6, 4, 1, 7, 6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 3, 6, 1, 3, 7,
+    6, 6, 4, 1, 3, 6, 1, 3, 2, 0, 6, 4, 6, 4, 6, 4, 2, 2, 4, 7, 6, 4, 3, 3]
+
+theorem AArch32_StateMatch (L : FLaws)
+    (h0 : g_respF% IsContextMatchingBreakpoint)
+    (h1 : g_respF% ContextMatchingBreakpointRange)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% ConstrainUnpredictableInteger)
+    (h4 : g_respF% CheckValidStateMatch)
+    (h5 : g_respF% __UNKNOWN_bits)
+    (h6 : g_respF% AArch32_BreakpointValueMatch)
+    (h7 : g_respF% undefined_Constraint)
+    : g_respF% AArch32_StateMatch := by
+  intros; g_unfoldF AArch32_StateMatch
+  g_replay #[49, 28, 28, 37, 54, 37, 55, 28, 28, 37, 54, 37, 55, 28, 28, 37, 54, 37, 55, 28, 28,
+    37, 54, 37, 55, 2, 2, 2, 2, 2, 28, 28, 37, 54, 37, 4, 28, 37, 4, 48, 48, 2, 2, 2, 2, 29, 31,
+    28, 28, 37, 4, 31, 2, 2, 2, 28, 28, 37, 54, 37, 55, 28, 29, 28, 37, 52, 28, 31, 29, 31, 28, 37,
+    52, 28, 31, 29, 31, 28, 37, 52, 31, 2, 2, 31, 28, 28, 37, 54, 37, 55, 2, 2, 28, 29, 28, 37, 4,
+    28, 29, 28, 37, 4, 2, 2, 2, 2, 28, 37, 4, 2, 2, 28, 37, 61, 28, 48, 48, 31, 48, 31, 48, 31, 48,
+    31, 48, 31, 48, 31, 48, 31, 48, 28, 50, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48,
+    31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48,
+    31, 48, 31, 48, 31, 31, 31, 2, 28, 37, 4, 2, 28, 37, 4, 2, 31, 31, 31]
+
+theorem AArch32_SysRegRead (L : FLaws)
+    (h0 : g_respF% AArch32_STC)
+    : g_respF% AArch32_SysRegRead := by
+  intros; g_unfoldF AArch32_SysRegRead
+  g_replay #[2, 7, 4, 1]
+
+theorem AArch32_SysRegRead64 (L : FLaws)
+    (h0 : g_respF% AMCGCR_read)
+    (h1 : g_respF% ELFromM32)
+    (h2 : g_respF% AArch32_AutoGen_SysRegRead64)
+    : g_respF% AArch32_SysRegRead64 := by
+  intros; g_unfoldF AArch32_SysRegRead64
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 4, 48, 48, 2, 2, 2, 2, 0, 4, 7, 6, 2, 7, 6, 4,
+    7, 18, 1, 7, 6, 4, 7, 18, 1, 1, 3, 3]
+
+theorem AArch32_SysRegReadCanWriteAPSR (L : FLaws)
+    (h0 : g_respF% UsingAArch32)
+    : g_respF% AArch32_SysRegReadCanWriteAPSR := by
+  intros; g_unfoldF AArch32_SysRegReadCanWriteAPSR
+  g_replay #[6, 4, 6, 61, 6, 61, 6, 61, 2, 2, 2, 2, 1]
+
+theorem AArch32_SysRegRead__1 (L : FLaws)
+    (h0 : g_respF% DBGDSCRint_read)
+    (h1 : g_respF% CurrentSecurityState)
+    (h2 : g_respF% ERRSELR_read)
+    (h3 : g_respF% EDSCR_read)
+    (h4 : g_respF% AArch32_TakeHypTrapException)
+    (h5 : g_respF% PMCCFILTR_read)
+    (h6 : g_respF% AMCGCR_read)
+    (h7 : g_respF% DBGDSCRint_write)
+    (h8 : g_respF% HaveEL)
+    (h9 : g_respF% getISR)
+    (h10 : g_respF% ELUsingAArch32)
+    (h11 : g_respF% ELFromM32)
+    (h12 : g_respF% PMUCounterMask)
+    (h13 : g_respF% PMEVTYPER_read)
+    (h14 : g_respF% AArch64_AArch32SystemAccessTrap)
+    (h15 : g_respF% EL2Enabled)
+    (h16 : g_respF% CSSELR_read)
+    (h17 : g_respF% R_read)
+    (h18 : g_respF% CacheConfigRead)
+    (h19 : g_respF% ERRIDR_read)
+    (h20 : g_respF% GetNumEventCounters)
+    (h21 : g_respF% PMEVCNTR_read)
+    (h22 : g_respF% PMSELR_read)
+    (h23 : g_respF% AArch32_GetNumEventCountersAccessible)
+    (h24 : g_respF% R_set)
+    (h25 : g_respF% DBGDSCRext_write)
+    (h26 : g_respF% EDSCR_write)
+    (h27 : g_respF% DBGDSCRext_read)
+    (h28 : g_respF% DBGCLAIMCLR_read)
+    (h29 : g_respF% AArch32_AutoGen_SysRegRead32)
+    : g_respF% AArch32_SysRegRead__1 := by
+  intros; g_unfoldF AArch32_SysRegRead__1
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 4, 48, 48, 2, 2, 2, 2, 2, 2, 2, 0,
+    2, 0, 6, 7, 6, 52, 1, 1, 2, 0, 6, 4, 6, 4, 2, 0, 2, 0, 2, 0, 2, 0, 7, 2, 0, 7, 6, 4, 6, 4, 4,
+    1, 7, 6, 6, 4, 4, 3, 3, 7, 6, 4, 6, 4, 2, 6, 4, 6, 4, 7, 6, 6, 4, 7, 6, 52, 1, 1, 7, 6, 4, 4,
+    6, 6, 4, 6, 1, 7, 6, 52, 1, 1, 7, 6, 4, 4, 6, 4, 4, 1, 7, 6, 4, 4, 7, 7, 6, 4, 6, 4, 4, 6, 4,
+    6, 4, 4, 2, 0, 2, 0, 7, 6, 6, 4, 6, 1, 2, 0, 2, 0, 7, 6, 52, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6,
+    4, 3, 6, 1, 3, 7, 6, 4, 4, 1, 1, 7, 6, 6, 4, 6, 4, 6, 52, 6, 5, 6, 4, 6, 4, 6, 4, 4, 3, 3, 7,
+    6, 6, 6, 4, 6, 1, 7, 1, 6, 4, 6, 4, 1, 7, 4, 6, 4, 2, 7, 6, 61, 6, 52, 4, 6, 61, 6, 52, 4, 3,
+    3, 7, 6, 6, 6, 4, 6, 1, 7, 1, 6, 4, 2, 0, 7, 6, 4, 1, 1, 7, 6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 3,
+    6, 1, 3, 7, 6, 4, 7, 6, 4, 18, 6, 4, 7, 6, 4, 4, 6, 4, 4, 1, 3, 3, 7, 6, 6, 4, 6, 4, 4, 3, 3,
+    7, 6, 2, 0, 7, 6, 6, 4, 6, 4, 6, 1, 7, 1, 6, 4, 2, 0, 7, 6, 4, 6, 4, 1, 1, 7, 6, 6, 52, 6, 1,
+    7, 1, 6, 52, 1, 3, 6, 1, 3, 7, 6, 4, 6, 4, 7, 6, 4, 18, 6, 4, 7, 6, 4, 4, 6, 4, 4, 6, 4, 2, 6,
+    61, 6, 4, 4, 1, 7, 6, 6, 4, 2, 6, 6, 4, 2, 0, 2, 0, 7, 6, 4, 6, 4, 1, 1, 7, 6, 6, 4, 1, 3, 6,
+    1, 3, 7, 6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 3, 6, 1, 3, 7, 6, 4, 6, 4, 7, 6, 4, 18, 6, 4, 7, 6, 4,
+    4, 6, 4, 4, 7, 6, 4, 4, 6, 4, 4, 3, 3, 3, 3, 7, 6, 6, 4, 2, 6, 4, 4, 3, 3, 7, 6, 6, 6, 52, 6,
+    4, 6, 1, 7, 1, 6, 4, 2, 0, 7, 6, 4, 6, 4, 1, 1, 7, 6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 2, 0,
+    7, 1, 7, 6, 52, 1, 1, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 1, 3, 6, 1, 3, 7, 6, 4, 6, 4, 7, 18,
+    6, 4, 7, 4, 4, 1, 3, 3, 7, 6, 6, 6, 4, 6, 1, 7, 1, 6, 4, 2, 0, 7, 6, 4, 1, 1, 7, 6, 6, 52, 6,
+    1, 7, 1, 6, 52, 6, 1, 7, 2, 0, 7, 1, 7, 6, 52, 1, 1, 7, 6, 6, 52, 6, 52, 1, 3, 6, 1, 3, 1, 3,
+    6, 1, 3, 7, 6, 4, 7, 18, 6, 4, 7, 4, 4, 1, 3, 3, 7, 6, 2, 2, 0, 7, 6, 4, 7, 18, 1, 1, 7, 6, 6,
+    4, 7, 18, 1, 3, 3, 3, 3]
+
+theorem AArch32_SysRegWrite (L : FLaws)
+    (h0 : g_respF% CheckOSUnlockCatch)
+    (h1 : g_respF% PMINTENCLR_write)
+    (h2 : g_respF% PMCCNTR_write)
+    (h3 : g_respF% DBGDSCRint_read)
+    (h4 : g_respF% CurrentSecurityState)
+    (h5 : g_respF% DBGOSLSR_read)
+    (h6 : g_respF% PMCNTENSET_read)
+    (h7 : g_respF% AArch32_PMUSwIncrement)
+    (h8 : g_respF% EDSCR_read)
+    (h9 : g_respF% PMINTENSET_write)
+    (h10 : g_respF% AArch32_TakeHypTrapException)
+    (h11 : g_respF% PMOVSSET_read)
+    (h12 : g_respF% PMINTENSET_read)
+    (h13 : g_respF% DBGDSCRint_write)
+    (h14 : g_respF% CPACR_read__1)
+    (h15 : g_respF% HaveEL)
+    (h16 : g_respF% ELUsingAArch32)
+    (h17 : g_respF% MIDR_write)
+    (h18 : g_respF% PMEVTYPER_set)
+    (h19 : g_respF% ELFromM32)
+    (h20 : g_respF% PMUCounterMask)
+    (h21 : g_respF% PMOVSR_write)
+    (h22 : g_respF% AArch64_AArch32SystemAccessTrap)
+    (h23 : g_respF% DBGCLAIMCLR_write)
+    (h24 : g_respF% EL2Enabled)
+    (h25 : g_respF% PMOVSSET_write)
+    (h26 : g_respF% AArch32_AutoGen_SysRegWrite32)
+    (h27 : g_respF% R_read)
+    (h28 : g_respF% PMCR_read)
+    (h29 : g_respF% TakeReset)
+    (h30 : g_respF% PMCNTENCLR_write)
+    (h31 : g_respF% GetNumEventCounters)
+    (h32 : g_respF% PMEVCNTR_set)
+    (h33 : g_respF% PMSELR_read)
+    (h34 : g_respF% PMCCFILTR_write)
+    (h35 : g_respF% AArch32_GetNumEventCountersAccessible)
+    (h36 : g_respF% R_set)
+    (h37 : g_respF% PMCNTENSET_write)
+    (h38 : g_respF% DBGDSCRext_write)
+    (h39 : g_respF% EDSCR_write)
+    (h40 : g_respF% DBGOSLSR_write)
+    (h41 : g_respF% AArch32_ClearEventCounters)
+    (h42 : g_respF% DBGDSCRext_read)
+    (h43 : g_respF% DBGCLAIMCLR_read)
+    : g_respF% AArch32_SysRegWrite := by
+  intros; g_unfoldF AArch32_SysRegWrite
+  g_replay #[6, 6, 54, 55, 6, 4, 6, 52, 6, 4, 48, 48, 2, 2, 2, 2, 2, 2, 6, 7, 6, 6, 4, 6, 1, 2, 0,
+    2, 0, 7, 6, 52, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 7, 6, 4, 2, 6, 4, 2, 1, 1, 1,
+    6, 7, 6, 4, 2, 6, 7, 6, 4, 2, 1, 1, 6, 7, 6, 4, 2, 1, 1, 6, 7, 6, 4, 2, 1, 1, 6, 7, 6, 4, 2, 1,
+    1, 6, 7, 6, 4, 2, 1, 1, 7, 6, 4, 2, 1, 1, 1, 2, 0, 2, 0, 6, 7, 2, 0, 1, 7, 6, 6, 4, 1, 3, 6, 1,
+    3, 1, 2, 0, 6, 7, 6, 7, 6, 4, 2, 1, 1, 7, 6, 4, 2, 1, 1, 1, 6, 4, 6, 4, 6, 4, 6, 4, 2, 0, 2, 0,
+    2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 7, 6, 4, 6, 4, 6, 52, 6, 5, 6, 4, 6, 4, 6, 4, 4, 1, 7, 6,
+    4, 3, 6, 7, 4, 1, 3, 7, 6, 4, 3, 3, 7, 6, 2, 7, 4, 4, 3, 3, 7, 6, 6, 4, 2, 2, 0, 7, 6, 61, 4,
+    1, 7, 6, 7, 4, 4, 3, 3, 3, 3, 7, 6, 2, 0, 7, 4, 1, 7, 6, 4, 3, 3, 3, 3, 7, 6, 2, 0, 2, 0, 2, 0,
+    2, 0, 2, 0, 7, 4, 1, 7, 6, 4, 3, 3, 7, 6, 4, 3, 3, 7, 6, 4, 3, 3, 7, 6, 4, 3, 3, 7, 6, 4, 3, 3,
+    3, 3, 7, 6, 7, 6, 4, 6, 4, 6, 52, 6, 5, 6, 52, 5, 6, 4, 7, 6, 4, 6, 4, 6, 52, 6, 5, 6, 52, 6,
+    5, 4, 1, 3, 3, 7, 6, 6, 4, 4, 3, 3, 7, 6, 6, 6, 4, 6, 4, 6, 1, 2, 0, 7, 1, 6, 4, 2, 0, 2, 0, 7,
+    6, 4, 6, 4, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 3, 6, 1, 3, 7,
+    6, 6, 4, 1, 3, 6, 1, 3, 7, 6, 4, 6, 4, 7, 18, 6, 4, 7, 4, 4, 1, 3, 3, 7, 6, 6, 6, 4, 6, 1, 6,
+    1, 7, 1, 6, 4, 2, 0, 2, 0, 7, 6, 4, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 6, 6, 52, 6, 1, 7, 1,
+    6, 52, 1, 3, 6, 1, 3, 7, 6, 4, 7, 18, 6, 4, 7, 4, 4, 1, 3, 3, 7, 6, 6, 7, 6, 4, 1, 1, 7, 5, 1,
+    3, 3]
+
+theorem AArch32_SysRegWrite64 (L : FLaws)
+    (h0 : g_respF% AMCGCR_read)
+    (h1 : g_respF% ELFromM32)
+    (h2 : g_respF% AArch32_AutoGen_SysRegWrite64)
+    : g_respF% AArch32_SysRegWrite64 := by
+  intros; g_unfoldF AArch32_SysRegWrite64
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 52, 6, 4, 48, 48, 2, 2, 2, 2, 0, 4, 7, 6, 2, 7, 6, 4,
+    7, 18, 1, 7, 6, 4, 7, 18, 1, 1, 3, 3]
+
+theorem AArch32_SysRegWriteM (L : FLaws)
+    (h0 : g_respF% AArch32_LDC)
+    : g_respF% AArch32_SysRegWriteM := by
+  intros; g_unfoldF AArch32_SysRegWriteM
+  g_replay #[2, 7, 4, 1]
+
+theorem AArch32_SystemAccessTrap (L : FLaws)
+    (h0 : g_respF% ThisInstr)
+    (h1 : g_respF% AArch32_TakeHypTrapException__1)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% ELFromM32)
+    (h4 : g_respF% AArch32_TakeUndefInstrException)
+    (h5 : g_respF% undefined_ExceptionRecord)
+    (h6 : g_respF% AArch32_SystemAccessTrapSyndrome)
+    : g_respF% AArch32_SystemAccessTrap := by
+  intros; g_unfoldF AArch32_SystemAccessTrap
+  g_replay #[6, 6, 54, 4, 6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 48, 48, 2, 2, 6, 2, 0, 6, 1, 7, 6, 52,
+    1, 1, 7, 6, 4, 3, 6, 1, 3, 6, 61, 7, 6, 4, 6, 4, 4, 4]
+
+theorem AArch32_SystemAccessTrapSyndrome (L : FLaws)
+    (h0 : g_respF% ExceptionSyndrome)
+    (h1 : g_respF% Unreachable)
+    (h2 : g_respF% __UNKNOWN_bits)
+    (h3 : g_respF% undefined_ExceptionRecord)
+    (h4 : g_respF% ConditionSyndrome)
+    : g_respF% AArch32_SystemAccessTrapSyndrome := by
+  intros; g_unfoldF AArch32_SystemAccessTrapSyndrome
+  g_replay #[6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11,
+    71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0,
+    6, 4, 1, 60, 2, 7, 1, 6, 7, 2, 2, 2, 2, 1, 7, 2, 2, 2, 2, 1, 7, 2, 2, 2, 7, 6, 4, 2, 2, 1, 1,
+    1, 2, 6, 4, 2, 2, 1]
 
 theorem AArch32_TLBContextEL10 (L : FLaws)
     (h0 : g_respF% AArch32_GetVARange)
@@ -1402,6 +3329,53 @@ theorem AArch32_TLBContextEL30 (L : FLaws)
   g_replay #[6, 6, 54, 4, 2, 2, 6, 52, 6, 7, 6, 52, 6, 7, 6, 52, 1, 6, 52, 1, 2, 1, 6, 52, 2, 1, 2,
     2, 6, 6, 4, 7, 6, 52, 1, 1, 7, 6, 52, 6, 52, 6, 4, 7, 6, 52, 2, 1, 6, 52, 2, 1, 2, 1]
 
+theorem AArch32_TLBI_ALL (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_TLBI_ALL := by
+  intros; g_unfoldF AArch32_TLBI_ALL
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2, 2, 6, 4, 2, 1]
+
+theorem AArch32_TLBI_ASID (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_TLBI_ASID := by
+  intros; g_unfoldF AArch32_TLBI_ASID
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2,
+    2, 2, 2, 6, 4, 2, 1]
+
+theorem AArch32_TLBI_IPAS2 (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_TLBI_IPAS2 := by
+  intros; g_unfoldF AArch32_TLBI_IPAS2
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    6, 4, 2, 1]
+
+theorem AArch32_TLBI_VA (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_TLBI_VA := by
+  intros; g_unfoldF AArch32_TLBI_VA
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 6, 4, 2, 1]
+
+theorem AArch32_TLBI_VAA (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_TLBI_VAA := by
+  intros; g_unfoldF AArch32_TLBI_VAA
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2,
+    2, 2, 2, 6, 4, 2, 1]
+
+theorem AArch32_TLBI_VMALL (L : FLaws)
+    (h0 : g_respF% TLBI)
+    (h1 : g_respF% undefined_TLBIRecord)
+    : g_respF% AArch32_TLBI_VMALL := by
+  intros; g_unfoldF AArch32_TLBI_VMALL
+  g_replay #[6, 6, 52, 6, 1, 7, 1, 6, 52, 6, 1, 7, 1, 6, 52, 1, 6, 61, 6, 6, 54, 4, 2, 2, 2, 2, 2,
+    2, 2, 6, 4, 2, 1]
+
 theorem AArch32_TakeDataAbortException (L : FLaws)
     (h0 : g_respF% HCR2_read)
     (h1 : g_respF% AArch32_AbortSyndrome)
@@ -1429,6 +3403,46 @@ theorem AArch32_TakeDataAbortException (L : FLaws)
     7, 4, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 3, 1, 7, 6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 3, 6, 1, 3, 6, 4,
     2, 2, 6, 4, 2, 0, 7, 6, 4, 4, 6, 6, 52, 6, 1, 1, 7, 6, 4, 6, 52, 7, 4, 4, 6, 4, 4, 7, 6, 6, 4,
     4, 3, 3]
+
+theorem AArch32_TakeHVCException (L : FLaws)
+    (h0 : g_respF% SSAdvance)
+    (h1 : g_respF% AArch32_EnterHypMode)
+    (h2 : g_respF% ExceptionSyndrome)
+    (h3 : g_respF% NextInstrAddr)
+    (h4 : g_respF% HaveEL)
+    (h5 : g_respF% ELUsingAArch32)
+    (h6 : g_respF% AArch32_ITAdvance)
+    : g_respF% AArch32_TakeHVCException := by
+  intros; g_unfoldF AArch32_TakeHVCException
+  g_replay #[6, 6, 4, 7, 4, 1, 6, 61, 6, 4, 6, 4, 6, 4, 2, 6, 4, 2, 6, 52, 7, 4, 4]
+
+theorem AArch32_TakeHypTrapException (L : FLaws)
+    (h0 : g_respF% ThisInstr)
+    (h1 : g_respF% AArch32_TakeHypTrapException__1)
+    (h2 : g_respF% AArch32_SystemAccessTrapSyndrome)
+    : g_respF% AArch32_TakeHypTrapException := by
+  intros; g_unfoldF AArch32_TakeHypTrapException
+  g_replay #[6, 4, 6, 4, 4]
+
+theorem AArch32_TakeHypTrapException__1 (L : FLaws)
+    (h0 : g_respF% CurrentSecurityState)
+    (h1 : g_respF% AArch32_EnterHypMode)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% ELUsingAArch32)
+    (h4 : g_respF% ThisInstrAddr)
+    : g_respF% AArch32_TakeHypTrapException__1 := by
+  intros; g_unfoldF AArch32_TakeHypTrapException__1
+  g_replay #[6, 6, 4, 2, 0, 7, 4, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 6, 61, 6, 4, 2, 4]
+
+theorem AArch32_TakeMonitorTrapException (L : FLaws)
+    (h0 : g_respF% HaveEL)
+    (h1 : g_respF% ELUsingAArch32)
+    (h2 : g_respF% AArch32_EnterMonitorMode)
+    (h3 : g_respF% ThisInstrAddr)
+    (h4 : g_respF% CurrentInstrSet)
+    : g_respF% AArch32_TakeMonitorTrapException := by
+  intros; g_unfoldF AArch32_TakeMonitorTrapException
+  g_replay #[6, 6, 4, 7, 4, 1, 6, 61, 6, 4, 2, 6, 4, 2, 4]
 
 theorem AArch32_TakePhysicalFIQException (L : FLaws)
     (h0 : g_respF% AArch32_EnterMode)
@@ -1498,35 +3512,6 @@ theorem AArch32_TakePhysicalSErrorException (L : FLaws)
     1, 6, 4, 1, 1, 7, 6, 4, 3, 6, 1, 3, 7, 6, 1, 3, 6, 6, 52, 1, 3, 6, 4, 2, 2, 6, 6, 54, 55, 6, 7,
     1, 6, 6, 52, 6, 1, 1, 2, 1, 6, 4, 6, 4, 6, 4, 6, 4, 2, 2, 7, 6, 4, 4, 7, 6, 52, 7, 4, 4, 7, 6,
     4, 4, 4, 7, 6, 4, 3, 3]
-
-theorem AArch32_TakePrefetchAbortException (L : FLaws)
-    (h0 : g_respF% HCR2_read)
-    (h1 : g_respF% AArch32_AbortSyndrome)
-    (h2 : g_respF% AArch32_ReportPrefetchAbort)
-    (h3 : g_respF% AArch32_EnterMode)
-    (h4 : g_respF% AArch32_EnterHypMode)
-    (h5 : g_respF% ExceptionSyndrome)
-    (h6 : g_respF% IsDebugException)
-    (h7 : g_respF% IsExternalAbort__1)
-    (h8 : g_respF% HCR_read)
-    (h9 : g_respF% HaveEL)
-    (h10 : g_respF% AArch32_EnterMonitorMode)
-    (h11 : g_respF% EL2Enabled)
-    (h12 : g_respF% ThisInstrAddr)
-    (h13 : g_respF% HDCR_read)
-    (h14 : g_respF% HaveRASExt)
-    (h15 : g_respF% undefined_ExceptionRecord)
-    (h16 : g_respF% IsSecondStage)
-    (h17 : g_respF% EffectiveEA)
-    (h18 : g_respF% DBGDSCRext_write)
-    (h19 : g_respF% DBGDSCRext_read)
-    : g_respF% AArch32_TakePrefetchAbortException := by
-  intros; g_unfoldF AArch32_TakePrefetchAbortException
-  g_replay #[6, 6, 4, 2, 0, 7, 4, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 6, 6, 4, 2, 0, 7, 6, 4, 6, 1, 2, 0,
-    2, 0, 7, 1, 4, 7, 6, 1, 3, 6, 6, 4, 7, 6, 4, 1, 1, 3, 7, 6, 1, 3, 6, 6, 4, 2, 0, 7, 4, 1, 7, 6,
-    6, 4, 1, 3, 6, 1, 3, 3, 1, 7, 6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 3, 6, 1, 3, 6, 6, 54, 4, 6, 4, 2,
-    2, 6, 4, 2, 0, 7, 6, 4, 4, 6, 6, 52, 6, 1, 1, 7, 6, 7, 6, 4, 2, 6, 4, 2, 1, 4, 6, 52, 7, 4, 4,
-    6, 4, 4, 7, 6, 6, 4, 4, 3, 3]
 
 end ok.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

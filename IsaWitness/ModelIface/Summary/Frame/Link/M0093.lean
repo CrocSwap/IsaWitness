@@ -2,13 +2,36 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0001
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0038
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0040
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0046
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0055
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0063
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0065
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0074
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0077
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0081
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0085
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0089
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0091
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0025
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0026
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0038
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -18,10 +41,93 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem GCSPUSHM_SysOpsWrite_7d31b427953fb1be (L : FLaws)
-    : g_respF% GCSPUSHM_SysOpsWrite_7d31b427953fb1be :=
-  ok.ArmFull.Functions.GCSPUSHM_SysOpsWrite_7d31b427953fb1be L ( HaveEL L) (
-    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( GCSPUSHM L)
+theorem AArch64_AutoGen_SysRegWriteRestoringXt (L : FLaws)
+    : g_respF% AArch64_AutoGen_SysRegWriteRestoringXt :=
+  ok.ArmFull.Functions.AArch64_AutoGen_SysRegWriteRestoringXt L ( X_set L) (
+    AArch64_AutoGen_SysRegWrite L)
+
+theorem AArch64_SysRegRead (L : FLaws)
+    : g_respF% AArch64_SysRegRead :=
+  ok.ArmFull.Functions.AArch64_SysRegRead L ( DBGDSCRint_read L) ( CurrentSecurityState L) (
+    UsePrimarySpaceEL2 L) ( EDSCR_read L) ( UsePrimarySpaceEL10 L) ( genRandomNum L) (
+    MPAM3_EL3_read L) ( DBGDSCRint_write L) ( X_set L) ( HaveEL L) ( getISR L) ( SPE_PMBIDR_P_Read
+    L) ( ELUsingAArch32 L) ( AArch64_GetNumEventCountersAccessible L) ( AArch64_AutoGen_SysRegRead
+    L) ( AArch64_CheckNVCondsIfCurrentEL L) ( AArch64_SystemAccessTrap L) ( IsInHost L) (
+    PMUCounterMask L) ( EL2Enabled L) ( GetBRBENumRecords L) ( ExternalSecureInvasiveDebugEnabled L)
+    ( CacheConfigRead L) ( HaveRME L) ( GetNumEventCounters L) ( X_read L) (
+    ExternalInvasiveDebugEnabled L) ( DBGDSCRext_write L) ( EDSCR_write L) ( DBGDSCRext_read L)
+
+theorem __DecodeA64_SVE (L : FLaws)
+    : g_respF% __DecodeA64_SVE :=
+  ok.ArmFull.Functions.__DecodeA64_SVE L ( __DecodeA64_SVE__seg28 L) ( __DecodeA64_SVE__seg12 L) (
+    __DecodeA64_SVE__seg15 L) ( __DecodeA64_SVE__seg14 L) ( __DecodeA64_SVE__seg1 L) (
+    __DecodeA64_SVE__seg16 L) ( __DecodeA64_SVE__seg24 L) ( __DecodeA64_SVE__seg2 L) (
+    __DecodeA64_SVE__seg4 L) ( __DecodeA64_SVE__seg27 L) ( __DecodeA64_SVE__seg0 L) (
+    __DecodeA64_SVE__seg18 L) ( __DecodeA64_SVE__seg25 L) ( __DecodeA64_SVE__seg17 L) (
+    __DecodeA64_SVE__seg5 L) ( __DecodeA64_SVE__seg9 L) ( __DecodeA64_SVE__seg11 L) (
+    __DecodeA64_SVE__seg22 L) ( __DecodeA64_SVE__seg21 L) ( __DecodeA64_SVE__seg19 L) (
+    __DecodeA64_SVE__seg10 L) ( __DecodeA64_SVE__seg23 L) ( __DecodeA64_SVE__seg13 L) (
+    __DecodeA64_SVE__seg8 L) ( __DecodeA64_SVE__seg26 L) ( __DecodeA64_SVE__seg20 L) (
+    __DecodeA64_SVE__seg7 L) ( __DecodeA64_SVE__seg3 L) ( __DecodeA64_SVE__seg6 L)
+
+theorem __DecodeT32__seg0 (L : FLaws)
+    : g_respF% __DecodeT32__seg0 :=
+  ok.ArmFull.Functions.__DecodeT32__seg0 L ( decode_aarch32_instrs_ADC_r_T2enc_A_txt L) (
+    decode_aarch32_instrs_AND_r_T2enc_A_txt L) ( decode_aarch32_instrs_ADD_i_T4enc_A_txt L) (
+    decode_aarch32_instrs_BFI_T1enc_A_txt L) ( decode_aarch32_instrs_BIC_i_T1enc_A_txt L) (
+    decode_aarch32_instrs_B_T4enc_A_txt L) ( decode_aarch32_instrs_CMN_i_T1enc_A_txt L) (
+    decode_aarch32_instrs_CMP_r_T3enc_A_txt L) ( decode_aarch32_instrs_ADD_r_T3enc_A_txt L) (
+    decode_aarch32_instrs_EOR_i_T1enc_A_txt L) ( decode_aarch32_instrs_BL_i_T1enc_A_txt L) (
+    decode_aarch32_instrs_ADD_SP_i_T3enc_A_txt L) ( decode_aarch32_instrs_ADR_T3enc_A_txt L) (
+    decode_aarch32_instrs_AND_i_T1enc_A_txt L) ( decode_aarch32_instrs_ADR_T2enc_A_txt L) (
+    decode_aarch32_instrs_ADC_i_T1enc_A_txt L) ( decode_aarch32_instrs_DBG_T1enc_A_txt L) (
+    decode_aarch32_instrs_ADD_i_T3enc_A_txt L) ( decode_aarch32_instrs_DMB_T1enc_A_txt L) (
+    decode_aarch32_instrs_ADD_SP_i_T4enc_A_txt L) ( decode_aarch32_instrs_ADD_SP_r_T3enc_A_txt L) (
+    decode_aarch32_instrs_BXJ_T1enc_A_txt L) ( decode_aarch32_instrs_EOR_r_T2enc_A_txt L) (
+    decode_aarch32_instrs_CMP_i_T2enc_A_txt L) ( decode_aarch32_instrs_CMN_r_T2enc_A_txt L) (
+    decode_aarch32_instrs_LDC_i_T1enc_A_txt L) ( decode_aarch32_instrs_BFC_T1enc_A_txt L) (
+    decode_aarch32_instrs_LDC_l_T1enc_A_txt L) ( decode_aarch32_instrs_BIC_r_T2enc_A_txt L) (
+    decode_aarch32_instrs_ISB_T1enc_A_txt L) ( decode_aarch32_instrs_DSB_T1enc_A_txt L) (
+    decode_aarch32_instrs_CLREX_T1enc_A_txt L) ( decode_aarch32_instrs_BL_i_T2enc_A_txt L) (
+    decode_aarch32_instrs_CLZ_T1enc_A_txt L) ( decode_aarch32_instrs_B_T3enc_A_txt L)
+
+theorem __DecodeT32__seg3 (L : FLaws)
+    : g_respF% __DecodeT32__seg3 :=
+  ok.ArmFull.Functions.__DecodeT32__seg3 L ( decode_aarch32_instrs_SHSAX_T1enc_A_txt L) (
+    decode_aarch32_instrs_STREXD_T1enc_A_txt L) ( decode_aarch32_instrs_STRHT_T1enc_A_txt L) (
+    decode_aarch32_instrs_STRH_i_T3enc_A_txt L) ( decode_aarch32_instrs_SHSUB8_T1enc_A_txt L) (
+    decode_aarch32_instrs_SMLAL_T1enc_A_txt L) ( decode_aarch32_instrs_SMMLS_T1enc_A_txt L) (
+    decode_aarch32_instrs_STRB_i_T2enc_A_txt L) ( decode_aarch32_instrs_SSAT16_T1enc_A_txt L) (
+    decode_aarch32_instrs_SMLSD_T1enc_A_txt L) ( decode_aarch32_instrs_STC_T1enc_A_txt L) (
+    decode_aarch32_instrs_SMLALBB_T1enc_A_txt L) ( decode_aarch32_instrs_SMLSLD_T1enc_A_txt L) (
+    decode_aarch32_instrs_SMLALD_T1enc_A_txt L) ( decode_aarch32_instrs_STREXB_T1enc_A_txt L) (
+    decode_aarch32_instrs_SMLABB_T1enc_A_txt L) ( decode_aarch32_instrs_STRB_i_T3enc_A_txt L) (
+    decode_aarch32_instrs_STRB_r_T2enc_A_txt L) ( decode_aarch32_instrs_STR_i_T3enc_A_txt L) (
+    decode_aarch32_instrs_SHADD8_T1enc_A_txt L) ( decode_aarch32_instrs_STRH_r_T2enc_A_txt L) (
+    decode_aarch32_instrs_STMDB_T1enc_A_txt L) ( decode_aarch32_instrs_SHASX_T1enc_A_txt L) (
+    decode_aarch32_instrs_STRBT_T1enc_A_txt L) ( decode_aarch32_instrs_SSAT_T1enc_A_txt L) (
+    decode_aarch32_instrs_SMUAD_T1enc_A_txt L) ( decode_aarch32_instrs_STRD_i_T1enc_A_txt L) (
+    decode_aarch32_instrs_SHSUB16_T1enc_A_txt L) ( decode_aarch32_instrs_STR_i_T4enc_A_txt L) (
+    decode_aarch32_instrs_SMLAD_T1enc_A_txt L) ( decode_aarch32_instrs_SMMLA_T1enc_A_txt L) (
+    decode_aarch32_instrs_STRH_i_T2enc_A_txt L) ( decode_aarch32_instrs_SSAX_T1enc_A_txt L) (
+    decode_aarch32_instrs_SSUB16_T1enc_A_txt L) ( decode_aarch32_instrs_SMMUL_T1enc_A_txt L) (
+    decode_aarch32_instrs_STREX_T1enc_A_txt L) ( decode_aarch32_instrs_SMULL_T1enc_A_txt L) (
+    decode_aarch32_instrs_SMUSD_T1enc_A_txt L) ( decode_aarch32_instrs_SSUB8_T1enc_A_txt L) (
+    decode_aarch32_instrs_STR_r_T2enc_A_txt L) ( decode_aarch32_instrs_SMULBB_T1enc_A_txt L) (
+    decode_aarch32_instrs_SMULWB_T1enc_A_txt L) ( decode_aarch32_instrs_STREXH_T1enc_A_txt L) (
+    decode_aarch32_instrs_STM_T2enc_A_txt L) ( decode_aarch32_instrs_SMLAWB_T1enc_A_txt L)
+
+theorem decode_mrrs_aarch64_instrs_system_register_system_128 (L : FLaws)
+    : g_respF% decode_mrrs_aarch64_instrs_system_register_system_128 :=
+  ok.ArmFull.Functions.decode_mrrs_aarch64_instrs_system_register_system_128 L ( HaveSysReg128 L) (
+    execute_aarch64_instrs_system_register_system_128 L) ( __ArmCertEndOfDecode L) (
+    AArch64_CheckSystemAccess L)
+
+theorem decode_msrr_aarch64_instrs_system_register_system_128 (L : FLaws)
+    : g_respF% decode_msrr_aarch64_instrs_system_register_system_128 :=
+  ok.ArmFull.Functions.decode_msrr_aarch64_instrs_system_register_system_128 L ( HaveSysReg128 L) (
+    execute_aarch64_instrs_system_register_system_128 L) ( __ArmCertEndOfDecode L) (
+    AArch64_CheckSystemAccess L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

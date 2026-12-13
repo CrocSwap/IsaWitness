@@ -7,6 +7,7 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0012
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0013
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0014
@@ -18,15 +19,18 @@ public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0027
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -42,6 +46,12 @@ theorem AArch32_GenerateDebugExceptionsFrom (L : FLaws)
     AArch64_GenerateDebugExceptionsFrom L) ( DebugTargetFrom L) ( HaveEL L) ( ELUsingAArch32 L) (
     DoubleLockStatus L) ( IsSecureEL2Enabled L) ( SDER_read L) ( Halted L) (
     AArch32_SelfHostedSecurePrivilegedInvasiveDebugEnabled L)
+
+theorem AArch32_IncrementEventCounter (L : FLaws)
+    : g_respF% AArch32_IncrementEventCounter :=
+  ok.ArmFull.Functions.AArch32_IncrementEventCounter L ( AArch64_IncrementEventCounter L) (
+    PMOVSSET_read L) ( PMOVSR_read L) ( PMUEvent__2 L) ( PMUCountValue L) ( PMOVSR_write L) (
+    PMOVSSET_write L) ( GetNumEventCounters L) ( HaveAArch64 L) ( PMEVCNTR_read L) ( PMEVCNTR_set L)
 
 theorem AArch32_GetNumEventCountersAccessible (L : FLaws)
     : g_respF% AArch32_GetNumEventCountersAccessible :=
@@ -75,10 +85,6 @@ theorem AArch64_IsUnprivAccessPriv (L : FLaws)
   ok.ArmFull.Functions.AArch64_IsUnprivAccessPriv L ( EL2Enabled L) ( HaveUAOExt L) (
     HaveVirtHostExt L) ( HaveNVExt L)
 
-theorem AArch64_isPARFormatD128 (L : FLaws)
-    : g_respF% AArch64_isPARFormatD128 :=
-  ok.ArmFull.Functions.AArch64_isPARFormatD128 L ( Have128BitDescriptorExt L) ( EL2Enabled L)
-
 theorem AArch64_S1ApplyTablePerms (L : FLaws)
     : g_respF% AArch64_S1ApplyTablePerms :=
   ok.ArmFull.Functions.AArch64_S1ApplyTablePerms L ( EL2Enabled L)
@@ -86,6 +92,10 @@ theorem AArch64_S1ApplyTablePerms (L : FLaws)
 theorem AArch64_S1Enabled (L : FLaws)
     : g_respF% AArch64_S1Enabled :=
   ok.ArmFull.Functions.AArch64_S1Enabled L ( EL2Enabled L)
+
+theorem AArch64_isPARFormatD128 (L : FLaws)
+    : g_respF% AArch64_isPARFormatD128 :=
+  ok.ArmFull.Functions.AArch64_isPARFormatD128 L ( Have128BitDescriptorExt L) ( EL2Enabled L)
 
 theorem CheckValidStateMatch (L : FLaws)
     : g_respF% CheckValidStateMatch :=
@@ -97,12 +107,6 @@ theorem CurrentEL_SysRegRead_94be544516d41cc8 (L : FLaws)
     : g_respF% CurrentEL_SysRegRead_94be544516d41cc8 :=
   ok.ArmFull.Functions.CurrentEL_SysRegRead_94be544516d41cc8 L ( X_set L) ( EL2Enabled L)
 
-theorem ExtAbortToA64 (L : FLaws)
-    : g_respF% ExtAbortToA64 :=
-  ok.ArmFull.Functions.ExtAbortToA64 L ( IsDebugException L) ( IsExternalAbort__1 L) (
-    IsExternalSyncAbort L) ( HaveEL L) ( ELUsingAArch32 L) ( EL2Enabled L) ( SCR_GEN_read L) (
-    HaveRASExt L) ( IsSecondStage L)
-
 theorem ELFromSPSR (L : FLaws)
     : g_respF% ELFromSPSR :=
   ok.ArmFull.Functions.ELFromSPSR L ( EffectiveSCR_EL3_NS L) ( HaveEL L) ( ELFromM32 L) (
@@ -113,6 +117,12 @@ theorem ELIsInHost (L : FLaws)
     : g_respF% ELIsInHost :=
   ok.ArmFull.Functions.ELIsInHost L ( Unreachable L) ( ELUsingAArch32 L) ( EL2Enabled L) (
     HaveVirtHostExt L)
+
+theorem ExtAbortToA64 (L : FLaws)
+    : g_respF% ExtAbortToA64 :=
+  ok.ArmFull.Functions.ExtAbortToA64 L ( IsDebugException L) ( IsExternalAbort__1 L) (
+    IsExternalSyncAbort L) ( HaveEL L) ( ELUsingAArch32 L) ( EL2Enabled L) ( SCR_GEN_read L) (
+    HaveRASExt L) ( IsSecondStage L)
 
 theorem EffectiveMDSELR_EL1_BANK (L : FLaws)
     : g_respF% EffectiveMDSELR_EL1_BANK :=
@@ -158,14 +168,23 @@ theorem SelfHostedExtendedBPWPEnabled (L : FLaws)
   ok.ArmFull.Functions.SelfHostedExtendedBPWPEnabled L ( HaveEL L) ( NumWatchpointsImplemented L) (
     EL2Enabled L) ( NumBreakpointsImplemented L)
 
-theorem VMID_read (L : FLaws)
-    : g_respF% VMID_read :=
-  ok.ArmFull.Functions.VMID_read L ( HaveSecureEL2Ext L) ( HaveEL L) ( ELUsingAArch32 L) (
-    EL2Enabled L) ( Have16bitVMID L) ( VTTBR_EL2_read L)
+theorem TestEventCNTV (L : FLaws)
+    : g_respF% TestEventCNTV :=
+  ok.ArmFull.Functions.TestEventCNTV L ( HaveEL L) ( SetEventRegister L) ( EL2Enabled L) (
+    HaveVirtHostExt L) ( HaveECVExt L)
+
+theorem TestEventCNTP (L : FLaws)
+    : g_respF% TestEventCNTP :=
+  ok.ArmFull.Functions.TestEventCNTP L ( SetEventRegister L) ( EL2Enabled L) ( HaveECVExt L)
 
 theorem UsePrimarySpaceEL10 (L : FLaws)
     : g_respF% UsePrimarySpaceEL10 :=
   ok.ArmFull.Functions.UsePrimarySpaceEL10 L ( MPAMisEnabled L) ( MPAM3_EL3_read L) ( EL2Enabled L)
+
+theorem VMID_read (L : FLaws)
+    : g_respF% VMID_read :=
+  ok.ArmFull.Functions.VMID_read L ( HaveSecureEL2Ext L) ( HaveEL L) ( ELUsingAArch32 L) (
+    EL2Enabled L) ( Have16bitVMID L) ( VTTBR_EL2_read L)
 
 theorem VDISR_EL2_SysRegRead_07ff39acd959bbaf (L : FLaws)
     : g_respF% VDISR_EL2_SysRegRead_07ff39acd959bbaf :=
@@ -180,6 +199,11 @@ theorem VDISR_EL2_SysRegWrite_22757a602e967277 (L : FLaws)
 theorem __get_ID_AA64ISAR0_EL1 (L : FLaws)
     : g_respF% __get_ID_AA64ISAR0_EL1 :=
   ok.ArmFull.Functions.__get_ID_AA64ISAR0_EL1 L ( EL2Enabled L)
+
+theorem execute_aarch32_instrs_DMB_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_DMB_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_DMB_Op_A_txt L ( undefined_MBReqDomain L) ( HCR_read
+    L) ( DataMemoryBarrier L) ( EL2Enabled L) ( undefined_MBReqTypes L)
 
 theorem getMPAM_PARTID (L : FLaws)
     : g_respF% getMPAM_PARTID :=

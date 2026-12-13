@@ -3,9 +3,11 @@
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0030
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0079
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0078
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -15,10 +17,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem AddGCSRecord (L : FLaws)
-    : g_respF% AddGCSRecord :=
-  ok.ArmFull.Functions.AddGCSRecord L ( Mem_set L) ( GetCurrentGCSPointer L) ( CreateAccDescGCS L) (
-    SetCurrentGCSPointer L)
+theorem GCSPUSHX (L : FLaws)
+    : g_respF% GCSPUSHX :=
+  ok.ArmFull.Functions.GCSPUSHX L ( AddGCSExRecord L) ( SPSR_read L) ( GCSEnabled L) ( ELR_read__1
+    L) ( X_read L) ( EndOfInstruction L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

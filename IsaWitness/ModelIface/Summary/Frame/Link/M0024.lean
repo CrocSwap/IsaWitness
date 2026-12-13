@@ -21,19 +21,26 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0019
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0021
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0023
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0007
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0027
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -71,12 +78,25 @@ theorem AArch32_EnterHypModeInDebugState (L : FLaws)
     __UNKNOWN_bit L) ( __UNKNOWN_bits L) ( ELR_hyp_write L) ( EndOfInstruction L) ( EDSCR_write L) (
     SPSR_set L)
 
+theorem AArch32_CheckTimerConditions (L : FLaws)
+    : g_respF% AArch32_CheckTimerConditions :=
+  ok.ArmFull.Functions.AArch32_CheckTimerConditions L ( CNTP_CVAL_NS_read L) ( CNTHP_CTL_read L) (
+    CNTHP_CVAL_read L) ( CNTP_CTL_write L) ( CNTHP_CTL_write L) ( HaveEL L) ( IsTimerConditionMet L)
+    ( CNTP_CVAL_read L) ( CNTP_CTL_NS_read L) ( HaveAArch64 L) ( CNTP_CTL_NS_write L) (
+    CNTP_CTL_read L)
+
 theorem AArch32_RemappedTEXDecode (L : FLaws)
     : g_respF% AArch32_RemappedTEXDecode :=
   ok.ArmFull.Functions.AArch32_RemappedTEXDecode L ( HaveAArch32EL L) ( PRRR_NS_read L) (
     undefined_MemoryAttributes L) ( NMRR_NS_read L) ( DecodeShareability L) (
     ConstrainUnpredictableBits L) ( undefined_NMRR_Type L) ( DecodeSDFAttr L) ( Unreachable L) (
     PRRR_read L) ( NMRR_read L) ( __IMPDEF_MemoryAttributes L) ( undefined_PRRR_Type L)
+
+theorem AArch32_EncodePARLD (L : FLaws)
+    : g_respF% AArch32_EncodePARLD :=
+  ok.ArmFull.Functions.AArch32_EncodePARLD L ( AArch32_PARFaultStatusLD L) ( __IMPDEF_bit L) (
+    __IMPDEF_bits L) ( PAR_read L) ( __UNKNOWN_bit L) ( EncodePARAttrs L) ( ReportedPARShareability
+    L) ( ReportedPARAttrs L) ( PAR_write L)
 
 theorem AArch32_AutoGen_ArchitectureReset__seg1 (L : FLaws)
     : g_respF% AArch32_AutoGen_ArchitectureReset__seg1 :=
@@ -118,6 +138,13 @@ theorem AArch32_S1SDHasPermissionsFault (L : FLaws)
   ok.ArmFull.Functions.AArch32_S1SDHasPermissionsFault L ( HaveAArch32EL L) ( SCTLR_NS_read L) (
     SCTLR_read__2 L) ( ELUsingAArch32 L) ( HavePANExt L) ( undefined_SCTLR_Type L) ( __IMPDEF_bits
     L) ( ConstrainUnpredictable L)
+
+theorem AArch32_EncodePARSD (L : FLaws)
+    : g_respF% AArch32_EncodePARSD :=
+  ok.ArmFull.Functions.AArch32_EncodePARSD L ( AArch32_PARFaultStatusSD L) (
+    AArch32_ReportedInnerAttrs L) ( __IMPDEF_bit L) ( __IMPDEF_bits L) ( PAR_read L) ( __UNKNOWN_bit
+    L) ( AArch32_ReportedOuterAttrs L) ( ReportedPARShareability L) ( PAR_write L) (
+    AArch32_PAROuterAttrs L) ( AArch32_PARInnerAttrs L)
 
 theorem AArch32_S1Enabled (L : FLaws)
     : g_respF% AArch32_S1Enabled :=
@@ -168,6 +195,12 @@ theorem AArch32_AutoGen_ArchitectureReset__seg0 (L : FLaws)
     L) ( ICC_IAR0_write L) ( ICV_IGRPEN1_write L) ( PMOVS_read L) ( DBGCLAIMCLR_read L) ( CTR_read
     L) ( PMINTEN_read L) ( __IMPDEF_boolean L)
 
+theorem AArch32_IncrementCycleCounter (L : FLaws)
+    : g_respF% AArch32_IncrementCycleCounter :=
+  ok.ArmFull.Functions.AArch32_IncrementCycleCounter L ( PMCCNTR_write L) ( PMCCNTR_read L) (
+    CountPMUEvents L) ( HasElapsed64Cycles L) ( PMOVSSET_read L) ( PMOVSR_read L) ( PMOVSR_write L)
+    ( PMOVSSET_write L) ( PMCR_read L)
+
 theorem AArch32_PhysicalSErrorSyndrome (L : FLaws)
     : g_respF% AArch32_PhysicalSErrorSyndrome :=
   ok.ArmFull.Functions.AArch32_PhysicalSErrorSyndrome L ( GetPendingPhysicalSError L) ( TTBCR_read
@@ -211,10 +244,10 @@ theorem AArch64_GetS2TTWParams (L : FLaws)
   ok.ArmFull.Functions.AArch64_GetS2TTWParams L ( AArch64_NSS2TTWParams L) ( AArch64_RLS2TTWParams
     L) ( HaveSecureEL2Ext L) ( Unreachable L) ( AArch64_SS2TTWParams L) ( undefined_S2TTWParams L)
 
-theorem AArch64_vESBOperation (L : FLaws)
-    : g_respF% AArch64_vESBOperation :=
-  ok.ArmFull.Functions.AArch64_vESBOperation L ( VDISR_write L) ( ExternalDebugInterruptsDisabled L)
-    ( TTBCR_read L) ( ELUsingAArch32 L) ( EL2Enabled L) ( VDFSR_read L) ( Halted L)
+theorem AArch64_IncrementCycleCounter (L : FLaws)
+    : g_respF% AArch64_IncrementCycleCounter :=
+  ok.ArmFull.Functions.AArch64_IncrementCycleCounter L ( CountPMUEvents L) ( HasElapsed64Cycles L) (
+    HaveAArch32 L)
 
 theorem AArch64_S1ComputePermissions (L : FLaws)
     : g_respF% AArch64_S1ComputePermissions :=
@@ -227,6 +260,11 @@ theorem AArch64_S1ApplyOutputPerms (L : FLaws)
   ok.ArmFull.Functions.AArch64_S1ApplyOutputPerms L ( AArch64_S1E0POEnabled L) ( EL2Enabled L) (
     AArch64_S1POEnabled L)
 
+theorem AArch64_vESBOperation (L : FLaws)
+    : g_respF% AArch64_vESBOperation :=
+  ok.ArmFull.Functions.AArch64_vESBOperation L ( VDISR_write L) ( ExternalDebugInterruptsDisabled L)
+    ( TTBCR_read L) ( ELUsingAArch32 L) ( EL2Enabled L) ( VDFSR_read L) ( Halted L)
+
 theorem AlignmentEnforced (L : FLaws)
     : g_respF% AlignmentEnforced :=
   ok.ArmFull.Functions.AlignmentEnforced L ( HSCTLR_read L) ( SCTLR_read__2 L) ( TranslationRegime
@@ -236,6 +274,12 @@ theorem AddrTop (L : FLaws)
     : g_respF% AddrTop :=
   ok.ArmFull.Functions.AddrTop L ( HaveEL L) ( ELUsingAArch32 L) ( S1TranslationRegime L) (
     EffectiveTBI L)
+
+theorem CollectTimeStamp (L : FLaws)
+    : g_respF% CollectTimeStamp :=
+  ok.ArmFull.Functions.CollectTimeStamp L ( ProfilingBufferOwner L) ( StatisticalProfilingEnabled L)
+    ( ConstrainUnpredictableBits L) ( Unreachable L) ( IsInHost L) ( EL2Enabled L) ( HaveECVExt L) (
+    undefined_TimeStamp L)
 
 theorem CurrentVL_read (L : FLaws)
     : g_respF% CurrentVL_read :=
@@ -247,12 +291,30 @@ theorem CollectPhysicalAddress (L : FLaws)
   ok.ArmFull.Functions.CollectPhysicalAddress L ( ProfilingBufferOwner L) (
     StatisticalProfilingEnabled L) ( HaveEL L) ( undefined_SecurityState L) ( IsSecureEL2Enabled L)
 
+theorem CollectContextIDR1 (L : FLaws)
+    : g_respF% CollectContextIDR1 :=
+  ok.ArmFull.Functions.CollectContextIDR1 L ( StatisticalProfilingEnabled L) ( EL2Enabled L)
+
+theorem CollectContextIDR2 (L : FLaws)
+    : g_respF% CollectContextIDR2 :=
+  ok.ArmFull.Functions.CollectContextIDR2 L ( StatisticalProfilingEnabled L) ( EL2Enabled L)
+
 theorem DebugExceptionReturnSS (L : FLaws)
     : g_respF% DebugExceptionReturnSS :=
   ok.ArmFull.Functions.DebugExceptionReturnSS L ( AArch64_GenerateDebugExceptionsFrom L) (
     DebugTargetFrom L) ( ELUsingAArch32 L) ( UsingAArch32 L) ( AArch32_GenerateDebugExceptions L) (
     AArch32_GenerateDebugExceptionsFrom L) ( ELFromSPSR L) ( SecurityStateAtEL L) (
     IllegalExceptionReturn L) ( AArch64_GenerateDebugExceptions L) ( Restarting L) ( Halted L)
+
+theorem EAEisOne (L : FLaws)
+    : g_respF% EAEisOne :=
+  ok.ArmFull.Functions.EAEisOne L ( TTBCR_read L)
+
+theorem GenMPAMatEL (L : FLaws)
+    : g_respF% GenMPAMatEL :=
+  ok.ArmFull.Functions.GenMPAMatEL L ( HaveSME L) ( DefaultMPAMinfo L) ( MPAMisEnabled L) (
+    MPAM3_EL3_read L) ( HaveMPAMv1p1Ext L) ( UsingAArch32 L) ( ELFromM32 L) ( genMPAM L) (
+    HaveMPAMv0p1Ext L) ( SecurityStateAtEL L) ( AltPARTIDspace L) ( HaveRME L) ( __IMPDEF_boolean L)
 
 theorem ESR_set__1 (L : FLaws)
     : g_respF% ESR_set__1 :=
@@ -261,12 +323,6 @@ theorem ESR_set__1 (L : FLaws)
 theorem ExcVectorBase (L : FLaws)
     : g_respF% ExcVectorBase :=
   ok.ArmFull.Functions.ExcVectorBase L ( SCTLR_read__2 L) ( VBAR_read__2 L)
-
-theorem GenMPAMatEL (L : FLaws)
-    : g_respF% GenMPAMatEL :=
-  ok.ArmFull.Functions.GenMPAMatEL L ( HaveSME L) ( DefaultMPAMinfo L) ( MPAMisEnabled L) (
-    MPAM3_EL3_read L) ( HaveMPAMv1p1Ext L) ( UsingAArch32 L) ( ELFromM32 L) ( genMPAM L) (
-    HaveMPAMv0p1Ext L) ( SecurityStateAtEL L) ( AltPARTIDspace L) ( HaveRME L) ( __IMPDEF_boolean L)
 
 theorem HaltOnBreakpointOrWatchpoint (L : FLaws)
     : g_respF% HaltOnBreakpointOrWatchpoint :=
@@ -337,10 +393,70 @@ theorem MAIR0_NS_read (L : FLaws)
   ok.ArmFull.Functions.MAIR0_NS_read L ( PRRR_NS_read L) ( PRRR_read L) ( HaveEL L) ( ELUsingAArch32
     L)
 
-theorem MAIR1_NS_read (L : FLaws)
-    : g_respF% MAIR1_NS_read :=
-  ok.ArmFull.Functions.MAIR1_NS_read L ( NMRR_NS_read L) ( HaveEL L) ( ELUsingAArch32 L) ( NMRR_read
-    L)
+theorem MAIR0_NS_write (L : FLaws)
+    : g_respF% MAIR0_NS_write :=
+  ok.ArmFull.Functions.MAIR0_NS_write L ( PRRR_NS_read L) ( PRRR_read L) ( HaveEL L) (
+    ELUsingAArch32 L) ( PRRR_write L) ( PRRR_NS_write L)
+
+theorem ICV_AP0R_SysRegRead32_30ba9fd61ae1e604 (L : FLaws)
+    : g_respF% ICV_AP0R_SysRegRead32_30ba9fd61ae1e604 :=
+  ok.ArmFull.Functions.ICV_AP0R_SysRegRead32_30ba9fd61ae1e604 L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
+
+theorem ICV_AP0R_SysRegRead32_c3c1719656dd9c14 (L : FLaws)
+    : g_respF% ICV_AP0R_SysRegRead32_c3c1719656dd9c14 :=
+  ok.ArmFull.Functions.ICV_AP0R_SysRegRead32_c3c1719656dd9c14 L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
+
+theorem ICV_AP0R_SysRegRead32_dc4d5081c52e9718 (L : FLaws)
+    : g_respF% ICV_AP0R_SysRegRead32_dc4d5081c52e9718 :=
+  ok.ArmFull.Functions.ICV_AP0R_SysRegRead32_dc4d5081c52e9718 L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
+
+theorem ICV_AP0R_SysRegWrite32_7420f74019631696 (L : FLaws)
+    : g_respF% ICV_AP0R_SysRegWrite32_7420f74019631696 :=
+  ok.ArmFull.Functions.ICV_AP0R_SysRegWrite32_7420f74019631696 L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
+
+theorem ICV_AP0R_SysRegWrite32_c1e479184edb7511 (L : FLaws)
+    : g_respF% ICV_AP0R_SysRegWrite32_c1e479184edb7511 :=
+  ok.ArmFull.Functions.ICV_AP0R_SysRegWrite32_c1e479184edb7511 L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
+
+theorem ICV_AP0R_SysRegWrite32_f5921a0effda4992 (L : FLaws)
+    : g_respF% ICV_AP0R_SysRegWrite32_f5921a0effda4992 :=
+  ok.ArmFull.Functions.ICV_AP0R_SysRegWrite32_f5921a0effda4992 L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
+
+theorem ICV_AP1R_SysRegRead32_06c655ca9c8e2c1e (L : FLaws)
+    : g_respF% ICV_AP1R_SysRegRead32_06c655ca9c8e2c1e :=
+  ok.ArmFull.Functions.ICV_AP1R_SysRegRead32_06c655ca9c8e2c1e L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
+
+theorem ICV_AP1R_SysRegRead32_97b8eb46fd54eb2b (L : FLaws)
+    : g_respF% ICV_AP1R_SysRegRead32_97b8eb46fd54eb2b :=
+  ok.ArmFull.Functions.ICV_AP1R_SysRegRead32_97b8eb46fd54eb2b L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
+
+theorem ICV_AP1R_SysRegRead32_c631f0bb4000bb22 (L : FLaws)
+    : g_respF% ICV_AP1R_SysRegRead32_c631f0bb4000bb22 :=
+  ok.ArmFull.Functions.ICV_AP1R_SysRegRead32_c631f0bb4000bb22 L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
+
+theorem ICV_AP1R_SysRegWrite32_4f1e8bd1c2644b3a (L : FLaws)
+    : g_respF% ICV_AP1R_SysRegWrite32_4f1e8bd1c2644b3a :=
+  ok.ArmFull.Functions.ICV_AP1R_SysRegWrite32_4f1e8bd1c2644b3a L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
+
+theorem ICV_AP1R_SysRegWrite32_726e2b6e8a63f123 (L : FLaws)
+    : g_respF% ICV_AP1R_SysRegWrite32_726e2b6e8a63f123 :=
+  ok.ArmFull.Functions.ICV_AP1R_SysRegWrite32_726e2b6e8a63f123 L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
+
+theorem ICV_AP1R_SysRegWrite32_f4f5f3a432a35847 (L : FLaws)
+    : g_respF% ICV_AP1R_SysRegWrite32_f4f5f3a432a35847 :=
+  ok.ArmFull.Functions.ICV_AP1R_SysRegWrite32_f4f5f3a432a35847 L ( ICH_HCR_read L) ( HSTR_read L) (
+    HCR_read L) ( ICC_HSRE_read L) ( ICC_SRE_read L)
 
 theorem IsMerging (L : FLaws)
     : g_respF% IsMerging :=
@@ -352,6 +468,16 @@ theorem IsSVEEnabled (L : FLaws)
   ok.ArmFull.Functions.IsSVEEnabled L ( HaveSME L) ( HaveSVE L) ( IsSMEEnabled L) (
     IsOriginalSVEEnabled L)
 
+theorem MAIR1_NS_read (L : FLaws)
+    : g_respF% MAIR1_NS_read :=
+  ok.ArmFull.Functions.MAIR1_NS_read L ( NMRR_NS_read L) ( HaveEL L) ( ELUsingAArch32 L) ( NMRR_read
+    L)
+
+theorem MAIR1_NS_write (L : FLaws)
+    : g_respF% MAIR1_NS_write :=
+  ok.ArmFull.Functions.MAIR1_NS_write L ( NMRR_NS_read L) ( HaveEL L) ( ELUsingAArch32 L) (
+    NMRR_NS_write L) ( NMRR_read L) ( NMRR_write L)
+
 theorem PAR_EL1_read (L : FLaws)
     : g_respF% PAR_EL1_read :=
   ok.ArmFull.Functions.PAR_EL1_read L ( PAR_read L)
@@ -360,19 +486,10 @@ theorem PAR_EL1_write (L : FLaws)
     : g_respF% PAR_EL1_write :=
   ok.ArmFull.Functions.PAR_EL1_write L ( PAR_read L) ( PAR_write L)
 
-theorem SPEBranch__1 (L : FLaws)
-    : g_respF% SPEBranch__1 :=
-  ok.ArmFull.Functions.SPEBranch__1 L ( CurrentSecurityState L) ( StatisticalProfilingEnabled L) (
-    Unreachable L) ( __IMPDEF_boolean L)
-
 theorem RestoredITBits (L : FLaws)
     : g_respF% RestoredITBits :=
   ok.ArmFull.Functions.RestoredITBits L ( HSCTLR_read L) ( SCTLR_read__2 L) (
     ConstrainUnpredictableBool L)
-
-theorem SCTLR_read__1 (L : FLaws)
-    : g_respF% SCTLR_read__1 :=
-  ok.ArmFull.Functions.SCTLR_read__1 L ( S1TranslationRegime__1 L) ( SCTLR_read L)
 
 theorem ProtectionEnabled (L : FLaws)
     : g_respF% ProtectionEnabled :=
@@ -383,10 +500,6 @@ theorem R_read (L : FLaws)
     : g_respF% R_read :=
   ok.ArmFull.Functions.R_read L ( Rmode_read L) ( CurrentInstrSet L)
 
-theorem SPESetDataVirtualAddress (L : FLaws)
-    : g_respF% SPESetDataVirtualAddress :=
-  ok.ArmFull.Functions.SPESetDataVirtualAddress L ( EffectiveTBI L) ( __IMPDEF_boolean L)
-
 theorem PtrHasUpperAndLowerAddRanges (L : FLaws)
     : g_respF% PtrHasUpperAndLowerAddRanges :=
   ok.ArmFull.Functions.PtrHasUpperAndLowerAddRanges L ( TranslationRegime L)
@@ -395,17 +508,27 @@ theorem R_set (L : FLaws)
     : g_respF% R_set :=
   ok.ArmFull.Functions.R_set L ( Rmode_set L)
 
+theorem SPEBranch__1 (L : FLaws)
+    : g_respF% SPEBranch__1 :=
+  ok.ArmFull.Functions.SPEBranch__1 L ( CurrentSecurityState L) ( StatisticalProfilingEnabled L) (
+    Unreachable L) ( __IMPDEF_boolean L)
+
+theorem SCTLR_read__1 (L : FLaws)
+    : g_respF% SCTLR_read__1 :=
+  ok.ArmFull.Functions.SCTLR_read__1 L ( S1TranslationRegime__1 L) ( SCTLR_read L)
+
+theorem SPESetDataVirtualAddress (L : FLaws)
+    : g_respF% SPESetDataVirtualAddress :=
+  ok.ArmFull.Functions.SPESetDataVirtualAddress L ( EffectiveTBI L) ( __IMPDEF_boolean L)
+
+theorem ShouldBRBEFreeze (L : FLaws)
+    : g_respF% ShouldBRBEFreeze :=
+  ok.ArmFull.Functions.ShouldBRBEFreeze L ( BranchRecordAllowed L) ( HaveEL L) (
+    PMUOverflowCondition L)
+
 theorem SSAdvance (L : FLaws)
     : g_respF% SSAdvance :=
   ok.ArmFull.Functions.SSAdvance L ( ELUsingAArch32 L) ( DebugTarget L)
-
-theorem ZAvector_set (L : FLaws)
-    : g_respF% ZAvector_set :=
-  ok.ArmFull.Functions.ZAvector_set L ( CurrentSVL_read L) ( ConstrainUnpredictableBool L)
-
-theorem VBAR_read__1 (L : FLaws)
-    : g_respF% VBAR_read__1 :=
-  ok.ArmFull.Functions.VBAR_read__1 L ( S1TranslationRegime__1 L) ( VBAR_read L)
 
 theorem TTBR0_EL1_read (L : FLaws)
     : g_respF% TTBR0_EL1_read :=
@@ -423,9 +546,55 @@ theorem TTBR1_EL1_write (L : FLaws)
     : g_respF% TTBR1_EL1_write :=
   ok.ArmFull.Functions.TTBR1_EL1_write L ( TTBR1_read L) ( TTBR1_write L)
 
+theorem ZAvector_set (L : FLaws)
+    : g_respF% ZAvector_set :=
+  ok.ArmFull.Functions.ZAvector_set L ( CurrentSVL_read L) ( ConstrainUnpredictableBool L)
+
+theorem VBAR_read__1 (L : FLaws)
+    : g_respF% VBAR_read__1 :=
+  ok.ArmFull.Functions.VBAR_read__1 L ( S1TranslationRegime__1 L) ( VBAR_read L)
+
 theorem ZAvector_read (L : FLaws)
     : g_respF% ZAvector_read :=
   ok.ArmFull.Functions.ZAvector_read L ( CurrentSVL_read L)
+
+theorem __set_CPACR (L : FLaws)
+    : g_respF% __set_CPACR :=
+  ok.ArmFull.Functions.__set_CPACR L ( IsCurrentSecurityState L) ( CPACR_read__1 L) ( HaveEL L) (
+    ELUsingAArch32 L) ( CPACR_write L)
+
+theorem __set_HCPTR (L : FLaws)
+    : g_respF% __set_HCPTR :=
+  ok.ArmFull.Functions.__set_HCPTR L ( HCPTR_write L) ( IsCurrentSecurityState L) ( HaveEL L) (
+    ELUsingAArch32 L) ( HCPTR_read L)
+
+theorem __get_CPACR (L : FLaws)
+    : g_respF% __get_CPACR :=
+  ok.ArmFull.Functions.__get_CPACR L ( IsCurrentSecurityState L) ( HaveEL L) ( ELUsingAArch32 L)
+
+theorem __get_HCPTR (L : FLaws)
+    : g_respF% __get_HCPTR :=
+  ok.ArmFull.Functions.__get_HCPTR L ( IsCurrentSecurityState L) ( HaveEL L) ( ELUsingAArch32 L)
+
+theorem decode_aarch32_instrs_CPS_T1enc_AS_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_CPS_T1enc_AS_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_CPS_T1enc_AS_txt L (
+    execute_aarch32_instrs_CPS_OpT_AS_txt L) ( InITBlock L)
+
+theorem decode_aarch32_instrs_CPS_T2enc_AS_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_CPS_T2enc_AS_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_CPS_T2enc_AS_txt L (
+    execute_aarch32_instrs_CPS_OpT_AS_txt L) ( InITBlock L)
+
+theorem decode_aarch32_instrs_CPS_A1enc_AS_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_CPS_A1enc_AS_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_CPS_A1enc_AS_txt L (
+    execute_aarch32_instrs_CPS_OpT_AS_txt L)
+
+theorem execute_aarch32_instrs_MSR_i_Op_AS_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_MSR_i_Op_AS_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_MSR_i_Op_AS_txt L ( CPSRWriteByInstr L) (
+    SPSRWriteByInstr L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

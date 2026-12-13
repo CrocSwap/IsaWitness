@@ -12,6 +12,35 @@ open IsaWitness.ModelIface
 
 namespace ok.ArmFull.Functions
 
+theorem AArch32_TakePrefetchAbortException (L : FLaws)
+    (h0 : g_respF% HCR2_read)
+    (h1 : g_respF% AArch32_AbortSyndrome)
+    (h2 : g_respF% AArch32_ReportPrefetchAbort)
+    (h3 : g_respF% AArch32_EnterMode)
+    (h4 : g_respF% AArch32_EnterHypMode)
+    (h5 : g_respF% ExceptionSyndrome)
+    (h6 : g_respF% IsDebugException)
+    (h7 : g_respF% IsExternalAbort__1)
+    (h8 : g_respF% HCR_read)
+    (h9 : g_respF% HaveEL)
+    (h10 : g_respF% AArch32_EnterMonitorMode)
+    (h11 : g_respF% EL2Enabled)
+    (h12 : g_respF% ThisInstrAddr)
+    (h13 : g_respF% HDCR_read)
+    (h14 : g_respF% HaveRASExt)
+    (h15 : g_respF% undefined_ExceptionRecord)
+    (h16 : g_respF% IsSecondStage)
+    (h17 : g_respF% EffectiveEA)
+    (h18 : g_respF% DBGDSCRext_write)
+    (h19 : g_respF% DBGDSCRext_read)
+    : g_respF% AArch32_TakePrefetchAbortException := by
+  intros; g_unfoldF AArch32_TakePrefetchAbortException
+  g_replay #[6, 6, 4, 2, 0, 7, 4, 1, 7, 6, 6, 4, 1, 3, 6, 1, 3, 6, 6, 4, 2, 0, 7, 6, 4, 6, 1, 2, 0,
+    2, 0, 7, 1, 4, 7, 6, 1, 3, 6, 6, 4, 7, 6, 4, 1, 1, 3, 7, 6, 1, 3, 6, 6, 4, 2, 0, 7, 4, 1, 7, 6,
+    6, 4, 1, 3, 6, 1, 3, 3, 1, 7, 6, 6, 52, 6, 1, 7, 1, 6, 52, 1, 3, 6, 1, 3, 6, 6, 54, 4, 6, 4, 2,
+    2, 6, 4, 2, 0, 7, 6, 4, 4, 6, 6, 52, 6, 1, 1, 7, 6, 7, 6, 4, 2, 6, 4, 2, 1, 4, 6, 52, 7, 4, 4,
+    6, 4, 4, 7, 6, 6, 4, 4, 3, 3]
+
 theorem AArch32_TakeReset (L : FLaws)
     (h0 : g_respF% FPEXC_write)
     (h1 : g_respF% BranchTo)
@@ -34,6 +63,32 @@ theorem AArch32_TakeReset (L : FLaws)
     4, 6, 7, 6, 52, 7, 6, 52, 2, 1, 4, 6, 52, 2, 1, 6, 7, 6, 52, 6, 1, 1, 1, 6, 61, 2, 4, 7, 6, 6,
     52, 6, 4, 6, 5, 6, 52, 6, 4, 5, 3, 6, 6, 52, 6, 4, 6, 5, 6, 52, 6, 4, 5, 3, 7, 6, 6, 4, 6, 52,
     5, 3, 6, 6, 4, 7, 4, 4, 3]
+
+theorem AArch32_TakeSMCException (L : FLaws)
+    (h0 : g_respF% SSAdvance)
+    (h1 : g_respF% NextInstrAddr)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% ELUsingAArch32)
+    (h4 : g_respF% AArch32_EnterMonitorMode)
+    (h5 : g_respF% AArch32_ITAdvance)
+    : g_respF% AArch32_TakeSMCException := by
+  intros; g_unfoldF AArch32_TakeSMCException
+  g_replay #[6, 6, 4, 7, 4, 1, 6, 61, 6, 4, 6, 4, 6, 4, 2, 2, 4]
+
+theorem AArch32_TakeSVCException (L : FLaws)
+    (h0 : g_respF% SSAdvance)
+    (h1 : g_respF% AArch32_EnterMode)
+    (h2 : g_respF% AArch32_EnterHypMode)
+    (h3 : g_respF% ExceptionSyndrome)
+    (h4 : g_respF% NextInstrAddr)
+    (h5 : g_respF% HCR_read)
+    (h6 : g_respF% EL2Enabled)
+    (h7 : g_respF% AArch32_ITAdvance)
+    (h8 : g_respF% undefined_ExceptionRecord)
+    : g_respF% AArch32_TakeSVCException := by
+  intros; g_unfoldF AArch32_TakeSVCException
+  g_replay #[6, 6, 54, 4, 6, 4, 6, 4, 6, 6, 52, 6, 1, 2, 0, 7, 6, 4, 1, 1, 7, 6, 4, 3, 6, 1, 3, 6,
+    4, 2, 2, 6, 6, 52, 6, 1, 1, 7, 6, 4, 2, 2, 6, 52, 7, 4, 4, 4]
 
 theorem AArch32_TakeUndefInstrException (L : FLaws)
     (h0 : g_respF% ExceptionSyndrome)
@@ -106,10 +161,104 @@ theorem AArch32_TakeVirtualSErrorException (L : FLaws)
     6, 4, 6, 4, 6, 4, 6, 4, 4, 7, 6, 4, 3, 3, 7, 6, 6, 6, 4, 6, 1, 7, 6, 4, 1, 1, 61, 3, 6, 6, 6,
     52, 6, 1, 7, 6, 52, 1, 1, 61, 3]
 
+theorem AArch32_TranslateAddress (L : FLaws)
+    (h0 : g_respF% AArch32_FullTranslate)
+    (h1 : g_respF% start_translation)
+    (h2 : g_respF% AArch32_GetTranslationStartInfo)
+    (h3 : g_respF% TranslationRegime)
+    (h4 : g_respF% end_translation)
+    (h5 : g_respF% RegimeUsingAArch32)
+    (h6 : g_respF% AArch32_CheckDebug)
+    (h7 : g_respF% AArch64_TranslateAddress)
+    : g_respF% AArch32_TranslateAddress := by
+  intros; g_unfoldF AArch32_TranslateAddress
+  g_replay #[6, 52, 6, 4, 6, 4, 7, 4, 6, 4, 6, 4, 6, 4, 6, 4, 6, 7, 6, 4, 2, 1, 1, 2, 6, 4, 1]
+
+theorem AArch32_UnalignedAccessFaults (L : FLaws)
+    (h0 : g_respF% AlignmentEnforced)
+    : g_respF% AArch32_UnalignedAccessFaults := by
+  intros; g_unfoldF AArch32_UnalignedAccessFaults
+  g_replay #[6, 4, 6, 1, 6, 1, 6, 1, 1]
+
+theorem AArch32_UnallocatedSysRegAccess (L : FLaws)
+    (h0 : g_respF% HaveFGTExt)
+    (h1 : g_respF% GetNreg)
+    (h2 : g_respF% AArch32_CheckCP15InstrCoarseTraps)
+    (h3 : g_respF% ELUsingAArch32)
+    (h4 : g_respF% AArch64_AArch32SystemAccessTrap)
+    (h5 : g_respF% EL2Enabled)
+    (h6 : g_respF% AArch32_SystemAccessTrap)
+    (h7 : g_respF% PLOfEL)
+    (h8 : g_respF% __UNKNOWN_bits)
+    (h9 : g_respF% R_set)
+    (h10 : g_respF% __IMPDEF_boolean)
+    : g_respF% AArch32_UnallocatedSysRegAccess := by
+  intros; g_unfoldF AArch32_UnallocatedSysRegAccess
+  g_replay #[49, 2, 28, 28, 37, 52, 28, 37, 4, 28, 31, 28, 31, 2, 0, 29, 28, 37, 52, 31, 31, 29,
+    28, 37, 4, 3, 28, 31, 3, 28, 29, 28, 37, 4, 29, 31, 37, 4, 31, 2, 0, 28, 37, 4, 28, 37, 4, 2,
+    0, 2, 0, 2, 0, 2, 0, 59, 29, 28, 29, 59, 2, 0, 50, 29, 28, 28, 37, 4, 37, 4, 3, 28, 29, 28, 37,
+    4, 37, 4, 29, 28, 37, 4, 37, 4, 37, 4, 3, 3, 3, 29, 28, 59, 3, 3, 29, 28, 28, 28, 37, 52, 28,
+    31, 31, 29, 28, 37, 4, 28, 37, 4, 50, 59, 3, 3, 29, 28, 28, 28, 37, 52, 28, 31, 31, 29, 28, 37,
+    4, 28, 37, 4, 50, 59, 3, 3, 29, 28, 28, 37, 4, 29, 37, 4, 37, 4, 3, 3]
+
+theorem AArch32_UndefinedFault (L : FLaws)
+    (h0 : g_respF% AArch32_GeneralExceptionsToAArch64)
+    (h1 : g_respF% AArch64_UndefinedFault)
+    (h2 : g_respF% AArch32_TakeUndefInstrException)
+    : g_respF% AArch32_UndefinedFault := by
+  intros; g_unfoldF AArch32_UndefinedFault
+  g_replay #[6, 4, 2, 0, 4, 7, 6, 4, 3, 3]
+
 theorem AArch32_VAIsOutOfRange (L : FLaws)
     : g_respF% AArch32_VAIsOutOfRange := by
   intros; g_unfoldF AArch32_VAIsOutOfRange
   g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 6, 54, 55, 1]
+
+theorem AArch32_VCRMatch (L : FLaws)
+    (h0 : g_respF% CurrentSecurityState)
+    (h1 : g_respF% ExcVectorBase)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% ELUsingAArch32)
+    (h4 : g_respF% DBGVCR_read)
+    (h5 : g_respF% UsingAArch32)
+    (h6 : g_respF% DebugTarget)
+    (h7 : g_respF% ConstrainUnpredictableBool)
+    (h8 : g_respF% undefined_SecurityState)
+    : g_respF% AArch32_VCRMatch := by
+  intros; g_unfoldF AArch32_VCRMatch
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 4, 6, 6, 54, 55, 6, 6, 4, 2, 0, 7, 6, 52, 1, 1, 7, 6, 4, 3, 6,
+    1, 3, 7, 2, 6, 4, 6, 4, 6, 7, 6, 6, 4, 1, 2, 1, 1, 6, 6, 4, 2, 0, 2, 0, 1, 7, 6, 6, 52, 1, 3,
+    6, 1, 3, 7, 6, 4, 3, 6, 1, 3, 2, 6, 6, 54, 55, 6, 4, 6, 7, 2, 1, 6, 4, 2, 1, 6, 4, 2, 2, 6, 7,
+    6, 4, 6, 52, 1, 1, 6, 7, 4, 1, 7, 4, 1, 1]
+
+theorem AArch32_WatchpointByteMatch (L : FLaws)
+    (h0 : g_respF% DBGWVR_read)
+    (h1 : g_respF% ConstrainUnpredictableBool)
+    (h2 : g_respF% ConstrainUnpredictableInteger)
+    (h3 : g_respF% DBGWCR_read)
+    (h4 : g_respF% undefined_Constraint)
+    : g_respF% AArch32_WatchpointByteMatch := by
+  intros; g_unfoldF AArch32_WatchpointByteMatch
+  g_replay #[49, 28, 28, 37, 54, 37, 55, 28, 28, 37, 54, 37, 55, 2, 28, 37, 4, 2, 2, 28, 37, 4, 2,
+    28, 37, 4, 2, 28, 29, 28, 37, 4, 31, 31, 28, 29, 28, 37, 4, 2, 31, 28, 37, 4, 28, 37, 4, 2, 28,
+    37, 4, 2, 29, 28, 37, 4, 2, 2, 31, 31, 48, 48, 2, 28, 29, 28, 28, 37, 54, 37, 4, 28, 37, 4, 2,
+    2, 28, 37, 61, 48, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 28, 50, 31, 48,
+    31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48,
+    31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 48, 31, 31, 2, 28, 28, 37, 54, 37,
+    55, 28, 29, 28, 37, 61, 28, 37, 4, 2, 28, 29, 28, 37, 4, 31, 31, 29, 37, 4, 31, 28, 37, 4, 2,
+    31, 31]
+
+theorem AArch32_WatchpointMatch (L : FLaws)
+    (h0 : g_respF% AArch32_StateMatch)
+    (h1 : g_respF% S1TranslationRegime__1)
+    (h2 : g_respF% ELUsingAArch32)
+    (h3 : g_respF% NumWatchpointsImplemented)
+    (h4 : g_respF% AArch32_WatchpointByteMatch)
+    (h5 : g_respF% DBGWCR_read)
+    : g_respF% AArch32_WatchpointMatch := by
+  intros; g_unfoldF AArch32_WatchpointMatch
+  g_replay #[6, 4, 6, 4, 6, 61, 6, 4, 6, 61, 6, 4, 2, 6, 4, 2, 2, 6, 52, 2, 6, 4, 6, 4, 6, 4, 6, 4,
+    6, 6, 54, 55, 6, 4, 2, 2, 6, 2, 2, 2, 6, 46, 2, 2, 7, 6, 1, 2, 1, 6, 4, 2, 1, 2, 1, 1]
 
 theorem AArch32_WriteMode (L : FLaws)
     (h0 : g_respF% ELFromM32)
@@ -117,6 +266,59 @@ theorem AArch32_WriteMode (L : FLaws)
   intros; g_unfoldF AArch32_WriteMode
   g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 48, 48, 2, 2, 6, 61, 6, 52, 6, 5, 6, 52, 6, 5, 6,
     52, 6, 5, 6, 52, 5]
+
+theorem AArch32_WriteModeByInstr (L : FLaws)
+    (h0 : g_respF% AArch32_WriteMode)
+    (h1 : g_respF% HCR_read)
+    (h2 : g_respF% HaveEL)
+    (h3 : g_respF% ELFromM32)
+    : g_respF% AArch32_WriteModeByInstr := by
+  intros; g_unfoldF AArch32_WriteModeByInstr
+  g_replay #[6, 6, 54, 55, 6, 6, 54, 55, 6, 4, 48, 48, 2, 2, 6, 52, 2, 6, 6, 52, 6, 1, 6, 1, 7, 6,
+    52, 1, 1, 2, 6, 6, 52, 6, 1, 2, 0, 6, 1, 2, 0, 7, 6, 4, 1, 1, 7, 6, 6, 52, 1, 3, 6, 1, 3, 7, 6,
+    4, 3, 6, 1, 3, 2, 2, 7, 6, 52, 5, 4]
+
+theorem AArch32_vESBOperation (L : FLaws)
+    (h0 : g_respF% VDISR_write)
+    (h1 : g_respF% AArch64_vESBOperation)
+    (h2 : g_respF% ExternalDebugInterruptsDisabled)
+    (h3 : g_respF% TTBCR_read)
+    (h4 : g_respF% HCR_read)
+    (h5 : g_respF% ELUsingAArch32)
+    (h6 : g_respF% HCR_write)
+    (h7 : g_respF% EL2Enabled)
+    (h8 : g_respF% VDFSR_read)
+    (h9 : g_respF% Halted)
+    : g_respF% AArch32_vESBOperation := by
+  intros; g_unfoldF AArch32_vESBOperation
+  g_replay #[6, 6, 52, 6, 1, 2, 0, 7, 4, 1, 7, 6, 1, 3, 6, 6, 52, 1, 3, 6, 61, 6, 4, 7, 4, 6, 6, 4,
+    6, 1, 7, 6, 4, 1, 1, 6, 7, 6, 4, 1, 1, 6, 6, 4, 7, 1, 4, 6, 7, 1, 6, 52, 1, 7, 2, 2, 6, 4, 2,
+    6, 4, 2, 6, 4, 2, 6, 4, 2, 6, 4, 6, 4, 4, 1]
+
+theorem AArch64_AArch32SystemAccessTrap (L : FLaws)
+    (h0 : g_respF% ThisInstr)
+    (h1 : g_respF% HaveEL)
+    (h2 : g_respF% AArch64_AArch32SystemAccessTrapSyndrome)
+    (h3 : g_respF% ThisInstrAddr)
+    (h4 : g_respF% AArch64_TakeException)
+    : g_respF% AArch64_AArch32SystemAccessTrap := by
+  intros; g_unfoldF AArch64_AArch32SystemAccessTrap
+  g_replay #[6, 6, 4, 6, 1, 7, 6, 52, 1, 1, 6, 61, 6, 4, 2, 6, 4, 6, 4, 4]
+
+theorem AArch64_AArch32SystemAccessTrapSyndrome (L : FLaws)
+    (h0 : g_respF% ExceptionSyndrome)
+    (h1 : g_respF% Unreachable)
+    (h2 : g_respF% __UNKNOWN_bits)
+    (h3 : g_respF% undefined_ExceptionRecord)
+    (h4 : g_respF% ConditionSyndrome)
+    (h5 : g_respF% LookUpRIndex)
+    : g_respF% AArch64_AArch32SystemAccessTrapSyndrome := by
+  intros; g_unfoldF AArch64_AArch32SystemAccessTrapSyndrome
+  g_replay #[6, 6, 54, 4, 6, 48, 70, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11,
+    71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 11, 71, 47, 47, 4, 0,
+    6, 4, 1, 60, 2, 7, 1, 6, 7, 2, 7, 2, 1, 7, 6, 4, 2, 1, 6, 52, 6, 4, 2, 1, 7, 2, 6, 7, 6, 4, 2,
+    1, 6, 52, 6, 4, 2, 1, 6, 7, 6, 4, 2, 1, 6, 52, 6, 4, 2, 1, 2, 1, 7, 2, 2, 2, 7, 6, 4, 2, 2, 1,
+    1, 1, 2, 6, 4, 2, 2, 1]
 
 theorem AArch64_AT (L : FLaws)
     (h0 : g_respF% AArch64_S1Translate)

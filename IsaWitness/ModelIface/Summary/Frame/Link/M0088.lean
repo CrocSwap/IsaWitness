@@ -2,12 +2,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Summary.Data.Sigs
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0001
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0020
-public import IsaWitness.ModelIface.Summary.Frame.Link.M0082
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0046
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0084
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -17,10 +18,10 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
-theorem GCSPUSHX (L : FLaws)
-    : g_respF% GCSPUSHX :=
-  ok.ArmFull.Functions.GCSPUSHX L ( AddGCSExRecord L) ( SPSR_read L) ( GCSEnabled L) ( ELR_read__1
-    L) ( X_read L) ( EndOfInstruction L)
+theorem GCSPUSHM_SysOpsWrite_7d31b427953fb1be (L : FLaws)
+    : g_respF% GCSPUSHM_SysOpsWrite_7d31b427953fb1be :=
+  ok.ArmFull.Functions.GCSPUSHM_SysOpsWrite_7d31b427953fb1be L ( HaveEL L) (
+    AArch64_SystemAccessTrap L) ( EL2Enabled L) ( IsFeatureImplemented L) ( X_read L) ( GCSPUSHM L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

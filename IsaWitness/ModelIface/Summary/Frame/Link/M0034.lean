@@ -6,18 +6,24 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0004
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0008
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0014
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0016
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0022
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0026
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0028
+public import IsaWitness.ModelIface.Summary.Frame.Link.M0029
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0032
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0033
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0023
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0006
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0027
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -27,6 +33,13 @@ open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
 
+theorem AArch32_StateMatch (L : FLaws)
+    : g_respF% AArch32_StateMatch :=
+  ok.ArmFull.Functions.AArch32_StateMatch L ( IsContextMatchingBreakpoint L) (
+    ContextMatchingBreakpointRange L) ( HaveEL L) ( ConstrainUnpredictableInteger L) (
+    CheckValidStateMatch L) ( __UNKNOWN_bits L) ( AArch32_BreakpointValueMatch L) (
+    undefined_Constraint L)
+
 theorem AArch64_StateMatch (L : FLaws)
     : g_respF% AArch64_StateMatch :=
   ok.ArmFull.Functions.AArch64_StateMatch L ( IsContextMatchingBreakpoint L) (
@@ -34,9 +47,34 @@ theorem AArch64_StateMatch (L : FLaws)
     ConstrainUnpredictableInteger L) ( CheckValidStateMatch L) ( HaveRME L) ( undefined_Constraint
     L)
 
+theorem BranchWritePC (L : FLaws)
+    : g_respF% BranchWritePC :=
+  ok.ArmFull.Functions.BranchWritePC L ( BranchTo L) ( AArch32_CurrentCond L) ( CurrentInstrSet L)
+
+theorem BXWritePC (L : FLaws)
+    : g_respF% BXWritePC :=
+  ok.ArmFull.Functions.BXWritePC L ( BranchTo L) ( AArch32_CurrentCond L) ( SelectInstrSet L) (
+    ConstrainUnpredictableBool L)
+
+theorem CBWritePC (L : FLaws)
+    : g_respF% CBWritePC :=
+  ok.ArmFull.Functions.CBWritePC L ( BranchTo L) ( CurrentInstrSet L)
+
+theorem SPEPreExecution (L : FLaws)
+    : g_respF% SPEPreExecution :=
+  ok.ArmFull.Functions.SPEPreExecution L ( SPESampleAddTimeStamp L) ( PMUEvent L) (
+    SPEToCollectSample L) ( SPESampleAddAddressPCVirtual L) ( SPESampleAddOpOther__1 L) (
+    StatisticalProfilingEnabled L) ( SPESampleAddContext L) ( SPEStartCounter L)
+
 theorem __ReadGIC (L : FLaws)
     : g_respF% __ReadGIC :=
   ok.ArmFull.Functions.__ReadGIC L ( gic_read_ram L) ( __GIC_AcknowledgeInterrupt L)
+
+theorem execute_aarch64_instrs_system_barriers_isb (L : FLaws)
+    : g_respF% execute_aarch64_instrs_system_barriers_isb :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_system_barriers_isb L ( HaveBRBExt L) (
+    InstructionSynchronizationBarrier L) ( BRBEISB L) ( BRBEBranchOnISB L) ( SPEISB L) (
+    HaveStatisticalProfiling L)
 
 theorem execute_aarch64_instrs_branch_conditional_compare (L : FLaws)
     : g_respF% execute_aarch64_instrs_branch_conditional_compare :=
@@ -58,20 +96,14 @@ theorem execute_aarch64_instrs_branch_conditional_hinted (L : FLaws)
   ok.ArmFull.Functions.execute_aarch64_instrs_branch_conditional_hinted L ( BranchTo L) (
     ConditionHolds L) ( BranchNotTaken L) ( PC_read L)
 
-theorem execute_aarch64_instrs_branch_unconditional_dret (L : FLaws)
-    : g_respF% execute_aarch64_instrs_branch_unconditional_dret :=
-  ok.ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_dret L ( DRPSInstruction L)
-
-theorem execute_aarch64_instrs_system_barriers_isb (L : FLaws)
-    : g_respF% execute_aarch64_instrs_system_barriers_isb :=
-  ok.ArmFull.Functions.execute_aarch64_instrs_system_barriers_isb L ( HaveBRBExt L) (
-    InstructionSynchronizationBarrier L) ( BRBEISB L) ( BRBEBranchOnISB L) ( SPEISB L) (
-    HaveStatisticalProfiling L)
-
 theorem execute_aarch64_instrs_integer_pac_strip_dp_1src (L : FLaws)
     : g_respF% execute_aarch64_instrs_integer_pac_strip_dp_1src :=
   ok.ArmFull.Functions.execute_aarch64_instrs_integer_pac_strip_dp_1src L ( HavePACExt L) ( X_set L)
     ( Strip L) ( X_read L)
+
+theorem execute_aarch64_instrs_branch_unconditional_dret (L : FLaws)
+    : g_respF% execute_aarch64_instrs_branch_unconditional_dret :=
+  ok.ArmFull.Functions.execute_aarch64_instrs_branch_unconditional_dret L ( DRPSInstruction L)
 
 end okL.ArmFull.Functions
 end IsaWitness.ModelIface.Summary

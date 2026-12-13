@@ -18,18 +18,21 @@ public import IsaWitness.ModelIface.Summary.Frame.Link.M0016
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0017
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0018
 public import IsaWitness.ModelIface.Summary.Frame.Link.M0019
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0000
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0001
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0002
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0003
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0005
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0009
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0010
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0011
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0012
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0015
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0019
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0020
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0013
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0014
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0018
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0021
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0022
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0034
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0045
+public import IsaWitness.ModelIface.Summary.Frame.Ok.M0046
 public import IsaWitness.ModelIface.Summary.Frame.Ok.M0047
-public import IsaWitness.ModelIface.Summary.Frame.Ok.M0048
 @[expose] public section
 set_option Elab.async false
 set_option maxRecDepth 100000
@@ -38,6 +41,26 @@ namespace IsaWitness.ModelIface.Summary
 open IsaWitness.ModelIface
 
 namespace okL.ArmFull.Functions
+
+theorem AArch32_PMUSwIncrement (L : FLaws)
+    : g_respF% AArch32_PMUSwIncrement :=
+  ok.ArmFull.Functions.AArch32_PMUSwIncrement L ( PMUEvent__2 L) ( HDCR_read L) ( PMCR_read L) (
+    AArch32_GetNumEventCountersAccessible L)
+
+theorem AArch32_WriteModeByInstr (L : FLaws)
+    : g_respF% AArch32_WriteModeByInstr :=
+  ok.ArmFull.Functions.AArch32_WriteModeByInstr L ( AArch32_WriteMode L) ( HCR_read L) ( HaveEL L) (
+    ELFromM32 L)
+
+theorem AArch64_S1TTWParamsEL20 (L : FLaws)
+    : g_respF% AArch64_S1TTWParamsEL20 :=
+  ok.ArmFull.Functions.AArch64_S1TTWParamsEL20 L ( AArch64_HaveHPDExt L) ( HavePACExt L) (
+    HaveAccessFlagUpdateExt L) ( HaveS1PIExt L) ( Have128BitDescriptorExt L) ( HaveFeatCMOW L) (
+    TTBR0_EL2_read L) ( HaveSecureEL2Ext L) ( HaveFeatMEC L) ( HaveTrapLoadStoreMultipleDeviceExt L)
+    ( HaveSVE L) ( HaveEL L) ( HaveTME L) ( HaveTHExt L) ( AArch64_S1DecodeTG1 L) (
+    IsSCTLR2EL2Enabled L) ( Have52BitIPAAndPASpaceExt L) ( HaveDirtyBitModifierExt L) ( HaveE0PDExt
+    L) ( HaveRME L) ( IsTCR2EL2Enabled L) ( HavePAN3Ext L) ( undefined_S1TTWParams L) (
+    AArch64_S1DecodeTG0 L) ( HaveMTE4Ext L) ( HaveAccessFlagUpdateForTableExt L) ( HaveAIEExt L)
 
 theorem AArch64_NSS2TTWParams (L : FLaws)
     : g_respF% AArch64_NSS2TTWParams :=
@@ -51,6 +74,19 @@ theorem AArch64_GetS2TLBContext (L : FLaws)
     : g_respF% AArch64_GetS2TLBContext :=
   ok.ArmFull.Functions.AArch64_GetS2TLBContext L ( HaveCommonNotPrivateTransExt L) ( EL2Enabled L) (
     undefined_TLBContext L) ( VMID_read L) ( VTTBR_EL2_read L)
+
+theorem AArch64_S1TTWParamsEL2 (L : FLaws)
+    : g_respF% AArch64_S1TTWParamsEL2 :=
+  ok.ArmFull.Functions.AArch64_S1TTWParamsEL2 L ( AArch64_HaveHPDExt L) ( HavePACExt L) (
+    HaveAccessFlagUpdateExt L) ( HaveS1PIExt L) ( HaveSecureEL2Ext L) ( HaveFeatMEC L) ( HaveEL L) (
+    HaveTHExt L) ( IsSCTLR2EL2Enabled L) ( Have52BitIPAAndPASpaceExt L) ( HaveDirtyBitModifierExt L)
+    ( HaveRME L) ( IsTCR2EL2Enabled L) ( undefined_S1TTWParams L) ( AArch64_S1DecodeTG0 L) (
+    HaveMTE4Ext L) ( HaveAccessFlagUpdateForTableExt L) ( HaveAIEExt L)
+
+theorem AArch64_S1NextWalkStateTable (L : FLaws)
+    : g_respF% AArch64_S1NextWalkStateTable :=
+  ok.ArmFull.Functions.AArch64_S1NextWalkStateTable L ( undefined_FullAddress L) (
+    AArch64_NextTableBase L) ( AArch64_S1ApplyTablePerms L) ( undefined_TTWState L)
 
 theorem AArch64_PEErrorState (L : FLaws)
     : g_respF% AArch64_PEErrorState :=
@@ -68,16 +104,6 @@ theorem AArch64_ClearEventCounters (L : FLaws)
     : g_respF% AArch64_ClearEventCounters :=
   ok.ArmFull.Functions.AArch64_ClearEventCounters L ( AArch64_GetNumEventCountersAccessible L)
 
-theorem AArch64_S1TTWParamsEL20 (L : FLaws)
-    : g_respF% AArch64_S1TTWParamsEL20 :=
-  ok.ArmFull.Functions.AArch64_S1TTWParamsEL20 L ( AArch64_HaveHPDExt L) ( HavePACExt L) (
-    HaveAccessFlagUpdateExt L) ( HaveS1PIExt L) ( Have128BitDescriptorExt L) ( HaveFeatCMOW L) (
-    TTBR0_EL2_read L) ( HaveSecureEL2Ext L) ( HaveFeatMEC L) ( HaveTrapLoadStoreMultipleDeviceExt L)
-    ( HaveSVE L) ( HaveEL L) ( HaveTME L) ( HaveTHExt L) ( AArch64_S1DecodeTG1 L) (
-    IsSCTLR2EL2Enabled L) ( Have52BitIPAAndPASpaceExt L) ( HaveDirtyBitModifierExt L) ( HaveE0PDExt
-    L) ( HaveRME L) ( IsTCR2EL2Enabled L) ( HavePAN3Ext L) ( undefined_S1TTWParams L) (
-    AArch64_S1DecodeTG0 L) ( HaveMTE4Ext L) ( HaveAccessFlagUpdateForTableExt L) ( HaveAIEExt L)
-
 theorem AArch64_SS2TTWParams (L : FLaws)
     : g_respF% AArch64_SS2TTWParams :=
   ok.ArmFull.Functions.AArch64_SS2TTWParams L ( HaveAccessFlagUpdateExt L) ( Have128BitDescriptorExt
@@ -85,19 +111,6 @@ theorem AArch64_SS2TTWParams (L : FLaws)
     HaveTHExt L) ( Have52BitIPAAndPASpaceExt L) ( HaveDirtyBitModifierExt L) ( HaveS2PIExt L) (
     undefined_S2TTWParams L) ( VTTBR_EL2_read L) ( AArch64_S2DecodeTG0 L) (
     HaveAccessFlagUpdateForTableExt L)
-
-theorem AArch64_S1TTWParamsEL2 (L : FLaws)
-    : g_respF% AArch64_S1TTWParamsEL2 :=
-  ok.ArmFull.Functions.AArch64_S1TTWParamsEL2 L ( AArch64_HaveHPDExt L) ( HavePACExt L) (
-    HaveAccessFlagUpdateExt L) ( HaveS1PIExt L) ( HaveSecureEL2Ext L) ( HaveFeatMEC L) ( HaveEL L) (
-    HaveTHExt L) ( IsSCTLR2EL2Enabled L) ( Have52BitIPAAndPASpaceExt L) ( HaveDirtyBitModifierExt L)
-    ( HaveRME L) ( IsTCR2EL2Enabled L) ( undefined_S1TTWParams L) ( AArch64_S1DecodeTG0 L) (
-    HaveMTE4Ext L) ( HaveAccessFlagUpdateForTableExt L) ( HaveAIEExt L)
-
-theorem AArch64_S1NextWalkStateTable (L : FLaws)
-    : g_respF% AArch64_S1NextWalkStateTable :=
-  ok.ArmFull.Functions.AArch64_S1NextWalkStateTable L ( undefined_FullAddress L) (
-    AArch64_NextTableBase L) ( AArch64_S1ApplyTablePerms L) ( undefined_TTWState L)
 
 theorem AltPIdSecure (L : FLaws)
     : g_respF% AltPIdSecure :=
@@ -160,36 +173,6 @@ theorem StatisticalProfilingEnabled__1 (L : FLaws)
     ProfilingBufferEnabled L) ( UsingAArch32 L) ( EL2Enabled L) ( undefined_SecurityState L) (
     SecurityStateAtEL L) ( HaveStatisticalProfiling L)
 
-theorem TLBI_RVAE3IS_SysOpsWrite_61186878beebdd00 (L : FLaws)
-    : g_respF% TLBI_RVAE3IS_SysOpsWrite_61186878beebdd00 :=
-  ok.ArmFull.Functions.TLBI_RVAE3IS_SysOpsWrite_61186878beebdd00 L ( IsFeatureImplemented L) (
-    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
-
-theorem TLBI_RVAE3OS_SysOpsWrite_b68e938dbaed6553 (L : FLaws)
-    : g_respF% TLBI_RVAE3OS_SysOpsWrite_b68e938dbaed6553 :=
-  ok.ArmFull.Functions.TLBI_RVAE3OS_SysOpsWrite_b68e938dbaed6553 L ( IsFeatureImplemented L) (
-    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
-
-theorem TLBI_RVAE3_SysOpsWrite_aa377993d94b4c2a (L : FLaws)
-    : g_respF% TLBI_RVAE3_SysOpsWrite_aa377993d94b4c2a :=
-  ok.ArmFull.Functions.TLBI_RVAE3_SysOpsWrite_aa377993d94b4c2a L ( IsFeatureImplemented L) (
-    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
-
-theorem TLBI_RVALE3IS_SysOpsWrite_879fb376d7b6807d (L : FLaws)
-    : g_respF% TLBI_RVALE3IS_SysOpsWrite_879fb376d7b6807d :=
-  ok.ArmFull.Functions.TLBI_RVALE3IS_SysOpsWrite_879fb376d7b6807d L ( IsFeatureImplemented L) (
-    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
-
-theorem TLBI_RVALE3OS_SysOpsWrite_ac643f4910daad7d (L : FLaws)
-    : g_respF% TLBI_RVALE3OS_SysOpsWrite_ac643f4910daad7d :=
-  ok.ArmFull.Functions.TLBI_RVALE3OS_SysOpsWrite_ac643f4910daad7d L ( IsFeatureImplemented L) (
-    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
-
-theorem TLBI_RVALE3_SysOpsWrite_c0f76daa7c4a5790 (L : FLaws)
-    : g_respF% TLBI_RVALE3_SysOpsWrite_c0f76daa7c4a5790 :=
-  ok.ArmFull.Functions.TLBI_RVALE3_SysOpsWrite_c0f76daa7c4a5790 L ( IsFeatureImplemented L) (
-    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
-
 theorem TLBIP_RVAE3IS_SysOpsWrite128_b118fa02f013962a (L : FLaws)
     : g_respF% TLBIP_RVAE3IS_SysOpsWrite128_b118fa02f013962a :=
   ok.ArmFull.Functions.TLBIP_RVAE3IS_SysOpsWrite128_b118fa02f013962a L ( AArch64_TLBIP_RVA L) (
@@ -219,6 +202,79 @@ theorem TLBIP_RVALE3_SysOpsWrite128_6d1241c816962fe5 (L : FLaws)
     : g_respF% TLBIP_RVALE3_SysOpsWrite128_6d1241c816962fe5 :=
   ok.ArmFull.Functions.TLBIP_RVALE3_SysOpsWrite128_6d1241c816962fe5 L ( AArch64_TLBIP_RVA L) (
     IsFeatureImplemented L) ( SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem StoreOnlyTagCheckingEnabled (L : FLaws)
+    : g_respF% StoreOnlyTagCheckingEnabled :=
+  ok.ArmFull.Functions.StoreOnlyTagCheckingEnabled L ( HaveMTEStoreOnlyExt L) ( ELIsInHost L)
+
+theorem TLBIP_RVAE3IS_SysOpsWrite128_46b2dc8d96c6ca59 (L : FLaws)
+    : g_respF% TLBIP_RVAE3IS_SysOpsWrite128_46b2dc8d96c6ca59 :=
+  ok.ArmFull.Functions.TLBIP_RVAE3IS_SysOpsWrite128_46b2dc8d96c6ca59 L ( AArch64_TLBIP_RVA L) (
+    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE3OS_SysOpsWrite128_2d1acd5b6076c150 (L : FLaws)
+    : g_respF% TLBIP_RVAE3OS_SysOpsWrite128_2d1acd5b6076c150 :=
+  ok.ArmFull.Functions.TLBIP_RVAE3OS_SysOpsWrite128_2d1acd5b6076c150 L ( AArch64_TLBIP_RVA L) (
+    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVAE3_SysOpsWrite128_c37498e172f8a592 (L : FLaws)
+    : g_respF% TLBIP_RVAE3_SysOpsWrite128_c37498e172f8a592 :=
+  ok.ArmFull.Functions.TLBIP_RVAE3_SysOpsWrite128_c37498e172f8a592 L ( AArch64_TLBIP_RVA L) (
+    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE3IS_SysOpsWrite128_2e388db98e6348e6 (L : FLaws)
+    : g_respF% TLBIP_RVALE3IS_SysOpsWrite128_2e388db98e6348e6 :=
+  ok.ArmFull.Functions.TLBIP_RVALE3IS_SysOpsWrite128_2e388db98e6348e6 L ( AArch64_TLBIP_RVA L) (
+    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE3OS_SysOpsWrite128_4554dd46823f3440 (L : FLaws)
+    : g_respF% TLBIP_RVALE3OS_SysOpsWrite128_4554dd46823f3440 :=
+  ok.ArmFull.Functions.TLBIP_RVALE3OS_SysOpsWrite128_4554dd46823f3440 L ( AArch64_TLBIP_RVA L) (
+    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem TLBIP_RVALE3_SysOpsWrite128_adcd898f13a55f9e (L : FLaws)
+    : g_respF% TLBIP_RVALE3_SysOpsWrite128_adcd898f13a55f9e :=
+  ok.ArmFull.Functions.TLBIP_RVALE3_SysOpsWrite128_adcd898f13a55f9e L ( AArch64_TLBIP_RVA L) (
+    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
+
+theorem SecurityStateForRegime (L : FLaws)
+    : g_respF% SecurityStateForRegime :=
+  ok.ArmFull.Functions.SecurityStateForRegime L ( SecurityStateAtEL L)
+
+theorem TargetSecurityState (L : FLaws)
+    : g_respF% TargetSecurityState :=
+  ok.ArmFull.Functions.TargetSecurityState L ( undefined_SecurityState L) ( SecurityStateAtEL L) (
+    HaveRME L)
+
+theorem TLBI_RVAE3IS_SysOpsWrite_61186878beebdd00 (L : FLaws)
+    : g_respF% TLBI_RVAE3IS_SysOpsWrite_61186878beebdd00 :=
+  ok.ArmFull.Functions.TLBI_RVAE3IS_SysOpsWrite_61186878beebdd00 L ( IsFeatureImplemented L) (
+    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVAE3OS_SysOpsWrite_b68e938dbaed6553 (L : FLaws)
+    : g_respF% TLBI_RVAE3OS_SysOpsWrite_b68e938dbaed6553 :=
+  ok.ArmFull.Functions.TLBI_RVAE3OS_SysOpsWrite_b68e938dbaed6553 L ( IsFeatureImplemented L) (
+    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVAE3_SysOpsWrite_aa377993d94b4c2a (L : FLaws)
+    : g_respF% TLBI_RVAE3_SysOpsWrite_aa377993d94b4c2a :=
+  ok.ArmFull.Functions.TLBI_RVAE3_SysOpsWrite_aa377993d94b4c2a L ( IsFeatureImplemented L) (
+    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE3IS_SysOpsWrite_879fb376d7b6807d (L : FLaws)
+    : g_respF% TLBI_RVALE3IS_SysOpsWrite_879fb376d7b6807d :=
+  ok.ArmFull.Functions.TLBI_RVALE3IS_SysOpsWrite_879fb376d7b6807d L ( IsFeatureImplemented L) (
+    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE3OS_SysOpsWrite_ac643f4910daad7d (L : FLaws)
+    : g_respF% TLBI_RVALE3OS_SysOpsWrite_ac643f4910daad7d :=
+  ok.ArmFull.Functions.TLBI_RVALE3OS_SysOpsWrite_ac643f4910daad7d L ( IsFeatureImplemented L) (
+    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
+
+theorem TLBI_RVALE3_SysOpsWrite_c0f76daa7c4a5790 (L : FLaws)
+    : g_respF% TLBI_RVALE3_SysOpsWrite_c0f76daa7c4a5790 :=
+  ok.ArmFull.Functions.TLBI_RVALE3_SysOpsWrite_c0f76daa7c4a5790 L ( IsFeatureImplemented L) (
+    SecurityStateAtEL L) ( VMID_read L) ( AArch64_TLBI_RVA L) ( X_read L)
 
 theorem TLBIP_VAE3IS_SysOpsWrite128_41a3b7f5eb2783af (L : FLaws)
     : g_respF% TLBIP_VAE3IS_SysOpsWrite128_41a3b7f5eb2783af :=
@@ -265,9 +321,35 @@ theorem TLBI_ALLE3_SysOpsWrite_154b769b60a9a83a (L : FLaws)
   ok.ArmFull.Functions.TLBI_ALLE3_SysOpsWrite_154b769b60a9a83a L ( AArch64_TLBI_ALL L) (
     IsFeatureImplemented L) ( SecurityStateAtEL L)
 
-theorem StoreOnlyTagCheckingEnabled (L : FLaws)
-    : g_respF% StoreOnlyTagCheckingEnabled :=
-  ok.ArmFull.Functions.StoreOnlyTagCheckingEnabled L ( HaveMTEStoreOnlyExt L) ( ELIsInHost L)
+theorem TLBI_VAE3IS_SysOpsWrite_26beb941bc870811 (L : FLaws)
+    : g_respF% TLBI_VAE3IS_SysOpsWrite_26beb941bc870811 :=
+  ok.ArmFull.Functions.TLBI_VAE3IS_SysOpsWrite_26beb941bc870811 L ( AArch64_TLBI_VA L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBI_VAE3OS_SysOpsWrite_1c55c5510bb06701 (L : FLaws)
+    : g_respF% TLBI_VAE3OS_SysOpsWrite_1c55c5510bb06701 :=
+  ok.ArmFull.Functions.TLBI_VAE3OS_SysOpsWrite_1c55c5510bb06701 L ( AArch64_TLBI_VA L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBI_VAE3_SysOpsWrite_de8987d56f578140 (L : FLaws)
+    : g_respF% TLBI_VAE3_SysOpsWrite_de8987d56f578140 :=
+  ok.ArmFull.Functions.TLBI_VAE3_SysOpsWrite_de8987d56f578140 L ( AArch64_TLBI_VA L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBI_VALE3IS_SysOpsWrite_4c94c8515b6e4dd8 (L : FLaws)
+    : g_respF% TLBI_VALE3IS_SysOpsWrite_4c94c8515b6e4dd8 :=
+  ok.ArmFull.Functions.TLBI_VALE3IS_SysOpsWrite_4c94c8515b6e4dd8 L ( AArch64_TLBI_VA L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBI_VALE3OS_SysOpsWrite_767bde9c297cce04 (L : FLaws)
+    : g_respF% TLBI_VALE3OS_SysOpsWrite_767bde9c297cce04 :=
+  ok.ArmFull.Functions.TLBI_VALE3OS_SysOpsWrite_767bde9c297cce04 L ( AArch64_TLBI_VA L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
+
+theorem TLBI_VALE3_SysOpsWrite_eb6afd5e3f195389 (L : FLaws)
+    : g_respF% TLBI_VALE3_SysOpsWrite_eb6afd5e3f195389 :=
+  ok.ArmFull.Functions.TLBI_VALE3_SysOpsWrite_eb6afd5e3f195389 L ( AArch64_TLBI_VA L) (
+    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
 
 theorem TLBI_RVAE3IS_SysOpsWrite_e7bda4e5b52e0dd2 (L : FLaws)
     : g_respF% TLBI_RVAE3IS_SysOpsWrite_e7bda4e5b52e0dd2 :=
@@ -298,36 +380,6 @@ theorem TLBI_RVALE3_SysOpsWrite_14a8b6cb081a1329 (L : FLaws)
     : g_respF% TLBI_RVALE3_SysOpsWrite_14a8b6cb081a1329 :=
   ok.ArmFull.Functions.TLBI_RVALE3_SysOpsWrite_14a8b6cb081a1329 L ( SecurityStateAtEL L) ( VMID_read
     L) ( AArch64_TLBI_RVA L) ( X_read L)
-
-theorem TLBIP_RVAE3IS_SysOpsWrite128_46b2dc8d96c6ca59 (L : FLaws)
-    : g_respF% TLBIP_RVAE3IS_SysOpsWrite128_46b2dc8d96c6ca59 :=
-  ok.ArmFull.Functions.TLBIP_RVAE3IS_SysOpsWrite128_46b2dc8d96c6ca59 L ( AArch64_TLBIP_RVA L) (
-    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
-
-theorem TLBIP_RVAE3OS_SysOpsWrite128_2d1acd5b6076c150 (L : FLaws)
-    : g_respF% TLBIP_RVAE3OS_SysOpsWrite128_2d1acd5b6076c150 :=
-  ok.ArmFull.Functions.TLBIP_RVAE3OS_SysOpsWrite128_2d1acd5b6076c150 L ( AArch64_TLBIP_RVA L) (
-    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
-
-theorem TLBIP_RVAE3_SysOpsWrite128_c37498e172f8a592 (L : FLaws)
-    : g_respF% TLBIP_RVAE3_SysOpsWrite128_c37498e172f8a592 :=
-  ok.ArmFull.Functions.TLBIP_RVAE3_SysOpsWrite128_c37498e172f8a592 L ( AArch64_TLBIP_RVA L) (
-    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
-
-theorem TLBIP_RVALE3IS_SysOpsWrite128_2e388db98e6348e6 (L : FLaws)
-    : g_respF% TLBIP_RVALE3IS_SysOpsWrite128_2e388db98e6348e6 :=
-  ok.ArmFull.Functions.TLBIP_RVALE3IS_SysOpsWrite128_2e388db98e6348e6 L ( AArch64_TLBIP_RVA L) (
-    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
-
-theorem TLBIP_RVALE3OS_SysOpsWrite128_4554dd46823f3440 (L : FLaws)
-    : g_respF% TLBIP_RVALE3OS_SysOpsWrite128_4554dd46823f3440 :=
-  ok.ArmFull.Functions.TLBIP_RVALE3OS_SysOpsWrite128_4554dd46823f3440 L ( AArch64_TLBIP_RVA L) (
-    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
-
-theorem TLBIP_RVALE3_SysOpsWrite128_adcd898f13a55f9e (L : FLaws)
-    : g_respF% TLBIP_RVALE3_SysOpsWrite128_adcd898f13a55f9e :=
-  ok.ArmFull.Functions.TLBIP_RVALE3_SysOpsWrite128_adcd898f13a55f9e L ( AArch64_TLBIP_RVA L) (
-    SecurityStateAtEL L) ( VMID_read L) ( X_read L)
 
 theorem TLBIP_VAE3IS_SysOpsWrite128_436ad5bd6c95d188 (L : FLaws)
     : g_respF% TLBIP_VAE3IS_SysOpsWrite128_436ad5bd6c95d188 :=
@@ -374,45 +426,6 @@ theorem TLBI_ALLE3_SysOpsWrite_f67a5db4b11c6ca5 (L : FLaws)
   ok.ArmFull.Functions.TLBI_ALLE3_SysOpsWrite_f67a5db4b11c6ca5 L ( AArch64_TLBI_ALL L) (
     SecurityStateAtEL L)
 
-theorem SecurityStateForRegime (L : FLaws)
-    : g_respF% SecurityStateForRegime :=
-  ok.ArmFull.Functions.SecurityStateForRegime L ( SecurityStateAtEL L)
-
-theorem TargetSecurityState (L : FLaws)
-    : g_respF% TargetSecurityState :=
-  ok.ArmFull.Functions.TargetSecurityState L ( undefined_SecurityState L) ( SecurityStateAtEL L) (
-    HaveRME L)
-
-theorem TLBI_VAE3IS_SysOpsWrite_26beb941bc870811 (L : FLaws)
-    : g_respF% TLBI_VAE3IS_SysOpsWrite_26beb941bc870811 :=
-  ok.ArmFull.Functions.TLBI_VAE3IS_SysOpsWrite_26beb941bc870811 L ( AArch64_TLBI_VA L) (
-    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
-
-theorem TLBI_VAE3OS_SysOpsWrite_1c55c5510bb06701 (L : FLaws)
-    : g_respF% TLBI_VAE3OS_SysOpsWrite_1c55c5510bb06701 :=
-  ok.ArmFull.Functions.TLBI_VAE3OS_SysOpsWrite_1c55c5510bb06701 L ( AArch64_TLBI_VA L) (
-    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
-
-theorem TLBI_VAE3_SysOpsWrite_de8987d56f578140 (L : FLaws)
-    : g_respF% TLBI_VAE3_SysOpsWrite_de8987d56f578140 :=
-  ok.ArmFull.Functions.TLBI_VAE3_SysOpsWrite_de8987d56f578140 L ( AArch64_TLBI_VA L) (
-    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
-
-theorem TLBI_VALE3IS_SysOpsWrite_4c94c8515b6e4dd8 (L : FLaws)
-    : g_respF% TLBI_VALE3IS_SysOpsWrite_4c94c8515b6e4dd8 :=
-  ok.ArmFull.Functions.TLBI_VALE3IS_SysOpsWrite_4c94c8515b6e4dd8 L ( AArch64_TLBI_VA L) (
-    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
-
-theorem TLBI_VALE3OS_SysOpsWrite_767bde9c297cce04 (L : FLaws)
-    : g_respF% TLBI_VALE3OS_SysOpsWrite_767bde9c297cce04 :=
-  ok.ArmFull.Functions.TLBI_VALE3OS_SysOpsWrite_767bde9c297cce04 L ( AArch64_TLBI_VA L) (
-    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
-
-theorem TLBI_VALE3_SysOpsWrite_eb6afd5e3f195389 (L : FLaws)
-    : g_respF% TLBI_VALE3_SysOpsWrite_eb6afd5e3f195389 :=
-  ok.ArmFull.Functions.TLBI_VALE3_SysOpsWrite_eb6afd5e3f195389 L ( AArch64_TLBI_VA L) (
-    IsFeatureImplemented L) ( SecurityStateAtEL L) ( X_read L)
-
 theorem TLBI_VAE3IS_SysOpsWrite_067b7469c1e1bb6d (L : FLaws)
     : g_respF% TLBI_VAE3IS_SysOpsWrite_067b7469c1e1bb6d :=
   ok.ArmFull.Functions.TLBI_VAE3IS_SysOpsWrite_067b7469c1e1bb6d L ( AArch64_TLBI_VA L) (
@@ -442,6 +455,22 @@ theorem TLBI_VALE3_SysOpsWrite_6432751b5694bad8 (L : FLaws)
     : g_respF% TLBI_VALE3_SysOpsWrite_6432751b5694bad8 :=
   ok.ArmFull.Functions.TLBI_VALE3_SysOpsWrite_6432751b5694bad8 L ( AArch64_TLBI_VA L) (
     SecurityStateAtEL L) ( X_read L)
+
+theorem decode_aarch32_instrs_DMB_A1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_DMB_A1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_DMB_A1enc_A_txt L ( ConditionPassed L) (
+    execute_aarch32_instrs_DMB_Op_A_txt L)
+
+theorem decode_aarch32_instrs_DMB_T1enc_A_txt (L : FLaws)
+    : g_respF% decode_aarch32_instrs_DMB_T1enc_A_txt :=
+  ok.ArmFull.Functions.decode_aarch32_instrs_DMB_T1enc_A_txt L ( ConditionPassed L) (
+    execute_aarch32_instrs_DMB_Op_A_txt L)
+
+theorem execute_aarch32_instrs_DSB_Op_A_txt (L : FLaws)
+    : g_respF% execute_aarch32_instrs_DSB_Op_A_txt :=
+  ok.ArmFull.Functions.execute_aarch32_instrs_DSB_Op_A_txt L ( undefined_MBReqDomain L) (
+    IsHCRXEL2Enabled L) ( HCR_read L) ( ELUsingAArch32 L) ( HaveFeatXS L) ( EL2Enabled L) (
+    DataSynchronizationBarrier L) ( undefined_MBReqTypes L)
 
 theorem execute_aarch64_instrs_system_tme_ttest (L : FLaws)
     : g_respF% execute_aarch64_instrs_system_tme_ttest :=
