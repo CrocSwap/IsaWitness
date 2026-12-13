@@ -21,17 +21,17 @@ open IsaWitness.Std.Cycle.Proof
 
 theorem topLevel_eq [IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts] :
     S3V2F.topLevel_eq :=
-  S3V2Surge.topLevel_eq
+  IsaWitness.Std.Cycle.Proof.S3V2Surge.topLevel_eq
 
 theorem earlyEndDone_of_execW [IsaWitness.ModelIface.Step.S3SyncEnd.Facts] :
     S3V2F.earlyEndDone_of_execW :=
-  S3V2Surge.earlyEndDone_of_execW
+  IsaWitness.Std.Cycle.Proof.S3V2Surge.earlyEndDone_of_execW
 
 theorem retire_of_ready
     [IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.Arch.ArchFacts.Debug.Internal.Off.Pmu.Facts]
     [IsaWitness.ModelIface.Step.S3SyncEnd.Facts] :
     S3V2F.retire_of_ready :=
-  S3V2Surge.retire_of_ready
+  IsaWitness.Std.Cycle.Proof.S3V2Surge.retire_of_ready
 
 end IsaWitness.Export.S3V2Surge
