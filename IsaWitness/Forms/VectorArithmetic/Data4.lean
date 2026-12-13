@@ -989,7 +989,8 @@ end Forms.VectorArithmetic.UsdotVector
 def Forms.VectorArithmetic.UsdotVector.source :
     Forms.VectorArithmetic.UsdotVector.Fields → Forms.VectorArithmetic.MixedDotProduct.Source :=
   fun (x :
-      Forms.VectorArithmetic.UsdotVector.Fields) => Forms.VectorArithmetic.MixedDotProduct.Source.uniform
+      Forms.VectorArithmetic.UsdotVector.Fields) =>
+          Forms.VectorArithmetic.MixedDotProduct.Source.uniform
 
 def Forms.VectorArithmetic.UsdotVector.wide :
     Forms.VectorArithmetic.UsdotVector.Fields → Bool :=

@@ -86,7 +86,22 @@ theorem sdeflt_agree {r r' : Model.Regs} (e : SysEq r r')  : sdeflt r = sdeflt r
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e,
+            hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e,
+            nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e,
+            mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e,
+            usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e,
+            altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e,
+            mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e,
+            pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree
+            e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+            genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree
+            e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e,
+            altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree
+            e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -176,7 +191,22 @@ theorem mpamGPR0_agree {r r' : Model.Regs} (e : SysEq r r')  : mpamGPR0 r = mpam
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e,
+            hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e,
+            nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e,
+            mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e,
+            usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e,
+            altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e,
+            mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e,
+            pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree
+            e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+            genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree
+            e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e,
+            altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree
+            e, sdeflt_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -268,7 +298,22 @@ theorem mpamGPR0Sites_agree {r r' : Model.Regs} (e : SysEq r r')  : mpamGPR0Site
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e,
+            hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e,
+            nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e,
+            mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e,
+            usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e,
+            altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e,
+            mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e,
+            pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree
+            e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+            genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree
+            e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e,
+            altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree
+            e, sdeflt_agree e, mpamGPR0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -360,7 +405,22 @@ theorem tmeFlag_agree {r r' : Model.Regs} (e : SysEq r r')  : tmeFlag r = tmeFla
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e,
+            hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e,
+            nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e,
+            mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e,
+            usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e,
+            altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e,
+            mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e,
+            pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree
+            e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+            genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree
+            e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e,
+            altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree
+            e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -453,7 +513,22 @@ theorem accSites_agree {r r' : Model.Regs} (e : SysEq r r')  : accSites r = accS
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e,
+            hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e,
+            nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e,
+            mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e,
+            usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e,
+            altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e,
+            mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e,
+            pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree
+            e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+            genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree
+            e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e,
+            altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree
+            e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -548,7 +623,23 @@ theorem accGPR0_agree {r r' : Model.Regs} (e : SysEq r r') (memop : Model.MemOp)
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e,
+            hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e,
+            nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e,
+            mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e,
+            usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e,
+            altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e,
+            mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e,
+            pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree
+            e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+            genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree
+            e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e,
+            altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree
+            e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e,
+            accSites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -652,7 +743,23 @@ theorem regime0Sites_agree {r r' : Model.Regs} (e : SysEq r r')  : regime0Sites 
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e, accGPR0_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e,
+            hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e,
+            nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e,
+            mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e,
+            usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e,
+            altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e,
+            mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e,
+            pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree
+            e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+            genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree
+            e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e,
+            altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree
+            e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e,
+            accSites_agree e, accGPR0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -764,7 +871,23 @@ theorem sctlr0_agree {r r' : Model.Regs} (e : SysEq r r')  : sctlr0 r = sctlr0 r
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e, accGPR0_agree e, regime0Sites_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e,
+            hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e,
+            nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e,
+            mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e,
+            usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e,
+            altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e,
+            mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e,
+            pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree
+            e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+            genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree
+            e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e,
+            altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree
+            e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e,
+            accSites_agree e, accGPR0_agree e, regime0Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -886,7 +1009,23 @@ theorem spBad_agree {r r' : Model.Regs} (e : SysEq r r')  : spBad r = spBad r' :
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e, hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e, nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e, mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e, usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e, altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e, mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e, pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e, genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e, altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e, accSites_agree e, accGPR0_agree e, regime0Sites_agree e, sctlr0_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e, hostBits_agree e,
+            hostAt_agree e, hostSites_agree e, rmeEL3_agree e, effectiveSCR_EL3_NS_agree e,
+            nseNS_agree e, security0_agree e, security0Sites_agree e, mpam2_agree e, mpam3_agree e,
+            mpam1_agree e, mpamEnabled_agree e, usePrimaryEL2_agree e, usePrimaryEL10_agree e,
+            usePrimaryEL10Sites_agree e, altSecure0_agree e, altSecure0Sites_agree e,
+            altRealm0_agree e, altRealm0Sites_agree e, altSpace0_agree e, altSpace0Sites_agree e,
+            mpamidr_agree e, mpamhcr_agree e, hcr2_agree e, vpmv_agree e, partidOf_agree e,
+            pmgOf_agree e, isVirtual_agree e, isVirtualSites_agree e, virtOf_agree e, vpmwOf_agree
+            e, vbit_agree e, mapV_agree e, mapVSites_agree e, genPartid_agree e,
+            genPartidSites_agree e, genPmg_agree e, genPmgSites_agree e, gstplk_agree e, effEL_agree
+            e, genMpam0_agree e, genMpam0Sites_agree e, p0_agree e, defaultFirst_agree e,
+            altOn_agree e, p1_agree e, p1Sites_agree e, forceOn_agree e, p2_agree e, sdefltOn_agree
+            e, sdeflt_agree e, mpamGPR0_agree e, mpamGPR0Sites_agree e, tmeFlag_agree e,
+            accSites_agree e, accGPR0_agree e, regime0Sites_agree e, sctlr0_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1047,7 +1186,8 @@ theorem ldapurLoadProg_reads (dsz regsize : Nat) (signed : Bool) (Rn Rt : BitVec
   · have := accLDAcqPCProg_reads (Rn.toNat != 31) (k := fun _ => .done) (fun _ => .done)
     cases this with | choose hc => cases hc D with | skip hks _ => exact hks _ _ (hnarrow h)
   · have := accLDAcqPCProg_reads (Rn.toNat != 31) (k := fun _ => .done) (fun _ => .done)
-    cases this with | choose hc => cases hc D with | skip _ hp => cases hp with | peek hf _ => exact hf _ _ (hnarrow h)
+    cases this with | choose hc => cases hc D with | skip _ hp => cases hp with | peek hf _ =>
+        exact hf _ _ (hnarrow h)
   · have hbase := LdstKit.AtomicReads.baseProg_reads Rn (k := fun _ => .done) (fun _ => .done)
     unfold baseProg at hbase ⊢
     by_cases hn : Rn.toNat = 31
@@ -1062,18 +1202,24 @@ theorem ldapurLoadProg_reads (dsz regsize : Nat) (signed : Bool) (Rn Rt : BitVec
                   fun _ =>
                 .call (fun _ _ _ => rfl) fun d => (by
                     have hset := LdstKit.AtomicReads.setX_reads Rt (loadVal dsz regsize signed
-                        (Model.BitVec.castWidth d)) .done; cases hset with | setRegs hg _ => exact .setRegs (fun _ _ _ _ h1 h2 => hg _ _ _ _ (hnarrow h1) (hnarrow h2)) speTail_reads))
+                        (Model.BitVec.castWidth d)) .done; cases hset with | setRegs hg _ =>
+                            exact .setRegs (fun _ _ _ _ h1 h2 =>
+                            hg _ _ _ _ (hnarrow h1) (hnarrow h2)) speTail_reads))
             (.peek (fun _ _ h => agree_SP_EL0 (hnarrow h) (List.mem_append_right _ (by decide)))
                 fun _ =>
               .call (fun _ _ _ => rfl) fun d => (by
                   have hset := LdstKit.AtomicReads.setX_reads Rt (loadVal dsz regsize signed
-                      (Model.BitVec.castWidth d)) .done; cases hset with | setRegs hg _ => exact .setRegs (fun _ _ _ _ h1 h2 => hg _ _ _ _ (hnarrow h1) (hnarrow h2)) speTail_reads))
+                      (Model.BitVec.castWidth d)) .done; cases hset with | setRegs hg _ =>
+                          exact .setRegs (fun _ _ _ _ h1 h2 =>
+                          hg _ _ _ _ (hnarrow h1) (hnarrow h2)) speTail_reads))
     · simp only [hn, ↓reduceIte] at hbase ⊢
       cases hbase with | peek hf _ =>
         exact .peek (fun _ _ h => hf _ _ (hnarrow h)) fun _ =>
           .call (fun _ _ _ => rfl) fun d => (by
               have hset := LdstKit.AtomicReads.setX_reads Rt (loadVal dsz regsize signed
-                  (Model.BitVec.castWidth d)) .done; cases hset with | setRegs hg _ => exact .setRegs (fun _ _ _ _ h1 h2 => hg _ _ _ _ (hnarrow h1) (hnarrow h2)) speTail_reads)
+                  (Model.BitVec.castWidth d)) .done; cases hset with | setRegs hg _ =>
+                      exact .setRegs (fun _ _ _ _ h1 h2 =>
+                      hg _ _ _ _ (hnarrow h1) (hnarrow h2)) speTail_reads)
 end LdstKit.OrderedUnscaled
 
 namespace LdstKit.OrderedUnscaled
@@ -1089,7 +1235,8 @@ theorem stlurStoreProg_reads (dsz : Nat) (Rn Rt : BitVec 5) (offset : BitVec 64)
   · have := accAcqRelProg_reads .MemOp_STORE (Rn.toNat != 31) (k := fun _ => .done) (fun _ => .done)
     cases this with | choose hc => cases hc D with | skip hks _ => exact hks _ _ (hnarrow h)
   · have := accAcqRelProg_reads .MemOp_STORE (Rn.toNat != 31) (k := fun _ => .done) (fun _ => .done)
-    cases this with | choose hc => cases hc D with | skip _ hp => cases hp with | peek hf _ => exact hf _ _ (hnarrow h)
+    cases this with | choose hc => cases hc D with | skip _ hp => cases hp with | peek hf _ =>
+        exact hf _ _ (hnarrow h)
   · have hbase := LdstKit.AtomicReads.baseProg_reads Rn (k := fun _ => .done) (fun _ => .done)
     unfold baseProg at hbase ⊢
     by_cases hn : Rn.toNat = 31

@@ -1,18 +1,18 @@
 module
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
 public import IsaWitness.Forms.Kit.Raises.Data
-import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
+import IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack0
-import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack0
+import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack0
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack1
-import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack1
+import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack1
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack2
-import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack2
+import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack2
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack3
-import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack3
+import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack3
 /-! Port of v10 `UserView.Decode.Forms.Internal.ScalarFpUnpackRaises` into the raises kit (D694). -/
 
-public section
+@[expose] public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP IsaWitness.Forms.Impl
@@ -33,7 +33,8 @@ local macro "fp_safe_step" : tactic => `(tactic|
     | (intro)
     | (split)
     | dsimp (config := { failIfUnchanged := true }) only
-    | simp (config := { failIfUnchanged := true }) only [SafeRaises, Bind.bind, Functor.map, Pure.pure,
+    | simp (config := { failIfUnchanged :=
+        true }) only [SafeRaises, Bind.bind, Functor.map, Pure.pure,
         IsaWitness.Forms.Impl.Forms.ScalarFP.Effects.signal,
         IsaWitness.Forms.Impl.Forms.ScalarFP.Effects.alternateFP,
         IsaWitness.Forms.Impl.Forms.ScalarFP.Effects.markTinyRound,
@@ -49,7 +50,8 @@ theorem compareValue_safe {real : Type} [SailReal real] (fmt : Format)
     (a b : BitVec fmt.bits) (signalAll : Bool) (ctrl : BitVec 64) :
     SafeRaises (Compare.value (real := real) fmt a b signalAll ctrl) := by
   unfold Compare.value
-  iterate 90 (try first | exact unpack_safe _ _ _ | exact compareResult_safe _ _ _ _ _ | fp_safe_step)
+  iterate 90 (try first | exact unpack_safe _ _ _ | exact compareResult_safe _ _ _ _ _ |
+      fp_safe_step)
 
 end IsaWitness.Forms.Kit.Raises.Fp.Safety
 end

@@ -1,10 +1,11 @@
 module
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.NaN
-import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
+import IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
 public import IsaWitness.Forms.Kit.Raises.Data
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.AddSub
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.MulDiv
-/-! Port of v10 `UserView.Decode.Forms.Internal.ScalarFpArithmeticRaises` into the raises kit (D694). -/
+/-! Port of v10 `UserView.Decode.Forms.Internal.ScalarFpArithmeticRaises` into the raises kit
+(D694). -/
 
 public section
 

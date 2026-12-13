@@ -4,9 +4,11 @@ public import IsaWitness.Forms.Kit.Raises.Data
 @[expose] public section
 
 /-! SIMD control wrapper facts that no form's data reaches, so they are not in the Forms Data tree.
-Port of v10 `Kit.SimdControlFacts` {checkCptr, checkFpen, streamingTrap, checkStreaming}, verbatim proofs. -/
+Port of v10 `Kit.SimdControlFacts` {checkCptr, checkFpen, streamingTrap, checkStreaming}, verbatim
+proofs. -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Forms.Impl IsaWitness.Forms.Impl.SimdAccess IsaWitness.Forms.Impl.SimdControlFacts
+open IsaWitness.Std IsaWitness.Forms.Impl IsaWitness.Forms.Impl.SimdAccess
+open IsaWitness.Forms.Impl.SimdControlFacts
 set_option autoImplicit false
 
 namespace IsaWitness.Forms.Kit.Raises.Facts

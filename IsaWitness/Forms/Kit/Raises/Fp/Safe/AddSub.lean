@@ -1,6 +1,6 @@
 module
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.NaN
-import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
+import IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
 public import IsaWitness.Forms.Kit.Raises.Data
 /-! Port of v10 `UserView.Decode.Forms.Internal.ScalarFpAddSubRaises` into the raises kit (D694). -/
 

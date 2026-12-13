@@ -161,7 +161,9 @@ theorem hasEL3_agree {r r' : Model.Regs} (e : SysEq r r')  : hasEL3 r = hasEL3 r
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e])
@@ -282,7 +284,9 @@ theorem nonSecure_agree {r r' : Model.Regs} (e : SysEq r r')  : nonSecure r = no
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -335,7 +339,9 @@ theorem secureEL2_agree {r r' : Model.Regs} (e : SysEq r r')  : secureEL2 r = se
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -443,7 +449,9 @@ theorem secureEL2Allowed_agree {r r' : Model.Regs} (e : SysEq r r')  : secureEL2
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -594,7 +602,10 @@ theorem el2At_agree {r r' : Model.Regs} (e : SysEq r r')  : el2At r = el2At r' :
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -700,7 +711,10 @@ theorem el2Sites_agree {r r' : Model.Regs} (e : SysEq r r')  : el2Sites r = el2S
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e, el2At_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]
@@ -1691,7 +1705,10 @@ theorem hostBits_agree {r r' : Model.Regs} (e : SysEq r r')  : hostBits r = host
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e, secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e, hasEL2_agree e, hasEL3_agree e, nonSecure_agree e, secureEL2_agree e,
+            secureEL2Allowed_agree e, el2At_agree e, el2Sites_agree e]
   repeat (first
       | rw [haveEL_agree e]
       | rw [hasEL2_agree e]

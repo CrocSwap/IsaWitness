@@ -1460,7 +1460,8 @@ theorem haveEL_agree {r r' : Model.Regs} (e : SysEq r r') (el : BitVec 2) : have
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide)]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide)]
   all_goals rfl
 end LdstKit
 
@@ -1746,7 +1747,9 @@ theorem hasEL2_agree {r r' : Model.Regs} (e : SysEq r r')  : hasEL2 r = hasEL2 r
                                                                                   .MPAMVPM2_EL2 (by
                                                                                       decide),
                                                                                           e.b64
-                                                                                              .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree e]
+        .MPAMVPM3_EL2 (by decide), e.b64 .MPAMVPM4_EL2 (by decide), e.b64 .MPAMVPM5_EL2 (by
+            decide), e.b64 .MPAMVPM6_EL2 (by decide), e.b64 .MPAMVPM7_EL2 (by decide), haveEL_agree
+            e]
   repeat (first
       | rw [haveEL_agree e])
   all_goals rfl

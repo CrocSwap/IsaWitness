@@ -1084,7 +1084,8 @@ namespace RangeTransfer
 def programFrom {α : Type} (start : Nat) : Nat → (Nat → α → (α → Prog) → Prog) → α → (α → Prog) →
     Prog
   | 0, _, accum, next => next accum
-  | n + 1, step, accum, next => step start accum fun value => programFrom (start + 1) n step value next
+  | n + 1, step, accum, next => step start accum fun value =>
+      programFrom (start + 1) n step value next
 end RangeTransfer
 
 namespace RealLaws

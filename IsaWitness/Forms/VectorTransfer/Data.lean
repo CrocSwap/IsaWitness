@@ -505,8 +505,10 @@ def Forms.VectorTransfer.readGeneral :
   fun (size : Forms.VectorTransfer.ElemSize) (n : Fin 32) (r : Model.Regs) =>
     match size with
     | Forms.VectorTransfer.ElemSize.byte => BitVec.extractLsb 7 0 (Forms.VectorTransfer.readGpr n r)
-    | Forms.VectorTransfer.ElemSize.half => BitVec.extractLsb 15 0 (Forms.VectorTransfer.readGpr n r)
-    | Forms.VectorTransfer.ElemSize.word => BitVec.extractLsb 31 0 (Forms.VectorTransfer.readGpr n r)
+    | Forms.VectorTransfer.ElemSize.half =>
+        BitVec.extractLsb 15 0 (Forms.VectorTransfer.readGpr n r)
+    | Forms.VectorTransfer.ElemSize.word =>
+        BitVec.extractLsb 31 0 (Forms.VectorTransfer.readGpr n r)
     | Forms.VectorTransfer.ElemSize.double => Forms.VectorTransfer.readGpr n r
 
 namespace Forms.VectorTransfer
@@ -539,7 +541,8 @@ def Forms.VectorTransfer.Source.value :
       lane : Nat) (n : Fin 32)
       (r : Model.Regs) =>
     match source with
-    | Forms.VectorTransfer.Source.vector => VectorLanes.element (SimdReg.readV n inputWidth r) lane size.bits
+    | Forms.VectorTransfer.Source.vector =>
+        VectorLanes.element (SimdReg.readV n inputWidth r) lane size.bits
     | Forms.VectorTransfer.Source.general => Forms.VectorTransfer.readGeneral size n r
 
 def Forms.VectorTransfer.Tbl.result :

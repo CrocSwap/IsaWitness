@@ -1162,9 +1162,12 @@ def Forms.ScalarFP.RoundIntegralN.indefinite :
   fun (width size : Forms.ScalarFP.RoundIntegralN.Width) =>
     match width, size with
     | Forms.ScalarFP.Convert.IntSize.word, Forms.ScalarFP.Convert.IntSize.word => 3472883712#32
-    | Forms.ScalarFP.Convert.IntSize.word, Forms.ScalarFP.Convert.IntSize.doubleword => 3741319168#32
-    | Forms.ScalarFP.Convert.IntSize.doubleword, Forms.ScalarFP.Convert.IntSize.word => 13970166044103278592#64
-    | Forms.ScalarFP.Convert.IntSize.doubleword, Forms.ScalarFP.Convert.IntSize.doubleword => 14114281232179134464#64
+    | Forms.ScalarFP.Convert.IntSize.word, Forms.ScalarFP.Convert.IntSize.doubleword =>
+        3741319168#32
+    | Forms.ScalarFP.Convert.IntSize.doubleword, Forms.ScalarFP.Convert.IntSize.word =>
+        13970166044103278592#64
+    | Forms.ScalarFP.Convert.IntSize.doubleword, Forms.ScalarFP.Convert.IntSize.doubleword =>
+        14114281232179134464#64
 
 namespace Forms.ScalarFP.RoundIntegralN
 open Model.SailReal Model.FPType Model.FPExc Model.FPRounding RealLaws SimdAccess in
@@ -1460,7 +1463,8 @@ theorem npow_two (n : Nat) : (Model.SailReal.npow (Model.SailReal.ofInt 2) n : R
   rw [IsaWitness.Forms.Impl.npow_spec]
   induction n with
   | zero => rfl
-  | succ n ih => rw [IsaWitness.ModelIface.ModelFacts.SailRealPow.realNpowSpec_succ, ih, twoPower_succ]
+  | succ n ih =>
+      rw [IsaWitness.ModelIface.ModelFacts.SailRealPow.realNpowSpec_succ, ih, twoPower_succ]
 end Forms.ScalarFP.BoundedRatio
 
 namespace Forms.ScalarFP.BoundedRatio

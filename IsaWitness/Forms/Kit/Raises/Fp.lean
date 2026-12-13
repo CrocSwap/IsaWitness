@@ -2,7 +2,7 @@ module
 public import IsaWitness.Forms.Kit.Raises.Rules
 public import IsaWitness.Forms.Kit.Raises.Data
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
-import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
+import IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
 
 /-!
 # Raise kinds of lowered FP effect trees (D685/D686)

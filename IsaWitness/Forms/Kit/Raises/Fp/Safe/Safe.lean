@@ -2,7 +2,7 @@ module
 public import IsaWitness.Forms.Kit.Raises.Data
 /-! Port of v10 `UserView.Decode.Forms.Internal.ScalarFpSafeRaises` into the raises kit (D694). -/
 
-public section
+@[expose] public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP IsaWitness.Forms.Impl
@@ -36,8 +36,10 @@ theorem safeRaises_refine {α : Type} {P : α → Prop} (m : Effects α)
     (returns : m.Returns P) (checked : SafeRaises m) : SafeRaises (m.refineResult returns) := by
   induction m with
   | pure a => exact True.intro
-  | alternate next ih | query _ next ih | choose _ _ _ _ next ih => exact fun v => ih v (returns v) (checked v)
-  | ufc next ih | tinyRound _ next ih | bump _ next ih | fpException _ _ next ih => exact ih returns checked
+  | alternate next ih | query _ next ih | choose _ _ _ _ next ih => exact fun v =>
+      ih v (returns v) (checked v)
+  | ufc next ih | tinyRound _ next ih | bump _ next ih | fpException _ _ next ih =>
+      exact ih returns checked
   | raise e => exact checked
 
 theorem safeRaises_pure {α : Type} (a : α) : SafeRaises (pure a : Effects α) := True.intro

@@ -12,7 +12,8 @@ for these heads), so the forms' precise `raiseKinds` work with no superset. Port
 Statements are over Base `Prog.Raises`.
 -/
 
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std IsaWitness.Forms.Impl.SimdControlFacts IsaWitness.Forms.Impl
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
+open IsaWitness.Forms.Impl.SimdControlFacts IsaWitness.Forms.Impl
 
 namespace IsaWitness.Forms.Kit.Raises.Rules
 public section
@@ -48,7 +49,8 @@ theorem lengthSetup (stream : Bool) {p : Prog} (h : p.Raises rs) :
   SimdControlFacts.lengthSetup closed stream h
 theorem fpTrap (el : BitVec 2) : (SimdAccess.fpTrap el).Raises rs := .call (fun _ => .done)
 theorem streamingTrap : SimdAccess.streamingTrap.Raises rs :=
-  IsaWitness.Forms.Kit.Raises.Facts.streamingTrap closed (fun _ => .choose (fun _ => .choose (fun _ => .choose
+  IsaWitness.Forms.Kit.Raises.Facts.streamingTrap closed (fun _ => .choose (fun _ =>
+      .choose (fun _ => .choose
     (fun _ => .call (fun _ => .done)))))
 theorem checkEL3 (hU : UndefOK rs) {p : Prog} (h : p.Raises rs) :
     (SimdAccess.checkEL3 p).Raises rs :=
@@ -90,19 +92,22 @@ theorem eodW {p : Prog} (bti : Bool) (h : p.Raises rs) : (EodCases.eodW bti p).R
 /-- The second kind the exclusive-pair `cuStep` raises (with `undefined`). -/
 abbrev TakenOK (rs : List RaiseKind) : Prop := RaiseKind.of (.Error_ExceptionTaken ()) ∈ rs
 
-theorem cuStep (hU : UndefOK rs) (hT : TakenOK rs) (site : Nat) (overlap bti : Bool) (k : Bool → Prog)
+theorem cuStep (hU : UndefOK rs) (hT : TakenOK rs) (site : Nat) (overlap bti : Bool) (k : Bool →
+    Prog)
     (h : ∀ b, (k b).Raises rs) : (LdstKit.ExclStoreCU.cuStep site overlap bti k).Raises rs := by
   cases overlap
   · exact h false
   · refine .choose fun rank => ?_
-    cases LdstKit.pairAction rank <;> first | exact h _ | exact eodW bti (.raise fun _ => hT) | exact eodW bti (undef hU)
+    cases LdstKit.pairAction rank <;> first | exact h _ | exact eodW bti (.raise fun _ =>
+        hT) | exact eodW bti (undef hU)
 
 theorem rangeProgram {α : Type} (count : Nat) (step : Nat → α → (α → Prog) → Prog) (accum : α)
     (next : α → Prog) (each : ∀ i a k, (∀ v, (k v).Raises rs) → (step i a k).Raises rs)
     (finish : ∀ a, (next a).Raises rs) : (RangeTransfer.program count step accum next).Raises rs :=
   RangeTransfer.program_property (fun p => p.Raises rs) count step accum next each finish
 
-theorem thenProg {p q : Prog} (hp : p.Raises rs) (hq : q.Raises rs) : (IsaWitness.Forms.Impl.Prog.thenProg p q).Raises rs := by
+theorem thenProg {p q : Prog} (hp : p.Raises rs) (hq : q.Raises
+    rs) : (IsaWitness.Forms.Impl.Prog.thenProg p q).Raises rs := by
   induction hp with
   | done => exact hq
   | setRegs _ ih => exact .setRegs ih

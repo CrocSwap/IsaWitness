@@ -657,8 +657,10 @@ def Forms.ScalarFP.Scvtf.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Scvtf.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ConvertForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Scvtf.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Scvtf.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Scvtf.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Scvtf.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.SimdFromFixed.unscaledMergeProg :
     {real : Type} →
@@ -759,8 +761,10 @@ def Forms.ScalarFP.Ucvtf.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Ucvtf.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ConvertForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Ucvtf.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Ucvtf.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Ucvtf.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Ucvtf.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fcvt.tail :
     (real : Type) → [inst : Model.SailReal real] → [Model.SailReal.Laws real] → Bool →

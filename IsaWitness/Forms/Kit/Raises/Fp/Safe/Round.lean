@@ -1,7 +1,7 @@
 module
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
 public import IsaWitness.Forms.Kit.Raises.Data
-import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
+import IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
 meta import Lean.Elab.Tactic
 /-! Port of v10 `UserView.Decode.Forms.Internal.ScalarFpRoundRaises` into the raises kit (D694). -/
 
@@ -127,7 +127,8 @@ local elab "fp_round_safe_step" : tactic => withMainContext do
   | .lam .. => focused action
   | _ => throwError "round effect head needs an explicit rule"
 
-theorem round_safe {real : Type} [SailReal real] [SailReal.Laws real] (fmt : Format) (value : real) (input : RoundInput value)
+theorem round_safe {real : Type} [SailReal real] [SailReal.Laws real] (fmt : Format) (value :
+    real) (input : RoundInput value)
     (ctrl : BitVec 64) (mode : FPRounding) (except : Bool) :
     SafeRaises (round fmt value input ctrl mode except) := by
   unfold round roundEarly

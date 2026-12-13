@@ -86,7 +86,8 @@ def Forms.VariableShift.Asrv.encode :
 def Forms.VariableShift.Asrv.operands :
     Forms.VariableShift.Asrv.Fields → Forms.VariableShift.Operands :=
   fun (x :
-      Forms.VariableShift.Asrv.Fields) => { wide := x.sf == 1#1, Rd := x.Rd, Rn := x.Rn, Rm := x.Rm }
+      Forms.VariableShift.Asrv.Fields) => { wide := x.sf == 1#1, Rd := x.Rd, Rn := x.Rn, Rm :=
+          x.Rm }
 
 def Forms.VariableShift.Lslv.encode :
     Forms.VariableShift.Lslv.Fields → BitVec 32 :=
@@ -95,7 +96,8 @@ def Forms.VariableShift.Lslv.encode :
 def Forms.VariableShift.Lslv.operands :
     Forms.VariableShift.Lslv.Fields → Forms.VariableShift.Operands :=
   fun (x :
-      Forms.VariableShift.Lslv.Fields) => { wide := x.sf == 1#1, Rd := x.Rd, Rn := x.Rn, Rm := x.Rm }
+      Forms.VariableShift.Lslv.Fields) => { wide := x.sf == 1#1, Rd := x.Rd, Rn := x.Rn, Rm :=
+          x.Rm }
 
 def Forms.VariableShift.Lsrv.encode :
     Forms.VariableShift.Lsrv.Fields → BitVec 32 :=
@@ -104,7 +106,8 @@ def Forms.VariableShift.Lsrv.encode :
 def Forms.VariableShift.Lsrv.operands :
     Forms.VariableShift.Lsrv.Fields → Forms.VariableShift.Operands :=
   fun (x :
-      Forms.VariableShift.Lsrv.Fields) => { wide := x.sf == 1#1, Rd := x.Rd, Rn := x.Rn, Rm := x.Rm }
+      Forms.VariableShift.Lsrv.Fields) => { wide := x.sf == 1#1, Rd := x.Rd, Rn := x.Rn, Rm :=
+          x.Rm }
 
 def Forms.VariableShift.Rorv.encode :
     Forms.VariableShift.Rorv.Fields → BitVec 32 :=
@@ -113,7 +116,8 @@ def Forms.VariableShift.Rorv.encode :
 def Forms.VariableShift.Rorv.operands :
     Forms.VariableShift.Rorv.Fields → Forms.VariableShift.Operands :=
   fun (x :
-      Forms.VariableShift.Rorv.Fields) => { wide := x.sf == 1#1, Rd := x.Rd, Rn := x.Rn, Rm := x.Rm }
+      Forms.VariableShift.Rorv.Fields) => { wide := x.sf == 1#1, Rd := x.Rd, Rn := x.Rn, Rm :=
+          x.Rm }
 
 def Forms.VariableShift.result :
     Model.ShiftType → Forms.VariableShift.Operands → Model.Regs → BitVec 64 :=

@@ -41,14 +41,16 @@ def Forms.SimdStructure.St1Lane.program :
   fun (x : Forms.SimdStructure.St1Lane.Fields) =>
     match Forms.SimdStructure.St1Lane.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 1 false shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 1 false shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.St1LanePost.program :
     Forms.SimdStructure.St1LanePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.St1LanePost.Fields) =>
     match Forms.SimdStructure.St1LanePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureProg false shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureProg false shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.St1MultiplePost.program :
     Forms.SimdStructure.St1MultiplePost.Fields → Prog :=
@@ -69,14 +71,17 @@ def Forms.SimdStructure.St2Lane.program :
   fun (x : Forms.SimdStructure.St2Lane.Fields) =>
     match Forms.SimdStructure.St2Lane.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 2 false shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 2 false shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.St2LanePost.program :
     Forms.SimdStructure.St2LanePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.St2LanePost.Fields) =>
     match Forms.SimdStructure.St2LanePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 2 false shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 2 false shape x.rn (some x.rm) (Forms.SimdStructure.target
+        x.rt)
 
 def Forms.SimdStructure.St2MultiplePost.program :
     Forms.SimdStructure.St2MultiplePost.Fields → Prog :=
@@ -97,14 +102,17 @@ def Forms.SimdStructure.St3Lane.program :
   fun (x : Forms.SimdStructure.St3Lane.Fields) =>
     match Forms.SimdStructure.St3Lane.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 3 false shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 3 false shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.St3LanePost.program :
     Forms.SimdStructure.St3LanePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.St3LanePost.Fields) =>
     match Forms.SimdStructure.St3LanePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 3 false shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 3 false shape x.rn (some x.rm) (Forms.SimdStructure.target
+        x.rt)
 
 def Forms.SimdStructure.St3MultiplePost.program :
     Forms.SimdStructure.St3MultiplePost.Fields → Prog :=
@@ -125,14 +133,17 @@ def Forms.SimdStructure.St4Lane.program :
   fun (x : Forms.SimdStructure.St4Lane.Fields) =>
     match Forms.SimdStructure.St4Lane.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 4 false shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 4 false shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.St4LanePost.program :
     Forms.SimdStructure.St4LanePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.St4LanePost.Fields) =>
     match Forms.SimdStructure.St4LanePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 4 false shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 4 false shape x.rn (some x.rm) (Forms.SimdStructure.target
+        x.rt)
 
 def Forms.SimdStructure.St4MultiplePost.program :
     Forms.SimdStructure.St4MultiplePost.Fields → Prog :=
@@ -379,7 +390,9 @@ def exec : BtiStep.ExecSpec Fields where
   prog_reads x := by
     cases sh : operands x with
     | none => simp only [program, sh]; exact .raise (by intros; rfl)
-    | some shape => simp only [program, sh]; exact structurePost_reads (memorySize x.q x.size) shape x.rn x.rm (target x.rt)
+    | some shape =>
+        simp only [program, sh]; exact structurePost_reads (memorySize x.q
+        x.size) shape x.rn x.rm (target x.rt)
 end Forms.SimdStructure.Ld2MultiplePost
 
 namespace Forms.SimdStructure.Ld2Replicate
@@ -464,7 +477,9 @@ def exec : BtiStep.ExecSpec Fields where
   prog_reads x := by
     cases sh : operands x with
     | none => simp only [program, sh]; exact .raise (by intros; rfl)
-    | some shape => simp only [program, sh]; exact structurePost_reads (memorySize x.q x.size) shape x.rn x.rm (target x.rt)
+    | some shape =>
+        simp only [program, sh]; exact structurePost_reads (memorySize x.q
+        x.size) shape x.rn x.rm (target x.rt)
 end Forms.SimdStructure.Ld3MultiplePost
 
 namespace Forms.SimdStructure.Ld3Replicate
@@ -549,7 +564,9 @@ def exec : BtiStep.ExecSpec Fields where
   prog_reads x := by
     cases sh : operands x with
     | none => simp only [program, sh]; exact .raise (by intros; rfl)
-    | some shape => simp only [program, sh]; exact structurePost_reads (memorySize x.q x.size) shape x.rn x.rm (target x.rt)
+    | some shape =>
+        simp only [program, sh]; exact structurePost_reads (memorySize x.q
+        x.size) shape x.rn x.rm (target x.rt)
 end Forms.SimdStructure.Ld4MultiplePost
 
 namespace Forms.SimdStructure.Ld4Replicate
@@ -634,7 +651,9 @@ def exec : BtiStep.ExecSpec Fields where
   prog_reads x := by
     cases sh : operands x with
     | none => simp only [program, sh]; exact .raise (by intros; rfl)
-    | some shape => simp only [program, sh]; exact structurePostStore_reads (memorySize x.q x.size) shape x.rn x.rm (target x.rt)
+    | some shape =>
+        simp only [program, sh]; exact structurePostStore_reads (memorySize x.q
+        x.size) shape x.rn x.rm (target x.rt)
 end Forms.SimdStructure.St1MultiplePost
 
 namespace Forms.SimdStructure.St2
@@ -687,7 +706,9 @@ def exec : BtiStep.ExecSpec Fields where
   prog_reads x := by
     cases sh : operands x with
     | none => simp only [program, sh]; exact .raise (by intros; rfl)
-    | some shape => simp only [program, sh]; exact structurePostStore_reads (memorySize x.q x.size) shape x.rn x.rm (target x.rt)
+    | some shape =>
+        simp only [program, sh]; exact structurePostStore_reads (memorySize x.q
+        x.size) shape x.rn x.rm (target x.rt)
 end Forms.SimdStructure.St2MultiplePost
 
 namespace Forms.SimdStructure.St3
@@ -740,7 +761,9 @@ def exec : BtiStep.ExecSpec Fields where
   prog_reads x := by
     cases sh : operands x with
     | none => simp only [program, sh]; exact .raise (by intros; rfl)
-    | some shape => simp only [program, sh]; exact structurePostStore_reads (memorySize x.q x.size) shape x.rn x.rm (target x.rt)
+    | some shape =>
+        simp only [program, sh]; exact structurePostStore_reads (memorySize x.q
+        x.size) shape x.rn x.rm (target x.rt)
 end Forms.SimdStructure.St3MultiplePost
 
 namespace Forms.SimdStructure.St4
@@ -793,7 +816,9 @@ def exec : BtiStep.ExecSpec Fields where
   prog_reads x := by
     cases sh : operands x with
     | none => simp only [program, sh]; exact .raise (by intros; rfl)
-    | some shape => simp only [program, sh]; exact structurePostStore_reads (memorySize x.q x.size) shape x.rn x.rm (target x.rt)
+    | some shape =>
+        simp only [program, sh]; exact structurePostStore_reads (memorySize x.q
+        x.size) shape x.rn x.rm (target x.rt)
 end Forms.SimdStructure.St4MultiplePost
 
 end IsaWitness.Forms.Impl

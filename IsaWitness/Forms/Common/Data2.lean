@@ -540,9 +540,14 @@ def expand (fmt : Format) (imm : BitVec 8) : BitVec fmt.bits :=
   let exponentTail := Model.BitVec.extractLsb imm 5 4
   let fractionTop := Model.BitVec.extractLsb imm 3 0
   match fmt with
-  | .half => sign +++ ((~~~topExponent +++ Model.BitVec.replicateBits topExponent 2) +++ exponentTail) +++ (fractionTop +++ 0#6)
-  | .single => sign +++ ((~~~topExponent +++ Model.BitVec.replicateBits topExponent 5) +++ exponentTail) +++ (fractionTop +++ 0#19)
-  | .double => sign +++ ((~~~topExponent +++ Model.BitVec.replicateBits topExponent 8) +++ exponentTail) +++ (fractionTop +++ 0#48)
+  | .half => sign +++ ((~~~topExponent +++ Model.BitVec.replicateBits topExponent 2) +++
+      exponentTail) +++ (fractionTop +++ 0#6)
+  | .single =>
+      sign +++ ((~~~topExponent +++ Model.BitVec.replicateBits topExponent 5) +++
+      exponentTail) +++ (fractionTop +++ 0#19)
+  | .double =>
+      sign +++ ((~~~topExponent +++ Model.BitVec.replicateBits topExponent 8) +++
+      exponentTail) +++ (fractionTop +++ 0#48)
 end Forms.ScalarFP.Move
 
 def Forms.ScalarFP.ToInt.reads :
@@ -1179,9 +1184,12 @@ def Forms.VectorPermute.math :
       Bool)
       (a b : BitVec (Forms.VectorLogical.dataSize wide)) =>
     match mode with
-    | Forms.VectorPermute.Mode.transpose => Forms.VectorPermute.packed l (Forms.VectorPermute.pairLane false l high a b)
-    | Forms.VectorPermute.Mode.zip => Forms.VectorPermute.packed l (Forms.VectorPermute.pairLane true l high a b)
-    | Forms.VectorPermute.Mode.unzip => Forms.VectorPermute.packed l (Forms.VectorPermute.unzipLane l high a b)
+    | Forms.VectorPermute.Mode.transpose =>
+        Forms.VectorPermute.packed l (Forms.VectorPermute.pairLane false l high a b)
+    | Forms.VectorPermute.Mode.zip =>
+        Forms.VectorPermute.packed l (Forms.VectorPermute.pairLane true l high a b)
+    | Forms.VectorPermute.Mode.unzip =>
+        Forms.VectorPermute.packed l (Forms.VectorPermute.unzipLane l high a b)
 
 namespace GprResult
 @[expose]

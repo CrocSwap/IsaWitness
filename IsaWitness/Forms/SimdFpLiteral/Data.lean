@@ -82,7 +82,9 @@ def Forms.SimdFpLiteral.program :
   fun (x : Forms.SimdFpLiteral.Fields) =>
     match Forms.SimdFpLiteral.transferSize x.opc with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some w => LdstKit.vectorLiteralProg w (Forms.SimdFpLiteral.target x.rt) (Forms.SimdFpLiteral.offset x.imm)
+    | some w =>
+        LdstKit.vectorLiteralProg w (Forms.SimdFpLiteral.target x.rt) (Forms.SimdFpLiteral.offset
+        x.imm)
 
 namespace LdstKit
 open Mem SimdAccess Regime UserView in

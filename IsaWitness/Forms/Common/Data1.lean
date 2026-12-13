@@ -657,7 +657,8 @@ theorem Prog.Reads.mono {ls ls' : List Loc} (h : ∀ l ∈ ls, l ∈ ls') {p : P
     p.Reads ls' := by
   induction hp with
   | done => exact .done
-  | setRegs hg _ ih => exact .setRegs (fun s s' r r' a b => hg s s' r r' (agree_mono h a) (agree_mono h b)) ih
+  | setRegs hg _ ih => exact .setRegs (fun s s' r r' a b =>
+      hg s s' r r' (agree_mono h a) (agree_mono h b)) ih
   | bump _ ih => exact .bump ih
   | skip hks _ ih => exact .skip (fun r r' a => hks r r' (agree_mono h a)) ih
   | peek hf _ ih => exact .peek (fun r r' a => hf r r' (agree_mono h a)) ih
@@ -1563,7 +1564,8 @@ open SimdAccess in
   | .ufc next => .ufc (bind next k)
   | .tinyRound fpexc next => .tinyRound fpexc (bind next k)
   | .bump site next => .bump site (bind next k)
-  | .choose site generator h recorded next => .choose site generator h recorded (fun a => bind (next a) k)
+  | .choose site generator h recorded next => .choose site generator h recorded (fun a =>
+      bind (next a) k)
   | .fpException except fpcr next => .fpException except fpcr (bind next k)
   | .raise e => .raise e
 end Forms.ScalarFP.Effects

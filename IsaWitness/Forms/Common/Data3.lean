@@ -1143,7 +1143,8 @@ def Forms.Branch.PAuth.next :
     match kind with
     | Forms.Branch.PAuth.Kind.jump => Forms.Branch.Indirect.takeTarget rn addr
     | Forms.Branch.PAuth.Kind.call => Forms.Branch.Indirect.pushThenLink addr
-    | Forms.Branch.PAuth.Kind.ret => Forms.Branch.Return.targetCheck addr (Forms.Branch.PAuth.recordKind keyA)
+    | Forms.Branch.PAuth.Kind.ret =>
+        Forms.Branch.Return.targetCheck addr (Forms.Branch.PAuth.recordKind keyA)
 
 namespace Forms.Branch.Return
 open Regime SimdAccess Memory in

@@ -182,7 +182,8 @@ def Forms.Reversal.Rev16.operands :
 def Forms.Reversal.Rev32.operands :
     Forms.Reversal.Rev32.Fields → Forms.Reversal.Byte.Operands :=
   fun (x :
-      Forms.Reversal.Rev32.Fields) => { shape := some Forms.Reversal.Byte.Shape.X32, Rd := x.Rd, Rn := x.Rn }
+      Forms.Reversal.Rev32.Fields) => { shape := some Forms.Reversal.Byte.Shape.X32, Rd :=
+          x.Rd, Rn := x.Rn }
 
 def Forms.Reversal.Byte.foldSwap :
     (shape : Forms.Reversal.Byte.Shape) → BitVec shape.width → BitVec shape.width → BitVec
@@ -226,7 +227,8 @@ def Forms.Reversal.Byte.execProg :
   fun (x : Forms.Reversal.Byte.Operands) =>
     match x.shape with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => GprResult.prog Forms.Reversal.Byte.sites x.Rd (Forms.Reversal.Byte.value shape x.Rn)
+    | some shape =>
+        GprResult.prog Forms.Reversal.Byte.sites x.Rd (Forms.Reversal.Byte.value shape x.Rn)
 
 namespace Forms.Reversal.Byte
 open Forms.AddSubShift (rd64_agree rd32_agree) in

@@ -30,21 +30,31 @@ meta def safeRule : Name → Option Name
   | ``Forms.ScalarFP.fpMul => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.fpMul_safe
   | ``Forms.ScalarFP.fpDiv => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.fpDiv_safe
   | ``Forms.ScalarFP.fpMulAdd => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.fpMulAdd_safe
-  | ``Forms.ScalarFP.Precision.convert => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.precisionConvert_safe
-  | ``Forms.ScalarFP.Convert.integerToFloatAt => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.intToFloatAt_safe
-  | ``Forms.ScalarFP.ToFixed.floatToIntegerScaled => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.floatToInteger_safe
+  | ``Forms.ScalarFP.Precision.convert =>
+      some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.precisionConvert_safe
+  | ``Forms.ScalarFP.Convert.integerToFloatAt =>
+      some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.intToFloatAt_safe
+  | ``Forms.ScalarFP.ToFixed.floatToIntegerScaled =>
+      some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.floatToInteger_safe
   | ``Forms.ScalarFP.Compare.value => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.compareValue_safe
   | ``Forms.ScalarFP.Sign.value => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.sign_safe
   | ``Forms.ScalarFP.processNaNs => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.processNaNs_safe
   | ``Forms.ScalarFP.processNaNs3 => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.processNaNs3_safe
-  | ``Forms.ScalarFP.processDenorms3 => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.processDenorms3_safe
-  | ``Forms.ScalarFP.RoundIntegral.compute => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.roundIntegral_compute_safe
-  | ``Forms.ScalarFP.RoundIntegralN.compute => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.roundIntegralN_compute_safe
-  | ``Forms.ScalarFP.SimdFromFixed.compute => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.simdFromFixed_compute_safe
-  | ``Forms.ScalarFP.ToInt.convertAt => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.toInt_convertAt_safe
+  | ``Forms.ScalarFP.processDenorms3 =>
+      some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.processDenorms3_safe
+  | ``Forms.ScalarFP.RoundIntegral.compute =>
+      some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.roundIntegral_compute_safe
+  | ``Forms.ScalarFP.RoundIntegralN.compute =>
+      some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.roundIntegralN_compute_safe
+  | ``Forms.ScalarFP.SimdFromFixed.compute =>
+      some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.simdFromFixed_compute_safe
+  | ``Forms.ScalarFP.ToInt.convertAt =>
+      some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.toInt_convertAt_safe
   | ``Forms.ScalarFP.MinMax.value => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.minMax_value_safe
-  | ``Forms.ScalarFP.Precision.convertWithMode => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.precisionConvertWithMode_safe
-  | ``Forms.ScalarFP.JavaScriptToInt.computation => some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.javaScriptToInt_computation_safe
+  | ``Forms.ScalarFP.Precision.convertWithMode =>
+      some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.precisionConvertWithMode_safe
+  | ``Forms.ScalarFP.JavaScriptToInt.computation =>
+      some ``IsaWitness.Forms.Kit.Raises.Fp.Safety.javaScriptToInt_computation_safe
   | _ => none
 
 

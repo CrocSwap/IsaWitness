@@ -268,7 +268,8 @@ def Forms.Conditional.footprint :
     Forms.Conditional.Operation → Forms.Conditional.Operands → Footprint :=
   fun (op : Forms.Conditional.Operation) (x : Forms.Conditional.Operands) =>
     match op with
-    | Forms.Conditional.Operation.select increment invert => if h : x.Rd.toNat < 31 then [Loc.gpr ⟨x.Rd.toNat, h⟩] else []
+    | Forms.Conditional.Operation.select increment invert =>
+        if h : x.Rd.toNat < 31 then [Loc.gpr ⟨x.Rd.toNat, h⟩] else []
     | Forms.Conditional.Operation.compareReg subtract => [Loc.nzcv]
     | Forms.Conditional.Operation.compareImm subtract => [Loc.nzcv]
 

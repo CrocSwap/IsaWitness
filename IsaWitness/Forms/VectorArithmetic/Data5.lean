@@ -557,7 +557,8 @@ def Forms.VectorArithmetic.shape :
   fun (scalar wide : Bool) (size : BitVec 2) =>
     match scalar with
     | true => if (size == 3#2) = true then some Forms.VectorArithmetic.Shape.scalar else none
-    | false => Option.map Forms.VectorArithmetic.Shape.vector (Forms.VectorPermute.Layout.fromEncoding size wide)
+    | false => Option.map Forms.VectorArithmetic.Shape.vector
+        (Forms.VectorPermute.Layout.fromEncoding size wide)
 
 def Forms.VectorArithmetic.wideSumStep :
     {wide : Bool} → Forms.VectorPermute.Layout wide → Bool → BitVec (Forms.VectorLogical.dataSize

@@ -435,7 +435,8 @@ def Forms.VectorArithmetic.CmgeZero.wide :
 def Forms.VectorArithmetic.CmgeZeroScalar.decodeSites :
     Forms.VectorArithmetic.CmgeZeroScalar.Fields → List Nat :=
   fun (x :
-      Forms.VectorArithmetic.CmgeZeroScalar.Fields) => Forms.VectorArithmetic.CmgeZeroScalar.sitesFor x.size
+      Forms.VectorArithmetic.CmgeZeroScalar.Fields) =>
+          Forms.VectorArithmetic.CmgeZeroScalar.sitesFor x.size
 
 namespace Forms.VectorArithmetic.CmgeZeroScalar
 open Forms.VectorLogical UserView in

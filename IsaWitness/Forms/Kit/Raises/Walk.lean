@@ -30,14 +30,16 @@ public section
 meta initialize rkExt : SimplePersistentEnvExtension (Name × Option Name) (NameMap (Option Name)) ←
   registerSimplePersistentEnvExtension {
     addEntryFn := fun m (h, r) => m.insert h r
-    addImportedFn := fun ess => ess.foldl (fun m es => es.foldl (fun m (h, r) => m.insert h r) m) {} }
+    addImportedFn := fun ess => ess.foldl (fun m es => es.foldl (fun m (h, r) =>
+        m.insert h r) m) {} }
 
 /-- Goal predicates owned by another library: predicate to the name of that library's one-step
 tactic (deterministic; e.g. the DecodeEL0 FP `SafeRaises` stepper). -/
 meta initialize delegateExt : SimplePersistentEnvExtension (Name × Name) (NameMap Name) ←
   registerSimplePersistentEnvExtension {
     addEntryFn := fun m (p, t) => m.insert p t
-    addImportedFn := fun ess => ess.foldl (fun m es => es.foldl (fun m (p, t) => m.insert p t) m) {} }
+    addImportedFn := fun ess => ess.foldl (fun m es => es.foldl (fun m (p, t) =>
+        m.insert p t) m) {} }
 
 /-- `rk_delegate pred tac`: a goal `pred ..` is stepped by the one-step tactic `tac`. -/
 syntax (name := rkDelegate) "rk_delegate " ident ident : command
@@ -139,25 +141,32 @@ meta def caseStep? (g : MVarId) (t : Expr) : MetaM (Option (List MVarId)) := do
   let l := args[3]!
   if l.hasLooseBVars then return none
   let l' ← exposeList l
-  let some h := l'.getAppFn.constName? | throwError "rk_walk: case list has no literal head{indentExpr l'}"
+  let some h :=
+      l'.getAppFn.constName? | throwError "rk_walk: case list has no literal head{indentExpr l'}"
   let laws := match rest with
     | .forallE _ _ (.forallE _ _ (.forallE _ _ _ .instImplicit) .instImplicit) _ => true
     | _ => false
   let lem ← match h with
-    | ``List.cons => pure (if laws then ``IsaWitness.Forms.Kit.Raises.Rules.casesConsLaws else ``IsaWitness.Forms.Kit.Raises.Rules.casesCons)
-    | ``List.nil => pure (if laws then ``IsaWitness.Forms.Kit.Raises.Rules.casesNilLaws else ``IsaWitness.Forms.Kit.Raises.Rules.casesNil)
+    | ``List.cons =>
+        pure (if laws then ``IsaWitness.Forms.Kit.Raises.Rules.casesConsLaws else
+        ``IsaWitness.Forms.Kit.Raises.Rules.casesCons)
+    | ``List.nil =>
+        pure (if laws then ``IsaWitness.Forms.Kit.Raises.Rules.casesNilLaws else
+        ``IsaWitness.Forms.Kit.Raises.Rules.casesNil)
     | _ => throwError "rk_walk: case list head {h} is not a list literal"
   let hc' := mkAppN hc.getAppFn (args.set! 3 l')
   let g ← g.replaceTargetDefEq (.forallE cn cty (.forallE hn hc' rest hbi) bi)
   return some (← g.apply (← mkConstWithFreshMVarLevels lem) { synthAssignedInstances := false })
 
-/-- Kinds discharged by membership goals, recorded while `rk_walk?` runs (the precise-kinds dump). -/
+/-- Kinds discharged by membership goals, recorded while `rk_walk?` runs (the precise-kinds dump).
+-/
 meta initialize kindsRef : IO.Ref (Option (Array Name)) ← IO.mkRef none
 
 meta def recordKind (el : Expr) : MetaM Unit := do
   let some acc ← kindsRef.get | return
   let el ← whnfD el
-  let some c := el.getAppFn.constName? | throwError "rk_walk?: raise kind is not a constructor{indentExpr el}"
+  let some c :=
+      el.getAppFn.constName? | throwError "rk_walk?: raise kind is not a constructor{indentExpr el}"
   unless c.getPrefix == ``IsaWitness.Std.RaiseKind do return
   unless acc.contains c do kindsRef.set (some (acc.push c))
 
@@ -172,7 +181,8 @@ meta def step (g : MVarId) : TacticM (List MVarId) := g.withContext do
     g.assign (mkConst ``True.intro)
     return []
   if t.isAppOfArity ``Eq 3 then
-    unless ← isDefEq t.appFn!.appArg! t.appArg! do throwError "rk_walk: equation is not rfl{indentExpr t}"
+    unless ← isDefEq t.appFn!.appArg! t.appArg! do throwError
+        "rk_walk: equation is not rfl{indentExpr t}"
     g.assign (← mkEqRefl t.appArg!)
     return []
   if let some p := t.getAppFn.constName? then
@@ -194,7 +204,8 @@ meta def step (g : MVarId) : TacticM (List MVarId) := g.withContext do
       | throwError "rk_walk: decide left goals"
     return []
   if t.isAppOf ``IsaWitness.Std.Prog.NoRaise then
-    return ← applyConst g ``IsaWitness.Forms.Kit.Raises.Rules.noRaise   -- `raises_ok`: walk `Raises []`
+    return ← applyConst g ``IsaWitness.Forms.Kit.Raises.Rules.noRaise
+        -- `raises_ok`: walk `Raises []`
   unless t.isAppOf raisesName do
     throwError "rk_walk: no rule for the goal{indentExpr t}"
   let args := t.getAppArgs
@@ -213,7 +224,8 @@ meta def step (g : MVarId) : TacticM (List MVarId) := g.withContext do
   match (rkExt.getState (← getEnv)).find? h with
   | some (some l) => return ← applyConst g l
   | some none =>
-    let some p' ← withTransparency .all (unfoldDefinition? p) | throwError "rk_walk: cannot unfold {h}"
+    let some p' ← withTransparency .all (unfoldDefinition?
+        p) | throwError "rk_walk: cannot unfold {h}"
     return [← g.replaceTargetDefEq (mkAppN t.getAppFn (args.pop.push p'.headBeta))]
   | none =>
     if h == ``ite || h == ``dite || h == ``cond || (← isMatcher h) then
@@ -237,7 +249,8 @@ elab "rk_walk?" : tactic => do
   try
     for g in ← getUnsolvedGoals do walk g
     setGoals []
-    let ks := ((← kindsRef.get).getD #[]).map (fun n => match n with | .str _ c => c | _ => n.toString) |>.qsort (· < ·)
+    let ks := ((← kindsRef.get).getD #[]).map (fun n => match n with | .str _ c => c | _ =>
+        n.toString) |>.qsort (· < ·)
     logInfo m!"rk_kinds: {String.intercalate "," ks.toList}"
   finally
     kindsRef.set none

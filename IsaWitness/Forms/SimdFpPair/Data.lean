@@ -474,7 +474,8 @@ theorem pairDecode_reads (mode : VectorPairAddressing) (rn rt rt2 : BitVec 5)
           | .transfer unknown => eodW bti (ldrVectorPairProg mode size rn (pairRegister rt)
               (pairRegister rt2) (pairOffset size imm) unknown)
           | .undefined => eodW bti (.raise (fun _ => .Error_Undefined ()))
-          | .stop => eodW bti (.raise (fun _ => .Error_ExceptionTaken ()))).Reads vectorMemoryReads := by
+          | .stop => eodW bti (.raise (fun _ =>
+              .Error_ExceptionTaken ()))).Reads vectorMemoryReads := by
       cases action
       · exact eodW_reads vector_bti bti (ldrVectorPair_reads _ _ _ _ _ _ _)
       · exact eodW_reads vector_bti bti (.raise (by intros; rfl))

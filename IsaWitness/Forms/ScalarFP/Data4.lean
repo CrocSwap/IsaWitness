@@ -797,8 +797,10 @@ def Forms.ScalarFP.Fcvtzs.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcvtzs.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ToIntForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcvtzs.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcvtzs.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcvtzs.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcvtzs.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.FcvtzsFullScalar.valid :
     (real : Type) →
@@ -875,8 +877,10 @@ def Forms.ScalarFP.Fcvtzu.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcvtzu.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ToIntForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcvtzu.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcvtzu.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcvtzu.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcvtzu.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.FcvtzuFullScalar.valid :
     (real : Type) →

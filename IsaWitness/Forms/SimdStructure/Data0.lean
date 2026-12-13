@@ -1032,7 +1032,8 @@ def LdstKit.writeBaseProg :
 namespace LdstKit
 open Mem SimdAccess Regime UserView in
 inductive SingleStructureFormat : Bool → Type where
-  | lane {load : Bool} (width : StructureLaneSize) (index : Fin (StructureSize.elements ⟨true, width⟩)) :
+  | lane {load : Bool} (width : StructureLaneSize) (index : Fin (StructureSize.elements ⟨true,
+      width⟩)) :
       SingleStructureFormat load
   | replicate (size : StructureSize) : SingleStructureFormat true
 end LdstKit
@@ -1515,14 +1516,16 @@ def Forms.SimdStructure.Ld1Lane.program :
   fun (x : Forms.SimdStructure.Ld1Lane.Fields) =>
     match Forms.SimdStructure.Ld1Lane.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureProg true shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureProg true shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld1LanePost.program :
     Forms.SimdStructure.Ld1LanePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.Ld1LanePost.Fields) =>
     match Forms.SimdStructure.Ld1LanePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 1 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 1 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld1MultiplePost.program :
     Forms.SimdStructure.Ld1MultiplePost.Fields → Prog :=
@@ -1538,14 +1541,16 @@ def Forms.SimdStructure.Ld1Replicate.program :
   fun (x : Forms.SimdStructure.Ld1Replicate.Fields) =>
     match Forms.SimdStructure.Ld1Replicate.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 1 true shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 1 true shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld1ReplicatePost.program :
     Forms.SimdStructure.Ld1ReplicatePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.Ld1ReplicatePost.Fields) =>
     match Forms.SimdStructure.Ld1ReplicatePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 1 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 1 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld2.program :
     Forms.SimdStructure.Ld2.Fields → Prog :=
@@ -1557,14 +1562,16 @@ def Forms.SimdStructure.Ld2Lane.program :
   fun (x : Forms.SimdStructure.Ld2Lane.Fields) =>
     match Forms.SimdStructure.Ld2Lane.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 2 true shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 2 true shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld2LanePost.program :
     Forms.SimdStructure.Ld2LanePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.Ld2LanePost.Fields) =>
     match Forms.SimdStructure.Ld2LanePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 2 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 2 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld2MultiplePost.program :
     Forms.SimdStructure.Ld2MultiplePost.Fields → Prog :=
@@ -1580,14 +1587,16 @@ def Forms.SimdStructure.Ld2Replicate.program :
   fun (x : Forms.SimdStructure.Ld2Replicate.Fields) =>
     match Forms.SimdStructure.Ld2Replicate.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 2 true shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 2 true shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld2ReplicatePost.program :
     Forms.SimdStructure.Ld2ReplicatePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.Ld2ReplicatePost.Fields) =>
     match Forms.SimdStructure.Ld2ReplicatePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 2 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 2 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld3.program :
     Forms.SimdStructure.Ld3.Fields → Prog :=
@@ -1599,14 +1608,16 @@ def Forms.SimdStructure.Ld3Lane.program :
   fun (x : Forms.SimdStructure.Ld3Lane.Fields) =>
     match Forms.SimdStructure.Ld3Lane.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 3 true shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 3 true shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld3LanePost.program :
     Forms.SimdStructure.Ld3LanePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.Ld3LanePost.Fields) =>
     match Forms.SimdStructure.Ld3LanePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 3 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 3 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld3MultiplePost.program :
     Forms.SimdStructure.Ld3MultiplePost.Fields → Prog :=
@@ -1622,14 +1633,16 @@ def Forms.SimdStructure.Ld3Replicate.program :
   fun (x : Forms.SimdStructure.Ld3Replicate.Fields) =>
     match Forms.SimdStructure.Ld3Replicate.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 3 true shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 3 true shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld3ReplicatePost.program :
     Forms.SimdStructure.Ld3ReplicatePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.Ld3ReplicatePost.Fields) =>
     match Forms.SimdStructure.Ld3ReplicatePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 3 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 3 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld4.program :
     Forms.SimdStructure.Ld4.Fields → Prog :=
@@ -1641,14 +1654,16 @@ def Forms.SimdStructure.Ld4Lane.program :
   fun (x : Forms.SimdStructure.Ld4Lane.Fields) =>
     match Forms.SimdStructure.Ld4Lane.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 4 true shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 4 true shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld4LanePost.program :
     Forms.SimdStructure.Ld4LanePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.Ld4LanePost.Fields) =>
     match Forms.SimdStructure.Ld4LanePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 4 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 4 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld4MultiplePost.program :
     Forms.SimdStructure.Ld4MultiplePost.Fields → Prog :=
@@ -1664,14 +1679,16 @@ def Forms.SimdStructure.Ld4Replicate.program :
   fun (x : Forms.SimdStructure.Ld4Replicate.Fields) =>
     match Forms.SimdStructure.Ld4Replicate.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 4 true shape x.rn none (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 4 true shape x.rn none (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.Ld4ReplicatePost.program :
     Forms.SimdStructure.Ld4ReplicatePost.Fields → Prog :=
   fun (x : Forms.SimdStructure.Ld4ReplicatePost.Fields) =>
     match Forms.SimdStructure.Ld4ReplicatePost.operands x with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some shape => LdstKit.singleStructureNProg 4 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
+    | some shape =>
+        LdstKit.singleStructureNProg 4 true shape x.rn (some x.rm) (Forms.SimdStructure.target x.rt)
 
 def Forms.SimdStructure.St1.program :
     Forms.SimdStructure.St1.Fields → Prog :=

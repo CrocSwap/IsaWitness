@@ -203,7 +203,9 @@ def Forms.SimdFpImmediate.immediateProg :
       (size : Option LdstKit.VectorTransferSize) =>
     match size with
     | none => Prog.raise fun (x : State) => Model.exception.Error_Undefined ()
-    | some w => LdstKit.signedVectorProg mode w load rn (Forms.SimdFpImmediate.target rt) (sign_extend imm 64)
+    | some w =>
+        LdstKit.signedVectorProg mode w load rn (Forms.SimdFpImmediate.target rt) (sign_extend imm
+        64)
 
 namespace LdstKit
 open Mem SimdAccess in

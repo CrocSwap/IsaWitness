@@ -555,7 +555,8 @@ noncomputable def processNaNs (fmt : Format) (type1 type2 : Model.FPType)
       let done : Bool := true
       let w__3 ← (( do (processNaN fmt op1 fpcr fpexc type_nan (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
       let result := (w__3 : (BitVec fmt.bits))
       (pure ((done, result))))
   else
@@ -566,7 +567,8 @@ noncomputable def processNaNs (fmt : Format) (type1 type2 : Model.FPType)
           let done : Bool := true
           let w__4 ← (( do (processNaN fmt op1 fpcr fpexc type1 (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
           let result := (w__4 : (BitVec fmt.bits))
           (pure ((done, result))))
       else
@@ -577,7 +579,8 @@ noncomputable def processNaNs (fmt : Format) (type1 type2 : Model.FPType)
               let done : Bool := true
               let w__5 ← (( do (processNaN fmt op2 fpcr fpexc type2 (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
               let result := (w__5 : (BitVec fmt.bits))
               (pure ((done, result))))
           else
@@ -588,7 +591,8 @@ noncomputable def processNaNs (fmt : Format) (type1 type2 : Model.FPType)
                   let done : Bool := true
                   let w__6 ← (( do (processNaN fmt op1 fpcr fpexc type1 (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
                   let result := (w__6 : (BitVec fmt.bits))
                   (pure ((done, result))))
               else
@@ -599,7 +603,8 @@ noncomputable def processNaNs (fmt : Format) (type1 type2 : Model.FPType)
                       let done : Bool := true
                       let w__7 ← (( do (processNaN fmt op2 fpcr fpexc type2 (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects
                         (BitVec fmt.bits) )
                       let result := (w__7 : (BitVec fmt.bits))
                       (pure ((done, result))))
@@ -647,7 +652,8 @@ noncomputable def processNaNs3 (fmt : Format) (type1 type2 type3 : Model.FPType)
       let done : Bool := true
       let w__3 ← (( do (processNaN fmt op2 fpcr fpexc chosen_nan (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
       let result := (w__3 : (BitVec fmt.bits))
       (pure ((done, result))))
   else
@@ -658,7 +664,8 @@ noncomputable def processNaNs3 (fmt : Format) (type1 type2 type3 : Model.FPType)
           let done : Bool := true
           let w__4 ← (( do (processNaN fmt op2 fpcr fpexc chosen_nan (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
           let result := (w__4 : (BitVec fmt.bits))
           (pure ((done, result))))
       else
@@ -669,7 +676,8 @@ noncomputable def processNaNs3 (fmt : Format) (type1 type2 type3 : Model.FPType)
               let done : Bool := true
               let w__5 ← (( do (processNaN fmt op3 fpcr fpexc chosen_nan (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
               let result := (w__5 : (BitVec fmt.bits))
               (pure ((done, result))))
           else
@@ -680,7 +688,8 @@ noncomputable def processNaNs3 (fmt : Format) (type1 type2 type3 : Model.FPType)
                   let done : Bool := true
                   let w__6 ← (( do (processNaN fmt op1 fpcr fpexc type1 (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
                   let result := (w__6 : (BitVec fmt.bits))
                   (pure ((done, result))))
               else
@@ -691,7 +700,8 @@ noncomputable def processNaNs3 (fmt : Format) (type1 type2 type3 : Model.FPType)
                       let done : Bool := true
                       let w__7 ← (( do (processNaN fmt op2 fpcr fpexc type2 (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects
                         (BitVec fmt.bits) )
                       let result := (w__7 : (BitVec fmt.bits))
                       (pure ((done, result))))
@@ -703,7 +713,8 @@ noncomputable def processNaNs3 (fmt : Format) (type1 type2 type3 : Model.FPType)
                           let done : Bool := true
                           let w__8 ← (( do (processNaN fmt op3 fpcr fpexc type3 (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects
                             (BitVec fmt.bits) )
                           let result := (w__8 : (BitVec fmt.bits))
                           (pure ((done, result))))
@@ -715,7 +726,8 @@ noncomputable def processNaNs3 (fmt : Format) (type1 type2 type3 : Model.FPType)
                               let done : Bool := true
                               let w__9 ← (( do (processNaN fmt op1 fpcr fpexc type1 (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects
                                 (BitVec fmt.bits) )
                               let result := (w__9 : (BitVec fmt.bits))
                               (pure ((done, result))))
@@ -727,7 +739,8 @@ noncomputable def processNaNs3 (fmt : Format) (type1 type2 type3 : Model.FPType)
                                   let done : Bool := true
                                   let w__10 ← (( do (processNaN fmt op2 fpcr fpexc type2 (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
                                   let result := (w__10 : (BitVec fmt.bits))
                                   (pure ((done, result))))
                               else
@@ -738,7 +751,8 @@ noncomputable def processNaNs3 (fmt : Format) (type1 type2 type3 : Model.FPType)
                                       let done : Bool := true
                                       let w__11 ← (( do (processNaN fmt op3 fpcr fpexc type3 (by
                         first
-                            | exact type_nan_valid | exact Or.inl (kind_eq h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
+                            | exact type_nan_valid | exact Or.inl (kind_eq
+                                h) | exact Or.inr (kind_eq h))) ) : Effects (BitVec fmt.bits) )
                                       let result := (w__11 : (BitVec fmt.bits))
                                       (pure ((done, result))))
                                   else
@@ -758,8 +772,10 @@ def Forms.ScalarFP.Fcsel.body :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcsel.valid bti Forms.ScalarFP.Format.half x) (Forms.ScalarFP.Fcsel.invalid
             bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcsel.valid bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcsel.valid bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcsel.valid bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcsel.valid bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fmov.valid :
     Bool → Forms.ScalarFP.Format → Forms.ScalarFP.Fmov.Fields → Prog :=
@@ -785,8 +801,10 @@ def Forms.ScalarFP.FmovImm.body :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.FmovImm.valid bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.FmovImm.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.FmovImm.valid bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.FmovImm.valid bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.FmovImm.valid bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.FmovImm.valid bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.JavaScriptToInt.computation :
     {real : Type} →
@@ -880,8 +898,10 @@ def Forms.ScalarFP.Fmov.body :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fmov.valid bti Forms.ScalarFP.Format.half x) (Forms.ScalarFP.Fmov.invalid
             bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fmov.valid bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fmov.valid bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fmov.valid bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fmov.valid bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.FmovGen.valid :
     Bool → Forms.ScalarFP.FmovGen.Kind → Forms.ScalarFP.FmovGen.Fields → Prog :=
@@ -1069,8 +1089,10 @@ def Forms.ScalarFP.Fabs.body :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fabs.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.Fabs.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fabs.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fabs.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fabs.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fabs.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fccmp.valid :
     (real : Type) → [Model.SailReal real] → Bool → Forms.ScalarFP.Format →
@@ -1158,8 +1180,10 @@ def Forms.ScalarFP.Fneg.body :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fneg.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.Fneg.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fneg.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fneg.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fneg.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fneg.valid real bti Forms.ScalarFP.Format.double x
 
 namespace Forms.ScalarFP.JavaScriptToInt
 open Model.SailReal Model.FPType Model.FPExc RealLaws SimdAccess in
@@ -1264,8 +1288,10 @@ def Forms.ScalarFP.Fccmp.body :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fccmp.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.Fccmp.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fccmp.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fccmp.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fccmp.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fccmp.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fccmpe.body :
     (real : Type) → [Model.SailReal real] → Bool → Forms.ScalarFP.Fccmpe.Fields → Prog :=
@@ -1276,8 +1302,10 @@ def Forms.ScalarFP.Fccmpe.body :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fccmpe.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.Fccmpe.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fccmpe.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fccmpe.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fccmpe.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fccmpe.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fcmp.body :
     (real : Type) → [Model.SailReal real] → Bool → Forms.ScalarFP.Fcmp.Fields → Prog :=
@@ -1288,8 +1316,10 @@ def Forms.ScalarFP.Fcmp.body :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcmp.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.Fcmp.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcmp.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcmp.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcmp.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcmp.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fcmpe.body :
     (real : Type) → [Model.SailReal real] → Bool → Forms.ScalarFP.Fcmpe.Fields → Prog :=
@@ -1300,8 +1330,10 @@ def Forms.ScalarFP.Fcmpe.body :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcmpe.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.Fcmpe.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcmpe.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcmpe.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcmpe.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcmpe.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fjcvtzs.body :
     (real : Type) → [Model.SailReal real] → Bool → Forms.ScalarFP.Fjcvtzs.Fields → Prog :=
@@ -1709,8 +1741,10 @@ def Forms.ScalarFP.Fcvtas.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcvtas.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ToFixedForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcvtas.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcvtas.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcvtas.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcvtas.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fcvtau.tail :
     (real : Type) → [inst : Model.SailReal real] → [Model.SailReal.Laws real] → Bool →
@@ -1723,8 +1757,10 @@ def Forms.ScalarFP.Fcvtau.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcvtau.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ToFixedForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcvtau.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcvtau.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcvtau.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcvtau.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fcvtms.tail :
     (real : Type) → [inst : Model.SailReal real] → [Model.SailReal.Laws real] → Bool →
@@ -1737,8 +1773,10 @@ def Forms.ScalarFP.Fcvtms.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcvtms.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ToFixedForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcvtms.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcvtms.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcvtms.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcvtms.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fcvtmu.tail :
     (real : Type) → [inst : Model.SailReal real] → [Model.SailReal.Laws real] → Bool →
@@ -1751,8 +1789,10 @@ def Forms.ScalarFP.Fcvtmu.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcvtmu.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ToFixedForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcvtmu.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcvtmu.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcvtmu.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcvtmu.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fcvtns.tail :
     (real : Type) → [inst : Model.SailReal real] → [Model.SailReal.Laws real] → Bool →
@@ -1765,8 +1805,10 @@ def Forms.ScalarFP.Fcvtns.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcvtns.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ToFixedForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcvtns.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcvtns.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcvtns.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcvtns.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fcvtnu.tail :
     (real : Type) → [inst : Model.SailReal real] → [Model.SailReal.Laws real] → Bool →
@@ -1779,8 +1821,10 @@ def Forms.ScalarFP.Fcvtnu.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcvtnu.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ToFixedForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcvtnu.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcvtnu.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcvtnu.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcvtnu.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fcvtps.tail :
     (real : Type) → [inst : Model.SailReal real] → [Model.SailReal.Laws real] → Bool →
@@ -1793,8 +1837,10 @@ def Forms.ScalarFP.Fcvtps.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcvtps.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ToFixedForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcvtps.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcvtps.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcvtps.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcvtps.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fcvtpu.tail :
     (real : Type) → [inst : Model.SailReal real] → [Model.SailReal.Laws real] → Bool →
@@ -1807,8 +1853,10 @@ def Forms.ScalarFP.Fcvtpu.tail :
       SimdAccess.testRegs (fun (r : Model.Regs) => featureAt r Model.Feature.FEAT_FP16)
         (Forms.ScalarFP.Fcvtpu.valid real bti Forms.ScalarFP.Format.half x)
             (Forms.ScalarFP.ToFixedForms.invalid bti)
-    | some Forms.ScalarFP.Format.single => Forms.ScalarFP.Fcvtpu.valid real bti Forms.ScalarFP.Format.single x
-    | some Forms.ScalarFP.Format.double => Forms.ScalarFP.Fcvtpu.valid real bti Forms.ScalarFP.Format.double x
+    | some Forms.ScalarFP.Format.single =>
+        Forms.ScalarFP.Fcvtpu.valid real bti Forms.ScalarFP.Format.single x
+    | some Forms.ScalarFP.Format.double =>
+        Forms.ScalarFP.Fcvtpu.valid real bti Forms.ScalarFP.Format.double x
 
 def Forms.ScalarFP.Fcvtzs.valid :
     (real : Type) →

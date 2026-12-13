@@ -1,13 +1,14 @@
 module
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack
 public import IsaWitness.Forms.Kit.Raises.Fp.Safe.NaN
-import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack
+import IsaWitness.Forms.Kit.Raises.Fp.Safe.Unpack
 public import IsaWitness.Forms.Kit.Raises.Data
-import all IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
+import IsaWitness.Forms.Kit.Raises.Fp.Safe.Safe
 meta import Lean.Elab.Tactic
-/-! Port of v10 `UserView.Decode.Forms.Internal.ScalarFpConvertRaises` into the raises kit (D694). -/
+/-! Port of v10 `UserView.Decode.Forms.Internal.ScalarFpConvertRaises` into the raises kit (D694).
+-/
 
-public section
+@[expose] public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Forms.Impl.Forms.ScalarFP IsaWitness.Forms.Impl
