@@ -44,7 +44,8 @@ theorem getVARange_lower (va : BitVec 64) :
   generalize va.getLsbD 55 = b
   cases b <;> rfl
 
--- D855: v10 `wp_det` (the walk parameters agree, from the WpEL10/20 Lo/Hi determinism lemmas) is not
--- here: WpEL x4 are over the 60 s module cap as written and are being split; it lands with them.
+-- D855: v10 `wp_det` (the walk parameters agree, from the WpEL10/20 Lo/Hi determinism
+-- lemmas) is not here: WpEL x4 are over the 60 s module cap as written and are being split;
+-- it lands with them.
 
 end IsaWitness.Std.Translate.Proof
