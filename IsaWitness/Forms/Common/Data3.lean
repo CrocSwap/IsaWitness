@@ -7,6 +7,7 @@ public import IsaWitness.Base.Interface.Readiness
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.Model
+public import IsaWitness.ModelIface.Core.Interface.RegGet
 public import IsaWitness.ModelIface.Core.Interface.Model.Add2
 public import IsaWitness.Forms.Common.Data0
 public import IsaWitness.Forms.Common.Data1
@@ -575,11 +576,11 @@ theorem spAlign_reads {k : Prog} (tail : k.Reads vectorMemoryReads) :
         decide : Loc.field .FeatureImpl ∈ accessReads))
     have sc := vector_register64 agree .SCR_EL3 (by decide)
     simp only [hostSites, hasEL3, el2Sites, hasEL2, secureEL2, nonSecure, featureAt_congr fp,
-      Model.Register.SCR_EL3, Model.Regs.ref_BitVec_64, sc] <;> rfl
+      RegGet.SCR_EL3_get, Model.Regs.ref_BitVec_64, sc] <;> rfl
   have bad : ReadsRegs vectorMemoryReads spBad := by
     intro r r' same
-    simp only [spBad, sctlr0, host r r' same, vector_sp same, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Regs.ref_BitVec_64,
+    simp only [spBad, sctlr0, host r r' same, vector_sp same, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, Model.Regs.ref_BitVec_64,
       vector_register64 same .SCTLR_EL1 (by decide), vector_register64 same .SCTLR_EL2 (by decide)]
   refine .bump (.skip (fun a b agree => ?_) (testRegs_reads bad (.call (by intros; rfl) (fun
       _ => tail)) tail))
@@ -1593,21 +1594,21 @@ theorem descriptorAndSites_agree (op : Model.MemOp) (nontemporal tagchecked : Bo
       simd_reads vector_access : ReadsRegs vectorMemoryReads hostAt) _ _ same
   have sites2 : el2Sites r = el2Sites r' := by
     simp only [el2Sites, hasEL3, hasEL2, secureEL2, nonSecure, featureAt_congr feat,
-      Model.Register.SCR_EL3, Model.Regs.ref_BitVec_64, scr] <;> rfl
+      RegGet.SCR_EL3_get, Model.Regs.ref_BitVec_64, scr] <;> rfl
   have hs : hostSites r = hostSites r' := by simp only [hostSites, hasEL3, featureAt_congr feat,
       sites2] <;> rfl
   have sec : security0 r = security0 r' := by
     simp only [security0, nseNS, effectiveSCR_EL3_NS, rmeEL3, Regime.haveEL, featureAt_congr feat,
-      Model.Register.SCR_EL3, Model.Regs.ref_BitVec_64, scr] <;> rfl
+      RegGet.SCR_EL3_get, Model.Regs.ref_BitVec_64, scr] <;> rfl
   have secSites : security0Sites r = security0Sites r' := by
     simp only [security0Sites, hasEL3, Regime.haveEL, featureAt_congr feat] <;> rfl
   have mm2 : mpam2 r = mpam2 r' :=
     bank .MPAM2_EL2 (by decide)
   have mm3 : mpam3 r = mpam3 r' := by
-    simp only [mpam3, mm2, Model.Register._MPAM3_EL3, Model.Regs.ref_BitVec_64, bank ._MPAM3_EL3
+    simp only [mpam3, mm2, RegGet._MPAM3_EL3_get, Model.Regs.ref_BitVec_64, bank ._MPAM3_EL3
         (by decide)] <;> rfl
   have mm1 : mpam1 r = mpam1 r' := by
-    simp only [mpam1, Regime.haveEL, featureAt_congr feat, mm2, mm3, Model.Register._MPAM1_EL1,
+    simp only [mpam1, Regime.haveEL, featureAt_congr feat, mm2, mm3, RegGet._MPAM1_EL1_get,
       Model.Regs.ref_BitVec_64, bank ._MPAM1_EL1 (by decide)] <;> rfl
   have enabled : mpamEnabled r = mpamEnabled r' := by
     simp only [mpamEnabled, Regime.haveEL, featureAt_congr feat, mm3, mm2, mm1] <;> rfl
@@ -1638,12 +1639,12 @@ theorem descriptorAndSites_agree (op : Model.MemOp) (nontemporal tagchecked : Bo
   have effective : effEL r = effEL r' := by simp only [effEL, gstplk, el2, mhcr, mhcr2] <;> rfl
   have part (stream : Bool) (level : BitVec 2) : vectorPartidOf stream level r = vectorPartidOf
       stream level r' := by
-    simp only [vectorPartidOf, partidOf, mm1, Model.Register.MPAMSM_EL1, Model.Register.MPAM0_EL1,
+    simp only [vectorPartidOf, partidOf, mm1, Model.Register.MPAMSM_EL1, RegGet.MPAM0_EL1_get,
         Model.Regs.ref_BitVec_64,
       bank .MPAMSM_EL1 (by decide), bank .MPAM0_EL1 (by decide)] <;> rfl
   have group (stream : Bool) (level : BitVec 2) : vectorPmgOf stream level r = vectorPmgOf stream
       level r' := by
-    simp only [vectorPmgOf, pmgOf, mm1, Model.Register.MPAMSM_EL1, Model.Register.MPAM0_EL1,
+    simp only [vectorPmgOf, pmgOf, mm1, Model.Register.MPAMSM_EL1, RegGet.MPAM0_EL1_get,
         Model.Regs.ref_BitVec_64,
       bank .MPAMSM_EL1 (by decide), bank .MPAM0_EL1 (by decide)] <;> rfl
   have vpm : vpmv r = vpmv r' := bank .MPAMVPMV_EL2 (by decide)
@@ -1653,11 +1654,11 @@ theorem descriptorAndSites_agree (op : Model.MemOp) (nontemporal tagchecked : Bo
     rw [vpm, vindex v] <;> rfl
   have vword (i : Int) : vpmwOf r i = vpmwOf r' i := by
     unfold vpmwOf
-    split <;> simp only [Model.Register.MPAMVPM0_EL2, Model.Register.MPAMVPM1_EL2,
-        Model.Register.MPAMVPM2_EL2,
-      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2, Model.Register.MPAMVPM5_EL2,
-          Model.Register.MPAMVPM6_EL2,
-      Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64, bank .MPAMVPM0_EL2 (by decide),
+    split <;> simp only [RegGet.MPAMVPM0_EL2_get, RegGet.MPAMVPM1_EL2_get,
+        RegGet.MPAMVPM2_EL2_get,
+      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get, RegGet.MPAMVPM5_EL2_get,
+          RegGet.MPAMVPM6_EL2_get,
+      RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64, bank .MPAMVPM0_EL2 (by decide),
       bank .MPAMVPM1_EL2 (by decide), bank .MPAMVPM2_EL2 (by decide), bank .MPAMVPM3_EL2 (by
           decide),
       bank .MPAMVPM4_EL2 (by decide), bank .MPAMVPM5_EL2 (by decide), bank .MPAMVPM6_EL2 (by
@@ -1668,7 +1669,7 @@ theorem descriptorAndSites_agree (op : Model.MemOp) (nontemporal tagchecked : Bo
     congrArg (fun word : BitVec 64 => BitVec.setWidth 1 (Model.BitVec.join1 [Model.BitVec.access
         word 0])) vpm
   have mapping (v : BitVec 16) : mapV r v = mapV r' v := by
-    simp only [mapV, valid, vword, vindex, bit0, idr, Model.Register.MPAMVPM0_EL2,
+    simp only [mapV, valid, vword, vindex, bit0, idr, RegGet.MPAMVPM0_EL2_get,
         Model.Regs.ref_BitVec_64,
       bank .MPAMVPM0_EL2 (by decide)] <;> rfl
   have mapSites (v : BitVec 16) : mapVSites r v = mapVSites r' v := by simp only [mapVSites, valid]
@@ -1698,7 +1699,7 @@ theorem descriptorAndSites_agree (op : Model.MemOp) (nontemporal tagchecked : Bo
       pFirst, pSites, enabled, labelSites, stream, secSites] <;> rfl
   constructor
   · simp only [accASIMD0, el, sec, mpam, stream, tmeFlag, featureAt_congr feat,
-      Model.Register.TSTATE, tr] <;> rfl
+      RegGet.TSTATE_get, tr] <;> rfl
   · simp only [accVectorSites, secSites, mpamSites] <;> rfl
 end LdstKit
 

@@ -7,6 +7,7 @@ public import IsaWitness.Base.Interface.Readiness
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.Model
+public import IsaWitness.ModelIface.Core.Interface.RegGet
 public import IsaWitness.ModelIface.Core.Interface.Model.Add2
 public import IsaWitness.Forms.Common.Data0
 public import IsaWitness.Forms.Common.Data1
@@ -1364,7 +1365,7 @@ theorem agree_el2At {r r' : Model.Regs} (h : Agree ldstReads r r') :
     el2At r = el2At r' := by
   have hscr3 := agree_b64 h .SCR_EL3 (mem_tail (by decide))
   simp [el2At, hasEL2, hasEL3, nonSecure, secureEL2, secureEL2Allowed, agree_feat h,
-    Model.Register.SCR_EL3, Model.Regs.ref_BitVec_64, hscr3]
+    RegGet.SCR_EL3_get, Model.Regs.ref_BitVec_64, hscr3]
 end LdstKit.AtomicReads
 
 namespace LdstKit.AtomicReads
@@ -1373,7 +1374,7 @@ theorem agree_el2Sites {r r' : Model.Regs} (h : Agree ldstReads r r') :
     el2Sites r = el2Sites r' := by
   have hscr3 := agree_b64 h .SCR_EL3 (mem_tail (by decide))
   simp [el2Sites, hasEL2, hasEL3, nonSecure, secureEL2, agree_feat h,
-    Model.Register.SCR_EL3, Model.Regs.ref_BitVec_64, hscr3]
+    RegGet.SCR_EL3_get, Model.Regs.ref_BitVec_64, hscr3]
 end LdstKit.AtomicReads
 
 namespace LdstKit.AtomicReads
@@ -1387,7 +1388,7 @@ namespace LdstKit.AtomicReads
 open Regime SimdAccess BtiStep Mem Forms.AddSubShift FeatureGate in
 theorem agree_tmeFlag {r r' : Model.Regs} (h : Agree ldstReads r r') :
     tmeFlag r = tmeFlag r' := by
-  simp [tmeFlag, agree_feat h, Model.Register.TSTATE, agree_TSTATE h]
+  simp [tmeFlag, agree_feat h, RegGet.TSTATE_get, agree_TSTATE h]
 end LdstKit.AtomicReads
 
 namespace LdstKit.AtomicReads
@@ -1395,7 +1396,7 @@ open Regime SimdAccess BtiStep Mem Forms.AddSubShift FeatureGate in
 theorem agree_hostAt {r r' : Model.Regs} (h : Agree ldstReads r r') :
     hostAt r = hostAt r' := by
   have hhcr := agree_b64 h .HCR_EL2 (mem_tail (by decide))
-  simp [hostAt, hostBits, agree_feat h, agree_el2At h, Model.Register.HCR_EL2,
+  simp [hostAt, hostBits, agree_feat h, agree_el2At h, RegGet.HCR_EL2_get,
       Model.Regs.ref_BitVec_64, hhcr]
 end LdstKit.AtomicReads
 
@@ -1437,15 +1438,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem haveEL_agree {r r' : Model.Regs} (e : SysEq r r') (el : BitVec 2) : haveEL r el = haveEL r'
     el := by
   unfold haveEL
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1590,9 +1591,9 @@ theorem agree_mpam_basics {r r' : Model.Regs} (h : Agree ldstReads r r') :
   have hvpmv := agree_b64 h .MPAMVPMV_EL2 (mem_tail (by decide))
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [mpam2, mpam3, mpam1, mpamidr, mpamhcr, hcr2, vpmv, agree_haveEL h,
-      Model.Register._MPAM1_EL1, Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3,
-      Model.Register.MPAMIDR_EL1, Model.Register.MPAMHCR_EL2, Model.Register.HCR_EL2,
-          Model.Register.MPAMVPMV_EL2,
+      RegGet._MPAM1_EL1_get, RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get,
+      RegGet.MPAMIDR_EL1_get, RegGet.MPAMHCR_EL2_get, RegGet.HCR_EL2_get,
+          RegGet.MPAMVPMV_EL2_get,
       Model.Regs.ref_BitVec_64, hm1, hm2, hm3, hmidr, hmhcr, hhcr, hvpmv]
 end LdstKit.AtomicReads
 
@@ -1602,7 +1603,7 @@ theorem agree_security0 {r r' : Model.Regs} (h : Agree ldstReads r r') :
     security0 r = security0 r' := by
   have hscr3 := agree_b64 h .SCR_EL3 (mem_tail (by decide))
   simp [security0, nseNS, effectiveSCR_EL3_NS, rmeEL3, agree_haveEL h, agree_feat h,
-    Model.Register.SCR_EL3, Model.Regs.ref_BitVec_64, hscr3]
+    RegGet.SCR_EL3_get, Model.Regs.ref_BitVec_64, hscr3]
 end LdstKit.AtomicReads
 
 namespace LdstKit.AtomicReads
@@ -1639,7 +1640,7 @@ theorem spCheckProg_reads {k : Prog} (hk : k.Reads ldstReads) :
   have hs1 := agree_b64 h .SCTLR_EL1 (mem_tail (by decide))
   have hs2 := agree_b64 h .SCTLR_EL2 (mem_tail (by decide))
   have hsp := agree_SP_EL0 h (mem_tail (by decide))
-  simp [spBad, sctlr0, agree_hostAt h, Model.Register.SCTLR_EL1, Model.Register.SCTLR_EL2,
+  simp [spBad, sctlr0, agree_hostAt h, RegGet.SCTLR_EL1_get, RegGet.SCTLR_EL2_get,
       Model.Regs.ref_BitVec_64, hs1, hs2, hsp]
 end LdstKit.AtomicReads
 
@@ -1651,7 +1652,7 @@ theorem bigEnd0_agree {r₁ r₂ : Model.Regs} (h : Agree LdstKit.AtomicReads.ld
     agree_b64 h .SCTLR_EL1 (List.mem_append_right _ (by decide))
   have hs2 :=
     agree_b64 h .SCTLR_EL2 (List.mem_append_right _ (by decide))
-  simp [bigEnd0, sctlr0, agree_hostAt h, Model.Register.SCTLR_EL1, Model.Register.SCTLR_EL2,
+  simp [bigEnd0, sctlr0, agree_hostAt h, RegGet.SCTLR_EL1_get, RegGet.SCTLR_EL2_get,
       Model.Regs.ref_BitVec_64, hs1, hs2]
 end LdstKit.BigEnd
 
@@ -1724,15 +1725,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem hasEL2_agree {r r' : Model.Regs} (e : SysEq r r')  : hasEL2 r = hasEL2 r' := by
   unfold hasEL2
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),

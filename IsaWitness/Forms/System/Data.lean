@@ -7,6 +7,7 @@ public import IsaWitness.Base.Interface.Readiness
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.Model
+public import IsaWitness.ModelIface.Core.Interface.RegGet
 public import IsaWitness.ModelIface.Core.Interface.Model.Add2
 public import IsaWitness.Forms.Common.Data0
 public import IsaWitness.Forms.Common.Data1
@@ -918,15 +919,15 @@ theorem prog_reads (alias : Model.DSBAlias) (domain : Model.MBReqDomain) (nxs : 
     intro r t h
     obtain ⟨f, _, scr, _⟩ := allReads h
     simp only [extraSites, hcrxAvailable, el2Sites, hasEL2, hasEL3, nonSecure, secureEL2,
-      featureAt_congr f, Model.Register.SCR_EL3, Model.Regs.ref_BitVec_64, scr]
-    rfl
+      featureAt_congr f, RegGet.SCR_EL3_get, Model.Regs.ref_BitVec_64, scr]
+    try rfl
   have dynamic : (barrier domain types (fun s => effectiveNxs s.regs)).Reads reads := by
     refine .call ?_ (fun _ => .done)
     intro s t h
     obtain ⟨f, _, scr, hcrx⟩ := allReads h
     simp only [effectiveNxs, hcrxAvailable, el2At, hasEL2, hasEL3, nonSecure, secureEL2,
         secureEL2Allowed,
-      featureAt_congr f, Model.Register.SCR_EL3, Model.Register.HCRX_EL2, Model.Regs.ref_BitVec_64,
+      featureAt_congr f, RegGet.SCR_EL3_get, Model.Register.HCRX_EL2, Model.Regs.ref_BitVec_64,
           scr, hcrx]
   cases alias
   case DSBAlias_SSBB => exact .call (fun _ _ _ => rfl) (fun _ => .done)

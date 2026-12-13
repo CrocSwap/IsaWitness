@@ -8,6 +8,7 @@ public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Base.Interface.Run
 public meta import Lean.Elab.Tactic
 public import IsaWitness.ModelIface.Core.Interface.Model
+public import IsaWitness.ModelIface.Core.Interface.RegGet
 public import IsaWitness.ModelIface.Core.Interface.Model.Add2
 public import IsaWitness.Forms.Common.Data0
 public import IsaWitness.Forms.Common.Data1
@@ -465,7 +466,7 @@ theorem gcsRunAgree {ls : List Loc} {r t : Model.Regs}
   obtain ⟨f, scr, hcr, hcrx, gcs⟩ := gcsAgree mem h
   simp only [gcsPushAt, gcsSelected, pcrSelected, blockedAtEL3, el2ChecksGcs,
     el2At, hostBits, hcrxAvailable, hasEL2, hasEL3, nonSecure, secureEL2, secureEL2Allowed,
-    featureAt_congr f, Model.Register.GCSCRE0_EL1, Model.Register.SCR_EL3, Model.Register.HCR_EL2,
+    featureAt_congr f, Model.Register.GCSCRE0_EL1, RegGet.SCR_EL3_get, RegGet.HCR_EL2_get,
         Model.Register.HCRX_EL2,
     Model.Regs.ref_BitVec_64, scr, hcr, hcrx, gcs] <;> rfl
 end Forms.Branch
@@ -478,7 +479,7 @@ theorem gcsSitesAgree {ls : List Loc} {r t : Model.Regs}
   obtain ⟨f, scr, hcr, _, gcs⟩ := gcsAgree mem h
   simp only [gcsPushSites, gcsSelected, pcrSelected, blockedAtEL3, el2Sites, el2ChecksGcs,
     el2At, hostBits, hcrxAvailable, hasEL2, hasEL3, nonSecure, secureEL2, secureEL2Allowed,
-    featureAt_congr f, Model.Register.GCSCRE0_EL1, Model.Register.SCR_EL3, Model.Register.HCR_EL2,
+    featureAt_congr f, Model.Register.GCSCRE0_EL1, RegGet.SCR_EL3_get, RegGet.HCR_EL2_get,
         Model.Regs.ref_BitVec_64,
     scr, hcr, gcs] <;> rfl
 end Forms.Branch
@@ -1006,9 +1007,9 @@ theorem normalizedAddress_reads {ls : List Loc} (mem : ∀ l ∈ branchReads, l 
   intro r r' feat scr hcr tcr1 tcr2
   simp only [normalizedAddress, usesTopByte, hostAt, el2At, hostBits,
     hasEL2, hasEL3, nonSecure, secureEL2, secureEL2Allowed, featureAt_congr feat,
-    Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.TCR_EL1, Model.Register.TCR_EL2,
+    RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, Model.Register.TCR_EL1, Model.Register.TCR_EL2,
         Model.Regs.ref_BitVec_64, scr, hcr, tcr1, tcr2]
-  rfl
+  try rfl
 end Forms.Branch
 
 namespace Forms.IntegerPac.RegisterPac
@@ -1397,7 +1398,7 @@ elab "simd_reads " mem:term : tactic => do
        el3TrapUndefined, haltedAt, el2TrapFpenDisabled, el2TrapUsesFpen, el2TrapTfp,
            el1FpenDisabled,
        fullA64El1, fullA64El2, fullA64El3, streaming, hcrTge, featureAt_congr feat,
-       Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.CPACR_EL1,
+       RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, Model.Register.CPACR_EL1,
            Model.Register.CPTR_EL2, Model.Register.CPTR_EL3,
        Model.Register.SMCR_EL1, Model.Register.SMCR_EL2, Model.Register.SMCR_EL3,
            Model.Register._EDSCR, Model.Register.MDCCSR_EL0,
@@ -1768,7 +1769,7 @@ theorem addressSites_reads {ls : List Loc} (mem : ∀ l ∈ branchReads, l ∈ l
   simp only [addressSites, effectiveSites, regimeSites, upperELSites, hostSites, hostAt, el2At,
     hostBits, el2Sites, hasEL2, hasEL3, nonSecure, secureEL2, secureEL2Allowed, featureAt_congr
         feat,
-    Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Regs.ref_BitVec_64, scr, hcr]
+    RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, Model.Regs.ref_BitVec_64, scr, hcr]
   rfl
 end Forms.Branch
 

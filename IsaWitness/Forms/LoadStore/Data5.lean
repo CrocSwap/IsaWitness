@@ -7,6 +7,7 @@ public import IsaWitness.Base.Interface.Readiness
 public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.Model
+public import IsaWitness.ModelIface.Core.Interface.RegGet
 public import IsaWitness.ModelIface.Core.Interface.Model.Add2
 public import IsaWitness.Forms.Common.Data0
 public import IsaWitness.Forms.Common.Data1
@@ -40,15 +41,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem mpamidr_agree {r r' : Model.Regs} (e : SysEq r r')  : mpamidr r = mpamidr r' := by
   unfold mpamidr
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -109,15 +110,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem mpamhcr_agree {r r' : Model.Regs} (e : SysEq r r')  : mpamhcr r = mpamhcr r' := by
   unfold mpamhcr
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -180,15 +181,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem hcr2_agree {r r' : Model.Regs} (e : SysEq r r')  : hcr2 r = hcr2 r' := by
   unfold hcr2
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -252,15 +253,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem vpmv_agree {r r' : Model.Regs} (e : SysEq r r')  : vpmv r = vpmv r' := by
   unfold vpmv
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -326,15 +327,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem partidOf_agree {r r' : Model.Regs} (e : SysEq r r') (el : BitVec 2) : partidOf el r =
     partidOf el r' := by
   unfold partidOf
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -401,15 +402,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem pmgOf_agree {r r' : Model.Regs} (e : SysEq r r') (el : BitVec 2) : pmgOf el r = pmgOf el
     r' := by
   unfold pmgOf
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -477,15 +478,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem isVirtual_agree {r r' : Model.Regs} (e : SysEq r r') (el : BitVec 2) : isVirtual el r =
     isVirtual el r' := by
   unfold isVirtual
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -555,15 +556,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem isVirtualSites_agree {r r' : Model.Regs} (e : SysEq r r')  : isVirtualSites r =
     isVirtualSites r' := by
   unfold isVirtualSites
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -634,15 +635,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem virtOf_agree {r r' : Model.Regs} (e : SysEq r r') (v : BitVec 16) : virtOf r v = virtOf r'
     v := by
   unfold virtOf
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -714,15 +715,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem vpmwOf_agree {r r' : Model.Regs} (e : SysEq r r') (vp : Int) : vpmwOf r vp = vpmwOf r'
     vp := by
   unfold vpmwOf
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -794,15 +795,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem vbit_agree {r r' : Model.Regs} (e : SysEq r r') (v : BitVec 16) : vbit r v = vbit r' v := by
   unfold vbit
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -876,15 +877,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem mapV_agree {r r' : Model.Regs} (e : SysEq r r') (v : BitVec 16) : mapV r v = mapV r' v := by
   unfold mapV
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -960,15 +961,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem mapVSites_agree {r r' : Model.Regs} (e : SysEq r r') (v : BitVec 16) : mapVSites r v =
     mapVSites r' v := by
   unfold mapVSites
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1045,15 +1046,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem genPartid_agree {r r' : Model.Regs} (e : SysEq r r') (el : BitVec 2) : genPartid el r =
     genPartid el r' := by
   unfold genPartid
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1131,15 +1132,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem genPartidSites_agree {r r' : Model.Regs} (e : SysEq r r') (el : BitVec 2) : genPartidSites
     el r = genPartidSites el r' := by
   unfold genPartidSites
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1218,15 +1219,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem genPmg_agree {r r' : Model.Regs} (e : SysEq r r') (el : BitVec 2) (perr : Bool) : genPmg el
     perr r = genPmg el perr r' := by
   unfold genPmg
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1307,15 +1308,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem genPmgSites_agree {r r' : Model.Regs} (e : SysEq r r') (perr : Bool) : genPmgSites perr r =
     genPmgSites perr r' := by
   unfold genPmgSites
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1396,15 +1397,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem gstplk_agree {r r' : Model.Regs} (e : SysEq r r')  : gstplk r = gstplk r' := by
   unfold gstplk
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1486,15 +1487,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem effEL_agree {r r' : Model.Regs} (e : SysEq r r')  : effEL r = effEL r' := by
   unfold effEL
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1578,15 +1579,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem genMpam0_agree {r r' : Model.Regs} (e : SysEq r r') (p : Model.PARTIDspaceType) : genMpam0
     r p = genMpam0 r' p := by
   unfold genMpam0
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1672,15 +1673,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem genMpam0Sites_agree {r r' : Model.Regs} (e : SysEq r r')  : genMpam0Sites r = genMpam0Sites
     r' := by
   unfold genMpam0Sites
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1766,15 +1767,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem p0_agree {r r' : Model.Regs} (e : SysEq r r')  : p0 r = p0 r' := by
   unfold p0
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1862,15 +1863,15 @@ open Regime SimdAccess BtiStep Mem in
 theorem defaultFirst_agree {r r' : Model.Regs} (e : SysEq r r')  : defaultFirst r = defaultFirst
     r' := by
   unfold defaultFirst
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -1958,15 +1959,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem altOn_agree {r r' : Model.Regs} (e : SysEq r r')  : altOn r = altOn r' := by
   unfold altOn
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -2055,15 +2056,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem p1_agree {r r' : Model.Regs} (e : SysEq r r')  : p1 r = p1 r' := by
   unfold p1
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -2154,15 +2155,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem p1Sites_agree {r r' : Model.Regs} (e : SysEq r r')  : p1Sites r = p1Sites r' := by
   unfold p1Sites
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -2254,15 +2255,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem forceOn_agree {r r' : Model.Regs} (e : SysEq r r')  : forceOn r = forceOn r' := by
   unfold forceOn
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -2355,15 +2356,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem p2_agree {r r' : Model.Regs} (e : SysEq r r')  : p2 r = p2 r' := by
   unfold p2
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
@@ -2457,15 +2458,15 @@ namespace LdstKit
 open Regime SimdAccess BtiStep Mem in
 theorem sdefltOn_agree {r r' : Model.Regs} (e : SysEq r r')  : sdefltOn r = sdefltOn r' := by
   unfold sdefltOn
-  try simp only [Model.Register.SCR_EL3, Model.Register.HCR_EL2, Model.Register.SCTLR_EL1,
-      Model.Register.SCTLR_EL2, Model.Register.MPAM0_EL1, Model.Register._MPAM1_EL1,
-          Model.Register.MPAM2_EL2, Model.Register._MPAM3_EL3, Model.Register.MPAMIDR_EL1,
-              Model.Register.MPAMHCR_EL2, Model.Register.MPAMVPMV_EL2, Model.Register.MPAMVPM0_EL2,
-                  Model.Register.MPAMVPM1_EL2, Model.Register.MPAMVPM2_EL2,
-                      Model.Register.MPAMVPM3_EL2, Model.Register.MPAMVPM4_EL2,
-                          Model.Register.MPAMVPM5_EL2, Model.Register.MPAMVPM6_EL2,
-                              Model.Register.MPAMVPM7_EL2, Model.Regs.ref_BitVec_64,
-                                  Model.Register.TSTATE_get, accEL_false, featureAt_congr e.feat,
+  try simp only [RegGet.SCR_EL3_get, RegGet.HCR_EL2_get, RegGet.SCTLR_EL1_get,
+      RegGet.SCTLR_EL2_get, RegGet.MPAM0_EL1_get, RegGet._MPAM1_EL1_get,
+          RegGet.MPAM2_EL2_get, RegGet._MPAM3_EL3_get, RegGet.MPAMIDR_EL1_get,
+              RegGet.MPAMHCR_EL2_get, RegGet.MPAMVPMV_EL2_get, RegGet.MPAMVPM0_EL2_get,
+                  RegGet.MPAMVPM1_EL2_get, RegGet.MPAMVPM2_EL2_get,
+                      RegGet.MPAMVPM3_EL2_get, RegGet.MPAMVPM4_EL2_get,
+                          RegGet.MPAMVPM5_EL2_get, RegGet.MPAMVPM6_EL2_get,
+                              RegGet.MPAMVPM7_EL2_get, Model.Regs.ref_BitVec_64,
+                                  RegGet.TSTATE_get, accEL_false, featureAt_congr e.feat,
                                       e.sp, e.tstate, e.b64 .SCR_EL3 (by decide), e.b64 .HCR_EL2
                                           (by decide), e.b64 .SCTLR_EL1 (by decide), e.b64
                                               .SCTLR_EL2 (by decide), e.b64 .MPAM0_EL1 (by decide),
