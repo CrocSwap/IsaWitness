@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.Atomic
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Memory.Defs.Atomic
@@ -38,17 +39,6 @@ theorem modelResultMatcher {α : Type} (op : MemAtomicOp)
       result.match_1 (fun _ => α) op add bic eor orr smax smin umax umin swp cas gcs := by
   cases op <;> rfl
 
-omit hMF in
-/-- Contents and observable frame of the atomic data phase. -/
-private def DataPost {n : Nat} (op : MemAtomicOp) (compare operand : BitVec (8 * n))
-    (s : State) (pa : Nat) (old : BitVec (8 * n)) (t : State) : Prop :=
-  let update := result op old compare operand
-  (∀ i < n, s.mem.get? (pa + i) = some (old.extractLsb' (8 * i) 8)) ∧
-  t.mem = (if update.1 then s.mem else storeBytes s.mem pa update.2) ∧
-  t.regs = s.regs ∧ t.choiceState = s.choiceState ∧
-  t.cycleCount = s.cycleCount ∧ t.sailOutput = s.sailOutput ∧
-  ∃ evs, t.events.toList = s.events.toList ++ evs ∧
-    memAccesses evs = (false, pa, n) :: (if update.1 then [] else [(true, pa, n)])
 
 /-- The two device windows are distinguished by the model's 64 KiB page-number slice. -/
 private theorem dataPage {pa : BitVec 56} (h : isMMIO pa.toNat = false) :

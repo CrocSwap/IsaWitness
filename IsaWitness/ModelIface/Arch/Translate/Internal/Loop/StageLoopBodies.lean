@@ -4,4 +4,5 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Loop.StageLoopBodies
 
-/-! The stage loop bodies moved to the [F] Defs (cited by ArchFacts, D694); this module keeps the old path. -/
+/-! The stage loop bodies moved to the [F] Defs (cited by ArchFacts, D694).
+    This module keeps the old path. -/

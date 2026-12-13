@@ -1,4 +1,5 @@
 module
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.Atomic
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.BigEndian.Defs
 public import IsaWitness.ModelIface.Core.Interface.S1
 public import IsaWitness.ModelIface.Core.Interface.Roots
@@ -58,7 +59,7 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
   bigEndFalse : ∀ {s t : State} {va : BitVec 64} {acc : AccessDescriptor} {c : Cfg} (I : InScope s
       va acc c) (gpr : acc.acctype = .AccessType_GPR) (h : LdstKit.bigEnd s.regs = false) (regs :
       t.regs = s.regs),
-      BigEndian acc.acctype t = .ok false (LdstKit.bigEndState t)
+      BigEndian acc.acctype t = .ok false (LdstKit.BigEnd.bigEndState t)
   castWord : ∀ {bits middle : Nat} (same : middle = bits) (word : BitVec bits),
       (Sail.BitVec.castWidth (m := bits) (Sail.BitVec.castWidth (m := middle) word)) = word
   dataAfterRead : ∀ {s t : State} {ad : AddressDescriptor} {acc : AccessDescriptor} {n : Nat} {op :
@@ -68,7 +69,7 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
       t.cycleCount = s.cycleCount) (readOutput : t.sailOutput = s.sailOutput) (readEvents : ∃ ev,
       t.events = s.events.push ev ∧ memAccesses [ev] = [(false, ad.paddress.address.toNat, n)])
       (hmm : isMMIO ad.paddress.address.toNat = false) (endian : BigEndian acc.acctype t = .ok
-      false (LdstKit.bigEndState t)) (quiet : Register.SPESampleInFlight.get s.regs = false),
+      false (LdstKit.BigEnd.bigEndState t)) (quiet : Register.SPESampleInFlight.get s.regs = false),
       Runs (let ret := (do
           let sampled ← readReg Register.SPESampleInFlight
           if sampled then SPESampleLoadStore false acc ad

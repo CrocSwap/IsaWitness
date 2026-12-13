@@ -82,7 +82,7 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
   extractLsb'_castWidth : ∀ {a b : Nat} (h : a = b) (x : BitVec a) (st : Nat),
       (Sail.BitVec.castWidth (m := b) x).extractLsb' st 8 = x.extractLsb' st 8
   frame_bigEndState : ∀ (t : State),
-      Frame t (LdstKit.bigEndState t)
+      Frame t (LdstKit.BigEnd.bigEndState t)
   frame_bump : ∀ (k : Nat) (t : State),
       Frame t (bumpState k t)
   frame_skip : ∀ (ks : List Nat) (t : State),
