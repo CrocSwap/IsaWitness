@@ -50,7 +50,6 @@ theorem s1ProgRespects : S1ProgRespects := @IsaWitness.Export.S1.prog_respects
 (no export yet). -/
 theorem card_of_exports
     [IsaWitness.ModelIface.Step.StepFacts]
-    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryLivenessFetchKind.Open]
