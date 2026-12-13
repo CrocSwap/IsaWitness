@@ -13,6 +13,10 @@ public import IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryFrames
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.AbortRoute
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.Fetch
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchIllegalState
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryCtx
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchAbortCut
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Arch.Interface.Open.FetchCongr
 public import IsaWitness.ModelIface.Arch.Interface.Open.EntryLivenessFetchKind
 public import IsaWitness.ModelIface.Step.Shims
@@ -37,16 +41,16 @@ open IsaWitness.Std.UserView.S4Proofs
 
 /-- D847: `S4Frames.Facts` from its OPEN part plus the proved fields. -/
 instance s4FramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Exception.EntryAbortRoute.Facts]
-    [Exception.EntryLivenessFetchKind.Open] [Fetch.FetchCongr.Open]
-    [S4Frames.Open] :
+    [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
+    [Exception.EntryLivenessFetchKind.Open] [Fetch.FetchCongr.Open] :
     S4Frames.Facts where
   takeException_el0_taken_fetchKind :=
     Exception.EntryLivenessFetchKind.Open.takeException_el0_taken_fetchKind
-  exceptionEntry_ctx_of_halted := S4Frames.Open.exceptionEntry_ctx_of_halted
-  actualFetchAbortCut := S4Frames.Open.actualFetchAbortCut
-  checkIllegalState_route := S4Frames.Open.checkIllegalState_route
-  fetchInstr_illegal_cut := S4Frames.Open.fetchInstr_illegal_cut
-  fetchInstr_pcAlignment_cut := S4Frames.Open.fetchInstr_pcAlignment_cut
+  exceptionEntry_ctx_of_halted := IsaWitness.Std.UserView.Decode.exceptionEntry_ctx_of_halted
+  actualFetchAbortCut := IsaWitness.Std.UserView.actualFetchAbortCut
+  checkIllegalState_route := IsaWitness.Std.UserView.checkIllegalState_route
+  fetchInstr_illegal_cut := IsaWitness.Std.UserView.fetchInstr_illegal_cut
+  fetchInstr_pcAlignment_cut := IsaWitness.Std.UserView.fetchInstr_pcAlignment_cut
   userCtx_cutRegs := IsaWitness.Std.UserView.userCtx_cutRegs
   fetchAbortRoute_agrees := AbortRoute.fetchAbortRoute_agrees
   fetchProducer := IsaWitness.Std.UserView.fetchProducerNS

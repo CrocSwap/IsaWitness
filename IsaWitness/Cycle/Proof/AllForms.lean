@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.Base.Interface.Classify
+public import IsaWitness.Base.Interface.Enum
 
 /-!
 # Form-pattern disjointness over `Cycle.allForms` (D739 stream C, lane-c)
@@ -16,7 +17,6 @@ namespace IsaWitness.Cycle.Proof.AllForms
 open IsaWitness.Std IsaWitness.Std.Cycle
 
 -- Enumeration helpers (`Form.ofNat`, `Form.ofNat_ctorIdx`) come with the derived instance.
-deriving instance DecidableEq for Form
 
 @[expose] public section
 
