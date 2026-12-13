@@ -2,13 +2,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Core.Interface.Summary
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0020
+public import IsaWitness.ModelIface.Summary.Data.Mask
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0008
 @[expose] public section
 set_option autoImplicit false
 namespace IsaWitness.ModelIface.Summary
 open IsaWitness.Std IsaWitness.ModelIface
 
-noncomputable def locs.L1116 : List Loc :=
-  List.append locs.L1109 [(.bBitVec_64 .HCR_EL2)]
+noncomputable def locs.L0853 : List Loc :=
+  List.append locs.L0259 [(.bBitVec_32 .SCR), (.bBitVec_64 .SCR_EL3)]
+noncomputable def locs.mL0853 : Nat :=
+  Nat.lor locs.mL0259 (mask% [4493, 20938])
+theorem locs.wL0853 : locs.mL0853 = maskOf locs.L0853 := by decide +kernel
 
 end IsaWitness.ModelIface.Summary

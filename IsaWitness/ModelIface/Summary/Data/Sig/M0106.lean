@@ -2,25 +2,21 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Core.Interface.Summary
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0069
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0101
+public import IsaWitness.ModelIface.Summary.Data.Mask
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0098
 @[expose] public section
 set_option autoImplicit false
 namespace IsaWitness.ModelIface.Summary
 open IsaWitness.Std IsaWitness.ModelIface
 
-namespace sig.ArmFull.Functions
-noncomputable def __DecodeA64_SVE :
-    FnSummary :=
-  FnSummary.mk locs.L2003 (maskOf locs.L2003) locs.L3295 (maskOf locs.L3295) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __DecodeA64_SVE :
-    __DecodeA64_SVE.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
+noncomputable def locs.L2985 : List Loc :=
+  List.append locs.L2919 [(.field .FPCR), (.bBitVec_32 ._FPEXC), (.bBitVec_64 .FPEXC32_EL2),
+    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .ELR_EL2),
+    (.bBitVec_32 ._HSCTLR), (.bBitVec_32 ._HVBAR), (.bBitVec_32 ._SCTLR_NS), (.bBitVec_32 .SCTLR_S),
+    (.bBitVec_32 ._VBAR_NS), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._FPSCR), (.field .FPSR)]
+noncomputable def locs.mL2985 : Nat :=
+  Nat.lor locs.mL2919 (mask% [160, 4437, 20828, 20879, 4453, 20876, 20869, 4469, 4450, 4468, 4467,
+    4461, 4460, 4492, 159])
+theorem locs.wL2985 : locs.mL2985 = maskOf locs.L2985 := by decide +kernel
 
 end IsaWitness.ModelIface.Summary

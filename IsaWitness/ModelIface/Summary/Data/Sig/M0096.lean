@@ -2,96 +2,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Core.Interface.Summary
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0084
+public import IsaWitness.ModelIface.Summary.Data.Mask
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0086
 @[expose] public section
 set_option autoImplicit false
 namespace IsaWitness.ModelIface.Summary
 open IsaWitness.Std IsaWitness.ModelIface
 
-noncomputable def locs.L3308 : List Loc :=
-  List.append locs.L2068 [(.bBitVec_64 .GPTBR_EL3), (.bBitVec_64 .CNTHV_CVAL_EL2),
-    (.bBitVec_64 .CNTHVS_CVAL_EL2), (.bBitVec_64 .CNTV_CVAL_EL0), (.bBitVec_64 .TTBR0_EL3),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bBitVec_64 .DBGCLAIMSET_EL1), (.bBitVec_64 .ICC_SRE_EL1_S), (.bBitVec_64 .ICC_SRE_EL1_NS),
-    (.bVector_BitVec_64_4 .ICH_AP0R_EL2), (.bBitVec_64 .TPIDR_EL1), (.bBitVec_64 .CNTVOFF_EL2),
-    (.bBitVec_64 .PMUACR_EL1), (.bBitVec_64 .ACTLR_EL1), (.bBitVec_64 .RMR_EL2),
-    (.bBitVec_64 .VNCR_EL2), (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_64 .PMSELR_EL0),
-    (.bBitVec_64 .ICC_CTLR_EL1_S), (.bBitVec_64 .ICC_CTLR_EL1_NS), (.bBitVec_64 .ICV_CTLR_EL1),
-    (.bVector_BitVec_64_4 .ICC_AP1R_EL1_S), (.bVector_BitVec_64_4 .ICC_AP1R_EL1_NS),
-    (.bVector_BitVec_64_4 .ICV_AP1R_EL1), (.bVector_BitVec_64_32 .PMEVCNTR_EL0),
-    (.bBitVec_64 .HFGITR2_EL2), (.bBitVec_64 .CSSELR_EL1), (.bBitVec_64 .TCR_EL1),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .APDAKeyLo_EL1), (.bBitVec_64 .AFSR1_EL1), (.bBitVec_64 .AFSR1_EL2),
-    (.bBitVec_64 .PMINTENSET_EL1), (.bBitVec_64 .HFGWTR_EL2), (.bBitVec_64 .SMPRI_EL1),
-    (.bBitVec_64 .PMUSERENR_EL0), (.field ._ZT0), (.bBitVec_64 .AMAIR2_EL2),
-    (.bBitVec_64 .AMAIR2_EL1), (.bBitVec_64 .SCTLR_EL3), (.bBitVec_64 .AFSR0_EL3),
-    (.bBitVec_64 .CNTFRQ_EL0), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .CPACR_EL1),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .FPEXC32_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MECID_P0_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bBitVec_64 .PMCCNTR_EL0), (.bBitVec_64 .HDFGWTR2_EL2),
-    (.bBitVec_64 .CNTPOFF_EL2), (.bBitVec_64 .AFSR0_EL1), (.bBitVec_64 .AFSR0_EL2),
-    (.bBitVec_64 .VSTTBR_EL2), (.bBitVec_64 .TRFCR_EL2), (.bBitVec_64 .TRFCR_EL1),
-    (.bBitVec_64 .DBGDTRTX_EL0), (.bBitVec_64 .PMZR_EL0), (.bBitVec_64 .CNTHCTL_EL2),
-    (.bBitVec_64 .CNTKCTL_EL1), (.bBitVec_64 .OSDTRRX_EL1), (.bBitVec_64 .ICC_IGRPEN1_EL3),
-    (.bBitVec_64 .S2PIR_EL2), (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_64 .LORSA_EL1),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.bBitVec_64 .PMSWINC_EL0), (.bBitVec_64 .SCXTNUM_EL2),
-    (.bBitVec_64 .SCXTNUM_EL1), (.bBitVec_64 .PMIAR_EL1), (.bBitVec_64 .TPIDR_EL3),
-    (.bBitVec_64 .OSDTRTX_EL1), (.bBitVec_64 .ICH_VMCR_EL2), (.bBitVec_64 .VPIDR_EL2),
-    (.bBitVec_64 .ACTLR_EL3), (.bBitVec_64 .ICC_CTLR_EL3), (.bBitVec_64 .AMAIR_EL2),
-    (.bBitVec_64 .AMAIR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .AMAIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_64 .ICC_SRE_EL2),
-    (.bBitVec_64 .CNTPS_CTL_EL1), (.bBitVec_64 .DACR32_EL2), (.bBitVec_64 .LORC_EL1),
-    (.bBitVec_64 .ICC_ASGI1R_EL1), (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .S2POR_EL1),
-    (.bBitVec_64 .HFGRTR2_EL2), (.bBitVec_64 .TPIDRRO_EL0), (.bBitVec_64 .RMR_EL3),
-    (.bBitVec_64 .ICH_HCR_EL2), (.bBitVec_64 .ICV_IGRPEN0_EL1), (.bBitVec_64 .ICC_IGRPEN0_EL1),
-    (.bBitVec_64 .MECID_A1_EL2), (.bBitVec_64 .SCXTNUM_EL0), (.bBitVec_64 .TPIDR2_EL0),
-    (.bBitVec_64 .PMCR_EL0), (.bBitVec_64 .HDFGRTR2_EL2), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .VMPIDR_EL2),
-    (.bBitVec_64 .MDSELR_EL1), (.bBitVec_64 ._DBGDTR_EL0), (.bBitVec_64 .DBGDTRRX_EL0),
-    (.bBitVec_64 .ICV_EOIR0_EL1), (.bBitVec_64 .ICC_EOIR0_EL1), (.bBitVec_64 .APIAKeyHi_EL1),
-    (.bBitVec_64 .SCXTNUM_EL3), (.bBitVec_64 .APGAKeyHi_EL1), (.bBitVec_64 .VBAR_EL3),
-    (.bBitVec_64 .TPIDR_EL0), (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .PIR_EL1),
-    (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .APIBKeyLo_EL1), (.bBitVec_64 .LORN_EL1),
-    (.bBitVec_64 .APDBKeyHi_EL1), (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .SMPRIMAP_EL2),
-    (.bBitVec_64 .OSECCR_EL1), (.bBitVec_64 .DBGVCR32_EL2), (.bBitVec_64 .HFGRTR_EL2),
-    (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .POR_EL0), (.bBitVec_64 .HFGWTR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .PIRE0_EL1), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .ICC_SGI1R_EL1), (.bBitVec_64 .HACR_EL2), (.bBitVec_64 .SPMSELR_EL0),
-    (.bBitVec_64 .AMAIR2_EL3), (.bBitVec_64 .SCR_EL3), (.bBitVec_64 .ICC_SRE_EL3),
-    (.bBitVec_64 .AFSR1_EL3), (.bBitVec_64 .HDFGWTR_EL2), (.bBitVec_64 .APGAKeyLo_EL1),
-    (.bBitVec_64 .APDAKeyHi_EL1), (.bBitVec_64 .CNTPS_CVAL_EL1), (.bBitVec_64 .MAIR2_EL3),
-    (.bBitVec_64 .LOREA_EL1), (.bBitVec_64 .APDBKeyLo_EL1), (.bBitVec_64 .DBGCLAIMCLR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1),
-    (.bBitVec_64 .SPMACCESSR_EL3), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .ZCR_EL1),
-    (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .SMCR_EL3), (.bBitVec_64 .SMCR_EL1),
-    (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM7_EL2),
-    (.bBitVec_64 .MPAM2_EL2), (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 ._MPAM1_EL1),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM0_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAM0_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAMVPM4_EL2),
-    (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_64 .RGSR_EL1), (.bBitVec_64 .GCR_EL1),
-    (.bVector_BitVec_64_16 .AMEVCNTR1_EL0), (.bVector_BitVec_64_16 .AMEVCNTVOFF0_EL2),
-    (.bBitVec_64 .AMCR_EL0), (.bBitVec_64 .AMCNTENSET0_EL0), (.bBitVec_64 .AMCNTENCLR0_EL0),
-    (.bBitVec_64 .AMCNTENSET1_EL0), (.bBitVec_64 .AMCNTENCLR1_EL0),
-    (.bVector_BitVec_64_4 .AMEVCNTR0), (.bVector_BitVec_64_4 ._AMEVCNTR0_EL0),
-    (.bVector_BitVec_64_16 .AMEVCNTVOFF1_EL2), (.bBitVec_64 .AMUSERENR_EL0),
-    (.bVector_BitVec_64_16 .AMEVTYPER1_EL0), (.bBitVec_64 .PMBPTR_EL1), (.bBitVec_64 .PMSFCR_EL1),
-    (.bBitVec_64 .PMSIRR_EL1), (.bBitVec_64 .PMSICR_EL1), (.bBitVec_64 .PMSDSFR_EL1),
-    (.bBitVec_64 .PMSEVFR_EL1), (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSNEVFR_EL1),
-    (.bBitVec_64 .PMSLATFR_EL1), (.bBitVec_64 .VDISR_EL2), (.bBitVec_64 .DISR_EL1),
-    (.bBitVec_64 .ERXADDR_EL1), (.bBitVec_64 .ERXMISC0_EL1), (.bBitVec_64 .ERXPFGCDN_EL1),
-    (.bBitVec_64 .ERRSELR_EL1), (.bBitVec_64 .ERXMISC1_EL1), (.bBitVec_64 .ERXCTLR_EL1),
-    (.bBitVec_64 .ERXSTATUS_EL1), (.bBitVec_64 .ERXMISC3_EL1), (.bBitVec_64 .ERXMISC2_EL1),
-    (.bBitVec_64 .VSESR_EL2), (.bBitVec_64 .ERXPFGCTL_EL1), (.bBitVec_64 .BRBCR_EL1),
-    (.bBitVec_64 .BRBCR_EL2), (.bBitVec_64 .BRBSRCINJ_EL1), (.bBitVec_64 .BRBTS_EL1),
-    (.bBitVec_64 .BRBINFINJ_EL1), (.bBitVec_64 .BRBTGTINJ_EL1), (.bBitVec_64 .GCSCR_EL3),
-    (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCRE0_EL1),
-    (.bBitVec_64 .PAR_S), (.bBitVec_64 .PAR_NS), (.bBitVec_128 ._PAR_EL1),
-    (.bBitVec_128 .RCWSMASK_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .VTTBR), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_128 .RCWMASK_EL1)]
+noncomputable def locs.L1862 : List Loc :=
+  List.append locs.L1859 [(.bBool .SPESampleSubclassValid)]
+noncomputable def locs.mL1862 : Nat :=
+  Nat.lor locs.mL1859 (mask% [36912])
+theorem locs.wL1862 : locs.mL1862 = maskOf locs.L1862 := by decide +kernel
 
 end IsaWitness.ModelIface.Summary

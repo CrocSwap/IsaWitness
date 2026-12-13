@@ -2,20 +2,5370 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Core.Interface.Summary
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0081
+public import IsaWitness.ModelIface.Summary.Data.Mask
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0035
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0060
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0061
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0063
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0072
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0073
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0075
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0085
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0086
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0087
 @[expose] public section
 set_option autoImplicit false
 namespace IsaWitness.ModelIface.Summary
 open IsaWitness.Std IsaWitness.ModelIface
 
-noncomputable def locs.L1864 : List Loc :=
-  List.append locs.L1803 [(.bBool .InGuardedPage), (.bOption_InterruptID .__GIC_Pending),
-    (.bOption_InterruptID .__GIC_Active), (.bBitVec_32 .GICC_CTLR), (.bBitVec_64 .EDWAR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBitVec_32 ._IFAR_S), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_32 ._IFSR_NS),
-    (.bBitVec_32 .IFSR_S), (.bBitVec_32 ._IFAR_NS), (.bBitVec_64 .MDSCR_EL1),
-    (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._DFAR_S),
-    (.bBitVec_32 ._DFSR_NS), (.bBitVec_32 .DFSR_S), (.bBitVec_32 ._DFAR_NS),
-    (.bBool .SPESampleSubclassValid), (.bBool .SPESampleInstIsNV2), (.bInt .SEE)]
+namespace sig.ArmFull.Functions
+noncomputable def PMBPTR_EL1_SysRegRead_fecbe9ae2e92d802 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3103 locs.mL3103 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMBPTR_EL1_SysRegRead_fecbe9ae2e92d802 :
+    PMBPTR_EL1_SysRegRead_fecbe9ae2e92d802.WF := ⟨locs.wL1867, locs.wL3103⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMSEVFR_EL1_SysRegRead_609a095fd2f44185 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3104 locs.mL3104 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMSEVFR_EL1_SysRegRead_609a095fd2f44185 :
+    PMSEVFR_EL1_SysRegRead_609a095fd2f44185.WF := ⟨locs.wL1867, locs.wL3104⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMSICR_EL1_SysRegRead_21061f53bd37d43f :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3105 locs.mL3105 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMSICR_EL1_SysRegRead_21061f53bd37d43f :
+    PMSICR_EL1_SysRegRead_21061f53bd37d43f.WF := ⟨locs.wL1867, locs.wL3105⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMSIRR_EL1_SysRegRead_fb1e9f4098f84549 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3106 locs.mL3106 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMSIRR_EL1_SysRegRead_fb1e9f4098f84549 :
+    PMSIRR_EL1_SysRegRead_fb1e9f4098f84549.WF := ⟨locs.wL1867, locs.wL3106⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMSLATFR_EL1_SysRegRead_84b6a2bf8c3de92b :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3107 locs.mL3107 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMSLATFR_EL1_SysRegRead_84b6a2bf8c3de92b :
+    PMSLATFR_EL1_SysRegRead_84b6a2bf8c3de92b.WF := ⟨locs.wL1867, locs.wL3107⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMSNEVFR_EL1_SysRegRead_be9e8b2bf9a915f4 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3108 locs.mL3108 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMSNEVFR_EL1_SysRegRead_be9e8b2bf9a915f4 :
+    PMSNEVFR_EL1_SysRegRead_be9e8b2bf9a915f4.WF := ⟨locs.wL1867, locs.wL3108⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SCXTNUM_EL2_SysRegRead_af67262612e5c00e :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3134 locs.mL3134 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SCXTNUM_EL2_SysRegRead_af67262612e5c00e :
+    SCXTNUM_EL2_SysRegRead_af67262612e5c00e.WF := ⟨locs.wL1867, locs.wL3134⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA32_DataProMisc__seg1 :
+    FnSummary :=
+  FnSummary.mk locs.L1997 locs.mL1997 locs.L3231 locs.mL3231 .true
+    [.constrainedUnpredictable, .undefined, .see, .implDef, .reservedEncoding, .exceptionTaken,
+      .unpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA32_DataProMisc__seg1 :
+    __DecodeA32_DataProMisc__seg1.WF := ⟨locs.wL1997, locs.wL3231⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA32_LoadStoreImmLit :
+    FnSummary :=
+  FnSummary.mk locs.L1854 locs.mL1854 locs.L3231 locs.mL3231 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA32_LoadStoreImmLit :
+    __DecodeA32_LoadStoreImmLit.WF := ⟨locs.wL1854, locs.wL3231⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA32_LoadStoreReg :
+    FnSummary :=
+  FnSummary.mk locs.L1854 locs.mL1854 locs.L3231 locs.mL3231 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA32_LoadStoreReg :
+    __DecodeA32_LoadStoreReg.WF := ⟨locs.wL1854, locs.wL3231⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeT32__seg1 :
+    FnSummary :=
+  FnSummary.mk locs.L3333 locs.mL3333 locs.L3347 locs.mL3347 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeT32__seg1 :
+    __DecodeT32__seg1.WF := ⟨locs.wL3333, locs.wL3347⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_integer_tags_mcsettagandzerodatapost :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3098 locs.mL3098 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_integer_tags_mcsettagandzerodatapost :
+    execute_aarch64_instrs_integer_tags_mcsettagandzerodatapost.WF := ⟨locs.wL1867, locs.wL3098⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_integer_tags_mcsettagpost :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3098 locs.mL3098 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_integer_tags_mcsettagpost :
+    execute_aarch64_instrs_integer_tags_mcsettagpost.WF := ⟨locs.wL1867, locs.wL3098⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_ordered_rcpc :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3092 locs.mL3092 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_ordered_rcpc :
+    execute_aarch64_instrs_memory_ordered_rcpc.WF := ⟨locs.wL1867, locs.wL3092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def NVMem_read :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3022 locs.mL3022 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem NVMem_read :
+    NVMem_read.WF := ⟨locs.wL1870, locs.wL3022⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def NVMem_read__1 :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3022 locs.mL3022 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem NVMem_read__1 :
+    NVMem_read__1.WF := ⟨locs.wL1870, locs.wL3022⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def NVMem_set :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3022 locs.mL3022 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem NVMem_set :
+    NVMem_set.WF := ⟨locs.wL1870, locs.wL3022⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def NVMem_set__1 :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3022 locs.mL3022 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem NVMem_set__1 :
+    NVMem_set__1.WF := ⟨locs.wL1870, locs.wL3022⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_STR_ZT_BR__ :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3176 locs.mL3176 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_STR_ZT_BR__ :
+    decode_STR_ZT_BR__.WF := ⟨locs.wL1867, locs.wL3176⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary.WF
+  decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_ld1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb :
+    decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_no_wb.WF := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_ld1r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary.WF
+  decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_ld2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_no_wb :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_no_wb :
+    decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_no_wb.WF := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_ld2r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary.WF
+  decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_ld3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_no_wb :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_no_wb :
+    decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_no_wb.WF := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_ld3r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary.WF
+  decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_ld4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_no_wb :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_no_wb :
+    decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_no_wb.WF := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_ld4r_advsimd_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_ldap1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_ldap1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered
+    : FnSummary.WF
+  decode_ldap1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary.WF
+  decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_st1_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary.WF
+  decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_st2_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_st2g_aarch64_instrs_integer_tags_mcsettagpair :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_st2g_aarch64_instrs_integer_tags_mcsettagpair :
+    decode_st2g_aarch64_instrs_integer_tags_mcsettagpair.WF := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost :
+    decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost.WF := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre :
+    decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre.WF := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary.WF
+  decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_st3_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    : FnSummary.WF
+  decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    : FnSummary.WF
+  decode_st4_advsimd_sngl_aarch64_instrs_memory_vector_single_post_inc
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_stg_aarch64_instrs_integer_tags_mcsettag :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_stg_aarch64_instrs_integer_tags_mcsettag :
+    decode_stg_aarch64_instrs_integer_tags_mcsettag.WF := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_stg_aarch64_instrs_integer_tags_mcsettagpost :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_stg_aarch64_instrs_integer_tags_mcsettagpost :
+    decode_stg_aarch64_instrs_integer_tags_mcsettagpost.WF := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_stg_aarch64_instrs_integer_tags_mcsettagpre :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_stg_aarch64_instrs_integer_tags_mcsettagpre :
+    decode_stg_aarch64_instrs_integer_tags_mcsettagpre.WF := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_stl1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3255 locs.mL3255 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_stl1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered
+    : FnSummary.WF
+  decode_stl1_advsimd_sngl_aarch64_instrs_memory_vector_single_no_wb_ordered
+    := ⟨locs.wL1867, locs.wL3255⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_stz2g_aarch64_instrs_integer_tags_mcsettagpairandzerodata
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_stz2g_aarch64_instrs_integer_tags_mcsettagpairandzerodata
+    : FnSummary.WF
+  decode_stz2g_aarch64_instrs_integer_tags_mcsettagpairandzerodata
+    := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_stz2g_aarch64_instrs_integer_tags_mcsettagpairandzerodatapost
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_stz2g_aarch64_instrs_integer_tags_mcsettagpairandzerodatapost
+    : FnSummary.WF
+  decode_stz2g_aarch64_instrs_integer_tags_mcsettagpairandzerodatapost
+    := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def
+  decode_stz2g_aarch64_instrs_integer_tags_mcsettagpairandzerodatapre
+    : FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem
+  decode_stz2g_aarch64_instrs_integer_tags_mcsettagpairandzerodatapre
+    : FnSummary.WF
+  decode_stz2g_aarch64_instrs_integer_tags_mcsettagpairandzerodatapre
+    := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_stzg_aarch64_instrs_integer_tags_mcsettagandzerodata :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_stzg_aarch64_instrs_integer_tags_mcsettagandzerodata :
+    decode_stzg_aarch64_instrs_integer_tags_mcsettagandzerodata.WF := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_stzg_aarch64_instrs_integer_tags_mcsettagandzerodatapost :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_stzg_aarch64_instrs_integer_tags_mcsettagandzerodatapost :
+    decode_stzg_aarch64_instrs_integer_tags_mcsettagandzerodatapost.WF := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_stzg_aarch64_instrs_integer_tags_mcsettagandzerodatapre :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3157 locs.mL3157 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_stzg_aarch64_instrs_integer_tags_mcsettagandzerodatapre :
+    decode_stzg_aarch64_instrs_integer_tags_mcsettagandzerodatapre.WF := ⟨locs.wL1867, locs.wL3157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch64_AutoGen_SysInstrWithResult :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3161 locs.mL3161 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch64_AutoGen_SysInstrWithResult :
+    AArch64_AutoGen_SysInstrWithResult.WF := ⟨locs.wL1870, locs.wL3161⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch64_MemSingle_read :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3016 locs.mL3016 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch64_MemSingle_read :
+    AArch64_MemSingle_read.WF := ⟨locs.wL1870, locs.wL3016⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch64_MemSingle_read__1 :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3016 locs.mL3016 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch64_MemSingle_read__1 :
+    AArch64_MemSingle_read__1.WF := ⟨locs.wL1870, locs.wL3016⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch64_MemSingle_set :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3016 locs.mL3016 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch64_MemSingle_set :
+    AArch64_MemSingle_set.WF := ⟨locs.wL1870, locs.wL3016⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch64_MemSingle_set__1 :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3016 locs.mL3016 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch64_MemSingle_set__1 :
+    AArch64_MemSingle_set__1.WF := ⟨locs.wL1870, locs.wL3016⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch64_SysInstrWithResult :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3161 locs.mL3161 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch64_SysInstrWithResult :
+    AArch64_SysInstrWithResult.WF := ⟨locs.wL1870, locs.wL3161⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def CheckGCSExRecord :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3125 locs.mL3125 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem CheckGCSExRecord :
+    CheckGCSExRecord.WF := ⟨locs.wL1870, locs.wL3125⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def LoadCheckGCSRecord :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3150 locs.mL3150 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem LoadCheckGCSRecord :
+    LoadCheckGCSRecord.WF := ⟨locs.wL1870, locs.wL3150⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch32_CheckAdvSIMDOrFPEnabled :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2814 locs.mL2814 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch32_CheckAdvSIMDOrFPEnabled :
+    AArch32_CheckAdvSIMDOrFPEnabled.WF := ⟨locs.wL1736, locs.wL2814⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch32_CheckFPAdvSIMDTrap :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2531 locs.mL2531 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch32_CheckFPAdvSIMDTrap :
+    AArch32_CheckFPAdvSIMDTrap.WF := ⟨locs.wL1736, locs.wL2531⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def CheckAdvSIMDOrVFPEnabled :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2814 locs.mL2814 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem CheckAdvSIMDOrVFPEnabled :
+    CheckAdvSIMDOrVFPEnabled.WF := ⟨locs.wL1736, locs.wL2814⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def CheckVFPEnabled :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2814 locs.mL2814 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem CheckVFPEnabled :
+    CheckVFPEnabled.WF := ⟨locs.wL1736, locs.wL2814⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ELR_EL2_SysRegWrite_9fa5a0aa6e6a37d8 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3037 locs.mL3037 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ELR_EL2_SysRegWrite_9fa5a0aa6e6a37d8 :
+    ELR_EL2_SysRegWrite_9fa5a0aa6e6a37d8.WF := ⟨locs.wL1867, locs.wL3037⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def GCSPUSHM_SysOpsWrite_7d31b427953fb1be :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3170 locs.mL3170 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem GCSPUSHM_SysOpsWrite_7d31b427953fb1be :
+    GCSPUSHM_SysOpsWrite_7d31b427953fb1be.WF := ⟨locs.wL1867, locs.wL3170⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPSR_EL2_SysRegRead_c62428913c72a08e :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3040 locs.mL3040 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPSR_EL2_SysRegRead_c62428913c72a08e :
+    SPSR_EL2_SysRegRead_c62428913c72a08e.WF := ⟨locs.wL1867, locs.wL3040⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPSR_EL2_SysRegWrite_abd009a999e4a431 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3037 locs.mL3037 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPSR_EL2_SysRegWrite_abd009a999e4a431 :
+    SPSR_EL2_SysRegWrite_abd009a999e4a431.WF := ⟨locs.wL1867, locs.wL3037⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_vector_multiple_no_wb :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3249 locs.mL3249 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_vector_multiple_no_wb :
+    execute_aarch64_instrs_memory_vector_multiple_no_wb.WF := ⟨locs.wL1867, locs.wL3249⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_vector_single_no_wb :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3248 locs.mL3248 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_vector_single_no_wb :
+    execute_aarch64_instrs_memory_vector_single_no_wb.WF := ⟨locs.wL1867, locs.wL3248⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_vector_single_no_wb_ordered :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3248 locs.mL3248 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_vector_single_no_wb_ordered :
+    execute_aarch64_instrs_memory_vector_single_no_wb_ordered.WF := ⟨locs.wL1867, locs.wL3248⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DC_GVA_SysOpsWrite_26c60f1734aa9835 :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3041 locs.mL3041 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DC_GVA_SysOpsWrite_26c60f1734aa9835 :
+    DC_GVA_SysOpsWrite_26c60f1734aa9835.WF := ⟨locs.wL1859, locs.wL3041⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DC_GZVA_SysOpsWrite_6a4bc458b38a36cd :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3041 locs.mL3041 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DC_GZVA_SysOpsWrite_6a4bc458b38a36cd :
+    DC_GZVA_SysOpsWrite_6a4bc458b38a36cd.WF := ⟨locs.wL1859, locs.wL3041⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3041 locs.mL3041 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc :
+    DC_ZVA_SysOpsWrite_4df78ae16ed9b1bc.WF := ⟨locs.wL1859, locs.wL3041⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ExecuteA32 :
+    FnSummary :=
+  FnSummary.mk locs.L3334 locs.mL3334 locs.L3353 locs.mL3353 .true
+    [.constrainedUnpredictable, .undefined, .see, .implDef, .reservedEncoding, .exceptionTaken,
+      .unpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ExecuteA32 :
+    ExecuteA32.WF := ⟨locs.wL3334, locs.wL3353⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA32 :
+    FnSummary :=
+  FnSummary.mk locs.L3334 locs.mL3334 locs.L3353 locs.mL3353 .true
+    [.constrainedUnpredictable, .undefined, .see, .implDef, .reservedEncoding, .exceptionTaken,
+      .unpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA32 :
+    __DecodeA32.WF := ⟨locs.wL3334, locs.wL3353⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA64_DataProcFPSIMD :
+    FnSummary :=
+  FnSummary.mk locs.L1805 locs.mL1805 locs.L2924 locs.mL2924 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA64_DataProcFPSIMD :
+    __DecodeA64_DataProcFPSIMD.WF := ⟨locs.wL1805, locs.wL2924⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA64_DataProcFPSIMD__seg0 :
+    FnSummary :=
+  FnSummary.mk locs.L1805 locs.mL1805 locs.L2924 locs.mL2924 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA64_DataProcFPSIMD__seg0 :
+    __DecodeA64_DataProcFPSIMD__seg0.WF := ⟨locs.wL1805, locs.wL2924⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA64_DataProcFPSIMD__seg1 :
+    FnSummary :=
+  FnSummary.mk locs.L1805 locs.mL1805 locs.L2924 locs.mL2924 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA64_DataProcFPSIMD__seg1 :
+    __DecodeA64_DataProcFPSIMD__seg1.WF := ⟨locs.wL1805, locs.wL2924⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA64_DataProcFPSIMD__seg2 :
+    FnSummary :=
+  FnSummary.mk locs.L1805 locs.mL1805 locs.L2924 locs.mL2924 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA64_DataProcFPSIMD__seg2 :
+    __DecodeA64_DataProcFPSIMD__seg2.WF := ⟨locs.wL1805, locs.wL2924⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA64_DataProcFPSIMD__seg3 :
+    FnSummary :=
+  FnSummary.mk locs.L1805 locs.mL1805 locs.L2924 locs.mL2924 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA64_DataProcFPSIMD__seg3 :
+    __DecodeA64_DataProcFPSIMD__seg3.WF := ⟨locs.wL1805, locs.wL2924⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA64_DataProcFPSIMD__seg5 :
+    FnSummary :=
+  FnSummary.mk locs.L1805 locs.mL1805 locs.L2924 locs.mL2924 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA64_DataProcFPSIMD__seg5 :
+    __DecodeA64_DataProcFPSIMD__seg5.WF := ⟨locs.wL1805, locs.wL2924⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA64_DataProcFPSIMD__seg6 :
+    FnSummary :=
+  FnSummary.mk locs.L1805 locs.mL1805 locs.L2924 locs.mL2924 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA64_DataProcFPSIMD__seg6 :
+    __DecodeA64_DataProcFPSIMD__seg6.WF := ⟨locs.wL1805, locs.wL2924⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA64_DataProcFPSIMD__seg7 :
+    FnSummary :=
+  FnSummary.mk locs.L1805 locs.mL1805 locs.L2924 locs.mL2924 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA64_DataProcFPSIMD__seg7 :
+    __DecodeA64_DataProcFPSIMD__seg7.WF := ⟨locs.wL1805, locs.wL2924⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA64_DataProcFPSIMD__seg9 :
+    FnSummary :=
+  FnSummary.mk locs.L1805 locs.mL1805 locs.L2925 locs.mL2925 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA64_DataProcFPSIMD__seg9 :
+    __DecodeA64_DataProcFPSIMD__seg9.WF := ⟨locs.wL1805, locs.wL2925⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch32_instrs_SVC_Op_A_txt :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2657 locs.mL2657 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch32_instrs_SVC_Op_A_txt :
+    execute_aarch32_instrs_SVC_Op_A_txt.WF := ⟨locs.wL1736, locs.wL2657⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch64_AutoGen_SysRegRead__seg4 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3264 locs.mL3264 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch64_AutoGen_SysRegRead__seg4 :
+    AArch64_AutoGen_SysRegRead__seg4.WF := ⟨locs.wL1867, locs.wL3264⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch64_AutoGen_SysRegRead__seg8 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3227 locs.mL3227 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch64_AutoGen_SysRegRead__seg8 :
+    AArch64_AutoGen_SysRegRead__seg8.WF := ⟨locs.wL1867, locs.wL3227⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __DecodeA64_BranchExcSys :
+    FnSummary :=
+  FnSummary.mk locs.L3328 locs.mL3328 locs.L3348 locs.mL3348 .true
+    [.see, .undefined, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __DecodeA64_BranchExcSys :
+    __DecodeA64_BranchExcSys.WF := ⟨locs.wL3328, locs.wL3348⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_stzgm_aarch64_instrs_integer_tags_mcsettagandzeroarray :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3166 locs.mL3166 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_stzgm_aarch64_instrs_integer_tags_mcsettagandzeroarray :
+    decode_stzgm_aarch64_instrs_integer_tags_mcsettagandzeroarray.WF := ⟨locs.wL1867, locs.wL3166⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcw_cas :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3113 locs.mL3113 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcw_cas :
+    execute_aarch64_instrs_memory_rcw_cas.WF := ⟨locs.wL1859, locs.wL3113⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcw_cas_128 :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3112 locs.mL3112 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcw_cas_128 :
+    execute_aarch64_instrs_memory_rcw_cas_128.WF := ⟨locs.wL1859, locs.wL3112⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcw_ld_128_rcwclrp :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3111 locs.mL3111 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcw_ld_128_rcwclrp :
+    execute_aarch64_instrs_memory_rcw_ld_128_rcwclrp.WF := ⟨locs.wL1859, locs.wL3111⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcw_ld_128_rcwsetp :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3111 locs.mL3111 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcw_ld_128_rcwsetp :
+    execute_aarch64_instrs_memory_rcw_ld_128_rcwsetp.WF := ⟨locs.wL1859, locs.wL3111⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcw_ld_rcwclr :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3113 locs.mL3113 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcw_ld_rcwclr :
+    execute_aarch64_instrs_memory_rcw_ld_rcwclr.WF := ⟨locs.wL1859, locs.wL3113⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcw_ld_rcwset :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3113 locs.mL3113 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcw_ld_rcwset :
+    execute_aarch64_instrs_memory_rcw_ld_rcwset.WF := ⟨locs.wL1859, locs.wL3113⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcw_swp :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3113 locs.mL3113 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcw_swp :
+    execute_aarch64_instrs_memory_rcw_swp.WF := ⟨locs.wL1859, locs.wL3113⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcw_swp_128 :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3111 locs.mL3111 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcw_swp_128 :
+    execute_aarch64_instrs_memory_rcw_swp_128.WF := ⟨locs.wL1859, locs.wL3111⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcws_cas :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3113 locs.mL3113 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcws_cas :
+    execute_aarch64_instrs_memory_rcws_cas.WF := ⟨locs.wL1859, locs.wL3113⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcws_cas_128 :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3112 locs.mL3112 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcws_cas_128 :
+    execute_aarch64_instrs_memory_rcws_cas_128.WF := ⟨locs.wL1859, locs.wL3112⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcws_ld_128_rcwsclrp :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3111 locs.mL3111 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcws_ld_128_rcwsclrp :
+    execute_aarch64_instrs_memory_rcws_ld_128_rcwsclrp.WF := ⟨locs.wL1859, locs.wL3111⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcws_ld_128_rcwssetp :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3111 locs.mL3111 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcws_ld_128_rcwssetp :
+    execute_aarch64_instrs_memory_rcws_ld_128_rcwssetp.WF := ⟨locs.wL1859, locs.wL3111⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcws_ld_rcwsclr :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3113 locs.mL3113 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcws_ld_rcwsclr :
+    execute_aarch64_instrs_memory_rcws_ld_rcwsclr.WF := ⟨locs.wL1859, locs.wL3113⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcws_ld_rcwsset :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3113 locs.mL3113 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcws_ld_rcwsset :
+    execute_aarch64_instrs_memory_rcws_ld_rcwsset.WF := ⟨locs.wL1859, locs.wL3113⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcws_swp :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3113 locs.mL3113 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcws_swp :
+    execute_aarch64_instrs_memory_rcws_swp.WF := ⟨locs.wL1859, locs.wL3113⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_memory_rcws_swp_128 :
+    FnSummary :=
+  FnSummary.mk locs.L1859 locs.mL1859 locs.L3111 locs.mL3111 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_memory_rcws_swp_128 :
+    execute_aarch64_instrs_memory_rcws_swp_128.WF := ⟨locs.wL1859, locs.wL3111⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VSTCR_EL2_SysRegRead_15cf4d2aac84d328 :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3043 locs.mL3043 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VSTCR_EL2_SysRegRead_15cf4d2aac84d328 :
+    VSTCR_EL2_SysRegRead_15cf4d2aac84d328.WF := ⟨locs.wL1870, locs.wL3043⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VSTTBR_EL2_SysRegRead_5dcb8c3ead41869d :
+    FnSummary :=
+  FnSummary.mk locs.L1870 locs.mL1870 locs.L3043 locs.mL3043 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VSTTBR_EL2_SysRegRead_5dcb8c3ead41869d :
+    VSTTBR_EL2_SysRegRead_5dcb8c3ead41869d.WF := ⟨locs.wL1870, locs.wL3043⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch32_CheckIllegalState :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2506 locs.mL2506 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch32_CheckIllegalState :
+    AArch32_CheckIllegalState.WF := ⟨locs.wL1736, locs.wL2506⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_aarch32_instrs_VSEL_A1enc_A_txt :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2932 locs.mL2932 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_aarch32_instrs_VSEL_A1enc_A_txt :
+    decode_aarch32_instrs_VSEL_A1enc_A_txt.WF := ⟨locs.wL1736, locs.wL2932⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFADD_ZA_ZW_2x2_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFADD_ZA_ZW_2x2_16 :
+    execute_BFADD_ZA_ZW_2x2_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFADD_ZA_ZW_4x4_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFADD_ZA_ZW_4x4_16 :
+    execute_BFADD_ZA_ZW_4x4_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFADD_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFADD_Z_ZZ__ :
+    execute_BFADD_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFCLAMP_MZ_ZZ_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFCLAMP_MZ_ZZ_2 :
+    execute_BFCLAMP_MZ_ZZ_2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFCLAMP_MZ_ZZ_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFCLAMP_MZ_ZZ_4 :
+    execute_BFCLAMP_MZ_ZZ_4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFCLAMP_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFCLAMP_Z_ZZ__ :
+    execute_BFCLAMP_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFCVTN_Z_MZ2__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFCVTN_Z_MZ2__ :
+    execute_BFCVTN_Z_MZ2__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFCVT_Z_MZ2__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFCVT_Z_MZ2__ :
+    execute_BFCVT_Z_MZ2__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFDOT_ZA_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFDOT_ZA_ZZV_2x1 :
+    execute_BFDOT_ZA_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFDOT_ZA_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFDOT_ZA_ZZV_4x1 :
+    execute_BFDOT_ZA_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFDOT_ZA_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFDOT_ZA_ZZW_2x2 :
+    execute_BFDOT_ZA_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFDOT_ZA_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFDOT_ZA_ZZW_4x4 :
+    execute_BFDOT_ZA_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFDOT_ZA_ZZi_2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFDOT_ZA_ZZi_2xi :
+    execute_BFDOT_ZA_ZZi_2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFDOT_ZA_ZZi_4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFDOT_ZA_ZZi_4xi :
+    execute_BFDOT_ZA_ZZi_4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFDOT_Z_ZZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFDOT_Z_ZZZ__ :
+    execute_BFDOT_Z_ZZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFDOT_Z_ZZZi__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFDOT_Z_ZZZi__ :
+    execute_BFDOT_Z_ZZZi__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMAXNM_MZ_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMAXNM_MZ_ZZV_2x1 :
+    execute_BFMAXNM_MZ_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMAXNM_MZ_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMAXNM_MZ_ZZV_4x1 :
+    execute_BFMAXNM_MZ_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMAXNM_MZ_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMAXNM_MZ_ZZW_2x2 :
+    execute_BFMAXNM_MZ_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMAXNM_MZ_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMAXNM_MZ_ZZW_4x4 :
+    execute_BFMAXNM_MZ_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMAX_MZ_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMAX_MZ_ZZV_2x1 :
+    execute_BFMAX_MZ_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMAX_MZ_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMAX_MZ_ZZV_4x1 :
+    execute_BFMAX_MZ_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMAX_MZ_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMAX_MZ_ZZW_2x2 :
+    execute_BFMAX_MZ_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMAX_MZ_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMAX_MZ_ZZW_4x4 :
+    execute_BFMAX_MZ_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMINNM_MZ_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMINNM_MZ_ZZV_2x1 :
+    execute_BFMINNM_MZ_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMINNM_MZ_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMINNM_MZ_ZZV_4x1 :
+    execute_BFMINNM_MZ_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMINNM_MZ_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMINNM_MZ_ZZW_2x2 :
+    execute_BFMINNM_MZ_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMINNM_MZ_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMINNM_MZ_ZZW_4x4 :
+    execute_BFMINNM_MZ_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMIN_MZ_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMIN_MZ_ZZV_2x1 :
+    execute_BFMIN_MZ_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMIN_MZ_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMIN_MZ_ZZV_4x1 :
+    execute_BFMIN_MZ_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMIN_MZ_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMIN_MZ_ZZW_2x2 :
+    execute_BFMIN_MZ_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMIN_MZ_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMIN_MZ_ZZW_4x4 :
+    execute_BFMIN_MZ_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLALB_Z_ZZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLALB_Z_ZZZ__ :
+    execute_BFMLALB_Z_ZZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLALB_Z_ZZZi__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLALB_Z_ZZZi__ :
+    execute_BFMLALB_Z_ZZZi__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLALT_Z_ZZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLALT_Z_ZZZ__ :
+    execute_BFMLALT_Z_ZZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLALT_Z_ZZZi__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLALT_Z_ZZZi__ :
+    execute_BFMLALT_Z_ZZZi__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLAL_ZA_ZZV_1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLAL_ZA_ZZV_1 :
+    execute_BFMLAL_ZA_ZZV_1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLAL_ZA_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLAL_ZA_ZZV_2x1 :
+    execute_BFMLAL_ZA_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLAL_ZA_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLAL_ZA_ZZV_4x1 :
+    execute_BFMLAL_ZA_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLAL_ZA_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLAL_ZA_ZZW_2x2 :
+    execute_BFMLAL_ZA_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLAL_ZA_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLAL_ZA_ZZW_4x4 :
+    execute_BFMLAL_ZA_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLAL_ZA_ZZi_1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLAL_ZA_ZZi_1 :
+    execute_BFMLAL_ZA_ZZi_1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLAL_ZA_ZZi_2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLAL_ZA_ZZi_2xi :
+    execute_BFMLAL_ZA_ZZi_2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLAL_ZA_ZZi_4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLAL_ZA_ZZi_4xi :
+    execute_BFMLAL_ZA_ZZi_4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLA_ZA_ZZV_2x1_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLA_ZA_ZZV_2x1_16 :
+    execute_BFMLA_ZA_ZZV_2x1_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLA_ZA_ZZV_4x1_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLA_ZA_ZZV_4x1_16 :
+    execute_BFMLA_ZA_ZZV_4x1_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLA_ZA_ZZW_2x2_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLA_ZA_ZZW_2x2_16 :
+    execute_BFMLA_ZA_ZZW_2x2_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLA_ZA_ZZW_4x4_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLA_ZA_ZZW_4x4_16 :
+    execute_BFMLA_ZA_ZZW_4x4_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLA_ZA_ZZi_H2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLA_ZA_ZZi_H2xi :
+    execute_BFMLA_ZA_ZZi_H2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLA_ZA_ZZi_H4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLA_ZA_ZZi_H4xi :
+    execute_BFMLA_ZA_ZZi_H4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLA_Z_ZZZi_H :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLA_Z_ZZZi_H :
+    execute_BFMLA_Z_ZZZi_H.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSLB_Z_ZZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSLB_Z_ZZZ__ :
+    execute_BFMLSLB_Z_ZZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSLB_Z_ZZZi__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSLB_Z_ZZZi__ :
+    execute_BFMLSLB_Z_ZZZi__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSLT_Z_ZZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSLT_Z_ZZZ__ :
+    execute_BFMLSLT_Z_ZZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSLT_Z_ZZZi__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSLT_Z_ZZZi__ :
+    execute_BFMLSLT_Z_ZZZi__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSL_ZA_ZZV_1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSL_ZA_ZZV_1 :
+    execute_BFMLSL_ZA_ZZV_1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSL_ZA_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSL_ZA_ZZV_2x1 :
+    execute_BFMLSL_ZA_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSL_ZA_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSL_ZA_ZZV_4x1 :
+    execute_BFMLSL_ZA_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSL_ZA_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSL_ZA_ZZW_2x2 :
+    execute_BFMLSL_ZA_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSL_ZA_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSL_ZA_ZZW_4x4 :
+    execute_BFMLSL_ZA_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSL_ZA_ZZi_1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSL_ZA_ZZi_1 :
+    execute_BFMLSL_ZA_ZZi_1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSL_ZA_ZZi_2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSL_ZA_ZZi_2xi :
+    execute_BFMLSL_ZA_ZZi_2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLSL_ZA_ZZi_4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLSL_ZA_ZZi_4xi :
+    execute_BFMLSL_ZA_ZZi_4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLS_ZA_ZZV_2x1_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLS_ZA_ZZV_2x1_16 :
+    execute_BFMLS_ZA_ZZV_2x1_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLS_ZA_ZZV_4x1_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLS_ZA_ZZV_4x1_16 :
+    execute_BFMLS_ZA_ZZV_4x1_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLS_ZA_ZZW_2x2_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLS_ZA_ZZW_2x2_16 :
+    execute_BFMLS_ZA_ZZW_2x2_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLS_ZA_ZZW_4x4_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLS_ZA_ZZW_4x4_16 :
+    execute_BFMLS_ZA_ZZW_4x4_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLS_ZA_ZZi_H2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLS_ZA_ZZi_H2xi :
+    execute_BFMLS_ZA_ZZi_H2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLS_ZA_ZZi_H4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLS_ZA_ZZi_H4xi :
+    execute_BFMLS_ZA_ZZi_H4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMLS_Z_ZZZi_H :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMLS_Z_ZZZi_H :
+    execute_BFMLS_Z_ZZZi_H.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMMLA_Z_ZZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMMLA_Z_ZZZ__ :
+    execute_BFMMLA_Z_ZZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMUL_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMUL_Z_ZZ__ :
+    execute_BFMUL_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFMUL_Z_ZZi_H :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFMUL_Z_ZZi_H :
+    execute_BFMUL_Z_ZZi_H.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFSUB_ZA_ZW_2x2_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFSUB_ZA_ZW_2x2_16 :
+    execute_BFSUB_ZA_ZW_2x2_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFSUB_ZA_ZW_4x4_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFSUB_ZA_ZW_4x4_16 :
+    execute_BFSUB_ZA_ZW_4x4_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFSUB_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFSUB_Z_ZZ__ :
+    execute_BFSUB_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_BFVDOT_ZA_ZZi_2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_BFVDOT_ZA_ZZi_2xi :
+    execute_BFVDOT_ZA_ZZi_2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FADD_ZA_ZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FADD_ZA_ZW_2x2 :
+    execute_FADD_ZA_ZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FADD_ZA_ZW_2x2_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FADD_ZA_ZW_2x2_16 :
+    execute_FADD_ZA_ZW_2x2_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FADD_ZA_ZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FADD_ZA_ZW_4x4 :
+    execute_FADD_ZA_ZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FADD_ZA_ZW_4x4_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FADD_ZA_ZW_4x4_16 :
+    execute_FADD_ZA_ZW_4x4_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FADD_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FADD_Z_ZZ__ :
+    execute_FADD_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCLAMP_MZ_ZZ_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCLAMP_MZ_ZZ_2 :
+    execute_FCLAMP_MZ_ZZ_2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCLAMP_MZ_ZZ_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCLAMP_MZ_ZZ_4 :
+    execute_FCLAMP_MZ_ZZ_4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCLAMP_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCLAMP_Z_ZZ__ :
+    execute_FCLAMP_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCMLA_Z_ZZZi_H :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCMLA_Z_ZZZi_H :
+    execute_FCMLA_Z_ZZZi_H.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCMLA_Z_ZZZi_S :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCMLA_Z_ZZZi_S :
+    execute_FCMLA_Z_ZZZi_S.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCVTL_MZ2_Z__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCVTL_MZ2_Z__ :
+    execute_FCVTL_MZ2_Z__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCVTN_Z_MZ2__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCVTN_Z_MZ2__ :
+    execute_FCVTN_Z_MZ2__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCVTZS_MZ_Z_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCVTZS_MZ_Z_2 :
+    execute_FCVTZS_MZ_Z_2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCVTZS_MZ_Z_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCVTZS_MZ_Z_4 :
+    execute_FCVTZS_MZ_Z_4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCVTZU_MZ_Z_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCVTZU_MZ_Z_2 :
+    execute_FCVTZU_MZ_Z_2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCVTZU_MZ_Z_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCVTZU_MZ_Z_4 :
+    execute_FCVTZU_MZ_Z_4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCVT_MZ2_Z__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCVT_MZ2_Z__ :
+    execute_FCVT_MZ2_Z__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FCVT_Z_MZ2__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FCVT_Z_MZ2__ :
+    execute_FCVT_Z_MZ2__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FDOT_ZA_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FDOT_ZA_ZZV_2x1 :
+    execute_FDOT_ZA_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FDOT_ZA_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FDOT_ZA_ZZV_4x1 :
+    execute_FDOT_ZA_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FDOT_ZA_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FDOT_ZA_ZZW_2x2 :
+    execute_FDOT_ZA_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FDOT_ZA_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FDOT_ZA_ZZW_4x4 :
+    execute_FDOT_ZA_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FDOT_ZA_ZZi_2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FDOT_ZA_ZZi_2xi :
+    execute_FDOT_ZA_ZZi_2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FDOT_ZA_ZZi_4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FDOT_ZA_ZZi_4xi :
+    execute_FDOT_ZA_ZZi_4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FDOT_Z_ZZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FDOT_Z_ZZZ__ :
+    execute_FDOT_Z_ZZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FDOT_Z_ZZZi__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FDOT_Z_ZZZi__ :
+    execute_FDOT_Z_ZZZi__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMAXNM_MZ_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMAXNM_MZ_ZZV_2x1 :
+    execute_FMAXNM_MZ_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMAXNM_MZ_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMAXNM_MZ_ZZV_4x1 :
+    execute_FMAXNM_MZ_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMAXNM_MZ_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMAXNM_MZ_ZZW_2x2 :
+    execute_FMAXNM_MZ_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMAXNM_MZ_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMAXNM_MZ_ZZW_4x4 :
+    execute_FMAXNM_MZ_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMAX_MZ_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMAX_MZ_ZZV_2x1 :
+    execute_FMAX_MZ_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMAX_MZ_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMAX_MZ_ZZV_4x1 :
+    execute_FMAX_MZ_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMAX_MZ_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMAX_MZ_ZZW_2x2 :
+    execute_FMAX_MZ_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMAX_MZ_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMAX_MZ_ZZW_4x4 :
+    execute_FMAX_MZ_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMINNM_MZ_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMINNM_MZ_ZZV_2x1 :
+    execute_FMINNM_MZ_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMINNM_MZ_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMINNM_MZ_ZZV_4x1 :
+    execute_FMINNM_MZ_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMINNM_MZ_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMINNM_MZ_ZZW_2x2 :
+    execute_FMINNM_MZ_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMINNM_MZ_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMINNM_MZ_ZZW_4x4 :
+    execute_FMINNM_MZ_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMIN_MZ_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMIN_MZ_ZZV_2x1 :
+    execute_FMIN_MZ_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMIN_MZ_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMIN_MZ_ZZV_4x1 :
+    execute_FMIN_MZ_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMIN_MZ_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMIN_MZ_ZZW_2x2 :
+    execute_FMIN_MZ_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMIN_MZ_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMIN_MZ_ZZW_4x4 :
+    execute_FMIN_MZ_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLALB_Z_ZZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLALB_Z_ZZZ__ :
+    execute_FMLALB_Z_ZZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLALB_Z_ZZZi_S :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLALB_Z_ZZZi_S :
+    execute_FMLALB_Z_ZZZi_S.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLALT_Z_ZZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLALT_Z_ZZZ__ :
+    execute_FMLALT_Z_ZZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLALT_Z_ZZZi_S :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLALT_Z_ZZZi_S :
+    execute_FMLALT_Z_ZZZi_S.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLAL_ZA_ZZV_1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLAL_ZA_ZZV_1 :
+    execute_FMLAL_ZA_ZZV_1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLAL_ZA_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLAL_ZA_ZZV_2x1 :
+    execute_FMLAL_ZA_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLAL_ZA_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLAL_ZA_ZZV_4x1 :
+    execute_FMLAL_ZA_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLAL_ZA_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLAL_ZA_ZZW_2x2 :
+    execute_FMLAL_ZA_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLAL_ZA_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLAL_ZA_ZZW_4x4 :
+    execute_FMLAL_ZA_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLAL_ZA_ZZi_1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLAL_ZA_ZZi_1 :
+    execute_FMLAL_ZA_ZZi_1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLAL_ZA_ZZi_2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLAL_ZA_ZZi_2xi :
+    execute_FMLAL_ZA_ZZi_2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLAL_ZA_ZZi_4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLAL_ZA_ZZi_4xi :
+    execute_FMLAL_ZA_ZZi_4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZV_2x1 :
+    execute_FMLA_ZA_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZV_2x1_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZV_2x1_16 :
+    execute_FMLA_ZA_ZZV_2x1_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZV_4x1 :
+    execute_FMLA_ZA_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZV_4x1_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZV_4x1_16 :
+    execute_FMLA_ZA_ZZV_4x1_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZW_2x2 :
+    execute_FMLA_ZA_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZW_2x2_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZW_2x2_16 :
+    execute_FMLA_ZA_ZZW_2x2_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZW_4x4 :
+    execute_FMLA_ZA_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZW_4x4_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZW_4x4_16 :
+    execute_FMLA_ZA_ZZW_4x4_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZi_D2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZi_D2xi :
+    execute_FMLA_ZA_ZZi_D2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZi_D4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZi_D4xi :
+    execute_FMLA_ZA_ZZi_D4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZi_H2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZi_H2xi :
+    execute_FMLA_ZA_ZZi_H2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZi_H4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZi_H4xi :
+    execute_FMLA_ZA_ZZi_H4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZi_S2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZi_S2xi :
+    execute_FMLA_ZA_ZZi_S2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_ZA_ZZi_S4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_ZA_ZZi_S4xi :
+    execute_FMLA_ZA_ZZi_S4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_Z_ZZZi_D :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_Z_ZZZi_D :
+    execute_FMLA_Z_ZZZi_D.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_Z_ZZZi_H :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_Z_ZZZi_H :
+    execute_FMLA_Z_ZZZi_H.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLA_Z_ZZZi_S :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLA_Z_ZZZi_S :
+    execute_FMLA_Z_ZZZi_S.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSLB_Z_ZZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSLB_Z_ZZZ__ :
+    execute_FMLSLB_Z_ZZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSLB_Z_ZZZi_S :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSLB_Z_ZZZi_S :
+    execute_FMLSLB_Z_ZZZi_S.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSLT_Z_ZZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSLT_Z_ZZZ__ :
+    execute_FMLSLT_Z_ZZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSLT_Z_ZZZi_S :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSLT_Z_ZZZi_S :
+    execute_FMLSLT_Z_ZZZi_S.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSL_ZA_ZZV_1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSL_ZA_ZZV_1 :
+    execute_FMLSL_ZA_ZZV_1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSL_ZA_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSL_ZA_ZZV_2x1 :
+    execute_FMLSL_ZA_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSL_ZA_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSL_ZA_ZZV_4x1 :
+    execute_FMLSL_ZA_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSL_ZA_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSL_ZA_ZZW_2x2 :
+    execute_FMLSL_ZA_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSL_ZA_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSL_ZA_ZZW_4x4 :
+    execute_FMLSL_ZA_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSL_ZA_ZZi_1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSL_ZA_ZZi_1 :
+    execute_FMLSL_ZA_ZZi_1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSL_ZA_ZZi_2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSL_ZA_ZZi_2xi :
+    execute_FMLSL_ZA_ZZi_2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLSL_ZA_ZZi_4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLSL_ZA_ZZi_4xi :
+    execute_FMLSL_ZA_ZZi_4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZV_2x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZV_2x1 :
+    execute_FMLS_ZA_ZZV_2x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZV_2x1_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZV_2x1_16 :
+    execute_FMLS_ZA_ZZV_2x1_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZV_4x1 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZV_4x1 :
+    execute_FMLS_ZA_ZZV_4x1.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZV_4x1_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZV_4x1_16 :
+    execute_FMLS_ZA_ZZV_4x1_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZW_2x2 :
+    execute_FMLS_ZA_ZZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZW_2x2_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZW_2x2_16 :
+    execute_FMLS_ZA_ZZW_2x2_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZW_4x4 :
+    execute_FMLS_ZA_ZZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZW_4x4_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZW_4x4_16 :
+    execute_FMLS_ZA_ZZW_4x4_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZi_D2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZi_D2xi :
+    execute_FMLS_ZA_ZZi_D2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZi_D4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZi_D4xi :
+    execute_FMLS_ZA_ZZi_D4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZi_H2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZi_H2xi :
+    execute_FMLS_ZA_ZZi_H2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZi_H4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZi_H4xi :
+    execute_FMLS_ZA_ZZi_H4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZi_S2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZi_S2xi :
+    execute_FMLS_ZA_ZZi_S2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_ZA_ZZi_S4xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_ZA_ZZi_S4xi :
+    execute_FMLS_ZA_ZZi_S4xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_Z_ZZZi_D :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_Z_ZZZi_D :
+    execute_FMLS_Z_ZZZi_D.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_Z_ZZZi_H :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_Z_ZZZi_H :
+    execute_FMLS_Z_ZZZi_H.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMLS_Z_ZZZi_S :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMLS_Z_ZZZi_S :
+    execute_FMLS_Z_ZZZi_S.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMMLA_Z_ZZZ_D :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMMLA_Z_ZZZ_D :
+    execute_FMMLA_Z_ZZZ_D.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMMLA_Z_ZZZ_S :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMMLA_Z_ZZZ_S :
+    execute_FMMLA_Z_ZZZ_S.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMUL_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMUL_Z_ZZ__ :
+    execute_FMUL_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMUL_Z_ZZi_D :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMUL_Z_ZZi_D :
+    execute_FMUL_Z_ZZi_D.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMUL_Z_ZZi_H :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMUL_Z_ZZi_H :
+    execute_FMUL_Z_ZZi_H.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FMUL_Z_ZZi_S :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FMUL_Z_ZZi_S :
+    execute_FMUL_Z_ZZi_S.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRECPE_Z_Z__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRECPE_Z_Z__ :
+    execute_FRECPE_Z_Z__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRECPS_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRECPS_Z_ZZ__ :
+    execute_FRECPS_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRINTA_MZ_Z_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRINTA_MZ_Z_2 :
+    execute_FRINTA_MZ_Z_2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRINTA_MZ_Z_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRINTA_MZ_Z_4 :
+    execute_FRINTA_MZ_Z_4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRINTM_MZ_Z_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRINTM_MZ_Z_2 :
+    execute_FRINTM_MZ_Z_2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRINTM_MZ_Z_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRINTM_MZ_Z_4 :
+    execute_FRINTM_MZ_Z_4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRINTN_MZ_Z_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRINTN_MZ_Z_2 :
+    execute_FRINTN_MZ_Z_2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRINTN_MZ_Z_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRINTN_MZ_Z_4 :
+    execute_FRINTN_MZ_Z_4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRINTP_MZ_Z_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRINTP_MZ_Z_2 :
+    execute_FRINTP_MZ_Z_2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRINTP_MZ_Z_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRINTP_MZ_Z_4 :
+    execute_FRINTP_MZ_Z_4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRSQRTE_Z_Z__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRSQRTE_Z_Z__ :
+    execute_FRSQRTE_Z_Z__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FRSQRTS_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FRSQRTS_Z_ZZ__ :
+    execute_FRSQRTS_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FSUB_ZA_ZW_2x2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FSUB_ZA_ZW_2x2 :
+    execute_FSUB_ZA_ZW_2x2.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FSUB_ZA_ZW_2x2_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FSUB_ZA_ZW_2x2_16 :
+    execute_FSUB_ZA_ZW_2x2_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FSUB_ZA_ZW_4x4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FSUB_ZA_ZW_4x4 :
+    execute_FSUB_ZA_ZW_4x4.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FSUB_ZA_ZW_4x4_16 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FSUB_ZA_ZW_4x4_16 :
+    execute_FSUB_ZA_ZW_4x4_16.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FSUB_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FSUB_Z_ZZ__ :
+    execute_FSUB_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FTMAD_Z_ZZI__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FTMAD_Z_ZZI__ :
+    execute_FTMAD_Z_ZZI__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FTSMUL_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FTSMUL_Z_ZZ__ :
+    execute_FTSMUL_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FTSSEL_Z_ZZ__ :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FTSSEL_Z_ZZ__ :
+    execute_FTSSEL_Z_ZZ__.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_FVDOT_ZA_ZZi_2xi :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2904 locs.mL2904 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_FVDOT_ZA_ZZi_2xi :
+    execute_FVDOT_ZA_ZZi_2xi.WF := ⟨locs.wL1795, locs.wL2904⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_SCVTF_MZ_Z_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2905 locs.mL2905 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_SCVTF_MZ_Z_2 :
+    execute_SCVTF_MZ_Z_2.WF := ⟨locs.wL1795, locs.wL2905⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_SCVTF_MZ_Z_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2905 locs.mL2905 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_SCVTF_MZ_Z_4 :
+    execute_SCVTF_MZ_Z_4.WF := ⟨locs.wL1795, locs.wL2905⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_UCVTF_MZ_Z_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2905 locs.mL2905 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_UCVTF_MZ_Z_2 :
+    execute_UCVTF_MZ_Z_2.WF := ⟨locs.wL1795, locs.wL2905⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_UCVTF_MZ_Z_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1795 locs.mL1795 locs.L2905 locs.mL2905 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_UCVTF_MZ_Z_4 :
+    execute_UCVTF_MZ_Z_4.WF := ⟨locs.wL1795, locs.wL2905⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch32_instrs_SMC_Op_AS_txt :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2507 locs.mL2507 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch32_instrs_SMC_Op_AS_txt :
+    execute_aarch32_instrs_SMC_Op_AS_txt.WF := ⟨locs.wL1736, locs.wL2507⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch32_instrs_VINS_Op_A_txt :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2932 locs.mL2932 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch32_instrs_VINS_Op_A_txt :
+    execute_aarch32_instrs_VINS_Op_A_txt.WF := ⟨locs.wL1736, locs.wL2932⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch32_instrs_VMOVX_Op_A_txt :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2932 locs.mL2932 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch32_instrs_VMOVX_Op_A_txt :
+    execute_aarch32_instrs_VMOVX_Op_A_txt.WF := ⟨locs.wL1736, locs.wL2932⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch32_instrs_VMOV_i_Op_A_txt :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2932 locs.mL2932 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch32_instrs_VMOV_i_Op_A_txt :
+    execute_aarch32_instrs_VMOV_i_Op_A_txt.WF := ⟨locs.wL1736, locs.wL2932⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch32_instrs_VMOV_r_Op_A_txt :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2932 locs.mL2932 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch32_instrs_VMOV_r_Op_A_txt :
+    execute_aarch32_instrs_VMOV_r_Op_A_txt.WF := ⟨locs.wL1736, locs.wL2932⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch32_instrs_VMOV_sr_Op_A_txt :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2932 locs.mL2932 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch32_instrs_VMOV_sr_Op_A_txt :
+    execute_aarch32_instrs_VMOV_sr_Op_A_txt.WF := ⟨locs.wL1736, locs.wL2932⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch32_instrs_VMRS_Op_AS_txt :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2855 locs.mL2855 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch32_instrs_VMRS_Op_AS_txt :
+    execute_aarch32_instrs_VMRS_Op_AS_txt.WF := ⟨locs.wL1736, locs.wL2855⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch32_instrs_VSEL_Op_A_txt :
+    FnSummary :=
+  FnSummary.mk locs.L1736 locs.mL1736 locs.L2932 locs.mL2932 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch32_instrs_VSEL_Op_A_txt :
+    execute_aarch32_instrs_VSEL_Op_A_txt.WF := ⟨locs.wL1736, locs.wL2932⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AArch64_AutoGen_SysRegRead__seg1 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3260 locs.mL3260 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AArch64_AutoGen_SysRegRead__seg1 :
+    AArch64_AutoGen_SysRegRead__seg1.WF := ⟨locs.wL1867, locs.wL3260⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ACTLR_EL1_SysRegRead_cc5a0755f0205a72 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3084 locs.mL3084 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ACTLR_EL1_SysRegRead_cc5a0755f0205a72 :
+    ACTLR_EL1_SysRegRead_cc5a0755f0205a72.WF := ⟨locs.wL1867, locs.wL3084⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def CONTEXTIDR_EL2_SysRegRead_0a5ce1fa99f54107 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3087 locs.mL3087 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem CONTEXTIDR_EL2_SysRegRead_0a5ce1fa99f54107 :
+    CONTEXTIDR_EL2_SysRegRead_0a5ce1fa99f54107.WF := ⟨locs.wL1867, locs.wL3087⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ELR_EL2_SysRegRead_cdeb265f6e920d74 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3086 locs.mL3086 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ELR_EL2_SysRegRead_cdeb265f6e920d74 :
+    ELR_EL2_SysRegRead_cdeb265f6e920d74.WF := ⟨locs.wL1867, locs.wL3086⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ESR_EL1_SysRegRead_00d45479b3791ebf :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3087 locs.mL3087 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ESR_EL1_SysRegRead_00d45479b3791ebf :
+    ESR_EL1_SysRegRead_00d45479b3791ebf.WF := ⟨locs.wL1867, locs.wL3087⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ESR_EL1_SysRegWrite_2d18d2815288c81b :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3089 locs.mL3089 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ESR_EL1_SysRegWrite_2d18d2815288c81b :
+    ESR_EL1_SysRegWrite_2d18d2815288c81b.WF := ⟨locs.wL1867, locs.wL3089⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def FAR_EL2_SysRegRead_7a873e0d64ef42a5 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3087 locs.mL3087 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem FAR_EL2_SysRegRead_7a873e0d64ef42a5 :
+    FAR_EL2_SysRegRead_7a873e0d64ef42a5.WF := ⟨locs.wL1867, locs.wL3087⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def FAR_EL2_SysRegWrite_238df3b108707325 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3089 locs.mL3089 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem FAR_EL2_SysRegWrite_238df3b108707325 :
+    FAR_EL2_SysRegWrite_238df3b108707325.WF := ⟨locs.wL1867, locs.wL3089⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MAIR_EL1_SysRegRead_66ca2d8fc428dd45 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3087 locs.mL3087 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MAIR_EL1_SysRegRead_66ca2d8fc428dd45 :
+    MAIR_EL1_SysRegRead_66ca2d8fc428dd45.WF := ⟨locs.wL1867, locs.wL3087⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PFAR_EL1_SysRegRead_edf49fc5ee95c8c2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3142 locs.mL3142 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PFAR_EL1_SysRegRead_edf49fc5ee95c8c2 :
+    PFAR_EL1_SysRegRead_edf49fc5ee95c8c2.WF := ⟨locs.wL1867, locs.wL3142⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PFAR_EL1_SysRegWrite_c90f2cb9855a6dbf :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3088 locs.mL3088 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PFAR_EL1_SysRegWrite_c90f2cb9855a6dbf :
+    PFAR_EL1_SysRegWrite_c90f2cb9855a6dbf.WF := ⟨locs.wL1867, locs.wL3088⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SCTLR_EL1_SysRegRead_ce1d601189e8030e :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3087 locs.mL3087 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SCTLR_EL1_SysRegRead_ce1d601189e8030e :
+    SCTLR_EL1_SysRegRead_ce1d601189e8030e.WF := ⟨locs.wL1867, locs.wL3087⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TCR_EL1_SysRegRead_906af64cf526e3f6 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3087 locs.mL3087 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TCR_EL1_SysRegRead_906af64cf526e3f6 :
+    TCR_EL1_SysRegRead_906af64cf526e3f6.WF := ⟨locs.wL1867, locs.wL3087⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TTBR0_EL2_SysRegRead_213283d6df4659a2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3087 locs.mL3087 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TTBR0_EL2_SysRegRead_213283d6df4659a2 :
+    TTBR0_EL2_SysRegRead_213283d6df4659a2.WF := ⟨locs.wL1867, locs.wL3087⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TTBR1_EL1_SysRegRead_004ea76932891707 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3087 locs.mL3087 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TTBR1_EL1_SysRegRead_004ea76932891707 :
+    TTBR1_EL1_SysRegRead_004ea76932891707.WF := ⟨locs.wL1867, locs.wL3087⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VBAR_EL2_SysRegRead_025a01f041322eae :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3087 locs.mL3087 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VBAR_EL2_SysRegRead_025a01f041322eae :
+    VBAR_EL2_SysRegRead_025a01f041322eae.WF := ⟨locs.wL1867, locs.wL3087⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_LDR_P_BI__ :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3116 locs.mL3116 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_LDR_P_BI__ :
+    execute_LDR_P_BI__.WF := ⟨locs.wL1867, locs.wL3116⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_LDR_ZA_RI__ :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3116 locs.mL3116 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_LDR_ZA_RI__ :
+    execute_LDR_ZA_RI__.WF := ⟨locs.wL1867, locs.wL3116⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_LDR_Z_BI__ :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3116 locs.mL3116 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_LDR_Z_BI__ :
+    execute_LDR_Z_BI__.WF := ⟨locs.wL1867, locs.wL3116⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_STR_P_BI__ :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3199 locs.mL3199 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_STR_P_BI__ :
+    execute_STR_P_BI__.WF := ⟨locs.wL1867, locs.wL3199⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_STR_ZA_RI__ :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3116 locs.mL3116 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_STR_ZA_RI__ :
+    execute_STR_ZA_RI__.WF := ⟨locs.wL1867, locs.wL3116⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_STR_Z_BI__ :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3250 locs.mL3250 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_STR_Z_BI__ :
+    execute_STR_Z_BI__.WF := ⟨locs.wL1867, locs.wL3250⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MemLoad64B :
+    FnSummary :=
+  FnSummary.mk locs.L1860 locs.mL1860 locs.L3009 locs.mL3009 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MemLoad64B :
+    MemLoad64B.WF := ⟨locs.wL1860, locs.wL3009⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MemStore64B :
+    FnSummary :=
+  FnSummary.mk locs.L1860 locs.mL1860 locs.L3009 locs.mL3009 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MemStore64B :
+    MemStore64B.WF := ⟨locs.wL1860, locs.wL3009⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MemStore64BWithRet :
+    FnSummary :=
+  FnSummary.mk locs.L1860 locs.mL1860 locs.L3009 locs.mL3009 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MemStore64BWithRet :
+    MemStore64BWithRet.WF := ⟨locs.wL1860, locs.wL3009⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1B_MZ_P_BI_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1B_MZ_P_BI_2 :
+    decode_LD1B_MZ_P_BI_2.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1B_MZ_P_BI_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1B_MZ_P_BI_4 :
+    decode_LD1B_MZ_P_BI_4.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1B_MZ_P_BR_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1B_MZ_P_BR_2 :
+    decode_LD1B_MZ_P_BR_2.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1B_MZ_P_BR_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1B_MZ_P_BR_4 :
+    decode_LD1B_MZ_P_BR_4.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1D_MZ_P_BI_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1D_MZ_P_BI_2 :
+    decode_LD1D_MZ_P_BI_2.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1D_MZ_P_BI_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1D_MZ_P_BI_4 :
+    decode_LD1D_MZ_P_BI_4.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1D_MZ_P_BR_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1D_MZ_P_BR_2 :
+    decode_LD1D_MZ_P_BR_2.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1D_MZ_P_BR_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1D_MZ_P_BR_4 :
+    decode_LD1D_MZ_P_BR_4.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1H_MZ_P_BI_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1H_MZ_P_BI_2 :
+    decode_LD1H_MZ_P_BI_2.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1H_MZ_P_BI_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1H_MZ_P_BI_4 :
+    decode_LD1H_MZ_P_BI_4.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1H_MZ_P_BR_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1H_MZ_P_BR_2 :
+    decode_LD1H_MZ_P_BR_2.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1H_MZ_P_BR_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1H_MZ_P_BR_4 :
+    decode_LD1H_MZ_P_BR_4.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1W_MZ_P_BI_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1W_MZ_P_BI_2 :
+    decode_LD1W_MZ_P_BI_2.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1W_MZ_P_BI_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1W_MZ_P_BI_4 :
+    decode_LD1W_MZ_P_BI_4.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1W_MZ_P_BR_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1W_MZ_P_BR_2 :
+    decode_LD1W_MZ_P_BR_2.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LD1W_MZ_P_BR_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LD1W_MZ_P_BR_4 :
+    decode_LD1W_MZ_P_BR_4.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LDNT1B_MZ_P_BI_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LDNT1B_MZ_P_BI_2 :
+    decode_LDNT1B_MZ_P_BI_2.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LDNT1B_MZ_P_BI_4 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LDNT1B_MZ_P_BI_4 :
+    decode_LDNT1B_MZ_P_BI_4.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_LDNT1B_MZ_P_BR_2 :
+    FnSummary :=
+  FnSummary.mk locs.L1867 locs.mL1867 locs.L3208 locs.mL3208 .true
+    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
+      .constrainedUnpredictable, .sError]
+    [.write] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_LDNT1B_MZ_P_BR_2 :
+    decode_LDNT1B_MZ_P_BR_2.WF := ⟨locs.wL1867, locs.wL3208⟩
+end wf.ArmFull.Functions
 
 end IsaWitness.ModelIface.Summary

@@ -2,6046 +2,3544 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Core.Interface.Summary
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0016
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0017
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0018
+public import IsaWitness.ModelIface.Summary.Data.Mask
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0000
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0001
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0002
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0003
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0005
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0006
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0009
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0010
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0012
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0013
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0014
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0015
 public import IsaWitness.ModelIface.Summary.Data.Sig.M0019
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0020
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0021
 public import IsaWitness.ModelIface.Summary.Data.Sig.M0022
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0023
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0024
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0026
 @[expose] public section
 set_option autoImplicit false
 namespace IsaWitness.ModelIface.Summary
 open IsaWitness.Std IsaWitness.ModelIface
 
 namespace sig.ArmFull.Functions
-noncomputable def AArch32_AutoGen_ArchitectureReset :
+noncomputable def __get_FPCR :
     FnSummary :=
-  FnSummary.mk locs.L3190 (maskOf locs.L3190) locs.L3309 (maskOf locs.L3309) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_AutoGen_ArchitectureReset :
-    AArch32_AutoGen_ArchitectureReset.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_IncrementEventCounter :
-    FnSummary :=
-  FnSummary.mk locs.L0946 (maskOf locs.L0946) locs.L1059 (maskOf locs.L1059) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_IncrementEventCounter :
-    AArch32_IncrementEventCounter.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_MemSwapTableDesc :
-    FnSummary :=
-  FnSummary.mk locs.L0921 (maskOf locs.L0921) locs.L1381 (maskOf locs.L1381) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_MemSwapTableDesc :
-    AArch64_MemSwapTableDesc.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def CheckPendingOSUnlockCatch :
-    FnSummary :=
-  FnSummary.mk locs.L1346 (maskOf locs.L1346) locs.L2060 (maskOf locs.L2060) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem CheckPendingOSUnlockCatch :
-    CheckPendingOSUnlockCatch.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def CheckPendingResetCatch :
-    FnSummary :=
-  FnSummary.mk locs.L1346 (maskOf locs.L1346) locs.L2060 (maskOf locs.L2060) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem CheckPendingResetCatch :
-    CheckPendingResetCatch.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def DBGDIDR_SysRegRead32_8ee636612218bdd3 :
-    FnSummary :=
-  FnSummary.mk locs.L1734 (maskOf locs.L1734) locs.L2533 (maskOf locs.L2533) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem DBGDIDR_SysRegRead32_8ee636612218bdd3 :
-    DBGDIDR_SysRegRead32_8ee636612218bdd3.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def DBGDRAR_SysRegRead32_421a9884bf20a229 :
-    FnSummary :=
-  FnSummary.mk locs.L1734 (maskOf locs.L1734) locs.L2599 (maskOf locs.L2599) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem DBGDRAR_SysRegRead32_421a9884bf20a229 :
-    DBGDRAR_SysRegRead32_421a9884bf20a229.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def DBGDRAR_SysRegRead64_89f87ddb7d53b509 :
-    FnSummary :=
-  FnSummary.mk locs.L1734 (maskOf locs.L1734) locs.L2599 (maskOf locs.L2599) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem DBGDRAR_SysRegRead64_89f87ddb7d53b509 :
-    DBGDRAR_SysRegRead64_89f87ddb7d53b509.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def DBGDSAR_SysRegRead32_94ff484a75802dcb :
-    FnSummary :=
-  FnSummary.mk locs.L1734 (maskOf locs.L1734) locs.L2534 (maskOf locs.L2534) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem DBGDSAR_SysRegRead32_94ff484a75802dcb :
-    DBGDSAR_SysRegRead32_94ff484a75802dcb.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def DBGDSAR_SysRegRead64_2f971e6eb001648b :
-    FnSummary :=
-  FnSummary.mk locs.L1734 (maskOf locs.L1734) locs.L2534 (maskOf locs.L2534) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem DBGDSAR_SysRegRead64_2f971e6eb001648b :
-    DBGDSAR_SysRegRead64_2f971e6eb001648b.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def SetPSTATE_SM :
-    FnSummary :=
-  FnSummary.mk locs.L1081 (maskOf locs.L1081) locs.L1079 (maskOf locs.L1079) .true
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem SetPSTATE_SM :
-    SetPSTATE_SM.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __set_DBGDSCRext :
-    FnSummary :=
-  FnSummary.mk locs.L0884 (maskOf locs.L0884) locs.L0915 (maskOf locs.L0915) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __set_DBGDSCRext :
-    __set_DBGDSCRext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ADC_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ADC_rr_A1enc_A_txt :
-    decode_aarch32_instrs_ADC_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ADD_i_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ADD_i_T1enc_A_txt :
-    decode_aarch32_instrs_ADD_i_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ADD_i_T2enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ADD_i_T2enc_A_txt :
-    decode_aarch32_instrs_ADD_i_T2enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ADD_i_T3enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ADD_i_T3enc_A_txt :
-    decode_aarch32_instrs_ADD_i_T3enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ADD_i_T4enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ADD_i_T4enc_A_txt :
-    decode_aarch32_instrs_ADD_i_T4enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ADD_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ADD_rr_A1enc_A_txt :
-    decode_aarch32_instrs_ADD_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_AND_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_AND_rr_A1enc_A_txt :
-    decode_aarch32_instrs_AND_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ASR_i_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ASR_i_T1enc_A_txt :
-    decode_aarch32_instrs_ASR_i_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ASR_r_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ASR_r_T1enc_A_txt :
-    decode_aarch32_instrs_ASR_r_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_BIC_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_BIC_rr_A1enc_A_txt :
-    decode_aarch32_instrs_BIC_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_EOR_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_EOR_rr_A1enc_A_txt :
-    decode_aarch32_instrs_EOR_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ERET_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1362 (maskOf locs.L1362) locs.L2175 (maskOf locs.L2175) .true
-    [.unpredictable, .undefined, .see, .implDef, .reservedEncoding, .exceptionTaken,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ERET_T1enc_A_txt :
-    decode_aarch32_instrs_ERET_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ESB_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1833 (maskOf locs.L1833) locs.L2857 (maskOf locs.L2857) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ESB_A1enc_A_txt :
-    decode_aarch32_instrs_ESB_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ESB_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1833 (maskOf locs.L1833) locs.L2857 (maskOf locs.L2857) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ESB_T1enc_A_txt :
-    decode_aarch32_instrs_ESB_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_LSL_i_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_LSL_i_T1enc_A_txt :
-    decode_aarch32_instrs_LSL_i_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_LSL_r_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_LSL_r_T1enc_A_txt :
-    decode_aarch32_instrs_LSL_r_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_LSL_r_T2enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_LSL_r_T2enc_A_txt :
-    decode_aarch32_instrs_LSL_r_T2enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_LSR_i_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_LSR_i_T1enc_A_txt :
-    decode_aarch32_instrs_LSR_i_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_LSR_r_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_LSR_r_T1enc_A_txt :
-    decode_aarch32_instrs_LSR_r_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MLA_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MLA_A1enc_A_txt :
-    decode_aarch32_instrs_MLA_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MLA_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MLA_T1enc_A_txt :
-    decode_aarch32_instrs_MLA_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MOV_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MOV_rr_A1enc_A_txt :
-    decode_aarch32_instrs_MOV_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MOV_rr_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MOV_rr_T1enc_A_txt :
-    decode_aarch32_instrs_MOV_rr_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MOV_rr_T2enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MOV_rr_T2enc_A_txt :
-    decode_aarch32_instrs_MOV_rr_T2enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MRRC_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1734 (maskOf locs.L1734) locs.L2973 (maskOf locs.L2973) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MRRC_A1enc_A_txt :
-    decode_aarch32_instrs_MRRC_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MRRC_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1734 (maskOf locs.L1734) locs.L2973 (maskOf locs.L2973) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MRRC_T1enc_A_txt :
-    decode_aarch32_instrs_MRRC_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MRS_br_A1enc_AS_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1618 (maskOf locs.L1618) locs.L2399 (maskOf locs.L2399) .true
-    [.unpredictable, .undefined, .see, .implDef, .reservedEncoding, .exceptionTaken,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MRS_br_A1enc_AS_txt :
-    decode_aarch32_instrs_MRS_br_A1enc_AS_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MRS_br_T1enc_AS_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1618 (maskOf locs.L1618) locs.L2399 (maskOf locs.L2399) .true
-    [.unpredictable, .undefined, .see, .implDef, .reservedEncoding, .exceptionTaken,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MRS_br_T1enc_AS_txt :
-    decode_aarch32_instrs_MRS_br_T1enc_AS_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MUL_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MUL_A1enc_A_txt :
-    decode_aarch32_instrs_MUL_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MUL_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MUL_T1enc_A_txt :
-    decode_aarch32_instrs_MUL_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MUL_T2enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MUL_T2enc_A_txt :
-    decode_aarch32_instrs_MUL_T2enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MVN_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MVN_rr_A1enc_A_txt :
-    decode_aarch32_instrs_MVN_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ORN_i_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ORN_i_T1enc_A_txt :
-    decode_aarch32_instrs_ORN_i_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ORN_r_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ORN_r_T1enc_A_txt :
-    decode_aarch32_instrs_ORN_r_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ORR_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ORR_rr_A1enc_A_txt :
-    decode_aarch32_instrs_ORR_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_QADD_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_QADD_A1enc_A_txt :
-    decode_aarch32_instrs_QADD_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_QADD_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_QADD_T1enc_A_txt :
-    decode_aarch32_instrs_QADD_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_QDADD_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_QDADD_A1enc_A_txt :
-    decode_aarch32_instrs_QDADD_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_QDADD_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_QDADD_T1enc_A_txt :
-    decode_aarch32_instrs_QDADD_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_QDSUB_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_QDSUB_A1enc_A_txt :
-    decode_aarch32_instrs_QDSUB_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_QDSUB_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_QDSUB_T1enc_A_txt :
-    decode_aarch32_instrs_QDSUB_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_QSUB_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_QSUB_A1enc_A_txt :
-    decode_aarch32_instrs_QSUB_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_QSUB_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_QSUB_T1enc_A_txt :
-    decode_aarch32_instrs_QSUB_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_ROR_r_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_ROR_r_T1enc_A_txt :
-    decode_aarch32_instrs_ROR_r_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_RSB_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_RSB_rr_A1enc_A_txt :
-    decode_aarch32_instrs_RSB_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_RSC_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_RSC_rr_A1enc_A_txt :
-    decode_aarch32_instrs_RSC_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SADD16_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SADD16_A1enc_A_txt :
-    decode_aarch32_instrs_SADD16_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SADD16_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SADD16_T1enc_A_txt :
-    decode_aarch32_instrs_SADD16_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SADD8_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SADD8_A1enc_A_txt :
-    decode_aarch32_instrs_SADD8_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SADD8_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SADD8_T1enc_A_txt :
-    decode_aarch32_instrs_SADD8_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SASX_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SASX_A1enc_A_txt :
-    decode_aarch32_instrs_SASX_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SASX_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SASX_T1enc_A_txt :
-    decode_aarch32_instrs_SASX_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SBC_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SBC_rr_A1enc_A_txt :
-    decode_aarch32_instrs_SBC_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMLABB_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMLABB_A1enc_A_txt :
-    decode_aarch32_instrs_SMLABB_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMLABB_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMLABB_T1enc_A_txt :
-    decode_aarch32_instrs_SMLABB_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMLAD_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMLAD_A1enc_A_txt :
-    decode_aarch32_instrs_SMLAD_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMLAD_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMLAD_T1enc_A_txt :
-    decode_aarch32_instrs_SMLAD_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMLAL_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMLAL_A1enc_A_txt :
-    decode_aarch32_instrs_SMLAL_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMLAL_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMLAL_T1enc_A_txt :
-    decode_aarch32_instrs_SMLAL_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMLAWB_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMLAWB_A1enc_A_txt :
-    decode_aarch32_instrs_SMLAWB_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMLAWB_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMLAWB_T1enc_A_txt :
-    decode_aarch32_instrs_SMLAWB_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMLSD_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMLSD_A1enc_A_txt :
-    decode_aarch32_instrs_SMLSD_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMLSD_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMLSD_T1enc_A_txt :
-    decode_aarch32_instrs_SMLSD_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMUAD_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMUAD_A1enc_A_txt :
-    decode_aarch32_instrs_SMUAD_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMUAD_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMUAD_T1enc_A_txt :
-    decode_aarch32_instrs_SMUAD_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMULL_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMULL_A1enc_A_txt :
-    decode_aarch32_instrs_SMULL_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SMULL_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SMULL_T1enc_A_txt :
-    decode_aarch32_instrs_SMULL_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SSAT16_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SSAT16_A1enc_A_txt :
-    decode_aarch32_instrs_SSAT16_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SSAT16_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SSAT16_T1enc_A_txt :
-    decode_aarch32_instrs_SSAT16_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SSAT_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SSAT_A1enc_A_txt :
-    decode_aarch32_instrs_SSAT_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SSAT_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SSAT_T1enc_A_txt :
-    decode_aarch32_instrs_SSAT_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SSAX_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SSAX_A1enc_A_txt :
-    decode_aarch32_instrs_SSAX_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SSAX_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SSAX_T1enc_A_txt :
-    decode_aarch32_instrs_SSAX_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SSUB16_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SSUB16_A1enc_A_txt :
-    decode_aarch32_instrs_SSUB16_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SSUB16_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SSUB16_T1enc_A_txt :
-    decode_aarch32_instrs_SSUB16_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SSUB8_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SSUB8_A1enc_A_txt :
-    decode_aarch32_instrs_SSUB8_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SSUB8_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SSUB8_T1enc_A_txt :
-    decode_aarch32_instrs_SSUB8_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_SUB_rr_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_SUB_rr_A1enc_A_txt :
-    decode_aarch32_instrs_SUB_rr_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_UADD16_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_UADD16_A1enc_A_txt :
-    decode_aarch32_instrs_UADD16_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_UADD16_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_UADD16_T1enc_A_txt :
-    decode_aarch32_instrs_UADD16_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_UADD8_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_UADD8_A1enc_A_txt :
-    decode_aarch32_instrs_UADD8_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_UADD8_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_UADD8_T1enc_A_txt :
-    decode_aarch32_instrs_UADD8_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_UASX_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_UASX_A1enc_A_txt :
-    decode_aarch32_instrs_UASX_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_UASX_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_UASX_T1enc_A_txt :
-    decode_aarch32_instrs_UASX_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_UMLAL_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_UMLAL_A1enc_A_txt :
-    decode_aarch32_instrs_UMLAL_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_UMLAL_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_UMLAL_T1enc_A_txt :
-    decode_aarch32_instrs_UMLAL_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_UMULL_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_UMULL_A1enc_A_txt :
-    decode_aarch32_instrs_UMULL_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_UMULL_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_UMULL_T1enc_A_txt :
-    decode_aarch32_instrs_UMULL_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_USAT16_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_USAT16_A1enc_A_txt :
-    decode_aarch32_instrs_USAT16_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_USAT16_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_USAT16_T1enc_A_txt :
-    decode_aarch32_instrs_USAT16_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_USAT_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_USAT_A1enc_A_txt :
-    decode_aarch32_instrs_USAT_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_USAT_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_USAT_T1enc_A_txt :
-    decode_aarch32_instrs_USAT_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_USAX_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_USAX_A1enc_A_txt :
-    decode_aarch32_instrs_USAX_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_USAX_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_USAX_T1enc_A_txt :
-    decode_aarch32_instrs_USAX_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_USUB16_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_USUB16_A1enc_A_txt :
-    decode_aarch32_instrs_USUB16_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_USUB16_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_USUB16_T1enc_A_txt :
-    decode_aarch32_instrs_USUB16_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_USUB8_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_USUB8_A1enc_A_txt :
-    decode_aarch32_instrs_USUB8_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_USUB8_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1067 (maskOf locs.L1067) locs.L1390 (maskOf locs.L1390) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_USUB8_T1enc_A_txt :
-    decode_aarch32_instrs_USUB8_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_DC :
-    FnSummary :=
-  FnSummary.mk locs.L1847 (maskOf locs.L1847) locs.L3210 (maskOf locs.L3210) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_DC :
-    AArch32_DC.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_S1WalkLD :
-    FnSummary :=
-  FnSummary.mk locs.L0921 (maskOf locs.L0921) locs.L1836 (maskOf locs.L1836) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_S1WalkLD :
-    AArch32_S1WalkLD.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_S1WalkSD :
-    FnSummary :=
-  FnSummary.mk locs.L0921 (maskOf locs.L0921) locs.L1849 (maskOf locs.L1849) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_S1WalkSD :
-    AArch32_S1WalkSD.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_S2Translate :
-    FnSummary :=
-  FnSummary.mk locs.L0921 (maskOf locs.L0921) locs.L1768 (maskOf locs.L1768) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_S2Translate :
-    AArch32_S2Translate.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_S1Walk :
-    FnSummary :=
-  FnSummary.mk locs.L0921 (maskOf locs.L0921) locs.L1834 (maskOf locs.L1834) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_S1Walk :
-    AArch64_S1Walk.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def ALUExceptionReturn :
-    FnSummary :=
-  FnSummary.mk locs.L1362 (maskOf locs.L1362) locs.L2081 (maskOf locs.L2081) .true
-    [.undefined, .exceptionTaken, .see, .implDef, .reservedEncoding, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem ALUExceptionReturn :
-    ALUExceptionReturn.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def BFDotAdd :
-    FnSummary :=
-  FnSummary.mk locs.L1796 (maskOf locs.L1796) locs.L2744 (maskOf locs.L2744) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem BFDotAdd :
-    BFDotAdd.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def BFMatMulAdd :
-    FnSummary :=
-  FnSummary.mk locs.L1796 (maskOf locs.L1796) locs.L2744 (maskOf locs.L2744) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem BFMatMulAdd :
-    BFMatMulAdd.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def FPRSqrtStepFused :
-    FnSummary :=
-  FnSummary.mk locs.L1796 (maskOf locs.L1796) locs.L2744 (maskOf locs.L2744) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem FPRSqrtStepFused :
-    FPRSqrtStepFused.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def FPRecipStepFused :
-    FnSummary :=
-  FnSummary.mk locs.L1796 (maskOf locs.L1796) locs.L2744 (maskOf locs.L2744) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem FPRecipStepFused :
-    FPRecipStepFused.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def Halt :
-    FnSummary :=
-  FnSummary.mk locs.L1346 (maskOf locs.L1346) locs.L2056 (maskOf locs.L2056) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem Halt :
-    Halt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def Halt__1 :
-    FnSummary :=
-  FnSummary.mk locs.L1346 (maskOf locs.L1346) locs.L2056 (maskOf locs.L2056) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem Halt__1 :
-    Halt__1.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def Reduce__1 :
-    FnSummary :=
-  FnSummary.mk locs.L1796 (maskOf locs.L1796) locs.L2744 (maskOf locs.L2744) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem Reduce__1 :
-    Reduce__1.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions.Reduce__1
-noncomputable def _unary :
-    FnSummary :=
-  FnSummary.mk locs.L1796 (maskOf locs.L1796) locs.L2744 (maskOf locs.L2744) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions.Reduce__1
-namespace wf.ArmFull.Functions.Reduce__1
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions.Reduce__1 in
-theorem _unary :
-    _unary.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions.Reduce__1
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_ADR_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1084 (maskOf locs.L1084) locs.L2036 (maskOf locs.L2036) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_ADR_Op_A_txt :
-    execute_aarch32_instrs_ADR_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_BLX_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1084 (maskOf locs.L1084) locs.L2036 (maskOf locs.L2036) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_BLX_r_Op_A_txt :
-    execute_aarch32_instrs_BLX_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_BL_i_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1084 (maskOf locs.L1084) locs.L2036 (maskOf locs.L2036) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_BL_i_Op_A_txt :
-    execute_aarch32_instrs_BL_i_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_HLT_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1346 (maskOf locs.L1346) locs.L2056 (maskOf locs.L2056) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_HLT_Op_A_txt :
-    execute_aarch32_instrs_HLT_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_LDRD_i_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1852 (maskOf locs.L1852) locs.L3216 (maskOf locs.L3216) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_LDRD_i_Op_A_txt :
-    execute_aarch32_instrs_LDRD_i_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_LDRD_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1852 (maskOf locs.L1852) locs.L3216 (maskOf locs.L3216) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_LDRD_r_Op_A_txt :
-    execute_aarch32_instrs_LDRD_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_STRD_i_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1852 (maskOf locs.L1852) locs.L3214 (maskOf locs.L3214) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_STRD_i_Op_A_txt :
-    execute_aarch32_instrs_STRD_i_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_STRD_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1852 (maskOf locs.L1852) locs.L3214 (maskOf locs.L3214) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_STRD_r_Op_A_txt :
-    execute_aarch32_instrs_STRD_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_float_convert_int :
-    FnSummary :=
-  FnSummary.mk locs.L1796 (maskOf locs.L1796) locs.L2906 (maskOf locs.L2906) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_float_convert_int :
-    execute_aarch64_instrs_float_convert_int.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_memory_mcpymset_cpy :
-    FnSummary :=
-  FnSummary.mk locs.L1999 (maskOf locs.L1999) locs.L3126 (maskOf locs.L3126) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_memory_mcpymset_cpy :
-    execute_aarch64_instrs_memory_mcpymset_cpy.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_memory_mcpymset_cpyf :
-    FnSummary :=
-  FnSummary.mk locs.L1999 (maskOf locs.L1999) locs.L3126 (maskOf locs.L3126) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_memory_mcpymset_cpyf :
-    execute_aarch64_instrs_memory_mcpymset_cpyf.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_system_exceptions_debug_halt :
-    FnSummary :=
-  FnSummary.mk locs.L1346 (maskOf locs.L1346) locs.L2056 (maskOf locs.L2056) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_system_exceptions_debug_halt :
-    execute_aarch64_instrs_system_exceptions_debug_halt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __DecodeExecute :
-    FnSummary :=
-  FnSummary.mk locs.L3337 (maskOf locs.L3337) locs.L3355 (maskOf locs.L3355) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __DecodeExecute :
-    __DecodeExecute.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __TryDecodeExecute :
-    FnSummary :=
-  FnSummary.mk locs.L3337 (maskOf locs.L3337) locs.L3355 (maskOf locs.L3355) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __TryDecodeExecute :
-    __TryDecodeExecute.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_ReportException :
-    FnSummary :=
-  FnSummary.mk locs.L0940 (maskOf locs.L0940) locs.L1166 (maskOf locs.L1166) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_ReportException :
-    AArch64_ReportException.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_S1TranslateLD :
-    FnSummary :=
-  FnSummary.mk locs.L0926 (maskOf locs.L0926) locs.L2017 (maskOf locs.L2017) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_S1TranslateLD :
-    AArch32_S1TranslateLD.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_S1TranslateSD :
-    FnSummary :=
-  FnSummary.mk locs.L0926 (maskOf locs.L0926) locs.L1858 (maskOf locs.L1858) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_S1TranslateSD :
-    AArch32_S1TranslateSD.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-noncomputable def locs.L0958 : List Loc :=
-  List.append locs.L0950 [(.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF)]
-
-noncomputable def locs.L1083 : List Loc :=
-  List.append locs.L1081 [(.field ._ZA), (.field ._ZT0)]
-
-noncomputable def locs.L1169 : List Loc :=
-  List.append locs.L1148 [(.bBitVec_64 .HCRX_EL2)]
-
-noncomputable def locs.L1238 : List Loc :=
-  List.append locs.L1217 [(.bBitVec_64 .MDSCR_EL1)]
-
-noncomputable def locs.L1240 : List Loc :=
-  List.append locs.L1165 [(.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1)]
-
-noncomputable def locs.L1255 : List Loc :=
-  List.append locs.L1117 [(.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0),
-    (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3)]
-
-noncomputable def locs.L1306 : List Loc :=
-  List.append locs.L1301 [(.bVector_BitVec_64_32 .PMEVCNTR_EL0)]
-
-noncomputable def locs.L1310 : List Loc :=
-  List.append locs.L1301 [(.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1)]
-
-noncomputable def locs.L1317 : List Loc :=
-  List.append locs.L1311 [(.bBitVec_64 .SCTLR2_EL2)]
-
-noncomputable def locs.L1323 : List Loc :=
-  List.append locs.L1301 [(.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.field .PMUEventAccumulator), (.bBitVec_64 .PMCR_EL0)]
-
-noncomputable def locs.L1327 : List Loc :=
-  List.append locs.L1322 [(.field .TSTATE)]
-
-noncomputable def locs.L1328 : List Loc :=
-  List.append locs.L1311 [(.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .SCTLR2_EL2)]
-
-noncomputable def locs.L1333 : List Loc :=
-  List.append locs.L1217 [(.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0),
-    (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR),
-    (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2),
-    (.bBitVec_64 .OSLSR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1),
-    (.bBitVec_32 ._DBGOSLSR), (.bSignal .DBGEN), (.bSignal .SPIDEN), (.bBitVec_32 ._SDER),
-    (.bBitVec_32 .SDCR)]
-
-noncomputable def locs.L1364 : List Loc :=
-  List.append locs.L1359 [(.bBitVec_32 .JMCR)]
-
-noncomputable def locs.L1365 : List Loc :=
-  List.append locs.L1359 [(.bBitVec_32 .JOSCR)]
-
-noncomputable def locs.L1375 : List Loc :=
-  List.append locs.L1359 [(.bBitVec_32 .SP_mon), (.bBitVec_32 .LR_mon)]
-
-noncomputable def locs.L1377 : List Loc :=
-  List.append locs.L1340 [(.bBitVec_32 ._EDSCR2), (.bBitVec_64 .MDSCR_EL1), (.bBitVec_64 .MDCR_EL2),
-    (.bBitVec_64 .MDCR_EL3), (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bBitVec_64 .VTCR_EL2)]
-
-noncomputable def locs.L1399 : List Loc :=
-  List.append locs.L1390 [(.bInt .SEE)]
-
-noncomputable def locs.L1407 : List Loc :=
-  List.append locs.L1382 [(.bBitVec_64 .TCR_EL3), (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .TCR_EL1)]
-
-noncomputable def locs.L1411 : List Loc :=
-  List.append locs.L1403 [(.bBitVec_64 .PMSFCR_EL1), (.bBitVec_8 .SPESampleSubclass)]
-
-noncomputable def locs.L1414 : List Loc :=
-  List.append locs.L1403 [(.bBitVec_64 .PMSICR_EL1), (.bBitVec_64 .PMSIRR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1)]
-
-noncomputable def locs.L1415 : List Loc :=
-  List.append locs.L1075 [(.field .FeatureImpl), (.bBitVec_32 .SCR), (.bBitVec_64 .SCR_EL3),
-    (.bBool .v8Ap0_IMPLEMENTED), (.bBool .v8Ap1_IMPLEMENTED), (.bBool .v8Ap2_IMPLEMENTED),
-    (.bBool .v8Ap3_IMPLEMENTED), (.bBool .v8Ap4_IMPLEMENTED), (.bBool .v8Ap5_IMPLEMENTED),
-    (.bBool .v8Ap6_IMPLEMENTED), (.bBool .v8Ap7_IMPLEMENTED), (.bBool .v8Ap8_IMPLEMENTED),
-    (.bBool .v8Ap9_IMPLEMENTED), (.bBool .v9Ap0_IMPLEMENTED), (.bBool .v9Ap1_IMPLEMENTED),
-    (.bBool .v9Ap2_IMPLEMENTED), (.bBool .v9Ap3_IMPLEMENTED), (.bBool .v9Ap4_IMPLEMENTED),
-    (.bBool .C47_IMPDEF_TRANSACTIONAL_SYSREG_ACCESS), (.bBool .C40_IMPDEF_BOOL_0),
-    (.bBool .C40_IMPDEF_BOOL_1), (.bBool .C40_IMPDEF_BOOL_2), (.bBool .C40_IMPDEF_BOOL_3),
-    (.bBool .C40_IMPDEF_BOOL_4), (.bBool .C40_IMPDEF_BOOL_5), (.bBool .C40_IMPDEF_BOOL_6),
-    (.bBool .C40_IMPDEF_BOOL_9), (.bBool .C40_IMPDEF_BOOL_11), (.bBool .FEAT_FP16_IMPLEMENTED),
-    (.bBool .__highest_el_aarch32), (.bBool .FEAT_VMID16_IMPLEMENTED),
-    (.bBool .FEAT_SHA1_IMPLEMENTED), (.bBool .FEAT_SHA256_IMPLEMENTED),
-    (.bBool .FEAT_AES_IMPLEMENTED), (.bBool .FEAT_PMULL_IMPLEMENTED),
-    (.bBool .FEAT_SHA512_IMPLEMENTED), (.bBool .FEAT_SHA3_IMPLEMENTED),
-    (.bBool .FEAT_SM3_IMPLEMENTED), (.bBool .FEAT_SM4_IMPLEMENTED),
-    (.bBool .__cpy_mops_option_a_supported), (.bBool .__cpyf_mops_option_a_supported),
-    (.bBool .__set_mops_option_a_supported), (.bBool .__setg_mops_option_a_supported),
-    (.bBool .FEAT_PMUv3_TH_IMPLEMENTED), (.bBool .FEAT_NV_IMPLEMENTED),
-    (.bBool .FEAT_NV2_IMPLEMENTED), (.bBool .__apply_effective_shareability),
-    (.bBool .FEAT_MPAM_IMPLEMENTED), (.bBitVec_4 .__mpam_major), (.bBitVec_4 .__mpam_frac),
-    (.bBool .__empam_sdeflt_implemented), (.bBool .__empam_force_ns_implemented),
-    (.bBool .__empam_force_ns_RAO), (.bBool .__empam_tidr_implemented),
-    (.bBool .FEAT_AA32HPD_IMPLEMENTED), (.bBool .FEAT_EPAC_IMPLEMENTED),
-    (.bBitVec_4 .__mte_implemented), (.bBool .FEAT_MTE4_IMPLEMENTED),
-    (.bBool .FEAT_MTE_STORE_ONLY_IMPLEMENTED), (.bBool .FEAT_CLRBHB_IMPLEMENTED),
-    (.bBool .FEAT_RNG_IMPLEMENTED), (.bBool .FEAT_SME_IMPLEMENTED), (.bBool .__sme_only),
-    (.bBool .__has_sme_priority_control), (.bBool .FEAT_SME_FA64_IMPLEMENTED),
-    (.bBool .FEAT_BRBE_IMPLEMENTED), (.bBool .__isb_is_branch), (.bBool .FEAT_BRBEv1p1_IMPLEMENTED),
-    (.bBool .FEAT_LPA2_IMPLEMENTED), (.bBool .FEAT_D128_IMPLEMENTED),
-    (.bBool .FEAT_LVA3_IMPLEMENTED), (.bBool .FEAT_S1PIE_IMPLEMENTED),
-    (.bBool .FEAT_S1POE_IMPLEMENTED), (.bBool .FEAT_S2PIE_IMPLEMENTED),
-    (.bBool .FEAT_S2POE_IMPLEMENTED), (.bBool .FEAT_THE_IMPLEMENTED),
-    (.bBool .FEAT_LSE128_IMPLEMENTED), (.bBool .FEAT_SYSREG128_IMPLEMENTED),
-    (.bBool .FEAT_SYSINSTR128_IMPLEMENTED), (.bBool .FEAT_TCR2_IMPLEMENTED),
-    (.bBool .FEAT_SCTLR2_IMPLEMENTED), (.bBool .FEAT_PAN3_IMPLEMENTED),
-    (.bBool .FEAT_MTE3_IMPLEMENTED), (.bBool .FEAT_MTE_PERM_IMPLEMENTED),
-    (.bBool .FEAT_LS64_IMPLEMENTED), (.bBool .FEAT_LS64_V_IMPLEMENTED),
-    (.bBool .FEAT_LS64_ACCDATA_IMPLEMENTED), (.bBool .__feat_rpres), (.bBool .FEAT_RME_IMPLEMENTED),
-    (.bBool .FEAT_WFxT_IMPLEMENTED), (.bBool .FEAT_PACQARMA3_IMPLEMENTED),
-    (.bBool .FEAT_PACQARMA5_IMPLEMENTED), (.bBool .FEAT_PACIMP_IMPLEMENTED),
-    (.bBool .FEAT_CONSTPACFIELD_IMPLEMENTED), (.bBool .FEAT_CNTSC_IMPLEMENTED),
-    (.bBool .FEAT_MTE_CANONICAL_TAGS_IMPLEMENTED), (.bBitVec_64 .HCR_EL2), (.bBitVec_64 .SCTLR_EL3),
-    (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL1), (.bBitVec_64 .GCR_EL1)]
-
-noncomputable def locs.L1419 : List Loc :=
-  List.append locs.L1308 [(.bBitVec_32 .SCR), (.bBitVec_64 .HCR_EL2), (.bBitVec_64 .TCR_EL2),
-    (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2),
-    (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR), (.bBitVec_128 .TTBR1_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TTBR0_S),
-    (.bBitVec_64 .TTBR0_NS), (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S),
-    (.bBitVec_64 .TTBR1_NS), (.bBitVec_128 ._TTBR1_EL1), (.bBitVec_64 .TCR2_EL1),
-    (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1),
-    (.bBitVec_64 .SCTLR_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1)]
-
-noncomputable def locs.L1435 : List Loc :=
-  List.append locs.L1390 [(.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bBitVec_32 ._HCR)]
-
-noncomputable def locs.L1436 : List Loc :=
-  List.append locs.L1058 [(.field .Branchtypetaken), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bBitVec_2 .SPESampleClass), (.bBitVec_8 .SPESampleSubclass), (.field .SPESampleOpType),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bInt .__last_cycle_count), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_WATCHPOINTS),
-    (.bInt .NUM_BREAKPOINTS), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.field .PMUEventAccumulator), (.bBool .__last_branch_valid), (.bBitVec_64 .BRBFCR_EL1),
-    (.field .__BranchTaken), (.field ._PC), (.bBitVec_32 ._DSPSR2),
-    (.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1)), (.field .SP_EL0), (.field .SP_EL1),
-    (.field .SP_EL2), (.field .SP_EL3), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6),
-    (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17),
-    (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27),
-    (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6),
-    (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bBitVec_64 .ICC_PMR_EL1), (.bBitVec_64 .GCSPR_EL0), (.bBitVec_64 .GCSPR_EL1),
-    (.bBitVec_64 .GCSPR_EL2), (.bBitVec_64 .GCSPR_EL3), (.field .FPCR), (.field .FPSR),
-    (.field .TSTATE), (.bBitVec_32 .EDESR)]
-
-noncomputable def locs.L1656 : List Loc :=
-  List.append locs.L0931 [.nzcv, (.pstate .D), (.pstate .A), (.pstate .I), (.pstate .F),
-    (.pstate .EXLOCK), (.pstate .PAN), (.pstate .UAO), (.pstate .DIT), (.pstate .TCO),
-    (.pstate .PM), (.pstate .PPEND), (.pstate .BTYPE), (.pstate .ZA), (.pstate .SM),
-    (.pstate .ALLINT), (.pstate .SS), (.pstate .IL), (.pstate .EL), (.pstate .nRW), (.pstate .SP),
-    (.pstate .Q), (.pstate .GE), (.pstate .SSBS), (.pstate .IT), (.pstate .J), (.pstate .T),
-    (.pstate .E), (.pstate .M), (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL2), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.gpr (.mk 0 ArmFull.Register.R0._proof_1)),
-    (.gpr (.mk 1 ArmFull.Register.R1._proof_1)), (.gpr (.mk 2 ArmFull.Register.R2._proof_1)),
-    (.gpr (.mk 3 ArmFull.Register.R3._proof_1)), (.gpr (.mk 4 ArmFull.Register.R4._proof_1)),
-    (.gpr (.mk 5 ArmFull.Register.R5._proof_1)), (.gpr (.mk 6 ArmFull.Register.R6._proof_1)),
-    (.gpr (.mk 7 ArmFull.Register.R7._proof_1)), (.gpr (.mk 8 ArmFull.Register.R8._proof_1)),
-    (.gpr (.mk 9 ArmFull.Register.R9._proof_1)), (.gpr (.mk 10 ArmFull.Register.R10._proof_1)),
-    (.gpr (.mk 11 ArmFull.Register.R11._proof_1)), (.gpr (.mk 12 ArmFull.Register.R12._proof_1)),
-    (.gpr (.mk 13 ArmFull.Register.R13._proof_1)), (.gpr (.mk 14 ArmFull.Register.R14._proof_1)),
-    (.gpr (.mk 15 ArmFull.Register.R15._proof_1)), (.gpr (.mk 16 ArmFull.Register.R16._proof_1)),
-    (.gpr (.mk 17 ArmFull.Register.R17._proof_1)), (.gpr (.mk 18 ArmFull.Register.R18._proof_1)),
-    (.gpr (.mk 19 ArmFull.Register.R19._proof_1)), (.gpr (.mk 20 ArmFull.Register.R20._proof_1)),
-    (.gpr (.mk 21 ArmFull.Register.R21._proof_1)), (.gpr (.mk 22 ArmFull.Register.R22._proof_1)),
-    (.gpr (.mk 23 ArmFull.Register.R23._proof_1)), (.gpr (.mk 24 ArmFull.Register.R24._proof_1)),
-    (.gpr (.mk 25 ArmFull.Register.R25._proof_1)), (.gpr (.mk 26 ArmFull.Register.R26._proof_1)),
-    (.gpr (.mk 27 ArmFull.Register.R27._proof_1)), (.gpr (.mk 28 ArmFull.Register.R28._proof_1)),
-    (.gpr (.mk 29 ArmFull.Register.R29._proof_1)), (.gpr (.mk 30 ArmFull.Register.R30._proof_1)),
-    (.bBitVec_32 .SP_mon), (.bBitVec_32 .LR_mon), (.bBitVec_64 .DLR_EL0), (.bBitVec_32 ._DLR),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 ._DSPSR), (.bBitVec_64 .MDCCSR_EL0),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_32 .SCR), (.field .Branchtypetaken),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bBitVec_2 .SPESampleClass),
-    (.bBitVec_8 .SPESampleSubclass), (.field .SPESampleOpType), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bInt .__last_cycle_count),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_WATCHPOINTS), (.bInt .NUM_BREAKPOINTS),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0),
-    (.bBitVec_64 .PMOVSCLR_EL0), (.field .PMUEventAccumulator), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBFCR_EL1), (.field .__BranchTaken), (.field ._PC), (.bBitVec_32 ._DSPSR2),
-    (.field .SP_EL0), (.field .SP_EL1), (.field .SP_EL2), (.field .SP_EL3), (.z 0), (.z 1), (.z 2),
-    (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13),
-    (.z 14), (.z 15), (.z 16), (.z 17), (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23),
-    (.z 24), (.z 25), (.z 26), (.z 27), (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2),
-    (.p 3), (.p 4), (.p 5), (.p 6), (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13),
-    (.p 14), (.p 15), (.field ._FFR), (.bBitVec_64 .ICC_PMR_EL1), (.bBitVec_64 .GCSPR_EL0),
-    (.bBitVec_64 .GCSPR_EL1), (.bBitVec_64 .GCSPR_EL2), (.bBitVec_64 .GCSPR_EL3), (.field .FPCR),
-    (.field .FPSR), (.field .TSTATE), (.bBitVec_32 .EDESR), (.bBitVec_64 .ESR_EL2),
-    (.bBitVec_32 ._HSR), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_32 ._HDFAR),
-    (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._ELR_hyp), (.bBitVec_64 .MDSCR_EL1),
-    (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext)]
-
-noncomputable def locs.L1758 : List Loc :=
-  List.append locs.L1734 [(.bBitVec_32 .SCR)]
-
-noncomputable def locs.L1767 : List Loc :=
-  List.append locs.L0945 [.nzcv, (.pstate .D), (.pstate .A), (.pstate .I), (.pstate .F),
-    (.pstate .EXLOCK), (.pstate .PAN), (.pstate .UAO), (.pstate .DIT), (.pstate .TCO),
-    (.pstate .PM), (.pstate .PPEND), (.pstate .BTYPE), (.pstate .ZA), (.pstate .SM),
-    (.pstate .ALLINT), (.pstate .SS), (.pstate .IL), (.pstate .EL), (.pstate .nRW), (.pstate .SP),
-    (.pstate .Q), (.pstate .GE), (.pstate .SSBS), (.pstate .IT), (.pstate .J), (.pstate .T),
-    (.pstate .E), (.pstate .M), (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL2), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.gpr (.mk 0 ArmFull.Register.R0._proof_1)),
-    (.gpr (.mk 1 ArmFull.Register.R1._proof_1)), (.gpr (.mk 2 ArmFull.Register.R2._proof_1)),
-    (.gpr (.mk 3 ArmFull.Register.R3._proof_1)), (.gpr (.mk 4 ArmFull.Register.R4._proof_1)),
-    (.gpr (.mk 5 ArmFull.Register.R5._proof_1)), (.gpr (.mk 6 ArmFull.Register.R6._proof_1)),
-    (.gpr (.mk 7 ArmFull.Register.R7._proof_1)), (.gpr (.mk 8 ArmFull.Register.R8._proof_1)),
-    (.gpr (.mk 9 ArmFull.Register.R9._proof_1)), (.gpr (.mk 10 ArmFull.Register.R10._proof_1)),
-    (.gpr (.mk 11 ArmFull.Register.R11._proof_1)), (.gpr (.mk 12 ArmFull.Register.R12._proof_1)),
-    (.gpr (.mk 13 ArmFull.Register.R13._proof_1)), (.gpr (.mk 14 ArmFull.Register.R14._proof_1)),
-    (.gpr (.mk 15 ArmFull.Register.R15._proof_1)), (.gpr (.mk 16 ArmFull.Register.R16._proof_1)),
-    (.gpr (.mk 17 ArmFull.Register.R17._proof_1)), (.gpr (.mk 18 ArmFull.Register.R18._proof_1)),
-    (.gpr (.mk 19 ArmFull.Register.R19._proof_1)), (.gpr (.mk 20 ArmFull.Register.R20._proof_1)),
-    (.gpr (.mk 21 ArmFull.Register.R21._proof_1)), (.gpr (.mk 22 ArmFull.Register.R22._proof_1)),
-    (.gpr (.mk 23 ArmFull.Register.R23._proof_1)), (.gpr (.mk 24 ArmFull.Register.R24._proof_1)),
-    (.gpr (.mk 25 ArmFull.Register.R25._proof_1)), (.gpr (.mk 26 ArmFull.Register.R26._proof_1)),
-    (.gpr (.mk 27 ArmFull.Register.R27._proof_1)), (.gpr (.mk 28 ArmFull.Register.R28._proof_1)),
-    (.gpr (.mk 29 ArmFull.Register.R29._proof_1)), (.gpr (.mk 30 ArmFull.Register.R30._proof_1)),
-    (.bBitVec_32 .SP_mon), (.bBitVec_32 .LR_mon), (.bBitVec_64 .DLR_EL0), (.bBitVec_32 ._DLR),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 ._DSPSR), (.bBitVec_64 .MDCCSR_EL0),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_32 .SCR), (.field .Branchtypetaken),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bBitVec_2 .SPESampleClass),
-    (.bBitVec_8 .SPESampleSubclass), (.field .SPESampleOpType), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bInt .__last_cycle_count),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_WATCHPOINTS), (.bInt .NUM_BREAKPOINTS),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0),
-    (.bBitVec_64 .PMOVSCLR_EL0), (.field .PMUEventAccumulator), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBFCR_EL1), (.field .__BranchTaken), (.field ._PC), (.bBitVec_32 ._DSPSR2),
-    (.field .SP_EL0), (.field .SP_EL1), (.field .SP_EL2), (.field .SP_EL3), (.z 0), (.z 1), (.z 2),
-    (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13),
-    (.z 14), (.z 15), (.z 16), (.z 17), (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23),
-    (.z 24), (.z 25), (.z 26), (.z 27), (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2),
-    (.p 3), (.p 4), (.p 5), (.p 6), (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13),
-    (.p 14), (.p 15), (.field ._FFR), (.bBitVec_64 .ICC_PMR_EL1), (.bBitVec_64 .GCSPR_EL0),
-    (.bBitVec_64 .GCSPR_EL1), (.bBitVec_64 .GCSPR_EL2), (.bBitVec_64 .GCSPR_EL3), (.field .FPCR),
-    (.field .FPSR), (.field .TSTATE), (.bBitVec_32 .EDESR), (.bBitVec_64 .ESR_EL2),
-    (.bBitVec_32 ._HSR), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._ELR_hyp), (.bBitVec_64 .MDSCR_EL1),
-    (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext)]
-
-noncomputable def locs.L1819 : List Loc :=
-  List.append locs.L1759 [(.bVector_BitVec_64_32 ._Dclone), (.bBitVec_64 .FPEXC32_EL2),
-    (.bBitVec_32 ._FPEXC), (.bInt .SEE)]
-
-noncomputable def locs.L1826 : List Loc :=
-  List.append locs.L0945 [.nzcv, (.pstate .D), (.pstate .A), (.pstate .I), (.pstate .F),
-    (.pstate .EXLOCK), (.pstate .PAN), (.pstate .UAO), (.pstate .DIT), (.pstate .TCO),
-    (.pstate .PM), (.pstate .PPEND), (.pstate .BTYPE), (.pstate .ZA), (.pstate .SM),
-    (.pstate .ALLINT), (.pstate .SS), (.pstate .IL), (.pstate .EL), (.pstate .nRW), (.pstate .SP),
-    (.pstate .Q), (.pstate .GE), (.pstate .SSBS), (.pstate .IT), (.pstate .J), (.pstate .T),
-    (.pstate .E), (.pstate .M), (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL2), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.gpr (.mk 0 ArmFull.Register.R0._proof_1)),
-    (.gpr (.mk 1 ArmFull.Register.R1._proof_1)), (.gpr (.mk 2 ArmFull.Register.R2._proof_1)),
-    (.gpr (.mk 3 ArmFull.Register.R3._proof_1)), (.gpr (.mk 4 ArmFull.Register.R4._proof_1)),
-    (.gpr (.mk 5 ArmFull.Register.R5._proof_1)), (.gpr (.mk 6 ArmFull.Register.R6._proof_1)),
-    (.gpr (.mk 7 ArmFull.Register.R7._proof_1)), (.gpr (.mk 8 ArmFull.Register.R8._proof_1)),
-    (.gpr (.mk 9 ArmFull.Register.R9._proof_1)), (.gpr (.mk 10 ArmFull.Register.R10._proof_1)),
-    (.gpr (.mk 11 ArmFull.Register.R11._proof_1)), (.gpr (.mk 12 ArmFull.Register.R12._proof_1)),
-    (.gpr (.mk 13 ArmFull.Register.R13._proof_1)), (.gpr (.mk 14 ArmFull.Register.R14._proof_1)),
-    (.gpr (.mk 15 ArmFull.Register.R15._proof_1)), (.gpr (.mk 16 ArmFull.Register.R16._proof_1)),
-    (.gpr (.mk 17 ArmFull.Register.R17._proof_1)), (.gpr (.mk 18 ArmFull.Register.R18._proof_1)),
-    (.gpr (.mk 19 ArmFull.Register.R19._proof_1)), (.gpr (.mk 20 ArmFull.Register.R20._proof_1)),
-    (.gpr (.mk 21 ArmFull.Register.R21._proof_1)), (.gpr (.mk 22 ArmFull.Register.R22._proof_1)),
-    (.gpr (.mk 23 ArmFull.Register.R23._proof_1)), (.gpr (.mk 24 ArmFull.Register.R24._proof_1)),
-    (.gpr (.mk 25 ArmFull.Register.R25._proof_1)), (.gpr (.mk 26 ArmFull.Register.R26._proof_1)),
-    (.gpr (.mk 27 ArmFull.Register.R27._proof_1)), (.gpr (.mk 28 ArmFull.Register.R28._proof_1)),
-    (.gpr (.mk 29 ArmFull.Register.R29._proof_1)), (.gpr (.mk 30 ArmFull.Register.R30._proof_1)),
-    (.bBitVec_32 .SP_mon), (.bBitVec_32 .LR_mon), (.bBitVec_64 .DLR_EL0), (.bBitVec_32 ._DLR),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 ._DSPSR), (.bBitVec_64 .MDCCSR_EL0),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_32 .SCR), (.field .Branchtypetaken),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bBitVec_2 .SPESampleClass),
-    (.bBitVec_8 .SPESampleSubclass), (.field .SPESampleOpType), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bInt .__last_cycle_count),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_WATCHPOINTS), (.bInt .NUM_BREAKPOINTS),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0),
-    (.bBitVec_64 .PMOVSCLR_EL0), (.field .PMUEventAccumulator), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBFCR_EL1), (.field .__BranchTaken), (.field ._PC), (.bBitVec_32 ._DSPSR2),
-    (.field .SP_EL0), (.field .SP_EL1), (.field .SP_EL2), (.field .SP_EL3), (.z 0), (.z 1), (.z 2),
-    (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13),
-    (.z 14), (.z 15), (.z 16), (.z 17), (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23),
-    (.z 24), (.z 25), (.z 26), (.z 27), (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2),
-    (.p 3), (.p 4), (.p 5), (.p 6), (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13),
-    (.p 14), (.p 15), (.field ._FFR), (.bBitVec_64 .ICC_PMR_EL1), (.bBitVec_64 .GCSPR_EL0),
-    (.bBitVec_64 .GCSPR_EL1), (.bBitVec_64 .GCSPR_EL2), (.bBitVec_64 .GCSPR_EL3), (.field .FPCR),
-    (.field .FPSR), (.field .TSTATE), (.bBitVec_32 .EDESR), (.bBitVec_64 .ESR_EL2),
-    (.bBitVec_32 ._HSR), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._ELR_hyp), (.bBitVec_64 .ESR_EL3),
-    (.bBitVec_64 .PFAR_EL1), (.bBitVec_64 .PFAR_EL2), (.bBitVec_64 .MFAR_EL3),
-    (.bBitVec_64 .FAR_EL3), (.bBitVec_64 .ELR_EL1), (.bBitVec_64 .ELR_EL3), (.field ._ZA),
-    (.field .BTypeNext)]
-
-noncomputable def locs.L1828 : List Loc :=
-  List.append locs.L1632 [(.bBitVec_32 ._DFSR_NS), (.bBitVec_32 .DFSR_S), (.bBitVec_32 ._HDFAR),
-    (.bBitVec_32 ._DFAR_S), (.bBitVec_32 ._DFAR_NS), (.bBitVec_64 .HCR_EL2), (.bBitVec_32 ._HCR),
-    (.bBitVec_32 ._HSR), (.bBitVec_32 ._HPFAR), (.bBitVec_32 ._HIFAR), (.bBitVec_32 ._ELR_hyp),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_32 ._IFSR_NS), (.bBitVec_32 .IFSR_S)]
-
-noncomputable def locs.L1967 : List Loc :=
-  List.append locs.L1378 [(.bBitVec_64 .ESR_EL1), (.bBitVec_64 .ESR_EL2), (.bBitVec_64 .ESR_EL3),
-    (.bBitVec_64 .PFAR_EL1), (.bBitVec_64 .PFAR_EL2), (.bBitVec_64 .MFAR_EL3),
-    (.bBitVec_64 .FAR_EL1), (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .FAR_EL3),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL2), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bBitVec_64 .ELR_EL1),
-    (.bBitVec_64 .ELR_EL2), (.bBitVec_64 .ELR_EL3), (.field ._ZA), (.field .BTypeNext),
-    (.bBitVec_32 ._HIFAR), (.bBitVec_32 ._IFAR_S), (.bBitVec_64 .IFSR32_EL2),
-    (.bBitVec_32 ._IFSR_NS), (.bBitVec_32 .IFSR_S), (.bBitVec_32 ._IFAR_NS), (.bBitVec_32 .SCR),
-    (.bBitVec_32 ._HSR), (.bBitVec_32 ._HPFAR), (.bBitVec_32 ._HDFAR), (.bBitVec_32 ._ELR_hyp),
-    (.bBitVec_64 .MDSCR_EL1), (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._DFAR_S), (.bBitVec_32 ._DFSR_NS), (.bBitVec_32 .DFSR_S), (.bBitVec_32 ._DFAR_NS),
-    (.bBool .InGuardedPage), (.bOption_InterruptID .__GIC_Pending),
-    (.bOption_InterruptID .__GIC_Active), (.bBitVec_32 .GICC_CTLR), (.bBitVec_64 .EDWAR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBool .SPESampleSubclassValid), (.bBool .SPESampleInstIsNV2), (.bInt .SEE)]
-
-noncomputable def locs.L2012 : List Loc :=
-  List.append locs.L1378 [(.bBool .InGuardedPage), (.bOption_InterruptID .__GIC_Pending),
-    (.bOption_InterruptID .__GIC_Active), (.bBitVec_32 .GICC_CTLR), (.bBitVec_64 .EDWAR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBitVec_64 .ESR_EL1), (.bBitVec_64 .ESR_EL2), (.bBitVec_64 .ESR_EL3), (.bBitVec_64 .PFAR_EL1),
-    (.bBitVec_64 .PFAR_EL2), (.bBitVec_64 .MFAR_EL3), (.bBitVec_64 .FAR_EL1),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .FAR_EL3), (.bBitVec_64 .HPFAR_EL2),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq),
-    (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und),
-    (.bBitVec_64 .SPSR_EL3), (.bBitVec_64 .ELR_EL1), (.bBitVec_64 .ELR_EL2), (.bBitVec_64 .ELR_EL3),
-    (.field ._ZA), (.field .BTypeNext), (.bBitVec_32 ._HIFAR), (.bBitVec_32 ._IFAR_S),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_32 ._IFSR_NS), (.bBitVec_32 .IFSR_S),
-    (.bBitVec_32 ._IFAR_NS), (.bBitVec_32 .SCR), (.bBitVec_32 ._HSR), (.bBitVec_32 ._HPFAR),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_32 ._ELR_hyp), (.bBitVec_64 .MDSCR_EL1),
-    (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._DFAR_S),
-    (.bBitVec_32 ._DFSR_NS), (.bBitVec_32 .DFSR_S), (.bBitVec_32 ._DFAR_NS),
-    (.bBool .SPESampleSubclassValid), (.bBool .SPESampleInstIsNV2), (.bBitVec_64 .DBGDTRTX_EL0),
-    (.bBitVec_32 ._DBGDTRTXint), (.bInt .SEE)]
-
-noncomputable def locs.L2016 : List Loc :=
-  List.append locs.L1378 [(.bBitVec_64 .ESR_EL1), (.bBitVec_64 .ESR_EL2), (.bBitVec_64 .ESR_EL3),
-    (.bBitVec_64 .PFAR_EL1), (.bBitVec_64 .PFAR_EL2), (.bBitVec_64 .MFAR_EL3),
-    (.bBitVec_64 .FAR_EL1), (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .FAR_EL3),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL2), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bBitVec_64 .ELR_EL1),
-    (.bBitVec_64 .ELR_EL2), (.bBitVec_64 .ELR_EL3), (.field ._ZA), (.field .BTypeNext),
-    (.bBitVec_32 ._HIFAR), (.bBitVec_32 ._IFAR_S), (.bBitVec_64 .IFSR32_EL2),
-    (.bBitVec_32 ._IFSR_NS), (.bBitVec_32 .IFSR_S), (.bBitVec_32 ._IFAR_NS), (.bBitVec_32 .SCR),
-    (.bBitVec_32 ._HSR), (.bBitVec_32 ._HPFAR), (.bBitVec_32 ._HDFAR), (.bBitVec_32 ._ELR_hyp),
-    (.bBitVec_64 .MDSCR_EL1), (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._DFAR_S), (.bBitVec_32 ._DFSR_NS), (.bBitVec_32 .DFSR_S), (.bBitVec_32 ._DFAR_NS),
-    (.bBool .InGuardedPage), (.bOption_InterruptID .__GIC_Pending),
-    (.bOption_InterruptID .__GIC_Active), (.bBitVec_32 .GICC_CTLR), (.bBitVec_64 .EDWAR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBool .SPESampleSubclassValid), (.bBool .SPESampleInstIsNV2), (.bBool .IsWFEsleep),
-    (.bBitVec_32 ._DormantCtlReg), (.bBool .IsWFIsleep), (.bInt .SEE)]
-
-noncomputable def locs.L2035 : List Loc :=
-  List.append locs.L1390 [(.bBitVec_64 .TCR_EL1), (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .TCR_EL3),
-    (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bBitVec_64 .BRBFCR_EL1),
-    (.bBitVec_64 .BRBCR_EL2), (.bBitVec_64 .BRBCR_EL1), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bInt .NUM_BREAKPOINTS),
-    (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS),
-    (.bInt .__max_implemented_sveveclen), (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size),
-    (.bInt .__block_bbm_implemented), (.bInt .__has_sve_extended_bf16),
-    (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2),
-    (.bBitVec_32 ._SDER), (.bSignal .DBGEN), (.bSignal .NIDEN), (.bSignal .SPIDEN),
-    (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR),
-    (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator), (.field .TSTATE)]
-
-noncomputable def locs.L2040 : List Loc :=
-  List.append locs.L1075 [(.field .FeatureImpl), (.bBitVec_32 .SCR), (.bBitVec_64 .SCR_EL3),
-    (.bBool .v8Ap0_IMPLEMENTED), (.bBool .v8Ap1_IMPLEMENTED), (.bBool .v8Ap2_IMPLEMENTED),
-    (.bBool .v8Ap3_IMPLEMENTED), (.bBool .v8Ap4_IMPLEMENTED), (.bBool .v8Ap5_IMPLEMENTED),
-    (.bBool .v8Ap6_IMPLEMENTED), (.bBool .v8Ap7_IMPLEMENTED), (.bBool .v8Ap8_IMPLEMENTED),
-    (.bBool .v8Ap9_IMPLEMENTED), (.bBool .v9Ap0_IMPLEMENTED), (.bBool .v9Ap1_IMPLEMENTED),
-    (.bBool .v9Ap2_IMPLEMENTED), (.bBool .v9Ap3_IMPLEMENTED), (.bBool .v9Ap4_IMPLEMENTED),
-    (.bBool .C47_IMPDEF_TRANSACTIONAL_SYSREG_ACCESS), (.bBool .C40_IMPDEF_BOOL_0),
-    (.bBool .C40_IMPDEF_BOOL_1), (.bBool .C40_IMPDEF_BOOL_2), (.bBool .C40_IMPDEF_BOOL_3),
-    (.bBool .C40_IMPDEF_BOOL_4), (.bBool .C40_IMPDEF_BOOL_5), (.bBool .C40_IMPDEF_BOOL_6),
-    (.bBool .C40_IMPDEF_BOOL_9), (.bBool .C40_IMPDEF_BOOL_11), (.bBool .FEAT_FP16_IMPLEMENTED),
-    (.bBool .__highest_el_aarch32), (.bBool .FEAT_VMID16_IMPLEMENTED),
-    (.bBool .FEAT_SHA1_IMPLEMENTED), (.bBool .FEAT_SHA256_IMPLEMENTED),
-    (.bBool .FEAT_AES_IMPLEMENTED), (.bBool .FEAT_PMULL_IMPLEMENTED),
-    (.bBool .FEAT_SHA512_IMPLEMENTED), (.bBool .FEAT_SHA3_IMPLEMENTED),
-    (.bBool .FEAT_SM3_IMPLEMENTED), (.bBool .FEAT_SM4_IMPLEMENTED),
-    (.bBool .__cpy_mops_option_a_supported), (.bBool .__cpyf_mops_option_a_supported),
-    (.bBool .__set_mops_option_a_supported), (.bBool .__setg_mops_option_a_supported),
-    (.bBool .FEAT_PMUv3_TH_IMPLEMENTED), (.bBool .FEAT_NV_IMPLEMENTED),
-    (.bBool .FEAT_NV2_IMPLEMENTED), (.bBool .__apply_effective_shareability),
-    (.bBool .FEAT_MPAM_IMPLEMENTED), (.bBitVec_4 .__mpam_major), (.bBitVec_4 .__mpam_frac),
-    (.bBool .__empam_sdeflt_implemented), (.bBool .__empam_force_ns_implemented),
-    (.bBool .__empam_force_ns_RAO), (.bBool .__empam_tidr_implemented),
-    (.bBool .FEAT_AA32HPD_IMPLEMENTED), (.bBool .FEAT_EPAC_IMPLEMENTED),
-    (.bBitVec_4 .__mte_implemented), (.bBool .FEAT_MTE4_IMPLEMENTED),
-    (.bBool .FEAT_MTE_STORE_ONLY_IMPLEMENTED), (.bBool .FEAT_CLRBHB_IMPLEMENTED),
-    (.bBool .FEAT_RNG_IMPLEMENTED), (.bBool .FEAT_SME_IMPLEMENTED), (.bBool .__sme_only),
-    (.bBool .__has_sme_priority_control), (.bBool .FEAT_SME_FA64_IMPLEMENTED),
-    (.bBool .FEAT_BRBE_IMPLEMENTED), (.bBool .__isb_is_branch), (.bBool .FEAT_BRBEv1p1_IMPLEMENTED),
-    (.bBool .FEAT_LPA2_IMPLEMENTED), (.bBool .FEAT_D128_IMPLEMENTED),
-    (.bBool .FEAT_LVA3_IMPLEMENTED), (.bBool .FEAT_S1PIE_IMPLEMENTED),
-    (.bBool .FEAT_S1POE_IMPLEMENTED), (.bBool .FEAT_S2PIE_IMPLEMENTED),
-    (.bBool .FEAT_S2POE_IMPLEMENTED), (.bBool .FEAT_THE_IMPLEMENTED),
-    (.bBool .FEAT_LSE128_IMPLEMENTED), (.bBool .FEAT_SYSREG128_IMPLEMENTED),
-    (.bBool .FEAT_SYSINSTR128_IMPLEMENTED), (.bBool .FEAT_TCR2_IMPLEMENTED),
-    (.bBool .FEAT_SCTLR2_IMPLEMENTED), (.bBool .FEAT_PAN3_IMPLEMENTED),
-    (.bBool .FEAT_MTE3_IMPLEMENTED), (.bBool .FEAT_MTE_PERM_IMPLEMENTED),
-    (.bBool .FEAT_LS64_IMPLEMENTED), (.bBool .FEAT_LS64_V_IMPLEMENTED),
-    (.bBool .FEAT_LS64_ACCDATA_IMPLEMENTED), (.bBool .__feat_rpres), (.bBool .FEAT_RME_IMPLEMENTED),
-    (.bBool .FEAT_WFxT_IMPLEMENTED), (.bBool .FEAT_PACQARMA3_IMPLEMENTED),
-    (.bBool .FEAT_PACQARMA5_IMPLEMENTED), (.bBool .FEAT_PACIMP_IMPLEMENTED),
-    (.bBool .FEAT_CONSTPACFIELD_IMPLEMENTED), (.bBool .FEAT_CNTSC_IMPLEMENTED),
-    (.bBool .FEAT_MTE_CANONICAL_TAGS_IMPLEMENTED), (.bBitVec_64 .HCR_EL2), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .SMCR_EL1),
-    (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3), (.bInt .__max_implemented_sveveclen),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.z 0), (.z 1), (.z 2),
-    (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13),
-    (.z 14), (.z 15), (.z 16), (.z 17), (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23),
-    (.z 24), (.z 25), (.z 26), (.z 27), (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2),
-    (.p 3), (.p 4), (.p 5), (.p 6), (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13),
-    (.p 14), (.p 15), (.field ._FFR), (.field .TSTATE), (.bBitVec_64 .ICC_PMR_EL1),
-    (.bBitVec_64 .GCSPR_EL0), (.bBitVec_64 .GCSPR_EL1), (.bBitVec_64 .GCSPR_EL2),
-    (.bBitVec_64 .GCSPR_EL3), (.field .FPCR), (.field .FPSR)]
-
-noncomputable def locs.L2067 : List Loc :=
-  List.append locs.L1300 [(.bSignal .DBGEN), (.bSignal .SPIDEN), (.bSignal .RLPIDEN),
-    (.bSignal .RTPIDEN), (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_32 ._EDSCR2), (.bVector_BitVec_64_64 .DBGWCR_EL1), (.field ._PC),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bBitVec_64 .VTCR_EL2), (.bVector_BitVec_64_64 .DBGWVR_EL1),
-    (.bBitVec_64 .DLR_EL0), (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1),
-    (.bBitVec_64 .BRBCR_EL2), (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .TCR_EL1),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR),
-    (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0),
-    (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR),
-    (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0),
-    (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR),
-    (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.field .TSTATE), (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR)]
-
-noncomputable def locs.L2070 : List Loc :=
-  List.append locs.L0965 [(.bOption_InterruptID .__GIC_Active), (.bBitVec_32 .SCR),
-    (.bBitVec_64 .SCR_EL3), (.bBool .v8Ap0_IMPLEMENTED), (.bBool .v8Ap1_IMPLEMENTED),
-    (.bBool .v8Ap2_IMPLEMENTED), (.bBool .v8Ap3_IMPLEMENTED), (.bBool .v8Ap4_IMPLEMENTED),
-    (.bBool .v8Ap5_IMPLEMENTED), (.bBool .v8Ap6_IMPLEMENTED), (.bBool .v8Ap7_IMPLEMENTED),
-    (.bBool .v8Ap8_IMPLEMENTED), (.bBool .v8Ap9_IMPLEMENTED), (.bBool .v9Ap0_IMPLEMENTED),
-    (.bBool .v9Ap1_IMPLEMENTED), (.bBool .v9Ap2_IMPLEMENTED), (.bBool .v9Ap3_IMPLEMENTED),
-    (.bBool .v9Ap4_IMPLEMENTED), (.bBool .C47_IMPDEF_TRANSACTIONAL_SYSREG_ACCESS),
-    (.bBool .C40_IMPDEF_BOOL_0), (.bBool .C40_IMPDEF_BOOL_1), (.bBool .C40_IMPDEF_BOOL_2),
-    (.bBool .C40_IMPDEF_BOOL_3), (.bBool .C40_IMPDEF_BOOL_4), (.bBool .C40_IMPDEF_BOOL_5),
-    (.bBool .C40_IMPDEF_BOOL_6), (.bBool .C40_IMPDEF_BOOL_9), (.bBool .C40_IMPDEF_BOOL_11),
-    (.bBool .FEAT_FP16_IMPLEMENTED), .nzcv, (.pstate .D), (.pstate .A), (.pstate .I), (.pstate .F),
-    (.pstate .EXLOCK), (.pstate .PAN), (.pstate .UAO), (.pstate .DIT), (.pstate .TCO),
-    (.pstate .PM), (.pstate .PPEND), (.pstate .BTYPE), (.pstate .ZA), (.pstate .SM),
-    (.pstate .ALLINT), (.pstate .SS), (.pstate .IL), (.pstate .EL), (.pstate .nRW), (.pstate .SP),
-    (.pstate .Q), (.pstate .GE), (.pstate .SSBS), (.pstate .IT), (.pstate .J), (.pstate .T),
-    (.pstate .E), (.pstate .M), (.bBool .__highest_el_aarch32), (.bBool .FEAT_VMID16_IMPLEMENTED),
-    (.bBool .FEAT_SHA1_IMPLEMENTED), (.bBool .FEAT_SHA256_IMPLEMENTED),
-    (.bBool .FEAT_AES_IMPLEMENTED), (.bBool .FEAT_PMULL_IMPLEMENTED),
-    (.bBool .FEAT_SHA512_IMPLEMENTED), (.bBool .FEAT_SHA3_IMPLEMENTED),
-    (.bBool .FEAT_SM3_IMPLEMENTED), (.bBool .FEAT_SM4_IMPLEMENTED),
-    (.bBool .__cpy_mops_option_a_supported), (.bBool .__cpyf_mops_option_a_supported),
-    (.bBool .__set_mops_option_a_supported), (.bBool .__setg_mops_option_a_supported),
-    (.bBool .FEAT_PMUv3_TH_IMPLEMENTED), (.bBool .FEAT_NV_IMPLEMENTED),
-    (.bBool .FEAT_NV2_IMPLEMENTED), (.bBool .__apply_effective_shareability),
-    (.bBool .FEAT_MPAM_IMPLEMENTED), (.bBitVec_4 .__mpam_major), (.bBitVec_4 .__mpam_frac),
-    (.bBool .__empam_sdeflt_implemented), (.bBool .__empam_force_ns_implemented),
-    (.bBool .__empam_force_ns_RAO), (.bBool .__empam_tidr_implemented),
-    (.bBool .FEAT_AA32HPD_IMPLEMENTED), (.bBool .FEAT_EPAC_IMPLEMENTED),
-    (.bBitVec_4 .__mte_implemented), (.bBool .FEAT_MTE4_IMPLEMENTED),
-    (.bBool .FEAT_MTE_STORE_ONLY_IMPLEMENTED), (.bBool .FEAT_CLRBHB_IMPLEMENTED),
-    (.bBool .FEAT_RNG_IMPLEMENTED), (.bBool .FEAT_SME_IMPLEMENTED), (.bBool .__sme_only),
-    (.bBool .__has_sme_priority_control), (.bBool .FEAT_SME_FA64_IMPLEMENTED),
-    (.bBool .FEAT_BRBE_IMPLEMENTED), (.bBool .__isb_is_branch), (.bBool .FEAT_BRBEv1p1_IMPLEMENTED),
-    (.bBool .FEAT_LPA2_IMPLEMENTED), (.bBool .FEAT_D128_IMPLEMENTED),
-    (.bBool .FEAT_LVA3_IMPLEMENTED), (.bBool .FEAT_S1PIE_IMPLEMENTED),
-    (.bBool .FEAT_S1POE_IMPLEMENTED), (.bBool .FEAT_S2PIE_IMPLEMENTED),
-    (.bBool .FEAT_S2POE_IMPLEMENTED), (.bBool .FEAT_THE_IMPLEMENTED),
-    (.bBool .FEAT_LSE128_IMPLEMENTED), (.bBool .FEAT_SYSREG128_IMPLEMENTED),
-    (.bBool .FEAT_SYSINSTR128_IMPLEMENTED), (.bBool .FEAT_TCR2_IMPLEMENTED),
-    (.bBool .FEAT_SCTLR2_IMPLEMENTED), (.bBool .FEAT_PAN3_IMPLEMENTED),
-    (.bBool .FEAT_MTE3_IMPLEMENTED), (.bBool .FEAT_MTE_PERM_IMPLEMENTED),
-    (.bBool .FEAT_LS64_IMPLEMENTED), (.bBool .FEAT_LS64_V_IMPLEMENTED),
-    (.bBool .FEAT_LS64_ACCDATA_IMPLEMENTED), (.bBool .__feat_rpres), (.bBool .FEAT_RME_IMPLEMENTED),
-    (.bBool .FEAT_WFxT_IMPLEMENTED), (.bBool .FEAT_PACQARMA3_IMPLEMENTED),
-    (.bBool .FEAT_PACQARMA5_IMPLEMENTED), (.bBool .FEAT_PACIMP_IMPLEMENTED),
-    (.bBool .FEAT_CONSTPACFIELD_IMPLEMENTED), (.bBool .FEAT_CNTSC_IMPLEMENTED),
-    (.bBool .FEAT_MTE_CANONICAL_TAGS_IMPLEMENTED), (.bBitVec_64 .HCR_EL2),
-    (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.field .PhysicalCount), (.bBitVec_64 .CNTHCTL_EL2),
-    (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1),
-    (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr),
-    (.field .__mpam_vpmr_max), (.bBitVec_64 .CNTVOFF_EL2), (.bBitVec_64 .CNTPOFF_EL2),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bSignal .DBGEN), (.bSignal .SPIDEN), (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.field ._PC),
-    (.bBitVec_64 .DLR_EL0), (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .TCR_EL1),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_32 ._SDER), (.bSignal .NIDEN),
-    (.bSignal .SPNIDEN), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator), (.field .TSTATE),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bBitVec_32 .EDECR)]
-
-noncomputable def locs.L2100 : List Loc :=
-  List.append locs.L1390 [(.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bBitVec_32 ._EDSCR),
-    (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2),
-    (.bBitVec_64 .GCSCR_EL3), (.bBitVec_32 ._HDCR), (.bBitVec_64 .MDCR_EL2), (.bBitVec_32 ._HCR),
-    (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR),
-    (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2),
-    (.bBitVec_64 .OSLSR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1),
-    (.bBitVec_32 ._DBGOSLSR), (.bSignal .DBGEN), (.bSignal .SPIDEN), (.bBitVec_32 ._SDER),
-    (.bBitVec_32 .SDCR), (.bBitVec_32 ._HSCTLR), (.bBitVec_64 .SCTLR_EL2), (.bBitVec_32 ._SCTLR_NS),
-    (.bBitVec_64 .SCTLR_EL1), (.bBitVec_32 .SCTLR_S), (.bBitVec_64 .TCR_EL1),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bBitVec_64 .BRBFCR_EL1),
-    (.bBitVec_64 .BRBCR_EL2), (.bBitVec_64 .BRBCR_EL1), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bInt .NUM_BREAKPOINTS),
-    (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS),
-    (.bInt .__max_implemented_sveveclen), (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size),
-    (.bInt .__block_bbm_implemented), (.bInt .__has_sve_extended_bf16),
-    (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0),
-    (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0), (.bSignal .NIDEN),
-    (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR),
-    (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0),
-    (.field .PMUEventAccumulator), (.field .TSTATE), (.bSignal .RLPIDEN), (.bSignal .RTPIDEN),
-    (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2),
-    (.bBitVec_64 .SMCR_EL3), (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3),
-    (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1),
-    (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR), (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2),
-    (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13),
-    (.z 14), (.z 15), (.z 16), (.z 17), (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23),
-    (.z 24), (.z 25), (.z 26), (.z 27), (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2),
-    (.p 3), (.p 4), (.p 5), (.p 6), (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13),
-    (.p 14), (.p 15), (.field ._FFR), (.bBitVec_32 .EDESR)]
-
-noncomputable def locs.L2126 : List Loc :=
-  List.append locs.L1217 [(.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0),
-    (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR),
-    (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2),
-    (.bBitVec_64 .OSLSR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.field ._PC),
-    (.bBitVec_64 .SCTLR_EL1), (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bSignal .DBGEN),
-    (.bSignal .RLPIDEN), (.bSignal .SPIDEN), (.bSignal .RTPIDEN), (.z 0), (.z 1), (.z 2), (.z 3),
-    (.z 4), (.z 5), (.z 6), (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14),
-    (.z 15), (.z 16), (.z 17), (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24),
-    (.z 25), (.z 26), (.z 27), (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3),
-    (.p 4), (.p 5), (.p 6), (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14),
-    (.p 15), (.bBitVec_64 .CPACR_EL1), (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .CPTR_EL2),
-    (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR), (.bBitVec_32 .NSACR),
-    (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2),
-    (.bBitVec_64 .SMCR_EL3), (.bInt .__max_implemented_sveveclen), (.bBitVec_64 .ZCR_EL1),
-    (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.field ._ZA), (.field ._FFR),
-    (.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1)), (.bBitVec_64 .BRBFCR_EL1),
-    (.bBitVec_64 .BRBCR_EL2), (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .TCR_EL1),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bInt .NUM_BREAKPOINTS),
-    (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bBitVec_64 .CTR_EL0), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0),
-    (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER),
-    (.bSignal .NIDEN), (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR),
-    (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_64 .VBAR_EL1), (.bBitVec_64 .VBAR_EL2),
-    (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1),
-    (.bBitVec_64 .DLR_EL0), (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 .EDESR),
-    (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3)]
-
-noncomputable def locs.L2268 : List Loc :=
-  List.append locs.L2147 [(.bBitVec_64 .AMCFGR_EL0)]
-
-noncomputable def locs.L2269 : List Loc :=
-  List.append locs.L2147 [(.bBitVec_64 .AMCG1IDR_EL0)]
-
-noncomputable def locs.L2270 : List Loc :=
-  List.append locs.L2147 [(.bBitVec_64 .AMCGCR_EL0)]
-
-noncomputable def locs.L2271 : List Loc :=
-  List.append locs.L2147 [(.bBitVec_64 .AMCR_EL0)]
-
-noncomputable def locs.L2272 : List Loc :=
-  List.append locs.L2147 [(.bVector_BitVec_64_4 .AMEVTYPER0_EL0)]
-
-noncomputable def locs.L2282 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .BRBINFINJ_EL1)]
-
-noncomputable def locs.L2283 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .BRBSRCINJ_EL1)]
-
-noncomputable def locs.L2284 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .BRBTGTINJ_EL1)]
-
-noncomputable def locs.L2285 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .BRBTS_EL1)]
-
-noncomputable def locs.L2286 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .DBGAUTHSTATUS_EL1)]
-
-noncomputable def locs.L2287 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .DBGCLAIMCLR_EL1)]
-
-noncomputable def locs.L2288 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .DBGCLAIMSET_EL1)]
-
-noncomputable def locs.L2289 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .OSLSR_EL1)]
-
-noncomputable def locs.L2290 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .PMINTENSET_EL1)]
-
-noncomputable def locs.L2291 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .PMMIR_EL1)]
-
-noncomputable def locs.L2292 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .PMSFCR_EL1)]
-
-noncomputable def locs.L2293 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .PMUSERENR_EL0)]
-
-noncomputable def locs.L2294 : List Loc :=
-  List.append locs.L2149 [(.bVector_BitVec_64_32 .BRBINF_EL1)]
-
-noncomputable def locs.L2295 : List Loc :=
-  List.append locs.L2149 [(.bVector_BitVec_64_32 .BRBSRC_EL1)]
-
-noncomputable def locs.L2296 : List Loc :=
-  List.append locs.L2149 [(.bVector_BitVec_64_32 .BRBTGT_EL1)]
-
-noncomputable def locs.L2297 : List Loc :=
-  List.append locs.L2151 [(.bBitVec_64 .OSLSR_EL1)]
-
-noncomputable def locs.L2298 : List Loc :=
-  List.append locs.L2151 [(.bBitVec_64 .PMUSERENR_EL0)]
-
-noncomputable def locs.L2337 : List Loc :=
-  List.append locs.L2153 [(.bBitVec_128 .RCWMASK_EL1)]
-
-noncomputable def locs.L2339 : List Loc :=
-  List.append locs.L2156 [(.bBitVec_64 .HDFGWTR2_EL2)]
-
-noncomputable def locs.L2342 : List Loc :=
-  List.append locs.L2163 [(.bBitVec_64 .HDFGRTR2_EL2)]
-
-noncomputable def locs.L2343 : List Loc :=
-  List.append locs.L2163 [(.bBitVec_64 .HDFGRTR_EL2)]
-
-noncomputable def locs.L2344 : List Loc :=
-  List.append locs.L2163 [(.bBitVec_64 .HDFGWTR2_EL2)]
-
-noncomputable def locs.L2345 : List Loc :=
-  List.append locs.L2163 [(.bBitVec_64 .HDFGWTR_EL2)]
-
-noncomputable def locs.L2346 : List Loc :=
-  List.append locs.L1390 [(.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._EDSCR),
-    (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_64 .SCTLR_EL1), (.bBitVec_64 .SCTLR_EL2),
-    (.bBitVec_64 .SCTLR_EL3), (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bSignal .DBGEN), (.bSignal .RLPIDEN),
-    (.bSignal .SPIDEN), (.bSignal .RTPIDEN), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6),
-    (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17),
-    (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27),
-    (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6),
-    (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15),
-    (.bBitVec_64 .CPACR_EL1), (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .CPTR_EL2),
-    (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR), (.bBitVec_32 .NSACR),
-    (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2),
-    (.bBitVec_64 .SMCR_EL3), (.bInt .__max_implemented_sveveclen), (.bBitVec_64 .ZCR_EL1),
-    (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.field ._ZA), (.field ._FFR),
-    (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .TCR_EL2),
-    (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bInt .NUM_BREAKPOINTS),
-    (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bBitVec_64 .CTR_EL0), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR),
-    (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_32 ._SDER), (.bSignal .NIDEN),
-    (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR),
-    (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .ELR_EL2)]
-
-noncomputable def locs.L2368 : List Loc :=
-  List.append locs.L1359 [(.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1), (.field ._PC),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_64 .SCTLR_EL1),
-    (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bSignal .DBGEN),
-    (.bSignal .RLPIDEN), (.bSignal .SPIDEN), (.bSignal .RTPIDEN), (.z 0), (.z 1), (.z 2), (.z 3),
-    (.z 4), (.z 5), (.z 6), (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14),
-    (.z 15), (.z 16), (.z 17), (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24),
-    (.z 25), (.z 26), (.z 27), (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3),
-    (.p 4), (.p 5), (.p 6), (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14),
-    (.p 15), (.bBitVec_64 .CPACR_EL1), (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .CPTR_EL2),
-    (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR), (.bBitVec_32 .NSACR),
-    (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2),
-    (.bBitVec_64 .SMCR_EL3), (.bInt .__max_implemented_sveveclen), (.bBitVec_64 .ZCR_EL1),
-    (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.field ._ZA), (.field ._FFR),
-    (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .TCR_EL2),
-    (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bInt .NUM_BREAKPOINTS),
-    (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bBitVec_64 .CTR_EL0), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR),
-    (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_32 ._SDER), (.bSignal .NIDEN),
-    (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR),
-    (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_32 .SP_mon),
-    (.bBitVec_32 .LR_mon), (.bBitVec_32 ._ELR_hyp), (.bBitVec_64 .ELR_EL2)]
-
-noncomputable def locs.L2376 : List Loc :=
-  List.append locs.L2147 [(.bBitVec_64 .HAFGRTR_EL2), (.bBitVec_64 .AMCNTENCLR0_EL0)]
-
-noncomputable def locs.L2377 : List Loc :=
-  List.append locs.L2147 [(.bBitVec_64 .HAFGRTR_EL2), (.bBitVec_64 .AMCNTENCLR1_EL0)]
-
-noncomputable def locs.L2378 : List Loc :=
-  List.append locs.L2147 [(.bBitVec_64 .HAFGRTR_EL2), (.bBitVec_64 .AMCNTENSET0_EL0)]
-
-noncomputable def locs.L2379 : List Loc :=
-  List.append locs.L2147 [(.bBitVec_64 .HAFGRTR_EL2), (.bBitVec_64 .AMCNTENSET1_EL0)]
-
-noncomputable def locs.L2390 : List Loc :=
-  List.append locs.L2153 [(.bBitVec_64 .HCRX_EL2), (.bBitVec_128 .RCWMASK_EL1)]
-
-noncomputable def locs.L2391 : List Loc :=
-  List.append locs.L2156 [(.bBitVec_64 .HDFGRTR2_EL2), (.bBitVec_64 .SPMSELR_EL0)]
-
-noncomputable def locs.L2422 : List Loc :=
-  List.append locs.L2149 [(.bBitVec_64 .PMSELR_EL0), (.bBitVec_64 .PMUSERENR_EL0),
-    (.bVector_BitVec_64_32 .PMEVCNTR_EL0)]
-
-noncomputable def locs.L2442 : List Loc :=
-  List.append locs.L2156 [(.bBitVec_64 .MDSELR_EL1), (.bBitVec_64 .HDFGRTR_EL2),
-    (.bBitVec_64 .OSLSR_EL1), (.bVector_BitVec_64_64 .DBGWCR_EL1)]
-
-noncomputable def locs.L2443 : List Loc :=
-  List.append locs.L2156 [(.bBitVec_64 .MDSELR_EL1), (.bBitVec_64 .HDFGRTR_EL2),
-    (.bBitVec_64 .OSLSR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1)]
-
-noncomputable def locs.L2444 : List Loc :=
-  List.append locs.L2156 [(.bBitVec_64 .MDSELR_EL1), (.bBitVec_64 .HDFGWTR_EL2),
-    (.bBitVec_64 .OSLSR_EL1), (.bVector_BitVec_64_64 .DBGWCR_EL1)]
-
-noncomputable def locs.L2445 : List Loc :=
-  List.append locs.L2156 [(.bBitVec_64 .MDSELR_EL1), (.bBitVec_64 .HDFGWTR_EL2),
-    (.bBitVec_64 .OSLSR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1)]
-
-noncomputable def locs.L2458 : List Loc :=
-  List.append locs.L1382 [(.field ._PC), (.bBitVec_32 .__ThisInstr), (.bBitVec_4 .__currentCond),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_64 .SCTLR_EL1),
-    (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bSignal .DBGEN), (.bSignal .RLPIDEN),
-    (.bSignal .SPIDEN), (.bSignal .RTPIDEN), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6),
-    (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17),
-    (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27),
-    (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6),
-    (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15),
-    (.bBitVec_64 .CPACR_EL1), (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .CPTR_EL2),
-    (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR), (.bBitVec_32 .NSACR),
-    (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2),
-    (.bBitVec_64 .SMCR_EL3), (.bInt .__max_implemented_sveveclen), (.bBitVec_64 .ZCR_EL1),
-    (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.field ._ZA), (.field ._FFR),
-    (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .TCR_EL2),
-    (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bInt .NUM_BREAKPOINTS),
-    (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bBitVec_64 .CTR_EL0), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR),
-    (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_32 ._SDER), (.bSignal .NIDEN),
-    (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR),
-    (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .HFGITR_EL2),
-    (.bBitVec_64 .HCRX_EL2)]
-
-noncomputable def locs.L2529 : List Loc :=
-  List.append locs.L1148 [(.field ._PC), (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_64 .FAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3),
-    (.bBitVec_64 .ELR_EL2), (.bBitVec_64 .DLR_EL0), (.bBitVec_64 .DSPSR_EL0),
-    (.bBitVec_32 ._HSCTLR), (.bBitVec_64 .SCTLR_EL2), (.bSignal .DBGEN), (.bSignal .RLPIDEN),
-    (.bSignal .SPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._HVBAR), (.bBitVec_64 .VBAR_EL2),
-    (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MDCR_EL3),
-    (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2), (.bBitVec_64 .BRBCR_EL1),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints),
-    (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen), (.bInt .NUM_BRBE_RECORDS),
-    (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2),
-    (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR),
-    (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0),
-    (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR),
-    (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.field .TSTATE), (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR),
-    (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bBitVec_32 .EDESR), (.gpr (.mk 0 ArmFull.Register.R0._proof_1)),
-    (.gpr (.mk 1 ArmFull.Register.R1._proof_1)), (.gpr (.mk 2 ArmFull.Register.R2._proof_1)),
-    (.gpr (.mk 3 ArmFull.Register.R3._proof_1)), (.gpr (.mk 4 ArmFull.Register.R4._proof_1)),
-    (.gpr (.mk 5 ArmFull.Register.R5._proof_1)), (.gpr (.mk 6 ArmFull.Register.R6._proof_1)),
-    (.gpr (.mk 7 ArmFull.Register.R7._proof_1)), (.gpr (.mk 8 ArmFull.Register.R8._proof_1)),
-    (.gpr (.mk 9 ArmFull.Register.R9._proof_1)), (.gpr (.mk 10 ArmFull.Register.R10._proof_1)),
-    (.gpr (.mk 11 ArmFull.Register.R11._proof_1)), (.gpr (.mk 12 ArmFull.Register.R12._proof_1)),
-    (.gpr (.mk 13 ArmFull.Register.R13._proof_1)), (.gpr (.mk 14 ArmFull.Register.R14._proof_1)),
-    (.gpr (.mk 15 ArmFull.Register.R15._proof_1)), (.gpr (.mk 16 ArmFull.Register.R16._proof_1)),
-    (.gpr (.mk 17 ArmFull.Register.R17._proof_1)), (.gpr (.mk 18 ArmFull.Register.R18._proof_1)),
-    (.gpr (.mk 19 ArmFull.Register.R19._proof_1)), (.gpr (.mk 20 ArmFull.Register.R20._proof_1)),
-    (.gpr (.mk 21 ArmFull.Register.R21._proof_1)), (.gpr (.mk 22 ArmFull.Register.R22._proof_1)),
-    (.gpr (.mk 23 ArmFull.Register.R23._proof_1)), (.gpr (.mk 24 ArmFull.Register.R24._proof_1)),
-    (.gpr (.mk 25 ArmFull.Register.R25._proof_1)), (.gpr (.mk 26 ArmFull.Register.R26._proof_1)),
-    (.gpr (.mk 27 ArmFull.Register.R27._proof_1)), (.gpr (.mk 28 ArmFull.Register.R28._proof_1)),
-    (.gpr (.mk 29 ArmFull.Register.R29._proof_1)), (.gpr (.mk 30 ArmFull.Register.R30._proof_1)),
-    (.bBitVec_32 ._SCTLR_NS), (.bBitVec_64 .SCTLR_EL1), (.bBitVec_32 .SCTLR_S),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_64 .VBAR_EL1), (.bBitVec_32 .VBAR_S),
-    (.bBitVec_64 .SCTLR_EL3), (.field ._ZA), (.bOption_InterruptID .__GIC_Pending),
-    (.bBitVec_64 .VBAR_EL3), (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2),
-    (.bBitVec_64 .GCSCR_EL3)]
-
-noncomputable def locs.L2937 : List Loc :=
-  List.append locs.L2931 [(.bVector_BitVec_64_32 ._Dclone)]
-
-noncomputable def locs.L2944 : List Loc :=
-  List.append locs.L2931 [(.bBitVec_32 .SP_mon), (.bBitVec_32 .LR_mon)]
-
-noncomputable def locs.L2954 : List Loc :=
-  List.append locs.L2931 [(.bBitVec_32 ._FPSCR), (.field .FPSR), (.field .FPCR)]
-
-noncomputable def locs.L2956 : List Loc :=
-  List.append locs.L2931 [(.field .FPCR), (.bBitVec_32 ._FPSCR), (.field .FPSR)]
-
-noncomputable def locs.L2975 : List Loc :=
-  List.append locs.L2957 [(.bVector_BitVec_64_32 ._Dclone), (.bInt .SEE)]
-
-noncomputable def locs.L2980 : List Loc :=
-  List.append locs.L1390 [(.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0),
-    (.bBitVec_64 .SCTLR_EL1), (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bSignal .DBGEN),
-    (.bSignal .RLPIDEN), (.bSignal .SPIDEN), (.bSignal .RTPIDEN), (.z 0), (.z 1), (.z 2), (.z 3),
-    (.z 4), (.z 5), (.z 6), (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14),
-    (.z 15), (.z 16), (.z 17), (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24),
-    (.z 25), (.z 26), (.z 27), (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3),
-    (.p 4), (.p 5), (.p 6), (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14),
-    (.p 15), (.bBitVec_64 .CPACR_EL1), (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .CPTR_EL2),
-    (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR), (.bBitVec_32 .NSACR),
-    (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2),
-    (.bBitVec_64 .SMCR_EL3), (.bInt .__max_implemented_sveveclen), (.bBitVec_64 .ZCR_EL1),
-    (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.field ._ZA), (.field ._FFR),
-    (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .TCR_EL2),
-    (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bInt .NUM_BREAKPOINTS),
-    (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bBitVec_64 .CTR_EL0), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR),
-    (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_32 ._SDER), (.bSignal .NIDEN),
-    (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR),
-    (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.field .PhysicalCount),
-    (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1),
-    (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr),
-    (.field .__mpam_vpmr_max), (.bBitVec_32 ._FPEXC), (.bBitVec_64 .FPEXC32_EL2),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .ELR_EL2),
-    (.bBitVec_32 ._HSCTLR), (.bBitVec_32 ._HVBAR), (.bBitVec_32 ._SCTLR_NS), (.bBitVec_32 .SCTLR_S),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_32 .VBAR_S), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5),
-    (.z 6), (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16),
-    (.z 17), (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26),
-    (.z 27), (.z 28), (.z 29), (.z 30), (.z 31), (.bVector_BitVec_64_32 ._Dclone),
-    (.bBitVec_32 ._FPSCR), (.field .FPSR), (.field .FPCR), (.bInt .SEE)]
-
-noncomputable def locs.L2993 : List Loc :=
-  List.append locs.L2958 [(.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S),
-    (.bBitVec_64 .DISR_EL1), (.bBitVec_32 ._VDFSR), (.bBitVec_64 .VSESR_EL2),
-    (.bBitVec_64 .ESR_EL1), (.bBitVec_32 ._HDFAR), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 .MVBAR),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .VDISR_EL2), (.bVector_BitVec_64_32 ._Dclone),
-    (.bInt .SEE)]
-
-noncomputable def locs.L2995 : List Loc :=
-  List.append locs.L1332 [(.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_64 .TTBR0_EL3),
-    (.bBitVec_64 .SCTLR_EL3), (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL1),
-    (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0),
-    (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max),
-    (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max), (.bBitVec_64 .TCR_EL3),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1),
-    (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1),
-    (.bBitVec_64 .PIRE0_EL1), (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.field .TSTATE), (.bOption_InterruptID .__GIC_Pending),
-    (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3),
-    (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2),
-    (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN),
-    (.bSignal .SPIDEN), (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.field ._PC), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0), (.bBitVec_64 .DSPSR_EL0),
-    (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2), (.bBitVec_64 .BRBCR_EL1),
-    (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2),
-    (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight),
-    (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA),
-    (.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1)), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR),
-    (.bBitVec_64 .OSECCR_EL1), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1)]
-
-noncomputable def locs.L2996 : List Loc :=
-  List.append locs.L1332 [(.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .CLIDR_EL1), (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_64 .TTBR0_EL3),
-    (.bBitVec_64 .SCTLR_EL3), (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL1),
-    (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0),
-    (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max),
-    (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max), (.bBitVec_64 .TCR_EL3),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1),
-    (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1),
-    (.bBitVec_64 .PIRE0_EL1), (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2),
-    (.bBitVec_64 .MECID_P1_EL2), (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2),
-    (.bBitVec_64 .VSTTBR_EL2), (.bBitVec_64 .GPCCR_EL3), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled),
-    (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1),
-    (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2),
-    (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0), (.bBitVec_64 .MECID_RL_A_EL3),
-    (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2), (.bBitVec_32 ._EDSCR),
-    (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1),
-    (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_64 ._SDER32_EL3),
-    (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1), (.bBitVec_64 .MDCR_EL2),
-    (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN), (.bSignal .SPIDEN),
-    (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.field ._PC), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0), (.bBitVec_64 .DSPSR_EL0),
-    (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2), (.bBitVec_64 .BRBCR_EL1),
-    (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2),
-    (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight),
-    (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA),
-    (.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1)), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR),
-    (.bBitVec_64 .OSECCR_EL1), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1)]
-
-noncomputable def locs.L2997 : List Loc :=
-  List.append locs.L1359 [(.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2),
-    (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR), (.bBitVec_64 .TTBR1_S),
-    (.bBitVec_64 .TTBR1_NS), (.bBitVec_128 ._TTBR1_EL1), (.bBitVec_64 .TTBR0_S),
-    (.bBitVec_64 .TTBR0_NS), (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_32 ._TTBCR_NS),
-    (.bBitVec_64 .TCR_EL1), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._CONTEXTIDR_NS),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bBitVec_32 .CONTEXTIDR_S), (.bBitVec_64 .TCR_EL2),
-    (.bBitVec_128 .TTBR1_EL2), (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .CLIDR_EL1), (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_64 .TTBR0_EL3),
-    (.bBitVec_64 .SCTLR_EL3), (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL1),
-    (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0),
-    (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max),
-    (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max), (.bBitVec_64 .TCR_EL3),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1),
-    (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1),
-    (.bBitVec_64 .PIRE0_EL1), (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2),
-    (.bBitVec_64 .MECID_P1_EL2), (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2),
-    (.bBitVec_64 .VSTTBR_EL2), (.bBitVec_64 .GPCCR_EL3), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled),
-    (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1),
-    (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2),
-    (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0), (.bBitVec_64 .MECID_RL_A_EL3),
-    (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2), (.bBitVec_32 ._EDSCR),
-    (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1),
-    (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_64 ._SDER32_EL3),
-    (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1), (.bBitVec_64 .MDCR_EL2),
-    (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN), (.bSignal .SPIDEN),
-    (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.field ._PC), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0), (.bBitVec_64 .DSPSR_EL0),
-    (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2), (.bBitVec_64 .BRBCR_EL1),
-    (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2),
-    (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight),
-    (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA),
-    (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1), (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3),
-    (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1), (.bBitVec_32 .EDESR),
-    (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3),
-    (.bBitVec_64 .SCTLR2_EL1)]
-
-noncomputable def locs.L3002 : List Loc :=
-  List.append locs.L1117 [(.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_64 .TCR_EL1), (.bBitVec_32 ._CONTEXTIDR_NS),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bBitVec_32 .TTBCR_S), (.bBitVec_64 .TTBR0_S),
-    (.bBitVec_64 .TTBR0_NS), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_32 .CONTEXTIDR_S), (.bBitVec_64 .VTTBR), (.bBitVec_32 ._HSCTLR),
-    (.bBitVec_64 .SCTLR_EL2), (.bBitVec_32 ._SCTLR_NS), (.bBitVec_64 .SCTLR_EL1),
-    (.bBitVec_32 .SCTLR_S), (.bBitVec_32 ._HCR), (.bBitVec_32 ._HTCR), (.bBitVec_64 .TCR_EL2),
-    (.bBitVec_32 ._HMAIR1), (.bBitVec_64 .MAIR_EL2), (.bBitVec_32 ._HMAIR0),
-    (.bBitVec_32 ._TTBCR2_NS), (.bBitVec_32 ._NMRR_NS), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_32 .NMRR_S), (.bBitVec_32 ._MAIR1_NS), (.bBitVec_32 ._PRRR_NS), (.bBitVec_32 .PRRR_S),
-    (.bBitVec_32 ._MAIR0_NS), (.bBitVec_32 .TTBCR2_S), (.bBitVec_32 ._MAIR1_S),
-    (.bBitVec_32 ._MAIR0_S), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .HCRX_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .SCTLR2_EL2), (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2), (.bBitVec_64 .VMECID_P_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.field .TSTATE), (.bOption_InterruptID .__GIC_Pending),
-    (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3),
-    (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2),
-    (.bBitVec_32 ._VTCR), (.bBitVec_32 ._HCR2), (.bBitVec_32 ._DACR_NS), (.bBitVec_64 .DACR32_EL2),
-    (.bBitVec_32 .DACR_S), (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2),
-    (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_128 ._TTBR1_EL1),
-    (.bBitVec_64 .SCTLR_EL3), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MAIR_EL3),
-    (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3),
-    (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR2_EL1),
-    (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_64 .PAR_S), (.bBitVec_64 .PAR_NS), (.field ._PC), (.bBitVec_64 .MDCR_EL2),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bSignal .DBGEN), (.bSignal .RLPIDEN),
-    (.bSignal .SPIDEN), (.bSignal .RTPIDEN), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6),
-    (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17),
-    (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27),
-    (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6),
-    (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15),
-    (.bBitVec_64 .CPACR_EL1), (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .CPTR_EL2),
-    (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR), (.bBitVec_32 .NSACR), (.bBitVec_64 .SMCR_EL1),
-    (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3), (.bBitVec_64 .ZCR_EL1),
-    (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.field ._ZA), (.field ._FFR),
-    (.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1)), (.bBitVec_64 .BRBFCR_EL1),
-    (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .BRBCR_EL2), (.bBitVec_64 .BRBCR_EL1),
-    (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2),
-    (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight),
-    (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2),
-    (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR),
-    (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0),
-    (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR),
-    (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .VBAR_EL1), (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3),
-    (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR),
-    (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1),
-    (.bBitVec_64 .DLR_EL0), (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 .EDESR),
-    (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3),
-    (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_128 ._PAR_EL1)]
-
-noncomputable def locs.L3008 : List Loc :=
-  List.append locs.L1270 [(.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2),
-    (.bBitVec_64 .HTTBR), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1),
-    (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1),
-    (.bBitVec_64 .PIRE0_EL1), (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2), (.bBitVec_64 ._MPAM1_EL1),
-    (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1), (.bBitVec_64 .MPAMIDR_EL1),
-    (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2), (.bBitVec_64 .MPAMVPM1_EL2),
-    (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2), (.bBitVec_64 .MPAMVPM4_EL2),
-    (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2), (.bBitVec_64 .MPAMVPM7_EL2),
-    (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2),
-    (.bBitVec_64 .VSTTBR_EL2), (.bBitVec_64 .GPCCR_EL3), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled),
-    (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1),
-    (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2),
-    (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0), (.bBitVec_64 .MECID_RL_A_EL3),
-    (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2), (.bBitVec_32 ._EDSCR),
-    (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1),
-    (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_64 ._SDER32_EL3),
-    (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1), (.bBitVec_64 .MDCR_EL2),
-    (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN), (.bSignal .SPIDEN),
-    (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.field ._PC), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA),
-    (.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1)), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR),
-    (.bBitVec_64 .OSECCR_EL1), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1),
-    (.bBitVec_32 ._HCR2), (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1),
-    (.bBitVec_32 ._SCTLR_NS), (.bBitVec_32 .SCTLR_S), (.bBitVec_32 .MVBAR), (.bBitVec_64 .ESR_EL2),
-    (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HSCTLR), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint),
-    (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1)]
-
-noncomputable def locs.L3012 : List Loc :=
-  List.append locs.L2375 [(.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_64 .TTBR0_EL3),
-    (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR), (.bBitVec_128 .TTBR1_EL2),
-    (.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2),
-    (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS), (.bBitVec_128 ._TTBR0_EL1),
-    (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS), (.bBitVec_128 ._TTBR1_EL1),
-    (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0),
-    (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max),
-    (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max), (.bBitVec_64 .MAIR_EL3),
-    (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3),
-    (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2),
-    (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2), (.bBitVec_64 .PIRE0_EL2),
-    (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled),
-    (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1),
-    (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2),
-    (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0), (.bBitVec_64 .MECID_RL_A_EL3),
-    (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDSCR_EL1), (.bBitVec_32 ._EDSCR2), (.bVector_BitVec_64_64 .DBGWCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bVector_BitVec_64_64 .DBGBVR_EL1),
-    (.bBitVec_64 .CONTEXTIDR_EL2), (.bBitVec_64 .CONTEXTIDR_EL1),
-    (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bVector_Bool_32 .SPESampleCounterValid),
-    (.bVector_Bool_32 .SPESampleCounterPending), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HCR2),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR), (.bBitVec_64 .FAR_EL2),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 ._SCTLR_NS),
-    (.bBitVec_32 .SCTLR_S), (.bBitVec_32 .MVBAR), (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR),
-    (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HSCTLR), (.bBitVec_32 ._HVBAR), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1)]
-
-noncomputable def locs.L3015 : List Loc :=
-  List.append locs.L1270 [(.bBitVec_32 ._SCTLR_NS), (.bBitVec_32 .SCTLR_S), (.bBitVec_32 ._HSCTLR),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR),
-    (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1),
-    (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1),
-    (.bBitVec_64 .PIRE0_EL1), (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2), (.bBitVec_64 ._MPAM1_EL1),
-    (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1), (.bBitVec_64 .MPAMIDR_EL1),
-    (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2), (.bBitVec_64 .MPAMVPM1_EL2),
-    (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2), (.bBitVec_64 .MPAMVPM4_EL2),
-    (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2), (.bBitVec_64 .MPAMVPM7_EL2),
-    (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2),
-    (.bBitVec_64 .VSTTBR_EL2), (.bBitVec_64 .GPCCR_EL3), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled),
-    (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1),
-    (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2),
-    (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0), (.bBitVec_64 .MECID_RL_A_EL3),
-    (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2), (.bBitVec_32 ._EDSCR),
-    (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1),
-    (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_64 ._SDER32_EL3),
-    (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1), (.bBitVec_64 .MDCR_EL2),
-    (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN), (.bSignal .SPIDEN),
-    (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.field ._PC), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA),
-    (.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1)), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR),
-    (.bBitVec_64 .OSECCR_EL1), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1),
-    (.bBitVec_32 ._HCR2), (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 .MVBAR),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint),
-    (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1),
-    (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2), (.bBitVec_64 .TFSR_EL1),
-    (.bBitVec_64 .TFSRE0_EL1), (.bBool .SPESampleSubclassValid)]
-
-noncomputable def locs.L3023 : List Loc :=
-  List.append locs.L1270 [(.bBitVec_32 ._SCTLR_NS), (.bBitVec_32 .SCTLR_S), (.bBitVec_32 ._HSCTLR),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR),
-    (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1),
-    (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1),
-    (.bBitVec_64 .PIRE0_EL1), (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2), (.bBitVec_64 ._MPAM1_EL1),
-    (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1), (.bBitVec_64 .MPAMIDR_EL1),
-    (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2), (.bBitVec_64 .MPAMVPM1_EL2),
-    (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2), (.bBitVec_64 .MPAMVPM4_EL2),
-    (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2), (.bBitVec_64 .MPAMVPM7_EL2),
-    (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2),
-    (.bBitVec_64 .VSTTBR_EL2), (.bBitVec_64 .GPCCR_EL3), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled),
-    (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1),
-    (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2),
-    (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0), (.bBitVec_64 .MECID_RL_A_EL3),
-    (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2), (.bBitVec_32 ._EDSCR),
-    (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1),
-    (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_64 ._SDER32_EL3),
-    (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1), (.bBitVec_64 .MDCR_EL2),
-    (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN), (.bSignal .SPIDEN),
-    (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.field ._PC), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBitVec_128 .RCWMASK_EL1), (.bBitVec_128 .RCWSMASK_EL1), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA),
-    (.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1)), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR),
-    (.bBitVec_64 .OSECCR_EL1), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1),
-    (.bBitVec_32 ._HCR2), (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 .MVBAR),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint),
-    (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1),
-    (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2), (.bBitVec_64 .TFSR_EL1),
-    (.bBitVec_64 .TFSRE0_EL1)]
-
-noncomputable def locs.L3044 : List Loc :=
-  List.append locs.L1359 [(.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.field .TSTATE),
-    (.bBitVec_32 ._SCTLR_NS), (.bBitVec_64 .SCTLR_EL1), (.bBitVec_32 .SCTLR_S),
-    (.bBitVec_32 ._HSCTLR), (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3),
-    (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .TCR_EL3),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR),
-    (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1),
-    (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1),
-    (.bBitVec_64 .PIRE0_EL1), (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS),
-    (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR),
-    (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active),
-    (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN),
-    (.bSignal .SPIDEN), (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.field ._PC), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA),
-    (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1), (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3),
-    (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1), (.bBitVec_32 .EDESR),
-    (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3),
-    (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HCR2), (.bBitVec_32 ._TTBCR_NS),
-    (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR), (.bBitVec_64 .FAR_EL2),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 .MVBAR), (.bBitVec_64 .ESR_EL2),
-    (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid),
-    (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2), (.bBitVec_64 .TFSR_EL1),
-    (.bBitVec_64 .TFSRE0_EL1), (.bBitVec_64 .VNCR_EL2), (.bBitVec_32 .__ThisInstr),
-    (.bBitVec_4 .__currentCond)]
-
-noncomputable def locs.L3066 : List Loc :=
-  List.append locs.L3032 [(.bBitVec_64 .HDFGRTR_EL2)]
-
-noncomputable def locs.L3067 : List Loc :=
-  List.append locs.L3032 [(.bBitVec_64 .HDFGWTR2_EL2)]
-
-noncomputable def locs.L3068 : List Loc :=
-  List.append locs.L3032 [(.bBitVec_64 .HDFGWTR_EL2)]
-
-noncomputable def locs.L3069 : List Loc :=
-  List.append locs.L3032 [(.bBitVec_64 .HFGRTR_EL2)]
-
-noncomputable def locs.L3070 : List Loc :=
-  List.append locs.L3032 [(.bBitVec_64 .HFGWTR_EL2)]
-
-noncomputable def locs.L3090 : List Loc :=
-  List.append locs.L1322 [(.bBitVec_64 .GCSPR_EL0), (.bBitVec_64 .GCSPR_EL1),
-    (.bBitVec_64 .GCSPR_EL2), (.bBitVec_64 .GCSPR_EL3), (.bBitVec_32 ._SCTLR_NS),
-    (.bBitVec_64 .SCTLR_EL1), (.bBitVec_32 .SCTLR_S), (.bBitVec_32 ._HSCTLR),
-    (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3), (.bBitVec_64 .TCR_EL1),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .TTBR0_EL3),
-    (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR), (.bBitVec_128 .TTBR1_EL2),
-    (.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2),
-    (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS), (.bBitVec_128 ._TTBR0_EL1),
-    (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS), (.bBitVec_128 ._TTBR1_EL1),
-    (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0),
-    (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max),
-    (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max), (.bBitVec_64 .MAIR_EL3),
-    (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3),
-    (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2),
-    (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2), (.bBitVec_64 .PIRE0_EL2),
-    (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints),
-    (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen), (.bInt .NUM_BRBE_RECORDS),
-    (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.field .TSTATE), (.bOption_InterruptID .__GIC_Pending),
-    (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3),
-    (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2),
-    (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN),
-    (.bSignal .SPIDEN), (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.field ._PC), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA),
-    (.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1)), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR),
-    (.bBitVec_64 .OSECCR_EL1), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1),
-    (.bBitVec_32 ._HCR2), (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 .MVBAR),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint),
-    (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1),
-    (.bBool .SPESampleSubclassValid), (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2),
-    (.bBitVec_64 .TFSR_EL1), (.bBitVec_64 .TFSRE0_EL1)]
-
-noncomputable def locs.L3097 : List Loc :=
-  List.append locs.L2375 [(.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_32 ._SCTLR_NS),
-    (.bBitVec_32 .SCTLR_S), (.bBitVec_32 ._HSCTLR), (.bBitVec_64 .TTBR0_EL3),
-    (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR), (.bBitVec_128 .TTBR1_EL2),
-    (.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2),
-    (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS), (.bBitVec_128 ._TTBR0_EL1),
-    (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS), (.bBitVec_128 ._TTBR1_EL1),
-    (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0),
-    (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max),
-    (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max), (.bBitVec_64 .MAIR_EL3),
-    (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3),
-    (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2),
-    (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2), (.bBitVec_64 .PIRE0_EL2),
-    (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled),
-    (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1),
-    (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2),
-    (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0), (.bBitVec_64 .MECID_RL_A_EL3),
-    (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDSCR_EL1), (.bBitVec_32 ._EDSCR2), (.bVector_BitVec_64_64 .DBGWCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bVector_BitVec_64_64 .DBGBVR_EL1),
-    (.bBitVec_64 .CONTEXTIDR_EL2), (.bBitVec_64 .CONTEXTIDR_EL1),
-    (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bVector_Bool_32 .SPESampleCounterValid),
-    (.bVector_Bool_32 .SPESampleCounterPending), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HCR2),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR), (.bBitVec_64 .FAR_EL2),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 .MVBAR), (.bBitVec_64 .ESR_EL2),
-    (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid),
-    (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2), (.bBitVec_64 .TFSR_EL1),
-    (.bBitVec_64 .TFSRE0_EL1)]
-
-noncomputable def locs.L3099 : List Loc :=
-  List.append locs.L1075 [(.field .FeatureImpl), (.bBitVec_32 .SCR), (.bBitVec_64 .SCR_EL3),
-    (.bBool .v8Ap0_IMPLEMENTED), (.bBool .v8Ap1_IMPLEMENTED), (.bBool .v8Ap2_IMPLEMENTED),
-    (.bBool .v8Ap3_IMPLEMENTED), (.bBool .v8Ap4_IMPLEMENTED), (.bBool .v8Ap5_IMPLEMENTED),
-    (.bBool .v8Ap6_IMPLEMENTED), (.bBool .v8Ap7_IMPLEMENTED), (.bBool .v8Ap8_IMPLEMENTED),
-    (.bBool .v8Ap9_IMPLEMENTED), (.bBool .v9Ap0_IMPLEMENTED), (.bBool .v9Ap1_IMPLEMENTED),
-    (.bBool .v9Ap2_IMPLEMENTED), (.bBool .v9Ap3_IMPLEMENTED), (.bBool .v9Ap4_IMPLEMENTED),
-    (.bBool .C47_IMPDEF_TRANSACTIONAL_SYSREG_ACCESS), (.bBool .C40_IMPDEF_BOOL_0),
-    (.bBool .C40_IMPDEF_BOOL_1), (.bBool .C40_IMPDEF_BOOL_2), (.bBool .C40_IMPDEF_BOOL_3),
-    (.bBool .C40_IMPDEF_BOOL_4), (.bBool .C40_IMPDEF_BOOL_5), (.bBool .C40_IMPDEF_BOOL_6),
-    (.bBool .C40_IMPDEF_BOOL_9), (.bBool .C40_IMPDEF_BOOL_11), (.bBool .FEAT_FP16_IMPLEMENTED),
-    (.bBool .__highest_el_aarch32), (.bBool .FEAT_VMID16_IMPLEMENTED),
-    (.bBool .FEAT_SHA1_IMPLEMENTED), (.bBool .FEAT_SHA256_IMPLEMENTED),
-    (.bBool .FEAT_AES_IMPLEMENTED), (.bBool .FEAT_PMULL_IMPLEMENTED),
-    (.bBool .FEAT_SHA512_IMPLEMENTED), (.bBool .FEAT_SHA3_IMPLEMENTED),
-    (.bBool .FEAT_SM3_IMPLEMENTED), (.bBool .FEAT_SM4_IMPLEMENTED),
-    (.bBool .__cpy_mops_option_a_supported), (.bBool .__cpyf_mops_option_a_supported),
-    (.bBool .__set_mops_option_a_supported), (.bBool .__setg_mops_option_a_supported),
-    (.bBool .FEAT_PMUv3_TH_IMPLEMENTED), (.bBool .FEAT_NV_IMPLEMENTED),
-    (.bBool .FEAT_NV2_IMPLEMENTED), (.bBool .__apply_effective_shareability),
-    (.bBool .FEAT_MPAM_IMPLEMENTED), (.bBitVec_4 .__mpam_major), (.bBitVec_4 .__mpam_frac),
-    (.bBool .__empam_sdeflt_implemented), (.bBool .__empam_force_ns_implemented),
-    (.bBool .__empam_force_ns_RAO), (.bBool .__empam_tidr_implemented),
-    (.bBool .FEAT_AA32HPD_IMPLEMENTED), (.bBool .FEAT_EPAC_IMPLEMENTED),
-    (.bBitVec_4 .__mte_implemented), (.bBool .FEAT_MTE4_IMPLEMENTED),
-    (.bBool .FEAT_MTE_STORE_ONLY_IMPLEMENTED), (.bBool .FEAT_CLRBHB_IMPLEMENTED),
-    (.bBool .FEAT_RNG_IMPLEMENTED), (.bBool .FEAT_SME_IMPLEMENTED), (.bBool .__sme_only),
-    (.bBool .__has_sme_priority_control), (.bBool .FEAT_SME_FA64_IMPLEMENTED),
-    (.bBool .FEAT_BRBE_IMPLEMENTED), (.bBool .__isb_is_branch), (.bBool .FEAT_BRBEv1p1_IMPLEMENTED),
-    (.bBool .FEAT_LPA2_IMPLEMENTED), (.bBool .FEAT_D128_IMPLEMENTED),
-    (.bBool .FEAT_LVA3_IMPLEMENTED), (.bBool .FEAT_S1PIE_IMPLEMENTED),
-    (.bBool .FEAT_S1POE_IMPLEMENTED), (.bBool .FEAT_S2PIE_IMPLEMENTED),
-    (.bBool .FEAT_S2POE_IMPLEMENTED), (.bBool .FEAT_THE_IMPLEMENTED),
-    (.bBool .FEAT_LSE128_IMPLEMENTED), (.bBool .FEAT_SYSREG128_IMPLEMENTED),
-    (.bBool .FEAT_SYSINSTR128_IMPLEMENTED), (.bBool .FEAT_TCR2_IMPLEMENTED),
-    (.bBool .FEAT_SCTLR2_IMPLEMENTED), (.bBool .FEAT_PAN3_IMPLEMENTED),
-    (.bBool .FEAT_MTE3_IMPLEMENTED), (.bBool .FEAT_MTE_PERM_IMPLEMENTED),
-    (.bBool .FEAT_LS64_IMPLEMENTED), (.bBool .FEAT_LS64_V_IMPLEMENTED),
-    (.bBool .FEAT_LS64_ACCDATA_IMPLEMENTED), (.bBool .__feat_rpres), (.bBool .FEAT_RME_IMPLEMENTED),
-    (.bBool .FEAT_WFxT_IMPLEMENTED), (.bBool .FEAT_PACQARMA3_IMPLEMENTED),
-    (.bBool .FEAT_PACQARMA5_IMPLEMENTED), (.bBool .FEAT_PACIMP_IMPLEMENTED),
-    (.bBool .FEAT_CONSTPACFIELD_IMPLEMENTED), (.bBool .FEAT_CNTSC_IMPLEMENTED),
-    (.bBool .FEAT_MTE_CANONICAL_TAGS_IMPLEMENTED), (.bBitVec_64 .HCR_EL2), (.bBitVec_64 .SCTLR_EL1),
-    (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3), (.field ._PC), (.bBitVec_32 ._EDSCR),
-    (.bBitVec_64 .MDCCSR_EL0), (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2),
-    (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp),
-    (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq),
-    (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und),
-    (.bBitVec_64 .SPSR_EL3), (.bSignal .DBGEN), (.bSignal .RLPIDEN), (.bSignal .SPIDEN),
-    (.bSignal .RTPIDEN), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.bBitVec_64 .CPACR_EL1),
-    (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .CPTR_EL2), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .SMCR_EL1),
-    (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3), (.bInt .__max_implemented_sveveclen),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.field ._ZA),
-    (.field ._FFR), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .TCR_EL2),
-    (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bInt .NUM_BREAKPOINTS),
-    (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bBitVec_64 .CTR_EL0), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR),
-    (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_32 ._SDER), (.bSignal .NIDEN),
-    (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR),
-    (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 ._MPAM3_EL3),
-    (.bBitVec_64 .MPAM2_EL2), (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1),
-    (.bBitVec_64 .MPAM0_EL1), (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2),
-    (.bBitVec_64 .MPAMVPM0_EL2), (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2),
-    (.bBitVec_64 .MPAMVPM3_EL2), (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2),
-    (.bBitVec_64 .MPAMVPM6_EL2), (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR),
-    (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1),
-    (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1),
-    (.bBitVec_64 .PIRE0_EL1), (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2),
-    (.bBitVec_64 .MECID_P1_EL2), (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2),
-    (.bBitVec_64 .VSTTBR_EL2), (.bBitVec_64 .GPCCR_EL3), (.bBitVec_32 .GICC_CTLR),
-    (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active),
-    (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_64 .OSLSR_EL1), (.bBitVec_64 .MDSCR_EL1), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HCR2), (.bBitVec_32 ._TTBCR_NS),
-    (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR), (.bBitVec_64 .FAR_EL2),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 ._SCTLR_NS),
-    (.bBitVec_32 .SCTLR_S), (.bBitVec_32 .MVBAR), (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR),
-    (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HSCTLR), (.bBitVec_32 ._HVBAR), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid),
-    (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2), (.bBitVec_64 .TFSR_EL1),
-    (.bBitVec_64 .TFSRE0_EL1)]
-
-noncomputable def locs.L3102 : List Loc :=
-  List.append locs.L3032 [(.bBitVec_64 .HDFGRTR2_EL2), (.bBitVec_64 .PMSDSFR_EL1)]
-
-noncomputable def locs.L3109 : List Loc :=
-  List.append locs.L3032 [(.bBitVec_64 .PMSNEVFR_EL1), (.bBitVec_64 .HDFGWTR_EL2)]
-
-noncomputable def locs.L3110 : List Loc :=
-  List.append locs.L3032 [(.bBitVec_64 .TRFCR_EL1), (.bBitVec_64 .TRFCR_EL2)]
-
-noncomputable def locs.L3131 : List Loc :=
-  List.append locs.L3032 [(.bBitVec_64 .HDFGRTR2_EL2), (.bBitVec_64 .SPMACCESSR_EL1),
-    (.bBitVec_64 .SPMACCESSR_EL2)]
-
-noncomputable def locs.L3149 : List Loc :=
-  List.append locs.L1322 [(.bBitVec_64 .GCSCRE0_EL1), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .HCRX_EL2),
-    (.bBitVec_64 .GCSPR_EL0), (.bBitVec_64 .GCSPR_EL1), (.bBitVec_64 .GCSPR_EL2),
-    (.bBitVec_64 .GCSPR_EL3), (.bBitVec_32 ._SCTLR_NS), (.bBitVec_64 .SCTLR_EL1),
-    (.bBitVec_32 .SCTLR_S), (.bBitVec_32 ._HSCTLR), (.bBitVec_64 .SCTLR_EL2),
-    (.bBitVec_64 .SCTLR_EL3), (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .TCR_EL2),
-    (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2),
-    (.bBitVec_64 .HTTBR), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints),
-    (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen), (.bInt .NUM_BRBE_RECORDS),
-    (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.field .TSTATE), (.bOption_InterruptID .__GIC_Pending),
-    (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3),
-    (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2),
-    (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN),
-    (.bSignal .SPIDEN), (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.field ._PC), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA),
-    (.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1)), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR),
-    (.bBitVec_64 .OSECCR_EL1), (.bBitVec_32 .EDESR), (.bBitVec_64 .SCTLR2_EL1),
-    (.bBitVec_32 ._HCR2), (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 .MVBAR),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint),
-    (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1),
-    (.bBool .SPESampleSubclassValid), (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2),
-    (.bBitVec_64 .TFSR_EL1), (.bBitVec_64 .TFSRE0_EL1), (.bBitVec_32 .__ThisInstr)]
-
-noncomputable def locs.L3182 : List Loc :=
-  List.append locs.L2153 [(.field .PhysicalCount), (.bBitVec_64 .CNTVOFF_EL2),
-    (.bBitVec_64 .HDFGWTR_EL2), (.bBitVec_64 .MDSCR_EL1), (.bBitVec_64 .MDSELR_EL1),
-    (.bBitVec_64 .OSLSR_EL1), (.bVector_BitVec_64_64 .DBGBVR_EL1),
-    (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_32 ._SCTLR_NS),
-    (.bBitVec_32 .SCTLR_S), (.bBitVec_32 ._HSCTLR), (.bBitVec_64 .TTBR0_EL3),
-    (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR), (.bBitVec_128 .TTBR1_EL2),
-    (.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2),
-    (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS), (.bBitVec_128 ._TTBR0_EL1),
-    (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS), (.bBitVec_128 ._TTBR1_EL1),
-    (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1),
-    (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr),
-    (.field .__mpam_vpmr_max), (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3),
-    (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2),
-    (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2),
-    (.bBitVec_64 .SCTLR2_EL2), (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2),
-    (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1),
-    (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1), (.bBitVec_64 .VMECID_P_EL2),
-    (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2), (.bBitVec_64 .S2PIR_EL2),
-    (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2), (.bBitVec_64 .GPCCR_EL3),
-    (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3),
-    (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2),
-    (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._EDSCR2), (.bVector_BitVec_64_64 .DBGWCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_Bool_32 .SPESampleCounterValid),
-    (.bVector_Bool_32 .SPESampleCounterPending), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HCR2),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR), (.bBitVec_64 .FAR_EL2),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 .MVBAR), (.bBitVec_64 .ESR_EL2),
-    (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid),
-    (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2), (.bBitVec_64 .TFSR_EL1),
-    (.bBitVec_64 .TFSRE0_EL1), (.bBitVec_64 .VNCR_EL2), (.bBitVec_64 .CNTHV_CTL_EL2),
-    (.bBitVec_16 .__g1_activity_monitor_implemented), (.bVector_BitVec_64_16 .AMEVCNTR1_EL0)]
-
-noncomputable def locs.L3183 : List Loc :=
-  List.append locs.L2446 [(.bBitVec_64 .HFGRTR2_EL2), (.bBitVec_128 .RCWSMASK_EL1),
-    (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2), (.bBitVec_64 ._MPAM1_EL1),
-    (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1), (.bBitVec_64 .MPAMIDR_EL1),
-    (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2), (.bBitVec_64 .MPAMVPM1_EL2),
-    (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2), (.bBitVec_64 .MPAMVPM4_EL2),
-    (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2), (.bBitVec_64 .MPAMVPM7_EL2),
-    (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_32 ._SCTLR_NS), (.bBitVec_32 .SCTLR_S),
-    (.bBitVec_32 ._HSCTLR), (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2),
-    (.bBitVec_64 .HTTBR), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled),
-    (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1),
-    (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2),
-    (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0), (.bBitVec_64 .MECID_RL_A_EL3),
-    (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDSCR_EL1), (.bBitVec_32 ._EDSCR2), (.bVector_BitVec_64_64 .DBGWCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bVector_BitVec_64_64 .DBGBVR_EL1),
-    (.bBitVec_64 .CONTEXTIDR_EL2), (.bBitVec_64 .CONTEXTIDR_EL1),
-    (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bVector_Bool_32 .SPESampleCounterValid),
-    (.bVector_Bool_32 .SPESampleCounterPending), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HCR2),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR), (.bBitVec_64 .FAR_EL2),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 .MVBAR), (.bBitVec_64 .ESR_EL2),
-    (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid),
-    (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2), (.bBitVec_64 .TFSR_EL1),
-    (.bBitVec_64 .TFSRE0_EL1), (.bBitVec_64 .VNCR_EL2), (.bBitVec_128 .RCWMASK_EL1)]
-
-noncomputable def locs.L3184 : List Loc :=
-  List.append locs.L2447 [(.bBitVec_64 .HFGWTR2_EL2), (.bBitVec_128 .RCWSMASK_EL1),
-    (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2), (.bBitVec_64 ._MPAM1_EL1),
-    (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1), (.bBitVec_64 .MPAMIDR_EL1),
-    (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2), (.bBitVec_64 .MPAMVPM1_EL2),
-    (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2), (.bBitVec_64 .MPAMVPM4_EL2),
-    (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2), (.bBitVec_64 .MPAMVPM7_EL2),
-    (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_32 ._SCTLR_NS), (.bBitVec_32 .SCTLR_S),
-    (.bBitVec_32 ._HSCTLR), (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2),
-    (.bBitVec_64 .HTTBR), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bBitVec_32 .GICC_CTLR), (.bBool .__tlb_enabled),
-    (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active), (.bBitVec_64 .S2POR_EL1),
-    (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3), (.bBitVec_64 .POR_EL2),
-    (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0), (.bBitVec_64 .MECID_RL_A_EL3),
-    (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDSCR_EL1), (.bBitVec_32 ._EDSCR2), (.bVector_BitVec_64_64 .DBGWCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bVector_BitVec_64_64 .DBGBVR_EL1),
-    (.bBitVec_64 .CONTEXTIDR_EL2), (.bBitVec_64 .CONTEXTIDR_EL1),
-    (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bVector_Bool_32 .SPESampleCounterValid),
-    (.bVector_Bool_32 .SPESampleCounterPending), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HCR2),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR), (.bBitVec_64 .FAR_EL2),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 .MVBAR), (.bBitVec_64 .ESR_EL2),
-    (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid),
-    (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2), (.bBitVec_64 .TFSR_EL1),
-    (.bBitVec_64 .TFSRE0_EL1), (.bBitVec_64 .VNCR_EL2), (.bBitVec_128 .RCWMASK_EL1)]
-
-noncomputable def locs.L3221 : List Loc :=
-  List.append locs.L1390 [(.bBitVec_64 .SCTLR_EL1), (.bBitVec_64 .SCTLR_EL2),
-    (.bBitVec_64 .SCTLR_EL3), (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.field .TSTATE),
-    (.bBitVec_32 ._SCTLR_NS), (.bBitVec_32 .SCTLR_S), (.bBitVec_32 ._HSCTLR),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.bBitVec_64 .TCR_EL1), (.field .PhysicalCount),
-    (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1),
-    (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr),
-    (.field .__mpam_vpmr_max), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MAIR_EL3),
-    (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3),
-    (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2),
-    (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2), (.bBitVec_64 .PIRE0_EL2),
-    (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints),
-    (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen), (.bInt .NUM_BRBE_RECORDS),
-    (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR),
-    (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active),
-    (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN),
-    (.bSignal .SPIDEN), (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 ._CONTEXTIDR_NS), (.bBitVec_32 .TTBCR_S),
-    (.bBitVec_32 .CONTEXTIDR_S), (.bBitVec_32 ._HCR), (.bBitVec_32 ._HTCR), (.bBitVec_32 ._HMAIR1),
-    (.bBitVec_32 ._HMAIR0), (.bBitVec_32 ._TTBCR2_NS), (.bBitVec_32 ._NMRR_NS),
-    (.bBitVec_32 .NMRR_S), (.bBitVec_32 ._MAIR1_NS), (.bBitVec_32 ._PRRR_NS), (.bBitVec_32 .PRRR_S),
-    (.bBitVec_32 ._MAIR0_NS), (.bBitVec_32 .TTBCR2_S), (.bBitVec_32 ._MAIR1_S),
-    (.bBitVec_32 ._MAIR0_S), (.bBitVec_32 ._VTCR), (.bBitVec_32 ._HCR2), (.bBitVec_32 ._DACR_NS),
-    (.bBitVec_64 .DACR32_EL2), (.bBitVec_32 .DACR_S), (.bBitVec_32 ._DBGOSLSR),
-    (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_64 .VBAR_EL1), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGVCR),
-    (.bBitVec_64 .DBGVCR32_EL2), (.bBitVec_32 .MVBAR), (.bVector_BitVec_32_16 ._DBGWCR),
-    (.bVector_BitVec_32_16 ._DBGBCR), (.bVector_BitVec_32_16 ._DBGBVR),
-    (.bVector_BitVec_32_16 ._DBGBXVR), (.bVector_BitVec_32_16 ._DBGWVR), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA), (.bBitVec_64 .VBAR_EL2),
-    (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1),
-    (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2),
-    (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid)]
-
-noncomputable def locs.L3222 : List Loc :=
-  List.append locs.L1390 [(.bBitVec_64 .SCTLR_EL1), (.bBitVec_64 .SCTLR_EL2),
-    (.bBitVec_64 .SCTLR_EL3), (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.field .TSTATE),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.bBitVec_64 .TCR_EL1), (.field .PhysicalCount),
-    (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1),
-    (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr),
-    (.field .__mpam_vpmr_max), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MAIR_EL3),
-    (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3),
-    (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2),
-    (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2), (.bBitVec_64 .PIRE0_EL2),
-    (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints),
-    (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen), (.bInt .NUM_BRBE_RECORDS),
-    (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR),
-    (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active),
-    (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN),
-    (.bSignal .SPIDEN), (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 ._CONTEXTIDR_NS), (.bBitVec_32 .TTBCR_S),
-    (.bBitVec_32 .CONTEXTIDR_S), (.bBitVec_32 ._HSCTLR), (.bBitVec_32 ._SCTLR_NS),
-    (.bBitVec_32 .SCTLR_S), (.bBitVec_32 ._HCR), (.bBitVec_32 ._HTCR), (.bBitVec_32 ._HMAIR1),
-    (.bBitVec_32 ._HMAIR0), (.bBitVec_32 ._TTBCR2_NS), (.bBitVec_32 ._NMRR_NS),
-    (.bBitVec_32 .NMRR_S), (.bBitVec_32 ._MAIR1_NS), (.bBitVec_32 ._PRRR_NS), (.bBitVec_32 .PRRR_S),
-    (.bBitVec_32 ._MAIR0_NS), (.bBitVec_32 .TTBCR2_S), (.bBitVec_32 ._MAIR1_S),
-    (.bBitVec_32 ._MAIR0_S), (.bBitVec_32 ._VTCR), (.bBitVec_32 ._HCR2), (.bBitVec_32 ._DACR_NS),
-    (.bBitVec_64 .DACR32_EL2), (.bBitVec_32 .DACR_S), (.bBitVec_32 ._DBGOSLSR),
-    (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_64 .VBAR_EL1), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGVCR),
-    (.bBitVec_64 .DBGVCR32_EL2), (.bBitVec_32 .MVBAR), (.bVector_BitVec_32_16 ._DBGWCR),
-    (.bVector_BitVec_32_16 ._DBGBCR), (.bVector_BitVec_32_16 ._DBGBVR),
-    (.bVector_BitVec_32_16 ._DBGBXVR), (.bVector_BitVec_32_16 ._DBGWVR), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA), (.bBitVec_64 .VBAR_EL2),
-    (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1),
-    (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2),
-    (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid)]
-
-noncomputable def locs.L3223 : List Loc :=
-  List.append locs.L1390 [(.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.field .TSTATE),
-    (.bBitVec_32 ._SCTLR_NS), (.bBitVec_64 .SCTLR_EL1), (.bBitVec_32 .SCTLR_S),
-    (.bBitVec_32 ._HSCTLR), (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.bBitVec_64 .TCR_EL1), (.field .PhysicalCount),
-    (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1),
-    (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr),
-    (.field .__mpam_vpmr_max), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MAIR_EL3),
-    (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3),
-    (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2),
-    (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2), (.bBitVec_64 .PIRE0_EL2),
-    (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints),
-    (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen), (.bInt .NUM_BRBE_RECORDS),
-    (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR),
-    (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active),
-    (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN),
-    (.bSignal .SPIDEN), (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 ._CONTEXTIDR_NS), (.bBitVec_32 .TTBCR_S),
-    (.bBitVec_32 .CONTEXTIDR_S), (.bBitVec_32 ._HCR), (.bBitVec_32 ._HTCR), (.bBitVec_32 ._HMAIR1),
-    (.bBitVec_32 ._HMAIR0), (.bBitVec_32 ._TTBCR2_NS), (.bBitVec_32 ._NMRR_NS),
-    (.bBitVec_32 .NMRR_S), (.bBitVec_32 ._MAIR1_NS), (.bBitVec_32 ._PRRR_NS), (.bBitVec_32 .PRRR_S),
-    (.bBitVec_32 ._MAIR0_NS), (.bBitVec_32 .TTBCR2_S), (.bBitVec_32 ._MAIR1_S),
-    (.bBitVec_32 ._MAIR0_S), (.bBitVec_32 ._VTCR), (.bBitVec_32 ._HCR2), (.bBitVec_32 ._DACR_NS),
-    (.bBitVec_64 .DACR32_EL2), (.bBitVec_32 .DACR_S), (.bBitVec_32 ._DBGOSLSR),
-    (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_64 .VBAR_EL1), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGVCR),
-    (.bBitVec_64 .DBGVCR32_EL2), (.bBitVec_32 .MVBAR), (.bVector_BitVec_32_16 ._DBGWCR),
-    (.bVector_BitVec_32_16 ._DBGBCR), (.bVector_BitVec_32_16 ._DBGBVR),
-    (.bVector_BitVec_32_16 ._DBGBXVR), (.bVector_BitVec_32_16 ._DBGWVR), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA), (.bBitVec_64 .VBAR_EL2),
-    (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1),
-    (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2),
-    (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid)]
-
-noncomputable def locs.L3224 : List Loc :=
-  List.append locs.L1390 [(.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.field .TSTATE),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .SCTLR_EL3),
-    (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL1), (.field .PhysicalCount),
-    (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1),
-    (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr),
-    (.field .__mpam_vpmr_max), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MAIR_EL3),
-    (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3),
-    (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2),
-    (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2), (.bBitVec_64 .PIRE0_EL2),
-    (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints),
-    (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen), (.bInt .NUM_BRBE_RECORDS),
-    (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR),
-    (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active),
-    (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.bSignal .DBGEN),
-    (.bSignal .SPIDEN), (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 ._CONTEXTIDR_NS), (.bBitVec_32 .TTBCR_S),
-    (.bBitVec_32 .CONTEXTIDR_S), (.bBitVec_32 ._HSCTLR), (.bBitVec_32 ._SCTLR_NS),
-    (.bBitVec_32 .SCTLR_S), (.bBitVec_32 ._HCR), (.bBitVec_32 ._HTCR), (.bBitVec_32 ._HMAIR1),
-    (.bBitVec_32 ._HMAIR0), (.bBitVec_32 ._TTBCR2_NS), (.bBitVec_32 ._NMRR_NS),
-    (.bBitVec_32 .NMRR_S), (.bBitVec_32 ._MAIR1_NS), (.bBitVec_32 ._PRRR_NS), (.bBitVec_32 .PRRR_S),
-    (.bBitVec_32 ._MAIR0_NS), (.bBitVec_32 .TTBCR2_S), (.bBitVec_32 ._MAIR1_S),
-    (.bBitVec_32 ._MAIR0_S), (.bBitVec_32 ._VTCR), (.bBitVec_32 ._HCR2), (.bBitVec_32 ._DACR_NS),
-    (.bBitVec_64 .DACR32_EL2), (.bBitVec_32 .DACR_S), (.bBitVec_32 ._DBGOSLSR),
-    (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_64 .VBAR_EL1), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGVCR),
-    (.bBitVec_64 .DBGVCR32_EL2), (.bBitVec_32 .MVBAR), (.bVector_BitVec_32_16 ._DBGWCR),
-    (.bVector_BitVec_32_16 ._DBGBCR), (.bVector_BitVec_32_16 ._DBGBVR),
-    (.bVector_BitVec_32_16 ._DBGBXVR), (.bVector_BitVec_32_16 ._DBGWVR), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA), (.bBitVec_64 .VBAR_EL2),
-    (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1),
-    (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2),
-    (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid)]
-
-noncomputable def locs.L3232 : List Loc :=
-  List.append locs.L1322 [(.bBitVec_32 ._HDCR), (.bBitVec_64 .MDCR_EL2), (.bBitVec_32 ._HCR),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .MDSCR_EL1), (.field ._PC), (.bBitVec_64 .SCTLR_EL1),
-    (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bSignal .DBGEN), (.bSignal .RLPIDEN),
-    (.bSignal .SPIDEN), (.bSignal .RTPIDEN), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6),
-    (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17),
-    (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27),
-    (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6),
-    (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15),
-    (.bBitVec_64 .CPACR_EL1), (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .CPTR_EL2),
-    (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR), (.bBitVec_32 .NSACR),
-    (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2),
-    (.bBitVec_64 .SMCR_EL3), (.bInt .__max_implemented_sveveclen), (.bBitVec_64 .ZCR_EL1),
-    (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.field ._ZA), (.field ._FFR),
-    (.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1)), (.bBitVec_64 .BRBFCR_EL1),
-    (.bBitVec_64 .BRBCR_EL2), (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .TCR_EL1),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bInt .NUM_BREAKPOINTS),
-    (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bBitVec_64 .CTR_EL0), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0),
-    (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER),
-    (.bSignal .NIDEN), (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR),
-    (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_64 .VBAR_EL1), (.bBitVec_64 .VBAR_EL2),
-    (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1),
-    (.bBitVec_64 .DLR_EL0), (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 .EDESR),
-    (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR),
-    (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1),
-    (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1),
-    (.bBitVec_64 .PIRE0_EL1), (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2),
-    (.bBitVec_64 .MECID_P1_EL2), (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2),
-    (.bBitVec_64 .VSTTBR_EL2), (.bBitVec_64 .GPCCR_EL3), (.bBitVec_32 .GICC_CTLR),
-    (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active),
-    (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._EDSCR2), (.bVector_BitVec_64_64 .DBGWCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bVector_BitVec_64_64 .DBGBVR_EL1),
-    (.bBitVec_64 .CONTEXTIDR_EL2), (.bBitVec_64 .CONTEXTIDR_EL1),
-    (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bVector_Bool_32 .SPESampleCounterValid),
-    (.bVector_Bool_32 .SPESampleCounterPending), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HCR2),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 ._HIFAR), (.bBitVec_64 .FAR_EL2),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 ._SCTLR_NS),
-    (.bBitVec_32 .SCTLR_S), (.bBitVec_32 .MVBAR), (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR),
-    (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HSCTLR), (.bBitVec_32 ._HVBAR), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid),
-    (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2), (.bBitVec_64 .TFSR_EL1),
-    (.bBitVec_64 .TFSRE0_EL1), (.bBitVec_32 ._CONTEXTIDR_NS), (.bBitVec_32 .CONTEXTIDR_S),
-    (.bBitVec_32 ._HTCR), (.bBitVec_32 ._HMAIR1), (.bBitVec_32 ._HMAIR0), (.bBitVec_32 ._TTBCR2_NS),
-    (.bBitVec_32 ._NMRR_NS), (.bBitVec_32 .NMRR_S), (.bBitVec_32 ._MAIR1_NS),
-    (.bBitVec_32 ._PRRR_NS), (.bBitVec_32 .PRRR_S), (.bBitVec_32 ._MAIR0_NS),
-    (.bBitVec_32 .TTBCR2_S), (.bBitVec_32 ._MAIR1_S), (.bBitVec_32 ._MAIR0_S), (.bBitVec_32 ._VTCR),
-    (.bBitVec_32 ._DACR_NS), (.bBitVec_64 .DACR32_EL2), (.bBitVec_32 .DACR_S),
-    (.bBitVec_32 ._DBGOSLSR), (.bBitVec_32 ._DBGVCR), (.bBitVec_64 .DBGVCR32_EL2),
-    (.bVector_BitVec_32_16 ._DBGWCR), (.bVector_BitVec_32_16 ._DBGBCR),
-    (.bVector_BitVec_32_16 ._DBGBVR), (.bVector_BitVec_32_16 ._DBGBXVR),
-    (.bVector_BitVec_32_16 ._DBGWVR)]
-
-noncomputable def locs.L3234 : List Loc :=
-  List.append locs.L1390 [(.bBitVec_32 .__ThisInstr), (.bBitVec_32 ._DBGDSCRint),
-    (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_64 .MDSCR_EL1), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._HDCR), (.bBitVec_64 .MDCR_EL2), (.bBitVec_32 ._EDSCR), (.bBitVec_64 ._MPAM3_EL3),
-    (.bBitVec_64 .MPAM2_EL2), (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1),
-    (.bBitVec_64 .MPAM0_EL1), (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2),
-    (.bBitVec_64 .MPAMVPM0_EL2), (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2),
-    (.bBitVec_64 .MPAMVPM3_EL2), (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2),
-    (.bBitVec_64 .MPAMVPM6_EL2), (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2),
-    (.field .TSTATE), (.bBitVec_32 ._SCTLR_NS), (.bBitVec_64 .SCTLR_EL1), (.bBitVec_32 .SCTLR_S),
-    (.bBitVec_32 ._HSCTLR), (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.bBitVec_64 .TCR_EL1), (.field .PhysicalCount),
-    (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1),
-    (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr),
-    (.field .__mpam_vpmr_max), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MAIR_EL3),
-    (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3),
-    (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2),
-    (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2), (.bBitVec_64 .PIRE0_EL2),
-    (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints),
-    (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen), (.bInt .NUM_BRBE_RECORDS),
-    (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR),
-    (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active),
-    (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR),
-    (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2),
-    (.bBitVec_64 .OSLSR_EL1), (.bBitVec_64 .MDCR_EL3), (.bSignal .DBGEN), (.bSignal .SPIDEN),
-    (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 ._CONTEXTIDR_NS), (.bBitVec_32 .TTBCR_S),
-    (.bBitVec_32 .CONTEXTIDR_S), (.bBitVec_32 ._HCR), (.bBitVec_32 ._HTCR), (.bBitVec_32 ._HMAIR1),
-    (.bBitVec_32 ._HMAIR0), (.bBitVec_32 ._TTBCR2_NS), (.bBitVec_32 ._NMRR_NS),
-    (.bBitVec_32 .NMRR_S), (.bBitVec_32 ._MAIR1_NS), (.bBitVec_32 ._PRRR_NS), (.bBitVec_32 .PRRR_S),
-    (.bBitVec_32 ._MAIR0_NS), (.bBitVec_32 .TTBCR2_S), (.bBitVec_32 ._MAIR1_S),
-    (.bBitVec_32 ._MAIR0_S), (.bBitVec_32 ._VTCR), (.bBitVec_32 ._HCR2), (.bBitVec_32 ._DACR_NS),
-    (.bBitVec_64 .DACR32_EL2), (.bBitVec_32 .DACR_S), (.bBitVec_32 ._DBGOSLSR),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_64 .VBAR_EL1), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGVCR),
-    (.bBitVec_64 .DBGVCR32_EL2), (.bBitVec_32 .MVBAR), (.bVector_BitVec_32_16 ._DBGWCR),
-    (.bVector_BitVec_32_16 ._DBGBCR), (.bVector_BitVec_32_16 ._DBGBVR),
-    (.bVector_BitVec_32_16 ._DBGBXVR), (.bVector_BitVec_32_16 ._DBGWVR), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA), (.bBitVec_64 .VBAR_EL2),
-    (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1),
-    (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2),
-    (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid),
-    (.bBitVec_64 .DBGDTRTX_EL0)]
-
-noncomputable def locs.L3239 : List Loc :=
-  List.append locs.L1390 [(.bBitVec_32 .__ThisInstr), (.bBitVec_32 ._DBGDSCRint),
-    (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_64 .MDSCR_EL1), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._HDCR), (.bBitVec_64 .MDCR_EL2), (.bBitVec_32 ._EDSCR),
-    (.bBitVec_32 ._DBGDTRRXint), (.bBitVec_64 .DBGDTRRX_EL0), (.bBitVec_64 ._MPAM3_EL3),
-    (.bBitVec_64 .MPAM2_EL2), (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1),
-    (.bBitVec_64 .MPAM0_EL1), (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2),
-    (.bBitVec_64 .MPAMVPM0_EL2), (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2),
-    (.bBitVec_64 .MPAMVPM3_EL2), (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2),
-    (.bBitVec_64 .MPAMVPM6_EL2), (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2),
-    (.field .TSTATE), (.bBitVec_32 ._SCTLR_NS), (.bBitVec_64 .SCTLR_EL1), (.bBitVec_32 .SCTLR_S),
-    (.bBitVec_32 ._HSCTLR), (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_64 .TCR_EL2), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.bBitVec_64 .TCR_EL1), (.field .PhysicalCount),
-    (.bBitVec_64 .CFG_RVBAR), (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1),
-    (.bBitVec_16 .__mpam_partid_max), (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr),
-    (.field .__mpam_vpmr_max), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MAIR_EL3),
-    (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3),
-    (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2),
-    (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2), (.bBitVec_64 .PIRE0_EL2),
-    (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR_EL1),
-    (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1),
-    (.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints),
-    (.bInt .NUM_PMU_COUNTERS), (.bInt .__max_implemented_sveveclen), (.bInt .NUM_BRBE_RECORDS),
-    (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .CTR_EL0),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .GPCCR_EL3), (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 .GICC_CTLR),
-    (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active),
-    (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR),
-    (.bBitVec_64 .DBGPRCR_EL1), (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2),
-    (.bBitVec_64 .OSLSR_EL1), (.bBitVec_64 .MDCR_EL3), (.bSignal .DBGEN), (.bSignal .SPIDEN),
-    (.bSignal .RLPIDEN), (.bSignal .RTPIDEN), (.bBitVec_32 ._EDSCR2),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.bVector_BitVec_64_64 .DBGBCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .PMBSR_EL1), (.bBitVec_64 .PMBLIMITR_EL1),
-    (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1), (.bBitVec_64 .PMSIDR_EL1),
-    (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress), (.bBool .SPESamplePreviousBranchAddressValid),
-    (.bInt .__cycle_count), (.bInt .__last_cycle_count), (.bBool .__last_branch_valid),
-    (.bBitVec_64 .BRBIDR0_EL1), (.bVector_BitVec_64_64 .Records_SRC),
-    (.bVector_BitVec_64_64 .Records_TGT), (.bVector_BitVec_64_64 .Records_INF),
-    (.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET),
-    (.bBitVec_64 .PMCNTENSET_EL0), (.bBitVec_32 ._SDER), (.bSignal .NIDEN), (.bSignal .SPNIDEN),
-    (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0), (.bBitVec_32 ._PMCNTENCLR),
-    (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1),
-    (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER),
-    (.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0),
-    (.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator),
-    (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2), (.bBitVec_64 .SMCR_EL3),
-    (.bBitVec_64 .ZCR_EL1), (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.bBitVec_64 .CPTR_EL3),
-    (.bBitVec_64 .CPTR_EL2), (.bBitVec_64 .CPACR_EL1), (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR),
-    (.bBitVec_32 .NSACR), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8),
-    (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18),
-    (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28),
-    (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7),
-    (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15), (.field ._FFR),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 ._CONTEXTIDR_NS), (.bBitVec_32 .TTBCR_S),
-    (.bBitVec_32 .CONTEXTIDR_S), (.bBitVec_32 ._HCR), (.bBitVec_32 ._HTCR), (.bBitVec_32 ._HMAIR1),
-    (.bBitVec_32 ._HMAIR0), (.bBitVec_32 ._TTBCR2_NS), (.bBitVec_32 ._NMRR_NS),
-    (.bBitVec_32 .NMRR_S), (.bBitVec_32 ._MAIR1_NS), (.bBitVec_32 ._PRRR_NS), (.bBitVec_32 .PRRR_S),
-    (.bBitVec_32 ._MAIR0_NS), (.bBitVec_32 .TTBCR2_S), (.bBitVec_32 ._MAIR1_S),
-    (.bBitVec_32 ._MAIR0_S), (.bBitVec_32 ._VTCR), (.bBitVec_32 ._HCR2), (.bBitVec_32 ._DACR_NS),
-    (.bBitVec_64 .DACR32_EL2), (.bBitVec_32 .DACR_S), (.bBitVec_32 ._DBGOSLSR),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_64 .VBAR_EL1), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGVCR),
-    (.bBitVec_64 .DBGVCR32_EL2), (.bBitVec_32 .MVBAR), (.bVector_BitVec_32_16 ._DBGWCR),
-    (.bVector_BitVec_32_16 ._DBGBCR), (.bVector_BitVec_32_16 ._DBGBVR),
-    (.bVector_BitVec_32_16 ._DBGBXVR), (.bVector_BitVec_32_16 ._DBGWVR), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.field ._ZA), (.bBitVec_64 .VBAR_EL2),
-    (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1),
-    (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2),
-    (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid)]
-
-noncomputable def locs.L3246 : List Loc :=
-  List.append locs.L2399 [(.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .FAR_EL2),
-    (.bBitVec_32 ._HSCTLR), (.bBitVec_32 ._HVBAR), (.bBitVec_64 .MDSCR_EL1),
-    (.bBitVec_32 ._SCTLR_NS), (.bBitVec_32 .SCTLR_S), (.bBitVec_32 .MVBAR),
-    (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2), (.bBitVec_64 ._MPAM1_EL1),
-    (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1), (.bBitVec_64 .MPAMIDR_EL1),
-    (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2), (.bBitVec_64 .MPAMVPM1_EL2),
-    (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2), (.bBitVec_64 .MPAMVPM4_EL2),
-    (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2), (.bBitVec_64 .MPAMVPM7_EL2),
-    (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2),
-    (.bBitVec_64 .HTTBR), (.bBitVec_128 .TTBR1_EL2), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_128 ._TTBR1_EL1), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_64 .MAIR_EL3), (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3),
-    (.bBitVec_64 .SCTLR2_EL3), (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .MAIR2_EL2),
-    (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2), (.bBitVec_64 .SCTLR2_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 .TCR2_EL1),
-    (.bBitVec_64 .MAIR_EL1), (.bBitVec_64 .MAIR2_EL1), (.bBitVec_64 .PIR_EL1),
-    (.bBitVec_64 .PIRE0_EL1), (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2),
-    (.bBitVec_64 .MECID_P1_EL2), (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2),
-    (.bBitVec_64 .VSTTBR_EL2), (.bBitVec_64 .GPCCR_EL3), (.bBitVec_32 .GICC_CTLR),
-    (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active),
-    (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_64 .OSLSR_EL1), (.bBitVec_32 ._EDSCR2), (.bVector_BitVec_64_64 .DBGWCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bVector_BitVec_64_64 .DBGBVR_EL1),
-    (.bBitVec_64 .CONTEXTIDR_EL2), (.bBitVec_64 .CONTEXTIDR_EL1),
-    (.bVector_BitVec_64_64 .DBGWVR_EL1), (.bVector_Bool_32 .SPESampleCounterValid),
-    (.bVector_Bool_32 .SPESampleCounterPending), (.bBitVec_32 ._TTBCR_NS),
-    (.bBitVec_32 ._CONTEXTIDR_NS), (.bBitVec_32 .TTBCR_S), (.bBitVec_32 .CONTEXTIDR_S),
-    (.bBitVec_32 ._HTCR), (.bBitVec_32 ._HMAIR1), (.bBitVec_32 ._HMAIR0), (.bBitVec_32 ._TTBCR2_NS),
-    (.bBitVec_32 ._NMRR_NS), (.bBitVec_32 .NMRR_S), (.bBitVec_32 ._MAIR1_NS),
-    (.bBitVec_32 ._PRRR_NS), (.bBitVec_32 .PRRR_S), (.bBitVec_32 ._MAIR0_NS),
-    (.bBitVec_32 .TTBCR2_S), (.bBitVec_32 ._MAIR1_S), (.bBitVec_32 ._MAIR0_S), (.bBitVec_32 ._VTCR),
-    (.bBitVec_32 ._HCR2), (.bBitVec_32 ._DACR_NS), (.bBitVec_64 .DACR32_EL2), (.bBitVec_32 .DACR_S),
-    (.bBitVec_32 ._DBGOSLSR), (.bBitVec_32 ._DBGDSCRint), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGVCR),
-    (.bBitVec_64 .DBGVCR32_EL2), (.bVector_BitVec_32_16 ._DBGWCR), (.bVector_BitVec_32_16 ._DBGBCR),
-    (.bVector_BitVec_32_16 ._DBGBVR), (.bVector_BitVec_32_16 ._DBGBXVR),
-    (.bVector_BitVec_32_16 ._DBGWVR), (.bBitVec_64 .SCTLR2_EL1), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 ._HDFAR),
-    (.bBitVec_64 .ESR_EL1), (.bBool .SPESampleSubclassValid), (.bBitVec_64 .DISR_EL1),
-    (.bBitVec_32 ._VDFSR), (.bBitVec_64 .VSESR_EL2), (.bBitVec_64 .VDISR_EL2), (.bInt .SEE)]
-
-noncomputable def locs.L3252 : List Loc :=
-  List.append locs.L1359 [(.field ._PC), (.bBitVec_32 .__ThisInstr), (.bBitVec_4 .__currentCond),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_64 .SCTLR_EL1),
-    (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3), (.field .__ThisInstrEnc),
-    (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1),
-    (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2), (.bBitVec_64 .SPSR_fiq),
-    (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon), (.bBitVec_64 .SPSR_abt),
-    (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bSignal .DBGEN), (.bSignal .RLPIDEN),
-    (.bSignal .SPIDEN), (.bSignal .RTPIDEN), (.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6),
-    (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17),
-    (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27),
-    (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6),
-    (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14), (.p 15),
-    (.bBitVec_64 .CPACR_EL1), (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .CPTR_EL2),
-    (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR), (.bBitVec_32 .NSACR),
-    (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2),
-    (.bBitVec_64 .SMCR_EL3), (.bInt .__max_implemented_sveveclen), (.bBitVec_64 .ZCR_EL1),
-    (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.field ._ZA), (.field ._FFR),
-    (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .TCR_EL2),
-    (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bInt .NUM_BREAKPOINTS),
-    (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bBitVec_64 .CTR_EL0), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR),
-    (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_32 ._SDER), (.bSignal .NIDEN),
-    (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR),
-    (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_128 ._VTTBR_EL2),
-    (.bBitVec_64 .VTTBR), (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .HFGITR_EL2),
-    (.bBitVec_64 .HCRX_EL2), (.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2),
-    (.bBitVec_64 ._MPAM1_EL1), (.bBitVec_64 .MPAMSM_EL1), (.bBitVec_64 .MPAM0_EL1),
-    (.bBitVec_64 .MPAMIDR_EL1), (.bBitVec_64 .MPAMHCR_EL2), (.bBitVec_64 .MPAMVPM0_EL2),
-    (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2), (.bBitVec_64 .MPAMVPM3_EL2),
-    (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2), (.bBitVec_64 .MPAMVPM6_EL2),
-    (.bBitVec_64 .MPAMVPM7_EL2), (.bBitVec_64 .MPAMVPMV_EL2), (.bBitVec_64 .HTTBR),
-    (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 ._CONTEXTIDR_NS), (.bBitVec_64 .CONTEXTIDR_EL1),
-    (.bBitVec_32 .TTBCR_S), (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS), (.bBitVec_64 .TTBR1_S),
-    (.bBitVec_64 .TTBR1_NS), (.bBitVec_32 .CONTEXTIDR_S), (.bBitVec_32 ._HSCTLR),
-    (.bBitVec_32 ._SCTLR_NS), (.bBitVec_32 .SCTLR_S), (.bBitVec_32 ._HTCR), (.bBitVec_32 ._HMAIR1),
-    (.bBitVec_64 .MAIR_EL2), (.bBitVec_32 ._HMAIR0), (.bBitVec_32 ._TTBCR2_NS),
-    (.bBitVec_32 ._NMRR_NS), (.bBitVec_64 .MAIR_EL1), (.bBitVec_32 .NMRR_S),
-    (.bBitVec_32 ._MAIR1_NS), (.bBitVec_32 ._PRRR_NS), (.bBitVec_32 .PRRR_S),
-    (.bBitVec_32 ._MAIR0_NS), (.bBitVec_32 .TTBCR2_S), (.bBitVec_32 ._MAIR1_S),
-    (.bBitVec_32 ._MAIR0_S), (.field .PhysicalCount), (.bBitVec_64 .CFG_RVBAR),
-    (.bBitVec_2 .__impdef_TG0), (.bBitVec_2 .__impdef_TG1), (.bBitVec_16 .__mpam_partid_max),
-    (.bBitVec_8 .__mpam_pmg_max), (.bBool .__mpam_has_hcr), (.field .__mpam_vpmr_max),
-    (.bBitVec_64 .S2PIR_EL2), (.bBitVec_64 .VSTCR_EL2), (.bBitVec_64 .VSTTBR_EL2),
-    (.bBitVec_64 .SCTLR2_EL2), (.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .GPCCR_EL3), (.bBitVec_32 .GICC_CTLR),
-    (.bBool .__tlb_enabled), (.bBitVec_64 .GPTBR_EL3), (.bOption_InterruptID .__GIC_Active),
-    (.bBitVec_64 .S2POR_EL1), (.bBitVec_64 .VMECID_A_EL2), (.bBitVec_32 ._VTCR),
-    (.bBitVec_32 ._HCR2), (.bBitVec_32 ._DACR_NS), (.bBitVec_64 .DACR32_EL2), (.bBitVec_32 .DACR_S),
-    (.bBitVec_64 .TTBR0_EL3), (.bBitVec_128 ._TTBR0_EL2), (.bBitVec_128 .TTBR1_EL2),
-    (.bBitVec_128 ._TTBR0_EL1), (.bBitVec_128 ._TTBR1_EL1), (.bBitVec_64 .MAIR_EL3),
-    (.bBitVec_64 .MAIR2_EL3), (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .SCTLR2_EL3),
-    (.bBitVec_64 .MAIR2_EL2), (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .PIR_EL2),
-    (.bBitVec_64 .PIRE0_EL2), (.bBitVec_64 .TCR2_EL1), (.bBitVec_64 .MAIR2_EL1),
-    (.bBitVec_64 .PIR_EL1), (.bBitVec_64 .PIRE0_EL1), (.bBitVec_64 .POR_EL3),
-    (.bBitVec_64 .POR_EL2), (.bBitVec_64 .POR_EL1), (.bBitVec_64 .POR_EL0),
-    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .MECID_A0_EL2), (.bBitVec_64 .MECID_A1_EL2),
-    (.bBitVec_64 .PAR_S), (.bBitVec_64 .PAR_NS), (.bBitVec_64 .SCTLR2_EL1),
-    (.bBitVec_128 ._PAR_EL1), (.bBitVec_64 .CLIDR_EL1), (.bBitVec_64 .OSLSR_EL1),
-    (.bBitVec_64 .MDSCR_EL1), (.bBitVec_32 ._EDSCR2), (.bVector_BitVec_64_64 .DBGWCR_EL1),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bVector_BitVec_64_64 .DBGBVR_EL1),
-    (.bBitVec_64 .CONTEXTIDR_EL2), (.bVector_BitVec_64_64 .DBGWVR_EL1),
-    (.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending),
-    (.bBitVec_64 .GCSCRE0_EL1), (.bBitVec_64 .GCSPR_EL0), (.bBitVec_64 .GCSPR_EL1),
-    (.bBitVec_64 .GCSPR_EL2), (.bBitVec_64 .GCSPR_EL3), (.bBitVec_32 ._HIFAR),
-    (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .IFSR32_EL2), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 .MVBAR),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HVBAR),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._DBGDSCRint),
-    (.bBitVec_32 ._DBGDSCRext), (.bBitVec_32 ._HDFAR), (.bBitVec_64 .ESR_EL1),
-    (.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2), (.bBitVec_64 .TFSR_EL1),
-    (.bBitVec_64 .TFSRE0_EL1), (.bBool .SPESampleSubclassValid), (.bBitVec_64 .DCZID_EL0),
-    (.bBitVec_64 .ELR_EL1), (.bBitVec_64 .ELR_EL3), (.bBitVec_64 .BRBINFINJ_EL1),
-    (.bBitVec_64 .BRBSRCINJ_EL1), (.bBitVec_64 .BRBTGTINJ_EL1)]
-
-noncomputable def locs.L3312 : List Loc :=
-  List.append locs.L3311 [.nzcv, (.pstate .D), (.pstate .A), (.pstate .I), (.pstate .F),
-    (.pstate .EXLOCK), (.pstate .PAN), (.pstate .UAO), (.pstate .DIT), (.pstate .TCO),
-    (.pstate .PM), (.pstate .PPEND), (.pstate .BTYPE), (.pstate .ZA), (.pstate .SM),
-    (.pstate .ALLINT), (.pstate .SS), (.pstate .IL), (.pstate .EL), (.pstate .nRW), (.pstate .SP),
-    (.pstate .Q), (.pstate .GE), (.pstate .SSBS), (.pstate .IT), (.pstate .J), (.pstate .T),
-    (.pstate .E), (.pstate .M)]
-
-noncomputable def locs.L3318 : List Loc :=
-  List.append locs.L1117 [(.gpr (.mk 0 ArmFull.Register.R0._proof_1)),
-    (.gpr (.mk 1 ArmFull.Register.R1._proof_1)), (.gpr (.mk 2 ArmFull.Register.R2._proof_1)),
-    (.gpr (.mk 3 ArmFull.Register.R3._proof_1)), (.gpr (.mk 4 ArmFull.Register.R4._proof_1)),
-    (.gpr (.mk 5 ArmFull.Register.R5._proof_1)), (.gpr (.mk 6 ArmFull.Register.R6._proof_1)),
-    (.gpr (.mk 7 ArmFull.Register.R7._proof_1)), (.gpr (.mk 8 ArmFull.Register.R8._proof_1)),
-    (.gpr (.mk 9 ArmFull.Register.R9._proof_1)), (.gpr (.mk 10 ArmFull.Register.R10._proof_1)),
-    (.gpr (.mk 11 ArmFull.Register.R11._proof_1)), (.gpr (.mk 12 ArmFull.Register.R12._proof_1)),
-    (.gpr (.mk 13 ArmFull.Register.R13._proof_1)), (.gpr (.mk 14 ArmFull.Register.R14._proof_1)),
-    (.gpr (.mk 15 ArmFull.Register.R15._proof_1)), (.gpr (.mk 16 ArmFull.Register.R16._proof_1)),
-    (.gpr (.mk 17 ArmFull.Register.R17._proof_1)), (.gpr (.mk 18 ArmFull.Register.R18._proof_1)),
-    (.gpr (.mk 19 ArmFull.Register.R19._proof_1)), (.gpr (.mk 20 ArmFull.Register.R20._proof_1)),
-    (.gpr (.mk 21 ArmFull.Register.R21._proof_1)), (.gpr (.mk 22 ArmFull.Register.R22._proof_1)),
-    (.gpr (.mk 23 ArmFull.Register.R23._proof_1)), (.gpr (.mk 24 ArmFull.Register.R24._proof_1)),
-    (.gpr (.mk 25 ArmFull.Register.R25._proof_1)), (.gpr (.mk 26 ArmFull.Register.R26._proof_1)),
-    (.gpr (.mk 27 ArmFull.Register.R27._proof_1)), (.gpr (.mk 28 ArmFull.Register.R28._proof_1)),
-    (.gpr (.mk 29 ArmFull.Register.R29._proof_1)), (.gpr (.mk 30 ArmFull.Register.R30._proof_1)),
-    (.bBitVec_32 .SP_mon), (.bBitVec_32 .LR_mon), (.field ._PC), (.bBitVec_32 ._DBGDSCRint),
-    (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_64 .MDSCR_EL1), (.bBitVec_32 ._DBGDSCRext),
-    (.bBitVec_32 ._EDSCR), (.bBitVec_32 .__ThisInstr), (.bBitVec_4 .__currentCond),
-    (.bBitVec_64 .SCTLR_EL1), (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .SCTLR_EL3),
-    (.field .__ThisInstrEnc), (.bBitVec_64 .HPFAR_EL2), (.bBitVec_32 ._SPSR_svc),
-    (.bBitVec_64 .SPSR_EL1), (.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2),
-    (.bBitVec_64 .SPSR_fiq), (.bBitVec_64 .SPSR_irq), (.bBitVec_32 .SPSR_mon),
-    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .SPSR_und), (.bBitVec_64 .SPSR_EL3), (.bSignal .DBGEN),
-    (.bSignal .RLPIDEN), (.bSignal .SPIDEN), (.bSignal .RTPIDEN), (.z 0), (.z 1), (.z 2), (.z 3),
-    (.z 4), (.z 5), (.z 6), (.z 7), (.z 8), (.z 9), (.z 10), (.z 11), (.z 12), (.z 13), (.z 14),
-    (.z 15), (.z 16), (.z 17), (.z 18), (.z 19), (.z 20), (.z 21), (.z 22), (.z 23), (.z 24),
-    (.z 25), (.z 26), (.z 27), (.z 28), (.z 29), (.z 30), (.z 31), (.p 0), (.p 1), (.p 2), (.p 3),
-    (.p 4), (.p 5), (.p 6), (.p 7), (.p 8), (.p 9), (.p 10), (.p 11), (.p 12), (.p 13), (.p 14),
-    (.p 15), (.bBitVec_64 .CPACR_EL1), (.bBitVec_64 .CPTR_EL3), (.bBitVec_64 .CPTR_EL2),
-    (.bBitVec_32 ._HCPTR), (.bBitVec_32 ._CPACR), (.bBitVec_32 .NSACR),
-    (.bInt .__max_implemented_smeveclen), (.bBitVec_64 .SMCR_EL1), (.bBitVec_64 .SMCR_EL2),
-    (.bBitVec_64 .SMCR_EL3), (.bInt .__max_implemented_sveveclen), (.bBitVec_64 .ZCR_EL1),
-    (.bBitVec_64 .ZCR_EL2), (.bBitVec_64 .ZCR_EL3), (.field ._ZA), (.field ._FFR),
-    (.bBitVec_64 .BRBFCR_EL1), (.bBitVec_64 .MDCR_EL3), (.bBitVec_64 .BRBCR_EL2),
-    (.bBitVec_64 .BRBCR_EL1), (.bBitVec_64 .TCR_EL1), (.bBitVec_64 .TCR_EL2),
-    (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .MDCR_EL2), (.bBitVec_64 .PMBSR_EL1),
-    (.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMSCR_EL2), (.bBitVec_64 .PMSCR_EL1),
-    (.bBitVec_64 .PMSIDR_EL1), (.bBool .SPESampleInFlight), (.bBitVec_8 .SPESampleSubclass),
-    (.bBitVec_64 .SPESampleEvents), (.bVector_BitVec_64_32 .SPESampleAddress),
-    (.bVector_Bool_32 .SPESampleAddressValid), (.bBitVec_64 .SPESamplePreviousBranchAddress),
-    (.bBool .SPESamplePreviousBranchAddressValid), (.bInt .__cycle_count),
-    (.bInt .__last_cycle_count), (.bBool .__last_branch_valid), (.bInt .NUM_BREAKPOINTS),
-    (.bInt .NUM_WATCHPOINTS), (.bInt .__num_ctx_breakpoints), (.bInt .NUM_PMU_COUNTERS),
-    (.bInt .NUM_BRBE_RECORDS), (.bInt .__supported_pa_size), (.bInt .__block_bbm_implemented),
-    (.bInt .__has_sve_extended_bf16), (.bBitVec_64 .CTR_EL0), (.bBitVec_64 .BRBIDR0_EL1),
-    (.bVector_BitVec_64_64 .Records_SRC), (.bVector_BitVec_64_64 .Records_TGT),
-    (.bVector_BitVec_64_64 .Records_INF), (.bBitVec_32 ._HDCR), (.bBitVec_32 ._PMCR),
-    (.bBitVec_64 .PMCR_EL0), (.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0),
-    (.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2), (.bBitVec_32 ._SDER), (.bSignal .NIDEN),
-    (.bSignal .SPNIDEN), (.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0),
-    (.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0), (.bBitVec_32 ._PMINTENCLR),
-    (.bBitVec_64 .PMINTENCLR_EL1), (.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0),
-    (.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0),
-    (.bBitVec_32 .SDCR), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .PMICNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0), (.field .PMUEventAccumulator), (.field .TSTATE),
-    (.bOption_InterruptID .__GIC_Pending), (.bBitVec_32 ._HCR), (.bBitVec_64 .VBAR_EL1),
-    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL3), (.bBitVec_32 ._DBGOSDLR),
-    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1),
-    (.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1), (.bBitVec_64 .DLR_EL0),
-    (.bBitVec_64 .DSPSR_EL0), (.bBitVec_32 .EDESR), (.bBitVec_64 .GCSCR_EL1),
-    (.bBitVec_64 .GCSCR_EL2), (.bBitVec_64 .GCSCR_EL3), (.bBitVec_64 .ESR_EL2),
-    (.bBitVec_32 ._HPFAR), (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .ELR_EL2), (.bBitVec_32 ._HSCTLR),
-    (.bBitVec_32 ._HVBAR), (.bBitVec_64 .DBGDSAR), (.bBitVec_32 ._HSTR), (.bBitVec_64 .HSTR_EL2),
-    (.bBitVec_64 .PAR_S), (.bBitVec_64 .PAR_NS), (.bBitVec_32 ._PMUSERENR),
-    (.bBitVec_64 .PMUSERENR_EL0), (.bBitVec_64 ._PMCCNTR), (.bBitVec_64 .PMCCNTR_EL0),
-    (.bBitVec_64 .HDFGRTR_EL2), (.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS),
-    (.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS), (.bBitVec_64 ._DBGDRAR),
-    (.bBitVec_64 .MDRAR_EL1), (.bBitVec_32 ._TTBCR_NS), (.bBitVec_32 .TTBCR_S),
-    (.bBitVec_32 ._PMSELR), (.bBitVec_64 .PMSELR_EL0), (.bVector_BitVec_32_31 ._PMEVCNTR),
-    (.bVector_BitVec_64_32 .PMEVCNTR_EL0), (.bBitVec_32 ._ICC_HSRE), (.bBitVec_64 .ICC_SRE_EL2),
-    (.bBitVec_32 ._ICH_ELRSR), (.bBitVec_64 .ICH_ELRSR_EL2), (.bBitVec_32 .ICC_MSRE),
-    (.bBitVec_32 ._ICC_SRE_S), (.bBitVec_64 .ICC_SRE_EL1_S), (.bBitVec_32 ._ICC_SRE_NS),
-    (.bBitVec_64 .ICC_SRE_EL1_NS), (.bBitVec_32 ._ICH_HCR), (.bBitVec_64 .ICH_HCR_EL2),
-    (.bBitVec_32 ._ICV_IAR1), (.bBitVec_64 .ICV_IAR1_EL1), (.bBitVec_32 ._SCTLR_NS),
-    (.bBitVec_32 .SCTLR_S), (.bBitVec_32 .MVBAR), (.bBitVec_32 ._ICC_IAR1),
-    (.bBitVec_64 .ICC_IAR1_EL1), (.bBitVec_32 ._AIFSR_NS), (.bBitVec_64 .AFSR1_EL1),
-    (.bBitVec_32 .AIFSR_S), (.bBitVec_32 ._HIFAR), (.bBitVec_32 ._ID_DFR0),
-    (.bBitVec_64 .ID_DFR0_EL1), (.bBitVec_32 ._HCR2), (.bBitVec_32 ._CLIDR),
-    (.bBitVec_64 .CLIDR_EL1), (.bBitVec_32 ._HACR), (.bBitVec_64 .HACR_EL2), (.bBitVec_32 .JOSCR),
-    (.bBitVec_32 ._ICV_IGRPEN1), (.bBitVec_64 .ICV_IGRPEN1_EL1), (.bBitVec_32 ._ICC_IGRPEN1_NS),
-    (.bBitVec_64 .ICC_IGRPEN1_EL1_NS), (.bBitVec_32 ._ICC_IGRPEN1_S),
-    (.bBitVec_64 .ICC_IGRPEN1_EL1_S), (.bBitVec_32 ._CTR), (.bBitVec_32 ._CNTKCTL),
-    (.bBitVec_64 .CNTKCTL_EL1), (.bBitVec_32 ._CNTHCTL), (.bBitVec_64 .CNTHCTL_EL2),
-    (.bBitVec_32 ._CNTP_CTL_NS), (.bBitVec_64 .CNTP_CTL_EL0), (.bBitVec_32 .CNTP_CTL_S),
-    (.bBitVec_64 .CNTHPS_CTL_EL2), (.bBitVec_64 .CNTHP_CTL_EL2), (.bBitVec_32 ._DBGOSLSR),
-    (.bBitVec_64 .OSLSR_EL1), (.bVector_BitVec_32_16 ._DBGBVR), (.bVector_BitVec_64_64 .DBGBVR_EL1),
-    (.bBitVec_32 ._PMCEID1), (.bBitVec_64 .PMCEID1_EL0), (.bBitVec_32 ._DBGAUTHSTATUS),
-    (.bBitVec_64 .DBGAUTHSTATUS_EL1), (.bBitVec_32 ._ICV_IAR0), (.bBitVec_64 .ICV_IAR0_EL1),
-    (.bBitVec_32 ._ICC_IAR0), (.bBitVec_64 .ICC_IAR0_EL1), (.bBitVec_32 ._ICV_IGRPEN0),
-    (.bBitVec_64 .ICV_IGRPEN0_EL1), (.bBitVec_32 ._ICC_IGRPEN0), (.bBitVec_64 .ICC_IGRPEN0_EL1),
-    (.bBitVec_32 ._ID_MMFR3), (.bBitVec_64 .ID_MMFR3_EL1), (.bBitVec_32 ._PRRR_NS),
-    (.bBitVec_64 .MAIR_EL1), (.bBitVec_32 .PRRR_S), (.bBitVec_32 ._MAIR0_NS),
-    (.bBitVec_32 ._MAIR0_S), (.bBitVec_32 ._PMCEID0), (.bBitVec_64 .PMCEID0_EL0),
-    (.bBitVec_32 ._ICV_CTLR), (.bBitVec_64 .ICV_CTLR_EL1), (.bBitVec_32 ._ICC_CTLR_NS),
-    (.bBitVec_64 .ICC_CTLR_EL1_NS), (.bBitVec_32 ._ICC_CTLR_S), (.bBitVec_64 .ICC_CTLR_EL1_S),
-    (.bBitVec_32 ._CNTHP_CTL), (.bBitVec_64 ._CNTHP_CVAL), (.bBitVec_64 .CNTHP_CVAL_EL2),
-    (.field .PhysicalCount), (.bBitVec_64 ._CNTP_CVAL_NS), (.bBitVec_64 .CNTP_CVAL_EL0),
-    (.bBitVec_64 .CNTP_CVAL_S), (.bBitVec_64 .CNTHPS_CVAL_EL2), (.bBitVec_64 .CNTPOFF_EL2),
-    (.bVector_BitVec_32_16 ._DBGBXVR), (.bBitVec_32 ._ID_ISAR6), (.bBitVec_64 .ID_ISAR6_EL1),
-    (.bBitVec_32 ._HACTLR), (.bBitVec_64 .ACTLR_EL2), (.bBitVec_32 ._CNTV_CTL),
-    (.bBitVec_64 .CNTV_CTL_EL0), (.bBitVec_64 ._CNTV_CVAL), (.bBitVec_64 .CNTV_CVAL_EL0),
-    (.bBitVec_64 ._CNTVOFF), (.bBitVec_64 .CNTVOFF_EL2), (.bBitVec_64 .CNTHVS_CTL_EL2),
-    (.bBitVec_64 .CNTHV_CTL_EL2), (.bBitVec_64 .CNTHVS_CVAL_EL2), (.bBitVec_64 .CNTHV_CVAL_EL2),
-    (.bBitVec_32 ._DBGCLAIMCLR), (.bBitVec_64 .DBGCLAIMCLR_EL1), (.bBitVec_32 .TCMTR),
-    (.bVector_BitVec_32_16 ._DBGWVR), (.bVector_BitVec_64_64 .DBGWVR_EL1),
-    (.bBitVec_32 ._ICV_HPPIR1), (.bBitVec_64 .ICV_HPPIR1_EL1), (.bBitVec_32 ._ICC_HPPIR1),
-    (.bBitVec_64 .ICC_HPPIR1_EL1), (.bBitVec_32 ._ID_MMFR5), (.bBitVec_64 .ID_MMFR5_EL1),
-    (.bVector_BitVec_32_4 ._ICV_AP0R), (.bVector_BitVec_64_4 .ICV_AP0R_EL1),
-    (.bVector_BitVec_32_4 ._ICC_AP0R), (.bVector_BitVec_64_4 .ICC_AP0R_EL1), (.bBitVec_32 ._HRMR),
-    (.bBitVec_64 .RMR_EL2), (.bBitVec_32 ._ID_PFR2), (.bBitVec_64 .ID_PFR2_EL1),
-    (.bBitVec_32 ._HMAIR0), (.bBitVec_64 .MAIR_EL2), (.bBitVec_32 ._DACR_NS),
-    (.bBitVec_64 .DACR32_EL2), (.bBitVec_32 .DACR_S), (.bBitVec_32 ._ICH_VTR),
-    (.bBitVec_64 .ICH_VTR_EL2), (.bBitVec_32 ._CSSELR_NS), (.bBitVec_64 .CSSELR_EL1),
-    (.bBitVec_32 .CSSELR_S), (.bBitVec_32 .JIDR), (.bVector_BitVec_32_16 ._DBGWCR),
-    (.bVector_BitVec_64_64 .DBGWCR_EL1), (.bBitVec_32 ._ICH_VMCR), (.bBitVec_64 .ICH_VMCR_EL2),
-    (.bBitVec_32 .DBGDEVID1), (.bBitVec_32 ._ICV_BPR1), (.bBitVec_64 .ICV_BPR1_EL1),
-    (.bBitVec_32 ._ICC_BPR1_NS), (.bBitVec_64 .ICC_BPR1_EL1_NS), (.bBitVec_32 ._ICC_BPR1_S),
-    (.bBitVec_64 .ICC_BPR1_EL1_S), (.bBitVec_32 ._ICV_RPR), (.bBitVec_64 .ICV_RPR_EL1),
-    (.bBitVec_32 ._ICC_RPR), (.bBitVec_64 .ICC_RPR_EL1), (.bBitVec_32 ._VBAR_NS),
-    (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._ID_ISAR0), (.bBitVec_64 .ID_ISAR0_EL1),
-    (.bBitVec_32 ._ID_MMFR4), (.bBitVec_64 .ID_MMFR4_EL1), (.bBitVec_32 ._TPIDRURW_NS),
-    (.bBitVec_64 .TPIDR_EL0), (.bBitVec_32 .TPIDRURW_S), (.bBitVec_64 .HFGRTR_EL2),
-    (.bBitVec_32 ._ICV_BPR0), (.bBitVec_64 .ICV_BPR0_EL1), (.bBitVec_32 ._ICC_BPR0),
-    (.bBitVec_64 .ICC_BPR0_EL1), (.bVector_BitVec_32_4 ._ICV_AP1R),
-    (.bVector_BitVec_64_4 .ICV_AP1R_EL1), (.bVector_BitVec_32_4 ._ICC_AP1R_NS),
-    (.bVector_BitVec_64_4 .ICC_AP1R_EL1_NS), (.bVector_BitVec_32_4 ._ICC_AP1R_S),
-    (.bVector_BitVec_64_4 .ICC_AP1R_EL1_S), (.bBitVec_32 ._ADFSR_NS), (.bBitVec_64 .AFSR0_EL1),
-    (.bBitVec_32 .ADFSR_S), (.bBitVec_32 ._DBGVCR), (.bBitVec_64 .DBGVCR32_EL2),
-    (.bBitVec_32 ._REVIDR), (.bBitVec_64 .REVIDR_EL1), (.bBitVec_32 ._ID_MMFR1),
-    (.bBitVec_64 .ID_MMFR1_EL1), (.bBitVec_32 .PMMIR), (.bBitVec_32 ._VMPIDR),
-    (.bBitVec_64 .VMPIDR_EL2), (.bBitVec_32 ._MPIDR), (.bBitVec_64 .MPIDR_EL1),
-    (.bBitVec_32 ._DSPSR), (.bBitVec_32 .ICC_MCTLR), (.bBitVec_32 ._ID_AFR0),
-    (.bBitVec_64 .ID_AFR0_EL1), (.bBitVec_32 ._DBGCLAIMSET), (.bBitVec_64 .DBGCLAIMSET_EL1),
-    (.bBitVec_32 ._NMRR_NS), (.bBitVec_32 .NMRR_S), (.bBitVec_32 ._MAIR1_NS),
-    (.bBitVec_32 ._MAIR1_S), (.bBitVec_32 ._TPIDRURO_NS), (.bBitVec_64 .TPIDRRO_EL0),
-    (.bBitVec_32 .TPIDRURO_S), (.bBitVec_32 ._DBGDTRTXext), (.bBitVec_64 .OSDTRTX_EL1),
-    (.bBitVec_32 ._ACTLR_NS), (.bBitVec_64 .ACTLR_EL1), (.bBitVec_32 .ACTLR_S),
-    (.bBitVec_32 ._DBGDTRRXext), (.bBitVec_64 .OSDTRRX_EL1), (.bVector_BitVec_32_4 ._ICH_AP1R),
-    (.bVector_BitVec_64_4 .ICH_AP1R_EL2), (.bBitVec_32 ._ID_MMFR0), (.bBitVec_64 .ID_MMFR0_EL1),
-    (.bBitVec_32 ._ICH_EISR), (.bBitVec_64 .ICH_EISR_EL2), (.bBitVec_32 ._AMAIR0_NS),
-    (.bBitVec_64 .AMAIR_EL1), (.bBitVec_32 .AMAIR0_S), (.bBitVec_32 ._HAMAIR0),
-    (.bBitVec_64 .AMAIR_EL2), (.bBitVec_64 .ICC_SRE_EL3), (.bVector_BitVec_32_4 ._ICH_AP0R),
-    (.bVector_BitVec_64_4 .ICH_AP0R_EL2), (.bBitVec_32 ._ID_ISAR5), (.bBitVec_64 .ID_ISAR5_EL1),
-    (.bBitVec_32 ._HTCR), (.bBitVec_32 ._AIDR), (.bBitVec_64 .AIDR_EL1), (.bBitVec_32 ._ICV_PMR),
-    (.bBitVec_64 .ICV_PMR_EL1), (.bBitVec_32 ._ICC_PMR), (.bBitVec_64 .ICC_PMR_EL1),
-    (.bBitVec_32 ._ID_PFR1), (.bBitVec_64 .ID_PFR1_EL1), (.bBitVec_32 ._RMR),
-    (.bBitVec_64 .RMR_EL3), (.bBitVec_64 .RMR_EL1), (.bBitVec_32 ._HMAIR1), (.bBitVec_32 ._PMCEID3),
-    (.bBitVec_32 ._ICV_HPPIR0), (.bBitVec_64 .ICV_HPPIR0_EL1), (.bBitVec_32 ._ICC_HPPIR0),
-    (.bBitVec_64 .ICC_HPPIR0_EL1), (.bBitVec_32 ._TTBCR2_NS), (.bBitVec_32 .TTBCR2_S),
-    (.bBitVec_32 ._ID_ISAR4), (.bBitVec_64 .ID_ISAR4_EL1), (.bBitVec_32 ._PMCEID2),
-    (.bBitVec_32 ._HSR), (.bBitVec_32 .FCSEIDR), (.bBitVec_32 ._ID_DFR1),
-    (.bBitVec_64 .ID_DFR1_EL1), (.bVector_BitVec_32_16 ._ICH_LR),
-    (.bVector_BitVec_64_16 .ICH_LR_EL2), (.bBitVec_32 ._HADFSR), (.bBitVec_64 .AFSR0_EL2),
-    (.bBitVec_32 .JMCR), (.bBitVec_32 ._PMOVSSET), (.bVector_BitVec_32_16 ._DBGBCR),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bBitVec_32 .DBGWFAR), (.bBitVec_32 ._ID_ISAR3),
-    (.bBitVec_64 .ID_ISAR3_EL1), (.bBitVec_32 ._VTCR), (.bBitVec_64 .VTCR_EL2),
-    (.bBitVec_32 .ICC_MGRPEN1), (.bBitVec_32 .TLBTR), (.bBitVec_32 ._CNTFRQ),
-    (.bBitVec_64 .CNTFRQ_EL0), (.bBitVec_32 ._PMINTENSET), (.bBitVec_64 .PMINTENSET_EL1),
-    (.bBitVec_32 .DBGDEVID), (.bBitVec_32 ._DFSR_NS), (.bBitVec_64 .ESR_EL1), (.bBitVec_32 .DFSR_S),
-    (.bBitVec_32 ._DBGOSECCR), (.bBitVec_32 ._CCSIDR2), (.bBitVec_64 .CCSIDR2_EL1),
-    (.bBitVec_32 .RVBAR), (.bBitVec_32 ._ICH_MISR), (.bBitVec_64 .ICH_MISR_EL2),
-    (.bBitVec_32 ._ACTLR2_NS), (.bBitVec_32 .ACTLR2_S), (.bBitVec_32 ._ID_MMFR2),
-    (.bBitVec_64 .ID_MMFR2_EL1), (.bBitVec_32 ._HAMAIR1), (.bBitVec_32 ._ISR),
-    (.bBitVec_64 .ISR_EL1), (.bBitVec_32 ._HAIFSR), (.bBitVec_64 .AFSR1_EL2),
-    (.bBitVec_32 ._ID_PFR0), (.bBitVec_64 .ID_PFR0_EL1), (.bBitVec_32 ._DBGDCCINT),
-    (.bBitVec_64 .MDCCINT_EL1), (.bBitVec_32 ._IFSR_NS), (.bBitVec_64 .IFSR32_EL2),
-    (.bBitVec_32 .IFSR_S), (.bBitVec_32 ._HDFAR), (.bBitVec_32 ._VPIDR), (.bBitVec_64 .VPIDR_EL2),
-    (.bBitVec_32 ._MIDR), (.bBitVec_64 .MIDR_EL1), (.bBitVec_32 .DBGDIDR),
-    (.bBitVec_32 ._TPIDRPRW_NS), (.bBitVec_64 .TPIDR_EL1), (.bBitVec_32 .TPIDRPRW_S),
-    (.bBitVec_32 ._IFAR_NS), (.bBitVec_64 .FAR_EL1), (.bBitVec_32 ._IFAR_S), (.bBitVec_32 ._HTRFCR),
-    (.bBitVec_64 .TRFCR_EL2), (.bBitVec_32 ._DBGDTRRXint), (.bBitVec_64 .DBGDTRRX_EL0),
-    (.bBitVec_32 ._HTPIDR), (.bBitVec_64 .TPIDR_EL2), (.bBitVec_32 ._CONTEXTIDR_NS),
-    (.bBitVec_64 .CONTEXTIDR_EL1), (.bBitVec_32 .CONTEXTIDR_S), (.bBitVec_32 ._DFAR_NS),
-    (.bBitVec_32 ._DFAR_S), (.bBitVec_32 ._ID_ISAR2), (.bBitVec_64 .ID_ISAR2_EL1),
-    (.bBitVec_32 ._TRFCR), (.bBitVec_64 .TRFCR_EL1), (.bBitVec_32 ._AMAIR1_NS),
-    (.bBitVec_32 .AMAIR1_S), (.bBitVec_32 ._CCSIDR), (.bBitVec_64 .CCSIDR_EL1),
-    (.bBitVec_32 .DBGDEVID2), (.bVector_BitVec_32_16 ._ICH_LRC), (.bBitVec_32 ._DSPSR2),
-    (.bBitVec_32 ._DLR), (.bBitVec_32 ._ID_ISAR1), (.bBitVec_64 .ID_ISAR1_EL1),
-    (.bBitVec_32 ._AMUSERENR), (.bBitVec_64 .AMUSERENR_EL0), (.bVector_BitVec_32_4 ._AMEVTYPER0),
-    (.bVector_BitVec_64_4 .AMEVTYPER0_EL0), (.bBitVec_16 .__g1_activity_monitor_implemented),
-    (.bVector_BitVec_32_16 ._AMEVTYPER1), (.bVector_BitVec_64_16 .AMEVTYPER1_EL0),
-    (.bBitVec_64 .HAFGRTR_EL2), (.bBitVec_32 ._AMCGCR), (.bBitVec_64 .AMCGCR_EL0),
-    (.bBitVec_32 ._AMCFGR), (.bBitVec_64 .AMCFGR_EL0), (.bBitVec_32 ._AMCNTENCLR1),
-    (.bBitVec_64 .AMCNTENCLR1_EL0), (.bBitVec_32 ._AMCNTENSET0), (.bBitVec_64 .AMCNTENSET0_EL0),
-    (.bBitVec_32 ._AMCNTENCLR0), (.bBitVec_64 .AMCNTENCLR0_EL0), (.bBitVec_32 ._AMCNTENSET1),
-    (.bBitVec_64 .AMCNTENSET1_EL0), (.bBitVec_32 ._AMCR), (.bBitVec_64 .AMCR_EL0),
-    (.bBitVec_32 ._ERRIDR), (.bBitVec_64 .ERRIDR_EL1), (.bBitVec_32 ._ERXFR2),
-    (.bBitVec_64 .ERXFR_EL1), (.bBitVec_32 ._ERXMISC2), (.bBitVec_64 .ERXMISC1_EL1),
-    (.bBitVec_32 ._ERXFR), (.bBitVec_32 ._ERXADDR), (.bBitVec_64 .ERXADDR_EL1),
-    (.bBitVec_32 ._ERXMISC0), (.bBitVec_64 .ERXMISC0_EL1), (.bBitVec_32 ._ERXMISC5),
-    (.bBitVec_64 .ERXMISC2_EL1), (.bBitVec_32 ._ERRSELR), (.bBitVec_64 .ERRSELR_EL1),
-    (.bBitVec_32 ._ERXCTLR2), (.bBitVec_64 .ERXCTLR_EL1), (.bBitVec_32 ._VDISR),
-    (.bBitVec_64 .VDISR_EL2), (.bBitVec_32 ._DISR), (.bBitVec_64 .DISR_EL1), (.bBitVec_32 ._VDFSR),
-    (.bBitVec_64 .VSESR_EL2), (.bBitVec_32 ._ERXMISC1), (.bBitVec_32 ._ERXCTLR),
-    (.bBitVec_32 ._ERXMISC6), (.bBitVec_64 .ERXMISC3_EL1), (.bBitVec_32 ._ERXMISC4),
-    (.bBitVec_32 ._ERXADDR2), (.bBitVec_32 ._ERXMISC7), (.bBitVec_32 ._ERXMISC3),
-    (.bBitVec_32 ._ERXSTATUS), (.bBitVec_64 .ERXSTATUS_EL1), (.bBitVec_32 ._HACTLR2),
-    (.bBitVec_64 .HCRX_EL2), (.bVector_BitVec_64_7 .__ICACHE_CCSIDR_RESET),
-    (.bVector_BitVec_64_7 .__DCACHE_CCSIDR_RESET), (.bVector_BitVec_64_4 .ERRnFR)]
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_AutoGen_SysRegRead64 :
-    FnSummary :=
-  FnSummary.mk locs.L1734 (maskOf locs.L1734) locs.L2951 (maskOf locs.L2951) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_AutoGen_SysRegRead64 :
-    AArch32_AutoGen_SysRegRead64.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_ReportDataAbort :
-    FnSummary :=
-  FnSummary.mk locs.L0945 (maskOf locs.L0945) locs.L1277 (maskOf locs.L1277) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_ReportDataAbort :
-    AArch32_ReportDataAbort.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_ReportPrefetchAbort :
-    FnSummary :=
-  FnSummary.mk locs.L0931 (maskOf locs.L0931) locs.L1274 (maskOf locs.L1274) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_ReportPrefetchAbort :
-    AArch32_ReportPrefetchAbort.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_AutoGen_ArchitectureReset__seg4 :
-    FnSummary :=
-  FnSummary.mk locs.L1076 (maskOf locs.L1076) locs.L1077 (maskOf locs.L1077) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_AutoGen_ArchitectureReset__seg4 :
-    AArch64_AutoGen_ArchitectureReset__seg4.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MOV_i_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2090 (maskOf locs.L2090) .true
-    [.undefined, .exceptionTaken, .see, .implDef, .reservedEncoding, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MOV_i_A1enc_A_txt :
-    decode_aarch32_instrs_MOV_i_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MOV_i_A2enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2090 (maskOf locs.L2090) .true
-    [.undefined, .exceptionTaken, .see, .implDef, .reservedEncoding, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MOV_i_A2enc_A_txt :
-    decode_aarch32_instrs_MOV_i_A2enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MOV_i_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2090 (maskOf locs.L2090) .true
-    [.undefined, .exceptionTaken, .see, .implDef, .reservedEncoding, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MOV_i_T1enc_A_txt :
-    decode_aarch32_instrs_MOV_i_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MOV_i_T2enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2090 (maskOf locs.L2090) .true
-    [.undefined, .exceptionTaken, .see, .implDef, .reservedEncoding, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MOV_i_T2enc_A_txt :
-    decode_aarch32_instrs_MOV_i_T2enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MOV_i_T3enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2090 (maskOf locs.L2090) .true
-    [.undefined, .exceptionTaken, .see, .implDef, .reservedEncoding, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MOV_i_T3enc_A_txt :
-    decode_aarch32_instrs_MOV_i_T3enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MSR_i_A1enc_AS_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1049 (maskOf locs.L1049) locs.L1295 (maskOf locs.L1295) .true
-    [.unpredictable, .see] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MSR_i_A1enc_AS_txt :
-    decode_aarch32_instrs_MSR_i_A1enc_AS_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MVN_i_A1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2090 (maskOf locs.L2090) .true
-    [.undefined, .exceptionTaken, .see, .implDef, .reservedEncoding, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MVN_i_A1enc_A_txt :
-    decode_aarch32_instrs_MVN_i_A1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def decode_aarch32_instrs_MVN_i_T1enc_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2090 (maskOf locs.L2090) .true
-    [.undefined, .exceptionTaken, .see, .implDef, .reservedEncoding, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem decode_aarch32_instrs_MVN_i_T1enc_A_txt :
-    decode_aarch32_instrs_MVN_i_T1enc_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_MSR_i_Op_AS_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1049 (maskOf locs.L1049) locs.L1292 (maskOf locs.L1292) .true
-    [.unpredictable] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_MSR_i_Op_AS_txt :
-    execute_aarch32_instrs_MSR_i_Op_AS_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_add_sub_extendedreg :
-    FnSummary :=
-  FnSummary.mk locs.L1074 (maskOf locs.L1074) locs.L1075 (maskOf locs.L1075) .true
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
     [] [] .true .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_add_sub_extendedreg :
-    execute_aarch64_instrs_integer_arithmetic_add_sub_extendedreg.WF := ⟨rfl, rfl⟩
+theorem __get_FPCR :
+    __get_FPCR.WF := ⟨locs.wL0000, locs.wL1092⟩
 end wf.ArmFull.Functions
 
 namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_add_sub_immediate :
+noncomputable def __get_FPEXC32_EL2 :
     FnSummary :=
-  FnSummary.mk locs.L1074 (maskOf locs.L1074) locs.L1075 (maskOf locs.L1075) .true
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
     [] [] .true .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_add_sub_immediate :
-    execute_aarch64_instrs_integer_arithmetic_add_sub_immediate.WF := ⟨rfl, rfl⟩
+theorem __get_FPEXC32_EL2 :
+    __get_FPEXC32_EL2.WF := ⟨locs.wL0000, locs.wL1092⟩
 end wf.ArmFull.Functions
 
 namespace sig.ArmFull.Functions
-noncomputable def AArch32_SysRegRead64 :
+noncomputable def __get_FPSCR :
     FnSummary :=
-  FnSummary.mk locs.L1734 (maskOf locs.L1734) locs.L2976 (maskOf locs.L2976) .true
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __get_FPSCR :
+    __get_FPSCR.WF := ⟨locs.wL0000, locs.wL1092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __get_HSCTLR :
+    FnSummary :=
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __get_HSCTLR :
+    __get_HSCTLR.WF := ⟨locs.wL0000, locs.wL1092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __get_PMCR :
+    FnSummary :=
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __get_PMCR :
+    __get_PMCR.WF := ⟨locs.wL0000, locs.wL1092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __get_PMCR_EL0 :
+    FnSummary :=
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __get_PMCR_EL0 :
+    __get_PMCR_EL0.WF := ⟨locs.wL0000, locs.wL1092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __get_PMSDSFR_EL1 :
+    FnSummary :=
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __get_PMSDSFR_EL1 :
+    __get_PMSDSFR_EL1.WF := ⟨locs.wL0000, locs.wL1092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __get_PMSEVFR_EL1 :
+    FnSummary :=
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __get_PMSEVFR_EL1 :
+    __get_PMSEVFR_EL1.WF := ⟨locs.wL0000, locs.wL1092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __get_PMSNEVFR_EL1 :
+    FnSummary :=
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __get_PMSNEVFR_EL1 :
+    __get_PMSNEVFR_EL1.WF := ⟨locs.wL0000, locs.wL1092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __get_SCTLR :
+    FnSummary :=
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __get_SCTLR :
+    __get_SCTLR.WF := ⟨locs.wL0000, locs.wL1092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __get_SCTLR_EL1 :
+    FnSummary :=
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __get_SCTLR_EL1 :
+    __get_SCTLR_EL1.WF := ⟨locs.wL0000, locs.wL1092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __get_SCTLR_NS :
+    FnSummary :=
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __get_SCTLR_NS :
+    __get_SCTLR_NS.WF := ⟨locs.wL0000, locs.wL1092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __get_SCTLR_S :
+    FnSummary :=
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L1092 locs.mL1092 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __get_SCTLR_S :
+    __get_SCTLR_S.WF := ⟨locs.wL0000, locs.wL1092⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ESR_set :
+    FnSummary :=
+  FnSummary.mk locs.L0819 locs.mL0819 locs.L0000 locs.mL0000 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ESR_set :
+    ESR_set.WF := ⟨locs.wL0819, locs.wL0000⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SCR_GEN_read :
+    FnSummary :=
+  FnSummary.mk locs.L0000 locs.mL0000 locs.L0853 locs.mL0853 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SCR_GEN_read :
+    SCR_GEN_read.WF := ⟨locs.wL0000, locs.wL0853⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_BPR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0564 locs.mL0564 locs.L0096 locs.mL0096 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_BPR0_write :
+    ICC_BPR0_write.WF := ⟨locs.wL0564, locs.wL0096⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_BPR1_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0565 locs.mL0565 locs.L0097 locs.mL0097 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_BPR1_NS_write :
+    ICC_BPR1_NS_write.WF := ⟨locs.wL0565, locs.wL0097⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_BPR1_S_write :
+    FnSummary :=
+  FnSummary.mk locs.L0566 locs.mL0566 locs.L0098 locs.mL0098 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_BPR1_S_write :
+    ICC_BPR1_S_write.WF := ⟨locs.wL0566, locs.wL0098⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_CTLR_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0568 locs.mL0568 locs.L0099 locs.mL0099 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_CTLR_NS_write :
+    ICC_CTLR_NS_write.WF := ⟨locs.wL0568, locs.wL0099⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_CTLR_S_write :
+    FnSummary :=
+  FnSummary.mk locs.L0569 locs.mL0569 locs.L0100 locs.mL0100 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_CTLR_S_write :
+    ICC_CTLR_S_write.WF := ⟨locs.wL0569, locs.wL0100⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_DIR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0571 locs.mL0571 locs.L0101 locs.mL0101 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_DIR_write :
+    ICC_DIR_write.WF := ⟨locs.wL0571, locs.wL0101⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_EOIR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0572 locs.mL0572 locs.L0102 locs.mL0102 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_EOIR0_write :
+    ICC_EOIR0_write.WF := ⟨locs.wL0572, locs.wL0102⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_EOIR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0573 locs.mL0573 locs.L0103 locs.mL0103 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_EOIR1_write :
+    ICC_EOIR1_write.WF := ⟨locs.wL0573, locs.wL0103⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_HPPIR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0574 locs.mL0574 locs.L0104 locs.mL0104 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_HPPIR0_write :
+    ICC_HPPIR0_write.WF := ⟨locs.wL0574, locs.wL0104⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_HPPIR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0575 locs.mL0575 locs.L0105 locs.mL0105 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_HPPIR1_write :
+    ICC_HPPIR1_write.WF := ⟨locs.wL0575, locs.wL0105⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_IAR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0576 locs.mL0576 locs.L0106 locs.mL0106 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_IAR0_write :
+    ICC_IAR0_write.WF := ⟨locs.wL0576, locs.wL0106⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DBGDCCINT_write :
+    FnSummary :=
+  FnSummary.mk locs.L0635 locs.mL0635 locs.L0164 locs.mL0164 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DBGDCCINT_write :
+    DBGDCCINT_write.WF := ⟨locs.wL0635, locs.wL0164⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DBGDRAR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0639 locs.mL0639 locs.L0168 locs.mL0168 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DBGDRAR_write :
+    DBGDRAR_write.WF := ⟨locs.wL0639, locs.wL0168⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DBGDTRRXext_write :
+    FnSummary :=
+  FnSummary.mk locs.L0649 locs.mL0649 locs.L0181 locs.mL0181 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DBGDTRRXext_write :
+    DBGDTRRXext_write.WF := ⟨locs.wL0649, locs.wL0181⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DBGDTRTXext_write :
+    FnSummary :=
+  FnSummary.mk locs.L0650 locs.mL0650 locs.L0182 locs.mL0182 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DBGDTRTXext_write :
+    DBGDTRTXext_write.WF := ⟨locs.wL0650, locs.wL0182⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DBGOSDLR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0648 locs.mL0648 locs.L0180 locs.mL0180 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DBGOSDLR_write :
+    DBGOSDLR_write.WF := ⟨locs.wL0648, locs.wL0180⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DBGOSECCR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0651 locs.mL0651 locs.L0183 locs.mL0183 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DBGOSECCR_write :
+    DBGOSECCR_write.WF := ⟨locs.wL0651, locs.wL0183⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DBGOSLSR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0653 locs.mL0653 locs.L0184 locs.mL0184 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DBGOSLSR_write :
+    DBGOSLSR_write.WF := ⟨locs.wL0653, locs.wL0184⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def EDECCR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0652 locs.mL0652 locs.L0183 locs.mL0183 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem EDECCR_write :
+    EDECCR_write.WF := ⟨locs.wL0652, locs.wL0183⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def EDSCR2_write :
+    FnSummary :=
+  FnSummary.mk locs.L0640 locs.mL0640 locs.L0169 locs.mL0169 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem EDSCR2_write :
+    EDSCR2_write.WF := ⟨locs.wL0640, locs.wL0169⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def EDSCR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0636 locs.mL0636 locs.L0165 locs.mL0165 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem EDSCR_write :
+    EDSCR_write.WF := ⟨locs.wL0636, locs.wL0165⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def HDCR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0638 locs.mL0638 locs.L0166 locs.mL0166 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem HDCR_write :
+    HDCR_write.WF := ⟨locs.wL0638, locs.wL0166⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def HMAIR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0633 locs.mL0633 locs.L0162 locs.mL0162 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem HMAIR0_write :
+    HMAIR0_write.WF := ⟨locs.wL0633, locs.wL0162⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def HMAIR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0634 locs.mL0634 locs.L0162 locs.mL0162 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem HMAIR1_write :
+    HMAIR1_write.WF := ⟨locs.wL0634, locs.wL0162⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_HSRE_write :
+    FnSummary :=
+  FnSummary.mk locs.L0589 locs.mL0589 locs.L0117 locs.mL0117 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_HSRE_write :
+    ICC_HSRE_write.WF := ⟨locs.wL0589, locs.wL0117⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_IAR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0577 locs.mL0577 locs.L0107 locs.mL0107 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_IAR1_write :
+    ICC_IAR1_write.WF := ⟨locs.wL0577, locs.wL0107⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_IGRPEN0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0578 locs.mL0578 locs.L0108 locs.mL0108 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_IGRPEN0_write :
+    ICC_IGRPEN0_write.WF := ⟨locs.wL0578, locs.wL0108⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_IGRPEN1_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0579 locs.mL0579 locs.L0109 locs.mL0109 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_IGRPEN1_NS_write :
+    ICC_IGRPEN1_NS_write.WF := ⟨locs.wL0579, locs.wL0109⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_IGRPEN1_S_write :
+    FnSummary :=
+  FnSummary.mk locs.L0580 locs.mL0580 locs.L0110 locs.mL0110 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_IGRPEN1_S_write :
+    ICC_IGRPEN1_S_write.WF := ⟨locs.wL0580, locs.wL0110⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_PMR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0582 locs.mL0582 locs.L0111 locs.mL0111 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_PMR_write :
+    ICC_PMR_write.WF := ⟨locs.wL0582, locs.wL0111⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_RPR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0583 locs.mL0583 locs.L0112 locs.mL0112 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_RPR_write :
+    ICC_RPR_write.WF := ⟨locs.wL0583, locs.wL0112⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_SGI0R_write :
+    FnSummary :=
+  FnSummary.mk locs.L0584 locs.mL0584 locs.L0113 locs.mL0113 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_SGI0R_write :
+    ICC_SGI0R_write.WF := ⟨locs.wL0584, locs.wL0113⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_SGI1R_write :
+    FnSummary :=
+  FnSummary.mk locs.L0585 locs.mL0585 locs.L0114 locs.mL0114 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_SGI1R_write :
+    ICC_SGI1R_write.WF := ⟨locs.wL0585, locs.wL0114⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_SRE_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0586 locs.mL0586 locs.L0115 locs.mL0115 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_SRE_NS_write :
+    ICC_SRE_NS_write.WF := ⟨locs.wL0586, locs.wL0115⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_SRE_S_write :
+    FnSummary :=
+  FnSummary.mk locs.L0587 locs.mL0587 locs.L0116 locs.mL0116 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_SRE_S_write :
+    ICC_SRE_S_write.WF := ⟨locs.wL0587, locs.wL0116⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICH_EISR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0590 locs.mL0590 locs.L0119 locs.mL0119 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICH_EISR_write :
+    ICH_EISR_write.WF := ⟨locs.wL0590, locs.wL0119⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICH_ELRSR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0591 locs.mL0591 locs.L0120 locs.mL0120 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICH_ELRSR_write :
+    ICH_ELRSR_write.WF := ⟨locs.wL0591, locs.wL0120⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICH_HCR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0592 locs.mL0592 locs.L0121 locs.mL0121 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICH_HCR_write :
+    ICH_HCR_write.WF := ⟨locs.wL0592, locs.wL0121⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICH_MISR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0593 locs.mL0593 locs.L0122 locs.mL0122 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICH_MISR_write :
+    ICH_MISR_write.WF := ⟨locs.wL0593, locs.wL0122⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICH_VMCR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0594 locs.mL0594 locs.L0123 locs.mL0123 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICH_VMCR_write :
+    ICH_VMCR_write.WF := ⟨locs.wL0594, locs.wL0123⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICH_VTR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0595 locs.mL0595 locs.L0124 locs.mL0124 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICH_VTR_write :
+    ICH_VTR_write.WF := ⟨locs.wL0595, locs.wL0124⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_BPR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0596 locs.mL0596 locs.L0125 locs.mL0125 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_BPR0_write :
+    ICV_BPR0_write.WF := ⟨locs.wL0596, locs.wL0125⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_BPR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0597 locs.mL0597 locs.L0126 locs.mL0126 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_BPR1_write :
+    ICV_BPR1_write.WF := ⟨locs.wL0597, locs.wL0126⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_CTLR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0598 locs.mL0598 locs.L0127 locs.mL0127 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_CTLR_write :
+    ICV_CTLR_write.WF := ⟨locs.wL0598, locs.wL0127⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_DIR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0599 locs.mL0599 locs.L0128 locs.mL0128 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_DIR_write :
+    ICV_DIR_write.WF := ⟨locs.wL0599, locs.wL0128⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_EOIR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0600 locs.mL0600 locs.L0129 locs.mL0129 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_EOIR0_write :
+    ICV_EOIR0_write.WF := ⟨locs.wL0600, locs.wL0129⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_EOIR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0601 locs.mL0601 locs.L0130 locs.mL0130 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_EOIR1_write :
+    ICV_EOIR1_write.WF := ⟨locs.wL0601, locs.wL0130⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_HPPIR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0602 locs.mL0602 locs.L0131 locs.mL0131 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_HPPIR0_write :
+    ICV_HPPIR0_write.WF := ⟨locs.wL0602, locs.wL0131⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_HPPIR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0603 locs.mL0603 locs.L0132 locs.mL0132 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_HPPIR1_write :
+    ICV_HPPIR1_write.WF := ⟨locs.wL0603, locs.wL0132⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_IAR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0604 locs.mL0604 locs.L0133 locs.mL0133 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_IAR0_write :
+    ICV_IAR0_write.WF := ⟨locs.wL0604, locs.wL0133⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_IAR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0605 locs.mL0605 locs.L0134 locs.mL0134 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_IAR1_write :
+    ICV_IAR1_write.WF := ⟨locs.wL0605, locs.wL0134⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_IGRPEN0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0606 locs.mL0606 locs.L0135 locs.mL0135 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_IGRPEN0_write :
+    ICV_IGRPEN0_write.WF := ⟨locs.wL0606, locs.wL0135⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_IGRPEN1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0607 locs.mL0607 locs.L0136 locs.mL0136 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_IGRPEN1_write :
+    ICV_IGRPEN1_write.WF := ⟨locs.wL0607, locs.wL0136⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_PMR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0608 locs.mL0608 locs.L0137 locs.mL0137 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_PMR_write :
+    ICV_PMR_write.WF := ⟨locs.wL0608, locs.wL0137⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICV_RPR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0609 locs.mL0609 locs.L0138 locs.mL0138 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICV_RPR_write :
+    ICV_RPR_write.WF := ⟨locs.wL0609, locs.wL0138⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_AFR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0610 locs.mL0610 locs.L0139 locs.mL0139 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_AFR0_write :
+    ID_AFR0_write.WF := ⟨locs.wL0610, locs.wL0139⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_DFR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0611 locs.mL0611 locs.L0140 locs.mL0140 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_DFR0_write :
+    ID_DFR0_write.WF := ⟨locs.wL0611, locs.wL0140⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_DFR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0612 locs.mL0612 locs.L0141 locs.mL0141 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_DFR1_write :
+    ID_DFR1_write.WF := ⟨locs.wL0612, locs.wL0141⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_ISAR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0613 locs.mL0613 locs.L0142 locs.mL0142 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_ISAR0_write :
+    ID_ISAR0_write.WF := ⟨locs.wL0613, locs.wL0142⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_ISAR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0614 locs.mL0614 locs.L0143 locs.mL0143 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_ISAR1_write :
+    ID_ISAR1_write.WF := ⟨locs.wL0614, locs.wL0143⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_ISAR2_write :
+    FnSummary :=
+  FnSummary.mk locs.L0615 locs.mL0615 locs.L0144 locs.mL0144 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_ISAR2_write :
+    ID_ISAR2_write.WF := ⟨locs.wL0615, locs.wL0144⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_ISAR3_write :
+    FnSummary :=
+  FnSummary.mk locs.L0616 locs.mL0616 locs.L0145 locs.mL0145 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_ISAR3_write :
+    ID_ISAR3_write.WF := ⟨locs.wL0616, locs.wL0145⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_ISAR4_write :
+    FnSummary :=
+  FnSummary.mk locs.L0617 locs.mL0617 locs.L0146 locs.mL0146 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_ISAR4_write :
+    ID_ISAR4_write.WF := ⟨locs.wL0617, locs.wL0146⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_ISAR5_write :
+    FnSummary :=
+  FnSummary.mk locs.L0618 locs.mL0618 locs.L0147 locs.mL0147 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_ISAR5_write :
+    ID_ISAR5_write.WF := ⟨locs.wL0618, locs.wL0147⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_ISAR6_write :
+    FnSummary :=
+  FnSummary.mk locs.L0619 locs.mL0619 locs.L0148 locs.mL0148 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_ISAR6_write :
+    ID_ISAR6_write.WF := ⟨locs.wL0619, locs.wL0148⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_MMFR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0620 locs.mL0620 locs.L0149 locs.mL0149 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_MMFR0_write :
+    ID_MMFR0_write.WF := ⟨locs.wL0620, locs.wL0149⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_MMFR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0621 locs.mL0621 locs.L0150 locs.mL0150 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_MMFR1_write :
+    ID_MMFR1_write.WF := ⟨locs.wL0621, locs.wL0150⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_MMFR2_write :
+    FnSummary :=
+  FnSummary.mk locs.L0622 locs.mL0622 locs.L0151 locs.mL0151 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_MMFR2_write :
+    ID_MMFR2_write.WF := ⟨locs.wL0622, locs.wL0151⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_MMFR3_write :
+    FnSummary :=
+  FnSummary.mk locs.L0623 locs.mL0623 locs.L0152 locs.mL0152 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_MMFR3_write :
+    ID_MMFR3_write.WF := ⟨locs.wL0623, locs.wL0152⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_MMFR4_write :
+    FnSummary :=
+  FnSummary.mk locs.L0624 locs.mL0624 locs.L0153 locs.mL0153 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_MMFR4_write :
+    ID_MMFR4_write.WF := ⟨locs.wL0624, locs.wL0153⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_MMFR5_write :
+    FnSummary :=
+  FnSummary.mk locs.L0625 locs.mL0625 locs.L0154 locs.mL0154 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_MMFR5_write :
+    ID_MMFR5_write.WF := ⟨locs.wL0625, locs.wL0154⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_PFR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0626 locs.mL0626 locs.L0155 locs.mL0155 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_PFR0_write :
+    ID_PFR0_write.WF := ⟨locs.wL0626, locs.wL0155⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_PFR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0627 locs.mL0627 locs.L0156 locs.mL0156 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_PFR1_write :
+    ID_PFR1_write.WF := ⟨locs.wL0627, locs.wL0156⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ID_PFR2_write :
+    FnSummary :=
+  FnSummary.mk locs.L0628 locs.mL0628 locs.L0157 locs.mL0157 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ID_PFR2_write :
+    ID_PFR2_write.WF := ⟨locs.wL0628, locs.wL0157⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def IFSR_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0629 locs.mL0629 locs.L0158 locs.mL0158 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem IFSR_NS_write :
+    IFSR_NS_write.WF := ⟨locs.wL0629, locs.wL0158⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ISR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0630 locs.mL0630 locs.L0159 locs.mL0159 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ISR_write :
+    ISR_write.WF := ⟨locs.wL0630, locs.wL0159⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MIDR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0642 locs.mL0642 locs.L0173 locs.mL0173 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MIDR_write :
+    MIDR_write.WF := ⟨locs.wL0642, locs.wL0173⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MPAM3_EL3_write :
+    FnSummary :=
+  FnSummary.mk locs.L0643 locs.mL0643 locs.L0174 locs.mL0174 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MPAM3_EL3_write :
+    MPAM3_EL3_write.WF := ⟨locs.wL0643, locs.wL0174⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MPIDR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0644 locs.mL0644 locs.L0176 locs.mL0176 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MPIDR_write :
+    MPIDR_write.WF := ⟨locs.wL0644, locs.wL0176⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MVFR0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0645 locs.mL0645 locs.L0177 locs.mL0177 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MVFR0_write :
+    MVFR0_write.WF := ⟨locs.wL0645, locs.wL0177⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MVFR1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0646 locs.mL0646 locs.L0178 locs.mL0178 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MVFR1_write :
+    MVFR1_write.WF := ⟨locs.wL0646, locs.wL0178⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MVFR2_write :
+    FnSummary :=
+  FnSummary.mk locs.L0647 locs.mL0647 locs.L0179 locs.mL0179 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MVFR2_write :
+    MVFR2_write.WF := ⟨locs.wL0647, locs.wL0179⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def NMRR_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0631 locs.mL0631 locs.L0161 locs.mL0161 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem NMRR_NS_write :
+    NMRR_NS_write.WF := ⟨locs.wL0631, locs.wL0161⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMCCFILTR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0655 locs.mL0655 locs.L0187 locs.mL0187 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMCCFILTR_write :
+    PMCCFILTR_write.WF := ⟨locs.wL0655, locs.wL0187⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMCCNTR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0656 locs.mL0656 locs.L0188 locs.mL0188 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMCCNTR_write :
+    PMCCNTR_write.WF := ⟨locs.wL0656, locs.wL0188⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMCEID0_write :
+    FnSummary :=
+  FnSummary.mk locs.L0657 locs.mL0657 locs.L0189 locs.mL0189 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMCEID0_write :
+    PMCEID0_write.WF := ⟨locs.wL0657, locs.wL0189⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMCEID1_write :
+    FnSummary :=
+  FnSummary.mk locs.L0659 locs.mL0659 locs.L0190 locs.mL0190 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMCEID1_write :
+    PMCEID1_write.WF := ⟨locs.wL0659, locs.wL0190⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMCEID2_write :
+    FnSummary :=
+  FnSummary.mk locs.L0658 locs.mL0658 locs.L0189 locs.mL0189 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMCEID2_write :
+    PMCEID2_write.WF := ⟨locs.wL0658, locs.wL0189⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMCEID3_write :
+    FnSummary :=
+  FnSummary.mk locs.L0660 locs.mL0660 locs.L0190 locs.mL0190 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMCEID3_write :
+    PMCEID3_write.WF := ⟨locs.wL0660, locs.wL0190⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PRRR_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0632 locs.mL0632 locs.L0161 locs.mL0161 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PRRR_NS_write :
+    PRRR_NS_write.WF := ⟨locs.wL0632, locs.wL0161⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __set_MDSCR_EL1 :
+    FnSummary :=
+  FnSummary.mk locs.L0169 locs.mL0169 locs.L0641 locs.mL0641 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __set_MDSCR_EL1 :
+    __set_MDSCR_EL1.WF := ⟨locs.wL0169, locs.wL0641⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __set_MDSELR_EL1 :
+    FnSummary :=
+  FnSummary.mk locs.L0170 locs.mL0170 locs.L0828 locs.mL0828 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __set_MDSELR_EL1 :
+    __set_MDSELR_EL1.WF := ⟨locs.wL0170, locs.wL0828⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_SRE_EL3_SysRegWrite_b650b212ede313fc :
+    FnSummary :=
+  FnSummary.mk locs.L0118 locs.mL0118 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_SRE_EL3_SysRegWrite_b650b212ede313fc :
+    ICC_SRE_EL3_SysRegWrite_b650b212ede313fc.WF := ⟨locs.wL0118, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MAIR2_EL3_SysRegWrite_47b59b09cadb288b :
+    FnSummary :=
+  FnSummary.mk locs.L0160 locs.mL0160 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MAIR2_EL3_SysRegWrite_47b59b09cadb288b :
+    MAIR2_EL3_SysRegWrite_47b59b09cadb288b.WF := ⟨locs.wL0160, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MAIR_EL3_SysRegWrite_77100e09b4275a77 :
+    FnSummary :=
+  FnSummary.mk locs.L0163 locs.mL0163 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MAIR_EL3_SysRegWrite_77100e09b4275a77 :
+    MAIR_EL3_SysRegWrite_77100e09b4275a77.WF := ⟨locs.wL0163, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MDCR_EL3_SysRegWrite_83616ee112453f2c :
+    FnSummary :=
+  FnSummary.mk locs.L0167 locs.mL0167 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MDCR_EL3_SysRegWrite_83616ee112453f2c :
+    MDCR_EL3_SysRegWrite_83616ee112453f2c.WF := ⟨locs.wL0167, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MECID_RL_A_EL3_SysRegWrite_be910360ddec275a :
+    FnSummary :=
+  FnSummary.mk locs.L0171 locs.mL0171 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MECID_RL_A_EL3_SysRegWrite_be910360ddec275a :
+    MECID_RL_A_EL3_SysRegWrite_be910360ddec275a.WF := ⟨locs.wL0171, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MFAR_EL3_SysRegWrite_036c1c3c4a295873 :
+    FnSummary :=
+  FnSummary.mk locs.L0172 locs.mL0172 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MFAR_EL3_SysRegWrite_036c1c3c4a295873 :
+    MFAR_EL3_SysRegWrite_036c1c3c4a295873.WF := ⟨locs.wL0172, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PIR_EL3_SysRegWrite_159b4ed98919a7a7 :
+    FnSummary :=
+  FnSummary.mk locs.L0185 locs.mL0185 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PIR_EL3_SysRegWrite_159b4ed98919a7a7 :
+    PIR_EL3_SysRegWrite_159b4ed98919a7a7.WF := ⟨locs.wL0185, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __set_MPAM2_EL2 :
+    FnSummary :=
+  FnSummary.mk locs.L0174 locs.mL0174 locs.L0777 locs.mL0777 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __set_MPAM2_EL2 :
+    __set_MPAM2_EL2.WF := ⟨locs.wL0174, locs.wL0777⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_2bb86c4004ef9258 :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_2bb86c4004ef9258 :
+    AMEVCNTR1_EL0_SysRegWrite_2bb86c4004ef9258.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_2cb2cddc132a8d44 :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_2cb2cddc132a8d44 :
+    AMEVCNTR1_EL0_SysRegWrite_2cb2cddc132a8d44.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_3743486d55da4508 :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_3743486d55da4508 :
+    AMEVCNTR1_EL0_SysRegWrite_3743486d55da4508.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_44cf3260f4372341 :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_44cf3260f4372341 :
+    AMEVCNTR1_EL0_SysRegWrite_44cf3260f4372341.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_4a152435dd65137a :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_4a152435dd65137a :
+    AMEVCNTR1_EL0_SysRegWrite_4a152435dd65137a.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_5139d9a03c76c81b :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_5139d9a03c76c81b :
+    AMEVCNTR1_EL0_SysRegWrite_5139d9a03c76c81b.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_59bacd045e260141 :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_59bacd045e260141 :
+    AMEVCNTR1_EL0_SysRegWrite_59bacd045e260141.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_6bd5d306c662d714 :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_6bd5d306c662d714 :
+    AMEVCNTR1_EL0_SysRegWrite_6bd5d306c662d714.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_887d0ce81624d210 :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_887d0ce81624d210 :
+    AMEVCNTR1_EL0_SysRegWrite_887d0ce81624d210.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_909b4a89534d73e1 :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_909b4a89534d73e1 :
+    AMEVCNTR1_EL0_SysRegWrite_909b4a89534d73e1.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_9193b8497c20a5ba :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_9193b8497c20a5ba :
+    AMEVCNTR1_EL0_SysRegWrite_9193b8497c20a5ba.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_cef156af264e97db :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_cef156af264e97db :
+    AMEVCNTR1_EL0_SysRegWrite_cef156af264e97db.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_d8f3e0edb71c094d :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_d8f3e0edb71c094d :
+    AMEVCNTR1_EL0_SysRegWrite_d8f3e0edb71c094d.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_e45e9615b0ec1e8a :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_e45e9615b0ec1e8a :
+    AMEVCNTR1_EL0_SysRegWrite_e45e9615b0ec1e8a.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_f1dd22a5ecbcbc6b :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_f1dd22a5ecbcbc6b :
+    AMEVCNTR1_EL0_SysRegWrite_f1dd22a5ecbcbc6b.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR1_EL0_SysRegWrite_fe71412c61f10c5a :
+    FnSummary :=
+  FnSummary.mk locs.L0251 locs.mL0251 locs.L1070 locs.mL1070 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR1_EL0_SysRegWrite_fe71412c61f10c5a :
+    AMEVCNTR1_EL0_SysRegWrite_fe71412c61f10c5a.WF := ⟨locs.wL0251, locs.wL1070⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_017c244c296ed80f :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_017c244c296ed80f :
+    AMEVTYPER1_EL0_SysRegWrite_017c244c296ed80f.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_15f530ac1097257c :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_15f530ac1097257c :
+    AMEVTYPER1_EL0_SysRegWrite_15f530ac1097257c.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_3a4a4f972b395f75 :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_3a4a4f972b395f75 :
+    AMEVTYPER1_EL0_SysRegWrite_3a4a4f972b395f75.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_622d8153064a03a6 :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_622d8153064a03a6 :
+    AMEVTYPER1_EL0_SysRegWrite_622d8153064a03a6.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_6269036dfbd59a24 :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_6269036dfbd59a24 :
+    AMEVTYPER1_EL0_SysRegWrite_6269036dfbd59a24.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_7e132038a6af9b7c :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_7e132038a6af9b7c :
+    AMEVTYPER1_EL0_SysRegWrite_7e132038a6af9b7c.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_85fbd4e6563d2700 :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_85fbd4e6563d2700 :
+    AMEVTYPER1_EL0_SysRegWrite_85fbd4e6563d2700.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_8b9bd86620491fc7 :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_8b9bd86620491fc7 :
+    AMEVTYPER1_EL0_SysRegWrite_8b9bd86620491fc7.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_a9e61442f4e1c8cd :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_a9e61442f4e1c8cd :
+    AMEVTYPER1_EL0_SysRegWrite_a9e61442f4e1c8cd.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_bc02f6fe6d8b784f :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_bc02f6fe6d8b784f :
+    AMEVTYPER1_EL0_SysRegWrite_bc02f6fe6d8b784f.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_be5c5b889ae5d0cb :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_be5c5b889ae5d0cb :
+    AMEVTYPER1_EL0_SysRegWrite_be5c5b889ae5d0cb.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_c43b886db277fa04 :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_c43b886db277fa04 :
+    AMEVTYPER1_EL0_SysRegWrite_c43b886db277fa04.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_e549f9ca48c70852 :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_e549f9ca48c70852 :
+    AMEVTYPER1_EL0_SysRegWrite_e549f9ca48c70852.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_ed2615d4120abbd7 :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_ed2615d4120abbd7 :
+    AMEVTYPER1_EL0_SysRegWrite_ed2615d4120abbd7.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_f55a7574a9b217fe :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_f55a7574a9b217fe :
+    AMEVTYPER1_EL0_SysRegWrite_f55a7574a9b217fe.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVTYPER1_EL0_SysRegWrite_f744e58350c3c492 :
+    FnSummary :=
+  FnSummary.mk locs.L0252 locs.mL0252 locs.L1358 locs.mL1358 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVTYPER1_EL0_SysRegWrite_f744e58350c3c492 :
+    AMEVTYPER1_EL0_SysRegWrite_f744e58350c3c492.WF := ⟨locs.wL0252, locs.wL1358⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMCNTENCLR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0661 locs.mL0661 locs.L0191 locs.mL0191 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMCNTENCLR_write :
+    PMCNTENCLR_write.WF := ⟨locs.wL0661, locs.wL0191⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMCNTENSET_write :
+    FnSummary :=
+  FnSummary.mk locs.L0662 locs.mL0662 locs.L0192 locs.mL0192 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMCNTENSET_write :
+    PMCNTENSET_write.WF := ⟨locs.wL0662, locs.wL0192⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def BranchRawCycleCount :
+    FnSummary :=
+  FnSummary.mk locs.L0246 locs.mL0246 locs.L0726 locs.mL0726 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem BranchRawCycleCount :
+    BranchRawCycleCount.WF := ⟨locs.wL0246, locs.wL0726⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def HRMR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0674 locs.mL0674 locs.L0206 locs.mL0206 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem HRMR_write :
+    HRMR_write.WF := ⟨locs.wL0674, locs.wL0206⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def HSCTLR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0676 locs.mL0676 locs.L0212 locs.mL0212 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem HSCTLR_write :
+    HSCTLR_write.WF := ⟨locs.wL0676, locs.wL0212⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def HTCR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0685 locs.mL0685 locs.L0221 locs.mL0221 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem HTCR_write :
+    HTCR_write.WF := ⟨locs.wL0685, locs.wL0221⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def HTPIDR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0690 locs.mL0690 locs.L0227 locs.mL0227 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem HTPIDR_write :
+    HTPIDR_write.WF := ⟨locs.wL0690, locs.wL0227⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def HTRFCR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0692 locs.mL0692 locs.L0230 locs.mL0230 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem HTRFCR_write :
+    HTRFCR_write.WF := ⟨locs.wL0692, locs.wL0230⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def HVBAR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0696 locs.mL0696 locs.L0233 locs.mL0233 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem HVBAR_write :
+    HVBAR_write.WF := ⟨locs.wL0696, locs.wL0233⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def InitVariantImplemented :
+    FnSummary :=
+  FnSummary.mk locs.L0268 locs.mL0268 locs.L0960 locs.mL0960 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem InitVariantImplemented :
+    InitVariantImplemented.WF := ⟨locs.wL0268, locs.wL0960⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def IsTimerConditionMet :
+    FnSummary :=
+  FnSummary.mk locs.L0249 locs.mL0249 locs.L0787 locs.mL0787 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem IsTimerConditionMet :
+    IsTimerConditionMet.WF := ⟨locs.wL0249, locs.wL0787⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMCNTEN_write :
+    FnSummary :=
+  FnSummary.mk locs.L0663 locs.mL0663 locs.L0192 locs.mL0192 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMCNTEN_write :
+    PMCNTEN_write.WF := ⟨locs.wL0663, locs.wL0192⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMCR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0664 locs.mL0664 locs.L0193 locs.mL0193 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMCR_write :
+    PMCR_write.WF := ⟨locs.wL0664, locs.wL0193⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMINTENCLR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0665 locs.mL0665 locs.L0194 locs.mL0194 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMINTENCLR_write :
+    PMINTENCLR_write.WF := ⟨locs.wL0665, locs.wL0194⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMINTENSET_write :
+    FnSummary :=
+  FnSummary.mk locs.L0666 locs.mL0666 locs.L0195 locs.mL0195 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMINTENSET_write :
+    PMINTENSET_write.WF := ⟨locs.wL0666, locs.wL0195⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMINTEN_write :
+    FnSummary :=
+  FnSummary.mk locs.L0667 locs.mL0667 locs.L0195 locs.mL0195 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMINTEN_write :
+    PMINTEN_write.WF := ⟨locs.wL0667, locs.wL0195⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMOVSR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0668 locs.mL0668 locs.L0196 locs.mL0196 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMOVSR_write :
+    PMOVSR_write.WF := ⟨locs.wL0668, locs.wL0196⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMOVSSET_write :
+    FnSummary :=
+  FnSummary.mk locs.L0669 locs.mL0669 locs.L0197 locs.mL0197 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMOVSSET_write :
+    PMOVSSET_write.WF := ⟨locs.wL0669, locs.wL0197⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMOVS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0670 locs.mL0670 locs.L0197 locs.mL0197 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMOVS_write :
+    PMOVS_write.WF := ⟨locs.wL0670, locs.wL0197⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMSELR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0671 locs.mL0671 locs.L0198 locs.mL0198 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMSELR_write :
+    PMSELR_write.WF := ⟨locs.wL0671, locs.wL0198⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMSWINC_write :
+    FnSummary :=
+  FnSummary.mk locs.L0672 locs.mL0672 locs.L0201 locs.mL0201 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMSWINC_write :
+    PMSWINC_write.WF := ⟨locs.wL0672, locs.wL0201⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMUSERENR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0673 locs.mL0673 locs.L0202 locs.mL0202 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMUSERENR_write :
+    PMUSERENR_write.WF := ⟨locs.wL0673, locs.wL0202⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PhysMemWrite :
+    FnSummary :=
+  FnSummary.mk locs.L0727 locs.mL0727 locs.L0248 locs.mL0248 .false
+    [] [.write] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PhysMemWrite :
+    PhysMemWrite.WF := ⟨locs.wL0727, locs.wL0248⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ResetSMEState :
+    FnSummary :=
+  FnSummary.mk locs.L0789 locs.mL0789 locs.L0271 locs.mL0271 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ResetSMEState :
+    ResetSMEState.WF := ⟨locs.wL0789, locs.wL0271⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SCTLR_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0675 locs.mL0675 locs.L0211 locs.mL0211 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SCTLR_NS_write :
+    SCTLR_NS_write.WF := ⟨locs.wL0675, locs.wL0211⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SDER32_EL3_write :
+    FnSummary :=
+  FnSummary.mk locs.L0677 locs.mL0677 locs.L0215 locs.mL0215 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SDER32_EL3_write :
+    SDER32_EL3_write.WF := ⟨locs.wL0677, locs.wL0215⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPSR_hyp_write :
+    FnSummary :=
+  FnSummary.mk locs.L0682 locs.mL0682 locs.L0219 locs.mL0219 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPSR_hyp_write :
+    SPSR_hyp_write.WF := ⟨locs.wL0682, locs.wL0219⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPSR_svc_write :
+    FnSummary :=
+  FnSummary.mk locs.L0681 locs.mL0681 locs.L0218 locs.mL0218 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPSR_svc_write :
+    SPSR_svc_write.WF := ⟨locs.wL0681, locs.wL0218⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TPIDRPRW_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0689 locs.mL0689 locs.L0226 locs.mL0226 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TPIDRPRW_NS_write :
+    TPIDRPRW_NS_write.WF := ⟨locs.wL0689, locs.wL0226⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TPIDRURO_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0687 locs.mL0687 locs.L0224 locs.mL0224 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TPIDRURO_NS_write :
+    TPIDRURO_NS_write.WF := ⟨locs.wL0687, locs.wL0224⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TPIDRURW_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0688 locs.mL0688 locs.L0225 locs.mL0225 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TPIDRURW_NS_write :
+    TPIDRURW_NS_write.WF := ⟨locs.wL0688, locs.wL0225⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TRFCR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0691 locs.mL0691 locs.L0229 locs.mL0229 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TRFCR_write :
+    TRFCR_write.WF := ⟨locs.wL0691, locs.wL0229⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TTBCR2_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0683 locs.mL0683 locs.L0220 locs.mL0220 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TTBCR2_NS_write :
+    TTBCR2_NS_write.WF := ⟨locs.wL0683, locs.wL0220⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TTBCR_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0684 locs.mL0684 locs.L0220 locs.mL0220 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TTBCR_NS_write :
+    TTBCR_NS_write.WF := ⟨locs.wL0684, locs.wL0220⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VBAR_NS_write :
+    FnSummary :=
+  FnSummary.mk locs.L0695 locs.mL0695 locs.L0232 locs.mL0232 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VBAR_NS_write :
+    VBAR_NS_write.WF := ⟨locs.wL0695, locs.wL0232⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VDFSR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0703 locs.mL0703 locs.L0238 locs.mL0238 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VDFSR_write :
+    VDFSR_write.WF := ⟨locs.wL0703, locs.wL0238⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VDISR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0697 locs.mL0697 locs.L0235 locs.mL0235 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VDISR_write :
+    VDISR_write.WF := ⟨locs.wL0697, locs.wL0235⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VMPIDR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0701 locs.mL0701 locs.L0236 locs.mL0236 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VMPIDR_write :
+    VMPIDR_write.WF := ⟨locs.wL0701, locs.wL0236⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VPIDR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0702 locs.mL0702 locs.L0237 locs.mL0237 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VPIDR_write :
+    VPIDR_write.WF := ⟨locs.wL0702, locs.wL0237⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VTCR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0704 locs.mL0704 locs.L0239 locs.mL0239 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VTCR_write :
+    VTCR_write.WF := ⟨locs.wL0704, locs.wL0239⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VTTBR_EL2_write :
+    FnSummary :=
+  FnSummary.mk locs.L0705 locs.mL0705 locs.L0240 locs.mL0240 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VTTBR_EL2_write :
+    VTTBR_EL2_write.WF := ⟨locs.wL0705, locs.wL0240⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __GIC_AcknowledgeInterrupt :
+    FnSummary :=
+  FnSummary.mk locs.L0728 locs.mL0728 locs.L0249 locs.mL0249 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __GIC_AcknowledgeInterrupt :
+    __GIC_AcknowledgeInterrupt.WF := ⟨locs.wL0728, locs.wL0249⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __WriteGIC :
+    FnSummary :=
+  FnSummary.mk locs.L0727 locs.mL0727 locs.L0248 locs.mL0248 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __WriteGIC :
+    __WriteGIC.WF := ⟨locs.wL0727, locs.wL0248⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def POR_EL3_SysRegWrite_09c8bd91786b4cc2 :
+    FnSummary :=
+  FnSummary.mk locs.L0203 locs.mL0203 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem POR_EL3_SysRegWrite_09c8bd91786b4cc2 :
+    POR_EL3_SysRegWrite_09c8bd91786b4cc2.WF := ⟨locs.wL0203, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SCR_EL3_SysRegWrite_b664c319973b52d6 :
+    FnSummary :=
+  FnSummary.mk locs.L0209 locs.mL0209 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SCR_EL3_SysRegWrite_b664c319973b52d6 :
+    SCR_EL3_SysRegWrite_b664c319973b52d6.WF := ⟨locs.wL0209, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SCTLR2_EL3_SysRegWrite_78fc138b1a53fb7d :
+    FnSummary :=
+  FnSummary.mk locs.L0210 locs.mL0210 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SCTLR2_EL3_SysRegWrite_78fc138b1a53fb7d :
+    SCTLR2_EL3_SysRegWrite_78fc138b1a53fb7d.WF := ⟨locs.wL0210, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SCTLR_EL3_SysRegWrite_5a24dde2d7f68746 :
+    FnSummary :=
+  FnSummary.mk locs.L0213 locs.mL0213 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SCTLR_EL3_SysRegWrite_5a24dde2d7f68746 :
+    SCTLR_EL3_SysRegWrite_5a24dde2d7f68746.WF := ⟨locs.wL0213, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SCXTNUM_EL3_SysRegWrite_5070eac7134cb9ba :
+    FnSummary :=
+  FnSummary.mk locs.L0214 locs.mL0214 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SCXTNUM_EL3_SysRegWrite_5070eac7134cb9ba :
+    SCXTNUM_EL3_SysRegWrite_5070eac7134cb9ba.WF := ⟨locs.wL0214, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPESampleMemSet :
+    FnSummary :=
+  FnSummary.mk locs.L0868 locs.mL0868 locs.L0241 locs.mL0241 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPESampleMemSet :
+    SPESampleMemSet.WF := ⟨locs.wL0868, locs.wL0241⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPMACCESSR_EL3_SysRegWrite_01596d02a5af2d0d :
+    FnSummary :=
+  FnSummary.mk locs.L0217 locs.mL0217 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPMACCESSR_EL3_SysRegWrite_01596d02a5af2d0d :
+    SPMACCESSR_EL3_SysRegWrite_01596d02a5af2d0d.WF := ⟨locs.wL0217, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SP_EL0_SysRegWrite_eb3954d261630177 :
+    FnSummary :=
+  FnSummary.mk locs.L0265 locs.mL0265 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SP_EL0_SysRegWrite_eb3954d261630177 :
+    SP_EL0_SysRegWrite_eb3954d261630177.WF := ⟨locs.wL0265, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SP_EL2_SysRegWrite_ff905d2134243823 :
+    FnSummary :=
+  FnSummary.mk locs.L0266 locs.mL0266 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SP_EL2_SysRegWrite_ff905d2134243823 :
+    SP_EL2_SysRegWrite_ff905d2134243823.WF := ⟨locs.wL0266, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TCR_EL3_SysRegWrite_7cd20b115677d482 :
+    FnSummary :=
+  FnSummary.mk locs.L0222 locs.mL0222 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TCR_EL3_SysRegWrite_7cd20b115677d482 :
+    TCR_EL3_SysRegWrite_7cd20b115677d482.WF := ⟨locs.wL0222, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TFSR_EL3_SysRegWrite_f3f90e5ae77101da :
+    FnSummary :=
+  FnSummary.mk locs.L0223 locs.mL0223 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TFSR_EL3_SysRegWrite_f3f90e5ae77101da :
+    TFSR_EL3_SysRegWrite_f3f90e5ae77101da.WF := ⟨locs.wL0223, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TPIDR_EL3_SysRegWrite_ea00df52cbaac80c :
+    FnSummary :=
+  FnSummary.mk locs.L0228 locs.mL0228 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TPIDR_EL3_SysRegWrite_ea00df52cbaac80c :
+    TPIDR_EL3_SysRegWrite_ea00df52cbaac80c.WF := ⟨locs.wL0228, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TTBR0_EL3_SysRegWrite_3f52a3edf2b13467 :
+    FnSummary :=
+  FnSummary.mk locs.L0231 locs.mL0231 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TTBR0_EL3_SysRegWrite_3f52a3edf2b13467 :
+    TTBR0_EL3_SysRegWrite_3f52a3edf2b13467.WF := ⟨locs.wL0231, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VBAR_EL3_SysRegWrite_a4ea3bd6f4a6393d :
+    FnSummary :=
+  FnSummary.mk locs.L0234 locs.mL0234 locs.L1061 locs.mL1061 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VBAR_EL3_SysRegWrite_a4ea3bd6f4a6393d :
+    VBAR_EL3_SysRegWrite_a4ea3bd6f4a6393d.WF := ⟨locs.wL0234, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ComputePAC :
+    FnSummary :=
+  FnSummary.mk locs.L0263 locs.mL0263 locs.L0786 locs.mL0786 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ComputePAC :
+    ComputePAC.WF := ⟨locs.wL0263, locs.wL0786⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMUCountValue :
+    FnSummary :=
+  FnSummary.mk locs.L0261 locs.mL0261 locs.L0864 locs.mL0864 .false
     [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
       .constrainedUnpredictable, .sError]
     [] .true .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_SysRegRead64 :
-    AArch32_SysRegRead64.WF := ⟨rfl, rfl⟩
+theorem PMUCountValue :
+    PMUCountValue.WF := ⟨locs.wL0261, locs.wL0864⟩
 end wf.ArmFull.Functions
 
 namespace sig.ArmFull.Functions
-noncomputable def CheckExceptionCatch :
+noncomputable def RMR_EL1_SysRegWrite_f5cc0dff5c1c57d6 :
     FnSummary :=
-  FnSummary.mk locs.L1352 (maskOf locs.L1352) locs.L2063 (maskOf locs.L2063) .true
+  FnSummary.mk locs.L0205 locs.mL0205 locs.L1062 locs.mL1062 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem RMR_EL1_SysRegWrite_f5cc0dff5c1c57d6 :
+    RMR_EL1_SysRegWrite_f5cc0dff5c1c57d6.WF := ⟨locs.wL0205, locs.wL1062⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def RMR_EL3_SysRegWrite_d2303115883d7964 :
+    FnSummary :=
+  FnSummary.mk locs.L0207 locs.mL0207 locs.L1062 locs.mL1062 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem RMR_EL3_SysRegWrite_d2303115883d7964 :
+    RMR_EL3_SysRegWrite_d2303115883d7964.WF := ⟨locs.wL0207, locs.wL1062⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPEEvent :
+    FnSummary :=
+  FnSummary.mk locs.L0216 locs.mL0216 locs.L0780 locs.mL0780 .false
     [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
       .constrainedUnpredictable, .sError]
     [] .true .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem CheckExceptionCatch :
-    CheckExceptionCatch.WF := ⟨rfl, rfl⟩
+theorem SPEEvent :
+    SPEEvent.WF := ⟨locs.wL0216, locs.wL0780⟩
 end wf.ArmFull.Functions
 
 namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_ADC_i_Op_A_txt :
+noncomputable def __set_PMCR_EL0 :
     FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
+  FnSummary.mk locs.L0193 locs.mL0193 locs.L0778 locs.mL0778 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __set_PMCR_EL0 :
+    __set_PMCR_EL0.WF := ⟨locs.wL0193, locs.wL0778⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __set_CNTHP_CTL :
+    FnSummary :=
+  FnSummary.mk locs.L0506 locs.mL0506 locs.L0300 locs.mL0300 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __set_CNTHP_CTL :
+    __set_CNTHP_CTL.WF := ⟨locs.wL0506, locs.wL0300⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __set_CNTP_CTL_NS :
+    FnSummary :=
+  FnSummary.mk locs.L0512 locs.mL0512 locs.L0304 locs.mL0304 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __set_CNTP_CTL_NS :
+    __set_CNTP_CTL_NS.WF := ⟨locs.wL0512, locs.wL0304⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __set_CNTV_CTL :
+    FnSummary :=
+  FnSummary.mk locs.L0515 locs.mL0515 locs.L0305 locs.mL0305 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __set_CNTV_CTL :
+    __set_CNTV_CTL.WF := ⟨locs.wL0515, locs.wL0305⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def WaitForEvent :
+    FnSummary :=
+  FnSummary.mk locs.L0721 locs.mL0721 locs.L0791 locs.mL0791 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem WaitForEvent :
+    WaitForEvent.WF := ⟨locs.wL0721, locs.wL0791⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def GPCRegistersConsistent :
+    FnSummary :=
+  FnSummary.mk locs.L0850 locs.mL0850 locs.L0948 locs.mL0948 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem GPCRegistersConsistent :
+    GPCRegistersConsistent.WF := ⟨locs.wL0850, locs.wL0948⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __set_MPAM3_EL3 :
+    FnSummary :=
+  FnSummary.mk locs.L0643 locs.mL0643 locs.L0714 locs.mL0714 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __set_MPAM3_EL3 :
+    __set_MPAM3_EL3.WF := ⟨locs.wL0643, locs.wL0714⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPEAddByteToRecord :
+    FnSummary :=
+  FnSummary.mk locs.L0788 locs.mL0788 locs.L0725 locs.mL0725 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPEAddByteToRecord :
+    SPEAddByteToRecord.WF := ⟨locs.wL0788, locs.wL0725⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPEAddPacketToRecord :
+    FnSummary :=
+  FnSummary.mk locs.L0788 locs.mL0788 locs.L0725 locs.mL0725 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPEAddPacketToRecord :
+    SPEAddPacketToRecord.WF := ⟨locs.wL0788, locs.wL0725⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPEISB :
+    FnSummary :=
+  FnSummary.mk locs.L0933 locs.mL0933 locs.L1319 locs.mL1319 .false
     [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
       .constrainedUnpredictable, .sError]
     [] .true .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_ADC_i_Op_A_txt :
-    execute_aarch32_instrs_ADC_i_Op_A_txt.WF := ⟨rfl, rfl⟩
+theorem SPEISB :
+    SPEISB.WF := ⟨locs.wL0933, locs.wL1319⟩
 end wf.ArmFull.Functions
 
 namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_ADC_r_Op_A_txt :
+noncomputable def SP_set :
     FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
+  FnSummary.mk locs.L0903 locs.mL0903 locs.L0969 locs.mL0969 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SP_set :
+    SP_set.WF := ⟨locs.wL0903, locs.wL0969⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DLR_EL0_SysRegRead_635696e4f590448d :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0799 locs.mL0799 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DLR_EL0_SysRegRead_635696e4f590448d :
+    DLR_EL0_SysRegRead_635696e4f590448d.WF := ⟨locs.wL1023, locs.wL0799⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DSPSR_EL0_SysRegRead_e92e924519c42368 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0800 locs.mL0800 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DSPSR_EL0_SysRegRead_e92e924519c42368 :
+    DSPSR_EL0_SysRegRead_e92e924519c42368.WF := ⟨locs.wL1023, locs.wL0800⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __set_selected_PMEVCNTR :
+    FnSummary :=
+  FnSummary.mk locs.L0753 locs.mL0753 locs.L0874 locs.mL0874 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __set_selected_PMEVCNTR :
+    __set_selected_PMEVCNTR.WF := ⟨locs.wL0753, locs.wL0874⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def __set_selected_PMEVTYPER :
+    FnSummary :=
+  FnSummary.mk locs.L0754 locs.mL0754 locs.L0875 locs.mL0875 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem __set_selected_PMEVTYPER :
+    __set_selected_PMEVTYPER.WF := ⟨locs.wL0754, locs.wL0875⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ACTLR_EL3_SysRegRead_c20b5bca7bc57751 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0974 locs.mL0974 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ACTLR_EL3_SysRegRead_c20b5bca7bc57751 :
+    ACTLR_EL3_SysRegRead_c20b5bca7bc57751.WF := ⟨locs.wL1023, locs.wL0974⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AFSR0_EL3_SysRegRead_2d1994fbdbde12d8 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0975 locs.mL0975 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AFSR0_EL3_SysRegRead_2d1994fbdbde12d8 :
+    AFSR0_EL3_SysRegRead_2d1994fbdbde12d8.WF := ⟨locs.wL1023, locs.wL0975⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AFSR1_EL3_SysRegRead_bbfc01f9fd46f6c4 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0976 locs.mL0976 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AFSR1_EL3_SysRegRead_bbfc01f9fd46f6c4 :
+    AFSR1_EL3_SysRegRead_bbfc01f9fd46f6c4.WF := ⟨locs.wL1023, locs.wL0976⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMAIR2_EL3_SysRegRead_3e5d4dd4506a8fae :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0977 locs.mL0977 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMAIR2_EL3_SysRegRead_3e5d4dd4506a8fae :
+    AMAIR2_EL3_SysRegRead_3e5d4dd4506a8fae.WF := ⟨locs.wL1023, locs.wL0977⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMAIR_EL3_SysRegRead_098fd5c15cd15cd8 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0978 locs.mL0978 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMAIR_EL3_SysRegRead_098fd5c15cd15cd8 :
+    AMAIR_EL3_SysRegRead_098fd5c15cd15cd8.WF := ⟨locs.wL1023, locs.wL0978⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def CNTHCTL_EL2_SysRegRead_c39dc9ffb55dc488 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1031 locs.mL1031 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem CNTHCTL_EL2_SysRegRead_c39dc9ffb55dc488 :
+    CNTHCTL_EL2_SysRegRead_c39dc9ffb55dc488.WF := ⟨locs.wL1023, locs.wL1031⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def CPTR_EL3_SysRegRead_7b3995450955fa38 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0979 locs.mL0979 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem CPTR_EL3_SysRegRead_7b3995450955fa38 :
+    CPTR_EL3_SysRegRead_7b3995450955fa38.WF := ⟨locs.wL1023, locs.wL0979⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def DIT_SysRegWrite_cb82290c1722296d :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L1061 locs.mL1061 .true
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem DIT_SysRegWrite_cb82290c1722296d :
+    DIT_SysRegWrite_cb82290c1722296d.WF := ⟨locs.wL0969, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ELR_EL3_SysRegRead_48156757f03c05da :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0980 locs.mL0980 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ELR_EL3_SysRegRead_48156757f03c05da :
+    ELR_EL3_SysRegRead_48156757f03c05da.WF := ⟨locs.wL1023, locs.wL0980⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ESR_EL3_SysRegRead_ba1b08f3b6ea1fa7 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0981 locs.mL0981 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ESR_EL3_SysRegRead_ba1b08f3b6ea1fa7 :
+    ESR_EL3_SysRegRead_ba1b08f3b6ea1fa7.WF := ⟨locs.wL1023, locs.wL0981⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def FAR_EL3_SysRegRead_5f326570429f53a6 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0982 locs.mL0982 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem FAR_EL3_SysRegRead_5f326570429f53a6 :
+    FAR_EL3_SysRegRead_5f326570429f53a6.WF := ⟨locs.wL1023, locs.wL0982⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def GCSCR_EL3_SysRegRead_f722c361b12a49bd :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0983 locs.mL0983 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem GCSCR_EL3_SysRegRead_f722c361b12a49bd :
+    GCSCR_EL3_SysRegRead_f722c361b12a49bd.WF := ⟨locs.wL1023, locs.wL0983⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def GCSPR_EL3_SysRegRead_3f6b8f8e31fb3882 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0984 locs.mL0984 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem GCSPR_EL3_SysRegRead_3f6b8f8e31fb3882 :
+    GCSPR_EL3_SysRegRead_3f6b8f8e31fb3882.WF := ⟨locs.wL1023, locs.wL0984⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def GPCCR_EL3_SysRegRead_709f878e2648a87d :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0985 locs.mL0985 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem GPCCR_EL3_SysRegRead_709f878e2648a87d :
+    GPCCR_EL3_SysRegRead_709f878e2648a87d.WF := ⟨locs.wL1023, locs.wL0985⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def GPTBR_EL3_SysRegRead_fe0f38a8cd7c60a9 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0986 locs.mL0986 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem GPTBR_EL3_SysRegRead_fe0f38a8cd7c60a9 :
+    GPTBR_EL3_SysRegRead_fe0f38a8cd7c60a9.WF := ⟨locs.wL1023, locs.wL0986⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def ICC_SRE_EL3_SysRegRead_7a177b6c72e9cd7e :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0987 locs.mL0987 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem ICC_SRE_EL3_SysRegRead_7a177b6c72e9cd7e :
+    ICC_SRE_EL3_SysRegRead_7a177b6c72e9cd7e.WF := ⟨locs.wL1023, locs.wL0987⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MAIR2_EL3_SysRegRead_06e8ce86a19999af :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0988 locs.mL0988 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MAIR2_EL3_SysRegRead_06e8ce86a19999af :
+    MAIR2_EL3_SysRegRead_06e8ce86a19999af.WF := ⟨locs.wL1023, locs.wL0988⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MAIR_EL3_SysRegRead_3a3602f6f0c9e03f :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0989 locs.mL0989 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MAIR_EL3_SysRegRead_3a3602f6f0c9e03f :
+    MAIR_EL3_SysRegRead_3a3602f6f0c9e03f.WF := ⟨locs.wL1023, locs.wL0989⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MDCR_EL3_SysRegRead_fa75e32e1a0e4d27 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0990 locs.mL0990 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MDCR_EL3_SysRegRead_fa75e32e1a0e4d27 :
+    MDCR_EL3_SysRegRead_fa75e32e1a0e4d27.WF := ⟨locs.wL1023, locs.wL0990⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MECIDR_EL2_SysRegRead_22d6791638dc141a :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0991 locs.mL0991 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MECIDR_EL2_SysRegRead_22d6791638dc141a :
+    MECIDR_EL2_SysRegRead_22d6791638dc141a.WF := ⟨locs.wL1023, locs.wL0991⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MECID_RL_A_EL3_SysRegRead_50a71cb28bab1988 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0992 locs.mL0992 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MECID_RL_A_EL3_SysRegRead_50a71cb28bab1988 :
+    MECID_RL_A_EL3_SysRegRead_50a71cb28bab1988.WF := ⟨locs.wL1023, locs.wL0992⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MFAR_EL3_SysRegRead_6520d659502d749b :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0993 locs.mL0993 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MFAR_EL3_SysRegRead_6520d659502d749b :
+    MFAR_EL3_SysRegRead_6520d659502d749b.WF := ⟨locs.wL1023, locs.wL0993⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def MPAM3_EL3_SysRegRead_2770962b9f8f46c1 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1011 locs.mL1011 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem MPAM3_EL3_SysRegRead_2770962b9f8f46c1 :
+    MPAM3_EL3_SysRegRead_2770962b9f8f46c1.WF := ⟨locs.wL1023, locs.wL1011⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def NZCV_SysRegWrite_a24ec14709a57410 :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L1061 locs.mL1061 .true
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem NZCV_SysRegWrite_a24ec14709a57410 :
+    NZCV_SysRegWrite_a24ec14709a57410.WF := ⟨locs.wL0969, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PAN_SysRegWrite_2264c0f921011765 :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L1061 locs.mL1061 .true
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PAN_SysRegWrite_2264c0f921011765 :
+    PAN_SysRegWrite_2264c0f921011765.WF := ⟨locs.wL0969, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PIR_EL3_SysRegRead_1dc2ca24d5a22e66 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0994 locs.mL0994 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PIR_EL3_SysRegRead_1dc2ca24d5a22e66 :
+    PIR_EL3_SysRegRead_1dc2ca24d5a22e66.WF := ⟨locs.wL1023, locs.wL0994⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PM_SysRegWrite_b080c52627d6ad22 :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L1061 locs.mL1061 .true
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PM_SysRegWrite_b080c52627d6ad22 :
+    PM_SysRegWrite_b080c52627d6ad22.WF := ⟨locs.wL0969, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def POR_EL3_SysRegRead_dd4204e711df2c15 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0995 locs.mL0995 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem POR_EL3_SysRegRead_dd4204e711df2c15 :
+    POR_EL3_SysRegRead_dd4204e711df2c15.WF := ⟨locs.wL1023, locs.wL0995⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SCTLR2_EL3_SysRegRead_87ae87d52be38631 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0996 locs.mL0996 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SCTLR2_EL3_SysRegRead_87ae87d52be38631 :
+    SCTLR2_EL3_SysRegRead_87ae87d52be38631.WF := ⟨locs.wL1023, locs.wL0996⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SCTLR_EL3_SysRegRead_6ae2b7096922ae74 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0997 locs.mL0997 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SCTLR_EL3_SysRegRead_6ae2b7096922ae74 :
+    SCTLR_EL3_SysRegRead_6ae2b7096922ae74.WF := ⟨locs.wL1023, locs.wL0997⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SCXTNUM_EL3_SysRegRead_ad99c3bb5365f4d5 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0998 locs.mL0998 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SCXTNUM_EL3_SysRegRead_ad99c3bb5365f4d5 :
+    SCXTNUM_EL3_SysRegRead_ad99c3bb5365f4d5.WF := ⟨locs.wL1023, locs.wL0998⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPMACCESSR_EL3_SysRegRead_04a853a73f22109c :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L0999 locs.mL0999 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPMACCESSR_EL3_SysRegRead_04a853a73f22109c :
+    SPMACCESSR_EL3_SysRegRead_04a853a73f22109c.WF := ⟨locs.wL1023, locs.wL0999⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPMROOTCR_EL3_SysRegRead_cc1acadd5685fbb1 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1000 locs.mL1000 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPMROOTCR_EL3_SysRegRead_cc1acadd5685fbb1 :
+    SPMROOTCR_EL3_SysRegRead_cc1acadd5685fbb1.WF := ⟨locs.wL1023, locs.wL1000⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPSR_EL3_SysRegRead_df09fc431da6e372 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1001 locs.mL1001 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPSR_EL3_SysRegRead_df09fc431da6e372 :
+    SPSR_EL3_SysRegRead_df09fc431da6e372.WF := ⟨locs.wL1023, locs.wL1001⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SPSel_SysRegWrite_0f30d004facde41d :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L1061 locs.mL1061 .true
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SPSel_SysRegWrite_0f30d004facde41d :
+    SPSel_SysRegWrite_0f30d004facde41d.WF := ⟨locs.wL0969, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SP_EL0_SysRegRead_83d763503fa7e549 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1008 locs.mL1008 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SP_EL0_SysRegRead_83d763503fa7e549 :
+    SP_EL0_SysRegRead_83d763503fa7e549.WF := ⟨locs.wL1023, locs.wL1008⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SP_EL2_SysRegRead_d604bd0fb0757c08 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1009 locs.mL1009 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SP_EL2_SysRegRead_d604bd0fb0757c08 :
+    SP_EL2_SysRegRead_d604bd0fb0757c08.WF := ⟨locs.wL1023, locs.wL1009⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SSBS_SysRegWrite_9913e9eaee3498e8 :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L1061 locs.mL1061 .true
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SSBS_SysRegWrite_9913e9eaee3498e8 :
+    SSBS_SysRegWrite_9913e9eaee3498e8.WF := ⟨locs.wL0969, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SetCurrentGCSPointer :
+    FnSummary :=
+  FnSummary.mk locs.L0877 locs.mL0877 locs.L1039 locs.mL1039 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SetCurrentGCSPointer :
+    SetCurrentGCSPointer.WF := ⟨locs.wL0877, locs.wL1039⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TCO_SysRegWrite_ad1525aaa3fbe60d :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L1061 locs.mL1061 .true
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TCO_SysRegWrite_ad1525aaa3fbe60d :
+    TCO_SysRegWrite_ad1525aaa3fbe60d.WF := ⟨locs.wL0969, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TCR_EL3_SysRegRead_0d04522059172f43 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1002 locs.mL1002 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TCR_EL3_SysRegRead_0d04522059172f43 :
+    TCR_EL3_SysRegRead_0d04522059172f43.WF := ⟨locs.wL1023, locs.wL1002⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TFSR_EL3_SysRegRead_8cd0ca2e5d9daf2c :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1003 locs.mL1003 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TFSR_EL3_SysRegRead_8cd0ca2e5d9daf2c :
+    TFSR_EL3_SysRegRead_8cd0ca2e5d9daf2c.WF := ⟨locs.wL1023, locs.wL1003⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TPIDR_EL3_SysRegRead_165fa3219105298e :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1004 locs.mL1004 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TPIDR_EL3_SysRegRead_165fa3219105298e :
+    TPIDR_EL3_SysRegRead_165fa3219105298e.WF := ⟨locs.wL1023, locs.wL1004⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def TTBR0_EL3_SysRegRead_b3013f97ed37beea :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1005 locs.mL1005 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem TTBR0_EL3_SysRegRead_b3013f97ed37beea :
+    TTBR0_EL3_SysRegRead_b3013f97ed37beea.WF := ⟨locs.wL1023, locs.wL1005⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def UAO_SysRegWrite_3265e241e210a049 :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L1061 locs.mL1061 .true
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem UAO_SysRegWrite_3265e241e210a049 :
+    UAO_SysRegWrite_3265e241e210a049.WF := ⟨locs.wL0969, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def VBAR_EL3_SysRegRead_1921cc85b07f3896 :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1006 locs.mL1006 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem VBAR_EL3_SysRegRead_1921cc85b07f3896 :
+    VBAR_EL3_SysRegRead_1921cc85b07f3896.WF := ⟨locs.wL1023, locs.wL1006⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_integer_flags_rmif :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L1061 locs.mL1061 .true
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_integer_flags_rmif :
+    execute_aarch64_instrs_integer_flags_rmif.WF := ⟨locs.wL0969, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_integer_flags_setf :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L1061 locs.mL1061 .true
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem execute_aarch64_instrs_integer_flags_setf :
+    execute_aarch64_instrs_integer_flags_setf.WF := ⟨locs.wL0969, locs.wL1061⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def genRandomNum :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L1007 locs.mL1007 .true
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem genRandomNum :
+    genRandomNum.WF := ⟨locs.wL0969, locs.wL1007⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def D_set :
+    FnSummary :=
+  FnSummary.mk locs.L1029 locs.mL1029 locs.L1837 locs.mL1837 .false
     [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
       .constrainedUnpredictable, .sError]
     [] .true .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_ADC_r_Op_A_txt :
-    execute_aarch32_instrs_ADC_r_Op_A_txt.WF := ⟨rfl, rfl⟩
+theorem D_set :
+    D_set.WF := ⟨locs.wL1029, locs.wL1837⟩
 end wf.ArmFull.Functions
 
 namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_ADD_SP_i_Op_A_txt :
+noncomputable def S_set :
     FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
+  FnSummary.mk locs.L1029 locs.mL1029 locs.L1837 locs.mL1837 .false
     [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
       .constrainedUnpredictable, .sError]
     [] .true .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_ADD_SP_i_Op_A_txt :
-    execute_aarch32_instrs_ADD_SP_i_Op_A_txt.WF := ⟨rfl, rfl⟩
+theorem S_set :
+    S_set.WF := ⟨locs.wL1029, locs.wL1837⟩
 end wf.ArmFull.Functions
 
 namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_ADD_SP_r_Op_A_txt :
+noncomputable def AMEVCNTR0_EL0_SysRegWrite_57776cdcd88bec7e :
     FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
+  FnSummary.mk locs.L0756 locs.mL0756 locs.L1071 locs.mL1071 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR0_EL0_SysRegWrite_57776cdcd88bec7e :
+    AMEVCNTR0_EL0_SysRegWrite_57776cdcd88bec7e.WF := ⟨locs.wL0756, locs.wL1071⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR0_EL0_SysRegWrite_a28bd21dde7b55b6 :
+    FnSummary :=
+  FnSummary.mk locs.L0756 locs.mL0756 locs.L1071 locs.mL1071 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR0_EL0_SysRegWrite_a28bd21dde7b55b6 :
+    AMEVCNTR0_EL0_SysRegWrite_a28bd21dde7b55b6.WF := ⟨locs.wL0756, locs.wL1071⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR0_EL0_SysRegWrite_ca5a4224a458ea03 :
+    FnSummary :=
+  FnSummary.mk locs.L0756 locs.mL0756 locs.L1071 locs.mL1071 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR0_EL0_SysRegWrite_ca5a4224a458ea03 :
+    AMEVCNTR0_EL0_SysRegWrite_ca5a4224a458ea03.WF := ⟨locs.wL0756, locs.wL1071⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def AMEVCNTR0_EL0_SysRegWrite_df6bb2663cab03ed :
+    FnSummary :=
+  FnSummary.mk locs.L0756 locs.mL0756 locs.L1071 locs.mL1071 .false
+    [.undefined] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem AMEVCNTR0_EL0_SysRegWrite_df6bb2663cab03ed :
+    AMEVCNTR0_EL0_SysRegWrite_df6bb2663cab03ed.WF := ⟨locs.wL0756, locs.wL1071⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def C27cEnsureDebugConfig :
+    FnSummary :=
+  FnSummary.mk locs.L0850 locs.mL0850 locs.L0902 locs.mL0902 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem C27cEnsureDebugConfig :
+    C27cEnsureDebugConfig.WF := ⟨locs.wL0850, locs.wL0902⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def NumContextAwareBreakpointsImplemented :
+    FnSummary :=
+  FnSummary.mk locs.L0850 locs.mL0850 locs.L0902 locs.mL0902 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem NumContextAwareBreakpointsImplemented :
+    NumContextAwareBreakpointsImplemented.WF := ⟨locs.wL0850, locs.wL0902⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def PMUCounterIsHyp :
+    FnSummary :=
+  FnSummary.mk locs.L0850 locs.mL0850 locs.L0953 locs.mL0953 .false
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem PMUCounterIsHyp :
+    PMUCounterIsHyp.WF := ⟨locs.wL0850, locs.wL0953⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def RMR_write :
+    FnSummary :=
+  FnSummary.mk locs.L0804 locs.mL0804 locs.L0856 locs.mL0856 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem RMR_write :
+    RMR_write.WF := ⟨locs.wL0804, locs.wL0856⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def SelectInstrSet :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L0971 locs.mL0971 .true
+    [] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem SelectInstrSet :
+    SelectInstrSet.WF := ⟨locs.wL0969, locs.wL0971⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def WaitForInterrupt :
+    FnSummary :=
+  FnSummary.mk locs.L0722 locs.mL0722 locs.L0774 locs.mL0774 .false
+    [] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem WaitForInterrupt :
+    WaitForInterrupt.WF := ⟨locs.wL0722, locs.wL0774⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_aarch32_instrs_SETPAN_A1enc_A_txt :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L0971 locs.mL0971 .true
+    [.undefined] [] .false .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_aarch32_instrs_SETPAN_A1enc_A_txt :
+    decode_aarch32_instrs_SETPAN_A1enc_A_txt.WF := ⟨locs.wL0969, locs.wL0971⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def decode_aarch32_instrs_SETPAN_T1enc_A_txt :
+    FnSummary :=
+  FnSummary.mk locs.L0969 locs.mL0969 locs.L0971 locs.mL0971 .true
+    [.undefined, .unpredictable] [] .true .false
+end sig.ArmFull.Functions
+namespace wf.ArmFull.Functions
+open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
+theorem decode_aarch32_instrs_SETPAN_T1enc_A_txt :
+    decode_aarch32_instrs_SETPAN_T1enc_A_txt.WF := ⟨locs.wL0969, locs.wL0971⟩
+end wf.ArmFull.Functions
+
+namespace sig.ArmFull.Functions
+noncomputable def execute_aarch64_instrs_integer_pac_strip_dp_1src :
+    FnSummary :=
+  FnSummary.mk locs.L1023 locs.mL1023 locs.L1831 locs.mL1831 .false
     [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
       .constrainedUnpredictable, .sError]
     [] .true .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_ADD_SP_r_Op_A_txt :
-    execute_aarch32_instrs_ADD_SP_r_Op_A_txt.WF := ⟨rfl, rfl⟩
+theorem execute_aarch64_instrs_integer_pac_strip_dp_1src :
+    execute_aarch64_instrs_integer_pac_strip_dp_1src.WF := ⟨locs.wL1023, locs.wL1831⟩
 end wf.ArmFull.Functions
 
 namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_ADD_i_OpA_A_txt :
+noncomputable def getNumBreakpoints :
     FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
+  FnSummary.mk locs.L0850 locs.mL0850 locs.L0902 locs.mL0902 .false
+    [] [] .true .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_ADD_i_OpA_A_txt :
-    execute_aarch32_instrs_ADD_i_OpA_A_txt.WF := ⟨rfl, rfl⟩
+theorem getNumBreakpoints :
+    getNumBreakpoints.WF := ⟨locs.wL0850, locs.wL0902⟩
 end wf.ArmFull.Functions
 
 namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_ADD_r_Op_A_txt :
+noncomputable def getNumCtxBreakpoints :
     FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
+  FnSummary.mk locs.L0850 locs.mL0850 locs.L0902 locs.mL0902 .false
+    [] [] .true .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_ADD_r_Op_A_txt :
-    execute_aarch32_instrs_ADD_r_Op_A_txt.WF := ⟨rfl, rfl⟩
+theorem getNumCtxBreakpoints :
+    getNumCtxBreakpoints.WF := ⟨locs.wL0850, locs.wL0902⟩
 end wf.ArmFull.Functions
 
 namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_AND_i_Op_A_txt :
+noncomputable def getNumWatchpoints :
     FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
+  FnSummary.mk locs.L0850 locs.mL0850 locs.L0902 locs.mL0902 .false
+    [] [] .true .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_AND_i_Op_A_txt :
-    execute_aarch32_instrs_AND_i_Op_A_txt.WF := ⟨rfl, rfl⟩
+theorem getNumWatchpoints :
+    getNumWatchpoints.WF := ⟨locs.wL0850, locs.wL0902⟩
 end wf.ArmFull.Functions
 
 namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_AND_r_Op_A_txt :
+noncomputable def DFSR_NS_write :
     FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
+  FnSummary.mk locs.L0549 locs.mL0549 locs.L0079 locs.mL0079 .false
+    [] [] .false .false
 end sig.ArmFull.Functions
 namespace wf.ArmFull.Functions
 open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_AND_r_Op_A_txt :
-    execute_aarch32_instrs_AND_r_Op_A_txt.WF := ⟨rfl, rfl⟩
+theorem DFSR_NS_write :
+    DFSR_NS_write.WF := ⟨locs.wL0549, locs.wL0079⟩
 end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_BIC_i_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_BIC_i_Op_A_txt :
-    execute_aarch32_instrs_BIC_i_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_BIC_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_BIC_r_Op_A_txt :
-    execute_aarch32_instrs_BIC_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_EOR_i_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_EOR_i_Op_A_txt :
-    execute_aarch32_instrs_EOR_i_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_EOR_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_EOR_r_Op_A_txt :
-    execute_aarch32_instrs_EOR_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_MOV_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_MOV_r_Op_A_txt :
-    execute_aarch32_instrs_MOV_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_MSR_r_Op_AS_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1049 (maskOf locs.L1049) locs.L1434 (maskOf locs.L1434) .true
-    [.unpredictable, .undefined, .see, .implDef, .reservedEncoding, .exceptionTaken,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_MSR_r_Op_AS_txt :
-    execute_aarch32_instrs_MSR_r_Op_AS_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_MVN_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_MVN_r_Op_A_txt :
-    execute_aarch32_instrs_MVN_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_ORR_i_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_ORR_i_Op_A_txt :
-    execute_aarch32_instrs_ORR_i_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_ORR_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_ORR_r_Op_A_txt :
-    execute_aarch32_instrs_ORR_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_RSB_i_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_RSB_i_Op_A_txt :
-    execute_aarch32_instrs_RSB_i_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_RSB_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_RSB_r_Op_A_txt :
-    execute_aarch32_instrs_RSB_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_RSC_i_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_RSC_i_Op_A_txt :
-    execute_aarch32_instrs_RSC_i_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_RSC_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_RSC_r_Op_A_txt :
-    execute_aarch32_instrs_RSC_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_SBC_i_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_SBC_i_Op_A_txt :
-    execute_aarch32_instrs_SBC_i_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_SBC_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_SBC_r_Op_A_txt :
-    execute_aarch32_instrs_SBC_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_SUB_SP_i_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_SUB_SP_i_Op_A_txt :
-    execute_aarch32_instrs_SUB_SP_i_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_SUB_SP_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_SUB_SP_r_Op_A_txt :
-    execute_aarch32_instrs_SUB_SP_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_SUB_i_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_SUB_i_Op_A_txt :
-    execute_aarch32_instrs_SUB_i_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_SUB_r_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L1378 (maskOf locs.L1378) locs.L2112 (maskOf locs.L2112) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_SUB_r_Op_A_txt :
-    execute_aarch32_instrs_SUB_r_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-noncomputable def locs.L1423 : List Loc :=
-  List.append locs.L1413 [(.bBitVec_64 .PMICNTR_EL0), (.bBitVec_64 .PMOVSSET_EL0)]
-
-noncomputable def locs.L1429 : List Loc :=
-  List.append locs.L1413 [(.bInt .__clock_divider), (.bBitVec_64 .PMCCNTR_EL0),
-    (.bBitVec_64 .PMOVSSET_EL0)]
-
-noncomputable def locs.L1432 : List Loc :=
-  List.append locs.L1413 [(.bInt .__clock_divider), (.bBitVec_64 ._PMCCNTR),
-    (.bBitVec_64 .PMCCNTR_EL0), (.bBitVec_32 ._PMOVSSET), (.bBitVec_64 .PMOVSSET_EL0)]
-
-noncomputable def locs.L2091 : List Loc :=
-  List.append locs.L2081 [(.gpr (.mk 0 ArmFull.Register.R0._proof_1)),
-    (.gpr (.mk 1 ArmFull.Register.R1._proof_1)), (.gpr (.mk 2 ArmFull.Register.R2._proof_1)),
-    (.gpr (.mk 3 ArmFull.Register.R3._proof_1)), (.gpr (.mk 4 ArmFull.Register.R4._proof_1)),
-    (.gpr (.mk 5 ArmFull.Register.R5._proof_1)), (.gpr (.mk 6 ArmFull.Register.R6._proof_1)),
-    (.gpr (.mk 7 ArmFull.Register.R7._proof_1)), (.gpr (.mk 8 ArmFull.Register.R8._proof_1)),
-    (.gpr (.mk 9 ArmFull.Register.R9._proof_1)), (.gpr (.mk 10 ArmFull.Register.R10._proof_1)),
-    (.gpr (.mk 11 ArmFull.Register.R11._proof_1)), (.gpr (.mk 12 ArmFull.Register.R12._proof_1)),
-    (.gpr (.mk 13 ArmFull.Register.R13._proof_1)), (.gpr (.mk 14 ArmFull.Register.R14._proof_1)),
-    (.gpr (.mk 15 ArmFull.Register.R15._proof_1)), (.gpr (.mk 16 ArmFull.Register.R16._proof_1)),
-    (.gpr (.mk 17 ArmFull.Register.R17._proof_1)), (.gpr (.mk 18 ArmFull.Register.R18._proof_1)),
-    (.gpr (.mk 19 ArmFull.Register.R19._proof_1)), (.gpr (.mk 20 ArmFull.Register.R20._proof_1)),
-    (.gpr (.mk 21 ArmFull.Register.R21._proof_1)), (.gpr (.mk 22 ArmFull.Register.R22._proof_1)),
-    (.gpr (.mk 23 ArmFull.Register.R23._proof_1)), (.gpr (.mk 24 ArmFull.Register.R24._proof_1)),
-    (.gpr (.mk 25 ArmFull.Register.R25._proof_1)), (.gpr (.mk 26 ArmFull.Register.R26._proof_1)),
-    (.gpr (.mk 27 ArmFull.Register.R27._proof_1)), (.gpr (.mk 28 ArmFull.Register.R28._proof_1)),
-    (.gpr (.mk 29 ArmFull.Register.R29._proof_1)), (.gpr (.mk 30 ArmFull.Register.R30._proof_1))]
-
-noncomputable def locs.L2113 : List Loc :=
-  List.append locs.L2097 [(.bBitVec_4 .__currentCond)]
-
-noncomputable def locs.L2245 : List Loc :=
-  List.append locs.L2127 [(.bBitVec_64 .CNTHPS_CTL_EL2)]
-
-noncomputable def locs.L2246 : List Loc :=
-  List.append locs.L2127 [(.bBitVec_64 .CNTHPS_CVAL_EL2)]
-
-noncomputable def locs.L2247 : List Loc :=
-  List.append locs.L2127 [(.bBitVec_64 .CNTHVS_CTL_EL2)]
-
-noncomputable def locs.L2248 : List Loc :=
-  List.append locs.L2127 [(.bBitVec_64 .CNTHVS_CVAL_EL2)]
-
-noncomputable def locs.L2249 : List Loc :=
-  List.append locs.L2127 [(.field .PhysicalCount)]
-
-noncomputable def locs.L2258 : List Loc :=
-  List.append locs.L2115 [(.bBitVec_64 .GCSCRE0_EL1), (.bBitVec_64 .HFGITR_EL2)]
-
-noncomputable def locs.L2259 : List Loc :=
-  List.append locs.L2130 [(.bBitVec_64 .CNTPS_CTL_EL1)]
-
-noncomputable def locs.L2260 : List Loc :=
-  List.append locs.L2130 [(.bBitVec_64 .CNTPS_CVAL_EL1)]
-
-noncomputable def locs.L2261 : List Loc :=
-  List.append locs.L2130 [(.bBitVec_64 .ICC_SRE_EL3)]
-
-noncomputable def locs.L2369 : List Loc :=
-  List.append locs.L2253 [(.field ._ZT0)]
-
-noncomputable def locs.L2419 : List Loc :=
-  List.append locs.L2130 [(.field .PhysicalCount), (.bBitVec_64 .CNTHCTL_EL2),
-    (.bBitVec_64 .CNTPOFF_EL2)]
-
-noncomputable def locs.L2460 : List Loc :=
-  List.append locs.L2253 [(.field .SP_EL0), (.field .SP_EL1), (.field .SP_EL2), (.field .SP_EL3)]
-
-noncomputable def locs.L2461 : List Loc :=
-  List.append locs.L2439 [(.bBitVec_64 .GCR_EL1)]
-
-noncomputable def locs.L2462 : List Loc :=
-  List.append locs.L2130 [(.field .PhysicalCount), (.bBitVec_64 .CNTHCTL_EL2),
-    (.bBitVec_64 .CNTPS_CTL_EL1), (.bBitVec_64 .CNTPS_CVAL_EL1), (.bBitVec_64 .CNTPOFF_EL2)]
-
-noncomputable def locs.L2489 : List Loc :=
-  List.append locs.L2439 [(.field .RC), (.bBitVec_64 .APGAKeyHi_EL1), (.bBitVec_64 .APGAKeyLo_EL1)]
-
-noncomputable def locs.L2510 : List Loc :=
-  List.append locs.L2494 [(.bBitVec_64 .DBGCLAIMCLR_EL1)]
-
-noncomputable def locs.L2511 : List Loc :=
-  List.append locs.L2494 [(.bBitVec_64 .DBGCLAIMSET_EL1)]
-
-noncomputable def locs.L2512 : List Loc :=
-  List.append locs.L2494 [(.bBitVec_64 .DBGVCR32_EL2)]
-
-noncomputable def locs.L2536 : List Loc :=
-  List.append locs.L2498 [(.bVector_BitVec_32_16 ._DBGBCR), (.bVector_BitVec_64_64 .DBGBCR_EL1)]
-
-noncomputable def locs.L2537 : List Loc :=
-  List.append locs.L2498 [(.bVector_BitVec_32_16 ._DBGBVR), (.bVector_BitVec_64_64 .DBGBVR_EL1)]
-
-noncomputable def locs.L2538 : List Loc :=
-  List.append locs.L2498 [(.bVector_BitVec_32_16 ._DBGBXVR), (.bVector_BitVec_64_64 .DBGBVR_EL1)]
-
-noncomputable def locs.L2539 : List Loc :=
-  List.append locs.L2498 [(.bVector_BitVec_32_16 ._DBGWCR), (.bVector_BitVec_64_64 .DBGWCR_EL1)]
-
-noncomputable def locs.L2540 : List Loc :=
-  List.append locs.L2498 [(.bVector_BitVec_32_16 ._DBGWVR), (.bVector_BitVec_64_64 .DBGWVR_EL1)]
-
-noncomputable def locs.L2669 : List Loc :=
-  List.append locs.L2498 [(.bBitVec_32 .SP_mon), (.bBitVec_32 .LR_mon),
-    (.bVector_BitVec_64_64 .DBGBCR_EL1), (.bVector_BitVec_32_16 ._DBGBCR)]
-
-noncomputable def locs.L2670 : List Loc :=
-  List.append locs.L2498 [(.bBitVec_32 .SP_mon), (.bBitVec_32 .LR_mon),
-    (.bVector_BitVec_64_64 .DBGBVR_EL1), (.bVector_BitVec_32_16 ._DBGBVR)]
 
 end IsaWitness.ModelIface.Summary

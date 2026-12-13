@@ -2,25 +2,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Core.Interface.Summary
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0069
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0101
+public import IsaWitness.ModelIface.Summary.Data.Mask
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0096
 @[expose] public section
 set_option autoImplicit false
 namespace IsaWitness.ModelIface.Summary
 open IsaWitness.Std IsaWitness.ModelIface
 
-namespace sig.ArmFull.Functions
-noncomputable def __DecodeA64_SME__seg2 :
-    FnSummary :=
-  FnSummary.mk locs.L1890 (maskOf locs.L1890) locs.L3283 (maskOf locs.L3283) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __DecodeA64_SME__seg2 :
-    __DecodeA64_SME__seg2.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
+noncomputable def locs.L1866 : List Loc :=
+  List.append locs.L1862 [(.bBool .SPESampleInstIsNV2)]
+noncomputable def locs.mL1866 : Nat :=
+  Nat.lor locs.mL1862 (mask% [36915])
+theorem locs.wL1866 : locs.mL1866 = maskOf locs.L1866 := by decide +kernel
 
 end IsaWitness.ModelIface.Summary

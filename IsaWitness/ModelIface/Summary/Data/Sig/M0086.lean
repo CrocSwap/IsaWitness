@@ -2,16 +2,18 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Core.Interface.Summary
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0075
+public import IsaWitness.ModelIface.Summary.Data.Mask
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0076
 @[expose] public section
 set_option autoImplicit false
 namespace IsaWitness.ModelIface.Summary
 open IsaWitness.Std IsaWitness.ModelIface
 
-noncomputable def locs.L2985 : List Loc :=
-  List.append locs.L2919 [(.field .FPCR), (.bBitVec_32 ._FPEXC), (.bBitVec_64 .FPEXC32_EL2),
-    (.bBitVec_64 .ESR_EL2), (.bBitVec_32 ._HPFAR), (.bBitVec_64 .FAR_EL2), (.bBitVec_64 .ELR_EL2),
-    (.bBitVec_32 ._HSCTLR), (.bBitVec_32 ._HVBAR), (.bBitVec_32 ._SCTLR_NS), (.bBitVec_32 .SCTLR_S),
-    (.bBitVec_32 ._VBAR_NS), (.bBitVec_32 .VBAR_S), (.bBitVec_32 ._FPSCR), (.field .FPSR)]
+noncomputable def locs.L1859 : List Loc :=
+  List.append locs.L1845 [(.bBitVec_64 .TFSR_EL3), (.bBitVec_64 .TFSR_EL2), (.bBitVec_64 .TFSR_EL1),
+    (.bBitVec_64 .TFSRE0_EL1)]
+noncomputable def locs.mL1859 : Nat :=
+  Nat.lor locs.mL1845 (mask% [20777, 20778, 20779, 20780])
+theorem locs.wL1859 : locs.mL1859 = maskOf locs.L1859 := by decide +kernel
 
 end IsaWitness.ModelIface.Summary

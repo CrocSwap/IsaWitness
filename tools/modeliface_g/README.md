@@ -72,3 +72,21 @@ Gate before committing new inputs: every emitted `sig.F` must equal its `g_sig%`
 2. Against the chain oleans, check `example : <chain>.sig.F = <copy>.sig.F := rfl` for every function.
 
 Last run, 2026-12-13: 11751 of 11751 pass, 549 X925 core-s.
+
+### Masks (numeral form)
+
+The `wmask`/`rmask` fields hold `locs.mL<k>`, a number built from the bit list by `mask% [k, ..]`
+(`Summary/Data/Mask`, an elaborator that writes one raw numeral). A child list's mask is
+`Nat.lor locs.m<parent> (mask% [rest])`. The kernel can then compare masks in an `LeB` decide without
+recomputing `maskOf` over the list, which burn-5 measured as 25x cheaper per decide. Every mask is tied to its list by
+`theorem locs.wL<k> : locs.mL<k> = maskOf locs.L<k> := by decide +kernel`, and `wf.F := ⟨locs.wW, locs.wR⟩`.
+`Loc.bit` reaches 90119, so writing the masks out as decimal numerals would be about 65 MB of source.
+
+Recording needs the bit of every list element:
+1. Fill `tools/modeliface_g/loc_bits.lean.in` with the elements, then run it to get `bits.txt`.
+2. Paste the elements and the bits into `BITS.tsv` (element TAB bit).
+3. Run `record_data.py dump.tsv --bits BITS.tsv`. It refuses an element that has no bit.
+
+The rfl gate now compares the chain's `sig.F` with `FnSummary.mk` of the copy's fields, with the masks recomputed by `maskOf`.
+Last run, 2026-12-13: 11751 of 11751 pass, 525 X925 core-s.
+Measured on A725 cores 2-4: 126 modules, 494 core-s total, max module 11.0 s. `G.sig` family: n=129, q_upper 1.66.

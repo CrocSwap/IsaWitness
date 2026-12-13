@@ -2,25 +2,44 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Core.Interface.Summary
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0069
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0101
+public import IsaWitness.ModelIface.Summary.Data.Mask
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0097
 @[expose] public section
 set_option autoImplicit false
 namespace IsaWitness.ModelIface.Summary
 open IsaWitness.Std IsaWitness.ModelIface
 
-namespace sig.ArmFull.Functions
-noncomputable def __DecodeA64_SME__seg3 :
-    FnSummary :=
-  FnSummary.mk locs.L1890 (maskOf locs.L1890) locs.L3283 (maskOf locs.L3283) .true
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [.write] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __DecodeA64_SME__seg3 :
-    __DecodeA64_SME__seg3.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
+noncomputable def locs.L2068 : List Loc :=
+  List.append locs.L1907 [(.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .HDFGRTR_EL2),
+    (.bVector_BitVec_64_16 .ICH_LR_EL2), (.bBitVec_64 .MDCCINT_EL1), (.bBitVec_64 .POR_EL2),
+    (.bBitVec_64 .POR_EL1), (.bBitVec_64 .APIBKeyHi_EL1), (.bVector_BitVec_64_4 .ICV_AP0R_EL1),
+    (.bVector_BitVec_64_4 .ICC_AP0R_EL1), (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .TCR2_EL1),
+    (.bBitVec_64 .ICC_BPR1_EL1_S), (.bBitVec_64 .ICC_BPR1_EL1_NS), (.bBitVec_64 .ICV_BPR1_EL1),
+    (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .PMECR_EL1), (.bBitVec_64 .ICV_PMR_EL1),
+    (.bBitVec_64 .ICV_EOIR1_EL1), (.bBitVec_64 .ICC_EOIR1_EL1), (.bBitVec_64 .RMR_EL1),
+    (.bBitVec_64 .OSLAR_EL1), (.bBitVec_64 .PMICFILTR_EL0), (.bBitVec_64 .CNTHPS_CTL_EL2),
+    (.bBitVec_64 .CNTHP_CTL_EL2), (.bBitVec_64 .CNTP_CTL_EL0), (.bBitVec_64 .VMECID_A_EL2),
+    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .HSTR_EL2), (.bBitVec_64 .MAIR_EL1),
+    (.bBitVec_64 .MAIR_EL2), (.bBitVec_64 .HAFGRTR_EL2), (.bBitVec_64 .POR_EL3),
+    (.bBitVec_64 .ICV_BPR0_EL1), (.bBitVec_64 .ICC_BPR0_EL1), (.bBitVec_64 .ACCDATA_EL1),
+    (.bBitVec_64 .PIR_EL3), (.bBitVec_64 .OSDLR_EL1), (.bBitVec_64 .SCTLR_EL1),
+    (.bBitVec_64 .SCTLR_EL2), (.bBitVec_64 .PMSSCR_EL1), (.bBitVec_64 .CONTEXTIDR_EL2),
+    (.bBitVec_64 .CONTEXTIDR_EL1), (.bBitVec_64 .TPIDR_EL2), (.bBitVec_64 .CNTHPS_CVAL_EL2),
+    (.bBitVec_64 .CNTHP_CVAL_EL2), (.bBitVec_64 .CNTP_CVAL_EL0), (.bBitVec_64 .ACTLR_EL2),
+    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .VBAR_EL1), (.bBitVec_64 .HFGITR_EL2),
+    (.bBitVec_64 .ICC_SGI0R_EL1), (.bBitVec_64 .CNTHVS_CTL_EL2), (.bBitVec_64 .CNTHV_CTL_EL2),
+    (.bBitVec_64 .CNTV_CTL_EL0), (.bBitVec_64 .APIAKeyLo_EL1), (.bBitVec_64 .SPMACCESSR_EL1),
+    (.bBitVec_64 .SPMACCESSR_EL2), (.bVector_BitVec_64_4 .ICH_AP1R_EL2), (.bBitVec_64 .ICV_DIR_EL1),
+    (.bBitVec_64 .ICC_DIR_EL1), (.bBitVec_64 .SDER32_EL2), (.bBitVec_64 .VSTCR_EL2),
+    (.bBitVec_64 .ICC_IGRPEN1_EL1_S), (.bBitVec_64 .ICC_IGRPEN1_EL1_NS),
+    (.bBitVec_64 .ICV_IGRPEN1_EL1)]
+noncomputable def locs.mL2068 : Nat :=
+  Nat.lor locs.mL1907 (mask% [20775, 20597, 24581, 20710, 20771, 20772, 20790, 28675, 28680, 20799,
+    20803, 20697, 20698, 20669, 20910, 20561, 20658, 20665, 20692, 20638, 20563, 20927, 20818,
+    20827, 20824, 20758, 20763, 20703, 20806, 20801, 20599, 20770, 20670, 20699, 20615, 20795,
+    20890, 20882, 20883, 20553, 20776, 20837, 20528, 20817, 20826, 20823, 20527, 20858, 20859,
+    20756, 20682, 20816, 20814, 20820, 20791, 20526, 20517, 28679, 20667, 20694, 20926, 20761,
+    20684, 20685, 20659])
+theorem locs.wL2068 : locs.mL2068 = maskOf locs.L2068 := by decide +kernel
 
 end IsaWitness.ModelIface.Summary

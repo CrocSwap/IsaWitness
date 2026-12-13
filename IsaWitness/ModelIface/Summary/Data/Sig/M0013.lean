@@ -2,13 +2,558 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Core.Interface.Summary
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0003
+public import IsaWitness.ModelIface.Summary.Data.Mask
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0001
+public import IsaWitness.ModelIface.Summary.Data.Sig.M0002
 @[expose] public section
 set_option autoImplicit false
 namespace IsaWitness.ModelIface.Summary
 open IsaWitness.Std IsaWitness.ModelIface
 
-noncomputable def locs.L0853 : List Loc :=
-  List.append locs.L0259 [(.bBitVec_32 .SCR), (.bBitVec_64 .SCR_EL3)]
+noncomputable def locs.L0577 : List Loc :=
+  List.append locs.L0107 [(.bBitVec_32 ._ICC_IAR1)]
+noncomputable def locs.mL0577 : Nat :=
+  Nat.lor locs.mL0107 (mask% [4239])
+theorem locs.wL0577 : locs.mL0577 = maskOf locs.L0577 := by decide +kernel
+
+noncomputable def locs.L0578 : List Loc :=
+  List.append locs.L0108 [(.bBitVec_32 ._ICC_IGRPEN0)]
+noncomputable def locs.mL0578 : Nat :=
+  Nat.lor locs.mL0108 (mask% [4238])
+theorem locs.wL0578 : locs.mL0578 = maskOf locs.L0578 := by decide +kernel
+
+noncomputable def locs.L0579 : List Loc :=
+  List.append locs.L0109 [(.bBitVec_32 ._ICC_IGRPEN1_NS)]
+noncomputable def locs.mL0579 : Nat :=
+  Nat.lor locs.mL0109 (mask% [4237])
+theorem locs.wL0579 : locs.mL0579 = maskOf locs.L0579 := by decide +kernel
+
+noncomputable def locs.L0580 : List Loc :=
+  List.append locs.L0110 [(.bBitVec_32 ._ICC_IGRPEN1_S)]
+noncomputable def locs.mL0580 : Nat :=
+  Nat.lor locs.mL0110 (mask% [4236])
+theorem locs.wL0580 : locs.mL0580 = maskOf locs.L0580 := by decide +kernel
+
+noncomputable def locs.L0581 : List Loc :=
+  List.append locs.L0110 [(.bBitVec_64 .ICC_IGRPEN1_EL1_NS)]
+noncomputable def locs.mL0581 : Nat :=
+  Nat.lor locs.mL0110 (mask% [20685])
+theorem locs.wL0581 : locs.mL0581 = maskOf locs.L0581 := by decide +kernel
+
+noncomputable def locs.L0582 : List Loc :=
+  List.append locs.L0111 [(.bBitVec_32 ._ICC_PMR)]
+noncomputable def locs.mL0582 : Nat :=
+  Nat.lor locs.mL0111 (mask% [4235])
+theorem locs.wL0582 : locs.mL0582 = maskOf locs.L0582 := by decide +kernel
+
+noncomputable def locs.L0583 : List Loc :=
+  List.append locs.L0112 [(.bBitVec_32 ._ICC_RPR)]
+noncomputable def locs.mL0583 : Nat :=
+  Nat.lor locs.mL0112 (mask% [4234])
+theorem locs.wL0583 : locs.mL0583 = maskOf locs.L0583 := by decide +kernel
+
+noncomputable def locs.L0584 : List Loc :=
+  List.append locs.L0113 [(.bBitVec_64 ._ICC_SGI0R)]
+noncomputable def locs.mL0584 : Nat :=
+  Nat.lor locs.mL0113 (mask% [20681])
+theorem locs.wL0584 : locs.mL0584 = maskOf locs.L0584 := by decide +kernel
+
+noncomputable def locs.L0585 : List Loc :=
+  List.append locs.L0114 [(.bBitVec_64 ._ICC_SGI1R)]
+noncomputable def locs.mL0585 : Nat :=
+  Nat.lor locs.mL0114 (mask% [20679])
+theorem locs.wL0585 : locs.mL0585 = maskOf locs.L0585 := by decide +kernel
+
+noncomputable def locs.L0586 : List Loc :=
+  List.append locs.L0115 [(.bBitVec_32 ._ICC_SRE_NS)]
+noncomputable def locs.mL0586 : Nat :=
+  Nat.lor locs.mL0115 (mask% [4233])
+theorem locs.wL0586 : locs.mL0586 = maskOf locs.L0586 := by decide +kernel
+
+noncomputable def locs.L0587 : List Loc :=
+  List.append locs.L0116 [(.bBitVec_32 ._ICC_SRE_S)]
+noncomputable def locs.mL0587 : Nat :=
+  Nat.lor locs.mL0116 (mask% [4232])
+theorem locs.wL0587 : locs.mL0587 = maskOf locs.L0587 := by decide +kernel
+
+noncomputable def locs.L0588 : List Loc :=
+  List.append locs.L0116 [(.bBitVec_64 .ICC_SRE_EL1_NS)]
+noncomputable def locs.mL0588 : Nat :=
+  Nat.lor locs.mL0116 (mask% [20678])
+theorem locs.wL0588 : locs.mL0588 = maskOf locs.L0588 := by decide +kernel
+
+noncomputable def locs.L0589 : List Loc :=
+  List.append locs.L0117 [(.bBitVec_32 ._ICC_HSRE)]
+noncomputable def locs.mL0589 : Nat :=
+  Nat.lor locs.mL0117 (mask% [4241])
+theorem locs.wL0589 : locs.mL0589 = maskOf locs.L0589 := by decide +kernel
+
+noncomputable def locs.L0590 : List Loc :=
+  List.append locs.L0119 [(.bBitVec_32 ._ICH_EISR)]
+noncomputable def locs.mL0590 : Nat :=
+  Nat.lor locs.mL0119 (mask% [4231])
+theorem locs.wL0590 : locs.mL0590 = maskOf locs.L0590 := by decide +kernel
+
+noncomputable def locs.L0591 : List Loc :=
+  List.append locs.L0120 [(.bBitVec_32 ._ICH_ELRSR)]
+noncomputable def locs.mL0591 : Nat :=
+  Nat.lor locs.mL0120 (mask% [4230])
+theorem locs.wL0591 : locs.mL0591 = maskOf locs.L0591 := by decide +kernel
+
+noncomputable def locs.L0592 : List Loc :=
+  List.append locs.L0121 [(.bBitVec_32 ._ICH_HCR)]
+noncomputable def locs.mL0592 : Nat :=
+  Nat.lor locs.mL0121 (mask% [4229])
+theorem locs.wL0592 : locs.mL0592 = maskOf locs.L0592 := by decide +kernel
+
+noncomputable def locs.L0593 : List Loc :=
+  List.append locs.L0122 [(.bBitVec_32 ._ICH_MISR)]
+noncomputable def locs.mL0593 : Nat :=
+  Nat.lor locs.mL0122 (mask% [4228])
+theorem locs.wL0593 : locs.mL0593 = maskOf locs.L0593 := by decide +kernel
+
+noncomputable def locs.L0594 : List Loc :=
+  List.append locs.L0123 [(.bBitVec_32 ._ICH_VMCR)]
+noncomputable def locs.mL0594 : Nat :=
+  Nat.lor locs.mL0123 (mask% [4227])
+theorem locs.wL0594 : locs.mL0594 = maskOf locs.L0594 := by decide +kernel
+
+noncomputable def locs.L0595 : List Loc :=
+  List.append locs.L0124 [(.bBitVec_32 ._ICH_VTR)]
+noncomputable def locs.mL0595 : Nat :=
+  Nat.lor locs.mL0124 (mask% [4226])
+theorem locs.wL0595 : locs.mL0595 = maskOf locs.L0595 := by decide +kernel
+
+noncomputable def locs.L0596 : List Loc :=
+  List.append locs.L0125 [(.bBitVec_32 ._ICV_BPR0)]
+noncomputable def locs.mL0596 : Nat :=
+  Nat.lor locs.mL0125 (mask% [4225])
+theorem locs.wL0596 : locs.mL0596 = maskOf locs.L0596 := by decide +kernel
+
+noncomputable def locs.L0597 : List Loc :=
+  List.append locs.L0126 [(.bBitVec_32 ._ICV_BPR1)]
+noncomputable def locs.mL0597 : Nat :=
+  Nat.lor locs.mL0126 (mask% [4224])
+theorem locs.wL0597 : locs.mL0597 = maskOf locs.L0597 := by decide +kernel
+
+noncomputable def locs.L0598 : List Loc :=
+  List.append locs.L0127 [(.bBitVec_32 ._ICV_CTLR)]
+noncomputable def locs.mL0598 : Nat :=
+  Nat.lor locs.mL0127 (mask% [4223])
+theorem locs.wL0598 : locs.mL0598 = maskOf locs.L0598 := by decide +kernel
+
+noncomputable def locs.L0599 : List Loc :=
+  List.append locs.L0128 [(.bBitVec_32 ._ICV_DIR)]
+noncomputable def locs.mL0599 : Nat :=
+  Nat.lor locs.mL0128 (mask% [4222])
+theorem locs.wL0599 : locs.mL0599 = maskOf locs.L0599 := by decide +kernel
+
+noncomputable def locs.L0600 : List Loc :=
+  List.append locs.L0129 [(.bBitVec_32 ._ICV_EOIR0)]
+noncomputable def locs.mL0600 : Nat :=
+  Nat.lor locs.mL0129 (mask% [4221])
+theorem locs.wL0600 : locs.mL0600 = maskOf locs.L0600 := by decide +kernel
+
+noncomputable def locs.L0601 : List Loc :=
+  List.append locs.L0130 [(.bBitVec_32 ._ICV_EOIR1)]
+noncomputable def locs.mL0601 : Nat :=
+  Nat.lor locs.mL0130 (mask% [4220])
+theorem locs.wL0601 : locs.mL0601 = maskOf locs.L0601 := by decide +kernel
+
+noncomputable def locs.L0602 : List Loc :=
+  List.append locs.L0131 [(.bBitVec_32 ._ICV_HPPIR0)]
+noncomputable def locs.mL0602 : Nat :=
+  Nat.lor locs.mL0131 (mask% [4219])
+theorem locs.wL0602 : locs.mL0602 = maskOf locs.L0602 := by decide +kernel
+
+noncomputable def locs.L0603 : List Loc :=
+  List.append locs.L0132 [(.bBitVec_32 ._ICV_HPPIR1)]
+noncomputable def locs.mL0603 : Nat :=
+  Nat.lor locs.mL0132 (mask% [4218])
+theorem locs.wL0603 : locs.mL0603 = maskOf locs.L0603 := by decide +kernel
+
+noncomputable def locs.L0604 : List Loc :=
+  List.append locs.L0133 [(.bBitVec_32 ._ICV_IAR0)]
+noncomputable def locs.mL0604 : Nat :=
+  Nat.lor locs.mL0133 (mask% [4217])
+theorem locs.wL0604 : locs.mL0604 = maskOf locs.L0604 := by decide +kernel
+
+noncomputable def locs.L0605 : List Loc :=
+  List.append locs.L0134 [(.bBitVec_32 ._ICV_IAR1)]
+noncomputable def locs.mL0605 : Nat :=
+  Nat.lor locs.mL0134 (mask% [4216])
+theorem locs.wL0605 : locs.mL0605 = maskOf locs.L0605 := by decide +kernel
+
+noncomputable def locs.L0606 : List Loc :=
+  List.append locs.L0135 [(.bBitVec_32 ._ICV_IGRPEN0)]
+noncomputable def locs.mL0606 : Nat :=
+  Nat.lor locs.mL0135 (mask% [4215])
+theorem locs.wL0606 : locs.mL0606 = maskOf locs.L0606 := by decide +kernel
+
+noncomputable def locs.L0607 : List Loc :=
+  List.append locs.L0136 [(.bBitVec_32 ._ICV_IGRPEN1)]
+noncomputable def locs.mL0607 : Nat :=
+  Nat.lor locs.mL0136 (mask% [4214])
+theorem locs.wL0607 : locs.mL0607 = maskOf locs.L0607 := by decide +kernel
+
+noncomputable def locs.L0608 : List Loc :=
+  List.append locs.L0137 [(.bBitVec_32 ._ICV_PMR)]
+noncomputable def locs.mL0608 : Nat :=
+  Nat.lor locs.mL0137 (mask% [4213])
+theorem locs.wL0608 : locs.mL0608 = maskOf locs.L0608 := by decide +kernel
+
+noncomputable def locs.L0609 : List Loc :=
+  List.append locs.L0138 [(.bBitVec_32 ._ICV_RPR)]
+noncomputable def locs.mL0609 : Nat :=
+  Nat.lor locs.mL0138 (mask% [4212])
+theorem locs.wL0609 : locs.mL0609 = maskOf locs.L0609 := by decide +kernel
+
+noncomputable def locs.L0610 : List Loc :=
+  List.append locs.L0139 [(.bBitVec_32 ._ID_AFR0)]
+noncomputable def locs.mL0610 : Nat :=
+  Nat.lor locs.mL0139 (mask% [4211])
+theorem locs.wL0610 : locs.mL0610 = maskOf locs.L0610 := by decide +kernel
+
+noncomputable def locs.L0611 : List Loc :=
+  List.append locs.L0140 [(.bBitVec_32 ._ID_DFR0)]
+noncomputable def locs.mL0611 : Nat :=
+  Nat.lor locs.mL0140 (mask% [4186])
+theorem locs.wL0611 : locs.mL0611 = maskOf locs.L0611 := by decide +kernel
+
+noncomputable def locs.L0612 : List Loc :=
+  List.append locs.L0141 [(.bBitVec_32 ._ID_DFR1)]
+noncomputable def locs.mL0612 : Nat :=
+  Nat.lor locs.mL0141 (mask% [4210])
+theorem locs.wL0612 : locs.mL0612 = maskOf locs.L0612 := by decide +kernel
+
+noncomputable def locs.L0613 : List Loc :=
+  List.append locs.L0142 [(.bBitVec_32 ._ID_ISAR0)]
+noncomputable def locs.mL0613 : Nat :=
+  Nat.lor locs.mL0142 (mask% [4209])
+theorem locs.wL0613 : locs.mL0613 = maskOf locs.L0613 := by decide +kernel
+
+noncomputable def locs.L0614 : List Loc :=
+  List.append locs.L0143 [(.bBitVec_32 ._ID_ISAR1)]
+noncomputable def locs.mL0614 : Nat :=
+  Nat.lor locs.mL0143 (mask% [4185])
+theorem locs.wL0614 : locs.mL0614 = maskOf locs.L0614 := by decide +kernel
+
+noncomputable def locs.L0615 : List Loc :=
+  List.append locs.L0144 [(.bBitVec_32 ._ID_ISAR2)]
+noncomputable def locs.mL0615 : Nat :=
+  Nat.lor locs.mL0144 (mask% [4184])
+theorem locs.wL0615 : locs.mL0615 = maskOf locs.L0615 := by decide +kernel
+
+noncomputable def locs.L0616 : List Loc :=
+  List.append locs.L0145 [(.bBitVec_32 ._ID_ISAR3)]
+noncomputable def locs.mL0616 : Nat :=
+  Nat.lor locs.mL0145 (mask% [4183])
+theorem locs.wL0616 : locs.mL0616 = maskOf locs.L0616 := by decide +kernel
+
+noncomputable def locs.L0617 : List Loc :=
+  List.append locs.L0146 [(.bBitVec_32 ._ID_ISAR4)]
+noncomputable def locs.mL0617 : Nat :=
+  Nat.lor locs.mL0146 (mask% [4182])
+theorem locs.wL0617 : locs.mL0617 = maskOf locs.L0617 := by decide +kernel
+
+noncomputable def locs.L0618 : List Loc :=
+  List.append locs.L0147 [(.bBitVec_32 ._ID_ISAR5)]
+noncomputable def locs.mL0618 : Nat :=
+  Nat.lor locs.mL0147 (mask% [4208])
+theorem locs.wL0618 : locs.mL0618 = maskOf locs.L0618 := by decide +kernel
+
+noncomputable def locs.L0619 : List Loc :=
+  List.append locs.L0148 [(.bBitVec_32 ._ID_ISAR6)]
+noncomputable def locs.mL0619 : Nat :=
+  Nat.lor locs.mL0148 (mask% [4181])
+theorem locs.wL0619 : locs.mL0619 = maskOf locs.L0619 := by decide +kernel
+
+noncomputable def locs.L0620 : List Loc :=
+  List.append locs.L0149 [(.bBitVec_32 ._ID_MMFR0)]
+noncomputable def locs.mL0620 : Nat :=
+  Nat.lor locs.mL0149 (mask% [4180])
+theorem locs.wL0620 : locs.mL0620 = maskOf locs.L0620 := by decide +kernel
+
+noncomputable def locs.L0621 : List Loc :=
+  List.append locs.L0150 [(.bBitVec_32 ._ID_MMFR1)]
+noncomputable def locs.mL0621 : Nat :=
+  Nat.lor locs.mL0150 (mask% [4179])
+theorem locs.wL0621 : locs.mL0621 = maskOf locs.L0621 := by decide +kernel
+
+noncomputable def locs.L0622 : List Loc :=
+  List.append locs.L0151 [(.bBitVec_32 ._ID_MMFR2)]
+noncomputable def locs.mL0622 : Nat :=
+  Nat.lor locs.mL0151 (mask% [4178])
+theorem locs.wL0622 : locs.mL0622 = maskOf locs.L0622 := by decide +kernel
+
+noncomputable def locs.L0623 : List Loc :=
+  List.append locs.L0152 [(.bBitVec_32 ._ID_MMFR3)]
+noncomputable def locs.mL0623 : Nat :=
+  Nat.lor locs.mL0152 (mask% [4177])
+theorem locs.wL0623 : locs.mL0623 = maskOf locs.L0623 := by decide +kernel
+
+noncomputable def locs.L0624 : List Loc :=
+  List.append locs.L0153 [(.bBitVec_32 ._ID_MMFR4)]
+noncomputable def locs.mL0624 : Nat :=
+  Nat.lor locs.mL0153 (mask% [4176])
+theorem locs.wL0624 : locs.mL0624 = maskOf locs.L0624 := by decide +kernel
+
+noncomputable def locs.L0625 : List Loc :=
+  List.append locs.L0154 [(.bBitVec_32 ._ID_MMFR5)]
+noncomputable def locs.mL0625 : Nat :=
+  Nat.lor locs.mL0154 (mask% [4207])
+theorem locs.wL0625 : locs.mL0625 = maskOf locs.L0625 := by decide +kernel
+
+noncomputable def locs.L0626 : List Loc :=
+  List.append locs.L0155 [(.bBitVec_32 ._ID_PFR0)]
+noncomputable def locs.mL0626 : Nat :=
+  Nat.lor locs.mL0155 (mask% [4175])
+theorem locs.wL0626 : locs.mL0626 = maskOf locs.L0626 := by decide +kernel
+
+noncomputable def locs.L0627 : List Loc :=
+  List.append locs.L0156 [(.bBitVec_32 ._ID_PFR1)]
+noncomputable def locs.mL0627 : Nat :=
+  Nat.lor locs.mL0156 (mask% [4174])
+theorem locs.wL0627 : locs.mL0627 = maskOf locs.L0627 := by decide +kernel
+
+noncomputable def locs.L0628 : List Loc :=
+  List.append locs.L0157 [(.bBitVec_32 ._ID_PFR2)]
+noncomputable def locs.mL0628 : Nat :=
+  Nat.lor locs.mL0157 (mask% [4206])
+theorem locs.wL0628 : locs.mL0628 = maskOf locs.L0628 := by decide +kernel
+
+noncomputable def locs.L0629 : List Loc :=
+  List.append locs.L0158 [(.bBitVec_32 ._IFSR_NS)]
+noncomputable def locs.mL0629 : Nat :=
+  Nat.lor locs.mL0158 (mask% [4444])
+theorem locs.wL0629 : locs.mL0629 = maskOf locs.L0629 := by decide +kernel
+
+noncomputable def locs.L0630 : List Loc :=
+  List.append locs.L0159 [(.bBitVec_32 ._ISR)]
+noncomputable def locs.mL0630 : Nat :=
+  Nat.lor locs.mL0159 (mask% [4205])
+theorem locs.wL0630 : locs.mL0630 = maskOf locs.L0630 := by decide +kernel
+
+noncomputable def locs.L0631 : List Loc :=
+  List.append locs.L0161 [(.bBitVec_32 ._NMRR_NS)]
+noncomputable def locs.mL0631 : Nat :=
+  Nat.lor locs.mL0161 (mask% [4169])
+theorem locs.wL0631 : locs.mL0631 = maskOf locs.L0631 := by decide +kernel
+
+noncomputable def locs.L0632 : List Loc :=
+  List.append locs.L0161 [(.bBitVec_32 ._PRRR_NS)]
+noncomputable def locs.mL0632 : Nat :=
+  Nat.lor locs.mL0161 (mask% [4198])
+theorem locs.wL0632 : locs.mL0632 = maskOf locs.L0632 := by decide +kernel
+
+noncomputable def locs.L0633 : List Loc :=
+  List.append locs.L0162 [(.bBitVec_32 ._HMAIR0)]
+noncomputable def locs.mL0633 : Nat :=
+  Nat.lor locs.mL0162 (mask% [4152])
+theorem locs.wL0633 : locs.mL0633 = maskOf locs.L0633 := by decide +kernel
+
+noncomputable def locs.L0634 : List Loc :=
+  List.append locs.L0162 [(.bBitVec_32 ._HMAIR1)]
+noncomputable def locs.mL0634 : Nat :=
+  Nat.lor locs.mL0162 (mask% [4151])
+theorem locs.wL0634 : locs.mL0634 = maskOf locs.L0634 := by decide +kernel
+
+noncomputable def locs.L0635 : List Loc :=
+  List.append locs.L0164 [(.bBitVec_32 ._DBGDCCINT)]
+noncomputable def locs.mL0635 : Nat :=
+  Nat.lor locs.mL0164 (mask% [4259])
+theorem locs.wL0635 : locs.mL0635 = maskOf locs.L0635 := by decide +kernel
+
+noncomputable def locs.L0636 : List Loc :=
+  List.append locs.L0165 [(.bBitVec_32 ._EDSCR)]
+noncomputable def locs.mL0636 : Nat :=
+  Nat.lor locs.mL0165 (mask% [4489])
+theorem locs.wL0636 : locs.mL0636 = maskOf locs.L0636 := by decide +kernel
+
+noncomputable def locs.L0637 : List Loc :=
+  List.append locs.L0165 [(.bBitVec_64 .MDSCR_EL1)]
+noncomputable def locs.mL0637 : Nat :=
+  Nat.lor locs.mL0165 (mask% [20885])
+theorem locs.wL0637 : locs.mL0637 = maskOf locs.L0637 := by decide +kernel
+
+noncomputable def locs.L0638 : List Loc :=
+  List.append locs.L0166 [(.bBitVec_32 ._HDCR)]
+noncomputable def locs.mL0638 : Nat :=
+  Nat.lor locs.mL0166 (mask% [4490])
+theorem locs.wL0638 : locs.mL0638 = maskOf locs.L0638 := by decide +kernel
+
+noncomputable def locs.L0639 : List Loc :=
+  List.append locs.L0168 [(.bBitVec_64 ._DBGDRAR)]
+noncomputable def locs.mL0639 : Nat :=
+  Nat.lor locs.mL0168 (mask% [20708])
+theorem locs.wL0639 : locs.mL0639 = maskOf locs.L0639 := by decide +kernel
+
+noncomputable def locs.L0640 : List Loc :=
+  List.append locs.L0169 [(.bBitVec_32 ._EDSCR2)]
+noncomputable def locs.mL0640 : Nat :=
+  Nat.lor locs.mL0169 (mask% [4429])
+theorem locs.wL0640 : locs.mL0640 = maskOf locs.L0640 := by decide +kernel
+
+noncomputable def locs.L0641 : List Loc :=
+  List.append locs.L0169 [(.bBitVec_64 .OSLSR_EL1)]
+noncomputable def locs.mL0641 : Nat :=
+  Nat.lor locs.mL0169 (mask% [20884])
+theorem locs.wL0641 : locs.mL0641 = maskOf locs.L0641 := by decide +kernel
+
+noncomputable def locs.L0642 : List Loc :=
+  List.append locs.L0173 [(.bBitVec_32 ._MIDR)]
+noncomputable def locs.mL0642 : Nat :=
+  Nat.lor locs.mL0173 (mask% [4173])
+theorem locs.wL0642 : locs.mL0642 = maskOf locs.L0642 := by decide +kernel
+
+noncomputable def locs.L0643 : List Loc :=
+  List.append locs.L0174 [(.bBitVec_64 ._MPAM3_EL3)]
+noncomputable def locs.mL0643 : Nat :=
+  Nat.lor locs.mL0174 (mask% [20853])
+theorem locs.wL0643 : locs.mL0643 = maskOf locs.L0643 := by decide +kernel
+
+noncomputable def locs.L0644 : List Loc :=
+  List.append locs.L0176 [(.bBitVec_32 ._MPIDR)]
+noncomputable def locs.mL0644 : Nat :=
+  Nat.lor locs.mL0176 (mask% [4204])
+theorem locs.wL0644 : locs.mL0644 = maskOf locs.L0644 := by decide +kernel
+
+noncomputable def locs.L0645 : List Loc :=
+  List.append locs.L0177 [(.bBitVec_32 ._MVFR0)]
+noncomputable def locs.mL0645 : Nat :=
+  Nat.lor locs.mL0177 (mask% [4172])
+theorem locs.wL0645 : locs.mL0645 = maskOf locs.L0645 := by decide +kernel
+
+noncomputable def locs.L0646 : List Loc :=
+  List.append locs.L0178 [(.bBitVec_32 ._MVFR1)]
+noncomputable def locs.mL0646 : Nat :=
+  Nat.lor locs.mL0178 (mask% [4171])
+theorem locs.wL0646 : locs.mL0646 = maskOf locs.L0646 := by decide +kernel
+
+noncomputable def locs.L0647 : List Loc :=
+  List.append locs.L0179 [(.bBitVec_32 ._MVFR2)]
+noncomputable def locs.mL0647 : Nat :=
+  Nat.lor locs.mL0179 (mask% [4203])
+theorem locs.wL0647 : locs.mL0647 = maskOf locs.L0647 := by decide +kernel
+
+noncomputable def locs.L0648 : List Loc :=
+  List.append locs.L0180 [(.bBitVec_32 ._DBGOSDLR)]
+noncomputable def locs.mL0648 : Nat :=
+  Nat.lor locs.mL0180 (mask% [4473])
+theorem locs.wL0648 : locs.mL0648 = maskOf locs.L0648 := by decide +kernel
+
+noncomputable def locs.L0649 : List Loc :=
+  List.append locs.L0181 [(.bBitVec_32 ._DBGDTRRXext)]
+noncomputable def locs.mL0649 : Nat :=
+  Nat.lor locs.mL0181 (mask% [4131])
+theorem locs.wL0649 : locs.mL0649 = maskOf locs.L0649 := by decide +kernel
+
+noncomputable def locs.L0650 : List Loc :=
+  List.append locs.L0182 [(.bBitVec_32 ._DBGDTRTXext)]
+noncomputable def locs.mL0650 : Nat :=
+  Nat.lor locs.mL0182 (mask% [4135])
+theorem locs.wL0650 : locs.mL0650 = maskOf locs.L0650 := by decide +kernel
+
+noncomputable def locs.L0651 : List Loc :=
+  List.append locs.L0183 [(.bBitVec_32 ._DBGOSECCR)]
+noncomputable def locs.mL0651 : Nat :=
+  Nat.lor locs.mL0183 (mask% [4123])
+theorem locs.wL0651 : locs.mL0651 = maskOf locs.L0651 := by decide +kernel
+
+noncomputable def locs.L0652 : List Loc :=
+  List.append locs.L0183 [(.bBitVec_32 ._EDECCR)]
+noncomputable def locs.mL0652 : Nat :=
+  Nat.lor locs.mL0183 (mask% [4463])
+theorem locs.wL0652 : locs.mL0652 = maskOf locs.L0652 := by decide +kernel
+
+noncomputable def locs.L0653 : List Loc :=
+  List.append locs.L0184 [(.bBitVec_32 ._DBGOSLSR)]
+noncomputable def locs.mL0653 : Nat :=
+  Nat.lor locs.mL0184 (mask% [4471])
+theorem locs.wL0653 : locs.mL0653 = maskOf locs.L0653 := by decide +kernel
+
+noncomputable def locs.L0655 : List Loc :=
+  List.append locs.L0187 [(.bBitVec_32 ._PMCCFILTR)]
+noncomputable def locs.mL0655 : Nat :=
+  Nat.lor locs.mL0187 (mask% [4484])
+theorem locs.wL0655 : locs.mL0655 = maskOf locs.L0655 := by decide +kernel
+
+noncomputable def locs.L0656 : List Loc :=
+  List.append locs.L0188 [(.bBitVec_64 ._PMCCNTR)]
+noncomputable def locs.mL0656 : Nat :=
+  Nat.lor locs.mL0188 (mask% [20531])
+theorem locs.wL0656 : locs.mL0656 = maskOf locs.L0656 := by decide +kernel
+
+noncomputable def locs.L0657 : List Loc :=
+  List.append locs.L0189 [(.bBitVec_32 ._PMCEID0)]
+noncomputable def locs.mL0657 : Nat :=
+  Nat.lor locs.mL0189 (mask% [4168])
+theorem locs.wL0657 : locs.mL0657 = maskOf locs.L0657 := by decide +kernel
+
+noncomputable def locs.L0658 : List Loc :=
+  List.append locs.L0189 [(.bBitVec_32 ._PMCEID2)]
+noncomputable def locs.mL0658 : Nat :=
+  Nat.lor locs.mL0189 (mask% [4166])
+theorem locs.wL0658 : locs.mL0658 = maskOf locs.L0658 := by decide +kernel
+
+noncomputable def locs.L0659 : List Loc :=
+  List.append locs.L0190 [(.bBitVec_32 ._PMCEID1)]
+noncomputable def locs.mL0659 : Nat :=
+  Nat.lor locs.mL0190 (mask% [4167])
+theorem locs.wL0659 : locs.mL0659 = maskOf locs.L0659 := by decide +kernel
+
+noncomputable def locs.L0660 : List Loc :=
+  List.append locs.L0190 [(.bBitVec_32 ._PMCEID3)]
+noncomputable def locs.mL0660 : Nat :=
+  Nat.lor locs.mL0190 (mask% [4165])
+theorem locs.wL0660 : locs.mL0660 = maskOf locs.L0660 := by decide +kernel
+
+noncomputable def locs.L0828 : List Loc :=
+  List.append locs.L0170 [(.bInt .NUM_BREAKPOINTS), (.bInt .NUM_WATCHPOINTS)]
+noncomputable def locs.mL0828 : Nat :=
+  Nat.lor locs.mL0170 (mask% [40986, 40985])
+theorem locs.wL0828 : locs.mL0828 = maskOf locs.L0828 := by decide +kernel
+
+noncomputable def locs.L0917 : List Loc :=
+  List.append locs.L0171 [(.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .MECID_A0_EL2),
+    (.bBitVec_64 .MECID_P1_EL2), (.bBitVec_64 .MECID_A1_EL2), (.bBitVec_64 .VMECID_P_EL2)]
+noncomputable def locs.mL0917 : Nat :=
+  Nat.lor locs.mL0171 (mask% [20768, 20766, 20764, 20765, 20767])
+theorem locs.wL0917 : locs.mL0917 = maskOf locs.L0917 := by decide +kernel
+
+noncomputable def locs.L1051 : List Loc :=
+  List.append locs.L0151 [(.bBitVec_64 .ID_MMFR4_EL1), (.bBitVec_64 .ID_AA64MMFR2_EL1),
+    (.bBitVec_64 .VTCR_EL2), (.bBitVec_64 .HDFGRTR_EL2), (.bBitVec_64 .ICV_NMIAR1_EL1),
+    (.bBitVec_64 .SPSR_abt), (.bBitVec_64 .MDCCINT_EL1), (.bBitVec_64 .MVFR0_EL1),
+    (.bBitVec_64 .ICC_HPPIR1_EL1), (.bBitVec_64 .TCR2_EL2), (.bBitVec_64 .ESR_EL1),
+    (.bBitVec_64 .ICV_BPR1_EL1), (.bBitVec_64 .TCR_EL3), (.bBitVec_64 .ID_ISAR2_EL1),
+    (.bBitVec_64 .PMECR_EL1), (.bBitVec_64 .ICC_PMR_EL1), (.bBitVec_64 .ICV_EOIR1_EL1),
+    (.bBitVec_64 .RMR_EL1), (.bBitVec_64 .OSLAR_EL1), (.bBitVec_64 .PMICFILTR_EL0),
+    (.bBitVec_64 .ICC_HPPIR0_EL1), (.bBitVec_64 .CNTHPS_CTL_EL2), (.bBitVec_64 .VMECID_A_EL2),
+    (.bBitVec_64 .MECID_RL_A_EL3), (.bBitVec_64 .HSTR_EL2), (.bBitVec_64 .PMOVSCLR_EL0),
+    (.bBitVec_64 .HAFGRTR_EL2), (.bBitVec_64 .ICC_BPR0_EL1), (.bBitVec_64 .ACCDATA_EL1),
+    (.bBitVec_64 .OSDLR_EL1), (.bBitVec_64 .SCTLR_EL1), (.bBitVec_64 .PMSSCR_EL1),
+    (.bBitVec_64 .LORID_EL1), (.bBitVec_64 .CONTEXTIDR_EL2), (.field .FPSR),
+    (.bBitVec_64 .CNTP_TVAL_EL0), (.bBitVec_64 .ID_AA64MMFR4_EL1), (.bBitVec_64 .ICH_EISR_EL2),
+    (.bBitVec_64 .MIDR_EL1), (.bBitVec_64 .ICC_RPR_EL1), (.bBitVec_64 .ICH_ELRSR_EL2),
+    (.bBitVec_64 .VBAR_EL2), (.bBitVec_64 .HFGITR_EL2)]
+noncomputable def locs.mL1051 : Nat :=
+  Nat.lor locs.mL0151 (mask% [20623, 20579, 20775, 20597, 20585, 20864, 20710, 20619, 20690, 20799,
+    20880, 20669, 20910, 20631, 20561, 20944, 20665, 20638, 20563, 20927, 20691, 20818, 20758,
+    20763, 20703, 20931, 20599, 20699, 20615, 20890, 20882, 20553, 20570, 20776, 159, 20606, 20577,
+    20676, 20620, 20683, 20675, 20858, 20756])
+theorem locs.wL1051 : locs.mL1051 = maskOf locs.L1051 := by decide +kernel
+
+noncomputable def locs.L0661 : List Loc :=
+  List.append locs.L0191 [(.bBitVec_32 ._PMCNTENCLR)]
+noncomputable def locs.mL0661 : Nat :=
+  Nat.lor locs.mL0191 (mask% [4488])
+theorem locs.wL0661 : locs.mL0661 = maskOf locs.L0661 := by decide +kernel
+
+noncomputable def locs.L0662 : List Loc :=
+  List.append locs.L0192 [(.bBitVec_32 ._PMCNTENSET)]
+noncomputable def locs.mL0662 : Nat :=
+  Nat.lor locs.mL0192 (mask% [4483])
+theorem locs.wL0662 : locs.mL0662 = maskOf locs.L0662 := by decide +kernel
 
 end IsaWitness.ModelIface.Summary

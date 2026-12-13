@@ -5,7 +5,8 @@ module from the committed inputs.
 
 Inputs (produced by record_data.py from the g_sig% chain, not run at land; check_data checks every emitted sig.F
 equal by rfl to its g_sig% value):
-  inputs/modeliface_g/lists.tsv   distinct Loc lists: id, parent id (a prefix list, or empty), remaining elements
+  inputs/modeliface_g/lists.tsv   distinct Loc lists: id, parent id (a prefix list, or empty), remaining elements,
+                                  their Loc.bit values
   inputs/modeliface_g/sigs.tsv    per function: name, writes id, reads id, elChange, raises, calls, mayFail, choice
 Output (under $RW_GEN_OUT if set, else the working tree)
   IsaWitness/ModelIface/G/Data/Sig/M<nn>.lean  `locs.L<k>` (shared Loc lists: List.append parent [rest]) and `sig.F` /
@@ -29,7 +30,8 @@ INPUTS = Path("inputs/modeliface_g")
 NS = os.environ.get("G_DATA_NS", "IsaWitness.ModelIface.Summary")      # check builds use another namespace
 PREFIX = os.environ.get("G_DATA_PREFIX", "IsaWitness.ModelIface.Summary.Data.Sig")   # check builds override
 UMBRELLA = os.environ.get("G_DATA_UMBRELLA", "IsaWitness.ModelIface.Summary.Data.Sigs")
-IFACE = os.environ.get("G_DATA_IFACE", "IsaWitness.ModelIface.Core.Interface.Summary")   # -> Core.Interface.Summary (D605)
+IFACE = os.environ.get("G_DATA_IFACE", "IsaWitness.ModelIface.Core.Interface.Summary")
+MASK = PREFIX.rsplit(".", 1)[0] + ".Mask"
 LIB = os.environ.get("G_DATA_LIB", "IsaWitness.ModelIface.Summary.Frame.Lib")
 FAMILY = "G.sig"
 WIDTH = 100
@@ -42,14 +44,21 @@ PREAMBLE = ("@[expose] public section\n"
             f"namespace {NS}\n"
             "open IsaWitness.Std IsaWitness.ModelIface\n\n")
 FOOTER = f"\nend {NS}\n"
+MASK_TEXT = (HEADER + "public meta import Lean\npublic section\n" + f"namespace {NS}\n" + "open Lean Elab Term\n\n"
+             "/-- `mask% [k, ...]`: the number with exactly bits `k, ...` set, as one numeral built when\n"
+             "the term is elaborated. The bit lists are generated; the kernel checks every mask equal to\n"
+             "`maskOf` of its list (`locs.w*`). -/\n"
+             "elab \"mask% \" \"[\" ks:num,* \"]\" : term =>\n"
+             "  return mkRawNatLit (ks.getElems.foldl (fun m k => m ||| (1 <<< k.getNat)) 0)\n"
+             f"\nend {NS}\n")
 
 
 def read_inputs():
     lists = [l.split("\t") for l in (INPUTS / "lists.tsv").read_text().splitlines() if l.strip()]
     sigs = [l.split("\t") for l in (INPUTS / "sigs.tsv").read_text().splitlines() if l.strip()]
     for r in lists:
-        if len(r) != 3:
-            sys.exit(f"gen_data: lists.tsv row {r[0]}: expected 3 columns")
+        if len(r) != 4:
+            sys.exit(f"gen_data: lists.tsv row {r[0]}: expected 4 columns")
     for r in sigs:
         if len(r) != 8:
             sys.exit(f"gen_data: sigs.tsv row {r[0]}: expected 8 columns")
@@ -70,13 +79,22 @@ def wrap_items(first, items, close, indent):
     return lines
 
 
-def list_text(lid, parent, rest):
+def list_text(lid, parent, rest, bits):
+    """`locs.L` (the list), `locs.mL` (its mask as a numeral: wmask/rmask fields hold it, so the kernel compares
+    masks without recomputing maskOf, 25x cheaper per LeB decide), `locs.wL` (mask = maskOf list, by the kernel)."""
     items = [e for e in rest.split(", ") if e] if rest else []
-    head = f"noncomputable def locs.{lid} : List Loc :="
+    ks = [b for b in bits.split(", ") if b] if bits else []
+    assert len(items) == len(ks), lid
+    out = [f"noncomputable def locs.{lid} : List Loc :="]
     if not items:
-        return head + (f"\n  locs.{parent}\n" if parent else "\n  []\n")
-    first = f"  List.append locs.{parent} [" if parent else "  ["   # not `++`: binop% elaboration is ~25x slower
-    return "\n".join([head] + wrap_items(first, items, "]", 4)) + "\n"
+        out.append(f"  locs.{parent}" if parent else "  []")
+    else:
+        out += wrap_items(f"  List.append locs.{parent} [" if parent else "  [", items, "]", 4)
+    out.append(f"noncomputable def locs.m{lid} : Nat :=")
+    first = f"  Nat.lor locs.m{parent} (mask% [" if parent else "  mask% ["
+    out += wrap_items(first, ks, "])" if parent else "]", 4)
+    out += [f"theorem locs.w{lid} : locs.m{lid} = maskOf locs.{lid} := by decide +kernel"]
+    return "\n".join(out) + "\n"
 
 
 def split_top(lit):
@@ -107,7 +125,7 @@ def split_name(f):
 
 def sig_text(f, w, r, el, xs, cs, mf, ch):
     pre, x = split_name(f)
-    body = [f"  FnSummary.mk locs.{w} (maskOf locs.{w}) locs.{r} (maskOf locs.{r}) {el}"]
+    body = [f"  FnSummary.mk locs.{w} locs.m{w} locs.{r} locs.m{r} {el}"]
     tail = f" {cs} {mf} {ch}"
     if len("    " + xs + tail) <= WIDTH:
         body.append("    " + xs + tail)
@@ -121,24 +139,24 @@ def sig_text(f, w, r, el, xs, cs, mf, ch):
         open_ = [f"namespace sig.{pre}"]
         close = [f"end sig.{pre}", f"namespace wf.{pre}", f"open {NS}.sig.{pre} in"]
     short = [f"noncomputable def {d} :", "    FnSummary :="]
-    wf_short = [f"theorem {t} :", f"    {x}.WF := ⟨rfl, rfl⟩"]
+    wf_short = [f"theorem {t} :", f"    {x}.WF := ⟨locs.w{w}, locs.w{r}⟩"]
     if max(map(len, short + wf_short)) > WIDTH:
         # long names: every line that holds the name holds nothing else (Lean cannot break an identifier;
         # C6 exempts a line of indentation plus one identifier)
         short = ["noncomputable def", f"  {d}", "    : FnSummary :="]
-        wf_short = ["theorem", f"  {t}", "    : FnSummary.WF", f"  {x}", "    := ⟨rfl, rfl⟩"]
+        wf_short = ["theorem", f"  {t}", "    : FnSummary.WF", f"  {x}", f"    := ⟨locs.w{w}, locs.w{r}⟩"]
     out = open_ + short + body + close + wf_short + ([f"end wf.{pre}"] if pre is not None else [])
     return "\n".join(out) + "\n"
 
 
 def manifest(lists, sigs):
     units = []
-    for lid, parent, rest in lists:
+    for lid, parent, rest, bits in lists:
         n = len([e for e in rest.split(", ") if e]) if rest else 0
-        units.append({"id": "locs." + lid, "text": list_text(lid, parent, rest), "imports": [IFACE],
+        units.append({"id": "locs." + lid, "text": list_text(lid, parent, rest, bits), "imports": [IFACE, MASK],
                       "deps": ["locs." + parent] if parent else [], "extra": {"locs": float(n)}})
     for f, w, r, el, xs, cs, mf, ch in sigs:
-        units.append({"id": "sig." + f, "text": sig_text(f, w, r, el, xs, cs, mf, ch), "imports": [IFACE],
+        units.append({"id": "sig." + f, "text": sig_text(f, w, r, el, xs, cs, mf, ch), "imports": [IFACE, MASK],
                       "deps": sorted({"locs." + w, "locs." + r}), "extra": {"locs": 0.0}})
     return {"family": FAMILY, "prefix": PREFIX, "header": HEADER, "preamble": PREAMBLE,
             "max_s": 30, "small_s": 5, "cores": 20, "units": units}
@@ -155,6 +173,7 @@ def plan(lists, sigs):
         files[mod["name"].replace(".", "/") + ".lean"] = body
     umb = HEADER + "".join(f"public import {i}\n" for i in [LIB] + [mod["name"] for mod in pl["modules"]])
     files[UMBRELLA.replace(".", "/") + ".lean"] = umb
+    files[MASK.replace(".", "/") + ".lean"] = MASK_TEXT
     return files, pl
 
 

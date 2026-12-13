@@ -2,4668 +2,545 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Core.Interface.Summary
+public import IsaWitness.ModelIface.Summary.Data.Mask
 public import IsaWitness.ModelIface.Summary.Data.Sig.M0000
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0002
-public import IsaWitness.ModelIface.Summary.Data.Sig.M0003
 @[expose] public section
 set_option autoImplicit false
 namespace IsaWitness.ModelIface.Summary
 open IsaWitness.Std IsaWitness.ModelIface
 
-namespace sig.ArmFull.Functions
-noncomputable def UnsignedRSqrtEstimate :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem UnsignedRSqrtEstimate :
-    UnsignedRSqrtEstimate.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def UnsignedRecipEstimate :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem UnsignedRecipEstimate :
-    UnsignedRecipEstimate.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def UnsignedSat :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem UnsignedSat :
-    UnsignedSat.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def UnsignedSatQ :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem UnsignedSatQ :
-    UnsignedSatQ.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def VBAR_NS_read :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0471 (maskOf locs.L0471) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem VBAR_NS_read :
-    VBAR_NS_read.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def VDFSR_read :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0472 (maskOf locs.L0472) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem VDFSR_read :
-    VDFSR_read.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def VDISR_read :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0473 (maskOf locs.L0473) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem VDISR_read :
-    VDISR_read.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def VFPExpandImm :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem VFPExpandImm :
-    VFPExpandImm.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def VMPIDR_read :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0474 (maskOf locs.L0474) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem VMPIDR_read :
-    VMPIDR_read.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def VPIDR_read :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0475 (maskOf locs.L0475) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem VPIDR_read :
-    VPIDR_read.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def VTCR_read :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0476 (maskOf locs.L0476) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem VTCR_read :
-    VTCR_read.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def VTTBR_EL2_read :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0276 (maskOf locs.L0276) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem VTTBR_EL2_read :
-    VTTBR_EL2_read.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def V_read :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L1029 (maskOf locs.L1029) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem V_read :
-    V_read.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def VirtualFIQPending :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem VirtualFIQPending :
-    VirtualFIQPending.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def VirtualIRQPending :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem VirtualIRQPending :
-    VirtualIRQPending.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def Vpart_read :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L1029 (maskOf locs.L1029) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem Vpart_read :
-    Vpart_read.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def WaitForEventUntilDelay :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem WaitForEventUntilDelay :
-    WaitForEventUntilDelay.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def WalkMemAttrs :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem WalkMemAttrs :
-    WalkMemAttrs.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def X_read :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem X_read :
-    X_read.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def X_set :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem X_set :
-    X_set.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def ZT0_read :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0272 (maskOf locs.L0272) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem ZT0_read :
-    ZT0_read.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def ZT0_set :
-    FnSummary :=
-  FnSummary.mk locs.L0272 (maskOf locs.L0272) locs.L0272 (maskOf locs.L0272) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem ZT0_set :
-    ZT0_set.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def ZeroUnsignedSatQ :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem ZeroUnsignedSatQ :
-    ZeroUnsignedSatQ.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __ArmCertRequireVectorLength :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __ArmCertRequireVectorLength :
-    __ArmCertRequireVectorLength.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __CheckForEmulatorTermination :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0274 (maskOf locs.L0274) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __CheckForEmulatorTermination :
-    __CheckForEmulatorTermination.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __DefaultCond :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0969 (maskOf locs.L0969) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __DefaultCond :
-    __DefaultCond.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __EndCycle :
-    FnSummary :=
-  FnSummary.mk locs.L0245 (maskOf locs.L0245) locs.L0245 (maskOf locs.L0245) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __EndCycle :
-    __EndCycle.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __GIC_ClearActiveInterrupt :
-    FnSummary :=
-  FnSummary.mk locs.L0248 (maskOf locs.L0248) locs.L0248 (maskOf locs.L0248) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __GIC_ClearActiveInterrupt :
-    __GIC_ClearActiveInterrupt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __GIC_InterruptPending :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0249 (maskOf locs.L0249) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __GIC_InterruptPending :
-    __GIC_InterruptPending.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __IMPDEF_MemoryAttributes :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __IMPDEF_MemoryAttributes :
-    __IMPDEF_MemoryAttributes.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __IMPDEF_bit :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __IMPDEF_bit :
-    __IMPDEF_bit.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_AccessDescriptor :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_AccessDescriptor :
-    __UNKNOWN_AccessDescriptor.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_AddressDescriptor :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_AddressDescriptor :
-    __UNKNOWN_AddressDescriptor.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_FaultRecord :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_FaultRecord :
-    __UNKNOWN_FaultRecord.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_FullAddress :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_FullAddress :
-    __UNKNOWN_FullAddress.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_GPTEntry :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_GPTEntry :
-    __UNKNOWN_GPTEntry.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_GPTTLBLine :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_GPTTLBLine :
-    __UNKNOWN_GPTTLBLine.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_GPTTable :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_GPTTable :
-    __UNKNOWN_GPTTable.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_MemoryAttributes :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_MemoryAttributes :
-    __UNKNOWN_MemoryAttributes.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_PARTIDtype :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_PARTIDtype :
-    __UNKNOWN_PARTIDtype.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_PASpace :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_PASpace :
-    __UNKNOWN_PASpace.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_PMGtype :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_PMGtype :
-    __UNKNOWN_PMGtype.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_PhysMemRetStatus :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_PhysMemRetStatus :
-    __UNKNOWN_PhysMemRetStatus.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_SDFType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_SDFType :
-    __UNKNOWN_SDFType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_Shareability :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_Shareability :
-    __UNKNOWN_Shareability.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_TLBLine :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_TLBLine :
-    __UNKNOWN_TLBLine.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_TTWState :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_TTWState :
-    __UNKNOWN_TTWState.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_VARange :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_VARange :
-    __UNKNOWN_VARange.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_bit :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_bit :
-    __UNKNOWN_bit.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_bits :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_bits :
-    __UNKNOWN_bits.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_boolean :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_boolean :
-    __UNKNOWN_boolean.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __UNKNOWN_integer :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __UNKNOWN_integer :
-    __UNKNOWN_integer.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __get_MPAMIDR_EL1 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0175 (maskOf locs.L0175) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __get_MPAMIDR_EL1 :
-    __get_MPAMIDR_EL1.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __get_selected_SPMACCESSR_EL1_field :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0678 (maskOf locs.L0678) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __get_selected_SPMACCESSR_EL1_field :
-    __get_selected_SPMACCESSR_EL1_field.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __get_selected_SPMACCESSR_EL2_field :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0679 (maskOf locs.L0679) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __get_selected_SPMACCESSR_EL2_field :
-    __get_selected_SPMACCESSR_EL2_field.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __get_selected_SPMACCESSR_EL3_field :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0680 (maskOf locs.L0680) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __get_selected_SPMACCESSR_EL3_field :
-    __get_selected_SPMACCESSR_EL3_field.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __set_BRBINFINJ_EL1 :
-    FnSummary :=
-  FnSummary.mk locs.L0033 (maskOf locs.L0033) locs.L0033 (maskOf locs.L0033) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __set_BRBINFINJ_EL1 :
-    __set_BRBINFINJ_EL1.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __set_CNTHPS_CTL_EL2 :
-    FnSummary :=
-  FnSummary.mk locs.L0041 (maskOf locs.L0041) locs.L0041 (maskOf locs.L0041) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __set_CNTHPS_CTL_EL2 :
-    __set_CNTHPS_CTL_EL2.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __set_CNTHP_CTL_EL2 :
-    FnSummary :=
-  FnSummary.mk locs.L0042 (maskOf locs.L0042) locs.L0042 (maskOf locs.L0042) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __set_CNTHP_CTL_EL2 :
-    __set_CNTHP_CTL_EL2.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __set_CNTHVS_CTL_EL2 :
-    FnSummary :=
-  FnSummary.mk locs.L0044 (maskOf locs.L0044) locs.L0044 (maskOf locs.L0044) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __set_CNTHVS_CTL_EL2 :
-    __set_CNTHVS_CTL_EL2.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __set_CNTHV_CTL_EL2 :
-    FnSummary :=
-  FnSummary.mk locs.L0045 (maskOf locs.L0045) locs.L0045 (maskOf locs.L0045) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __set_CNTHV_CTL_EL2 :
-    __set_CNTHV_CTL_EL2.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __set_CNTPS_CTL_EL1 :
-    FnSummary :=
-  FnSummary.mk locs.L0047 (maskOf locs.L0047) locs.L0047 (maskOf locs.L0047) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __set_CNTPS_CTL_EL1 :
-    __set_CNTPS_CTL_EL1.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __set_CNTP_CTL_EL0 :
-    FnSummary :=
-  FnSummary.mk locs.L0048 (maskOf locs.L0048) locs.L0048 (maskOf locs.L0048) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __set_CNTP_CTL_EL0 :
-    __set_CNTP_CTL_EL0.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __set_CNTP_CTL_S :
-    FnSummary :=
-  FnSummary.mk locs.L0004 (maskOf locs.L0004) locs.L0004 (maskOf locs.L0004) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __set_CNTP_CTL_S :
-    __set_CNTP_CTL_S.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __set_CNTV_CTL_EL0 :
-    FnSummary :=
-  FnSummary.mk locs.L0051 (maskOf locs.L0051) locs.L0051 (maskOf locs.L0051) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __set_CNTV_CTL_EL0 :
-    __set_CNTV_CTL_EL0.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def __set_GPCCR_EL3 :
-    FnSummary :=
-  FnSummary.mk locs.L0088 (maskOf locs.L0088) locs.L0088 (maskOf locs.L0088) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem __set_GPCCR_EL3 :
-    __set_GPCCR_EL3.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def asl_Int :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem asl_Int :
-    asl_Int.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def end_translation :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem end_translation :
-    end_translation.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_CSDB_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_CSDB_Op_A_txt :
-    execute_aarch32_instrs_CSDB_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_ISB_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_ISB_Op_A_txt :
-    execute_aarch32_instrs_ISB_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_SB_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_SB_Op_A_txt :
-    execute_aarch32_instrs_SB_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_SETPAN_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L0969 (maskOf locs.L0969) locs.L0969 (maskOf locs.L0969) .true
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_SETPAN_Op_A_txt :
-    execute_aarch32_instrs_SETPAN_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_SEVL_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L0001 (maskOf locs.L0001) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_SEVL_Op_A_txt :
-    execute_aarch32_instrs_SEVL_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_SSBB_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_SSBB_Op_A_txt :
-    execute_aarch32_instrs_SSBB_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch32_instrs_UDF_Op_A_txt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [.undefined] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch32_instrs_UDF_Op_A_txt :
-    execute_aarch32_instrs_UDF_Op_A_txt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_address_pc_rel :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L0270 (maskOf locs.L0270) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_address_pc_rel :
-    execute_aarch64_instrs_integer_arithmetic_address_pc_rel.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_cnt :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_cnt :
-    execute_aarch64_instrs_integer_arithmetic_cnt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_div :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_div :
-    execute_aarch64_instrs_integer_arithmetic_div.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_smax_imm :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_max_min_smax_imm :
-    execute_aarch64_instrs_integer_arithmetic_max_min_smax_imm.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_smax_reg :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_max_min_smax_reg :
-    execute_aarch64_instrs_integer_arithmetic_max_min_smax_reg.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_smin_imm :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_max_min_smin_imm :
-    execute_aarch64_instrs_integer_arithmetic_max_min_smin_imm.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_smin_reg :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_max_min_smin_reg :
-    execute_aarch64_instrs_integer_arithmetic_max_min_smin_reg.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_umax_imm :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_max_min_umax_imm :
-    execute_aarch64_instrs_integer_arithmetic_max_min_umax_imm.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_umax_reg :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_max_min_umax_reg :
-    execute_aarch64_instrs_integer_arithmetic_max_min_umax_reg.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_umin_imm :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_max_min_umin_imm :
-    execute_aarch64_instrs_integer_arithmetic_max_min_umin_imm.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_umin_reg :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_max_min_umin_reg :
-    execute_aarch64_instrs_integer_arithmetic_max_min_umin_reg.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_mul_uniform_add_sub :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_mul_uniform_add_sub :
-    execute_aarch64_instrs_integer_arithmetic_mul_uniform_add_sub.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64 :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64 :
-    execute_aarch64_instrs_integer_arithmetic_mul_widening_32_64.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_mul_widening_64_128hi :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_mul_widening_64_128hi :
-    execute_aarch64_instrs_integer_arithmetic_mul_widening_64_128hi.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_rbit :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_rbit :
-    execute_aarch64_instrs_integer_arithmetic_rbit.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_rev :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_rev :
-    execute_aarch64_instrs_integer_arithmetic_rev.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_unary_abs :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_unary_abs :
-    execute_aarch64_instrs_integer_arithmetic_unary_abs.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_unary_cnt :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_unary_cnt :
-    execute_aarch64_instrs_integer_arithmetic_unary_cnt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_arithmetic_unary_ctz :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_arithmetic_unary_ctz :
-    execute_aarch64_instrs_integer_arithmetic_unary_ctz.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_bitfield :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_bitfield :
-    execute_aarch64_instrs_integer_bitfield.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_crc :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_crc :
-    execute_aarch64_instrs_integer_crc.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_flags_axflag :
-    FnSummary :=
-  FnSummary.mk locs.L0969 (maskOf locs.L0969) locs.L0969 (maskOf locs.L0969) .true
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_flags_axflag :
-    execute_aarch64_instrs_integer_flags_axflag.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_flags_cfinv :
-    FnSummary :=
-  FnSummary.mk locs.L0969 (maskOf locs.L0969) locs.L0969 (maskOf locs.L0969) .true
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_flags_cfinv :
-    execute_aarch64_instrs_integer_flags_cfinv.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_flags_xaflag :
-    FnSummary :=
-  FnSummary.mk locs.L0969 (maskOf locs.L0969) locs.L0969 (maskOf locs.L0969) .true
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_flags_xaflag :
-    execute_aarch64_instrs_integer_flags_xaflag.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_ins_ext_extract_immediate :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_ins_ext_extract_immediate :
-    execute_aarch64_instrs_integer_ins_ext_extract_immediate.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_ins_ext_insert_movewide :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_ins_ext_insert_movewide :
-    execute_aarch64_instrs_integer_ins_ext_insert_movewide.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_integer_shift_variable :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_integer_shift_variable :
-    execute_aarch64_instrs_integer_shift_variable.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_system_barriers_dmb :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_system_barriers_dmb :
-    execute_aarch64_instrs_system_barriers_dmb.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def execute_aarch64_instrs_system_barriers_sb :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem execute_aarch64_instrs_system_barriers_sb :
-    execute_aarch64_instrs_system_barriers_sb.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def get_R :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem get_R :
-    get_R.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def mapvpmw :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0932 (maskOf locs.L0932) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem mapvpmw :
-    mapvpmw.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def read_gpr :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem read_gpr :
-    read_gpr.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def report_tlbi :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem report_tlbi :
-    report_tlbi.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def return_exception :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem return_exception :
-    return_exception.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def set_R :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem set_R :
-    set_R.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def set_R_bits :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem set_R_bits :
-    set_R_bits.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def start_translation :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem start_translation :
-    start_translation.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def take_exception :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem take_exception :
-    take_exception.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_AccessDescriptor :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_AccessDescriptor :
-    undefined_AccessDescriptor.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_AccessType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_AccessType :
-    undefined_AccessType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_AddressDescriptor :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_AddressDescriptor :
-    undefined_AddressDescriptor.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_BranchType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_BranchType :
-    undefined_BranchType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_CNTP_CTL_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_CNTP_CTL_Type :
-    undefined_CNTP_CTL_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_CNTP_CVAL_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_CNTP_CVAL_Type :
-    undefined_CNTP_CVAL_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_CONTEXTIDR_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_CONTEXTIDR_Type :
-    undefined_CONTEXTIDR_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_CSSELR_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_CSSELR_Type :
-    undefined_CSSELR_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_CacheOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_CacheOp :
-    undefined_CacheOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_CacheOpScope :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_CacheOpScope :
-    undefined_CacheOpScope.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_CachePASpace :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_CachePASpace :
-    undefined_CachePASpace.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_CacheRecord :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_CacheRecord :
-    undefined_CacheRecord.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_CacheType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_CacheType :
-    undefined_CacheType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_CompareOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_CompareOp :
-    undefined_CompareOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_Constraint :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_Constraint :
-    undefined_Constraint.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_DACR_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_DACR_Type :
-    undefined_DACR_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_DFSR_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_DFSR_Type :
-    undefined_DFSR_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_DSBAlias :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_DSBAlias :
-    undefined_DSBAlias.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_DescriptorType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_DescriptorType :
-    undefined_DescriptorType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_DeviceType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_DeviceType :
-    undefined_DeviceType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ErrorState :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ErrorState :
-    undefined_ErrorState.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_Exception :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_Exception :
-    undefined_Exception.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ExceptionRecord :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ExceptionRecord :
-    undefined_ExceptionRecord.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ExecutionCntxt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ExecutionCntxt :
-    undefined_ExecutionCntxt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ExtendType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ExtendType :
-    undefined_ExtendType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_FPConvOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_FPConvOp :
-    undefined_FPConvOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_FPMaxMinOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_FPMaxMinOp :
-    undefined_FPMaxMinOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_FPRounding :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_FPRounding :
-    undefined_FPRounding.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_FPType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_FPType :
-    undefined_FPType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_FPUnaryOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_FPUnaryOp :
-    undefined_FPUnaryOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_Fault :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_Fault :
-    undefined_Fault.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_FaultRecord :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_FaultRecord :
-    undefined_FaultRecord.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_FullAddress :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_FullAddress :
-    undefined_FullAddress.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_GCSInstruction :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_GCSInstruction :
-    undefined_GCSInstruction.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_GPCF :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_GPCF :
-    undefined_GPCF.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_GPCFRecord :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_GPCFRecord :
-    undefined_GPCFRecord.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_GPTEntry :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_GPTEntry :
-    undefined_GPTEntry.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_GPTTLBLine :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_GPTTLBLine :
-    undefined_GPTTLBLine.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_GPTTable :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_GPTTable :
-    undefined_GPTTable.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ICC_AP1R_EL1_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ICC_AP1R_EL1_Type :
-    undefined_ICC_AP1R_EL1_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ICC_BPR1_EL1_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ICC_BPR1_EL1_Type :
-    undefined_ICC_BPR1_EL1_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ICC_BPR1_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ICC_BPR1_Type :
-    undefined_ICC_BPR1_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ICC_CTLR_EL1_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ICC_CTLR_EL1_Type :
-    undefined_ICC_CTLR_EL1_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ICC_CTLR_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ICC_CTLR_Type :
-    undefined_ICC_CTLR_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ICC_IGRPEN1_EL1_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ICC_IGRPEN1_EL1_Type :
-    undefined_ICC_IGRPEN1_EL1_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ICC_IGRPEN1_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ICC_IGRPEN1_Type :
-    undefined_ICC_IGRPEN1_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ICC_SRE_EL1_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ICC_SRE_EL1_Type :
-    undefined_ICC_SRE_EL1_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ICC_SRE_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ICC_SRE_Type :
-    undefined_ICC_SRE_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_IFSR_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_IFSR_Type :
-    undefined_IFSR_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ImmediateOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ImmediateOp :
-    undefined_ImmediateOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_InstrSet :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_InstrSet :
-    undefined_InstrSet.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_InterruptReq :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_InterruptReq :
-    undefined_InterruptReq.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_LogicalOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_LogicalOp :
-    undefined_LogicalOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MAIR0_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MAIR0_Type :
-    undefined_MAIR0_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MAIR1_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MAIR1_Type :
-    undefined_MAIR1_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MAIRType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MAIRType :
-    undefined_MAIRType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MBReqDomain :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MBReqDomain :
-    undefined_MBReqDomain.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MBReqTypes :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MBReqTypes :
-    undefined_MBReqTypes.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MOPSStage :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MOPSStage :
-    undefined_MOPSStage.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MPAMinfo :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MPAMinfo :
-    undefined_MPAMinfo.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MemAtomicOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MemAtomicOp :
-    undefined_MemAtomicOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MemAttrHints :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MemAttrHints :
-    undefined_MemAttrHints.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MemOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MemOp :
-    undefined_MemOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MemTagType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MemTagType :
-    undefined_MemTagType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MemType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MemType :
-    undefined_MemType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MemoryAttributes :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MemoryAttributes :
-    undefined_MemoryAttributes.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_MoveWideOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_MoveWideOp :
-    undefined_MoveWideOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_NMRR_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_NMRR_Type :
-    undefined_NMRR_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_PARTIDspaceType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_PARTIDspaceType :
-    undefined_PARTIDspaceType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_PAR_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_PAR_Type :
-    undefined_PAR_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_PASpace :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_PASpace :
-    undefined_PASpace.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_PGSe :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_PGSe :
-    undefined_PGSe.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_PRRR_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_PRRR_Type :
-    undefined_PRRR_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_PSTATEField :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_PSTATEField :
-    undefined_PSTATEField.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_Permissions :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_Permissions :
-    undefined_Permissions.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_PhysMemRetStatus :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_PhysMemRetStatus :
-    undefined_PhysMemRetStatus.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_PrefetchHint :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_PrefetchHint :
-    undefined_PrefetchHint.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_PrivilegeLevel :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_PrivilegeLevel :
-    undefined_PrivilegeLevel.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_Regime :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_Regime :
-    undefined_Regime.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_RestrictType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_RestrictType :
-    undefined_RestrictType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_S1AccessControls :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_S1AccessControls :
-    undefined_S1AccessControls.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_S1PIRType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_S1PIRType :
-    undefined_S1PIRType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_S1PORType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_S1PORType :
-    undefined_S1PORType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_S1TTWParams :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_S1TTWParams :
-    undefined_S1TTWParams.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_S2AccessControls :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_S2AccessControls :
-    undefined_S2AccessControls.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_S2PIRType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_S2PIRType :
-    undefined_S2PIRType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_S2TTWParams :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_S2TTWParams :
-    undefined_S2TTWParams.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_SCTLRType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_SCTLRType :
-    undefined_SCTLRType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_SCTLR_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_SCTLR_Type :
-    undefined_SCTLR_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_SDFType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_SDFType :
-    undefined_SDFType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_SRType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_SRType :
-    undefined_SRType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_SecurityState :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_SecurityState :
-    undefined_SecurityState.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_Shareability :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_Shareability :
-    undefined_Shareability.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_ShiftType :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_ShiftType :
-    undefined_ShiftType.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_SystemHintOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_SystemHintOp :
-    undefined_SystemHintOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TGx :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TGx :
-    undefined_TGx.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TLBContext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TLBContext :
-    undefined_TLBContext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TLBILevel :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TLBILevel :
-    undefined_TLBILevel.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TLBIMemAttr :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TLBIMemAttr :
-    undefined_TLBIMemAttr.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TLBIOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TLBIOp :
-    undefined_TLBIOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TLBIRecord :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TLBIRecord :
-    undefined_TLBIRecord.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TLBLine :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TLBLine :
-    undefined_TLBLine.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TLBRecord :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TLBRecord :
-    undefined_TLBRecord.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TMFailure :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TMFailure :
-    undefined_TMFailure.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TTBCR2_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TTBCR2_Type :
-    undefined_TTBCR2_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TTBCR_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TTBCR_Type :
-    undefined_TTBCR_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TTBR0_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TTBR0_Type :
-    undefined_TTBR0_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TTBR1_Type :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TTBR1_Type :
-    undefined_TTBR1_Type.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TTWState :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TTWState :
-    undefined_TTWState.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_TimeStamp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_TimeStamp :
-    undefined_TimeStamp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_VARange :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_VARange :
-    undefined_VARange.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined_VBitOp :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined_VBitOp :
-    undefined_VBitOp.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def undefined___InstrEnc :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem undefined___InstrEnc :
-    undefined___InstrEnc.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def write_gpr :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem write_gpr :
-    write_gpr.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def write_gpr_bits :
-    FnSummary :=
-  FnSummary.mk locs.L1023 (maskOf locs.L1023) locs.L1023 (maskOf locs.L1023) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem write_gpr_bits :
-    write_gpr_bits.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def SetInGuardedPage :
-    FnSummary :=
-  FnSummary.mk locs.L0242 (maskOf locs.L0242) locs.L0000 (maskOf locs.L0000) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem SetInGuardedPage :
-    SetInGuardedPage.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_DefaultTEXDecode :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_DefaultTEXDecode :
-    AArch32_DefaultTEXDecode.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_HaveHPDExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_HaveHPDExt :
-    AArch32_HaveHPDExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch32_S2HasPermissionsFault :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch32_S2HasPermissionsFault :
-    AArch32_S2HasPermissionsFault.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_HaveHPDExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_HaveHPDExt :
-    AArch64_HaveHPDExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_LeafBase :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_LeafBase :
-    AArch64_LeafBase.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_MAIRAttr :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_MAIRAttr :
-    AArch64_MAIRAttr.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_MaxTxSZ :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_MaxTxSZ :
-    AArch64_MaxTxSZ.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_NextTableBase :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_NextTableBase :
-    AArch64_NextTableBase.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_S1HasAlignmentFault :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_S1HasAlignmentFault :
-    AArch64_S1HasAlignmentFault.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_S1MinTxSZ :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_S1MinTxSZ :
-    AArch64_S1MinTxSZ.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_S1TTBaseAddress :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_S1TTBaseAddress :
-    AArch64_S1TTBaseAddress.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_S2ApplyFWBMemAttrs :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_S2ApplyFWBMemAttrs :
-    AArch64_S2ApplyFWBMemAttrs.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_S2HasAlignmentFault :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_S2HasAlignmentFault :
-    AArch64_S2HasAlignmentFault.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_S2NextWalkStateTable :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_S2NextWalkStateTable :
-    AArch64_S2NextWalkStateTable.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def AArch64_S2TTBaseAddress :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem AArch64_S2TTBaseAddress :
-    AArch64_S2TTBaseAddress.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def BadMode :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem BadMode :
-    BadMode.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def C27bMAIR :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem C27bMAIR :
-    C27bMAIR.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def C27bReservedBP64 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem C27bReservedBP64 :
-    C27bReservedBP64.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def C27bSimpleAllowed :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem C27bSimpleAllowed :
-    C27bSimpleAllowed.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def ConstPACField :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem ConstPACField :
-    ConstPACField.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def ConstrainUnpredictableBits :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem ConstrainUnpredictableBits :
-    ConstrainUnpredictableBits.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def DebugAddrTop :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem DebugAddrTop :
-    DebugAddrTop.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def DecodeGPTContiguous :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem DecodeGPTContiguous :
-    DecodeGPTContiguous.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def DecodeGPTGranules :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem DecodeGPTGranules :
-    DecodeGPTGranules.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def EncodePARAttrs :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [.undefined, .see, .implDef, .reservedEncoding, .exceptionTaken, .unpredictable,
-      .constrainedUnpredictable, .sError]
-    [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem EncodePARAttrs :
-    EncodePARAttrs.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def GPICheck :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem GPICheck :
-    GPICheck.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def GPIValid :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem GPIValid :
-    GPIValid.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HandleExternalTTWAbort :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .true .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HandleExternalTTWAbort :
-    HandleExternalTTWAbort.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def Have128BitDescriptorExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem Have128BitDescriptorExt :
-    Have128BitDescriptorExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def Have16bitVMID :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem Have16bitVMID :
-    Have16bitVMID.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def Have52BitIPAAndPASpaceExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem Have52BitIPAAndPASpaceExt :
-    Have52BitIPAAndPASpaceExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def Have52BitPAExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem Have52BitPAExt :
-    Have52BitPAExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def Have52BitVAExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem Have52BitVAExt :
-    Have52BitVAExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def Have56BitPAExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem Have56BitPAExt :
-    Have56BitPAExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def Have56BitVAExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem Have56BitVAExt :
-    Have56BitVAExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveAArch32 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveAArch32 :
-    HaveAArch32.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveAArch32BF16Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveAArch32BF16Ext :
-    HaveAArch32BF16Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveAArch32EL :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveAArch32EL :
-    HaveAArch32EL.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveAArch32Int8MatMulExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveAArch32Int8MatMulExt :
-    HaveAArch32Int8MatMulExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveAArch64 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveAArch64 :
-    HaveAArch64.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveAESExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveAESExt :
-    HaveAESExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveAIEExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveAIEExt :
-    HaveAIEExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveAccessFlagUpdateExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveAccessFlagUpdateExt :
-    HaveAccessFlagUpdateExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveAccessFlagUpdateForTableExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveAccessFlagUpdateForTableExt :
-    HaveAccessFlagUpdateForTableExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveAltFP :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveAltFP :
-    HaveAltFP.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveAtomicExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveAtomicExt :
-    HaveAtomicExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveBF16Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveBF16Ext :
-    HaveBF16Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveBRBEv1p1 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveBRBEv1p1 :
-    HaveBRBEv1p1.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveBRBExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveBRBExt :
-    HaveBRBExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveBTIExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveBTIExt :
-    HaveBTIExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveBit128PMULLExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveBit128PMULLExt :
-    HaveBit128PMULLExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveBlockBBM :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveBlockBBM :
-    HaveBlockBBM.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveCNTSCExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveCNTSCExt :
-    HaveCNTSCExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveCRCExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveCRCExt :
-    HaveCRCExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveCSSC :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveCSSC :
-    HaveCSSC.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveCommonNotPrivateTransExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveCommonNotPrivateTransExt :
-    HaveCommonNotPrivateTransExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveDGHExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveDGHExt :
-    HaveDGHExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveDITExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveDITExt :
-    HaveDITExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveDOTPExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveDOTPExt :
-    HaveDOTPExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveDirtyBitModifierExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveDirtyBitModifierExt :
-    HaveDirtyBitModifierExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveDoPD :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveDoPD :
-    HaveDoPD.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveDoubleFault2Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveDoubleFault2Ext :
-    HaveDoubleFault2Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveDoubleFaultExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveDoubleFaultExt :
-    HaveDoubleFaultExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveDoubleLock :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveDoubleLock :
-    HaveDoubleLock.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveE0PDExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveE0PDExt :
-    HaveE0PDExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveEBF16 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveEBF16 :
-    HaveEBF16.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveECVExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveECVExt :
-    HaveECVExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveEL :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveEL :
-    HaveEL.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveEnhancedPAC :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveEnhancedPAC :
-    HaveEnhancedPAC.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveEnhancedPAC2 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveEnhancedPAC2 :
-    HaveEnhancedPAC2.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveExtendedECDebugEvents :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveExtendedECDebugEvents :
-    HaveExtendedECDebugEvents.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveExtendedExecuteNeverExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveExtendedExecuteNeverExt :
-    HaveExtendedExecuteNeverExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFCADDExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFCADDExt :
-    HaveFCADDExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFGTExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFGTExt :
-    HaveFGTExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFJCVTZSExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFJCVTZSExt :
-    HaveFJCVTZSExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFP16Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFP16Ext :
-    HaveFP16Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFP16MulNoRoundingToFP32Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFP16MulNoRoundingToFP32Ext :
-    HaveFP16MulNoRoundingToFP32Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFPAC :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFPAC :
-    HaveFPAC.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFPACCombined :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFPACCombined :
-    HaveFPACCombined.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatABLE :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatABLE :
-    HaveFeatABLE.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatCLRBHB :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatCLRBHB :
-    HaveFeatCLRBHB.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatCMOW :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatCMOW :
-    HaveFeatCMOW.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatEBEP :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatEBEP :
-    HaveFeatEBEP.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatHBC :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatHBC :
-    HaveFeatHBC.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatHCX :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatHCX :
-    HaveFeatHCX.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatHPMN0 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatHPMN0 :
-    HaveFeatHPMN0.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatLS64 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatLS64 :
-    HaveFeatLS64.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatLS64_ACCDATA :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatLS64_ACCDATA :
-    HaveFeatLS64_ACCDATA.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatLS64_V :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatLS64_V :
-    HaveFeatLS64_V.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatMEC :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatMEC :
-    HaveFeatMEC.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatMOPS :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatMOPS :
-    HaveFeatMOPS.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatNMI :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatNMI :
-    HaveFeatNMI.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatRPRES :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatRPRES :
-    HaveFeatRPRES.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatSCTLR2 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatSCTLR2 :
-    HaveFeatSCTLR2.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatTCR2 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatTCR2 :
-    HaveFeatTCR2.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatTIDCP1 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatTIDCP1 :
-    HaveFeatTIDCP1.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatWFxT :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatWFxT :
-    HaveFeatWFxT.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFeatXS :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFeatXS :
-    HaveFeatXS.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFlagFormatExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFlagFormatExt :
-    HaveFlagFormatExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFlagManipulateExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFlagManipulateExt :
-    HaveFlagManipulateExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveFrintExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveFrintExt :
-    HaveFrintExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveGCS :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveGCS :
-    HaveGCS.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveGTGExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveGTGExt :
-    HaveGTGExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveHPMDExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveHPMDExt :
-    HaveHPMDExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveIDSExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveIDSExt :
-    HaveIDSExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveIESB :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveIESB :
-    HaveIESB.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveInt8MatMulExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveInt8MatMulExt :
-    HaveInt8MatMulExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveLRCPC3Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveLRCPC3Ext :
-    HaveLRCPC3Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveLSE128 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveLSE128 :
-    HaveLSE128.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveLSE2Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveLSE2Ext :
-    HaveLSE2Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveMPAMExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveMPAMExt :
-    HaveMPAMExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveMPAMv0p1Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveMPAMv0p1Ext :
-    HaveMPAMv0p1Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveMPAMv1p1Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveMPAMv1p1Ext :
-    HaveMPAMv1p1Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveMTE2Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveMTE2Ext :
-    HaveMTE2Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveMTE4Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveMTE4Ext :
-    HaveMTE4Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveMTEAsymFaultExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveMTEAsymFaultExt :
-    HaveMTEAsymFaultExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveMTEAsyncExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveMTEAsyncExt :
-    HaveMTEAsyncExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveMTECanonicalTagCheckingExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveMTECanonicalTagCheckingExt :
-    HaveMTECanonicalTagCheckingExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveMTEExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveMTEExt :
-    HaveMTEExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveMTEPermExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveMTEPermExt :
-    HaveMTEPermExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveMTEStoreOnlyExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveMTEStoreOnlyExt :
-    HaveMTEStoreOnlyExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveNV2Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveNV2Ext :
-    HaveNV2Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveNVExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveNVExt :
-    HaveNVExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveNoSecurePMUDisableOverride :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveNoSecurePMUDisableOverride :
-    HaveNoSecurePMUDisableOverride.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveNoninvasiveDebugAuth :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveNoninvasiveDebugAuth :
-    HaveNoninvasiveDebugAuth.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePACExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePACExt :
-    HavePACExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePACIMPAuth :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePACIMPAuth :
-    HavePACIMPAuth.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePACIMPGeneric :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePACIMPGeneric :
-    HavePACIMPGeneric.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePACQARMA3Auth :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePACQARMA3Auth :
-    HavePACQARMA3Auth.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePACQARMA3Generic :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePACQARMA3Generic :
-    HavePACQARMA3Generic.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePACQARMA5Auth :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePACQARMA5Auth :
-    HavePACQARMA5Auth.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePACQARMA5Generic :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePACQARMA5Generic :
-    HavePACQARMA5Generic.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePAN3Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePAN3Ext :
-    HavePAN3Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePANExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePANExt :
-    HavePANExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePFAR :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePFAR :
-    HavePFAR.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePMUv3 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePMUv3 :
-    HavePMUv3.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePMUv3EDGE :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePMUv3EDGE :
-    HavePMUv3EDGE.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePMUv3ICNTR :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePMUv3ICNTR :
-    HavePMUv3ICNTR.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePMUv3TH :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePMUv3TH :
-    HavePMUv3TH.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePMUv3p4 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePMUv3p4 :
-    HavePMUv3p4.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePMUv3p5 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePMUv3p5 :
-    HavePMUv3p5.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePMUv3p7 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePMUv3p7 :
-    HavePMUv3p7.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HavePMUv3p9 :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HavePMUv3p9 :
-    HavePMUv3p9.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveQRDMLAHExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveQRDMLAHExt :
-    HaveQRDMLAHExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveRASExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveRASExt :
-    HaveRASExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveRASv2Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveRASv2Ext :
-    HaveRASv2Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveRME :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveRME :
-    HaveRME.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveS1PIExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveS1PIExt :
-    HaveS1PIExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveS1POExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveS1POExt :
-    HaveS1POExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveS2PIExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveS2PIExt :
-    HaveS2PIExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveS2POExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveS2POExt :
-    HaveS2POExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveSBExt :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveSBExt :
-    HaveSBExt.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveSHA1Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveSHA1Ext :
-    HaveSHA1Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveSHA256Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveSHA256Ext :
-    HaveSHA256Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveSHA3Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveSHA3Ext :
-    HaveSHA3Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveSHA512Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveSHA512Ext :
-    HaveSHA512Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveSM3Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveSM3Ext :
-    HaveSM3Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
-
-namespace sig.ArmFull.Functions
-noncomputable def HaveSM4Ext :
-    FnSummary :=
-  FnSummary.mk locs.L0000 (maskOf locs.L0000) locs.L0259 (maskOf locs.L0259) .false
-    [] [] .false .false
-end sig.ArmFull.Functions
-namespace wf.ArmFull.Functions
-open IsaWitness.ModelIface.Summary.sig.ArmFull.Functions in
-theorem HaveSM4Ext :
-    HaveSM4Ext.WF := ⟨rfl, rfl⟩
-end wf.ArmFull.Functions
+noncomputable def locs.L0277 : List Loc :=
+  List.append locs.L0006 [(.bBitVec_32 ._MAIR1_S)]
+noncomputable def locs.mL0277 : Nat :=
+  Nat.lor locs.mL0006 (mask% [4153])
+theorem locs.wL0277 : locs.mL0277 = maskOf locs.L0277 := by decide +kernel
+
+noncomputable def locs.L0278 : List Loc :=
+  List.append locs.L0007 [(.bBitVec_32 ._MAIR0_S)]
+noncomputable def locs.mL0278 : Nat :=
+  Nat.lor locs.mL0007 (mask% [4155])
+theorem locs.wL0278 : locs.mL0278 = maskOf locs.L0278 := by decide +kernel
+
+noncomputable def locs.L0477 : List Loc :=
+  List.append locs.L0011 [(.bBitVec_32 ._ACTLR2_NS)]
+noncomputable def locs.mL0477 : Nat :=
+  Nat.lor locs.mL0011 (mask% [4121])
+theorem locs.wL0477 : locs.mL0477 = maskOf locs.L0477 := by decide +kernel
+
+noncomputable def locs.L0478 : List Loc :=
+  List.append locs.L0011 [(.bBitVec_32 ._ACTLR_NS)]
+noncomputable def locs.mL0478 : Nat :=
+  Nat.lor locs.mL0011 (mask% [4133])
+theorem locs.wL0478 : locs.mL0478 = maskOf locs.L0478 := by decide +kernel
+
+noncomputable def locs.L0479 : List Loc :=
+  List.append locs.L0012 [(.bBitVec_32 ._HACTLR)]
+noncomputable def locs.mL0479 : Nat :=
+  Nat.lor locs.mL0012 (mask% [4144])
+theorem locs.wL0479 : locs.mL0479 = maskOf locs.L0479 := by decide +kernel
+
+noncomputable def locs.L0480 : List Loc :=
+  List.append locs.L0012 [(.bBitVec_32 ._HACTLR2)]
+noncomputable def locs.mL0480 : Nat :=
+  Nat.lor locs.mL0012 (mask% [4096])
+theorem locs.wL0480 : locs.mL0480 = maskOf locs.L0480 := by decide +kernel
+
+noncomputable def locs.L0481 : List Loc :=
+  List.append locs.L0014 [(.bBitVec_32 ._ADFSR_NS)]
+noncomputable def locs.mL0481 : Nat :=
+  Nat.lor locs.mL0014 (mask% [4139])
+theorem locs.wL0481 : locs.mL0481 = maskOf locs.L0481 := by decide +kernel
+
+noncomputable def locs.L0482 : List Loc :=
+  List.append locs.L0015 [(.bBitVec_32 ._HADFSR)]
+noncomputable def locs.mL0482 : Nat :=
+  Nat.lor locs.mL0015 (mask% [4126])
+theorem locs.wL0482 : locs.mL0482 = maskOf locs.L0482 := by decide +kernel
+
+noncomputable def locs.L0483 : List Loc :=
+  List.append locs.L0017 [(.bBitVec_32 ._AIFSR_NS)]
+noncomputable def locs.mL0483 : Nat :=
+  Nat.lor locs.mL0017 (mask% [4146])
+theorem locs.wL0483 : locs.mL0483 = maskOf locs.L0483 := by decide +kernel
+
+noncomputable def locs.L0484 : List Loc :=
+  List.append locs.L0018 [(.bBitVec_32 ._HAIFSR)]
+noncomputable def locs.mL0484 : Nat :=
+  Nat.lor locs.mL0018 (mask% [4119])
+theorem locs.wL0484 : locs.mL0484 = maskOf locs.L0484 := by decide +kernel
+
+noncomputable def locs.L0485 : List Loc :=
+  List.append locs.L0021 [(.bBitVec_32 ._AMAIR0_NS)]
+noncomputable def locs.mL0485 : Nat :=
+  Nat.lor locs.mL0021 (mask% [4129])
+theorem locs.wL0485 : locs.mL0485 = maskOf locs.L0485 := by decide +kernel
+
+noncomputable def locs.L0486 : List Loc :=
+  List.append locs.L0021 [(.bBitVec_32 ._AMAIR1_NS)]
+noncomputable def locs.mL0486 : Nat :=
+  Nat.lor locs.mL0021 (mask% [4112])
+theorem locs.wL0486 : locs.mL0486 = maskOf locs.L0486 := by decide +kernel
+
+noncomputable def locs.L0487 : List Loc :=
+  List.append locs.L0022 [(.bBitVec_32 ._HAMAIR0)]
+noncomputable def locs.mL0487 : Nat :=
+  Nat.lor locs.mL0022 (mask% [4128])
+theorem locs.wL0487 : locs.mL0487 = maskOf locs.L0487 := by decide +kernel
+
+noncomputable def locs.L0488 : List Loc :=
+  List.append locs.L0022 [(.bBitVec_32 ._HAMAIR1)]
+noncomputable def locs.mL0488 : Nat :=
+  Nat.lor locs.mL0022 (mask% [4120])
+theorem locs.wL0488 : locs.mL0488 = maskOf locs.L0488 := by decide +kernel
+
+noncomputable def locs.L0489 : List Loc :=
+  List.append locs.L0024 [(.bBitVec_32 ._AMCFGR)]
+noncomputable def locs.mL0489 : Nat :=
+  Nat.lor locs.mL0024 (mask% [4280])
+theorem locs.wL0489 : locs.mL0489 = maskOf locs.L0489 := by decide +kernel
+
+noncomputable def locs.L0490 : List Loc :=
+  List.append locs.L0025 [(.bBitVec_32 ._AMCGCR)]
+noncomputable def locs.mL0490 : Nat :=
+  Nat.lor locs.mL0025 (mask% [4279])
+theorem locs.wL0490 : locs.mL0490 = maskOf locs.L0490 := by decide +kernel
+
+noncomputable def locs.L0491 : List Loc :=
+  List.append locs.L0026 [(.bBitVec_32 ._AMCNTENCLR0)]
+noncomputable def locs.mL0491 : Nat :=
+  Nat.lor locs.mL0026 (mask% [4278])
+theorem locs.wL0491 : locs.mL0491 = maskOf locs.L0491 := by decide +kernel
+
+noncomputable def locs.L0492 : List Loc :=
+  List.append locs.L0027 [(.bBitVec_32 ._AMCNTENCLR1)]
+noncomputable def locs.mL0492 : Nat :=
+  Nat.lor locs.mL0027 (mask% [4277])
+theorem locs.wL0492 : locs.mL0492 = maskOf locs.L0492 := by decide +kernel
+
+noncomputable def locs.L0493 : List Loc :=
+  List.append locs.L0028 [(.bBitVec_32 ._AMCNTENSET0)]
+noncomputable def locs.mL0493 : Nat :=
+  Nat.lor locs.mL0028 (mask% [4276])
+theorem locs.wL0493 : locs.mL0493 = maskOf locs.L0493 := by decide +kernel
+
+noncomputable def locs.L0494 : List Loc :=
+  List.append locs.L0029 [(.bBitVec_32 ._AMCNTENSET1)]
+noncomputable def locs.mL0494 : Nat :=
+  Nat.lor locs.mL0029 (mask% [4275])
+theorem locs.wL0494 : locs.mL0494 = maskOf locs.L0494 := by decide +kernel
+
+noncomputable def locs.L0495 : List Loc :=
+  List.append locs.L0030 [(.bBitVec_32 ._AMCR)]
+noncomputable def locs.mL0495 : Nat :=
+  Nat.lor locs.mL0030 (mask% [4274])
+theorem locs.wL0495 : locs.mL0495 = maskOf locs.L0495 := by decide +kernel
+
+noncomputable def locs.L0496 : List Loc :=
+  List.append locs.L0031 [(.bBitVec_32 ._AMUSERENR)]
+noncomputable def locs.mL0496 : Nat :=
+  Nat.lor locs.mL0031 (mask% [4273])
+theorem locs.wL0496 : locs.mL0496 = maskOf locs.L0496 := by decide +kernel
+
+noncomputable def locs.L0497 : List Loc :=
+  List.append locs.L0032 [(.bBitVec_64 .BRBTS_EL1)]
+noncomputable def locs.mL0497 : Nat :=
+  Nat.lor locs.mL0032 (mask% [20919])
+theorem locs.wL0497 : locs.mL0497 = maskOf locs.L0497 := by decide +kernel
+
+noncomputable def locs.L0498 : List Loc :=
+  List.append locs.L0033 [(.bBitVec_64 .BRBSRCINJ_EL1)]
+noncomputable def locs.mL0498 : Nat :=
+  Nat.lor locs.mL0033 (mask% [20538])
+theorem locs.wL0498 : locs.mL0498 = maskOf locs.L0498 := by decide +kernel
+
+noncomputable def locs.L0499 : List Loc :=
+  List.append locs.L0033 [(.bBitVec_64 .BRBTGTINJ_EL1)]
+noncomputable def locs.mL0499 : Nat :=
+  Nat.lor locs.mL0033 (mask% [20537])
+theorem locs.wL0499 : locs.mL0499 = maskOf locs.L0499 := by decide +kernel
+
+noncomputable def locs.L0500 : List Loc :=
+  List.append locs.L0036 [(.bBitVec_32 ._CCSIDR2)]
+noncomputable def locs.mL0500 : Nat :=
+  Nat.lor locs.mL0036 (mask% [4272])
+theorem locs.wL0500 : locs.mL0500 = maskOf locs.L0500 := by decide +kernel
+
+noncomputable def locs.L0501 : List Loc :=
+  List.append locs.L0037 [(.bBitVec_32 ._CCSIDR)]
+noncomputable def locs.mL0501 : Nat :=
+  Nat.lor locs.mL0037 (mask% [4271])
+theorem locs.wL0501 : locs.mL0501 = maskOf locs.L0501 := by decide +kernel
+
+noncomputable def locs.L0502 : List Loc :=
+  List.append locs.L0038 [(.bBitVec_32 ._CLIDR)]
+noncomputable def locs.mL0502 : Nat :=
+  Nat.lor locs.mL0038 (mask% [4187])
+theorem locs.wL0502 : locs.mL0502 = maskOf locs.L0502 := by decide +kernel
+
+noncomputable def locs.L0503 : List Loc :=
+  List.append locs.L0039 [(.bBitVec_32 ._CNTFRQ)]
+noncomputable def locs.mL0503 : Nat :=
+  Nat.lor locs.mL0039 (mask% [4125])
+theorem locs.wL0503 : locs.mL0503 = maskOf locs.L0503 := by decide +kernel
+
+noncomputable def locs.L0504 : List Loc :=
+  List.append locs.L0040 [(.bBitVec_32 ._CNTHCTL)]
+noncomputable def locs.mL0504 : Nat :=
+  Nat.lor locs.mL0040 (mask% [4270])
+theorem locs.wL0504 : locs.mL0504 = maskOf locs.L0504 := by decide +kernel
+
+noncomputable def locs.L0505 : List Loc :=
+  List.append locs.L0041 [(.bBitVec_32 ._CNTHPS_CTL)]
+noncomputable def locs.mL0505 : Nat :=
+  Nat.lor locs.mL0041 (mask% [4269])
+theorem locs.wL0505 : locs.mL0505 = maskOf locs.L0505 := by decide +kernel
+
+noncomputable def locs.L0506 : List Loc :=
+  List.append locs.L0042 [(.bBitVec_32 ._CNTHP_CTL)]
+noncomputable def locs.mL0506 : Nat :=
+  Nat.lor locs.mL0042 (mask% [4436])
+theorem locs.wL0506 : locs.mL0506 = maskOf locs.L0506 := by decide +kernel
+
+noncomputable def locs.L0507 : List Loc :=
+  List.append locs.L0043 [(.bBitVec_64 ._CNTHP_CVAL)]
+noncomputable def locs.mL0507 : Nat :=
+  Nat.lor locs.mL0043 (mask% [20825])
+theorem locs.wL0507 : locs.mL0507 = maskOf locs.L0507 := by decide +kernel
+
+noncomputable def locs.L0508 : List Loc :=
+  List.append locs.L0044 [(.bBitVec_32 ._CNTHVS_CTL)]
+noncomputable def locs.mL0508 : Nat :=
+  Nat.lor locs.mL0044 (mask% [4268])
+theorem locs.wL0508 : locs.mL0508 = maskOf locs.L0508 := by decide +kernel
+
+noncomputable def locs.L0509 : List Loc :=
+  List.append locs.L0045 [(.bBitVec_32 ._CNTHV_CTL)]
+noncomputable def locs.mL0509 : Nat :=
+  Nat.lor locs.mL0045 (mask% [4267])
+theorem locs.wL0509 : locs.mL0509 = maskOf locs.L0509 := by decide +kernel
+
+noncomputable def locs.L0510 : List Loc :=
+  List.append locs.L0046 [(.bBitVec_32 ._CNTKCTL)]
+noncomputable def locs.mL0510 : Nat :=
+  Nat.lor locs.mL0046 (mask% [4430])
+theorem locs.wL0510 : locs.mL0510 = maskOf locs.L0510 := by decide +kernel
+
+noncomputable def locs.L0511 : List Loc :=
+  List.append locs.L0046 [(.bBitVec_64 .CNTHCTL_EL2)]
+noncomputable def locs.mL0511 : Nat :=
+  Nat.lor locs.mL0046 (mask% [20916])
+theorem locs.wL0511 : locs.mL0511 = maskOf locs.L0511 := by decide +kernel
+
+noncomputable def locs.L0512 : List Loc :=
+  List.append locs.L0048 [(.bBitVec_32 ._CNTP_CTL_NS)]
+noncomputable def locs.mL0512 : Nat :=
+  Nat.lor locs.mL0048 (mask% [4435])
+theorem locs.wL0512 : locs.mL0512 = maskOf locs.L0512 := by decide +kernel
+
+noncomputable def locs.L0513 : List Loc :=
+  List.append locs.L0049 [(.bBitVec_64 ._CNTP_CVAL_NS)]
+noncomputable def locs.mL0513 : Nat :=
+  Nat.lor locs.mL0049 (mask% [20822])
+theorem locs.wL0513 : locs.mL0513 = maskOf locs.L0513 := by decide +kernel
+
+noncomputable def locs.L0514 : List Loc :=
+  List.append locs.L0050 [(.bBitVec_64 ._CNTVOFF)]
+noncomputable def locs.mL0514 : Nat :=
+  Nat.lor locs.mL0050 (mask% [20493])
+theorem locs.wL0514 : locs.mL0514 = maskOf locs.L0514 := by decide +kernel
+
+noncomputable def locs.L0515 : List Loc :=
+  List.append locs.L0051 [(.bBitVec_32 ._CNTV_CTL)]
+noncomputable def locs.mL0515 : Nat :=
+  Nat.lor locs.mL0051 (mask% [4266])
+theorem locs.wL0515 : locs.mL0515 = maskOf locs.L0515 := by decide +kernel
+
+noncomputable def locs.L0516 : List Loc :=
+  List.append locs.L0052 [(.bBitVec_64 ._CNTV_CVAL)]
+noncomputable def locs.mL0516 : Nat :=
+  Nat.lor locs.mL0052 (mask% [20492])
+theorem locs.wL0516 : locs.mL0516 = maskOf locs.L0516 := by decide +kernel
+
+noncomputable def locs.L0517 : List Loc :=
+  List.append locs.L0053 [(.bBitVec_32 ._CONTEXTIDR_NS)]
+noncomputable def locs.mL0517 : Nat :=
+  Nat.lor locs.mL0053 (mask% [4457])
+theorem locs.wL0517 : locs.mL0517 = maskOf locs.L0517 := by decide +kernel
+
+noncomputable def locs.L0518 : List Loc :=
+  List.append locs.L0054 [(.bBitVec_32 ._CPACR)]
+noncomputable def locs.mL0518 : Nat :=
+  Nat.lor locs.mL0054 (mask% [4476])
+theorem locs.wL0518 : locs.mL0518 = maskOf locs.L0518 := by decide +kernel
+
+noncomputable def locs.L0519 : List Loc :=
+  List.append locs.L0055 [(.bBitVec_32 ._HCPTR)]
+noncomputable def locs.mL0519 : Nat :=
+  Nat.lor locs.mL0055 (mask% [4475])
+theorem locs.wL0519 : locs.mL0519 = maskOf locs.L0519 := by decide +kernel
+
+noncomputable def locs.L0520 : List Loc :=
+  List.append locs.L0057 [(.bBitVec_32 ._CSSELR_NS)]
+noncomputable def locs.mL0520 : Nat :=
+  Nat.lor locs.mL0057 (mask% [4264])
+theorem locs.wL0520 : locs.mL0520 = maskOf locs.L0520 := by decide +kernel
+
+noncomputable def locs.L0521 : List Loc :=
+  List.append locs.L0058 [(.bBitVec_32 ._CTR)]
+noncomputable def locs.mL0521 : Nat :=
+  Nat.lor locs.mL0058 (mask% [4263])
+theorem locs.wL0521 : locs.mL0521 = maskOf locs.L0521 := by decide +kernel
+
+noncomputable def locs.L0522 : List Loc :=
+  List.append locs.L0059 [(.bBitVec_32 ._DACR_NS)]
+noncomputable def locs.mL0522 : Nat :=
+  Nat.lor locs.mL0059 (mask% [4150])
+theorem locs.wL0522 : locs.mL0522 = maskOf locs.L0522 := by decide +kernel
+
+noncomputable def locs.L0523 : List Loc :=
+  List.append locs.L0060 [(.bBitVec_32 ._DBGAUTHSTATUS)]
+noncomputable def locs.mL0523 : Nat :=
+  Nat.lor locs.mL0060 (mask% [4262])
+theorem locs.wL0523 : locs.mL0523 = maskOf locs.L0523 := by decide +kernel
+
+noncomputable def locs.L0524 : List Loc :=
+  List.append locs.L0061 [(.bBitVec_32 ._DBGCLAIMCLR)]
+noncomputable def locs.mL0524 : Nat :=
+  Nat.lor locs.mL0061 (mask% [4261])
+theorem locs.wL0524 : locs.mL0524 = maskOf locs.L0524 := by decide +kernel
+
+noncomputable def locs.L0525 : List Loc :=
+  List.append locs.L0062 [(.bBitVec_32 ._DBGCLAIMSET)]
+noncomputable def locs.mL0525 : Nat :=
+  Nat.lor locs.mL0062 (mask% [4260])
+theorem locs.wL0525 : locs.mL0525 = maskOf locs.L0525 := by decide +kernel
+
+noncomputable def locs.L0526 : List Loc :=
+  List.append locs.L0063 [(.bBitVec_32 ._DBGDTRTXint)]
+noncomputable def locs.mL0526 : Nat :=
+  Nat.lor locs.mL0063 (mask% [4114])
+theorem locs.wL0526 : locs.mL0526 = maskOf locs.L0526 := by decide +kernel
+
+noncomputable def locs.L0527 : List Loc :=
+  List.append locs.L0064 [(.bBitVec_32 ._DBGPRCR)]
+noncomputable def locs.mL0527 : Nat :=
+  Nat.lor locs.mL0064 (mask% [4472])
+theorem locs.wL0527 : locs.mL0527 = maskOf locs.L0527 := by decide +kernel
+
+noncomputable def locs.L0528 : List Loc :=
+  List.append locs.L0065 [(.bBitVec_32 ._DBGVCR)]
+noncomputable def locs.mL0528 : Nat :=
+  Nat.lor locs.mL0065 (mask% [4258])
+theorem locs.wL0528 : locs.mL0528 = maskOf locs.L0528 := by decide +kernel
+
+noncomputable def locs.L0529 : List Loc :=
+  List.append locs.L0066 [(.bBitVec_32 ._DISR)]
+noncomputable def locs.mL0529 : Nat :=
+  Nat.lor locs.mL0066 (mask% [4428])
+theorem locs.wL0529 : locs.mL0529 = maskOf locs.L0529 := by decide +kernel
+
+noncomputable def locs.L0530 : List Loc :=
+  List.append locs.L0067 [(.bBitVec_32 ._DLR)]
+noncomputable def locs.mL0530 : Nat :=
+  Nat.lor locs.mL0067 (mask% [4479])
+theorem locs.wL0530 : locs.mL0530 = maskOf locs.L0530 := by decide +kernel
+
+noncomputable def locs.L0531 : List Loc :=
+  List.append locs.L0068 [(.bBitVec_32 ._DSPSR)]
+noncomputable def locs.mL0531 : Nat :=
+  Nat.lor locs.mL0068 (mask% [4478])
+theorem locs.wL0531 : locs.mL0531 = maskOf locs.L0531 := by decide +kernel
+
+noncomputable def locs.L0532 : List Loc :=
+  List.append locs.L0068 [(.bBitVec_32 ._DSPSR2)]
+noncomputable def locs.mL0532 : Nat :=
+  Nat.lor locs.mL0068 (mask% [4477])
+theorem locs.wL0532 : locs.mL0532 = maskOf locs.L0532 := by decide +kernel
+
+noncomputable def locs.L0533 : List Loc :=
+  List.append locs.L0069 [(.bBitVec_32 ._ELR_hyp)]
+noncomputable def locs.mL0533 : Nat :=
+  Nat.lor locs.mL0069 (mask% [4451])
+theorem locs.wL0533 : locs.mL0533 = maskOf locs.L0533 := by decide +kernel
+
+noncomputable def locs.L0534 : List Loc :=
+  List.append locs.L0070 [(.bBitVec_32 ._ERRIDR)]
+noncomputable def locs.mL0534 : Nat :=
+  Nat.lor locs.mL0070 (mask% [4257])
+theorem locs.wL0534 : locs.mL0534 = maskOf locs.L0534 := by decide +kernel
+
+noncomputable def locs.L0535 : List Loc :=
+  List.append locs.L0071 [(.bBitVec_32 ._ERRSELR)]
+noncomputable def locs.mL0535 : Nat :=
+  Nat.lor locs.mL0071 (mask% [4256])
+theorem locs.wL0535 : locs.mL0535 = maskOf locs.L0535 := by decide +kernel
+
+noncomputable def locs.L0536 : List Loc :=
+  List.append locs.L0072 [(.bBitVec_32 ._ERXADDR)]
+noncomputable def locs.mL0536 : Nat :=
+  Nat.lor locs.mL0072 (mask% [4108])
+theorem locs.wL0536 : locs.mL0536 = maskOf locs.L0536 := by decide +kernel
+
+noncomputable def locs.L0537 : List Loc :=
+  List.append locs.L0072 [(.bBitVec_32 ._ERXADDR2)]
+noncomputable def locs.mL0537 : Nat :=
+  Nat.lor locs.mL0072 (mask% [4100])
+theorem locs.wL0537 : locs.mL0537 = maskOf locs.L0537 := by decide +kernel
+
+noncomputable def locs.L0538 : List Loc :=
+  List.append locs.L0073 [(.bBitVec_32 ._ERXCTLR)]
+noncomputable def locs.mL0538 : Nat :=
+  Nat.lor locs.mL0073 (mask% [4103])
+theorem locs.wL0538 : locs.mL0538 = maskOf locs.L0538 := by decide +kernel
+
+noncomputable def locs.L0539 : List Loc :=
+  List.append locs.L0073 [(.bBitVec_32 ._ERXCTLR2)]
+noncomputable def locs.mL0539 : Nat :=
+  Nat.lor locs.mL0073 (mask% [4105])
+theorem locs.wL0539 : locs.mL0539 = maskOf locs.L0539 := by decide +kernel
+
+noncomputable def locs.L0540 : List Loc :=
+  List.append locs.L0074 [(.bBitVec_32 ._ERXMISC0)]
+noncomputable def locs.mL0540 : Nat :=
+  Nat.lor locs.mL0074 (mask% [4107])
+theorem locs.wL0540 : locs.mL0540 = maskOf locs.L0540 := by decide +kernel
+
+noncomputable def locs.L0541 : List Loc :=
+  List.append locs.L0074 [(.bBitVec_32 ._ERXMISC1)]
+noncomputable def locs.mL0541 : Nat :=
+  Nat.lor locs.mL0074 (mask% [4104])
+theorem locs.wL0541 : locs.mL0541 = maskOf locs.L0541 := by decide +kernel
+
+noncomputable def locs.L0542 : List Loc :=
+  List.append locs.L0075 [(.bBitVec_32 ._ERXMISC2)]
+noncomputable def locs.mL0542 : Nat :=
+  Nat.lor locs.mL0075 (mask% [4110])
+theorem locs.wL0542 : locs.mL0542 = maskOf locs.L0542 := by decide +kernel
+
+noncomputable def locs.L0543 : List Loc :=
+  List.append locs.L0075 [(.bBitVec_32 ._ERXMISC3)]
+noncomputable def locs.mL0543 : Nat :=
+  Nat.lor locs.mL0075 (mask% [4098])
+theorem locs.wL0543 : locs.mL0543 = maskOf locs.L0543 := by decide +kernel
+
+noncomputable def locs.L0544 : List Loc :=
+  List.append locs.L0076 [(.bBitVec_32 ._ERXMISC4)]
+noncomputable def locs.mL0544 : Nat :=
+  Nat.lor locs.mL0076 (mask% [4101])
+theorem locs.wL0544 : locs.mL0544 = maskOf locs.L0544 := by decide +kernel
+
+noncomputable def locs.L0545 : List Loc :=
+  List.append locs.L0076 [(.bBitVec_32 ._ERXMISC5)]
+noncomputable def locs.mL0545 : Nat :=
+  Nat.lor locs.mL0076 (mask% [4106])
+theorem locs.wL0545 : locs.mL0545 = maskOf locs.L0545 := by decide +kernel
+
+noncomputable def locs.L0546 : List Loc :=
+  List.append locs.L0077 [(.bBitVec_32 ._ERXMISC6)]
+noncomputable def locs.mL0546 : Nat :=
+  Nat.lor locs.mL0077 (mask% [4102])
+theorem locs.wL0546 : locs.mL0546 = maskOf locs.L0546 := by decide +kernel
+
+noncomputable def locs.L0547 : List Loc :=
+  List.append locs.L0077 [(.bBitVec_32 ._ERXMISC7)]
+noncomputable def locs.mL0547 : Nat :=
+  Nat.lor locs.mL0077 (mask% [4099])
+theorem locs.wL0547 : locs.mL0547 = maskOf locs.L0547 := by decide +kernel
+
+noncomputable def locs.L0548 : List Loc :=
+  List.append locs.L0078 [(.bBitVec_32 ._ERXSTATUS)]
+noncomputable def locs.mL0548 : Nat :=
+  Nat.lor locs.mL0078 (mask% [4097])
+theorem locs.wL0548 : locs.mL0548 = maskOf locs.L0548 := by decide +kernel
+
+noncomputable def locs.L0550 : List Loc :=
+  List.append locs.L0080 [(.bBitVec_32 ._HSR)]
+noncomputable def locs.mL0550 : Nat :=
+  Nat.lor locs.mL0080 (mask% [4452])
+theorem locs.wL0550 : locs.mL0550 = maskOf locs.L0550 := by decide +kernel
+
+noncomputable def locs.L0551 : List Loc :=
+  List.append locs.L0082 [(.bBitVec_32 ._DFAR_NS)]
+noncomputable def locs.mL0551 : Nat :=
+  Nat.lor locs.mL0082 (mask% [4448])
+theorem locs.wL0551 : locs.mL0551 = maskOf locs.L0551 := by decide +kernel
+
+noncomputable def locs.L0552 : List Loc :=
+  List.append locs.L0082 [(.bBitVec_32 ._IFAR_NS)]
+noncomputable def locs.mL0552 : Nat :=
+  Nat.lor locs.mL0082 (mask% [4439])
+theorem locs.wL0552 : locs.mL0552 = maskOf locs.L0552 := by decide +kernel
+
+noncomputable def locs.L0553 : List Loc :=
+  List.append locs.L0083 [(.bBitVec_32 ._HDFAR)]
+noncomputable def locs.mL0553 : Nat :=
+  Nat.lor locs.mL0083 (mask% [4455])
+theorem locs.wL0553 : locs.mL0553 = maskOf locs.L0553 := by decide +kernel
+
+noncomputable def locs.L0554 : List Loc :=
+  List.append locs.L0083 [(.bBitVec_32 ._HIFAR)]
+noncomputable def locs.mL0554 : Nat :=
+  Nat.lor locs.mL0083 (mask% [4454])
+theorem locs.wL0554 : locs.mL0554 = maskOf locs.L0554 := by decide +kernel
+
+noncomputable def locs.L0555 : List Loc :=
+  List.append locs.L0085 [(.bBitVec_32 ._FPEXC)]
+noncomputable def locs.mL0555 : Nat :=
+  Nat.lor locs.mL0085 (mask% [4437])
+theorem locs.wL0555 : locs.mL0555 = maskOf locs.L0555 := by decide +kernel
+
+noncomputable def locs.L0557 : List Loc :=
+  List.append locs.L0090 [(.bBitVec_32 ._HACR)]
+noncomputable def locs.mL0557 : Nat :=
+  Nat.lor locs.mL0090 (mask% [4145])
+theorem locs.wL0557 : locs.mL0557 = maskOf locs.L0557 := by decide +kernel
+
+noncomputable def locs.L0558 : List Loc :=
+  List.append locs.L0091 [(.bBitVec_32 ._HCR)]
+noncomputable def locs.mL0558 : Nat :=
+  Nat.lor locs.mL0091 (mask% [4470])
+theorem locs.wL0558 : locs.mL0558 = maskOf locs.L0558 := by decide +kernel
+
+noncomputable def locs.L0559 : List Loc :=
+  List.append locs.L0091 [(.bBitVec_32 ._HCR2)]
+noncomputable def locs.mL0559 : Nat :=
+  Nat.lor locs.mL0091 (mask% [4440])
+theorem locs.wL0559 : locs.mL0559 = maskOf locs.L0559 := by decide +kernel
+
+noncomputable def locs.L0560 : List Loc :=
+  List.append locs.L0092 [(.bBitVec_32 ._HPFAR)]
+noncomputable def locs.mL0560 : Nat :=
+  Nat.lor locs.mL0092 (mask% [4453])
+theorem locs.wL0560 : locs.mL0560 = maskOf locs.L0560 := by decide +kernel
+
+noncomputable def locs.L0561 : List Loc :=
+  List.append locs.L0093 [(.bBitVec_32 ._HSTR)]
+noncomputable def locs.mL0561 : Nat :=
+  Nat.lor locs.mL0093 (mask% [4254])
+theorem locs.wL0561 : locs.mL0561 = maskOf locs.L0561 := by decide +kernel
+
+noncomputable def locs.L0562 : List Loc :=
+  List.append locs.L0094 [(.bBitVec_128 ._TTBR0_EL2)]
+noncomputable def locs.mL0562 : Nat :=
+  Nat.lor locs.mL0094 (mask% [61446])
+theorem locs.wL0562 : locs.mL0562 = maskOf locs.L0562 := by decide +kernel
+
+noncomputable def locs.L0563 : List Loc :=
+  List.append locs.L0095 [(.bBitVec_64 ._ICC_ASGI1R)]
+noncomputable def locs.mL0563 : Nat :=
+  Nat.lor locs.mL0095 (mask% [20700])
+theorem locs.wL0563 : locs.mL0563 = maskOf locs.L0563 := by decide +kernel
+
+noncomputable def locs.L0791 : List Loc :=
+  List.append locs.L0001 [(.field .FeatureImpl), (.bBitVec_32 ._DormantCtlReg)]
+noncomputable def locs.mL0791 : Nat :=
+  Nat.lor locs.mL0001 (mask% [174, 4499])
+theorem locs.wL0791 : locs.mL0791 = maskOf locs.L0791 := by decide +kernel
+
+noncomputable def locs.L0795 : List Loc :=
+  List.append locs.L0004 [(.bBitVec_64 .CNTP_CTL_EL0), (.bBitVec_32 ._CNTP_CTL_NS)]
+noncomputable def locs.mL0795 : Nat :=
+  Nat.lor locs.mL0004 (mask% [20824, 4435])
+theorem locs.wL0795 : locs.mL0795 = maskOf locs.L0795 := by decide +kernel
 
 end IsaWitness.ModelIface.Summary

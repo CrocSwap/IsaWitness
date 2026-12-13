@@ -2,6 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 module
 public import IsaWitness.ModelIface.Core.Interface.Summary
+public import IsaWitness.ModelIface.Summary.Data.Mask
 @[expose] public section
 set_option autoImplicit false
 namespace IsaWitness.ModelIface.Summary
@@ -9,1741 +10,572 @@ open IsaWitness.Std IsaWitness.ModelIface
 
 noncomputable def locs.L0000 : List Loc :=
   []
+noncomputable def locs.mL0000 : Nat :=
+  mask% []
+theorem locs.wL0000 : locs.mL0000 = maskOf locs.L0000 := by decide +kernel
 
 noncomputable def locs.L0001 : List Loc :=
   [(.bBitVec_1 .EventRegister)]
+noncomputable def locs.mL0001 : Nat :=
+  mask% [45057]
+theorem locs.wL0001 : locs.mL0001 = maskOf locs.L0001 := by decide +kernel
 
 noncomputable def locs.L0002 : List Loc :=
   [(.bBitVec_16 .__g1_activity_monitor_implemented)]
+noncomputable def locs.mL0002 : Nat :=
+  mask% [53249]
+theorem locs.wL0002 : locs.mL0002 = maskOf locs.L0002 := by decide +kernel
 
 noncomputable def locs.L0003 : List Loc :=
   [(.bBitVec_16 .__g1_activity_monitor_offset_implemented)]
+noncomputable def locs.mL0003 : Nat :=
+  mask% [53248]
+theorem locs.wL0003 : locs.mL0003 = maskOf locs.L0003 := by decide +kernel
 
 noncomputable def locs.L0004 : List Loc :=
   [(.bBitVec_32 .CNTP_CTL_S)]
+noncomputable def locs.mL0004 : Nat :=
+  mask% [4434]
+theorem locs.wL0004 : locs.mL0004 = maskOf locs.L0004 := by decide +kernel
 
 noncomputable def locs.L0005 : List Loc :=
   [(.bBitVec_32 .EDESR)]
+noncomputable def locs.mL0005 : Nat :=
+  mask% [4462]
+theorem locs.wL0005 : locs.mL0005 = maskOf locs.L0005 := by decide +kernel
 
 noncomputable def locs.L0006 : List Loc :=
   [(.bBitVec_32 .NMRR_S)]
+noncomputable def locs.mL0006 : Nat :=
+  mask% [4170]
+theorem locs.wL0006 : locs.mL0006 = maskOf locs.L0006 := by decide +kernel
 
 noncomputable def locs.L0007 : List Loc :=
   [(.bBitVec_32 .PRRR_S)]
+noncomputable def locs.mL0007 : Nat :=
+  mask% [4199]
+theorem locs.wL0007 : locs.mL0007 = maskOf locs.L0007 := by decide +kernel
 
 noncomputable def locs.L0008 : List Loc :=
   [(.bBitVec_32 .SCTLR_S)]
+noncomputable def locs.mL0008 : Nat :=
+  mask% [4467]
+theorem locs.wL0008 : locs.mL0008 = maskOf locs.L0008 := by decide +kernel
 
 noncomputable def locs.L0009 : List Loc :=
   [(.bBitVec_32 .__ThisInstr)]
+noncomputable def locs.mL0009 : Nat :=
+  mask% [4496]
+theorem locs.wL0009 : locs.mL0009 = maskOf locs.L0009 := by decide +kernel
 
 noncomputable def locs.L0010 : List Loc :=
   [(.bBitVec_4 .__currentCond)]
+noncomputable def locs.mL0010 : Nat :=
+  mask% [57350]
+theorem locs.wL0010 : locs.mL0010 = maskOf locs.L0010 := by decide +kernel
 
 noncomputable def locs.L0011 : List Loc :=
   [(.bBitVec_64 .ACTLR_EL1)]
+noncomputable def locs.mL0011 : Nat :=
+  mask% [20524]
+theorem locs.wL0011 : locs.mL0011 = maskOf locs.L0011 := by decide +kernel
 
 noncomputable def locs.L0012 : List Loc :=
   [(.bBitVec_64 .ACTLR_EL2)]
+noncomputable def locs.mL0012 : Nat :=
+  mask% [20527]
+theorem locs.wL0012 : locs.mL0012 = maskOf locs.L0012 := by decide +kernel
 
 noncomputable def locs.L0013 : List Loc :=
   [(.bBitVec_64 .ACTLR_EL3)]
+noncomputable def locs.mL0013 : Nat :=
+  mask% [20512]
+theorem locs.wL0013 : locs.mL0013 = maskOf locs.L0013 := by decide +kernel
 
 noncomputable def locs.L0014 : List Loc :=
   [(.bBitVec_64 .AFSR0_EL1)]
+noncomputable def locs.mL0014 : Nat :=
+  mask% [20518]
+theorem locs.wL0014 : locs.mL0014 = maskOf locs.L0014 := by decide +kernel
 
 noncomputable def locs.L0015 : List Loc :=
   [(.bBitVec_64 .AFSR0_EL2)]
+noncomputable def locs.mL0015 : Nat :=
+  mask% [20496]
+theorem locs.wL0015 : locs.mL0015 = maskOf locs.L0015 := by decide +kernel
 
 noncomputable def locs.L0016 : List Loc :=
   [(.bBitVec_64 .AFSR0_EL3)]
+noncomputable def locs.mL0016 : Nat :=
+  mask% [20520]
+theorem locs.wL0016 : locs.mL0016 = maskOf locs.L0016 := by decide +kernel
 
 noncomputable def locs.L0017 : List Loc :=
   [(.bBitVec_64 .AFSR1_EL1)]
+noncomputable def locs.mL0017 : Nat :=
+  mask% [20523]
+theorem locs.wL0017 : locs.mL0017 = maskOf locs.L0017 := by decide +kernel
 
 noncomputable def locs.L0018 : List Loc :=
   [(.bBitVec_64 .AFSR1_EL2)]
+noncomputable def locs.mL0018 : Nat :=
+  mask% [20519]
+theorem locs.wL0018 : locs.mL0018 = maskOf locs.L0018 := by decide +kernel
 
 noncomputable def locs.L0019 : List Loc :=
   [(.bBitVec_64 .AFSR1_EL3)]
+noncomputable def locs.mL0019 : Nat :=
+  mask% [20497]
+theorem locs.wL0019 : locs.mL0019 = maskOf locs.L0019 := by decide +kernel
 
 noncomputable def locs.L0020 : List Loc :=
   [(.bBitVec_64 .AMAIR2_EL3)]
+noncomputable def locs.mL0020 : Nat :=
+  mask% [20498]
+theorem locs.wL0020 : locs.mL0020 = maskOf locs.L0020 := by decide +kernel
 
 noncomputable def locs.L0021 : List Loc :=
   [(.bBitVec_64 .AMAIR_EL1)]
+noncomputable def locs.mL0021 : Nat :=
+  mask% [20507]
+theorem locs.wL0021 : locs.mL0021 = maskOf locs.L0021 := by decide +kernel
 
 noncomputable def locs.L0022 : List Loc :=
   [(.bBitVec_64 .AMAIR_EL2)]
+noncomputable def locs.mL0022 : Nat :=
+  mask% [20511]
+theorem locs.wL0022 : locs.mL0022 = maskOf locs.L0022 := by decide +kernel
 
 noncomputable def locs.L0023 : List Loc :=
   [(.bBitVec_64 .AMAIR_EL3)]
+noncomputable def locs.mL0023 : Nat :=
+  mask% [20510]
+theorem locs.wL0023 : locs.mL0023 = maskOf locs.L0023 := by decide +kernel
 
 noncomputable def locs.L0024 : List Loc :=
   [(.bBitVec_64 .AMCFGR_EL0)]
+noncomputable def locs.mL0024 : Nat :=
+  mask% [20724]
+theorem locs.wL0024 : locs.mL0024 = maskOf locs.L0024 := by decide +kernel
 
 noncomputable def locs.L0025 : List Loc :=
   [(.bBitVec_64 .AMCGCR_EL0)]
+noncomputable def locs.mL0025 : Nat :=
+  mask% [20723]
+theorem locs.wL0025 : locs.mL0025 = maskOf locs.L0025 := by decide +kernel
 
 noncomputable def locs.L0026 : List Loc :=
   [(.bBitVec_64 .AMCNTENCLR0_EL0)]
+noncomputable def locs.mL0026 : Nat :=
+  mask% [20722]
+theorem locs.wL0026 : locs.mL0026 = maskOf locs.L0026 := by decide +kernel
 
 noncomputable def locs.L0027 : List Loc :=
   [(.bBitVec_64 .AMCNTENCLR1_EL0)]
+noncomputable def locs.mL0027 : Nat :=
+  mask% [20721]
+theorem locs.wL0027 : locs.mL0027 = maskOf locs.L0027 := by decide +kernel
 
 noncomputable def locs.L0028 : List Loc :=
   [(.bBitVec_64 .AMCNTENSET0_EL0)]
+noncomputable def locs.mL0028 : Nat :=
+  mask% [20720]
+theorem locs.wL0028 : locs.mL0028 = maskOf locs.L0028 := by decide +kernel
 
 noncomputable def locs.L0029 : List Loc :=
   [(.bBitVec_64 .AMCNTENSET1_EL0)]
+noncomputable def locs.mL0029 : Nat :=
+  mask% [20719]
+theorem locs.wL0029 : locs.mL0029 = maskOf locs.L0029 := by decide +kernel
 
 noncomputable def locs.L0030 : List Loc :=
   [(.bBitVec_64 .AMCR_EL0)]
+noncomputable def locs.mL0030 : Nat :=
+  mask% [20718]
+theorem locs.wL0030 : locs.mL0030 = maskOf locs.L0030 := by decide +kernel
 
 noncomputable def locs.L0031 : List Loc :=
   [(.bBitVec_64 .AMUSERENR_EL0)]
+noncomputable def locs.mL0031 : Nat :=
+  mask% [20717]
+theorem locs.wL0031 : locs.mL0031 = maskOf locs.L0031 := by decide +kernel
 
 noncomputable def locs.L0032 : List Loc :=
   [(.bBitVec_64 .BRBFCR_EL1)]
+noncomputable def locs.mL0032 : Nat :=
+  mask% [20920]
+theorem locs.wL0032 : locs.mL0032 = maskOf locs.L0032 := by decide +kernel
 
 noncomputable def locs.L0033 : List Loc :=
   [(.bBitVec_64 .BRBINFINJ_EL1)]
+noncomputable def locs.mL0033 : Nat :=
+  mask% [20613]
+theorem locs.wL0033 : locs.mL0033 = maskOf locs.L0033 := by decide +kernel
 
 noncomputable def locs.L0034 : List Loc :=
   [(.bBitVec_64 .BRBSRCINJ_EL1)]
+noncomputable def locs.mL0034 : Nat :=
+  mask% [20538]
+theorem locs.wL0034 : locs.mL0034 = maskOf locs.L0034 := by decide +kernel
 
 noncomputable def locs.L0035 : List Loc :=
   [(.bBitVec_64 .BRBTGTINJ_EL1)]
+noncomputable def locs.mL0035 : Nat :=
+  mask% [20537]
+theorem locs.wL0035 : locs.mL0035 = maskOf locs.L0035 := by decide +kernel
 
 noncomputable def locs.L0036 : List Loc :=
   [(.bBitVec_64 .CCSIDR2_EL1)]
+noncomputable def locs.mL0036 : Nat :=
+  mask% [20716]
+theorem locs.wL0036 : locs.mL0036 = maskOf locs.L0036 := by decide +kernel
 
 noncomputable def locs.L0037 : List Loc :=
   [(.bBitVec_64 .CCSIDR_EL1)]
+noncomputable def locs.mL0037 : Nat :=
+  mask% [20715]
+theorem locs.wL0037 : locs.mL0037 = maskOf locs.L0037 := by decide +kernel
 
 noncomputable def locs.L0038 : List Loc :=
   [(.bBitVec_64 .CLIDR_EL1)]
+noncomputable def locs.mL0038 : Nat :=
+  mask% [20838]
+theorem locs.wL0038 : locs.mL0038 = maskOf locs.L0038 := by decide +kernel
 
 noncomputable def locs.L0039 : List Loc :=
   [(.bBitVec_64 .CNTFRQ_EL0)]
+noncomputable def locs.mL0039 : Nat :=
+  mask% [20612]
+theorem locs.wL0039 : locs.mL0039 = maskOf locs.L0039 := by decide +kernel
 
 noncomputable def locs.L0040 : List Loc :=
   [(.bBitVec_64 .CNTHCTL_EL2)]
+noncomputable def locs.mL0040 : Nat :=
+  mask% [20916]
+theorem locs.wL0040 : locs.mL0040 = maskOf locs.L0040 := by decide +kernel
 
 noncomputable def locs.L0041 : List Loc :=
   [(.bBitVec_64 .CNTHPS_CTL_EL2)]
+noncomputable def locs.mL0041 : Nat :=
+  mask% [20818]
+theorem locs.wL0041 : locs.mL0041 = maskOf locs.L0041 := by decide +kernel
 
 noncomputable def locs.L0042 : List Loc :=
   [(.bBitVec_64 .CNTHP_CTL_EL2)]
+noncomputable def locs.mL0042 : Nat :=
+  mask% [20827]
+theorem locs.wL0042 : locs.mL0042 = maskOf locs.L0042 := by decide +kernel
 
 noncomputable def locs.L0043 : List Loc :=
   [(.bBitVec_64 .CNTHP_CVAL_EL2)]
+noncomputable def locs.mL0043 : Nat :=
+  mask% [20826]
+theorem locs.wL0043 : locs.mL0043 = maskOf locs.L0043 := by decide +kernel
 
 noncomputable def locs.L0044 : List Loc :=
   [(.bBitVec_64 .CNTHVS_CTL_EL2)]
+noncomputable def locs.mL0044 : Nat :=
+  mask% [20816]
+theorem locs.wL0044 : locs.mL0044 = maskOf locs.L0044 := by decide +kernel
 
 noncomputable def locs.L0045 : List Loc :=
   [(.bBitVec_64 .CNTHV_CTL_EL2)]
+noncomputable def locs.mL0045 : Nat :=
+  mask% [20814]
+theorem locs.wL0045 : locs.mL0045 = maskOf locs.L0045 := by decide +kernel
 
 noncomputable def locs.L0046 : List Loc :=
   [(.bBitVec_64 .CNTKCTL_EL1)]
+noncomputable def locs.mL0046 : Nat :=
+  mask% [20810]
+theorem locs.wL0046 : locs.mL0046 = maskOf locs.L0046 := by decide +kernel
 
 noncomputable def locs.L0047 : List Loc :=
   [(.bBitVec_64 .CNTPS_CTL_EL1)]
+noncomputable def locs.mL0047 : Nat :=
+  mask% [20812]
+theorem locs.wL0047 : locs.mL0047 = maskOf locs.L0047 := by decide +kernel
 
 noncomputable def locs.L0048 : List Loc :=
   [(.bBitVec_64 .CNTP_CTL_EL0)]
+noncomputable def locs.mL0048 : Nat :=
+  mask% [20824]
+theorem locs.wL0048 : locs.mL0048 = maskOf locs.L0048 := by decide +kernel
 
 noncomputable def locs.L0049 : List Loc :=
   [(.bBitVec_64 .CNTP_CVAL_EL0)]
+noncomputable def locs.mL0049 : Nat :=
+  mask% [20823]
+theorem locs.wL0049 : locs.mL0049 = maskOf locs.L0049 := by decide +kernel
 
 noncomputable def locs.L0050 : List Loc :=
   [(.bBitVec_64 .CNTVOFF_EL2)]
+noncomputable def locs.mL0050 : Nat :=
+  mask% [20917]
+theorem locs.wL0050 : locs.mL0050 = maskOf locs.L0050 := by decide +kernel
 
 noncomputable def locs.L0051 : List Loc :=
   [(.bBitVec_64 .CNTV_CTL_EL0)]
+noncomputable def locs.mL0051 : Nat :=
+  mask% [20820]
+theorem locs.wL0051 : locs.mL0051 = maskOf locs.L0051 := by decide +kernel
 
 noncomputable def locs.L0052 : List Loc :=
   [(.bBitVec_64 .CNTV_CVAL_EL0)]
+noncomputable def locs.mL0052 : Nat :=
+  mask% [20819]
+theorem locs.wL0052 : locs.mL0052 = maskOf locs.L0052 := by decide +kernel
 
 noncomputable def locs.L0053 : List Loc :=
   [(.bBitVec_64 .CONTEXTIDR_EL1)]
+noncomputable def locs.mL0053 : Nat :=
+  mask% [20837]
+theorem locs.wL0053 : locs.mL0053 = maskOf locs.L0053 := by decide +kernel
 
 noncomputable def locs.L0054 : List Loc :=
   [(.bBitVec_64 .CPACR_EL1)]
+noncomputable def locs.mL0054 : Nat :=
+  mask% [20893]
+theorem locs.wL0054 : locs.mL0054 = maskOf locs.L0054 := by decide +kernel
 
 noncomputable def locs.L0055 : List Loc :=
   [(.bBitVec_64 .CPTR_EL2)]
+noncomputable def locs.mL0055 : Nat :=
+  mask% [20892]
+theorem locs.wL0055 : locs.mL0055 = maskOf locs.L0055 := by decide +kernel
 
 noncomputable def locs.L0056 : List Loc :=
   [(.bBitVec_64 .CPTR_EL3)]
+noncomputable def locs.mL0056 : Nat :=
+  mask% [20891]
+theorem locs.wL0056 : locs.mL0056 = maskOf locs.L0056 := by decide +kernel
 
 noncomputable def locs.L0057 : List Loc :=
   [(.bBitVec_64 .CSSELR_EL1)]
+noncomputable def locs.mL0057 : Nat :=
+  mask% [20714]
+theorem locs.wL0057 : locs.mL0057 = maskOf locs.L0057 := by decide +kernel
 
 noncomputable def locs.L0058 : List Loc :=
   [(.bBitVec_64 .CTR_EL0)]
+noncomputable def locs.mL0058 : Nat :=
+  mask% [20937]
+theorem locs.wL0058 : locs.mL0058 = maskOf locs.L0058 := by decide +kernel
 
 noncomputable def locs.L0059 : List Loc :=
   [(.bBitVec_64 .DACR32_EL2)]
+noncomputable def locs.mL0059 : Nat :=
+  mask% [20604]
+theorem locs.wL0059 : locs.mL0059 = maskOf locs.L0059 := by decide +kernel
 
 noncomputable def locs.L0060 : List Loc :=
   [(.bBitVec_64 .DBGAUTHSTATUS_EL1)]
+noncomputable def locs.mL0060 : Nat :=
+  mask% [20713]
+theorem locs.wL0060 : locs.mL0060 = maskOf locs.L0060 := by decide +kernel
 
 noncomputable def locs.L0061 : List Loc :=
   [(.bBitVec_64 .DBGCLAIMCLR_EL1)]
+noncomputable def locs.mL0061 : Nat :=
+  mask% [20712]
+theorem locs.wL0061 : locs.mL0061 = maskOf locs.L0061 := by decide +kernel
 
 noncomputable def locs.L0062 : List Loc :=
   [(.bBitVec_64 .DBGCLAIMSET_EL1)]
+noncomputable def locs.mL0062 : Nat :=
+  mask% [20711]
+theorem locs.wL0062 : locs.mL0062 = maskOf locs.L0062 := by decide +kernel
 
 noncomputable def locs.L0063 : List Loc :=
   [(.bBitVec_64 .DBGDTRTX_EL0)]
+noncomputable def locs.mL0063 : Nat :=
+  mask% [20602]
+theorem locs.wL0063 : locs.mL0063 = maskOf locs.L0063 := by decide +kernel
 
 noncomputable def locs.L0064 : List Loc :=
   [(.bBitVec_64 .DBGPRCR_EL1)]
+noncomputable def locs.mL0064 : Nat :=
+  mask% [20889]
+theorem locs.wL0064 : locs.mL0064 = maskOf locs.L0064 := by decide +kernel
 
 noncomputable def locs.L0065 : List Loc :=
   [(.bBitVec_64 .DBGVCR32_EL2)]
+noncomputable def locs.mL0065 : Nat :=
+  mask% [20707]
+theorem locs.wL0065 : locs.mL0065 = maskOf locs.L0065 := by decide +kernel
 
 noncomputable def locs.L0066 : List Loc :=
   [(.bBitVec_64 .DISR_EL1)]
+noncomputable def locs.mL0066 : Nat :=
+  mask% [20755]
+theorem locs.wL0066 : locs.mL0066 = maskOf locs.L0066 := by decide +kernel
 
 noncomputable def locs.L0067 : List Loc :=
   [(.bBitVec_64 .DLR_EL0)]
+noncomputable def locs.mL0067 : Nat :=
+  mask% [20914]
+theorem locs.wL0067 : locs.mL0067 = maskOf locs.L0067 := by decide +kernel
 
 noncomputable def locs.L0068 : List Loc :=
   [(.bBitVec_64 .DSPSR_EL0)]
+noncomputable def locs.mL0068 : Nat :=
+  mask% [20913]
+theorem locs.wL0068 : locs.mL0068 = maskOf locs.L0068 := by decide +kernel
 
 noncomputable def locs.L0069 : List Loc :=
   [(.bBitVec_64 .ELR_EL2)]
+noncomputable def locs.mL0069 : Nat :=
+  mask% [20869]
+theorem locs.wL0069 : locs.mL0069 = maskOf locs.L0069 := by decide +kernel
 
 noncomputable def locs.L0070 : List Loc :=
   [(.bBitVec_64 .ERRIDR_EL1)]
+noncomputable def locs.mL0070 : Nat :=
+  mask% [20706]
+theorem locs.wL0070 : locs.mL0070 = maskOf locs.L0070 := by decide +kernel
 
 noncomputable def locs.L0071 : List Loc :=
   [(.bBitVec_64 .ERRSELR_EL1)]
+noncomputable def locs.mL0071 : Nat :=
+  mask% [20705]
+theorem locs.wL0071 : locs.mL0071 = maskOf locs.L0071 := by decide +kernel
 
 noncomputable def locs.L0072 : List Loc :=
   [(.bBitVec_64 .ERXADDR_EL1)]
+noncomputable def locs.mL0072 : Nat :=
+  mask% [20491]
+theorem locs.wL0072 : locs.mL0072 = maskOf locs.L0072 := by decide +kernel
 
 noncomputable def locs.L0073 : List Loc :=
   [(.bBitVec_64 .ERXCTLR_EL1)]
+noncomputable def locs.mL0073 : Nat :=
+  mask% [20486]
+theorem locs.wL0073 : locs.mL0073 = maskOf locs.L0073 := by decide +kernel
 
 noncomputable def locs.L0074 : List Loc :=
   [(.bBitVec_64 .ERXMISC0_EL1)]
+noncomputable def locs.mL0074 : Nat :=
+  mask% [20490]
+theorem locs.wL0074 : locs.mL0074 = maskOf locs.L0074 := by decide +kernel
 
 noncomputable def locs.L0075 : List Loc :=
   [(.bBitVec_64 .ERXMISC1_EL1)]
+noncomputable def locs.mL0075 : Nat :=
+  mask% [20487]
+theorem locs.wL0075 : locs.mL0075 = maskOf locs.L0075 := by decide +kernel
 
 noncomputable def locs.L0076 : List Loc :=
   [(.bBitVec_64 .ERXMISC2_EL1)]
+noncomputable def locs.mL0076 : Nat :=
+  mask% [20481]
+theorem locs.wL0076 : locs.mL0076 = maskOf locs.L0076 := by decide +kernel
 
 noncomputable def locs.L0077 : List Loc :=
   [(.bBitVec_64 .ERXMISC3_EL1)]
+noncomputable def locs.mL0077 : Nat :=
+  mask% [20482]
+theorem locs.wL0077 : locs.mL0077 = maskOf locs.L0077 := by decide +kernel
 
 noncomputable def locs.L0078 : List Loc :=
   [(.bBitVec_64 .ERXSTATUS_EL1)]
+noncomputable def locs.mL0078 : Nat :=
+  mask% [20485]
+theorem locs.wL0078 : locs.mL0078 = maskOf locs.L0078 := by decide +kernel
 
 noncomputable def locs.L0080 : List Loc :=
   [(.bBitVec_64 .ESR_EL2)]
+noncomputable def locs.mL0080 : Nat :=
+  mask% [20879]
+theorem locs.wL0080 : locs.mL0080 = maskOf locs.L0080 := by decide +kernel
 
 noncomputable def locs.L0081 : List Loc :=
   [(.bBitVec_64 .ESR_EL3)]
+noncomputable def locs.mL0081 : Nat :=
+  mask% [20878]
+theorem locs.wL0081 : locs.mL0081 = maskOf locs.L0081 := by decide +kernel
 
 noncomputable def locs.L0082 : List Loc :=
   [(.bBitVec_64 .FAR_EL1)]
+noncomputable def locs.mL0082 : Nat :=
+  mask% [20877]
+theorem locs.wL0082 : locs.mL0082 = maskOf locs.L0082 := by decide +kernel
 
 noncomputable def locs.L0083 : List Loc :=
   [(.bBitVec_64 .FAR_EL2)]
+noncomputable def locs.mL0083 : Nat :=
+  mask% [20876]
+theorem locs.wL0083 : locs.mL0083 = maskOf locs.L0083 := by decide +kernel
 
 noncomputable def locs.L0084 : List Loc :=
   [(.bBitVec_64 .FAR_EL3)]
+noncomputable def locs.mL0084 : Nat :=
+  mask% [20875]
+theorem locs.wL0084 : locs.mL0084 = maskOf locs.L0084 := by decide +kernel
 
 noncomputable def locs.L0085 : List Loc :=
   [(.bBitVec_64 .FPEXC32_EL2)]
+noncomputable def locs.mL0085 : Nat :=
+  mask% [20828]
+theorem locs.wL0085 : locs.mL0085 = maskOf locs.L0085 := by decide +kernel
 
 noncomputable def locs.L0086 : List Loc :=
   [(.bBitVec_64 .GCSCR_EL3)]
+noncomputable def locs.mL0086 : Nat :=
+  mask% [20886]
+theorem locs.wL0086 : locs.mL0086 = maskOf locs.L0086 := by decide +kernel
 
 noncomputable def locs.L0087 : List Loc :=
   [(.bBitVec_64 .GCSPR_EL3)]
+noncomputable def locs.mL0087 : Nat :=
+  mask% [20894]
+theorem locs.wL0087 : locs.mL0087 = maskOf locs.L0087 := by decide +kernel
 
 noncomputable def locs.L0088 : List Loc :=
   [(.bBitVec_64 .GPCCR_EL3)]
+noncomputable def locs.mL0088 : Nat :=
+  mask% [20809]
+theorem locs.wL0088 : locs.mL0088 = maskOf locs.L0088 := by decide +kernel
 
 noncomputable def locs.L0089 : List Loc :=
   [(.bBitVec_64 .GPTBR_EL3)]
+noncomputable def locs.mL0089 : Nat :=
+  mask% [20808]
+theorem locs.wL0089 : locs.mL0089 = maskOf locs.L0089 := by decide +kernel
 
 noncomputable def locs.L0090 : List Loc :=
   [(.bBitVec_64 .HACR_EL2)]
+noncomputable def locs.mL0090 : Nat :=
+  mask% [20499]
+theorem locs.wL0090 : locs.mL0090 = maskOf locs.L0090 := by decide +kernel
 
 noncomputable def locs.L0091 : List Loc :=
   [(.bBitVec_64 .HCR_EL2)]
+noncomputable def locs.mL0091 : Nat :=
+  mask% [20939]
+theorem locs.wL0091 : locs.mL0091 = maskOf locs.L0091 := by decide +kernel
 
 noncomputable def locs.L0092 : List Loc :=
   [(.bBitVec_64 .HPFAR_EL2)]
+noncomputable def locs.mL0092 : Nat :=
+  mask% [20874]
+theorem locs.wL0092 : locs.mL0092 = maskOf locs.L0092 := by decide +kernel
 
 noncomputable def locs.L0093 : List Loc :=
   [(.bBitVec_64 .HSTR_EL2)]
+noncomputable def locs.mL0093 : Nat :=
+  mask% [20703]
+theorem locs.wL0093 : locs.mL0093 = maskOf locs.L0093 := by decide +kernel
 
 noncomputable def locs.L0094 : List Loc :=
   [(.bBitVec_64 .HTTBR)]
+noncomputable def locs.mL0094 : Nat :=
+  mask% [20834]
+theorem locs.wL0094 : locs.mL0094 = maskOf locs.L0094 := by decide +kernel
 
 noncomputable def locs.L0095 : List Loc :=
   [(.bBitVec_64 .ICC_ASGI1R_EL1)]
-
-noncomputable def locs.L0096 : List Loc :=
-  [(.bBitVec_64 .ICC_BPR0_EL1)]
-
-noncomputable def locs.L0097 : List Loc :=
-  [(.bBitVec_64 .ICC_BPR1_EL1_NS)]
-
-noncomputable def locs.L0098 : List Loc :=
-  [(.bBitVec_64 .ICC_BPR1_EL1_S)]
-
-noncomputable def locs.L0099 : List Loc :=
-  [(.bBitVec_64 .ICC_CTLR_EL1_NS)]
-
-noncomputable def locs.L0100 : List Loc :=
-  [(.bBitVec_64 .ICC_CTLR_EL1_S)]
-
-noncomputable def locs.L0101 : List Loc :=
-  [(.bBitVec_64 .ICC_DIR_EL1)]
-
-noncomputable def locs.L0102 : List Loc :=
-  [(.bBitVec_64 .ICC_EOIR0_EL1)]
-
-noncomputable def locs.L0103 : List Loc :=
-  [(.bBitVec_64 .ICC_EOIR1_EL1)]
-
-noncomputable def locs.L0104 : List Loc :=
-  [(.bBitVec_64 .ICC_HPPIR0_EL1)]
-
-noncomputable def locs.L0105 : List Loc :=
-  [(.bBitVec_64 .ICC_HPPIR1_EL1)]
-
-noncomputable def locs.L0106 : List Loc :=
-  [(.bBitVec_64 .ICC_IAR0_EL1)]
-
-noncomputable def locs.L0107 : List Loc :=
-  [(.bBitVec_64 .ICC_IAR1_EL1)]
-
-noncomputable def locs.L0108 : List Loc :=
-  [(.bBitVec_64 .ICC_IGRPEN0_EL1)]
-
-noncomputable def locs.L0109 : List Loc :=
-  [(.bBitVec_64 .ICC_IGRPEN1_EL1_NS)]
-
-noncomputable def locs.L0110 : List Loc :=
-  [(.bBitVec_64 .ICC_IGRPEN1_EL1_S)]
-
-noncomputable def locs.L0111 : List Loc :=
-  [(.bBitVec_64 .ICC_PMR_EL1)]
-
-noncomputable def locs.L0112 : List Loc :=
-  [(.bBitVec_64 .ICC_RPR_EL1)]
-
-noncomputable def locs.L0113 : List Loc :=
-  [(.bBitVec_64 .ICC_SGI0R_EL1)]
-
-noncomputable def locs.L0114 : List Loc :=
-  [(.bBitVec_64 .ICC_SGI1R_EL1)]
-
-noncomputable def locs.L0115 : List Loc :=
-  [(.bBitVec_64 .ICC_SRE_EL1_NS)]
-
-noncomputable def locs.L0116 : List Loc :=
-  [(.bBitVec_64 .ICC_SRE_EL1_S)]
-
-noncomputable def locs.L0117 : List Loc :=
-  [(.bBitVec_64 .ICC_SRE_EL2)]
-
-noncomputable def locs.L0118 : List Loc :=
-  [(.bBitVec_64 .ICC_SRE_EL3)]
-
-noncomputable def locs.L0119 : List Loc :=
-  [(.bBitVec_64 .ICH_EISR_EL2)]
-
-noncomputable def locs.L0120 : List Loc :=
-  [(.bBitVec_64 .ICH_ELRSR_EL2)]
-
-noncomputable def locs.L0121 : List Loc :=
-  [(.bBitVec_64 .ICH_HCR_EL2)]
-
-noncomputable def locs.L0122 : List Loc :=
-  [(.bBitVec_64 .ICH_MISR_EL2)]
-
-noncomputable def locs.L0123 : List Loc :=
-  [(.bBitVec_64 .ICH_VMCR_EL2)]
-
-noncomputable def locs.L0124 : List Loc :=
-  [(.bBitVec_64 .ICH_VTR_EL2)]
-
-noncomputable def locs.L0125 : List Loc :=
-  [(.bBitVec_64 .ICV_BPR0_EL1)]
-
-noncomputable def locs.L0126 : List Loc :=
-  [(.bBitVec_64 .ICV_BPR1_EL1)]
-
-noncomputable def locs.L0127 : List Loc :=
-  [(.bBitVec_64 .ICV_CTLR_EL1)]
-
-noncomputable def locs.L0128 : List Loc :=
-  [(.bBitVec_64 .ICV_DIR_EL1)]
-
-noncomputable def locs.L0129 : List Loc :=
-  [(.bBitVec_64 .ICV_EOIR0_EL1)]
-
-noncomputable def locs.L0130 : List Loc :=
-  [(.bBitVec_64 .ICV_EOIR1_EL1)]
-
-noncomputable def locs.L0131 : List Loc :=
-  [(.bBitVec_64 .ICV_HPPIR0_EL1)]
-
-noncomputable def locs.L0132 : List Loc :=
-  [(.bBitVec_64 .ICV_HPPIR1_EL1)]
-
-noncomputable def locs.L0133 : List Loc :=
-  [(.bBitVec_64 .ICV_IAR0_EL1)]
-
-noncomputable def locs.L0134 : List Loc :=
-  [(.bBitVec_64 .ICV_IAR1_EL1)]
-
-noncomputable def locs.L0135 : List Loc :=
-  [(.bBitVec_64 .ICV_IGRPEN0_EL1)]
-
-noncomputable def locs.L0136 : List Loc :=
-  [(.bBitVec_64 .ICV_IGRPEN1_EL1)]
-
-noncomputable def locs.L0137 : List Loc :=
-  [(.bBitVec_64 .ICV_PMR_EL1)]
-
-noncomputable def locs.L0138 : List Loc :=
-  [(.bBitVec_64 .ICV_RPR_EL1)]
-
-noncomputable def locs.L0139 : List Loc :=
-  [(.bBitVec_64 .ID_AFR0_EL1)]
-
-noncomputable def locs.L0140 : List Loc :=
-  [(.bBitVec_64 .ID_DFR0_EL1)]
-
-noncomputable def locs.L0141 : List Loc :=
-  [(.bBitVec_64 .ID_DFR1_EL1)]
-
-noncomputable def locs.L0142 : List Loc :=
-  [(.bBitVec_64 .ID_ISAR0_EL1)]
-
-noncomputable def locs.L0143 : List Loc :=
-  [(.bBitVec_64 .ID_ISAR1_EL1)]
-
-noncomputable def locs.L0144 : List Loc :=
-  [(.bBitVec_64 .ID_ISAR2_EL1)]
-
-noncomputable def locs.L0145 : List Loc :=
-  [(.bBitVec_64 .ID_ISAR3_EL1)]
-
-noncomputable def locs.L0146 : List Loc :=
-  [(.bBitVec_64 .ID_ISAR4_EL1)]
-
-noncomputable def locs.L0147 : List Loc :=
-  [(.bBitVec_64 .ID_ISAR5_EL1)]
-
-noncomputable def locs.L0148 : List Loc :=
-  [(.bBitVec_64 .ID_ISAR6_EL1)]
-
-noncomputable def locs.L0149 : List Loc :=
-  [(.bBitVec_64 .ID_MMFR0_EL1)]
-
-noncomputable def locs.L0150 : List Loc :=
-  [(.bBitVec_64 .ID_MMFR1_EL1)]
-
-noncomputable def locs.L0151 : List Loc :=
-  [(.bBitVec_64 .ID_MMFR2_EL1)]
-
-noncomputable def locs.L0152 : List Loc :=
-  [(.bBitVec_64 .ID_MMFR3_EL1)]
-
-noncomputable def locs.L0153 : List Loc :=
-  [(.bBitVec_64 .ID_MMFR4_EL1)]
-
-noncomputable def locs.L0154 : List Loc :=
-  [(.bBitVec_64 .ID_MMFR5_EL1)]
-
-noncomputable def locs.L0155 : List Loc :=
-  [(.bBitVec_64 .ID_PFR0_EL1)]
-
-noncomputable def locs.L0156 : List Loc :=
-  [(.bBitVec_64 .ID_PFR1_EL1)]
-
-noncomputable def locs.L0157 : List Loc :=
-  [(.bBitVec_64 .ID_PFR2_EL1)]
-
-noncomputable def locs.L0158 : List Loc :=
-  [(.bBitVec_64 .IFSR32_EL2)]
-
-noncomputable def locs.L0159 : List Loc :=
-  [(.bBitVec_64 .ISR_EL1)]
-
-noncomputable def locs.L0160 : List Loc :=
-  [(.bBitVec_64 .MAIR2_EL3)]
-
-noncomputable def locs.L0161 : List Loc :=
-  [(.bBitVec_64 .MAIR_EL1)]
-
-noncomputable def locs.L0162 : List Loc :=
-  [(.bBitVec_64 .MAIR_EL2)]
-
-noncomputable def locs.L0163 : List Loc :=
-  [(.bBitVec_64 .MAIR_EL3)]
-
-noncomputable def locs.L0164 : List Loc :=
-  [(.bBitVec_64 .MDCCINT_EL1)]
-
-noncomputable def locs.L0165 : List Loc :=
-  [(.bBitVec_64 .MDCCSR_EL0)]
-
-noncomputable def locs.L0166 : List Loc :=
-  [(.bBitVec_64 .MDCR_EL2)]
-
-noncomputable def locs.L0167 : List Loc :=
-  [(.bBitVec_64 .MDCR_EL3)]
-
-noncomputable def locs.L0168 : List Loc :=
-  [(.bBitVec_64 .MDRAR_EL1)]
-
-noncomputable def locs.L0169 : List Loc :=
-  [(.bBitVec_64 .MDSCR_EL1)]
-
-noncomputable def locs.L0170 : List Loc :=
-  [(.bBitVec_64 .MDSELR_EL1)]
-
-noncomputable def locs.L0171 : List Loc :=
-  [(.bBitVec_64 .MECID_RL_A_EL3)]
-
-noncomputable def locs.L0172 : List Loc :=
-  [(.bBitVec_64 .MFAR_EL3)]
-
-noncomputable def locs.L0173 : List Loc :=
-  [(.bBitVec_64 .MIDR_EL1)]
-
-noncomputable def locs.L0174 : List Loc :=
-  [(.bBitVec_64 .MPAM2_EL2)]
-
-noncomputable def locs.L0175 : List Loc :=
-  [(.bBitVec_64 .MPAMIDR_EL1)]
-
-noncomputable def locs.L0176 : List Loc :=
-  [(.bBitVec_64 .MPIDR_EL1)]
-
-noncomputable def locs.L0177 : List Loc :=
-  [(.bBitVec_64 .MVFR0_EL1)]
-
-noncomputable def locs.L0178 : List Loc :=
-  [(.bBitVec_64 .MVFR1_EL1)]
-
-noncomputable def locs.L0179 : List Loc :=
-  [(.bBitVec_64 .MVFR2_EL1)]
-
-noncomputable def locs.L0180 : List Loc :=
-  [(.bBitVec_64 .OSDLR_EL1)]
-
-noncomputable def locs.L0181 : List Loc :=
-  [(.bBitVec_64 .OSDTRRX_EL1)]
-
-noncomputable def locs.L0182 : List Loc :=
-  [(.bBitVec_64 .OSDTRTX_EL1)]
-
-noncomputable def locs.L0183 : List Loc :=
-  [(.bBitVec_64 .OSECCR_EL1)]
-
-noncomputable def locs.L0184 : List Loc :=
-  [(.bBitVec_64 .OSLSR_EL1)]
-
-noncomputable def locs.L0185 : List Loc :=
-  [(.bBitVec_64 .PIR_EL3)]
-
-noncomputable def locs.L0186 : List Loc :=
-  [(.bBitVec_64 .PMBSR_EL1)]
-
-noncomputable def locs.L0187 : List Loc :=
-  [(.bBitVec_64 .PMCCFILTR_EL0)]
-
-noncomputable def locs.L0188 : List Loc :=
-  [(.bBitVec_64 .PMCCNTR_EL0)]
-
-noncomputable def locs.L0189 : List Loc :=
-  [(.bBitVec_64 .PMCEID0_EL0)]
-
-noncomputable def locs.L0190 : List Loc :=
-  [(.bBitVec_64 .PMCEID1_EL0)]
-
-noncomputable def locs.L0191 : List Loc :=
-  [(.bBitVec_64 .PMCNTENCLR_EL0)]
-
-noncomputable def locs.L0192 : List Loc :=
-  [(.bBitVec_64 .PMCNTENSET_EL0)]
-
-noncomputable def locs.L0193 : List Loc :=
-  [(.bBitVec_64 .PMCR_EL0)]
-
-noncomputable def locs.L0194 : List Loc :=
-  [(.bBitVec_64 .PMINTENCLR_EL1)]
-
-noncomputable def locs.L0195 : List Loc :=
-  [(.bBitVec_64 .PMINTENSET_EL1)]
-
-noncomputable def locs.L0196 : List Loc :=
-  [(.bBitVec_64 .PMOVSCLR_EL0)]
-
-noncomputable def locs.L0197 : List Loc :=
-  [(.bBitVec_64 .PMOVSSET_EL0)]
-
-noncomputable def locs.L0198 : List Loc :=
-  [(.bBitVec_64 .PMSELR_EL0)]
-
-noncomputable def locs.L0199 : List Loc :=
-  [(.bBitVec_64 .PMSNEVFR_EL1)]
-
-noncomputable def locs.L0200 : List Loc :=
-  [(.bBitVec_64 .PMSSCR_EL1)]
-
-noncomputable def locs.L0201 : List Loc :=
-  [(.bBitVec_64 .PMSWINC_EL0)]
-
-noncomputable def locs.L0202 : List Loc :=
-  [(.bBitVec_64 .PMUSERENR_EL0)]
-
-noncomputable def locs.L0203 : List Loc :=
-  [(.bBitVec_64 .POR_EL3)]
-
-noncomputable def locs.L0204 : List Loc :=
-  [(.bBitVec_64 .RGSR_EL1)]
-
-noncomputable def locs.L0205 : List Loc :=
-  [(.bBitVec_64 .RMR_EL1)]
-
-noncomputable def locs.L0206 : List Loc :=
-  [(.bBitVec_64 .RMR_EL2)]
-
-noncomputable def locs.L0207 : List Loc :=
-  [(.bBitVec_64 .RMR_EL3)]
-
-noncomputable def locs.L0208 : List Loc :=
-  [(.bBitVec_64 .S2POR_EL1)]
-
-noncomputable def locs.L0209 : List Loc :=
-  [(.bBitVec_64 .SCR_EL3)]
-
-noncomputable def locs.L0210 : List Loc :=
-  [(.bBitVec_64 .SCTLR2_EL3)]
-
-noncomputable def locs.L0211 : List Loc :=
-  [(.bBitVec_64 .SCTLR_EL1)]
-
-noncomputable def locs.L0212 : List Loc :=
-  [(.bBitVec_64 .SCTLR_EL2)]
-
-noncomputable def locs.L0213 : List Loc :=
-  [(.bBitVec_64 .SCTLR_EL3)]
-
-noncomputable def locs.L0214 : List Loc :=
-  [(.bBitVec_64 .SCXTNUM_EL3)]
-
-noncomputable def locs.L0215 : List Loc :=
-  [(.bBitVec_64 .SDER32_EL2)]
-
-noncomputable def locs.L0216 : List Loc :=
-  [(.bBitVec_64 .SPESampleEvents)]
-
-noncomputable def locs.L0217 : List Loc :=
-  [(.bBitVec_64 .SPMACCESSR_EL3)]
-
-noncomputable def locs.L0218 : List Loc :=
-  [(.bBitVec_64 .SPSR_EL1)]
-
-noncomputable def locs.L0219 : List Loc :=
-  [(.bBitVec_64 .SPSR_EL2)]
-
-noncomputable def locs.L0220 : List Loc :=
-  [(.bBitVec_64 .TCR_EL1)]
-
-noncomputable def locs.L0221 : List Loc :=
-  [(.bBitVec_64 .TCR_EL2)]
-
-noncomputable def locs.L0222 : List Loc :=
-  [(.bBitVec_64 .TCR_EL3)]
-
-noncomputable def locs.L0223 : List Loc :=
-  [(.bBitVec_64 .TFSR_EL3)]
-
-noncomputable def locs.L0224 : List Loc :=
-  [(.bBitVec_64 .TPIDRRO_EL0)]
-
-noncomputable def locs.L0225 : List Loc :=
-  [(.bBitVec_64 .TPIDR_EL0)]
-
-noncomputable def locs.L0226 : List Loc :=
-  [(.bBitVec_64 .TPIDR_EL1)]
-
-noncomputable def locs.L0227 : List Loc :=
-  [(.bBitVec_64 .TPIDR_EL2)]
-
-noncomputable def locs.L0228 : List Loc :=
-  [(.bBitVec_64 .TPIDR_EL3)]
-
-noncomputable def locs.L0229 : List Loc :=
-  [(.bBitVec_64 .TRFCR_EL1)]
-
-noncomputable def locs.L0230 : List Loc :=
-  [(.bBitVec_64 .TRFCR_EL2)]
-
-noncomputable def locs.L0231 : List Loc :=
-  [(.bBitVec_64 .TTBR0_EL3)]
-
-noncomputable def locs.L0232 : List Loc :=
-  [(.bBitVec_64 .VBAR_EL1)]
-
-noncomputable def locs.L0233 : List Loc :=
-  [(.bBitVec_64 .VBAR_EL2)]
-
-noncomputable def locs.L0234 : List Loc :=
-  [(.bBitVec_64 .VBAR_EL3)]
-
-noncomputable def locs.L0235 : List Loc :=
-  [(.bBitVec_64 .VDISR_EL2)]
-
-noncomputable def locs.L0236 : List Loc :=
-  [(.bBitVec_64 .VMPIDR_EL2)]
-
-noncomputable def locs.L0237 : List Loc :=
-  [(.bBitVec_64 .VPIDR_EL2)]
-
-noncomputable def locs.L0238 : List Loc :=
-  [(.bBitVec_64 .VSESR_EL2)]
-
-noncomputable def locs.L0239 : List Loc :=
-  [(.bBitVec_64 .VTCR_EL2)]
-
-noncomputable def locs.L0240 : List Loc :=
-  [(.bBitVec_64 .VTTBR)]
-
-noncomputable def locs.L0241 : List Loc :=
-  [(.bBitVec_8 .SPESampleSubclass)]
-
-noncomputable def locs.L0243 : List Loc :=
-  [(.bBool .__last_branch_valid)]
-
-noncomputable def locs.L0244 : List Loc :=
-  [(.bInt .__clock_divider)]
-
-noncomputable def locs.L0245 : List Loc :=
-  [(.bInt .__cycle_count)]
-
-noncomputable def locs.L0246 : List Loc :=
-  [(.bInt .__last_cycle_count)]
-
-noncomputable def locs.L0247 : List Loc :=
-  [(.bInt .__max_implemented_smeveclen)]
-
-noncomputable def locs.L0248 : List Loc :=
-  [(.bOption_InterruptID .__GIC_Active)]
-
-noncomputable def locs.L0249 : List Loc :=
-  [(.bOption_InterruptID .__GIC_Pending)]
-
-noncomputable def locs.L0250 : List Loc :=
-  [(.bSignal .DBGEN)]
-
-noncomputable def locs.L0251 : List Loc :=
-  [(.bVector_BitVec_64_16 .AMEVCNTR1_EL0)]
-
-noncomputable def locs.L0252 : List Loc :=
-  [(.bVector_BitVec_64_16 .AMEVTYPER1_EL0)]
-
-noncomputable def locs.L0253 : List Loc :=
-  [(.bVector_BitVec_64_32 ._Dclone)]
-
-noncomputable def locs.L0254 : List Loc :=
-  [(.bVector_Bool_32 .SPESampleCounterPending)]
-
-noncomputable def locs.L0255 : List Loc :=
-  [(.field .BTypeCompatible)]
-
-noncomputable def locs.L0256 : List Loc :=
-  [(.field .BTypeNext)]
-
-noncomputable def locs.L0257 : List Loc :=
-  [(.field .Branchtypetaken)]
-
-noncomputable def locs.L0258 : List Loc :=
-  [(.field .FPCR)]
-
-noncomputable def locs.L0260 : List Loc :=
-  [(.field .PMUEventAccumulator)]
-
-noncomputable def locs.L0261 : List Loc :=
-  [(.field .PMULastThresholdValue)]
-
-noncomputable def locs.L0262 : List Loc :=
-  [(.field .PhysicalCount)]
-
-noncomputable def locs.L0263 : List Loc :=
-  [(.field .RC)]
-
-noncomputable def locs.L0264 : List Loc :=
-  [(.field .SPERecordData)]
-
-noncomputable def locs.L0265 : List Loc :=
-  [(.field .SP_EL0)]
-
-noncomputable def locs.L0266 : List Loc :=
-  [(.field .SP_EL2)]
-
-noncomputable def locs.L0267 : List Loc :=
-  [(.field .TSTATE)]
-
-noncomputable def locs.L0268 : List Loc :=
-  [(.field .VariantImplemented)]
-
-noncomputable def locs.L0269 : List Loc :=
-  [(.field ._FFR)]
-
-noncomputable def locs.L0270 : List Loc :=
-  [(.field ._PC)]
-
-noncomputable def locs.L0271 : List Loc :=
-  [(.field ._ZA)]
-
-noncomputable def locs.L0272 : List Loc :=
-  [(.field ._ZT0)]
-
-noncomputable def locs.L0273 : List Loc :=
-  [(.field .__ThisInstrEnc)]
-
-noncomputable def locs.L0274 : List Loc :=
-  [(.field .__emulator_termination_opcode)]
-
-noncomputable def locs.L0275 : List Loc :=
-  [(.bBitVec_128 ._TTBR0_EL2), (.bBitVec_64 .HTTBR)]
-
-noncomputable def locs.L0276 : List Loc :=
-  [(.bBitVec_128 ._VTTBR_EL2), (.bBitVec_64 .VTTBR)]
-
-noncomputable def locs.L0279 : List Loc :=
-  [(.bBitVec_32 ._ACTLR2_NS), (.bBitVec_64 .ACTLR_EL1)]
-
-noncomputable def locs.L0280 : List Loc :=
-  [(.bBitVec_32 ._ACTLR_NS), (.bBitVec_64 .ACTLR_EL1)]
-
-noncomputable def locs.L0281 : List Loc :=
-  [(.bBitVec_32 ._ADFSR_NS), (.bBitVec_64 .AFSR0_EL1)]
-
-noncomputable def locs.L0282 : List Loc :=
-  [(.bBitVec_32 ._AIDR), (.bBitVec_64 .AIDR_EL1)]
-
-noncomputable def locs.L0283 : List Loc :=
-  [(.bBitVec_32 ._AIFSR_NS), (.bBitVec_64 .AFSR1_EL1)]
-
-noncomputable def locs.L0284 : List Loc :=
-  [(.bBitVec_32 ._AMAIR0_NS), (.bBitVec_64 .AMAIR_EL1)]
-
-noncomputable def locs.L0285 : List Loc :=
-  [(.bBitVec_32 ._AMAIR1_NS), (.bBitVec_64 .AMAIR_EL1)]
-
-noncomputable def locs.L0286 : List Loc :=
-  [(.bBitVec_32 ._AMCFGR), (.bBitVec_64 .AMCFGR_EL0)]
-
-noncomputable def locs.L0287 : List Loc :=
-  [(.bBitVec_32 ._AMCGCR), (.bBitVec_64 .AMCGCR_EL0)]
-
-noncomputable def locs.L0288 : List Loc :=
-  [(.bBitVec_32 ._AMCNTENCLR0), (.bBitVec_64 .AMCNTENCLR0_EL0)]
-
-noncomputable def locs.L0289 : List Loc :=
-  [(.bBitVec_32 ._AMCNTENCLR1), (.bBitVec_64 .AMCNTENCLR1_EL0)]
-
-noncomputable def locs.L0290 : List Loc :=
-  [(.bBitVec_32 ._AMCNTENSET0), (.bBitVec_64 .AMCNTENSET0_EL0)]
-
-noncomputable def locs.L0291 : List Loc :=
-  [(.bBitVec_32 ._AMCNTENSET1), (.bBitVec_64 .AMCNTENSET1_EL0)]
-
-noncomputable def locs.L0292 : List Loc :=
-  [(.bBitVec_32 ._AMCR), (.bBitVec_64 .AMCR_EL0)]
-
-noncomputable def locs.L0293 : List Loc :=
-  [(.bBitVec_32 ._AMUSERENR), (.bBitVec_64 .AMUSERENR_EL0)]
-
-noncomputable def locs.L0294 : List Loc :=
-  [(.bBitVec_32 ._CCSIDR), (.bBitVec_64 .CCSIDR_EL1)]
-
-noncomputable def locs.L0295 : List Loc :=
-  [(.bBitVec_32 ._CCSIDR2), (.bBitVec_64 .CCSIDR2_EL1)]
-
-noncomputable def locs.L0296 : List Loc :=
-  [(.bBitVec_32 ._CLIDR), (.bBitVec_64 .CLIDR_EL1)]
-
-noncomputable def locs.L0297 : List Loc :=
-  [(.bBitVec_32 ._CNTFRQ), (.bBitVec_64 .CNTFRQ_EL0)]
-
-noncomputable def locs.L0298 : List Loc :=
-  [(.bBitVec_32 ._CNTHCTL), (.bBitVec_64 .CNTHCTL_EL2)]
-
-noncomputable def locs.L0299 : List Loc :=
-  [(.bBitVec_32 ._CNTHPS_CTL), (.bBitVec_64 .CNTHPS_CTL_EL2)]
-
-noncomputable def locs.L0300 : List Loc :=
-  [(.bBitVec_32 ._CNTHP_CTL), (.bBitVec_64 .CNTHP_CTL_EL2)]
-
-noncomputable def locs.L0301 : List Loc :=
-  [(.bBitVec_32 ._CNTHVS_CTL), (.bBitVec_64 .CNTHVS_CTL_EL2)]
-
-noncomputable def locs.L0302 : List Loc :=
-  [(.bBitVec_32 ._CNTHV_CTL), (.bBitVec_64 .CNTHV_CTL_EL2)]
-
-noncomputable def locs.L0303 : List Loc :=
-  [(.bBitVec_32 ._CNTKCTL), (.bBitVec_64 .CNTKCTL_EL1)]
-
-noncomputable def locs.L0304 : List Loc :=
-  [(.bBitVec_32 ._CNTP_CTL_NS), (.bBitVec_64 .CNTP_CTL_EL0)]
-
-noncomputable def locs.L0305 : List Loc :=
-  [(.bBitVec_32 ._CNTV_CTL), (.bBitVec_64 .CNTV_CTL_EL0)]
-
-noncomputable def locs.L0306 : List Loc :=
-  [(.bBitVec_32 ._CONTEXTIDR_NS), (.bBitVec_64 .CONTEXTIDR_EL1)]
-
-noncomputable def locs.L0307 : List Loc :=
-  [(.bBitVec_32 ._CPACR), (.bBitVec_64 .CPACR_EL1)]
-
-noncomputable def locs.L0308 : List Loc :=
-  [(.bBitVec_32 ._CSSELR_NS), (.bBitVec_64 .CSSELR_EL1)]
-
-noncomputable def locs.L0309 : List Loc :=
-  [(.bBitVec_32 ._CTR), (.bBitVec_64 .CTR_EL0)]
-
-noncomputable def locs.L0310 : List Loc :=
-  [(.bBitVec_32 ._DACR_NS), (.bBitVec_64 .DACR32_EL2)]
-
-noncomputable def locs.L0311 : List Loc :=
-  [(.bBitVec_32 ._DBGAUTHSTATUS), (.bBitVec_64 .DBGAUTHSTATUS_EL1)]
-
-noncomputable def locs.L0312 : List Loc :=
-  [(.bBitVec_32 ._DBGCLAIMCLR), (.bBitVec_64 .DBGCLAIMCLR_EL1)]
-
-noncomputable def locs.L0313 : List Loc :=
-  [(.bBitVec_32 ._DBGCLAIMSET), (.bBitVec_64 .DBGCLAIMSET_EL1)]
-
-noncomputable def locs.L0314 : List Loc :=
-  [(.bBitVec_32 ._DBGDCCINT), (.bBitVec_64 .MDCCINT_EL1)]
-
-noncomputable def locs.L0315 : List Loc :=
-  [(.bBitVec_32 ._DBGDTRRXext), (.bBitVec_64 .OSDTRRX_EL1)]
-
-noncomputable def locs.L0316 : List Loc :=
-  [(.bBitVec_32 ._DBGDTRRXint), (.bBitVec_64 .DBGDTRRX_EL0)]
-
-noncomputable def locs.L0317 : List Loc :=
-  [(.bBitVec_32 ._DBGDTRTXext), (.bBitVec_64 .OSDTRTX_EL1)]
-
-noncomputable def locs.L0318 : List Loc :=
-  [(.bBitVec_32 ._DBGOSDLR), (.bBitVec_64 .OSDLR_EL1)]
-
-noncomputable def locs.L0319 : List Loc :=
-  [(.bBitVec_32 ._DBGOSECCR), (.bBitVec_64 .OSECCR_EL1)]
-
-noncomputable def locs.L0320 : List Loc :=
-  [(.bBitVec_32 ._DBGOSLSR), (.bBitVec_64 .OSLSR_EL1)]
-
-noncomputable def locs.L0321 : List Loc :=
-  [(.bBitVec_32 ._DBGPRCR), (.bBitVec_64 .DBGPRCR_EL1)]
-
-noncomputable def locs.L0322 : List Loc :=
-  [(.bBitVec_32 ._DBGVCR), (.bBitVec_64 .DBGVCR32_EL2)]
-
-noncomputable def locs.L0323 : List Loc :=
-  [(.bBitVec_32 ._DFAR_NS), (.bBitVec_64 .FAR_EL1)]
-
-noncomputable def locs.L0324 : List Loc :=
-  [(.bBitVec_32 ._DFSR_NS), (.bBitVec_64 .ESR_EL1)]
-
-noncomputable def locs.L0325 : List Loc :=
-  [(.bBitVec_32 ._DISR), (.bBitVec_64 .DISR_EL1)]
-
-noncomputable def locs.L0326 : List Loc :=
-  [(.bBitVec_32 ._DLR), (.bBitVec_64 .DLR_EL0)]
-
-noncomputable def locs.L0327 : List Loc :=
-  [(.bBitVec_32 ._DSPSR), (.bBitVec_64 .DSPSR_EL0)]
-
-noncomputable def locs.L0328 : List Loc :=
-  [(.bBitVec_32 ._DSPSR2), (.bBitVec_64 .DSPSR_EL0)]
-
-noncomputable def locs.L0329 : List Loc :=
-  [(.bBitVec_32 ._EDECCR), (.bBitVec_64 .OSECCR_EL1)]
-
-noncomputable def locs.L0330 : List Loc :=
-  [(.bBitVec_32 ._EDSCR), (.bBitVec_64 .MDCCSR_EL0)]
-
-noncomputable def locs.L0331 : List Loc :=
-  [(.bBitVec_32 ._EDSCR2), (.bBitVec_64 .MDSCR_EL1)]
-
-noncomputable def locs.L0332 : List Loc :=
-  [(.bBitVec_32 ._ELR_hyp), (.bBitVec_64 .ELR_EL2)]
-
-noncomputable def locs.L0333 : List Loc :=
-  [(.bBitVec_32 ._ERRIDR), (.bBitVec_64 .ERRIDR_EL1)]
-
-noncomputable def locs.L0334 : List Loc :=
-  [(.bBitVec_32 ._ERRSELR), (.bBitVec_64 .ERRSELR_EL1)]
-
-noncomputable def locs.L0335 : List Loc :=
-  [(.bBitVec_32 ._ERXADDR), (.bBitVec_64 .ERXADDR_EL1)]
-
-noncomputable def locs.L0336 : List Loc :=
-  [(.bBitVec_32 ._ERXADDR2), (.bBitVec_64 .ERXADDR_EL1)]
-
-noncomputable def locs.L0337 : List Loc :=
-  [(.bBitVec_32 ._ERXCTLR), (.bBitVec_64 .ERXCTLR_EL1)]
-
-noncomputable def locs.L0338 : List Loc :=
-  [(.bBitVec_32 ._ERXCTLR2), (.bBitVec_64 .ERXCTLR_EL1)]
-
-noncomputable def locs.L0339 : List Loc :=
-  [(.bBitVec_32 ._ERXFR), (.bBitVec_64 .ERXFR_EL1)]
-
-noncomputable def locs.L0340 : List Loc :=
-  [(.bBitVec_32 ._ERXFR2), (.bBitVec_64 .ERXFR_EL1)]
-
-noncomputable def locs.L0341 : List Loc :=
-  [(.bBitVec_32 ._ERXMISC0), (.bBitVec_64 .ERXMISC0_EL1)]
-
-noncomputable def locs.L0342 : List Loc :=
-  [(.bBitVec_32 ._ERXMISC1), (.bBitVec_64 .ERXMISC0_EL1)]
-
-noncomputable def locs.L0343 : List Loc :=
-  [(.bBitVec_32 ._ERXMISC2), (.bBitVec_64 .ERXMISC1_EL1)]
-
-noncomputable def locs.L0344 : List Loc :=
-  [(.bBitVec_32 ._ERXMISC3), (.bBitVec_64 .ERXMISC1_EL1)]
-
-noncomputable def locs.L0345 : List Loc :=
-  [(.bBitVec_32 ._ERXMISC4), (.bBitVec_64 .ERXMISC2_EL1)]
-
-noncomputable def locs.L0346 : List Loc :=
-  [(.bBitVec_32 ._ERXMISC5), (.bBitVec_64 .ERXMISC2_EL1)]
-
-noncomputable def locs.L0347 : List Loc :=
-  [(.bBitVec_32 ._ERXMISC6), (.bBitVec_64 .ERXMISC3_EL1)]
-
-noncomputable def locs.L0348 : List Loc :=
-  [(.bBitVec_32 ._ERXMISC7), (.bBitVec_64 .ERXMISC3_EL1)]
-
-noncomputable def locs.L0349 : List Loc :=
-  [(.bBitVec_32 ._ERXSTATUS), (.bBitVec_64 .ERXSTATUS_EL1)]
-
-noncomputable def locs.L0350 : List Loc :=
-  [(.bBitVec_32 ._FPEXC), (.bBitVec_64 .FPEXC32_EL2)]
-
-noncomputable def locs.L0351 : List Loc :=
-  [(.bBitVec_32 ._HACR), (.bBitVec_64 .HACR_EL2)]
-
-noncomputable def locs.L0352 : List Loc :=
-  [(.bBitVec_32 ._HACTLR), (.bBitVec_64 .ACTLR_EL2)]
-
-noncomputable def locs.L0353 : List Loc :=
-  [(.bBitVec_32 ._HACTLR2), (.bBitVec_64 .ACTLR_EL2)]
-
-noncomputable def locs.L0354 : List Loc :=
-  [(.bBitVec_32 ._HADFSR), (.bBitVec_64 .AFSR0_EL2)]
-
-noncomputable def locs.L0355 : List Loc :=
-  [(.bBitVec_32 ._HAIFSR), (.bBitVec_64 .AFSR1_EL2)]
-
-noncomputable def locs.L0356 : List Loc :=
-  [(.bBitVec_32 ._HAMAIR0), (.bBitVec_64 .AMAIR_EL2)]
-
-noncomputable def locs.L0357 : List Loc :=
-  [(.bBitVec_32 ._HAMAIR1), (.bBitVec_64 .AMAIR_EL2)]
-
-noncomputable def locs.L0358 : List Loc :=
-  [(.bBitVec_32 ._HCPTR), (.bBitVec_64 .CPTR_EL2)]
-
-noncomputable def locs.L0359 : List Loc :=
-  [(.bBitVec_32 ._HCR), (.bBitVec_64 .HCR_EL2)]
-
-noncomputable def locs.L0360 : List Loc :=
-  [(.bBitVec_32 ._HCR2), (.bBitVec_64 .HCR_EL2)]
-
-noncomputable def locs.L0361 : List Loc :=
-  [(.bBitVec_32 ._HDCR), (.bBitVec_64 .MDCR_EL2)]
-
-noncomputable def locs.L0362 : List Loc :=
-  [(.bBitVec_32 ._HDFAR), (.bBitVec_64 .FAR_EL2)]
-
-noncomputable def locs.L0363 : List Loc :=
-  [(.bBitVec_32 ._HIFAR), (.bBitVec_64 .FAR_EL2)]
-
-noncomputable def locs.L0364 : List Loc :=
-  [(.bBitVec_32 ._HMAIR0), (.bBitVec_64 .MAIR_EL2)]
-
-noncomputable def locs.L0365 : List Loc :=
-  [(.bBitVec_32 ._HMAIR1), (.bBitVec_64 .MAIR_EL2)]
-
-noncomputable def locs.L0366 : List Loc :=
-  [(.bBitVec_32 ._HPFAR), (.bBitVec_64 .HPFAR_EL2)]
-
-noncomputable def locs.L0367 : List Loc :=
-  [(.bBitVec_32 ._HRMR), (.bBitVec_64 .RMR_EL2)]
-
-noncomputable def locs.L0368 : List Loc :=
-  [(.bBitVec_32 ._HSCTLR), (.bBitVec_64 .SCTLR_EL2)]
-
-noncomputable def locs.L0369 : List Loc :=
-  [(.bBitVec_32 ._HSR), (.bBitVec_64 .ESR_EL2)]
-
-noncomputable def locs.L0370 : List Loc :=
-  [(.bBitVec_32 ._HSTR), (.bBitVec_64 .HSTR_EL2)]
-
-noncomputable def locs.L0371 : List Loc :=
-  [(.bBitVec_32 ._HTCR), (.bBitVec_64 .TCR_EL2)]
-
-noncomputable def locs.L0372 : List Loc :=
-  [(.bBitVec_32 ._HTPIDR), (.bBitVec_64 .TPIDR_EL2)]
-
-noncomputable def locs.L0373 : List Loc :=
-  [(.bBitVec_32 ._HTRFCR), (.bBitVec_64 .TRFCR_EL2)]
-
-noncomputable def locs.L0374 : List Loc :=
-  [(.bBitVec_32 ._HVBAR), (.bBitVec_64 .VBAR_EL2)]
-
-noncomputable def locs.L0375 : List Loc :=
-  [(.bBitVec_32 ._ICC_BPR0), (.bBitVec_64 .ICC_BPR0_EL1)]
-
-noncomputable def locs.L0376 : List Loc :=
-  [(.bBitVec_32 ._ICC_BPR1_NS), (.bBitVec_64 .ICC_BPR1_EL1_NS)]
-
-noncomputable def locs.L0377 : List Loc :=
-  [(.bBitVec_32 ._ICC_BPR1_S), (.bBitVec_64 .ICC_BPR1_EL1_S)]
-
-noncomputable def locs.L0378 : List Loc :=
-  [(.bBitVec_32 ._ICC_CTLR_NS), (.bBitVec_64 .ICC_CTLR_EL1_NS)]
-
-noncomputable def locs.L0379 : List Loc :=
-  [(.bBitVec_32 ._ICC_CTLR_S), (.bBitVec_64 .ICC_CTLR_EL1_S)]
-
-noncomputable def locs.L0380 : List Loc :=
-  [(.bBitVec_32 ._ICC_DIR), (.bBitVec_64 .ICC_DIR_EL1)]
-
-noncomputable def locs.L0381 : List Loc :=
-  [(.bBitVec_32 ._ICC_EOIR0), (.bBitVec_64 .ICC_EOIR0_EL1)]
-
-noncomputable def locs.L0382 : List Loc :=
-  [(.bBitVec_32 ._ICC_EOIR1), (.bBitVec_64 .ICC_EOIR1_EL1)]
-
-noncomputable def locs.L0383 : List Loc :=
-  [(.bBitVec_32 ._ICC_HPPIR0), (.bBitVec_64 .ICC_HPPIR0_EL1)]
-
-noncomputable def locs.L0384 : List Loc :=
-  [(.bBitVec_32 ._ICC_HPPIR1), (.bBitVec_64 .ICC_HPPIR1_EL1)]
-
-noncomputable def locs.L0385 : List Loc :=
-  [(.bBitVec_32 ._ICC_HSRE), (.bBitVec_64 .ICC_SRE_EL2)]
-
-noncomputable def locs.L0386 : List Loc :=
-  [(.bBitVec_32 ._ICC_IAR0), (.bBitVec_64 .ICC_IAR0_EL1)]
-
-noncomputable def locs.L0387 : List Loc :=
-  [(.bBitVec_32 ._ICC_IAR1), (.bBitVec_64 .ICC_IAR1_EL1)]
-
-noncomputable def locs.L0388 : List Loc :=
-  [(.bBitVec_32 ._ICC_IGRPEN0), (.bBitVec_64 .ICC_IGRPEN0_EL1)]
-
-noncomputable def locs.L0389 : List Loc :=
-  [(.bBitVec_32 ._ICC_IGRPEN1_NS), (.bBitVec_64 .ICC_IGRPEN1_EL1_NS)]
-
-noncomputable def locs.L0390 : List Loc :=
-  [(.bBitVec_32 ._ICC_IGRPEN1_S), (.bBitVec_64 .ICC_IGRPEN1_EL1_S)]
-
-noncomputable def locs.L0391 : List Loc :=
-  [(.bBitVec_32 ._ICC_PMR), (.bBitVec_64 .ICC_PMR_EL1)]
-
-noncomputable def locs.L0392 : List Loc :=
-  [(.bBitVec_32 ._ICC_RPR), (.bBitVec_64 .ICC_RPR_EL1)]
-
-noncomputable def locs.L0393 : List Loc :=
-  [(.bBitVec_32 ._ICC_SRE_NS), (.bBitVec_64 .ICC_SRE_EL1_NS)]
-
-noncomputable def locs.L0394 : List Loc :=
-  [(.bBitVec_32 ._ICC_SRE_S), (.bBitVec_64 .ICC_SRE_EL1_S)]
-
-noncomputable def locs.L0395 : List Loc :=
-  [(.bBitVec_32 ._ICH_EISR), (.bBitVec_64 .ICH_EISR_EL2)]
-
-noncomputable def locs.L0396 : List Loc :=
-  [(.bBitVec_32 ._ICH_ELRSR), (.bBitVec_64 .ICH_ELRSR_EL2)]
-
-noncomputable def locs.L0397 : List Loc :=
-  [(.bBitVec_32 ._ICH_HCR), (.bBitVec_64 .ICH_HCR_EL2)]
-
-noncomputable def locs.L0398 : List Loc :=
-  [(.bBitVec_32 ._ICH_MISR), (.bBitVec_64 .ICH_MISR_EL2)]
-
-noncomputable def locs.L0399 : List Loc :=
-  [(.bBitVec_32 ._ICH_VMCR), (.bBitVec_64 .ICH_VMCR_EL2)]
-
-noncomputable def locs.L0400 : List Loc :=
-  [(.bBitVec_32 ._ICH_VTR), (.bBitVec_64 .ICH_VTR_EL2)]
-
-noncomputable def locs.L0401 : List Loc :=
-  [(.bBitVec_32 ._ICV_BPR0), (.bBitVec_64 .ICV_BPR0_EL1)]
-
-noncomputable def locs.L0402 : List Loc :=
-  [(.bBitVec_32 ._ICV_BPR1), (.bBitVec_64 .ICV_BPR1_EL1)]
-
-noncomputable def locs.L0403 : List Loc :=
-  [(.bBitVec_32 ._ICV_CTLR), (.bBitVec_64 .ICV_CTLR_EL1)]
-
-noncomputable def locs.L0404 : List Loc :=
-  [(.bBitVec_32 ._ICV_DIR), (.bBitVec_64 .ICV_DIR_EL1)]
-
-noncomputable def locs.L0405 : List Loc :=
-  [(.bBitVec_32 ._ICV_EOIR0), (.bBitVec_64 .ICV_EOIR0_EL1)]
-
-noncomputable def locs.L0406 : List Loc :=
-  [(.bBitVec_32 ._ICV_EOIR1), (.bBitVec_64 .ICV_EOIR1_EL1)]
-
-noncomputable def locs.L0407 : List Loc :=
-  [(.bBitVec_32 ._ICV_HPPIR0), (.bBitVec_64 .ICV_HPPIR0_EL1)]
-
-noncomputable def locs.L0408 : List Loc :=
-  [(.bBitVec_32 ._ICV_HPPIR1), (.bBitVec_64 .ICV_HPPIR1_EL1)]
-
-noncomputable def locs.L0409 : List Loc :=
-  [(.bBitVec_32 ._ICV_IAR0), (.bBitVec_64 .ICV_IAR0_EL1)]
-
-noncomputable def locs.L0410 : List Loc :=
-  [(.bBitVec_32 ._ICV_IAR1), (.bBitVec_64 .ICV_IAR1_EL1)]
-
-noncomputable def locs.L0411 : List Loc :=
-  [(.bBitVec_32 ._ICV_IGRPEN0), (.bBitVec_64 .ICV_IGRPEN0_EL1)]
-
-noncomputable def locs.L0412 : List Loc :=
-  [(.bBitVec_32 ._ICV_IGRPEN1), (.bBitVec_64 .ICV_IGRPEN1_EL1)]
-
-noncomputable def locs.L0413 : List Loc :=
-  [(.bBitVec_32 ._ICV_PMR), (.bBitVec_64 .ICV_PMR_EL1)]
-
-noncomputable def locs.L0414 : List Loc :=
-  [(.bBitVec_32 ._ICV_RPR), (.bBitVec_64 .ICV_RPR_EL1)]
-
-noncomputable def locs.L0415 : List Loc :=
-  [(.bBitVec_32 ._ID_AFR0), (.bBitVec_64 .ID_AFR0_EL1)]
-
-noncomputable def locs.L0416 : List Loc :=
-  [(.bBitVec_32 ._ID_DFR0), (.bBitVec_64 .ID_DFR0_EL1)]
-
-noncomputable def locs.L0417 : List Loc :=
-  [(.bBitVec_32 ._ID_DFR1), (.bBitVec_64 .ID_DFR1_EL1)]
-
-noncomputable def locs.L0418 : List Loc :=
-  [(.bBitVec_32 ._ID_ISAR0), (.bBitVec_64 .ID_ISAR0_EL1)]
-
-noncomputable def locs.L0419 : List Loc :=
-  [(.bBitVec_32 ._ID_ISAR1), (.bBitVec_64 .ID_ISAR1_EL1)]
-
-noncomputable def locs.L0420 : List Loc :=
-  [(.bBitVec_32 ._ID_ISAR2), (.bBitVec_64 .ID_ISAR2_EL1)]
-
-noncomputable def locs.L0421 : List Loc :=
-  [(.bBitVec_32 ._ID_ISAR3), (.bBitVec_64 .ID_ISAR3_EL1)]
-
-noncomputable def locs.L0422 : List Loc :=
-  [(.bBitVec_32 ._ID_ISAR4), (.bBitVec_64 .ID_ISAR4_EL1)]
-
-noncomputable def locs.L0423 : List Loc :=
-  [(.bBitVec_32 ._ID_ISAR5), (.bBitVec_64 .ID_ISAR5_EL1)]
-
-noncomputable def locs.L0424 : List Loc :=
-  [(.bBitVec_32 ._ID_ISAR6), (.bBitVec_64 .ID_ISAR6_EL1)]
-
-noncomputable def locs.L0425 : List Loc :=
-  [(.bBitVec_32 ._ID_MMFR0), (.bBitVec_64 .ID_MMFR0_EL1)]
-
-noncomputable def locs.L0426 : List Loc :=
-  [(.bBitVec_32 ._ID_MMFR1), (.bBitVec_64 .ID_MMFR1_EL1)]
-
-noncomputable def locs.L0427 : List Loc :=
-  [(.bBitVec_32 ._ID_MMFR2), (.bBitVec_64 .ID_MMFR2_EL1)]
-
-noncomputable def locs.L0428 : List Loc :=
-  [(.bBitVec_32 ._ID_MMFR3), (.bBitVec_64 .ID_MMFR3_EL1)]
-
-noncomputable def locs.L0429 : List Loc :=
-  [(.bBitVec_32 ._ID_MMFR4), (.bBitVec_64 .ID_MMFR4_EL1)]
-
-noncomputable def locs.L0430 : List Loc :=
-  [(.bBitVec_32 ._ID_MMFR5), (.bBitVec_64 .ID_MMFR5_EL1)]
-
-noncomputable def locs.L0431 : List Loc :=
-  [(.bBitVec_32 ._ID_PFR0), (.bBitVec_64 .ID_PFR0_EL1)]
-
-noncomputable def locs.L0432 : List Loc :=
-  [(.bBitVec_32 ._ID_PFR1), (.bBitVec_64 .ID_PFR1_EL1)]
-
-noncomputable def locs.L0433 : List Loc :=
-  [(.bBitVec_32 ._ID_PFR2), (.bBitVec_64 .ID_PFR2_EL1)]
-
-noncomputable def locs.L0434 : List Loc :=
-  [(.bBitVec_32 ._IFAR_NS), (.bBitVec_64 .FAR_EL1)]
-
-noncomputable def locs.L0435 : List Loc :=
-  [(.bBitVec_32 ._IFSR_NS), (.bBitVec_64 .IFSR32_EL2)]
-
-noncomputable def locs.L0436 : List Loc :=
-  [(.bBitVec_32 ._ISR), (.bBitVec_64 .ISR_EL1)]
-
-noncomputable def locs.L0437 : List Loc :=
-  [(.bBitVec_32 ._MAIR0_S), (.bBitVec_32 .PRRR_S)]
-
-noncomputable def locs.L0438 : List Loc :=
-  [(.bBitVec_32 ._MAIR1_S), (.bBitVec_32 .NMRR_S)]
-
-noncomputable def locs.L0439 : List Loc :=
-  [(.bBitVec_32 ._MIDR), (.bBitVec_64 .MIDR_EL1)]
-
-noncomputable def locs.L0440 : List Loc :=
-  [(.bBitVec_32 ._MPIDR), (.bBitVec_64 .MPIDR_EL1)]
-
-noncomputable def locs.L0441 : List Loc :=
-  [(.bBitVec_32 ._MVFR0), (.bBitVec_64 .MVFR0_EL1)]
-
-noncomputable def locs.L0442 : List Loc :=
-  [(.bBitVec_32 ._MVFR1), (.bBitVec_64 .MVFR1_EL1)]
-
-noncomputable def locs.L0443 : List Loc :=
-  [(.bBitVec_32 ._MVFR2), (.bBitVec_64 .MVFR2_EL1)]
-
-noncomputable def locs.L0444 : List Loc :=
-  [(.bBitVec_32 ._NMRR_NS), (.bBitVec_64 .MAIR_EL1)]
-
-noncomputable def locs.L0445 : List Loc :=
-  [(.bBitVec_32 ._PMCCFILTR), (.bBitVec_64 .PMCCFILTR_EL0)]
-
-noncomputable def locs.L0446 : List Loc :=
-  [(.bBitVec_32 ._PMCEID0), (.bBitVec_64 .PMCEID0_EL0)]
-
-noncomputable def locs.L0447 : List Loc :=
-  [(.bBitVec_32 ._PMCEID1), (.bBitVec_64 .PMCEID1_EL0)]
-
-noncomputable def locs.L0448 : List Loc :=
-  [(.bBitVec_32 ._PMCEID2), (.bBitVec_64 .PMCEID0_EL0)]
-
-noncomputable def locs.L0449 : List Loc :=
-  [(.bBitVec_32 ._PMCEID3), (.bBitVec_64 .PMCEID1_EL0)]
-
-noncomputable def locs.L0450 : List Loc :=
-  [(.bBitVec_32 ._PMCNTENCLR), (.bBitVec_64 .PMCNTENCLR_EL0)]
-
-noncomputable def locs.L0451 : List Loc :=
-  [(.bBitVec_32 ._PMCNTENSET), (.bBitVec_64 .PMCNTENSET_EL0)]
-
-noncomputable def locs.L0452 : List Loc :=
-  [(.bBitVec_32 ._PMCR), (.bBitVec_64 .PMCR_EL0)]
-
-noncomputable def locs.L0453 : List Loc :=
-  [(.bBitVec_32 ._PMINTENCLR), (.bBitVec_64 .PMINTENCLR_EL1)]
-
-noncomputable def locs.L0454 : List Loc :=
-  [(.bBitVec_32 ._PMINTENSET), (.bBitVec_64 .PMINTENSET_EL1)]
-
-noncomputable def locs.L0455 : List Loc :=
-  [(.bBitVec_32 ._PMOVSR), (.bBitVec_64 .PMOVSCLR_EL0)]
-
-noncomputable def locs.L0456 : List Loc :=
-  [(.bBitVec_32 ._PMOVSSET), (.bBitVec_64 .PMOVSSET_EL0)]
-
-noncomputable def locs.L0457 : List Loc :=
-  [(.bBitVec_32 ._PMSELR), (.bBitVec_64 .PMSELR_EL0)]
-
-noncomputable def locs.L0458 : List Loc :=
-  [(.bBitVec_32 ._PMSWINC), (.bBitVec_64 .PMSWINC_EL0)]
-
-noncomputable def locs.L0459 : List Loc :=
-  [(.bBitVec_32 ._PMUSERENR), (.bBitVec_64 .PMUSERENR_EL0)]
-
-noncomputable def locs.L0460 : List Loc :=
-  [(.bBitVec_32 ._PRRR_NS), (.bBitVec_64 .MAIR_EL1)]
-
-noncomputable def locs.L0461 : List Loc :=
-  [(.bBitVec_32 ._REVIDR), (.bBitVec_64 .REVIDR_EL1)]
-
-noncomputable def locs.L0462 : List Loc :=
-  [(.bBitVec_32 ._SCTLR_NS), (.bBitVec_64 .SCTLR_EL1)]
-
-noncomputable def locs.L0463 : List Loc :=
-  [(.bBitVec_32 ._SPSR_hyp), (.bBitVec_64 .SPSR_EL2)]
-
-noncomputable def locs.L0464 : List Loc :=
-  [(.bBitVec_32 ._SPSR_svc), (.bBitVec_64 .SPSR_EL1)]
-
-noncomputable def locs.L0465 : List Loc :=
-  [(.bBitVec_32 ._TPIDRPRW_NS), (.bBitVec_64 .TPIDR_EL1)]
-
-noncomputable def locs.L0466 : List Loc :=
-  [(.bBitVec_32 ._TPIDRURO_NS), (.bBitVec_64 .TPIDRRO_EL0)]
-
-noncomputable def locs.L0467 : List Loc :=
-  [(.bBitVec_32 ._TPIDRURW_NS), (.bBitVec_64 .TPIDR_EL0)]
-
-noncomputable def locs.L0468 : List Loc :=
-  [(.bBitVec_32 ._TRFCR), (.bBitVec_64 .TRFCR_EL1)]
-
-noncomputable def locs.L0469 : List Loc :=
-  [(.bBitVec_32 ._TTBCR2_NS), (.bBitVec_64 .TCR_EL1)]
-
-noncomputable def locs.L0470 : List Loc :=
-  [(.bBitVec_32 ._TTBCR_NS), (.bBitVec_64 .TCR_EL1)]
-
-noncomputable def locs.L0471 : List Loc :=
-  [(.bBitVec_32 ._VBAR_NS), (.bBitVec_64 .VBAR_EL1)]
-
-noncomputable def locs.L0472 : List Loc :=
-  [(.bBitVec_32 ._VDFSR), (.bBitVec_64 .VSESR_EL2)]
-
-noncomputable def locs.L0473 : List Loc :=
-  [(.bBitVec_32 ._VDISR), (.bBitVec_64 .VDISR_EL2)]
-
-noncomputable def locs.L0474 : List Loc :=
-  [(.bBitVec_32 ._VMPIDR), (.bBitVec_64 .VMPIDR_EL2)]
-
-noncomputable def locs.L0475 : List Loc :=
-  [(.bBitVec_32 ._VPIDR), (.bBitVec_64 .VPIDR_EL2)]
-
-noncomputable def locs.L0476 : List Loc :=
-  [(.bBitVec_32 ._VTCR), (.bBitVec_64 .VTCR_EL2)]
-
-noncomputable def locs.L0556 : List Loc :=
-  [(.bBitVec_64 .GCR_EL1), (.bBitVec_64 .RGSR_EL1)]
-
-noncomputable def locs.L0654 : List Loc :=
-  [(.bBitVec_64 .PAR_S), (.bBitVec_64 .PAR_NS)]
-
-noncomputable def locs.L0678 : List Loc :=
-  [(.bBitVec_64 .SPMSELR_EL0), (.bBitVec_64 .SPMACCESSR_EL1)]
-
-noncomputable def locs.L0679 : List Loc :=
-  [(.bBitVec_64 .SPMSELR_EL0), (.bBitVec_64 .SPMACCESSR_EL2)]
-
-noncomputable def locs.L0680 : List Loc :=
-  [(.bBitVec_64 .SPMSELR_EL0), (.bBitVec_64 .SPMACCESSR_EL3)]
-
-noncomputable def locs.L0693 : List Loc :=
-  [(.bBitVec_64 .TTBR0_S), (.bBitVec_64 .TTBR0_NS)]
-
-noncomputable def locs.L0694 : List Loc :=
-  [(.bBitVec_64 .TTBR1_S), (.bBitVec_64 .TTBR1_NS)]
-
-noncomputable def locs.L0699 : List Loc :=
-  [(.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .MECID_P0_EL2)]
-
-noncomputable def locs.L0700 : List Loc :=
-  [(.bBitVec_64 .VMECID_P_EL2), (.bBitVec_64 .VMECID_A_EL2)]
-
-noncomputable def locs.L0706 : List Loc :=
-  [(.bBitVec_64 ._CNTHP_CVAL), (.bBitVec_64 .CNTHP_CVAL_EL2)]
-
-noncomputable def locs.L0707 : List Loc :=
-  [(.bBitVec_64 ._CNTP_CVAL_NS), (.bBitVec_64 .CNTP_CVAL_EL0)]
-
-noncomputable def locs.L0708 : List Loc :=
-  [(.bBitVec_64 ._CNTVOFF), (.bBitVec_64 .CNTVOFF_EL2)]
-
-noncomputable def locs.L0709 : List Loc :=
-  [(.bBitVec_64 ._CNTV_CVAL), (.bBitVec_64 .CNTV_CVAL_EL0)]
-
-noncomputable def locs.L0710 : List Loc :=
-  [(.bBitVec_64 ._DBGDRAR), (.bBitVec_64 .MDRAR_EL1)]
-
-noncomputable def locs.L0711 : List Loc :=
-  [(.bBitVec_64 ._ICC_ASGI1R), (.bBitVec_64 .ICC_ASGI1R_EL1)]
-
-noncomputable def locs.L0712 : List Loc :=
-  [(.bBitVec_64 ._ICC_SGI0R), (.bBitVec_64 .ICC_SGI0R_EL1)]
-
-noncomputable def locs.L0713 : List Loc :=
-  [(.bBitVec_64 ._ICC_SGI1R), (.bBitVec_64 .ICC_SGI1R_EL1)]
-
-noncomputable def locs.L0714 : List Loc :=
-  [(.bBitVec_64 ._MPAM3_EL3), (.bBitVec_64 .MPAM2_EL2)]
-
-noncomputable def locs.L0715 : List Loc :=
-  [(.bBitVec_64 ._PMCCNTR), (.bBitVec_64 .PMCCNTR_EL0)]
-
-noncomputable def locs.L0716 : List Loc :=
-  [(.bBitVec_64 ._PMCNTEN), (.bBitVec_64 .PMCNTENSET_EL0)]
-
-noncomputable def locs.L0717 : List Loc :=
-  [(.bBitVec_64 ._PMINTEN), (.bBitVec_64 .PMINTENSET_EL1)]
-
-noncomputable def locs.L0718 : List Loc :=
-  [(.bBitVec_64 ._PMOVS), (.bBitVec_64 .PMOVSSET_EL0)]
-
-noncomputable def locs.L0719 : List Loc :=
-  [(.bBitVec_64 ._SDER32_EL3), (.bBitVec_64 .SDER32_EL2)]
-
-noncomputable def locs.L0721 : List Loc :=
-  [(.bBool .IsWFEsleep), (.bBitVec_32 ._DormantCtlReg)]
-
-noncomputable def locs.L0722 : List Loc :=
-  [(.bBool .IsWFIsleep), (.bBitVec_32 ._DormantCtlReg)]
-
-noncomputable def locs.L0723 : List Loc :=
-  [(.bBool .SPESampleTimestampValid), (.bBitVec_64 .SPESampleTimestamp)]
-
-noncomputable def locs.L0724 : List Loc :=
-  [(.bBool .__SPE_LFSR_initialized), (.field .__SPE_LFSR)]
-
-noncomputable def locs.L0725 : List Loc :=
-  [(.bInt .SPERecordSize), (.field .SPERecordData)]
-
-noncomputable def locs.L0730 : List Loc :=
-  [(.bVector_BitVec_32_16 ._AMEVTYPER1), (.bVector_BitVec_64_16 .AMEVTYPER1_EL0)]
-
-noncomputable def locs.L0731 : List Loc :=
-  [(.bVector_BitVec_32_16 ._DBGBCR), (.bVector_BitVec_64_64 .DBGBCR_EL1)]
-
-noncomputable def locs.L0732 : List Loc :=
-  [(.bVector_BitVec_32_16 ._DBGBVR), (.bVector_BitVec_64_64 .DBGBVR_EL1)]
-
-noncomputable def locs.L0733 : List Loc :=
-  [(.bVector_BitVec_32_16 ._DBGBXVR), (.bVector_BitVec_64_64 .DBGBVR_EL1)]
-
-noncomputable def locs.L0734 : List Loc :=
-  [(.bVector_BitVec_32_16 ._DBGWCR), (.bVector_BitVec_64_64 .DBGWCR_EL1)]
-
-noncomputable def locs.L0735 : List Loc :=
-  [(.bVector_BitVec_32_16 ._DBGWVR), (.bVector_BitVec_64_64 .DBGWVR_EL1)]
-
-noncomputable def locs.L0736 : List Loc :=
-  [(.bVector_BitVec_32_16 ._ICH_LR), (.bVector_BitVec_64_16 .ICH_LR_EL2)]
-
-noncomputable def locs.L0737 : List Loc :=
-  [(.bVector_BitVec_32_16 ._ICH_LRC), (.bVector_BitVec_64_16 .ICH_LR_EL2)]
-
-noncomputable def locs.L0738 : List Loc :=
-  [(.bVector_BitVec_32_31 ._PMEVCNTR), (.bVector_BitVec_64_32 .PMEVCNTR_EL0)]
-
-noncomputable def locs.L0739 : List Loc :=
-  [(.bVector_BitVec_32_31 ._PMEVTYPER), (.bVector_BitVec_64_32 .PMEVTYPER_EL0)]
-
-noncomputable def locs.L0740 : List Loc :=
-  [(.bVector_BitVec_32_4 ._AMEVTYPER0), (.bVector_BitVec_64_4 .AMEVTYPER0_EL0)]
-
-noncomputable def locs.L0741 : List Loc :=
-  [(.bVector_BitVec_32_4 ._ICC_AP0R), (.bVector_BitVec_64_4 .ICC_AP0R_EL1)]
-
-noncomputable def locs.L0742 : List Loc :=
-  [(.bVector_BitVec_32_4 ._ICC_AP1R_NS), (.bVector_BitVec_64_4 .ICC_AP1R_EL1_NS)]
-
-noncomputable def locs.L0743 : List Loc :=
-  [(.bVector_BitVec_32_4 ._ICC_AP1R_S), (.bVector_BitVec_64_4 .ICC_AP1R_EL1_S)]
-
-noncomputable def locs.L0744 : List Loc :=
-  [(.bVector_BitVec_32_4 ._ICH_AP0R), (.bVector_BitVec_64_4 .ICH_AP0R_EL2)]
-
-noncomputable def locs.L0745 : List Loc :=
-  [(.bVector_BitVec_32_4 ._ICH_AP1R), (.bVector_BitVec_64_4 .ICH_AP1R_EL2)]
-
-noncomputable def locs.L0746 : List Loc :=
-  [(.bVector_BitVec_32_4 ._ICV_AP0R), (.bVector_BitVec_64_4 .ICV_AP0R_EL1)]
-
-noncomputable def locs.L0747 : List Loc :=
-  [(.bVector_BitVec_32_4 ._ICV_AP1R), (.bVector_BitVec_64_4 .ICV_AP1R_EL1)]
-
-noncomputable def locs.L0750 : List Loc :=
-  [(.bVector_BitVec_64_16 .ICH_LR_EL2), (.bVector_BitVec_32_16 ._ICH_LR)]
-
-noncomputable def locs.L0751 : List Loc :=
-  [(.bVector_BitVec_64_16 .ICH_LR_EL2), (.bVector_BitVec_32_16 ._ICH_LRC)]
-
-noncomputable def locs.L0752 : List Loc :=
-  [(.bVector_BitVec_64_16 ._AMEVCNTR1), (.bVector_BitVec_64_16 .AMEVCNTR1_EL0)]
-
-noncomputable def locs.L0753 : List Loc :=
-  [(.bVector_BitVec_64_32 .PMEVCNTR_EL0), (.bVector_BitVec_32_31 ._PMEVCNTR)]
-
-noncomputable def locs.L0754 : List Loc :=
-  [(.bVector_BitVec_64_32 .PMEVTYPER_EL0), (.bVector_BitVec_32_31 ._PMEVTYPER)]
-
-noncomputable def locs.L0755 : List Loc :=
-  [(.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid)]
-
-noncomputable def locs.L0756 : List Loc :=
-  [(.bVector_BitVec_64_4 .AMEVCNTR0), (.bVector_BitVec_64_4 ._AMEVCNTR0_EL0)]
-
-noncomputable def locs.L0757 : List Loc :=
-  [(.bVector_BitVec_64_4 .ICC_AP0R_EL1), (.bVector_BitVec_32_4 ._ICC_AP0R)]
-
-noncomputable def locs.L0758 : List Loc :=
-  [(.bVector_BitVec_64_4 .ICC_AP1R_EL1_NS), (.bVector_BitVec_32_4 ._ICC_AP1R_NS)]
-
-noncomputable def locs.L0759 : List Loc :=
-  [(.bVector_BitVec_64_4 .ICC_AP1R_EL1_S), (.bVector_BitVec_32_4 ._ICC_AP1R_S)]
-
-noncomputable def locs.L0760 : List Loc :=
-  [(.bVector_BitVec_64_4 .ICC_AP1R_EL1_S), (.bVector_BitVec_64_4 .ICC_AP1R_EL1_NS)]
-
-noncomputable def locs.L0761 : List Loc :=
-  [(.bVector_BitVec_64_4 .ICH_AP0R_EL2), (.bVector_BitVec_32_4 ._ICH_AP0R)]
-
-noncomputable def locs.L0762 : List Loc :=
-  [(.bVector_BitVec_64_4 .ICH_AP1R_EL2), (.bVector_BitVec_32_4 ._ICH_AP1R)]
-
-noncomputable def locs.L0763 : List Loc :=
-  [(.bVector_BitVec_64_4 .ICV_AP0R_EL1), (.bVector_BitVec_32_4 ._ICV_AP0R)]
-
-noncomputable def locs.L0764 : List Loc :=
-  [(.bVector_BitVec_64_4 .ICV_AP1R_EL1), (.bVector_BitVec_32_4 ._ICV_AP1R)]
-
-noncomputable def locs.L0765 : List Loc :=
-  [(.bVector_BitVec_64_4 ._AMEVCNTR0_EL0), (.bVector_BitVec_64_4 .AMEVCNTR0)]
-
-noncomputable def locs.L0766 : List Loc :=
-  [(.bVector_BitVec_64_64 .DBGBCR_EL1), (.bVector_BitVec_32_16 ._DBGBCR)]
-
-noncomputable def locs.L0767 : List Loc :=
-  [(.bVector_BitVec_64_64 .DBGBVR_EL1), (.bVector_BitVec_32_16 ._DBGBVR)]
-
-noncomputable def locs.L0768 : List Loc :=
-  [(.bVector_BitVec_64_64 .DBGBVR_EL1), (.bVector_BitVec_32_16 ._DBGBXVR)]
-
-noncomputable def locs.L0769 : List Loc :=
-  [(.bVector_BitVec_64_64 .DBGWCR_EL1), (.bVector_BitVec_32_16 ._DBGWCR)]
-
-noncomputable def locs.L0770 : List Loc :=
-  [(.bVector_BitVec_64_64 .DBGWVR_EL1), (.bVector_BitVec_32_16 ._DBGWVR)]
-
-noncomputable def locs.L0771 : List Loc :=
-  [(.bVector_Bool_32 .SPESampleAddressValid), (.bVector_BitVec_64_32 .SPESampleAddress)]
-
-noncomputable def locs.L0772 : List Loc :=
-  [(.bVector_Bool_32 .SPESampleCounterValid), (.bVector_Bool_32 .SPESampleCounterPending)]
-
-noncomputable def locs.L0773 : List Loc :=
-  [(.field .FPSR), (.field .FPCR)]
-
-noncomputable def locs.L0793 : List Loc :=
-  [(.bBitVec_2 .SPESampleClass), (.bBitVec_8 .SPESampleSubclass), (.bBool .SPESampleSubclassValid)]
-
-noncomputable def locs.L0794 : List Loc :=
-  [(.bBitVec_2 .SPESampleClass), (.bBitVec_8 .SPESampleSubclass), (.field .SPESampleOpType)]
-
-noncomputable def locs.L0797 : List Loc :=
-  [(.bBitVec_32 ._DBGDSCRint), (.bBitVec_64 .MDCCSR_EL0), (.bBitVec_64 .MDSCR_EL1)]
-
-noncomputable def locs.L0801 : List Loc :=
-  [(.bBitVec_32 ._FPSCR), (.field .FPSR), (.field .FPCR)]
-
-noncomputable def locs.L0804 : List Loc :=
-  [(.bBitVec_32 ._RMR), (.bBitVec_64 .RMR_EL3), (.bBitVec_64 .RMR_EL1)]
-
-noncomputable def locs.L0817 : List Loc :=
-  [(.bBitVec_64 .ELR_EL1), (.bBitVec_64 .ELR_EL2), (.bBitVec_64 .ELR_EL3)]
-
-noncomputable def locs.L0831 : List Loc :=
-  [(.bBitVec_64 .PFAR_EL1), (.bBitVec_64 .PFAR_EL2), (.bBitVec_64 .MFAR_EL3)]
-
-noncomputable def locs.L0832 : List Loc :=
-  [(.bBitVec_64 .PMBLIMITR_EL1), (.bBitVec_64 .PMBPTR_EL1), (.bBitVec_64 .PMSIDR_EL1)]
-
-noncomputable def locs.L0848 : List Loc :=
-  [(.bBitVec_64 ._DBGDTR_EL0), (.bBitVec_64 .DBGDTRRX_EL0), (.bBitVec_64 .DBGDTRTX_EL0)]
-
-noncomputable def locs.L0850 : List Loc :=
-  [(.bInt .__num_ctx_breakpoints), (.bInt .NUM_WATCHPOINTS), (.bInt .NUM_BREAKPOINTS)]
-
-noncomputable def locs.L0870 : List Loc :=
-  [(.bBitVec_32 .SPESampleContextEL2), (.bBool .SPESampleContextEL2Valid),
-    (.bBitVec_32 .SPESampleContextEL1), (.bBool .SPESampleContextEL1Valid)]
-
-noncomputable def locs.L0876 : List Loc :=
-  [(.bBitVec_64 .GCSCRE0_EL1), (.bBitVec_64 .GCSCR_EL1), (.bBitVec_64 .GCSCR_EL2),
-    (.bBitVec_64 .GCSCR_EL3)]
-
-noncomputable def locs.L0877 : List Loc :=
-  [(.bBitVec_64 .GCSPR_EL0), (.bBitVec_64 .GCSPR_EL1), (.bBitVec_64 .GCSPR_EL2),
-    (.bBitVec_64 .GCSPR_EL3)]
-
-noncomputable def locs.L0885 : List Loc :=
-  [(.bBitVec_64 .MECID_P0_EL2), (.bBitVec_64 .TCR_EL2), (.bBitVec_64 .MECID_P1_EL2),
-    (.bBitVec_64 .VMECID_P_EL2)]
-
-noncomputable def locs.L0905 : List Loc :=
-  [(.bBitVec_32 .MVBAR), (.bBitVec_32 .RVBAR), (.bBitVec_64 .RVBAR_EL3), (.bBitVec_64 .RVBAR_EL2),
-    (.bBitVec_64 .RVBAR_EL1)]
-
-noncomputable def locs.L0932 : List Loc :=
-  [(.bBitVec_64 .MPAMVPM0_EL2), (.bBitVec_64 .MPAMVPM1_EL2), (.bBitVec_64 .MPAMVPM2_EL2),
-    (.bBitVec_64 .MPAMVPM3_EL2), (.bBitVec_64 .MPAMVPM4_EL2), (.bBitVec_64 .MPAMVPM5_EL2),
-    (.bBitVec_64 .MPAMVPM6_EL2), (.bBitVec_64 .MPAMVPM7_EL2)]
-
-noncomputable def locs.L0933 : List Loc :=
-  [(.bBool .SPESamplePreviousBranchAddressValid), (.bBitVec_2 .SPESampleClass),
-    (.bBitVec_8 .SPESampleSubclass), (.field .SPESampleOpType), (.bBitVec_64 .SPESampleEvents),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bBitVec_64 .SPESamplePreviousBranchAddress)]
-
-noncomputable def locs.L0956 : List Loc :=
-  [(.bBool .v8Ap0_IMPLEMENTED), (.bBool .v8Ap1_IMPLEMENTED), (.bBool .v8Ap2_IMPLEMENTED),
-    (.bBool .v8Ap3_IMPLEMENTED), (.bBool .v8Ap4_IMPLEMENTED), (.bBool .v8Ap5_IMPLEMENTED),
-    (.bBool .v8Ap6_IMPLEMENTED), (.bBool .v8Ap7_IMPLEMENTED), (.bBool .v8Ap8_IMPLEMENTED),
-    (.bBool .v8Ap9_IMPLEMENTED), (.bBool .v9Ap0_IMPLEMENTED), (.bBool .v9Ap1_IMPLEMENTED),
-    (.bBool .v9Ap2_IMPLEMENTED), (.bBool .v9Ap3_IMPLEMENTED), (.bBool .v9Ap4_IMPLEMENTED)]
-
-noncomputable def locs.L0961 : List Loc :=
-  [(.p 0), (.p 1), (.p 2), (.p 3), (.p 4), (.p 5), (.p 6), (.p 7), (.p 8), (.p 9), (.p 10), (.p 11),
-    (.p 12), (.p 13), (.p 14), (.p 15)]
-
-noncomputable def locs.L0963 : List Loc :=
-  [(.bBitVec_32 .SPESampleContextEL1), (.bBool .SPESampleContextEL1Valid),
-    (.bBitVec_32 .SPESampleContextEL2), (.bBool .SPESampleContextEL2Valid),
-    (.field .SPESampleCounter), (.bVector_Bool_32 .SPESampleCounterValid),
-    (.bVector_Bool_32 .SPESampleCounterPending), (.bVector_Bool_32 .SPESampleAddressValid),
-    (.bVector_BitVec_64_32 .SPESampleAddress), (.bBitVec_16 .SPESampleDataSource),
-    (.bBool .SPESampleDataSourceValid), (.bBitVec_2 .SPESampleClass),
-    (.bBitVec_8 .SPESampleSubclass), (.bBool .SPESampleSubclassValid),
-    (.bBitVec_64 .SPESampleTimestamp), (.bBool .SPESampleTimestampValid),
-    (.bBitVec_64 .SPESampleEvents), (.bBool .SPESampleInstIsNV2)]
-
-noncomputable def locs.L0969 : List Loc :=
-  [.nzcv, (.pstate .D), (.pstate .A), (.pstate .I), (.pstate .F), (.pstate .EXLOCK), (.pstate .PAN),
-    (.pstate .UAO), (.pstate .DIT), (.pstate .TCO), (.pstate .PM), (.pstate .PPEND),
-    (.pstate .BTYPE), (.pstate .ZA), (.pstate .SM), (.pstate .ALLINT), (.pstate .SS), (.pstate .IL),
-    (.pstate .EL), (.pstate .nRW), (.pstate .SP), (.pstate .Q), (.pstate .GE), (.pstate .SSBS),
-    (.pstate .IT), (.pstate .J), (.pstate .T), (.pstate .E), (.pstate .M)]
-
-noncomputable def locs.L1023 : List Loc :=
-  [(.gpr (.mk 0 ArmFull.Register.R0._proof_1)), (.gpr (.mk 1 ArmFull.Register.R1._proof_1)),
-    (.gpr (.mk 2 ArmFull.Register.R2._proof_1)), (.gpr (.mk 3 ArmFull.Register.R3._proof_1)),
-    (.gpr (.mk 4 ArmFull.Register.R4._proof_1)), (.gpr (.mk 5 ArmFull.Register.R5._proof_1)),
-    (.gpr (.mk 6 ArmFull.Register.R6._proof_1)), (.gpr (.mk 7 ArmFull.Register.R7._proof_1)),
-    (.gpr (.mk 8 ArmFull.Register.R8._proof_1)), (.gpr (.mk 9 ArmFull.Register.R9._proof_1)),
-    (.gpr (.mk 10 ArmFull.Register.R10._proof_1)), (.gpr (.mk 11 ArmFull.Register.R11._proof_1)),
-    (.gpr (.mk 12 ArmFull.Register.R12._proof_1)), (.gpr (.mk 13 ArmFull.Register.R13._proof_1)),
-    (.gpr (.mk 14 ArmFull.Register.R14._proof_1)), (.gpr (.mk 15 ArmFull.Register.R15._proof_1)),
-    (.gpr (.mk 16 ArmFull.Register.R16._proof_1)), (.gpr (.mk 17 ArmFull.Register.R17._proof_1)),
-    (.gpr (.mk 18 ArmFull.Register.R18._proof_1)), (.gpr (.mk 19 ArmFull.Register.R19._proof_1)),
-    (.gpr (.mk 20 ArmFull.Register.R20._proof_1)), (.gpr (.mk 21 ArmFull.Register.R21._proof_1)),
-    (.gpr (.mk 22 ArmFull.Register.R22._proof_1)), (.gpr (.mk 23 ArmFull.Register.R23._proof_1)),
-    (.gpr (.mk 24 ArmFull.Register.R24._proof_1)), (.gpr (.mk 25 ArmFull.Register.R25._proof_1)),
-    (.gpr (.mk 26 ArmFull.Register.R26._proof_1)), (.gpr (.mk 27 ArmFull.Register.R27._proof_1)),
-    (.gpr (.mk 28 ArmFull.Register.R28._proof_1)), (.gpr (.mk 29 ArmFull.Register.R29._proof_1)),
-    (.gpr (.mk 30 ArmFull.Register.R30._proof_1))]
-
-noncomputable def locs.L1029 : List Loc :=
-  [(.z 0), (.z 1), (.z 2), (.z 3), (.z 4), (.z 5), (.z 6), (.z 7), (.z 8), (.z 9), (.z 10), (.z 11),
-    (.z 12), (.z 13), (.z 14), (.z 15), (.z 16), (.z 17), (.z 18), (.z 19), (.z 20), (.z 21),
-    (.z 22), (.z 23), (.z 24), (.z 25), (.z 26), (.z 27), (.z 28), (.z 29), (.z 30), (.z 31)]
+noncomputable def locs.mL0095 : Nat :=
+  mask% [20701]
+theorem locs.wL0095 : locs.mL0095 = maskOf locs.L0095 := by decide +kernel
 
 end IsaWitness.ModelIface.Summary

@@ -5,11 +5,13 @@
 committed generator inputs:
 
   inputs/modeliface_g/lists.tsv   one row per distinct Loc list: id, parent id (its longest proper prefix that is
-                                  itself a listed list, or empty), the remaining elements (", "-separated)
+                                  itself a listed list, or empty), the remaining elements (", "-separated), and
+                                  their Loc.bit values (", "-separated; from --bits, made by loc_bits.lean.in)
   inputs/modeliface_g/sigs.tsv    one row per function: name, writes list id, reads list id, elChange, raises,
                                   calls, mayFail, choice (the last five as Lean source)
 
-  record_data.py DUMP.tsv [--inputs DIR] [--diff]     --diff: report changes against the current inputs first
+  record_data.py DUMP.tsv --bits BITS.tsv [--inputs DIR] [--diff]   --diff: report changes against the current inputs
+  BITS.tsv: element <TAB> Loc.bit, for every element (loc_bits.lean.in evaluates them)
 """
 import argparse, sys
 from pathlib import Path
@@ -33,7 +35,7 @@ def elements(lit):
     return tuple(out)
 
 
-def compress(dump):
+def compress(dump, bits):
     rows, lists = [], set()
     for line in open(dump):
         c = line.rstrip("\n").split("\t")
@@ -53,16 +55,22 @@ def compress(dump):
             if t[:k] in ids:
                 p = t[:k]
                 break
-        out_lists.append((ids[t], ids[p] if p else "", ", ".join(t[len(p):])))
+        rest = t[len(p):]
+        miss = [e for e in rest if e not in bits]
+        if miss:
+            sys.exit(f"record_data: no Loc.bit for {miss[:3]} (rerun loc_bits.lean.in on the new elements)")
+        out_lists.append((ids[t], ids[p] if p else "", ", ".join(rest), ", ".join(str(bits[e]) for e in rest)))
     out_sigs = [(f, ids[w], ids[r], *rest) for f, w, r, rest in rows]
     return out_lists, out_sigs
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("dump"); ap.add_argument("--inputs", default="inputs/modeliface_g"); ap.add_argument("--diff", action="store_true")
+    ap.add_argument("dump"); ap.add_argument("--bits", required=True)
+    ap.add_argument("--inputs", default="inputs/modeliface_g"); ap.add_argument("--diff", action="store_true")
     a = ap.parse_args()
-    lists, sigs = compress(a.dump)
+    bits = dict(l.rstrip("\n").split("\t") for l in open(a.bits) if l.strip())
+    lists, sigs = compress(a.dump, {k: int(v) for k, v in bits.items()})
     d = Path(a.inputs)
     d.mkdir(parents=True, exist_ok=True)
     lt = "".join("\t".join(r) + "\n" for r in lists)
