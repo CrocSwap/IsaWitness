@@ -10,9 +10,12 @@ public import IsaWitness.Arch.Interface.Translate.View
 @[expose] public noncomputable section
 /-! # IsaWitness.Cycle.Interface.Kit
 
-NEW (SPRINT-90, D849/D821, cycle-design): the v10 Cycle Kit vocabulary (`ExecInvW`, `ExecW`, `WriteFpOK`,
-`TakenInv`, `ThisInstrA64` and their deps), verbatim (v10 branch boss-restore/evidence), each in its v10
-namespace. Moved here from `Step.Leak.Defs.LeakVocab` (which imports this module) so that Cycle Proof
+NEW (SPRINT-90, D849/D821, cycle-design): the v10 Cycle Kit vocabulary (`ExecInvW`, `ExecW`,
+`WriteFpOK`,
+`TakenInv`, `ThisInstrA64` and their deps), verbatim (v10 branch boss-restore/evidence), each in its
+v10
+namespace. Moved here from `Step.Leak.Defs.LeakVocab` (which imports this module) so that Cycle
+Proof
 modules and Step can share one copy (C2, C13). -/
 set_option autoImplicit false
 
