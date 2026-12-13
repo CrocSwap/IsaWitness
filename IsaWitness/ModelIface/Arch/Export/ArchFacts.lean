@@ -96,6 +96,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
@@ -466,6 +467,9 @@ instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
 IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts where
   restore_append := @IsaWitness.Std.Exception.restore_append hMF
   restore_perm := @IsaWitness.Std.Exception.restore_perm hMF
+
+instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch] :
+IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts where
   restore_trans := @IsaWitness.Std.Exception.restore_trans hMF
   restore_frame_mono := @IsaWitness.Std.Exception.restore_frame_mono hMF
 

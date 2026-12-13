@@ -87,6 +87,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
@@ -443,6 +444,7 @@ variable [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 variable [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts]
 variable [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts]
+variable [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts]
 
 namespace IsaWitness.Std.Exception
 open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
@@ -463,7 +465,7 @@ namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
 private theorem restore_frame_mono {A B : Footprint} (h : A ⊆ B) {a b : ArmFull.Regs}
     (hA : Footprint.restore A a b = a) : Footprint.restore B a b = a :=
-  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts.restore_frame_mono
+  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts.restore_frame_mono
     h hA
 end IsaWitness.Std.Cycle.Proof
 
