@@ -1,0 +1,61 @@
+{
+ "_doc": "D777 (D758): exact post-port edits, applied in order; each old text must occur exactly once",
+ "IsaWitness.ModelIface.Step.ProjStep": [
+  [
+   "    (hc : p.Calls cs) (s s' : State) (ha : Agree V s.regs s'.regs) (hm : I.M s s') :",
+   "    (hc : p.Calls cs) (hf : p.FramesOK) (s s' : State) (ha : Agree V s.regs s'.regs)\n    (hm : I.M s s') :"
+  ],
+  [
+   "    cases hc with | setRegs hc =>\n    simp only [Prog.runWith]\n    exact ih hw hc _ _ (agree_frame hfp hov (fr s) (fr s') ha",
+   "    cases hc with | setRegs hc =>\n    cases hf with | setRegs hfr hf =>\n    simp only [Prog.runWith]\n    exact ih hw hc hf _ _ (agree_frame hfp hov (hfr s) (hfr s') ha"
+  ],
+  [
+   "    cases hc with | bump hc =>\n    simp only [Prog.runWith]\n    exact ih hw hc (bumpState",
+   "    cases hc with | bump hc =>\n    cases hf with | bump hf =>\n    simp only [Prog.runWith]\n    exact ih hw hc hf (bumpState"
+  ],
+  [
+   "    cases hc with | skip hc =>\n    simp only [Prog.runWith]",
+   "    cases hc with | skip hc =>\n    cases hf with | skip hf =>\n    simp only [Prog.runWith]"
+  ],
+  [
+   "    exact ih hw hc _ _ (by simpa [skipState_regs] using ha)",
+   "    exact ih hw hc hf _ _ (by simpa [skipState_regs] using ha)"
+  ],
+  [
+   "  | @peek α f k hf _ ih =>\n    cases hw with | peek hw =>\n    cases hc with | peek hc =>\n    simp only [Prog.runWith]\n    rw [hf s.regs s'.regs (agree_mono' hRV ha)]\n    exact ih _ (hw _) (hc _) s s' ha hm",
+   "  | @peek α f k hpk _ ih =>\n    cases hw with | peek hw =>\n    cases hc with | peek hc =>\n    cases hf with | peek hf =>\n    simp only [Prog.runWith]\n    rw [hpk s.regs s'.regs (agree_mono' hRV ha)]\n    exact ih _ (hw _) (hc _) (hf _) s s' ha hm"
+  ],
+  [
+   "    cases hc with | choose hc =>\n    simp only [Prog.runWith]",
+   "    cases hc with | choose hc =>\n    cases hf with | choose hf =>\n    simp only [Prog.runWith]"
+  ],
+  [
+   "      | (obtain ⟨rfl, ha', hm'⟩ := hu; exact ih _ (hw _) (hc _) _ _ ha' hm')",
+   "      | (obtain ⟨rfl, ha', hm'⟩ := hu; exact ih _ (hw _) (hc _) (hf _) _ _ ha' hm')"
+  ],
+  [
+   "    cases hc with | test hct hce =>\n    simp only [Prog.runWith]",
+   "    cases hc with | test hct hce =>\n    cases hf with | test hft hfe =>\n    simp only [Prog.runWith]"
+  ],
+  [
+   "    · exact iht hwt hct s s' ha hm\n    · exact ihe hwe hce s s' ha hm",
+   "    · exact iht hwt hct hft s s' ha hm\n    · exact ihe hwe hce hfe s s' ha hm"
+  ],
+  [
+   "    cases hc with | call hkind hc =>\n    simp only [Prog.runWith]",
+   "    cases hc with | call hkind hc =>\n    cases hf with | call hf =>\n    simp only [Prog.runWith]"
+  ],
+  [
+   "      | (obtain ⟨rfl, ha', hm'⟩ := hh; exact ih _ (hw _) (hc _) _ _ ha' hm')",
+   "      | (obtain ⟨rfl, ha', hm'⟩ := hh; exact ih _ (hw _) (hc _) (hf _) _ _ ha' hm')"
+  ],
+  [
+   "    (hov : OverlapOK V (writeClass P)) :\n    ∀ c ∈ S.cases,",
+   "    (hov : OverlapOK V (writeClass P))\n    (hF : ∀ c ∈ S.cases, ∀ (real : Type) [SailReal real] (x : S.Fields),\n      (c.prog real x).FramesOK) :\n    ∀ c ∈ S.cases,"
+  ],
+  [
+   "(hl.calls c hc real x) s\n      s' ha hm",
+   "(hl.calls c hc real x)\n      (hF c hc real x) s s' ha hm"
+  ]
+ ]
+}

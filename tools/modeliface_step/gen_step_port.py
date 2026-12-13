@@ -33,7 +33,7 @@ left (omitting a lemma can make its users fact-free). As with
 Generated besides: Step/Shims.lean (class StepFacts holding the umbrella classes; one `shim_fact` per shims.tsv row).
 Deterministic: modules in PORTMAP order, files written only when content changes.
 """
-import argparse, os, re, sys
+import argparse, json, os, re, sys
 
 IMPORT = re.compile(r"^(public\s+)?(meta\s+)?import\s+(all\s+)?([\w.«»]+)\s*(--.*)?$")
 SHIMS = "IsaWitness.ModelIface.Step.Shims"
@@ -126,6 +126,88 @@ def wrap_app(text, width=100):
     return "\n".join(out)
 
 
+def wrap_lists(text, width=100):
+    """C6: break a long line after the last ', ' inside a [...] list (simp/rw lemma lists, list literals) within the
+    width; continuation aligned one past the list's '['. Lines with a comment or string literal are left alone."""
+    out = []
+    for ln0 in text.split("\n"):
+        ln, piece = ln0, []
+        while len(ln) > width and "--" not in ln and '"' not in ln and "/-" not in ln:
+            stack, cut, col = [], -1, -1
+            for i, ch in enumerate(ln[:width]):
+                if ch in "([{⟨": stack.append((ch, i))
+                elif ch in ")]}⟩" and stack: stack.pop()
+                elif ch == "," and stack and stack[-1][0] == "[" and ln[i + 1:i + 2] == " ":
+                    cut, col = i, stack[-1][1] + 1
+            if cut < 0 or col + 20 > width: break
+            piece.append(ln[:cut + 1]); ln = " " * col + ln[cut + 2:]
+        out.extend(piece + [ln] if len(ln) <= width else [ln0])   # all or nothing
+    return "\n".join(out)
+
+
+def wrap_deep(text, width=100):
+    """C6 last resort: break at the last space inside parentheses/brackets (where Lean ignores line breaks) within the
+    width; continuation indented 4 past the line. Skipped for lines with a tactic block (`by`), comment or string.
+    All or nothing: a line is changed only if every piece fits."""
+    out = []
+    for ln0 in text.split("\n"):
+        ln, piece = ln0, []
+        if len(ln) > width and not re.search(r"\bby\b|--|\"|/-|tactic\||\b(exact|refine|apply|first|rw|simp\w*|"
+                                             r"intro|cases|induction|unfold|dsimp|omega|decide|constructor|ev_\w+)\b|"
+                                             r"<;>|;|·|\|", ln):
+            ind = len(ln) - len(ln.lstrip())
+            while len(ln) > width:
+                d, cut = 0, -1
+                for i, ch in enumerate(ln[:width]):
+                    if ch in "([{⟨": d += 1
+                    elif ch in ")]}⟩": d -= 1
+                    elif ch == " " and d >= 1 and i > ind + 12 and ln[i - 1] not in "([{⟨" and ln[i + 1:i + 2] != ".":
+                        cut = i
+                if cut < 0: break
+                piece.append(ln[:cut]); ln = " " * (ind + 4) + ln[cut + 1:]
+        out.extend(piece + [ln] if piece and len(ln) <= width else [ln0])
+    return "\n".join(out)
+
+
+_EDITS = None
+def post_edit(mod, text):
+    """Boss-approved statement/proof adaptations (post-edits.json, e.g. D777), exact and in order."""
+    global _EDITS
+    if _EDITS is None:
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "post-edits.json")
+        _EDITS = json.load(open(f)) if os.path.exists(f) else {}
+    for old, new in _EDITS.get(mod, []):
+        if text.count(old) != 1: raise SystemExit(f"post-edit for {mod} matches {text.count(old)} times: {old[:60]!r}")
+        text = text.replace(old, new)
+    return text
+
+
+def wrap_comments(text, width=100):
+    """C6 for comment text: a long line inside a block/doc comment (or opening one) breaks at its last space within
+    the width, continuation at the comment's indentation; a long whole-line `--` comment continues with `--`.
+    Comment text only: code is never touched."""
+    out, depth = [], 0
+    for ln in text.split("\n"):
+        starts_in = depth > 0
+        opens = ln.lstrip().startswith(("/-", "/--", "/-!"))
+        depth += ln.count("/-") - ln.count("-/")
+        if len(ln) > width and (starts_in or (opens and '"' not in ln)):
+            ind = len(ln) - len(ln.lstrip()); pad = " " * (ind + (4 if opens else 0))
+            while len(ln) > width:
+                cut = ln.rfind(" ", len(pad) + 10, width + 1)
+                if cut < 0: break
+                out.append(ln[:cut]); ln = pad + ln[cut + 1:]
+            out.append(ln); continue
+        if len(ln) > width and ln.lstrip().startswith("--") and depth == 0:
+            ind = len(ln) - len(ln.lstrip()); pad = " " * ind + "-- "
+            while len(ln) > width:
+                cut = ln.rfind(" ", len(pad) + 10, width + 1)
+                if cut < 0: break
+                out.append(ln[:cut]); ln = pad + ln[cut + 1:]
+        out.append(ln)
+    return "\n".join(out)
+
+
 def wrap_proofs(text):
     """C6 over v10 hand proofs: surge-program-a's wrap (gen_ka_replay.wrap_proofs), line count may change, so it
     runs after apply_omits."""
@@ -176,7 +258,8 @@ V10_ROOT = None
 
 # signed Base drift vs v10 (rewrite FormSchema): Prog.setRegs lost its frames argument (g fp frames k -> g fp k)
 _T = r"([\w'.]+|_)"   # a binder name or simple argument
-DRIFT = [(re.compile(r"\bsetRegs %s %s %s %s( %s)?(?=\s*(,|=>|\)|$))" % (_T, _T, _T, _T, _T)),
+DRIFT = [(re.compile(r"@setRegs %s %s %s(?= )" % (_T, _T, _T)), r"@setRegs \1 \2"),   # implicit {g fp fr k} -> {g fp k}
+         (re.compile(r"\bsetRegs %s %s %s %s( %s)?(?=\s*(,|=>|\)|$))" % (_T, _T, _T, _T, _T)),
           lambda m: "setRegs %s %s %s%s" % (m.group(1), m.group(2), m.group(4), m.group(5) or ""))]
 
 
@@ -226,6 +309,13 @@ def port_module(src, step_of, imap, unmapped, me, facts=True):
             if l in seen: continue
             seen.add(l)
         ded.append(l)
+    if facts and not any("public section" in l for l in body):
+        # v10 importers reached this module's decls through `import all`; C1 turns that into `import`, so the decls
+        # must be exported (no `private` decl changes: promote handles those)
+        ded.append("@[expose] public section")
+        # a public section hides `private` decls from public signatures: in such a module (no public section in
+        # v10, so its importers saw everything via import all) every decl becomes public
+        body = [PRIVATE.sub(r"\1", l) if DECL_START.match(l) and PRIVATE.match(l) else l for l in body]
     return "\n".join(ded + [drift(l) for l in body])
 
 def brk(head, tail, ind="  "):
@@ -332,7 +422,8 @@ def main():
             src = C.add_import(src, moved[r[0]][0], v10_form=True)
         txt = port_module(src, step_of, imap, unmapped, r[0])
         if r[0] in import_all: txt = promote(txt, promo.get(r[0], []))
-        outs.append((mod_path(a.repo, r[1]), wrap_app(wrap_long(wrap_proofs(apply_omits(txt, omits.get(r[1], [])))))))
+        outs.append((mod_path(a.repo, r[1]), post_edit(r[1], wrap_comments(wrap_deep(wrap_lists(wrap_app(wrap_long(wrap_proofs(
+            apply_omits(txt, omits.get(r[1], [])))))))))))
     if unmapped or a.report:
         for t in sorted(unmapped, key=lambda t: -len(unmapped[t])):
             print(f"{t}\t{len(unmapped[t])}")
