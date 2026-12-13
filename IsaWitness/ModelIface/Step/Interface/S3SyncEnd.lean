@@ -13,6 +13,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.De
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Regime
+open IsaWitness.Std.SimdAccess
 
 namespace IsaWitness.ModelIface.Step.S3SyncEnd
 set_option autoImplicit false
