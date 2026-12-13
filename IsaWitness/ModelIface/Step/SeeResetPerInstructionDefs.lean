@@ -10,10 +10,10 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 public import IsaWitness.Base.Interface.Form
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
 import IsaWitness.ModelIface.Step.UserView.ReleaseSetupFrameDefs
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 

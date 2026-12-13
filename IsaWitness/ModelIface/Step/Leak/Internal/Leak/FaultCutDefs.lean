@@ -2,6 +2,7 @@
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1Lift
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSkeleton
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! # The memory fault cut (D369, definitions only)
 
@@ -21,9 +22,8 @@ successful access is a `MemDoneCut` (`n` = full length; a read has `Wr = []`). A
 `MemAbortCut` (`n` < full length). The two are separate: an abort is never inferred from an access
     log. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail ArmFull IsaWitness.Std IsaWitness.Std.Translate
 
 namespace IsaWitness.Std.Leak

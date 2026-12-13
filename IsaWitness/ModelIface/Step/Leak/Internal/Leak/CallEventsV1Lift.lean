@@ -6,6 +6,7 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleExplicitV2
 public import IsaWitness.ModelIface.Step.ProjStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSkeleton
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # `CallEventsV1`, the lift through a program run (D222, L6 plan row 25)
@@ -34,9 +35,8 @@ The per-call facts for the memory call kinds are separate
 the memory type).
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 
 namespace IsaWitness.Std.Leak

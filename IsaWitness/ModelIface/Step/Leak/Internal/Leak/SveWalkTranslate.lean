@@ -13,8 +13,8 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.SveWalkFacts
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.SveWalkFacts
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.SveWalkStages
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Leak IsaWitness.Std.Kit.Closure

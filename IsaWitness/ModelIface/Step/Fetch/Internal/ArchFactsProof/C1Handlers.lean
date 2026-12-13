@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C1Trap
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # C1: the trap step of the allocated feature-ID handlers
@@ -14,9 +15,8 @@ calls `AArch64_SystemAccessTrap` (EL2 if EL2 is enabled and `HCR_EL2.TGE = 1`, e
     0x18.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Exception.Drive
 

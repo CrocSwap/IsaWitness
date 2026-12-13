@@ -2,10 +2,10 @@
 module
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.Leak.FlatLE
 set_option autoImplicit false
 

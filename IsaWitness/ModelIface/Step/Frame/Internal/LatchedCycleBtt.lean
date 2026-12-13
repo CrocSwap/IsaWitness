@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.LatchedCycleInv
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Frame.Internal.BttCycle
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

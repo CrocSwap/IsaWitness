@@ -9,10 +9,10 @@ import IsaWitness.ModelIface.Step.Cycle.Internal.CycleAssembly
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorResult
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorResult.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! Projection facts for live vector-register and FPSR writes. -/

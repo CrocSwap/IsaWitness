@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Step.Kit.Memory.Defs.ExclPairLoad
 import IsaWitness.ModelIface.Step.Kit.Memory.Defs.ExclPairLoad
 public import IsaWitness.ModelIface.Step.Kit.Memory.Internal.Atomic128
 public import IsaWitness.ModelIface.Step.Kit.Memory.Internal.ExclStoreCU
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

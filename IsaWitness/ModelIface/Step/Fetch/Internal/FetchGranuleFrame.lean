@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkPhysicalNoUser
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 import IsaWitness.ModelIface.Step.Fetch.Internal.FetchReadGuards
 import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkPhysicalNoUser
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView

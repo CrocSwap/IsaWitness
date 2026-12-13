@@ -48,6 +48,7 @@ public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaul
 public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultWrite
 public import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultTTE
 import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # Walk-snapshot frames for every live leaf of the EL20 stage-1 walk
@@ -56,9 +57,8 @@ Names follow `S1WF.<model name>` so the walk proofs can find a leaf's frame by t
 (`ev_known S1WF`). Generated leaves live in `S1WalkFrames/`, one frame per file; the rest are below.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 open IsaWitness.Std IsaWitness.Std.Translate.Proof IsaWitness.Std.Kit.Core.ObservationFrame
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

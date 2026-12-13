@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

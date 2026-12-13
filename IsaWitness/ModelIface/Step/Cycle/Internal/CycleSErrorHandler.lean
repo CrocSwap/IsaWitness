@@ -8,10 +8,10 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortHandoff
 
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSError
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

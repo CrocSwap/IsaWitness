@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkPhysicalNoUser
 import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkPhysicalNoUser
 public import IsaWitness.ModelIface.Core.Tools.NoUser
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Lean Meta Elab Command
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Kit.Tools.NoUser

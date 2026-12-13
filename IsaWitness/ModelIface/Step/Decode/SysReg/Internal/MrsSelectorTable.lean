@@ -4,8 +4,8 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import ArmFull
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 namespace IsaWitness.Std.UserView.Decode.MrsDispatch

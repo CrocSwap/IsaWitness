@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.StoreData
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryLoadTerminal
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.StoreData
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Mem.Store IsaWitness.Std.Regime IsaWitness.Std.Translate

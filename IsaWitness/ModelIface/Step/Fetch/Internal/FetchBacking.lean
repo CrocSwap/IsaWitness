@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.UserOnly.Primitives
 
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail ArmFull
 open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof

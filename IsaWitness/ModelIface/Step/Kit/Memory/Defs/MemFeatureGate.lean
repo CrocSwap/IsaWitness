@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureGate.Def
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.EodCases
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.EodCases
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.EodCases.Defs
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

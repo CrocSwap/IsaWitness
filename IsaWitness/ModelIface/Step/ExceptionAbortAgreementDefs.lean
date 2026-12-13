@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Step.ExceptionEntryAgreementDefs
 public import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionAbortSyndromeAgreement
 public import IsaWitness.ModelIface.Step.Projection.Internal.RegisterAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.UserView.ExceptionAbortAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions Fault GPCF

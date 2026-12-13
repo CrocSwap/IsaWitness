@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemInstrTactics
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAddrTranslateCore4
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemDataCacheCore0
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.UserView.ConcreteSystemInstr
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
 open IsaWitness.Std.UserView.ConcreteSystemAgreement IsaWitness.Std.Kit.Closure

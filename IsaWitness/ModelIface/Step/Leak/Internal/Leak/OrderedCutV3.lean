@@ -5,6 +5,7 @@ module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.OrderedCutV3Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.ObservationFrame.Defs
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame.Defs
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! # D369/A46: lifting events and cuts to the V3 data trace
 
@@ -14,9 +15,8 @@ stated over `runBytes` holds over `runBytesV3`: the successful-call event agreem
     the done and
 abort cuts, and `OrderedCut`. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView
 

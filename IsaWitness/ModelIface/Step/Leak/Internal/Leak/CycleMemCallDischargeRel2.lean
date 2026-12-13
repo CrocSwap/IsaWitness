@@ -13,6 +13,7 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleExplicitV2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleDataMem
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Translate
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Translate
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleMemCallDischarge`: Discharging `MemCallPairSound`
@@ -22,9 +23,8 @@ Discharges the restated paired-execution contracts for the release `Mem.Call` co
 and release `ProfOp`s under `DataMemRelease`.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.Leak.Rel2
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

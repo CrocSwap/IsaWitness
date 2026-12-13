@@ -10,8 +10,8 @@ import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemPhaseFrame
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.FpDecoderReady
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleAssembly
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode

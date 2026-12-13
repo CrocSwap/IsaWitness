@@ -2,10 +2,10 @@
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.WalkEventV3
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSkeleton
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
 namespace IsaWitness.Std.Leak

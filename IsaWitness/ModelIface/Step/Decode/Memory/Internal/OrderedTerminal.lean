@@ -20,10 +20,10 @@ import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryLoadTerminal
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryStoreTerminal
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.OrderedChunk
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.OrderedMemory
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 open IsaWitness.Std IsaWitness.Std.Mem.Store IsaWitness.Std.Translate IsaWitness.Std.Regime
     IsaWitness.Std.LdstKit

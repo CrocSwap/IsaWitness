@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.Observatio
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryRestore
 import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkReadiness
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
 open IsaWitness.Std.Kit.Core.ObservationFrame

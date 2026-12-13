@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.FaultCutDefs
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! # The memory fault cut: composition (D369)
 
@@ -10,9 +11,8 @@ plus the second cut's prefix, and its writes are the first writes then the secon
     pair (low half
 done, high half aborted) and the call/program cuts compose this way. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail ArmFull IsaWitness.Std IsaWitness.Std.Translate
 
 namespace IsaWitness.Std.Leak

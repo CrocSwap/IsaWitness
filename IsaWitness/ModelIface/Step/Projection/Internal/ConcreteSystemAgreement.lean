@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryCallRe
 public import IsaWitness.ModelIface.Step.Projection.Internal.ScopedSystemTables
 public import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionAdapterAgreement
 public import IsaWitness.ModelIface.Step.Projection.Internal.ScopedCallGraph
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.UserView.ConcreteSystemAgreement
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.RegisterAgreement

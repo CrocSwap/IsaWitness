@@ -14,13 +14,13 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.GprResult
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.GprResult
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.GprResult.Defs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.SysTableRows
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Agreement for the transactional checkpoint restore and the transaction-failure control flow. -/
 
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
 open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL

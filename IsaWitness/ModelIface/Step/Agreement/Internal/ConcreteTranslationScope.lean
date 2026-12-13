@@ -4,10 +4,10 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Agreement.Internal.ExceptionAbortAgreement
 public import IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryDescriptorAgreement
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.UserView.ConcreteTranslationScope
 
 open ArmFull IsaWitness.Std

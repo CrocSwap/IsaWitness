@@ -9,10 +9,10 @@ public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemImpde
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemImpdefProofs03
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemImpdefProofs04
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemImpdefProofs05
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement
     IsaWitness.Std.Kit.Closure
 

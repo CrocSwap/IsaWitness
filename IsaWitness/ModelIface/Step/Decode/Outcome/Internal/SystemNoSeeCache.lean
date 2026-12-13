@@ -5,13 +5,13 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeeTranslation
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeePhysical
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Virtual-address data and instruction cache operations exclude decoder retry in every initial
     state. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail IsaWitness.Std.Kit.Tools.NoUser
 open ArmFull ArmFull.Functions IsaWitness.Std.UserView.Decode
 public section

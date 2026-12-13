@@ -16,8 +16,8 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1Walk
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1Translate
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Translate
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 namespace IsaWitness.Std.Leak
 

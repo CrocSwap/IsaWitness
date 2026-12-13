@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.Mem
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreLocal
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Internal.StoreLocal
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

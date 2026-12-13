@@ -93,7 +93,7 @@ def main():
     ap.add_argument("--cores", default="10")
     ap.add_argument("--mods")
     ap.add_argument("--probe", type=int)
-    ap.add_argument("--cpu", type=int, default=50)
+    ap.add_argument("--cpu", type=int, default=55)
     ap.add_argument("--classify")
     a = ap.parse_args()
     if a.classify: classify(a.classify); return

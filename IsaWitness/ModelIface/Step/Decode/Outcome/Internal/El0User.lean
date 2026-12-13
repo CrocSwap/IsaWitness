@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSError
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSError
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! Family-agnostic EL0 no-model-error, no-SEE, and no-SError closure combinators

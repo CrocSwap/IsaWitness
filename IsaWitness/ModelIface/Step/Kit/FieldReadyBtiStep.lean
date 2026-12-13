@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Step.Kit.FieldReadyBtiStep.Defs
 import IsaWitness.ModelIface.Step.Kit.FieldReadyBtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ReadyBtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.Defs
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

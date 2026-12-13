@@ -8,8 +8,8 @@ import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchNoME
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleAssembly
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.VectorCycleReady
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! Execution readiness across the control-register writes made by HINT and its PAC aliases. -/

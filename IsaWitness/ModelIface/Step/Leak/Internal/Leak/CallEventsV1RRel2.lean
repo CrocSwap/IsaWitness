@@ -9,6 +9,7 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1Lift
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1MemRel2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleDataMemHeadVARel2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischargeRel2
+public import IsaWitness.ModelIface.Step.Shims
 /-!
 # `CallEventsV1`: atomics and the result-aware lift (decisions 231 M1, 233)
 
@@ -21,9 +22,8 @@ function of the lift here sees the call's result (`AccFnR`, `accLogR`, `prog_cal
 covers the memory calls of `MemV1` plus the atomics.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.Leak.Rel2
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView

@@ -7,10 +7,10 @@ import IsaWitness.ModelIface.Step.Entry.Internal.SynchronousEntry
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryLiveness
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.EntryAbortRoute
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.EntryAbortRoute.Defs
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! The routed stage-1 instruction-fetch abort reaches its architectural exception outcome. -/

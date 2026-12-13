@@ -8,10 +8,10 @@ import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.MsrNoMeHelpers
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Shadow.DebugLimit
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Shadow.DebugLimit.Defs
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! Family-agnostic EL0 system-register execution context (`SysEl0Ctx`), PMU/Debug helper lemmas,

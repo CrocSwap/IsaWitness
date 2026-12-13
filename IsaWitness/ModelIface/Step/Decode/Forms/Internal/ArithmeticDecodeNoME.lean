@@ -13,10 +13,10 @@ import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorLogicalNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorPermuteNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorTransferNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchDecodeNoME
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView

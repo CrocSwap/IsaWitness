@@ -9,10 +9,10 @@ public import IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteMemoryCallRe
 public import IsaWitness.ModelIface.Step.Projection.Internal.SystemProjection
 public import IsaWitness.ModelIface.Step.Projection.Internal.StepLift
 public import IsaWitness.ModelIface.Step.Projection.Internal.SystemWriteOverlap
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.UserView.ConcreteInterpAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

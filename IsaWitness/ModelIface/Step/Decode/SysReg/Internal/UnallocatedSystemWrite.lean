@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SysTableCore
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SysTableCore.Defs
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Regime IsaWitness.Std.SimdAccess

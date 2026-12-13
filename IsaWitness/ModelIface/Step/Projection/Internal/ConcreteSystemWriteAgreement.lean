@@ -11,10 +11,10 @@ public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWrite
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteTable05
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteTable06
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteTable07
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.UserView.ConcreteSystemWrite
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
 open IsaWitness.Std.UserView.ConcreteSystemAgreement IsaWitness.Std.Kit.Closure

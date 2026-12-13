@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.WbDe
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.WbDecode.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Effects
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Effects.Defs
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! # LOAD/STORE kit: register offset

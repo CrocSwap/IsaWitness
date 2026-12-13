@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.ThisInstrA64
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Kit.Core.ObservationFrame

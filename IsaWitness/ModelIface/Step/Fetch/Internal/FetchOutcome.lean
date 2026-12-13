@@ -9,10 +9,10 @@ import IsaWitness.ModelIface.Step.Fetch.Internal.FetchTranslateObservation
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryInterruptLevel
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryInterruptLevel
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Translate.Proof

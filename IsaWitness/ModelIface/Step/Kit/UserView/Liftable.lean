@@ -11,10 +11,10 @@ public import IsaWitness.Base.Interface.FormValid
 public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 public import IsaWitness.ModelIface.Step.Kit.UserView
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

@@ -8,6 +8,7 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1ReadRel2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1Lift
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleDataMemHeadVARel2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischargeRel2
+public import IsaWitness.ModelIface.Step.Shims
 /-!
 # `CallEventsV1`: the bytes of a whole data read (ok path, decision 233)
 
@@ -20,9 +21,8 @@ byte loop (unaligned). On Normal write-back memory each single-copy access logs 
 (`memRead2_bytes_wb`). Error paths are the named open item R10.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.Leak.Rel2
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView

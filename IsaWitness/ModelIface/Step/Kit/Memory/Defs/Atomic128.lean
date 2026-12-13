@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.BigE
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.BigEndian.Defs
 public import IsaWitness.ModelIface.Step.Kit.Memory.Internal.MemFeatureGate
 public import IsaWitness.ModelIface.Step.Kit.UserView.ReadOk
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

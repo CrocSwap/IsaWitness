@@ -4,6 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.SystemTrapEntry
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortHandoff
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # C1 building blocks: the EC 0x18 trap and its ISS
@@ -14,9 +15,8 @@ System-register-trap record whose ISS is built from `ThisInstr`; for the feature
 `idTrapIss`. Adapted from `UserView.Decode.systemTrap_handoff`, keeping the syndrome.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Exception.Drive
 

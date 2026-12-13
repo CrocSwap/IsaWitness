@@ -4,12 +4,12 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeeStageTwo
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeePhysical
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! SEE exclusion for stage-one walks and the complete address translator. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open ArmFull ArmFull.Functions IsaWitness.Std.UserView.Decode
 public section
 set_option Elab.async false

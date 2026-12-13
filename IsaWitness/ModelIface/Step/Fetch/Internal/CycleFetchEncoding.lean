@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Head5
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchControl
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTransport
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

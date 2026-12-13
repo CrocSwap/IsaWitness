@@ -7,12 +7,12 @@ public import IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteBranchAgreem
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Agreement for the exact transactional system-access check and all of its failure outcomes. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
 open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL

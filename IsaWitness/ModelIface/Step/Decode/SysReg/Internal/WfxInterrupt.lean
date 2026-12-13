@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.De
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! The actual interrupt-pending query returns without modifying architectural registers. -/

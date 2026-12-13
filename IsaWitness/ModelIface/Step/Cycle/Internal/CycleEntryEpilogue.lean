@@ -10,10 +10,10 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! The observed exception-entry footprint leaves the control registers used by the

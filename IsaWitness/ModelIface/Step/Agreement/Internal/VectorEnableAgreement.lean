@@ -5,12 +5,12 @@ module
 public import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Agreement for FP and scalable-vector enable checks, including their security-state queries. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
 open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL

@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! # `KeepsA64EL0` through v10's restoring try (R6, D476 / D487)

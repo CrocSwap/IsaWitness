@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Forms.Defs.ControlBttCatalogue
 public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemExceptionBtt
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.SeeRetryProofs
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView

@@ -10,10 +10,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.WbDec
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.LoadStore.Writeback
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Writeback.Defs
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.MemStep

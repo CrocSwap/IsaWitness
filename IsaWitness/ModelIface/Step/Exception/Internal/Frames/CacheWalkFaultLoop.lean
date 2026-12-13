@@ -13,10 +13,10 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Frame
 import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkReadiness
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.AFDB
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.S1Top
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std
 open IsaWitness.Std.Translate.Proof IsaWitness.Std.Exception

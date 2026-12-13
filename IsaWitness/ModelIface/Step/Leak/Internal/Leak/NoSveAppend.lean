@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.OrderedCutV3Defs
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! # D369/A46: `NoSveData` on appended prefixes
 
@@ -10,9 +11,8 @@ Over `s → m → t` with both legs event-log prefixes, the whole delta is the t
     the whole run
 has no SVE data event iff both subpaths have none. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView
 

@@ -6,6 +6,7 @@ public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C1Dispatc
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SysTableCore
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SysTableCore.Defs
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # C1: an EL0 `MRS` of a feature-ID register takes the EC 0x18 trap
@@ -17,9 +18,8 @@ post-processes. At the feature-ID encodings at EL0 the dispatched handler ends i
 (`autoGen_lead`), which never returns normally, so the whole read ends in that entry's result.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Exception.Drive
 

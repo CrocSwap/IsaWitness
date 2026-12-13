@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2aClosure
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # C2a, part 2: the stage-1 walk parameters of both in-scope regimes read only
@@ -11,9 +12,8 @@ public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2aClosur
 Kept apart from `C2aClosure` to bound the elaborator's memory.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.LocAlg
     IsaWitness.Std.Kit.Closure

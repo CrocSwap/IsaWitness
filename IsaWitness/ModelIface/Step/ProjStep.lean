@@ -11,10 +11,10 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Com
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
 public import IsaWitness.ModelIface.Step.Kit.UserView.Liftable
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

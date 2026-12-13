@@ -9,3 +9,4 @@ IsaWitness.Std.Base.Run.Defs	IsaWitness.Base.Interface.Run
 IsaWitness.Std.Base.Memory.Call	IsaWitness.Base.Interface.MemCall
 IsaWitness.Std.Base.Inventory.Defs	IsaWitness.Base.Interface.Form
 IsaWitness.Std.Model.UserView.LocAlg.Defs	IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.UserView.LocAlg.Defs
+IsaWitness.Std.Kit.UserView.Defs	IsaWitness.Arch.Interface.UserView

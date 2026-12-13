@@ -7,6 +7,7 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleExplicitV2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleExplicitV3
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.DataVATraceV3
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.SveDataEvent
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! # D369/A46: no SVE data event iff the V2 and V3 data traces agree
 
@@ -15,9 +16,8 @@ V3 counts exactly the SVE data events on top of V2. So the V3 trace length is th
 data events (`dataVATraceV3_length`), and equal traces leave none (`noSveData_of_traceEq`). With
 `projectionsV3_eq_V2` this is an equivalence (`noSveData_iff_traceEq`). -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView
 

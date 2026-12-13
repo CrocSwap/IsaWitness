@@ -8,8 +8,8 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelAttributes
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelLeaves
 import IsaWitness.ModelIface.Step.Fetch.Internal.FetchCongr
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Kit.Closure.WKeep IsaWitness.Std.Translate
 namespace IsaWitness.Std.Leak.AtEL

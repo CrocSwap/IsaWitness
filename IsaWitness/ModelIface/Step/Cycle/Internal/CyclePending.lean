@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.IntHook
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleFrameBase
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! A successful false result from the pending-interrupt check leaves the cycle's

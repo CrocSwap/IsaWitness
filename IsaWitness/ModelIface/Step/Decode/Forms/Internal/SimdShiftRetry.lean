@@ -9,10 +9,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! EL0 preservation (`A64EL0OK`, `KeepsBtt`, `ResultOK`) and SEE-retry characterization for the

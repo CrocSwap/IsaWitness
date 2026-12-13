@@ -4,10 +4,10 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBtt
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! Source boundaries around the conditional BTI-cycle calls. -/

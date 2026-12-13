@@ -3,6 +3,7 @@ module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1Mem
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Flat.FlatLE
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ExclusiveMonitorNoME
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # A27 `MemCallFlatV1`: definitions
@@ -17,9 +18,8 @@ public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ExclusiveMonitor
 * `DescDisjoint s`: no EL0 data PA overlaps a descriptor byte that any walk reads.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Leak.FlatLE
 

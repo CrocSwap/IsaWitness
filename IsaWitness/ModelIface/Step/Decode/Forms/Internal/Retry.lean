@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleFrameBase
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! The actual A64 decode-execute retry bridge when a decoder raises `Error_See`, plus the

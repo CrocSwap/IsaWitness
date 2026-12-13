@@ -15,10 +15,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Interna
 import IsaWitness.ModelIface.Step.Kit.Memory.Internal.AccDesc
 
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdSignedMemoryBtt
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof IsaWitness.Std.Mem.Store

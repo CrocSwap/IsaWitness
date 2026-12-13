@@ -9,10 +9,10 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.El0User
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! Complete EL0 no-model-error / no-SEE / no-SError

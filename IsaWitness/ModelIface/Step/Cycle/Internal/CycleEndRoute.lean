@@ -4,10 +4,10 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.LowerSecurity
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! The software-step tail succeeds below EL3 in the non-secure configuration,

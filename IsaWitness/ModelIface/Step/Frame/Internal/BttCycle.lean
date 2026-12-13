@@ -7,8 +7,8 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleStmt
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleBttAssembly
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! # Cycle-wide Branchtypetaken preservation (L1 item 3)

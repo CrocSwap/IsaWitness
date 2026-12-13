@@ -15,10 +15,10 @@ public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorPermuteNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorPermuteNoME
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorTransferNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorTransferNoME
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! EL0 branch-state preservation for vector arithmetic, transfer, permutation and logical decoders.

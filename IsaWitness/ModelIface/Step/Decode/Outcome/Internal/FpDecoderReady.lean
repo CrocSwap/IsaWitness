@@ -9,10 +9,10 @@ import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSError
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.FpAccessFromEntry
 import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.NonMemoryExceptionHandoff
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! Actual FP-access verdicts carried into the decoder's execution and epilogue phases. -/

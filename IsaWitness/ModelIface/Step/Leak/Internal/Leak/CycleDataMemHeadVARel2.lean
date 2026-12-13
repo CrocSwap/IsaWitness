@@ -7,8 +7,8 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleDataMemHeadVA
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischargeRel2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischargeRel2
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

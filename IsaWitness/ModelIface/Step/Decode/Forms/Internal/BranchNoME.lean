@@ -9,15 +9,15 @@ import IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteBranchAgreement
 import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
 import IsaWitness.ModelIface.Step.ProjStep
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
-
-
-
-
-
-
 public import IsaWitness.ModelIface.Step.Shims
 
+
+
+
+
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions IsaWitness.Std

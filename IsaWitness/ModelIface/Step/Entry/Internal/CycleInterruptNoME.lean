@@ -16,10 +16,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.De
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.IntHook
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.IntHook
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.IntHookEl0
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! The actual A64 pending poll and the architectural routes it can select. -/

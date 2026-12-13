@@ -5,10 +5,10 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Flat.FlatCore
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Flat.FlatDefs
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.MemPlanStmt
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Translate
 

@@ -4,10 +4,10 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteTactics
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm64Seg4Cut
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement
     IsaWitness.Std.Kit.Closure
 

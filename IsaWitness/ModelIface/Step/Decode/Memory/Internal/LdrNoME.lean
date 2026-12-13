@@ -13,10 +13,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.WbDec
 import IsaWitness.ModelIface.Step.Kit.Memory.Internal.AccDesc
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.UserOnly.Contracts
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

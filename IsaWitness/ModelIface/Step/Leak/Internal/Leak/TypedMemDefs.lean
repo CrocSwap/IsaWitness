@@ -1,14 +1,14 @@
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1Mem
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischargeRel2
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Typed successful prefixes of EL0 GPR and AdvSIMD memory programs.
 A failing final access is handled separately. Each single carries its actual
 alignment argument, which may differ from the alignment of a split half. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView
 namespace IsaWitness.Std.Leak.TypedMem

@@ -8,10 +8,10 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleProof
 public import IsaWitness.ModelIface.Step.Fetch.Internal.Fetch
 public import IsaWitness.ModelIface.Step.Fetch.Internal.CycleFetchEncoding
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Off.Pmu
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! # Cycle-wide model-error exclusion (L1 item 3, conditional assembly)

@@ -18,10 +18,10 @@ public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemExceptionD
 public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemRegisterDecodeNoME
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ReleaseBttCatalogue
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchDecodeNoME
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.SimdAccess

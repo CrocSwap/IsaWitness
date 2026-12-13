@@ -8,10 +8,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorEnable
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorEnable.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLengthQuery
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdLengthQuery.Defs
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! Compositional program facts for SIMD control wrappers, quantified over their continuations. -/

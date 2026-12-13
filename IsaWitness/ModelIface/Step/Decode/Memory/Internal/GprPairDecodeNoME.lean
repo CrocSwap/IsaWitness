@@ -16,10 +16,10 @@ import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadCross
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.StoreCross
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.PairQuantity
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StorePair
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Mem

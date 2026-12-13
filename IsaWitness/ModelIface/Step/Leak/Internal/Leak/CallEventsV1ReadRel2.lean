@@ -8,6 +8,7 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1Lift
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleDataMemHeadVARel2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleDataMemHeadVARel2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischargeRel2
+public import IsaWitness.ModelIface.Step.Shims
 /-!
 # `CallEventsV1`: the exact explicit trace of a single-copy read on Normal write-back memory
 
@@ -20,9 +21,8 @@ one read of the whole width at `va` (`memSingle_read_trace_wb`). The proof is th
 fixed by the memory type. (On other memory types the model's byte loop logs every byte at `va`: M3.)
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.Leak.Rel2
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView

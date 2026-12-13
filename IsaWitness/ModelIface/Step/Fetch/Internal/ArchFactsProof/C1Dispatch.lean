@@ -5,6 +5,7 @@ module
 public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C1Unalloc
 public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.MrsReadSelection
 import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.MrsReadSelection
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # C1: the 64 feature-ID encodings at the dispatcher
@@ -16,9 +17,8 @@ For each encoding (CRm = 0..7, op2 = 0..7) of op0 = 3, op1 = 0, CRn = 0: the dis
 read. Generated from the dispatcher table (`MrsDispatch.selectedHandler`).
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Exception.Drive
 open IsaWitness.Std.UserView.Decode.MrsDispatch

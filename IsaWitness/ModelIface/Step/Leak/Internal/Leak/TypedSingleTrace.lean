@@ -10,10 +10,10 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleDataMemHeadVARel2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischargeRel2
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.TypedMemDefs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.Atomic
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.Leak.TypedMem
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Leak.Rel2

@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C1Handlers
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # C1: the unallocated feature-ID encodings trap at EL0
@@ -19,9 +20,8 @@ else to EL1. Without FEAT_AA32EL2, EL2 is never AArch32, so the target is `el0Tr
 run that ends in the error of an action satisfying `P`.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Exception.Drive
 

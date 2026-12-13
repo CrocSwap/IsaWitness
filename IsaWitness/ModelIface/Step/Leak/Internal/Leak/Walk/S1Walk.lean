@@ -8,12 +8,12 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1Loops
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.S1WalkQueries
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Oracle
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.S1WalkFrames
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Paired successful execution of the native EL20 stage-one walk. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Kit.Closure

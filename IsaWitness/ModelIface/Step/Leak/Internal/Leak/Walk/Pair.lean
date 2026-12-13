@@ -6,12 +6,12 @@ module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak
 import ArmFull
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Paired successful execution, event deltas, and state invariants. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 section
 section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull

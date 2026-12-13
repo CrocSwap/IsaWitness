@@ -24,10 +24,10 @@ public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.ExclusiveMon
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescAtomicEL0
 import IsaWitness.ModelIface.Step.Kit.Memory.Internal.AccDesc
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSysCore
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof IsaWitness.Std.Mem
     IsaWitness.Std.Regime

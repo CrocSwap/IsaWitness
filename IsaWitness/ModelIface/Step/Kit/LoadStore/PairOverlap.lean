@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Kit.LoadStore.PairOverlap.Defs
 import IsaWitness.ModelIface.Step.Kit.LoadStore.PairOverlap.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! The C47 selection for a load pair naming the same destination twice, before end of decode. -/

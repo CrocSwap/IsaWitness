@@ -4,6 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Fetch.Internal.ArchFactsProof.C2a
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # C2: translation stability
@@ -15,9 +16,8 @@ the descriptors it reads (`Translate.readSetLocal`). With the table bytes of `va
 translation of `va` and the three EL0 views follow.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open IsaWitness.Std.Translate
 
 @[expose] public section

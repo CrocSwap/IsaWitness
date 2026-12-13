@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.EodProgramNoME
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorAccessNoME
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.SimdAccess

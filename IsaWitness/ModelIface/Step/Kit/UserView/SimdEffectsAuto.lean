@@ -4,10 +4,10 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Kit.UserView.EffectsAuto
 public import IsaWitness.ModelIface.Step.Kit.SimdEffectFacts
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! Effect inference for SIMD programs that pass their continuation through several control

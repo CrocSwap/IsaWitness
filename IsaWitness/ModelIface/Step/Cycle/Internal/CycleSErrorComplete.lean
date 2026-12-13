@@ -11,10 +11,10 @@ public import IsaWitness.ModelIface.Step.Entry.Internal.InterruptSError
 
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleStmt
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSError
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof

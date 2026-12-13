@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Ec
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Ec.Defs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Svc
 public import IsaWitness.ModelIface.Step.Fetch.Internal.Fetch
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! The A64-encoding atom (boss decision on census row 632, Doug option (a)). Not a `CensusReady`

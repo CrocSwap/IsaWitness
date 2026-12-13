@@ -6,8 +6,8 @@ public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeeCach
 public import IsaWitness.ModelIface.Core.Tools.NoUser
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeePhysical
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Lean Meta Elab Command
 open Sail ArmFull IsaWitness.Std.Kit.Tools.NoUser
 namespace IsaWitness.Std.UserView.Decode

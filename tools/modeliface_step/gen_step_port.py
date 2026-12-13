@@ -174,10 +174,11 @@ def port_module(src, step_of, imap, unmapped, me, facts=True):
             continue
         if in_header:
             in_header = False
-            if facts:
-                out.append(f"public import {SHIMS}")
-                out.append("")
+            if facts:                       # Shims import right after the last import (a module doc may follow)
+                k = max((i for i, l in enumerate(out) if IMPORT.match(l)), default=len(out) - 1)
+                out.insert(k + 1, f"public import {SHIMS}")
                 out.append(f"variable [{FACTS}]")
+            out.append("noncomputable section")   # rewrite Base/Arch defs are noncomputable (v10's were not)
         body.append(line)
     # header comment block lines that open a doc comment are kept above; body verbatim
     seen, ded = set(), []

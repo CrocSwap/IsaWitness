@@ -1,6 +1,6 @@
 v10_module	step_module	owner	method	v10_R6s	note
 IsaWitness.Std.Kit.UserView	IsaWitness.ModelIface.Step.Kit.UserView	l6-2	port	1.00	
-IsaWitness.Std.Kit.UserView.Defs	IsaWitness.ModelIface.Step.Kit.UserView.Defs	l6-2	port	0.85	
+IsaWitness.Std.Kit.UserView.Defs	-	runtime-arch	mapped: Arch.Interface.UserView (identical defs)	0.85	
 IsaWitness.Std.Kit.UserView.EffectsAuto	IsaWitness.ModelIface.Step.Kit.UserView.EffectsAuto	l6-2	port	2.10	
 IsaWitness.Std.Kit.UserView.ExclusiveEffectsAuto	IsaWitness.ModelIface.Step.Kit.UserView.ExclusiveEffectsAuto	l6-2	port	1.30	
 IsaWitness.Std.Kit.UserView.Liftable	IsaWitness.ModelIface.Step.Kit.UserView.Liftable	l6-2	port	1.10	

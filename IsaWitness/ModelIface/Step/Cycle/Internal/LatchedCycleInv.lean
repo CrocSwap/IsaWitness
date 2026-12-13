@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEncoding
 
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleAssembly
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

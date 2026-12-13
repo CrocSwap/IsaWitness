@@ -10,10 +10,10 @@ import IsaWitness.ModelIface.Step.Decode.Forms.Internal.EodProgramNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.SeeRetry
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.LdstKit IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode

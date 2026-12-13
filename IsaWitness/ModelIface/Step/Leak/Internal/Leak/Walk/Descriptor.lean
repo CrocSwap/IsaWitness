@@ -10,12 +10,12 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.MPAM
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultRead
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultWrite
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.S1WalkFrames
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Paired descriptor fetch and update under the walk controls. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Leak

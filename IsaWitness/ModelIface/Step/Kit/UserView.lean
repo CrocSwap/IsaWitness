@@ -2,12 +2,12 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Step.Kit.UserView.Defs
-import IsaWitness.ModelIface.Step.Kit.UserView.Defs
+public import -
+import -
 
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

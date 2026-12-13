@@ -9,10 +9,10 @@ import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSError
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 open Sail ArmFull

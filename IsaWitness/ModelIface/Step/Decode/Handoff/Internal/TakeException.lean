@@ -8,10 +8,10 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySError
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 import Lean
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! Unconditional AArch64 `AArch64_TakeException` leaf theorems for `hDec at EL0`:

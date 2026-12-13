@@ -15,13 +15,13 @@ public import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkReadiness
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
 public import IsaWitness.ModelIface.Core.Tools.ReadCongr
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Regime
+public import IsaWitness.ModelIface.Step.Shims
 /-! Paired, scoped `AArch64_TranslateAddress` for EL0 accesses under the release walk controls
     (EL2&0 regime,
 MDSCR_EL1.MDE = 0, EDSCR.HDE = 0, TLB modelling and RME off), and `walkLeak_of_releaseControls`. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Kit.Closure

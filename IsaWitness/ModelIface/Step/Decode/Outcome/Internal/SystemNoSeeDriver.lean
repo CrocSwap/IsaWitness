@@ -4,12 +4,12 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeePhysical
 public import IsaWitness.ModelIface.Core.Tools.NoUser
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Derive source-level SEE exclusion using previously checked model actions. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Lean Meta Elab Command
 open IsaWitness.Std.Kit.Tools.NoUser
 namespace IsaWitness.Std.UserView.Decode

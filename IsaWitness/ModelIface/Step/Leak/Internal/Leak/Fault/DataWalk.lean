@@ -4,10 +4,10 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.WalkReads
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.L2.Loop
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.Igp
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
 namespace IsaWitness.Std.Leak

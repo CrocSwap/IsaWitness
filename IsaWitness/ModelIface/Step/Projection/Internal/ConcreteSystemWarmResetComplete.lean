@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarmResetStartup
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarmResetVariant
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarmResetConfig
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement
     IsaWitness.Std.Kit.Closure
 

@@ -10,10 +10,10 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEntryEpilogue
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
 public import IsaWitness.ModelIface.Step.Interface.Ready
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! The source-proved readiness frames around decode, exception handling and the cycle epilogue. -/

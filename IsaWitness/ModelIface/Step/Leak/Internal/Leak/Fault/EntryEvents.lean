@@ -18,10 +18,10 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.ReportEvents
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.SaveEvents
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.BranchEvents
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.SveEvents
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 namespace IsaWitness.Std.Exception
 set_option autoImplicit false

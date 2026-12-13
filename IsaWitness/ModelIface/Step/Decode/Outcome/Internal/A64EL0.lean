@@ -9,10 +9,10 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import Lean
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! Reusable AArch64-at-EL0 preservation contract (`KeepsA64EL0`) and tactic combinators

@@ -9,10 +9,10 @@ import IsaWitness.ModelIface.Step.Decode.Memory.Internal.StrNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ScalarIndexNoME
 import IsaWitness.ModelIface.Step.Kit.Memory.Internal.AccDesc
 public import IsaWitness.ModelIface.Step.Decode.Memory.Defs.IndexedMemoryBranchScope
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Std.LdstKit

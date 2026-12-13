@@ -8,6 +8,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdVectorStore
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdVectorStore.Defs
+public import IsaWitness.ModelIface.Step.Shims
  
 /-!
 # C2a, part 1: each configuration query reads only `translationControlLocs`
@@ -24,9 +25,8 @@ covered for the two regimes `cfgAt` admits (EL1&0, EL2&0); the walk parameters a
     `C2aWalkParams`.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.LocAlg
     IsaWitness.Std.Kit.Closure

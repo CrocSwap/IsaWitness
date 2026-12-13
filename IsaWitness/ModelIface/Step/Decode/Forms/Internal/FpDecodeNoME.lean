@@ -8,10 +8,10 @@ import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpEffectNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpMoveNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpRoundedNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchDecodeNoME
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Forms.ScalarFP IsaWitness.Std.SimdAccess

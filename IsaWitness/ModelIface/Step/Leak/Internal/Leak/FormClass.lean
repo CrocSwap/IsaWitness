@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 public import IsaWitness.ModelIface.Step.UserView.ReleaseProjection
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

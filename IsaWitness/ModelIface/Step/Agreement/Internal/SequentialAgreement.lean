@@ -4,12 +4,12 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.ProjStep
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.RL
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Agreement for Sail actions with equal non-register state and an extensible register view. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
 open IsaWitness.Std.Kit.Closure IsaWitness.Std.Kit.Closure.RL

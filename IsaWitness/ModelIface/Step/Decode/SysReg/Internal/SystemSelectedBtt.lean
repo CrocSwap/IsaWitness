@@ -41,10 +41,10 @@ public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.SystemReadBtt
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemReadNoSee
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemWriteNoSee
 public import IsaWitness.ModelIface.Step.Agreement.Internal.SequentialAgreement
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode

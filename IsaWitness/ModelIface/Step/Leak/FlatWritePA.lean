@@ -4,6 +4,7 @@ public import IsaWitness.ModelIface.Step.Leak.FlatV1
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Flat.FlatDefs
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1Mem
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Flat.FlatCore
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # A48 option (b): the written VAs of a ready store call are EL0-write-translatable
@@ -17,9 +18,8 @@ the write twin of `el0ReadPA?`). `memCallFlatV1` asks for `El0PAInjOn s (fun va 
 covers it once the VA is also owned writable (an L4/L6 fact).
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.Leak
 open IsaWitness.Std IsaWitness.Std.Translate ArmFull
 set_option autoImplicit false

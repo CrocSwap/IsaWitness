@@ -8,11 +8,11 @@ public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarmR
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarmResetEntry2
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWriteTactics
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemWarm32Slice00
-
-
 public import IsaWitness.ModelIface.Step.Shims
 
+
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open IsaWitness.Std.UserView.ConcreteSystemWrite IsaWitness.Std.UserView.ConcreteSystemAgreement
     IsaWitness.Std.Kit.Closure
 

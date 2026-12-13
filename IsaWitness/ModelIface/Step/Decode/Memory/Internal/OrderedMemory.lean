@@ -10,10 +10,10 @@ import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadData
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LoadCross
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryAlignmentFault
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Translate IsaWitness.Std.Regime IsaWitness.Std.Mem.Store
 open IsaWitness.Std.Kit.Closure.UserOnly (ReadBacked)

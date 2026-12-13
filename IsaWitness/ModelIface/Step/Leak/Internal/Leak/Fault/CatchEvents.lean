@@ -9,10 +9,10 @@ public import IsaWitness.ModelIface.Core.Tools.NoUser
 
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Catch
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.RdFrames
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 set_option maxRecDepth 100000

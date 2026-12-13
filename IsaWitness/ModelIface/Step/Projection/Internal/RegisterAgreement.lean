@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Agreement.Internal.RegimeAgreement
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.LocFrame.Copy
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.UserView.RegisterAgreement
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull

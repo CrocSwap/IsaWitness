@@ -4,12 +4,12 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.OrderedCutDefs
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleExplicitV3Compat
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! # D369/A46: the V3 data trace of a run and the V3 cuts (definitions only) -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView
 

@@ -5,6 +5,7 @@ module
 public import IsaWitness.ModelIface.Step.Kit.Model.Closure.ND
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleExplicitV2
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleExplicitV2
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # `NoData`: a run appends only non-data events (lane A census A49(b), decision 269)
@@ -19,9 +20,8 @@ fails at any function that does. The memory sites take hand lemmas, conditional 
     (`FetchND/Prims`).
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 set_option Elab.async false
 

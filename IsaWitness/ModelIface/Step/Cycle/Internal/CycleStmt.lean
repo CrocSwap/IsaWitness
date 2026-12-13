@@ -7,10 +7,10 @@ public import IsaWitness.Base.Interface.ReadinessCycle
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Step.Interface.Ready
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

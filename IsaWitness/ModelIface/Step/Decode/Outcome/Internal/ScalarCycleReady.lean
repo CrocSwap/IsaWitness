@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchNoME
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleAssembly
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

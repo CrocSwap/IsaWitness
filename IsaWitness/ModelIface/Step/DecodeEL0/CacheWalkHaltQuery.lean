@@ -9,8 +9,8 @@ import IsaWitness.ModelIface.Step.Cycle.Internal.CycleAssembly
 import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemPhaseFrame
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.Translate.Proof

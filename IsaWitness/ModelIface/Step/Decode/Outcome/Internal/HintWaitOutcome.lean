@@ -19,8 +19,8 @@ import IsaWitness.ModelIface.Step.Decode.Forms.Internal.HintWfiNoME
 import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.WfxWait
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.MemoryBodyOutcome
 public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! Source-level WFE and WFI trap checks, wait operations, and exact EL0 cascade. -/

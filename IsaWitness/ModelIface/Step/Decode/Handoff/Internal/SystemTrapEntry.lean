@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.BranchTargetEntry
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.BtiEntryCtx
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.Exception

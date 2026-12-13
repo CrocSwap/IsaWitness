@@ -12,10 +12,10 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.Loa
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
 import IsaWitness.ModelIface.Step.Fetch.Internal.FetchData
 
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

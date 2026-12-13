@@ -12,10 +12,10 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchTranspor
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopAddr
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.AbortTarget
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.TranslateFault
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 -- CORE: compose the exact EL0 A64 fetch through its actual translation cut.

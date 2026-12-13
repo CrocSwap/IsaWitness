@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Acc
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part0
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part1
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

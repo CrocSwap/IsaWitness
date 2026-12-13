@@ -4,10 +4,10 @@ __TopLevel with the user instruction body exposed (fetch, decode-execute, epilog
     -/
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleStmt
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

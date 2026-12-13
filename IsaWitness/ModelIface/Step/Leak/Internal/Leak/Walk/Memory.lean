@@ -8,12 +8,12 @@ public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Pair
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Paired physical memory reads and writes. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull
 set_option autoImplicit false

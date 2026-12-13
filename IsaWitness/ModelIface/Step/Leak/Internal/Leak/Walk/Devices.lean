@@ -6,12 +6,12 @@ module
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Pair
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Memory
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Paired physical device hooks and public register queries. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Leak

@@ -3,10 +3,10 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAgreement
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.UserView.ConcreteSystemInstrScope
 open IsaWitness.Std IsaWitness.Std.UserView
 open Lean Elab Tactic Meta

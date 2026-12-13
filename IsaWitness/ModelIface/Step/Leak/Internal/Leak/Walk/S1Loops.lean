@@ -8,12 +8,12 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.LeafAttributes
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Descriptor
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.S1WalkFrames
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Oracle
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Paired stage-one descriptor table and retry loops. -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Translate.Loop.WalkLoopBodies

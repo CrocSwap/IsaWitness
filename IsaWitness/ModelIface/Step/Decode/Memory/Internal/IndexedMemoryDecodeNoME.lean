@@ -9,10 +9,10 @@ import IsaWitness.ModelIface.Step.Kit.Memory.Internal.AccDesc
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ScalarIndexNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.StrNoME
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode IsaWitness.Std.LdstKit
 open IsaWitness.Std.Forms.AddSubShift (rd64)

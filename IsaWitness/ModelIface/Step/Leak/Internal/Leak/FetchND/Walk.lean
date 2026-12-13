@@ -6,6 +6,7 @@ public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.FetchND.Defs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.L2.TopAddr
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkTranslate
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # The fetch translation appends no explicit-data event (A49(b), decision 277)
@@ -23,9 +24,8 @@ lemma `translateAddress_nonGicNonExplicit` (every walk event is a GIC read or no
 explicit-data trace.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 
 namespace IsaWitness.Std.Leak.FetchND

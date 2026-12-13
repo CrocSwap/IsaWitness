@@ -9,10 +9,10 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Align
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.WfxTrapEntry
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! Source-level WFE and WFI trap checks, wait operations, and exact EL0 cascade. -/

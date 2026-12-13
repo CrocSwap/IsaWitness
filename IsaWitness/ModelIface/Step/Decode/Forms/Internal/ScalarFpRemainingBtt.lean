@@ -18,10 +18,10 @@ public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpRoundedNo
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpRoundedNoME
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpEffectNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpEffectNoME
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-! Branch-state preservation for scalar floating-point comparison, conversion and general-register

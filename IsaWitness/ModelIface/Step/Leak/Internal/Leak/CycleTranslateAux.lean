@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkNoExplicit
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkNoExplicit
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Memory.Internal.StoreProof
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 
 /-!

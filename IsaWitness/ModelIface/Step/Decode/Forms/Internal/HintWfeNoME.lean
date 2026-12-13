@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.WfxWait
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.WfxWait
 import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.WfxTrapEntry
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! EL0 WFE checks its event and timeout before the exact trap cascade when TWED is absent. -/

@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Step.Kit.UserView.ExclusiveEffectsAuto
 public import IsaWitness.ModelIface.Step.Kit.UserView.Liftable
 import IsaWitness.ModelIface.Step.Kit.UserView.Liftable
 public import Sail.AbstractRealRat
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.LdstKit IsaWitness.Std.LdstKit.ExclPairLoad

@@ -7,10 +7,10 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSErrorHandler
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
 
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Regime

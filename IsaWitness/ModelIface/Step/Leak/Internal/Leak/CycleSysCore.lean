@@ -29,6 +29,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
 import ArmFull
+public import IsaWitness.ModelIface.Step.Shims
 
 /-!
 # `IsaWitness.Std.UserView.Leak.Internal.Leak.CycleSys`
@@ -40,9 +41,8 @@ the register operand across the two runs and `translateAddress_lowEq_sys` to pai
 `AArch64_TranslateAddress`.
 -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.Leak
 @[expose] public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

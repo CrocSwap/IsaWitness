@@ -6,10 +6,10 @@ public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchDecodeCatal
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.OrderedMemoryBtt
 public import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ExclusiveMemoryBtt
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.OrderedTransferNoME
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.UserView IsaWitness.Std.LdstKit IsaWitness.Std.Regime

@@ -11,10 +11,10 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryProfileOwner
 public import IsaWitness.ModelIface.Step.Cycle.Internal.ThisInstrA64
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-! The routed SVC and undefined-instruction callers reach architectural exception entry. -/

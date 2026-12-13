@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.FormClass
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.FormClassTable
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 @[expose] public section
 
 /-!

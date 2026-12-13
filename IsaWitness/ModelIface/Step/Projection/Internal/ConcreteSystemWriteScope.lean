@@ -5,10 +5,10 @@ module
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAgreement
 public import IsaWitness.ModelIface.Step.ConcreteSystemWriteScopeDefs
 import IsaWitness.ModelIface.Step.ConcreteSystemWriteScopeDefs
-
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 namespace IsaWitness.Std.UserView.ConcreteSystemWriteScope
 open IsaWitness.Std IsaWitness.Std.UserView
 open Lean Elab Tactic Meta

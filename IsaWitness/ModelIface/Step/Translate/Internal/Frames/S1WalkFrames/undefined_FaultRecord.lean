@@ -5,13 +5,13 @@ module
 public import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkStageOneFrame
 import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+public import IsaWitness.ModelIface.Step.Shims
 
 /-! Walk-snapshot frame for the stage-1 walk leaf `undefined_FaultRecord` (one frame per file, G7).
     -/
 
-public import IsaWitness.ModelIface.Step.Shims
-
 variable [IsaWitness.ModelIface.Step.StepFacts]
+noncomputable section
 public section
 open IsaWitness.Std IsaWitness.Std.Translate.Proof IsaWitness.Std.Kit.Core.ObservationFrame
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
