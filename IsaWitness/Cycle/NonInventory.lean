@@ -21,6 +21,7 @@ a root's
 pattern outside its reserved cubes and one of the root's guard features is implemented in `r` (or it
 has none). -/
 
+open IsaWitness.ModelIface.Model
 namespace IsaWitness.Std.Cycle
 set_option maxRecDepth 8192
 
@@ -32,7 +33,7 @@ structure NonInvRoot where
   seeIndex : Int
   seeFloor : Option Int
   reserved : List (BitVec 32 × BitVec 32)
-  guard : Option (List ArmFull.Feature)
+  guard : Option (List Feature)
 
 
 /-- Non-inventory decode roots, chunk 0. -/
@@ -3543,13 +3544,13 @@ def NonInvRoot.matches (x : NonInvRoot) (w : BitVec 32) : Bool :=
 
 /-- The root's decode guard can pass in `r`: it has no feature test, or one of its features is
 implemented. -/
-@[expose] def NonInvRoot.enabled (x : NonInvRoot) (r : ArmFull.Regs) : Bool :=
+@[expose] def NonInvRoot.enabled (x : NonInvRoot) (r : Regs) : Bool :=
   match x.guard with
   | none => true
   | some fs => fs.any fun f => featureAt r f
 
 /-- `w` is a word of a non-inventory decode root whose decode guard can pass in `r`. -/
-def OutsideInventoryEnabled (r : ArmFull.Regs) (w : BitVec 32) : Bool :=
+def OutsideInventoryEnabled (r : Regs) (w : BitVec 32) : Bool :=
   nonInventoryRoots.any fun x => x.matches w && x.enabled r
 
 end IsaWitness.Std.Cycle

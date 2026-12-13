@@ -13,30 +13,31 @@ set_option autoImplicit false
 
 -- source: new-card/SignedProps.lean (l4-fidelity thin draft)
 namespace IsaWitness.Std.Cycle
+open IsaWitness.ModelIface.Model
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
 
 /-- Outcome of `__FetchInstr pc` at EL0 AArch64 given a stage-1 translation configuration `c`. -/
-inductive FetchOutcome (s : State) (pc : BitVec 64) (c : Translate.Cfg) (acc :
-    ArmFull.AccessDescriptor) : Prop where
+inductive FetchOutcome (s : State) (pc : BitVec 64) (c : Translate.Cfg) (acc : AccessDescriptor) :
+    Prop where
   /-- Translation succeeded: returns `(.__A64, w)` where `w` is the 4-byte little-endian word at the
   translated PA, descriptor updates (if any) are applied to `t.mem`, and `InGuardedPage` records
   `g`. -/
   | ok (w : BitVec 32) (t : State)
-      (hrun : ArmFull.Functions.__FetchInstr pc s = .ok (.__A64, w) t)
+      (hrun : __FetchInstr pc s = .ok (.__A64, w) t)
       (haligned : pc.extractLsb' 0 2 = 0#2)
       (halt : ∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true)
           pc).alts,
         ∃ pa a g p, alt.outcome = .ok pa a g p ∧
           t.mem = Translate.applyUpdate c.ee s.mem alt.update ∧
           w = readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa ∧
-          ArmFull.Register.InGuardedPage.get t.regs = g)
+          Register.InGuardedPage.get t.regs = g)
       (htags : t.tags = s.tags)
       (hchoice : t.choiceState = s.choiceState)
   /-- Fetch raised an architectural exception (PC alignment, instruction abort with syndrome, or
   illegal
   execution state), classified by S6. -/
   | exc (cls : ExceptionClass) (t : State)
-      (hrun : ArmFull.Functions.__FetchInstr pc s = .error (.User (.Error_ExceptionTaken ())) t)
+      (hrun : __FetchInstr pc s = .error (.User (.Error_ExceptionTaken ())) t)
       (hout : ExceptionOutcome cls s t)
       (hcls : cls = .instrAbort ∨ cls = .alignment ∨ cls = .otherSync)
 
@@ -49,7 +50,7 @@ Under `UserReadyCycle s`, parameterized by `htr : FetchTranslationOutcome`:
 * never hits a model error or halt. -/
 def s4_fetchInstr_stmt : Prop :=
   ∀
-    (s : State) (c : Translate.Cfg) (acc : ArmFull.AccessDescriptor)
+    (s : State) (c : Translate.Cfg) (acc : AccessDescriptor)
     (hready : UserReadyCycle s)
     (syncCfg : UserView.CycleSynchronousEntryConfig s.regs)
     -- S3/S4 hacc amended by Doug 2026-12-09: output state free (ifetchAcc s = some acc).
@@ -60,8 +61,7 @@ def s4_fetchInstr_stmt : Prop :=
         s.regs._PC).alts,
         alt.outcome = .fault k lvl) →
       s.regs._PC.extractLsb' 0 2 = 0#2 →
-      ∃ t, ArmFull.Functions.__FetchInstr s.regs._PC s = .error (.User (.Error_ExceptionTaken ())) t
-          ∧
+      ∃ t, __FetchInstr s.regs._PC s = .error (.User (.Error_ExceptionTaken ())) t ∧
         ExceptionOutcome .instrAbort s t)
 
 end IsaWitness.Std.Cycle

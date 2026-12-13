@@ -42,6 +42,7 @@ end IsaWitness.Std.Cycle
 -- source: IsaWitness/Std/Cycle/Defs/Defs.lean
 namespace IsaWitness.Std.Cycle
 open IsaWitness.Std
+open IsaWitness.ModelIface.Model
 
 /-- Candidate software-configured system-register atoms (`Atom` vocabulary) NOT determined by
 `MatchesChipFull`. Every atom is a pure Arm architectural control bit; in Phase 1, each atom kept by
@@ -72,35 +73,34 @@ def kernelMaintainedCfgAtoms : Ctx :=
 (what
 `ELIsInHost(EL0)` reads) and the two TCRs. -/
 def EL0E0pd1Of (fi : Vector Bool 259) (scr3 hcr tcr1 tcr2 : BitVec 64) (scr : BitVec 32) : Prop :=
-  let d : ArmFull.Regs := default
-  let r : ArmFull.Regs := { d with
+  let d : Regs := default
+  let r : Regs := { d with
     FeatureImpl := fi
     bank_BitVec_64 := ((((d.bank_BitVec_64.set .SCR_EL3 scr3).set .HCR_EL2 hcr).set .TCR_EL1
         tcr1).set .TCR_EL2 tcr2)
     bank_BitVec_32 := d.bank_BitVec_32.set .SCR scr }
   featureAt r .FEAT_E0PD = true ∧
     if (Regime.elIsInHost0 { (default : State) with regs := r }).1 then
-      ArmFull.Functions._get_TCR_EL2_Type_E0PD1 tcr2 = 1#1
+      _get_TCR_EL2_Type_E0PD1 tcr2 = 1#1
     else
-      ArmFull.Functions._get_TCR_EL1_Type_E0PD1 tcr1 = 1#1
+      _get_TCR_EL1_Type_E0PD1 tcr1 = 1#1
 
 /-- The kernel denies EL0 access to the upper (TTBR1) VA range: FEAT_E0PD is implemented (without it
 the bit is
-RES0 and the walk ignores it) and `E0PD1 = 1` in the TCR that the ArmFull.Functions.EL0 translation
-    regime uses. That is TCR_EL2 when ArmFull.Functions.EL0 is in the ArmFull.Functions.EL2&0 host
-        regime (`elIsInHost0`, i.e. FEAT_VHE, ArmFull.Functions.EL2 enabled,
+RES0 and the walk ignores it) and `E0PD1 = 1` in the TCR that the EL0 translation regime uses. That
+    is TCR_EL2 when EL0 is in the EL2&0 host regime (`elIsInHost0`, i.e. FEAT_VHE, EL2 enabled,
 HCR_EL2.{E2H,TGE} = 11), and TCR_EL1 otherwise.
 
-Decision 178 (Doug review). `E0PD1` makes every ArmFull.Functions.EL0 access to a VA with
-    ArmFull.bit 55 set take a level-0 translation fault,
+Decision 178 (Doug review). `E0PD1` makes every EL0 access to a VA with bit 55 set take a level-0
+    translation fault,
 with no walk and no descriptor update (`Translate.translate`, the `e0pd` arm). That is what retires
     the VA-range
 straddle scope row (plan item 3.6). Without it, the straddle closer would need facts about the
     kernel's own TTBR1
 tables. It is the same class as the PMSCR/BRBCR atoms: a control-register value the kernel sets at
     boot and keeps.
-It is regime-aware rather than an atom because in the ArmFull.Functions.EL2&0 host regime the
-    kernel's TCR is TCR_EL2 (its TCR_EL1
+It is regime-aware rather than an atom because in the EL2&0 host regime the kernel's TCR is TCR_EL2
+    (its TCR_EL1
 writes are redirected there under E2H), and TCR_EL1 then belongs to guests and is not
     kernel-maintained.
 Evidence on GB10 (measured 2026-12-11, kernel 7.0.0-1019-nvidia, current boot 2026-10-25): the
@@ -109,10 +109,10 @@ with CONFIG_ARM64_E0PD=y and its boot log reports 'CPU features: detected: E0PD'
     enable hook
 cpu_enable_e0pd sets TCR_E0PD1 through tcr_el1, which under E2H is TCR_EL2. This is kernel evidence,
     not a raw TCR
-read. ArmFull.Functions.Bit 56 lies outside the measured VHE host TCR mask (`vheTcrMask`); the
-    witness fills it as an unmeasured ArmFull.bit
+read. Bit 56 lies outside the measured VHE host TCR mask (`vheTcrMask`); the witness fills it as an
+    unmeasured bit
 (`vheWitnessChoices.tcrUnmeasured`). Decision 178a. -/
-def EL0E0pd1 (r : ArmFull.Regs) : Prop :=
+def EL0E0pd1 (r : Regs) : Prop :=
   EL0E0pd1Of r.FeatureImpl (r.bank_BitVec_64 .SCR_EL3) (r.bank_BitVec_64 .HCR_EL2) (r.bank_BitVec_64
       .TCR_EL1)
     (r.bank_BitVec_64 .TCR_EL2) (r.bank_BitVec_32 .SCR)
@@ -123,7 +123,7 @@ def EL0E0pd1 (r : ArmFull.Regs) : Prop :=
 (`MatchesChipFull`)
 does not determine because privileged software sets them before returning to EL0.
 Also includes the non-debug `EDSCR.STATUS ∈ {1, 2}` condition (`Halted () = false`). -/
-structure KernelMaintainedCfg (r : ArmFull.Regs) : Prop where
+structure KernelMaintainedCfg (r : Regs) : Prop where
   atoms : kernelMaintainedCfgAtoms.Holds r
   edscrNonDebug :
     (Atom.sys32 ._EDSCR 0 6 1#6).holds r = true ∨ (Atom.sys32 ._EDSCR 0 6 2#6).holds r = true
@@ -133,12 +133,11 @@ structure KernelMaintainedCfg (r : ArmFull.Regs) : Prop where
   e0pd1 : EL0E0pd1 r
 
 /-- Model assumption: the Sail model's TLB is disabled, so every translation walks the tables. -/
-def ModelTlbDisabled (s : State) : Prop := ArmFull.Register.__tlb_enabled.get s.regs = false
+def ModelTlbDisabled (s : State) : Prop := Register.__tlb_enabled.get s.regs = false
 
 /-- Model assumption: the Sail model's emulator termination opcode is unset (amendment F3, Doug
 2026-12-09). -/
-def ModelEmulatorOff (s : State) : Prop := ArmFull.Register.__emulator_termination_opcode.get s.regs
-    = none
+def ModelEmulatorOff (s : State) : Prop := Register.__emulator_termination_opcode.get s.regs = none
 
 /-- L1 cycle configuration (`Cfg`): software-maintained quiet controls together with the existing L1
 debug/profiling-off, exception-catch-quiet, and cycle-readiness contracts. -/
@@ -163,7 +162,7 @@ structure UserReadyCycle (s : State) : Prop where
   securityEncoding : SecurityEncodingValid s.regs
   census : CensusReady s.regs
   /-- Clean cycle-boundary SEE latch (replaces form-specific `seeLt`/`seeGe` of `UserReady`). -/
-  seeClean : ArmFull.Register.SEE.get s.regs < 0
+  seeClean : Register.SEE.get s.regs < 0
   /-- No transactional memory transaction in progress (`EntryCtx.noTx`). -/
   noTx : featureAt s.regs .FEAT_TME = false ∨ s.regs.TSTATE.depth = 0
   /-- Named quiet cycle configuration. -/
@@ -198,7 +197,7 @@ def ExceptionClass.ofException : ArmFull.Exception → ExceptionClass
   | _ => .otherSync
 
 /-- AMENDMENT (signed by Doug 2026-12-10): EL3 synchronous target uses `FAR_EL3`. -/
-def farOf (el : BitVec 2) : ArmFull.Bank_BitVec_64 :=
+def farOf (el : BitVec 2) : Bank_BitVec_64 :=
   if el = 3#2 then .FAR_EL3 else if el = 2#2 then .FAR_EL2 else .FAR_EL1
 
 /-- Exception types whose entry writes `FAR_ELx` with `rec.vaddress`. -/
@@ -209,7 +208,7 @@ def ExceptionClass.writesFar : ExceptionClass → Bool
 /-- Core S6 exception-entry receipt (from `Exception.Iesb.Receipt`: EL, ELR, SPSR, ESR, PC=VBAR+off,
 PSTATE, footprint restore, memory and tag preservation). -/
 def ExceptionReceiptOutcome (cls : ExceptionClass) (s t : State) : Prop :=
-  ∃ (el : BitVec 2) (rec : ArmFull.ExceptionRecord) (ret : BitVec 64) (off : Int),
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
     (el = 1#2 ∨ el = 2#2) ∧
     cls = ExceptionClass.ofException rec.exceptype ∧
     t.regs.PSTATE.EL = el ∧
@@ -227,7 +226,7 @@ def readWordLE (mem : Std.ExtHashMap Nat (BitVec 8)) (pa : Nat) : BitVec 32 :=
 `Std.Mem.Store.SingleLoad`): either mapped+executable (bytes present, non-MMIO) or a stage-1
 translation/permission/access-flag fault. -/
 inductive FetchTranslationOutcome (s : State) (pc : BitVec 64) (c : Translate.Cfg) (acc :
-    ArmFull.AccessDescriptor) : Prop where
+    AccessDescriptor) : Prop where
   /-- Mapped and executable: every walk alternative succeeds with a valid PA and 4 present RAM
   bytes. -/
   | mapped
@@ -248,37 +247,36 @@ inductive FetchTranslationOutcome (s : State) (pc : BitVec 64) (c : Translate.Cf
 
 /-- The exact post-`sailTryCatch` epilogue of `__InstructionExecute`
 (`model/ArmFull/Fn/M1554.lean:326-358`). -/
-noncomputable def endOfInstruction : ArmFull.SailM Unit := do
-  ArmFull.Functions.SPEPostExecution ()
-  ArmFull.writeReg ArmFull.Register.InGuardedPage false
-  let isEret ← ArmFull.Functions.AArch64_ExecutingERETInstr ()
+noncomputable def endOfInstruction : SailM Unit := do
+  SPEPostExecution ()
+  writeReg Register.InGuardedPage false
+  let isEret ← AArch64_ExecutingERETInstr ()
   if !isEret then
-    let ps ← ArmFull.readReg ArmFull.Register.PSTATE
-    let bt ← ArmFull.readReg ArmFull.Register.BTypeNext
-    ArmFull.writeReg ArmFull.Register.PSTATE { ps with BTYPE := bt }
-  ArmFull.writeReg ArmFull.Register.BTypeNext 0b00#2
-  let btaken ← ArmFull.readReg ArmFull.Register.__BranchTaken
+    let ps ← readReg Register.PSTATE
+    let bt ← readReg Register.BTypeNext
+    writeReg Register.PSTATE { ps with BTYPE := bt }
+  writeReg Register.BTypeNext 0b00#2
+  let btaken ← readReg Register.__BranchTaken
   if !btaken then
-    let pc ← ArmFull.readReg ArmFull.Register._PC
-    let len ← ArmFull.Functions.ThisInstrLength ()
-    ArmFull.writeReg ArmFull.Register._PC (Sail.BitVec.extractLsb (Sail.BitVec.addInt pc
-        (ArmFull.Functions.fdiv_int len 8)) 63 0)
-  let advIT ← ArmFull.readReg ArmFull.Register.ShouldAdvanceIT
-  if advIT then ArmFull.Functions.AArch32_ITAdvance ()
-  let advSS ← ArmFull.readReg ArmFull.Register.ShouldAdvanceSS
-  if advSS then ArmFull.Functions.SSAdvance ()
+    let pc ← readReg Register._PC
+    let len ← ThisInstrLength ()
+    writeReg Register._PC (Sail.BitVec.extractLsb (BitVec.addInt pc (fdiv_int len 8)) 63 0)
+  let advIT ← readReg Register.ShouldAdvanceIT
+  if advIT then AArch32_ITAdvance ()
+  let advSS ← readReg Register.ShouldAdvanceSS
+  if advSS then SSAdvance ()
 
 /-- Postcondition of end-of-instruction bookkeeping (S5) for an A64 instruction (`__ThisInstrEnc =
 __A64`,
 `ShouldAdvanceIT = false`) under `Cfg`. -/
 structure EndOfInstructionPost (s t : State) : Prop where
   pcAdvance :
-    t.regs._PC = if ArmFull.Register.__BranchTaken.get s.regs then s.regs._PC else s.regs._PC + 4#64
+    t.regs._PC = if Register.__BranchTaken.get s.regs then s.regs._PC else s.regs._PC + 4#64
   btypeUpdate :
-    ((ArmFull.Register.__ThisInstr.get s.regs).extractLsb' 12 20 ≠ 0b11010110100111110000#20) →
-    t.regs.PSTATE.BTYPE = ArmFull.Register.BTypeNext.get s.regs
-  btypeNextZero : ArmFull.Register.BTypeNext.get t.regs = 0b00#2
-  notGuarded : ArmFull.Register.InGuardedPage.get t.regs = false
+    ((Register.__ThisInstr.get s.regs).extractLsb' 12 20 ≠ 0b11010110100111110000#20) →
+    t.regs.PSTATE.BTYPE = Register.BTypeNext.get s.regs
+  btypeNextZero : Register.BTypeNext.get t.regs = 0b00#2
+  notGuarded : Register.InGuardedPage.get t.regs = false
   elPreserved : t.regs.PSTATE.EL = s.regs.PSTATE.EL
   memPreserved : t.mem = s.mem
   tagsPreserved : t.tags = s.tags
@@ -331,7 +329,7 @@ extracts the decoded field value using `FormSpec.encode_onto`. Pure L1: words an
 /-- Full S6 exception-entry outcome (core `Exception.Iesb.Receipt` plus `FAR_ELx = rec.vaddress`
 for FAR-writing classes). Verbatim from frozen S6/S3 statements. -/
 def ExceptionOutcome (cls : ExceptionClass) (s t : State) : Prop :=
-  ∃ (el : BitVec 2) (rec : ArmFull.ExceptionRecord) (ret : BitVec 64) (off : Int),
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
     (el = 1#2 ∨ el = 2#2) ∧
     cls = ExceptionClass.ofException rec.exceptype ∧
     t.regs.PSTATE.EL = el ∧
@@ -343,6 +341,7 @@ end IsaWitness.Std.Cycle
 
 -- source: IsaWitness/Std/Cycle/DataMemory.lean
 namespace IsaWitness.Std.Cycle
+open IsaWitness.ModelIface.Model
 open IsaWitness.Std
 
 /-- Backed RAM: a byte the model's memory holds, outside the MMIO pages. -/
@@ -370,14 +369,14 @@ structure DataMemoryBacked (s : State) : Prop where
     ∀ d ∈ (Translate.translate c' (Translate.memOf s) a' va').reads, pageBase (d + 7) ≠ pageBase pa
         ∧
       pageBase d ≠ pageBase pa
-  littleEndian : ∀ k : ArmFull.AccessType, Translate.runVal (ArmFull.Functions.BigEndian k) s = some
-      false
+  littleEndian : ∀ k : AccessType, Translate.runVal (ArmFull.Functions.BigEndian k) s = some false
 
 end IsaWitness.Std.Cycle
 
 -- source: IsaWitness/Std/Cycle/OutcomeFootprint.lean
 namespace IsaWitness.Std.Cycle
 open IsaWitness.Std IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model
 
 /-- AMENDMENT (signed by Doug 2026-12-10): internal non-architectural / monitor registers written by
 a
@@ -453,6 +452,7 @@ end IsaWitness.Std.Cycle
 -- source: IsaWitness/Std/Cycle/Kit/Step/Defs/RunOK2.lean
 namespace IsaWitness.Std
 open IsaWitness.Std IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model
 
 /-- The call-argument condition `Q` holds at every call, under the guard the path to it establishes:
 a `peek`
@@ -463,8 +463,7 @@ register update forgets the guard; after a call the guard is the exact post-stat
 `v` from a guarded state (so after an always-erroring call it is `False`). Draw steps keep it (they
     keep the
 registers). -/
-@[expose] def Prog.CallArgs (Q : ∀ {α : Type}, State → Call α → Prop) : (ArmFull.Regs → Prop) → Prog
-    → Prop
+@[expose] def Prog.CallArgs (Q : ∀ {α : Type}, State → Call α → Prop) : (Regs → Prop) → Prog → Prop
   | _, .done => True
   | G, .setRegs g _ _ k => Prog.CallArgs Q (fun r => ∃ s : State, G s.regs ∧ r = g s s.regs) k
   | G, .bump _ k => Prog.CallArgs Q G k

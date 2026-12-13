@@ -15,6 +15,7 @@ set_option autoImplicit false
 -- source: IsaWitness/Std/Cycle/Defs.lean
 namespace IsaWitness.Std.Cycle
 open IsaWitness.Std
+open IsaWitness.ModelIface.Model
 
 /-- **S7a (`classify_sound`)** — proved directly from `FormSpec.encode_onto`. -/
 def s7_classify_sound_stmt : Prop :=
@@ -44,6 +45,7 @@ end IsaWitness.Std.Cycle.Proof
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.Translate IsaWitness.Std.UserView
 open IsaWitness.Std.Forms.AddSubImm
+open IsaWitness.ModelIface.Model
 
 /-- **S7 decoder agreement.** A word classified as `d` decodes, under `__DecodeA64`, to exactly the
 run of `d`'s case program on `d`'s fields, in any state user-ready for `d.form` that satisfies the
@@ -51,15 +53,15 @@ case's context. -/
 def s7_classify_decode_agrees_stmt : Prop :=
   ∀ (inv : InventoryWitnesses) (w : BitVec 32) (d : DecodedForm inv)
     (h : classify inv w = some d) (c : Case d.witness.spec.Fields) (hc : c ∈ d.witness.spec.cases)
-    (real : Type) [Sail.SailReal real] [Sail.SailReal.Laws real] (pc : Int) (s : State)
+    (real : Type) [SailReal real] [SailReal.Laws real] (pc : Int) (s : State)
     (hready : UserReady d.form s) (hctx : c.ctx.Holds s.regs),
-    (ArmFull.Functions.__DecodeA64 (real := real) pc w : ArmFull.SailM Unit) s = (c.prog real
-        d.fields).run s
+    (__DecodeA64 (real := real) pc w : SailM Unit) s = (c.prog real d.fields).run s
 
 end IsaWitness.Std.Cycle.Proof
 
 -- source: new-card/SignedProps.lean (l4-fidelity thin draft)
 namespace IsaWitness.Std.Cycle
+open IsaWitness.ModelIface.Model
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
 
 /-- **S7c (Optional decoder coverage).**
@@ -75,14 +77,12 @@ FEAT_BF16 decodes and executes. -/
 def s7_decoder_coverage_stmt : Prop :=
   ∀ (w : BitVec 32)
     (hnone : classifyForm w = none)
-    (real : Type) [Sail.SailReal real] (pc : Int) (s : State) (hready : UserReadyCycle s)
+    (real : Type) [SailReal real] (pc : Int) (s : State) (hready : UserReadyCycle s)
     -- S7c amended by Doug 2026-12-09 (option A): the word is outside every enabled non-inventory
     -- decode root.
     (hscope : OutsideInventoryEnabled s.regs w = false),
     ∃ (e : ArmFull.exception) (t : State),
-      (ArmFull.Functions.__DecodeA64 (real := real) pc w : ArmFull.SailM Unit) s = .error (.User e)
-          t ∧
-      (ArmFull.Functions.IsUNDEFINED e || ArmFull.Functions.IsUNPREDICTABLE e ||
-          ArmFull.Functions.IsSEE e) = true
+      (__DecodeA64 (real := real) pc w : SailM Unit) s = .error (.User e) t ∧
+      (IsUNDEFINED e || IsUNPREDICTABLE e || IsSEE e) = true
 
 end IsaWitness.Std.Cycle

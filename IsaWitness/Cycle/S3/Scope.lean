@@ -14,9 +14,10 @@ set_option autoImplicit false
 -- source: IsaWitness/Std/Cycle/Stmt/S3ScopedV1.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
+open IsaWitness.ModelIface.Model
 
 /-- The executed case program of every cycle run from `s` meets the call scope `S` at every call. -/
-def S3RunScope (real : Type) [Sail.SailReal real] (S : ∀ {α : Type}, State → Call α → Prop) (inv :
+def S3RunScope (real : Type) [SailReal real] (S : ∀ {α : Type}, State → Call α → Prop) (inv :
     InventoryWitnesses)
     (s : State) : Prop :=
   ∀ sF sX sExec drawn w (d : DecodedForm inv) (cs : Case d.witness.spec.Fields),
@@ -28,6 +29,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3PartTakenFinalScopedImp.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Model
 
 /-- `MDSCR_EL1.TDCC = 1`: EL0 debug-communications accesses trap (decision 331; Linux initialises
 `MDSCR_EL1` to `TDCC`
@@ -39,6 +41,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3W11CfgAtoms.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle
+open IsaWitness.ModelIface.Model
 
 /-- The EL0 system-PMU access atom: `MDSCR_EL1.EnSPM` (bit 34) is `0`. -/
 def enSpmAtom : Atom := .sys64 .MDSCR_EL1 34 1 0#1
@@ -48,6 +51,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3W11CfgAtoms.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle
+open IsaWitness.ModelIface.Model
 
 /-- The EL0 software-increment access atom: `PMUSERENR_EL0.SW` (bit 1) is `0`. -/
 def pmuSwAtom : Atom := .sys64 .PMUSERENR_EL0 1 1 0#1
@@ -57,6 +61,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3PartTakenFinalScopedImp.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Model
 
 /-- **The kernel-maintained configuration at a system-register call** (decisions 315, 316, 321,
 recast pointwise): at the
@@ -75,6 +80,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3SysCalls.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Model
 
 /-- **DC GVA / DC GZVA encodings** (decision 195): `op0 = 01, op1 = 011, CRn = C7, CRm = C4, op2 =
 011 / 100`.
@@ -82,18 +88,16 @@ Architecturally UNDEFINED without FEAT_MTE2, but the model dispatches them by en
     zeroes tag memory
 (`AArch64_MemZero _ CacheType_Tag`). `SysTagZeroOut` says a SYS call is neither. -/
 @[expose] def SysTagZeroOut (op0 op1 crn crm op2 : Int) : Prop :=
-  (((((ArmFull.Functions.integer_subrange crm 3 0 == 0b0100#4) &&
-      (ArmFull.Functions.integer_subrange crn 3 0 == 0b0111#4)) &&
-    (ArmFull.Functions.integer_subrange op0 1 0 == 0b01#2)) && (ArmFull.Functions.integer_subrange
-        op1 2 0 == 0b011#3)) &&
-    (ArmFull.Functions.integer_subrange op2 2 0 == 0b011#3 || ArmFull.Functions.integer_subrange op2
-        2 0 == 0b100#3)) = false
+  (((((integer_subrange crm 3 0 == 0b0100#4) && (integer_subrange crn 3 0 == 0b0111#4)) &&
+    (integer_subrange op0 1 0 == 0b01#2)) && (integer_subrange op1 2 0 == 0b011#3)) &&
+    (integer_subrange op2 2 0 == 0b011#3 || integer_subrange op2 2 0 == 0b100#3)) = false
 
 end IsaWitness.Std.Cycle.Proof
 
 -- source: IsaWitness/Std/Cycle/Proof/S3SysCalls.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Model
 
 /-- Decision 195 call scope: no `SYS` at the DC GVA / GZVA encodings (a model-fidelity defect, out
 of scope). -/
@@ -107,20 +111,20 @@ end IsaWitness.Std.Cycle.Proof
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
 open IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Mem.ExclusiveMonitor IsaWitness.Std.Forms.Branch
+open IsaWitness.ModelIface.Model
 
 /-- The signed IMPDEF scope (`S3HypBase.noImpDefSys`), as a call-argument fact: the encoding is
 outside
 `op0 ∈ {01, 11}, CRn ∈ {1011, 1111}` (decision 109 D1). -/
 def SysImpOut (op0 crn : Int) : Prop :=
-  ((ArmFull.Functions.integer_subrange op0 1 0 == 0b01#2 || ArmFull.Functions.integer_subrange op0 1
-      0 == 0b11#2) &&
-    (ArmFull.Functions.integer_subrange crn 3 0 == 0b1011#4 || ArmFull.Functions.integer_subrange
-        crn 3 0 == 0b1111#4)) = false
+  ((integer_subrange op0 1 0 == 0b01#2 || integer_subrange op0 1 0 == 0b11#2) &&
+    (integer_subrange crn 3 0 == 0b1011#4 || integer_subrange crn 3 0 == 0b1111#4)) = false
 
 end IsaWitness.Std.Cycle.Proof
 
 -- source: IsaWitness/Std/Cycle/Proof/S3CensusDefectScope.lean
 namespace IsaWitness.Std.Cycle.Proof
+open IsaWitness.ModelIface.Model
 open IsaWitness.Std IsaWitness.Std.SimdAccess IsaWitness.Std.Cycle.Proof
 
 /-- The IMPLEMENTATION DEFINED system-instruction space (op0 = 01, CRn = C11/C15) is out of scope
@@ -140,6 +144,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3PartTakenFinalScoped.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Model
 
 /-- **Call scope of the land theorem** (decisions 159, 160): no `SYS` / `SYSL` / `SYSP` into the
 IMPLEMENTATION
@@ -158,6 +163,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3PartTakenFinalScoped.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Model
 
 /-- The land theorem's run scope `S` (decisions 160, 239): `CallScopeQ`. The memory conjunct
 `MemScopeQ` was dropped
@@ -179,6 +185,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3PartTakenScoped357.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Model
 
 @[expose] def PmxevReadScope : SysOp → Prop
   | .read op0 op1 crn crm op2 _ => NotPmxevCntrEnc op0 op1 crn crm op2
@@ -189,6 +196,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3PartTakenScoped357.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Model
 
 @[expose] def PmxevReadQ : ∀ {α : Type}, Call α → Prop
   | _, .sys op => PmxevReadScope op
@@ -199,6 +207,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3SysRegDispatchV2.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model
 
 /-- Not one of the PMU `MSR` encodings whose pre-phase rewrites `tempxt` (decision 322), nor
 `PMINTENSET_EL1` /
@@ -215,6 +224,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3SysRegDispatchV2.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model
 
 /-- Not one of the GIC CPU-interface `MSR` encodings whose model writes `X[t]` before the EL0 trap
 (decision 335):
@@ -231,6 +241,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3SysRegDispatchV2.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model
 
 /-- Not one of the debug `MSR` encodings whose pre-phase rewrites `tempxt` (decision 332, lane-a3).
 -/
@@ -242,6 +253,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/SysReg/Internal/Dispatch/UnallocNoImpDef.lean
 namespace IsaWitness.Std.Cycle.Proof.SysGen
 open IsaWitness.Std IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model
 
 /-- The encoding is outside the IMPLEMENTATION DEFINED system-register space (`op0 ∈ {01, 11}` with
 `CRn ∈ {1011, 1111}`). -/
@@ -253,6 +265,7 @@ end IsaWitness.Std.Cycle.Proof.SysGen
 -- source: IsaWitness/Std/Cycle/Proof/S3PartTakenFinalScopedEnc.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Model
 open IsaWitness.Std.Cycle.Proof.SysGen
 
 /-- `SysRWScopeV2` without `EncRange`. -/
@@ -267,6 +280,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3PartTakenScopedCfgDefs.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Model
 
 /-- `ExtraImpQS` without the configuration conjunct (structural). -/
 @[expose] def ExtraImpQS0 : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop
@@ -278,6 +292,7 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3PartTakenScopedCfgDefs.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.ModelIface.Model
 
 /-- **The structural land run scope (D363)**: `LandScopeQ357` without `CfgScope`; no dependence on
 the call state. -/

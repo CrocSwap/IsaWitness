@@ -1,0 +1,3 @@
+# Cycle [F] re-rooting (D591/D592): open lines only; statement bodies are verbatim.
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions	open IsaWitness.ModelIface.Model
+module IsaWitness.Std.Cycle.* (source paths)	IsaWitness.Cycle.{NonInventory,Vocab,Outcome,S3.Hyp,S3.Scope,S3.V2,S4,S5,S6,S7}

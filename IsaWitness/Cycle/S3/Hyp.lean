@@ -13,12 +13,13 @@ set_option autoImplicit false
 
 -- source: new-card/S3ThinV2.lean (l4-fidelity thin draft)
 namespace IsaWitness.Std.Cycle.Proof
+open IsaWitness.ModelIface.Model
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
 
 /-- The S3 hypotheses with the canonical inventory as a parameter `canon` (signed: `fullInventory`).
 -/
 structure S3HypG (canon inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (acc :
-    ArmFull.AccessDescriptor) : Prop where
+    AccessDescriptor) : Prop where
   ready : UserReadyCycle s
   hacc : ifetchAcc s = some acc
   tr : FetchTranslationOutcome s s.regs._PC c acc
@@ -86,7 +87,7 @@ structure S3HypG (canon inv : InventoryWitnesses) (s : State) (c : Translate.Cfg
       field GCSSS2 /
   GCSPOPM (`Call.sys .instrR`) would reach GCS memory at EL0. -/
   gcsEnRes0 : featureAt s.regs .FEAT_GCS = false →
-    ArmFull.Functions._get_SCR_EL3_Type_GCSEn (ArmFull.Register.SCR_EL3.get s.regs) = 0#1
+    _get_SCR_EL3_Type_GCSEn (Register.SCR_EL3.get s.regs) = 0#1
   /-- AMENDMENT (signed by Doug 2026-12-10, decision 14): the cycle's inventory is the generated
   one: every witness it
   holds is `fullInventory`'s witness for that form (it may omit forms, e.g. the LS64 forms under
@@ -114,7 +115,7 @@ structure S3HypG (canon inv : InventoryWitnesses) (s : State) (c : Translate.Cfg
       ∀ pa a g p, alt.outcome = .ok pa a g p →
         EsbWord (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = true →
           s.regs.PSTATE.A = 0#1 ∧ VEsbActive s.regs = false ∧
-            ArmFull.Functions._get_EDSCR_Type_INTdis (ArmFull.Register._EDSCR.get s.regs) = 0b00#2
+            _get_EDSCR_Type_INTdis (Register._EDSCR.get s.regs) = 0b00#2
   /-- AMENDMENT (signed batch 2, boss 2026-12-11 under D-BOSS-DECIDES): `FEAT_MTE_STORE_ONLY` is not
   implemented
   (option (a); GB10: chip `Data.lean`). Needed by the atomic call (`MemAtomic`'s store-only
@@ -140,15 +141,15 @@ structure S3HypG (canon inv : InventoryWitnesses) (s : State) (c : Translate.Cfg
       the S3 data
   locations (L2: `Gb10CptrEl3EsmRes0`, `Gb10ScrPienRes0`). -/
   el3SysTrapRes0 :
-    (featureAt s.regs .FEAT_SME = false → ArmFull.Functions._get_CPTR_EL3_Type_ESM
-        (ArmFull.Register.CPTR_EL3.get s.regs) = 0#1) ∧
+    (featureAt s.regs .FEAT_SME = false → _get_CPTR_EL3_Type_ESM (Register.CPTR_EL3.get s.regs) =
+        0#1) ∧
       (featureAt s.regs .FEAT_S1PIE = false → featureAt s.regs .FEAT_S1POE = false →
-        ArmFull.Functions._get_SCR_EL3_Type_PIEn (ArmFull.Register.SCR_EL3.get s.regs) = 0#1)
+        _get_SCR_EL3_Type_PIEn (Register.SCR_EL3.get s.regs) = 0#1)
 
 
 /-- The S3 hypotheses with data-memory backing (generic in `canon`). -/
 structure S3HypFullG (canon inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (acc :
-    ArmFull.AccessDescriptor) : Prop
+    AccessDescriptor) : Prop
     extends S3HypG canon inv s c acc where
   hdataBacked : Cycle.DataMemoryBacked s
 

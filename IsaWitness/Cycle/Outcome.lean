@@ -14,6 +14,7 @@ set_option autoImplicit false
 -- source: IsaWitness/Std/Cycle/OutcomeDefs.lean
 namespace IsaWitness.Std.Cycle
 open IsaWitness.Std IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model
 
 /-- An S6 entry outcome measured from the entry segment's start `s` to the entry state `t`, allowing
 the segment's declared pre-entry writes `extra` (added to the receipt's footprint). With `extra =
@@ -23,7 +24,7 @@ it is `ExceptionOutcome`, except that the FAR conjunct is guarded by `reportsFar
 2026-12-10: an SP-alignment entry writes an UNKNOWN FAR) and the target level is widened to EL3
 (AMENDMENT (signed by Doug 2026-12-10): EL3 synchronous target). -/
 def ExceptionOutcomeFrom (extra : Footprint) (cls : ExceptionClass) (s t : State) : Prop :=
-  ∃ (el : BitVec 2) (rec : ArmFull.ExceptionRecord) (ret : BitVec 64) (off : Int),
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
     (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) ∧
     cls = ExceptionClass.ofException rec.exceptype ∧
     t.regs.PSTATE.EL = el ∧
@@ -44,7 +45,7 @@ level widened to EL3 (a physical IRQ or FIQ routed to EL3 by `SCR_EL3.IRQ`/`SCR_
     (A), signed by Doug,
 2026-12-10). -/
 def InterruptOutcome (cls : ExceptionClass) (s t : State) : Prop :=
-  ∃ (el : BitVec 2) (rec : ArmFull.ExceptionRecord) (ret : BitVec 64) (off : Int),
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
     (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) ∧
     cls = ExceptionClass.ofException rec.exceptype ∧
     t.regs.PSTATE.EL = el ∧
@@ -79,7 +80,7 @@ def TakenMem (s t : State) : Prop :=
 every register
 clause verbatim. -/
 def ReceiptMem (M : State → State → Prop) (sub : IsaWitness.Std.Exception.SubFootprints) (el :
-    BitVec 2) (rec : ArmFull.ExceptionRecord)
+    BitVec 2) (rec : ExceptionRecord)
     (ret : BitVec 64) (off : Int) (s t : State) : Prop :=
   ∃ (q : IsaWitness.Std.Exception.EntryQ) (d : IsaWitness.Std.Exception.EntryDraws),
     q.Reads el rec off s ∧
@@ -99,7 +100,7 @@ def ReceiptMem (M : State → State → Prop) (sub : IsaWitness.Std.Exception.Su
 by Doug 2026-12-10;
 AMENDMENT (signed by Doug 2026-12-10): EL3 synchronous target allowed). -/
 def ExceptionOutcomeTaken (extra : Footprint) (cls : ExceptionClass) (s t : State) : Prop :=
-  ∃ (el : BitVec 2) (rec : ArmFull.ExceptionRecord) (ret : BitVec 64) (off : Int),
+  ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
     (el = 1#2 ∨ el = 2#2 ∨ el = 3#2) ∧
     cls = ExceptionClass.ofException rec.exceptype ∧
     t.regs.PSTATE.EL = el ∧
@@ -119,32 +120,30 @@ def SyncEnd (tE t : State) : Prop :=
   t.regs.bank_BitVec_64 .FAR_EL2 = tE.regs.bank_BitVec_64 .FAR_EL2
 
 /-- The literal RESET check of `__TopLevel` (from `CycleSplit`). -/
-noncomputable def resetCheck : ArmFull.SailM Unit := do
-  let w ← (( do ArmFull.readReg ArmFull.Register.Branchtypetaken ) : ArmFull.SailM
-      ArmFull.BranchType )
-  if ((BEq.beq w ArmFull.BranchType.BranchType_RESET) : Bool)
+noncomputable def resetCheck : SailM Unit := do
+  let w ← (( do readReg Register.Branchtypetaken ) : SailM BranchType )
+  if ((BEq.beq w BranchType.BranchType_RESET) : Bool)
   then
     (do
-      (ArmFull.Functions.CheckResetCatch ())
-      ArmFull.writeReg ArmFull.Register.Branchtypetaken ArmFull.BranchType.BranchType_UNKNOWN)
+      (CheckResetCatch ())
+      writeReg Register.Branchtypetaken BranchType.BranchType_UNKNOWN)
   else (pure (()))
 
 /-- The real run from the cycle start `s` up to the fetch: not-taken interrupt decision, RESET
 check,
 `userPrefix` (drawn encoding/word `drawn`), `userFetchAddr` (returning the cycle-start PC), ending
     at `s4`. -/
-def ReachFetch (s s4 : State) (drawn : ArmFull.__InstrEnc × BitVec 32) : Prop :=
+def ReachFetch (s s4 : State) (drawn : __InstrEnc × BitVec 32) : Prop :=
   ∃ req s0 s1 s2 s3,
-    cycleDraws s = .ok req s0 ∧ ArmFull.Functions.TakePendingInterrupts req s0 = .ok false s1 ∧
+    cycleDraws s = .ok req s0 ∧ TakePendingInterrupts req s0 = .ok false s1 ∧
     resetCheck s1 = .ok () s2 ∧ userPrefix s2 = .ok drawn s3 ∧ userFetchAddr s3 = .ok s.regs._PC s4
 
 /-- The real run from `s` up to `__DecodeExecute`: `ReachFetch`, a successful A64 fetch of `w` at
 `sF`,
 `userMid` ending at `sX` (the real pre-decode state). -/
-def ReachExec (s sF sX : State) (drawn : ArmFull.__InstrEnc × BitVec 32) (w : BitVec 32) : Prop :=
+def ReachExec (s sF sX : State) (drawn : __InstrEnc × BitVec 32) (w : BitVec 32) : Prop :=
   ∃ s4, ReachFetch s s4 drawn ∧
-    (ArmFull.Functions.__FetchInstr s.regs._PC : ArmFull.SailM (ArmFull.__InstrEnc × BitVec 32)) s4
-        = .ok (.__A64, w) sF ∧
+    (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s4 = .ok (.__A64, w) sF ∧
     userMid .__A64 w sF = .ok () sX
 
 /-- AMENDMENT (signed by Doug 2026-12-10): first form in `allForms` matching `w` with `see <
@@ -174,26 +173,25 @@ covering case `c`, and execution start state `sExec` reached by `__DecodeExecute
 Either `classify inv w = some d` runs directly at `sExec = sX`, or `classify inv w = some d0` raises
 `Error_See` to `sExec` and `__DecodeExecute` re-decodes above `sExec`'s `SEE` to the unique target
 `classifyAbove inv (Register.SEE.get sExec.regs) w = some d` with `d`'s `seeFloor` met. -/
-def ExecForm (real : Type) [Sail.SailReal real] (inv : InventoryWitnesses) (w : BitVec 32)
+def ExecForm (real : Type) [SailReal real] (inv : InventoryWitnesses) (w : BitVec 32)
     (sX sExec : State) (d : DecodedForm inv) (c : Case d.witness.spec.Fields) : Prop :=
   c ∈ d.witness.spec.cases ∧ c.ctx.Holds sExec.regs ∧
   ((classify inv w = some d ∧ sExec = sX) ∨
-   (∃ (d0 : DecodedForm inv) (c0 : Case d0.witness.spec.Fields) (e : ArmFull.exception),
+   (∃ (d0 : DecodedForm inv) (c0 : Case d0.witness.spec.Fields) (e : exception),
      classify inv w = some d0 ∧ c0 ∈ d0.witness.spec.cases ∧ c0.ctx.Holds sX.regs ∧
-     (c0.prog real d0.fields).run sX = .error (.User e) sExec ∧ ArmFull.Functions.IsSEE e = true ∧
-     classifyAbove inv (ArmFull.Register.SEE.get sExec.regs) w = some d ∧
-     (∀ fl, d.form.seeFloor = some fl → fl ≤ ArmFull.Register.SEE.get sExec.regs)))
+     (c0.prog real d0.fields).run sX = .error (.User e) sExec ∧ IsSEE e = true ∧
+     classifyAbove inv (Register.SEE.get sExec.regs) w = some d ∧
+     (∀ fl, d.form.seeFloor = some fl → fl ≤ Register.SEE.get sExec.regs)))
 
 /-- A synchronous entry of THIS run: segment start, entry state and pre-entry writes are pinned by
 the run's own chain from `s`. -/
-inductive SyncEntry (real : Type) [Sail.SailReal real] (inv : InventoryWitnesses) (s t : State) :
+inductive SyncEntry (real : Type) [SailReal real] (inv : InventoryWitnesses) (s t : State) :
     ExceptionClass → Prop where
   /-- Fetch abort / PC alignment / illegal state: entry inside `__FetchInstr`, from the real
   pre-fetch state. -/
-  | fetch (cls : ExceptionClass) (s4 tE : State) (drawn : ArmFull.__InstrEnc × BitVec 32)
+  | fetch (cls : ExceptionClass) (s4 tE : State) (drawn : __InstrEnc × BitVec 32)
       (hreach : ReachFetch s s4 drawn)
-      (hseg : (ArmFull.Functions.__FetchInstr s.regs._PC : ArmFull.SailM (ArmFull.__InstrEnc ×
-          BitVec 32)) s4 =
+      (hseg : (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s4 =
         .error (.User (.Error_ExceptionTaken ())) tE)
       (hout : ExceptionOutcomeFrom fetchEntryFp cls s4 tE)
       (hend : SyncEnd tE t) : SyncEntry real inv s t cls
@@ -201,8 +199,8 @@ inductive SyncEntry (real : Type) [Sail.SailReal real] (inv : InventoryWitnesses
   SEE retry).
   AMENDMENT (signed by Doug 2026-12-10): pre-entry writes include `callWrites
       d.witness.effects.calls`. -/
-  | taken (cls : ExceptionClass) (sF sX sExec tE : State) (drawn : ArmFull.__InstrEnc × BitVec 32)
-      (w : BitVec 32)
+  | taken (cls : ExceptionClass) (sF sX sExec tE : State) (drawn : __InstrEnc × BitVec 32) (w :
+      BitVec 32)
       (d : DecodedForm inv) (c : Case d.witness.spec.Fields)
       (hexec : ReachExec s sF sX drawn w)
       (hform : ExecForm real inv w sX sExec d c)
@@ -212,18 +210,18 @@ inductive SyncEntry (real : Type) [Sail.SailReal real] (inv : InventoryWitnesses
       (hend : SyncEnd tE t) : SyncEntry real inv s t cls
   /-- UNDEFINED / UNPREDICTABLE: `execHandler`'s `AArch64_UndefinedFault`, from the program's error
   state; the cycle ends at the entry state. -/
-  | undefined (sF sX sExec tU : State) (drawn : ArmFull.__InstrEnc × BitVec 32) (w : BitVec 32)
-      (d : DecodedForm inv) (c : Case d.witness.spec.Fields) (e : ArmFull.exception)
+  | undefined (sF sX sExec tU : State) (drawn : __InstrEnc × BitVec 32) (w : BitVec 32)
+      (d : DecodedForm inv) (c : Case d.witness.spec.Fields) (e : exception)
       (hexec : ReachExec s sF sX drawn w)
       (hform : ExecForm real inv w sX sExec d c)
       (hrun : (c.prog real d.fields).run sExec = .error (.User e) tU)
-      (hkind : (ArmFull.Functions.IsUNDEFINED e || ArmFull.Functions.IsUNPREDICTABLE e) = true)
+      (hkind : (IsUNDEFINED e || IsUNPREDICTABLE e) = true)
       (hseg : execHandler drawn.1 drawn.2 e tU = .error (.User (.Error_ExceptionTaken ())) t)
       (hout : ExceptionOutcomeFrom [] .undefined tU t) : SyncEntry real inv s t .undefined
 
 /-- An exception outcome of the cycle: an interrupt measured from `s` (the draws keep the registers
 and `topHandler` skips `userEnd`), or a synchronous entry of this run. -/
-def CycleExc (real : Type) [Sail.SailReal real] (inv : InventoryWitnesses) (s t : State) (cls :
+def CycleExc (real : Type) [SailReal real] (inv : InventoryWitnesses) (s t : State) (cls :
     ExceptionClass) : Prop :=
   ((cls = .irq ∨ cls = .fiq ∨ cls = .serror) ∧ InterruptOutcome cls s t) ∨ SyncEntry real inv s t
       cls
@@ -234,14 +232,14 @@ AMENDMENT (signed by Doug 2026-12-10): early-end disjunct on `.instr` for EL0 `E
     forms;
 AMENDMENT (signed by Doug 2026-12-10): executing form `d` reached directly or via SEE retry
     (`ExecForm`)). -/
-inductive CycleOutcome (real : Type) [Sail.SailReal real] (inv : InventoryWitnesses) (s t : State) :
-    Prop where
+inductive CycleOutcome (real : Type) [SailReal real] (inv : InventoryWitnesses) (s t : State) : Prop
+    where
   | instr
       (w : BitVec 32) (sFetch sX sExec sMid : State)
       (d : DecodedForm inv)
       (c : Case d.witness.spec.Fields)
       (hform : ExecForm real inv w sX sExec d c)
-      (hfetch : ArmFull.Functions.__FetchInstr s.regs._PC s = .ok (.__A64, w) sFetch)
+      (hfetch : __FetchInstr s.regs._PC s = .ok (.__A64, w) sFetch)
       (hexec : ∃ sF drawn, ReachExec s sF sX drawn w)
       (hmid : (c.prog real d.fields).run sExec = .ok () sMid ∨
         ((c.prog real d.fields).run sExec = .error (.User (.Error_ExceptionTaken ())) sMid ∧
@@ -251,26 +249,26 @@ inductive CycleOutcome (real : Type) [Sail.SailReal real] (inv : InventoryWitnes
   | exc (cls : ExceptionClass) (h : CycleExc real inv s t cls)
 
 /-- The conclusion of signed S3 (`s3_topLevel_cycle` / `s3_topLevel_cycle_classified`), verbatim. -/
-def S3Conclusion (real : Type) [Sail.SailReal real] (inv : InventoryWitnesses) (s : State) (c :
+def S3Conclusion (real : Type) [SailReal real] (inv : InventoryWitnesses) (s : State) (c :
     Translate.Cfg)
-    (acc : ArmFull.AccessDescriptor) : Prop :=
-  (∀ err t, (ArmFull.Functions.__TopLevel (real := real) () : ArmFull.SailM Unit) s ≠ .error err t)
-      ∧
+    (acc : AccessDescriptor) : Prop :=
+  (∀ err t, (__TopLevel (real := real) () : SailM Unit) s ≠ .error err t) ∧
   ∃ t : State,
-    (ArmFull.Functions.__TopLevel (real := real) () : ArmFull.SailM Unit) s = .ok () t ∧
+    (__TopLevel (real := real) () : SailM Unit) s = .ok () t ∧
     CycleOutcome real inv s t ∧
     ((∃ k lvl, ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true)
         s.regs._PC).alts,
         alt.outcome = .fault k lvl) →
       ∃ cls, CycleExc real inv s t cls ∧
         (cls = .instrAbort ∨ cls = .alignment ∨ cls = .irq ∨ cls = .fiq ∨ cls = .serror)) ∧
-    (ArmFull.Register._EDSCR.get t.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6))
+    (Register._EDSCR.get t.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6))
 
 end IsaWitness.Std.Cycle
 
 -- source: IsaWitness/Std/Cycle/Proof/S3Words.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model
 
 /-- A 128-bit LDXP/LDAXP word with `Rt = Rt2`: the trigger of `ModelDefect.ldxpOverlap128` (the
 model resolves
@@ -299,11 +297,10 @@ def EsbWord (w : BitVec 32) : Bool := w == 0xD503221F#32
 /-- AMENDMENT (signed by Doug 2026-12-10): the `vESB` branch of `ESB` is active: EL2 enabled,
 `HCR_EL2.TGE = 0`,
 `HCR_EL2.AMO = 1` and `HCR_EL2.VSE = 1` (the model's `vSEI_pending` in `AArch64_vESBOperation`). -/
-def VEsbActive (r : ArmFull.Regs) : Bool :=
-  SimdAccess.el2At r && ArmFull.Functions._get_HCR_EL2_Type_TGE (ArmFull.Register.HCR_EL2.get r) ==
-      0#1 &&
-    ArmFull.Functions._get_HCR_EL2_Type_AMO (ArmFull.Register.HCR_EL2.get r) == 1#1 &&
-        ArmFull.Functions._get_HCR_EL2_Type_VSE (ArmFull.Register.HCR_EL2.get r) == 1#1
+def VEsbActive (r : Regs) : Bool :=
+  SimdAccess.el2At r && _get_HCR_EL2_Type_TGE (Register.HCR_EL2.get r) == 0#1 &&
+    _get_HCR_EL2_Type_AMO (Register.HCR_EL2.get r) == 1#1 && _get_HCR_EL2_Type_VSE
+        (Register.HCR_EL2.get r) == 1#1
 
 /-- The LS64 forms (64-byte single-copy-atomic accesses, outside L1's translation scope). -/
 @[expose] def ls64Forms : List Form :=
@@ -317,9 +314,10 @@ end IsaWitness.Std.Cycle.Proof
 -- source: IsaWitness/Std/Cycle/Proof/S3PartStmts.lean
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView
+open IsaWitness.ModelIface.Model
 
 /-- The final EDSCR status conjunct of S3. -/
 def EdscrOk (t : State) : Prop :=
-  (ArmFull.Register._EDSCR.get t.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6))
+  (Register._EDSCR.get t.regs).extractLsb' 0 6 ∈ ([1#6, 2#6] : List (BitVec 6))
 
 end IsaWitness.Std.Cycle.Proof

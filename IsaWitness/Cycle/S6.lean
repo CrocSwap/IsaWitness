@@ -13,6 +13,7 @@ set_option autoImplicit false
 
 -- source: new-card/SignedProps.lean (l4-fidelity thin draft)
 namespace IsaWitness.Std.Cycle
+open IsaWitness.ModelIface.Model
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
 
 /-- **S6 (Exception entry interface).**
@@ -23,11 +24,11 @@ Reuses `IsaWitness.Std.Exception.Iesb.takeException_observed`. -/
 def s6_exceptionEntry_stmt : Prop :=
   ∀
     (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2)
-    (rec : ArmFull.ExceptionRecord) (ret : BitVec 64) (off : Int) (s : State)
+    (rec : ExceptionRecord) (ret : BitVec 64) (off : Int) (s : State)
     (hc : Exception.Iesb.EntryCtx el s) (hq : Exception.CatchQuiet s),
-    (∀ v t, ArmFull.Functions.AArch64_TakeException el rec ret off s ≠ .ok v t) ∧
+    (∀ v t, AArch64_TakeException el rec ret off s ≠ .ok v t) ∧
     ∀ (e : ArmFull.exception) (t : State),
-      ArmFull.Functions.AArch64_TakeException el rec ret off s = .error (.User e) t →
+      AArch64_TakeException el rec ret off s = .error (.User e) t →
       e = .Error_ExceptionTaken () ∧ ExceptionOutcome (ExceptionClass.ofException rec.exceptype) s t
 
 end IsaWitness.Std.Cycle
