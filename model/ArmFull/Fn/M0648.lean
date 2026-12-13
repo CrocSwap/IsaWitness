@@ -124,7 +124,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int -/
-def DBGDEVID1_SysRegRead32_faeb62347ce88c7a (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DBGDEVID1_SysRegRead32_faeb62347ce88c7a (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg MDCR_EL3 ) : SailM (BitVec 64) )
@@ -310,7 +310,7 @@ def DBGDEVID1_SysRegRead32_faeb62347ce88c7a (el : (BitVec 2)) (coproc : (BitVec 
 
 
 /-- Type quantifiers: t : Int -/
-def DBGDEVID2_SysRegRead32_6baefcc664f89312 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DBGDEVID2_SysRegRead32_6baefcc664f89312 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg MDCR_EL3 ) : SailM (BitVec 64) )
@@ -496,7 +496,7 @@ def DBGDEVID2_SysRegRead32_6baefcc664f89312 (el : (BitVec 2)) (coproc : (BitVec 
 
 
 /-- Type quantifiers: t : Int -/
-def DBGDEVID_SysRegRead32_66290830e754b76a (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DBGDEVID_SysRegRead32_66290830e754b76a (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg MDCR_EL3 ) : SailM (BitVec 64) )
@@ -682,7 +682,7 @@ def DBGDEVID_SysRegRead32_66290830e754b76a (el : (BitVec 2)) (coproc : (BitVec 4
 
 
 /-- Type quantifiers: t : Int -/
-def DBGDIDR_SysRegRead32_8ee636612218bdd3 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def DBGDIDR_SysRegRead32_8ee636612218bdd3 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg MDCR_EL3 ) : SailM (BitVec 64) )

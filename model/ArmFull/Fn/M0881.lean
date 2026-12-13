@@ -119,7 +119,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def UnallocatedA32_Instruction (instr : (BitVec 32)) : SailM Unit := do
+noncomputable def UnallocatedA32_Instruction (instr : (BitVec 32)) : SailM Unit := do
   let nop ← (( do (undefined_bool_at (.site 7628) ()) ) : SailM Bool )
   let b__0 := instr
   let nop : Bool :=
@@ -151,7 +151,7 @@ def UnallocatedA32_Instruction (instr : (BitVec 32)) : SailM Unit := do
   else (pure (()))
 
 
-def UnallocatedT32_32_Instruction (instr : (BitVec 32)) : SailM Unit := do
+noncomputable def UnallocatedT32_32_Instruction (instr : (BitVec 32)) : SailM Unit := do
   let nop ← (( do (undefined_bool_at (← occLabel 7629) ()) ) : SailM Bool )
   let b__0 := instr
   let nop : Bool :=
@@ -192,7 +192,7 @@ def UnallocatedT32_32_Instruction (instr : (BitVec 32)) : SailM Unit := do
   else (pure (()))
 
 
-def UnallocatedT32_16_Instruction (instr : (BitVec 16)) : SailM Unit := do
+noncomputable def UnallocatedT32_16_Instruction (instr : (BitVec 16)) : SailM Unit := do
   let nop ← (( do (undefined_bool_at (.site 7630) ()) ) : SailM Bool )
   let b__0 := instr
   let nop : Bool :=
@@ -223,19 +223,19 @@ def UnallocatedT32_16_Instruction (instr : (BitVec 16)) : SailM Unit := do
 
 
 /-- Type quantifiers: size : Int -/
-def HandleExternalReadAbort (memstatus : PhysMemRetStatus) (memaddrdesc : AddressDescriptor) (size : Int) (accdesc : AccessDescriptor) : SailM Unit := do
+noncomputable def HandleExternalReadAbort (memstatus : PhysMemRetStatus) (memaddrdesc : AddressDescriptor) (size : Int) (accdesc : AccessDescriptor) : SailM Unit := do
   let iswrite : Bool := false
   (HandleExternalAbort memstatus iswrite memaddrdesc size accdesc)
 
 
 /-- Type quantifiers: size : Int -/
-def HandleExternalWriteAbort (memstatus : PhysMemRetStatus) (memaddrdesc : AddressDescriptor) (size : Int) (accdesc : AccessDescriptor) : SailM Unit := do
+noncomputable def HandleExternalWriteAbort (memstatus : PhysMemRetStatus) (memaddrdesc : AddressDescriptor) (size : Int) (accdesc : AccessDescriptor) : SailM Unit := do
   let iswrite : Bool := true
   (HandleExternalAbort memstatus iswrite memaddrdesc size accdesc)
 
 
 /-- Type quantifiers: N : Nat, k_fpexc : Bool, k_isbfloat16 : Bool, List.elem N [16, 32, 64] -/
-def FPRoundBase__1 (op : real) (fpcr : (BitVec 64)) (rounding : FPRounding) (isbfloat16 : Bool) (fpexc : Bool) (N : Nat) : SailM (BitVec N) := SailME.run do
+noncomputable def FPRoundBase__1 (op : real) (fpcr : (BitVec 64)) (rounding : FPRounding) (isbfloat16 : Bool) (fpexc : Bool) (N : Nat) : SailM (BitVec N) := SailME.run do
   ArmFull.assert ((N == 16) || ((N == 32) || (N == 64))) "sail-inputs/03-v8_base.sail:15660.38-15660.39"
   ArmFull.assert (bne op (0)) "sail-inputs/03-v8_base.sail:15661.20-15661.21"
   ArmFull.assert (bne rounding FPRounding_TIEAWAY) "sail-inputs/03-v8_base.sail:15662.41-15662.42"
@@ -576,7 +576,7 @@ def FPRoundBase__1 (op : real) (fpcr : (BitVec 64)) (rounding : FPRounding) (isb
 
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, k_isbfloat16 : Bool, List.elem k_N [16, 32, 64] -/
-def FPUnpackBase__1 (fpval : (BitVec k_N)) (fpcr_in : (BitVec 64)) (fpexc : Bool) (isbfloat16 : Bool) : SailM (FPType × (BitVec 1) × real) := do
+noncomputable def FPUnpackBase__1 (fpval : (BitVec k_N)) (fpcr_in : (BitVec 64)) (fpexc : Bool) (isbfloat16 : Bool) : SailM (FPType × (BitVec 1) × real) := do
   let exp16 ← (( do (undefined_bitvector_at (← occLabel 900) 5) ) : SailM (BitVec 5) )
   let exp64 ← (( do (undefined_bitvector_at (← occLabel 901) 11) ) : SailM (BitVec 11) )
   let frac16 ← (( do (undefined_bitvector_at (← occLabel 902) 10) ) : SailM (BitVec 10) )

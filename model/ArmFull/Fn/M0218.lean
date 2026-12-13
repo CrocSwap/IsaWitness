@@ -151,7 +151,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def SPESampleAddContext (_ : Unit) : SailM Unit := do
+noncomputable def SPESampleAddContext (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (CollectContextIDR1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -170,7 +170,7 @@ def SPESampleAddContext (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def SPESampleAddTimeStamp (_ : Unit) : SailM Unit := do
+noncomputable def SPESampleAddTimeStamp (_ : Unit) : SailM Unit := do
   let timestamp ← (( do (CollectTimeStamp ()) ) : SailM TimeStamp )
   match timestamp with
   | .TimeStamp_None =>
@@ -183,7 +183,7 @@ def SPESampleAddTimeStamp (_ : Unit) : SailM Unit := do
       writeReg SPESampleTimestamp w__0)
 
 
-def SPEISB (_ : Unit) : SailM Unit := do
+noncomputable def SPEISB (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (PC_read ()) ) : SailM (BitVec 64) )
   let address : (BitVec 64) := (BitVec.addInt w__0 4)
   let branch_type : BranchType := BranchType_DIR
@@ -193,7 +193,7 @@ def SPEISB (_ : Unit) : SailM Unit := do
   (SPEBranch__1 address branch_type branch_conditional taken is_isb)
 
 
-def MAIR0_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def MAIR0_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_MAIR0_Type (← occLabel 2494) ()) ) : SailM MAIR0_Type )
   let w__2 ← (( do
     if ((← do
@@ -212,7 +212,7 @@ def MAIR0_read (_ : Unit) : SailM (BitVec 32) := do
       (MAIR0_NS_read ()))
 
 
-def MAIR1_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def MAIR1_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_MAIR1_Type (← occLabel 2496) ()) ) : SailM MAIR1_Type )
   let w__2 ← (( do
     if ((← do
@@ -232,7 +232,7 @@ def MAIR1_read (_ : Unit) : SailM (BitVec 32) := do
 
 
 /-- Type quantifiers: k_aligned : Bool -/
-def AArch32_S1DisabledOutput (fault_in : FaultRecord) (regime : Regime) (va : (BitVec 32)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor) := do
+noncomputable def AArch32_S1DisabledOutput (fault_in : FaultRecord) (regime : Regime) (va : (BitVec 32)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor) := do
   let fault : FaultRecord := fault_in
   (SetInGuardedPage false)
   let memattrs ← (( do (undefined_MemoryAttributes (← occLabel 2510) ()) ) : SailM
@@ -379,7 +379,7 @@ def AArch32_S1DisabledOutput (fault_in : FaultRecord) (regime : Regime) (va : (B
       (pure ((fault, ipa))))
 
 
-def AArch32_GetS1TLBContext (regime : Regime) (ss : SecurityState) (va : (BitVec 32)) : SailM TLBContext := do
+noncomputable def AArch32_GetS1TLBContext (regime : Regime) (ss : SecurityState) (va : (BitVec 32)) : SailM TLBContext := do
   let tlbcontext ← (( do (undefined_TLBContext (← occLabel 2534) ()) ) : SailM TLBContext )
   let tlbcontext ← (( do
     match regime with
@@ -399,7 +399,7 @@ def AArch32_GetS1TLBContext (regime : Regime) (ss : SecurityState) (va : (BitVec
 
 
 /-- Type quantifiers: k_is_ATS1Ex : Bool -/
-def AArch64_EncodePAR (regime : Regime) (is_ATS1Ex : Bool) (addrdesc : AddressDescriptor) : SailM Unit := do
+noncomputable def AArch64_EncodePAR (regime : Regime) (is_ATS1Ex : Bool) (addrdesc : AddressDescriptor) : SailM Unit := do
   (PAR_EL1_write (Mk_PAR_EL1_Type (Zeros (n := 128))))
   let paspace : PASpace := addrdesc.paddress.paspace
   let w__0 ← (( do (AArch64_isPARFormatD128 regime is_ATS1Ex) ) : SailM Bool )
@@ -602,11 +602,11 @@ def AArch64_EncodePAR (regime : Regime) (is_ATS1Ex : Bool) (addrdesc : AddressDe
       (PAR_EL1_write (Mk_PAR_EL1_Type (Sail.BitVec.updateSubrange w__46 63 48 w__47))))
 
 
-def LR_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def LR_write (value_name : (BitVec 32)) : SailM Unit := do
   (R_set 14 value_name)
 
 
-def AArch32_VCRMatch (vaddress : (BitVec 32)) : SailM Bool := do
+noncomputable def AArch32_VCRMatch (vaddress : (BitVec 32)) : SailM Bool := do
   let match_word ← (( do (undefined_bitvector_at (← occLabel 2666) 32) ) : SailM (BitVec 32) )
   let ss ← (( do (undefined_SecurityState (← occLabel 2667) ()) ) : SailM SecurityState )
   let val_match ← (( do (undefined_bool_at (← occLabel 2668) ()) ) : SailM Bool )
@@ -714,7 +714,7 @@ def AArch32_VCRMatch (vaddress : (BitVec 32)) : SailM Bool := do
   else (pure (false))
 
 
-def AArch32_UnalignedAccessFaults (accdesc : AccessDescriptor) : SailM Bool := do
+noncomputable def AArch32_UnalignedAccessFaults (accdesc : AccessDescriptor) : SailM Bool := do
   (pure ((← do
         (pure ((← do
               (pure ((← do
@@ -722,7 +722,7 @@ def AArch32_UnalignedAccessFaults (accdesc : AccessDescriptor) : SailM Bool := d
                           (AlignmentEnforced ())) || (accdesc.a32lsmd : Bool)))) || (accdesc.exclusive : Bool)))) || (accdesc.acqsc : Bool)))) || (accdesc.relsc : Bool)))
 
 
-def AArch32_ResetGeneralRegisters (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_ResetGeneralRegisters (_ : Unit) : SailM Unit := do
   let loop_i_lower : Nat := 0
   let loop_i_upper : Nat := 7
   (do

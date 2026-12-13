@@ -139,7 +139,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def __CycleEnd (_ : Unit) : SailM Unit := do
+noncomputable def __CycleEnd (_ : Unit) : SailM Unit := do
   (SPECycle ())
   (__UpdateSystemCounter ())
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
@@ -153,7 +153,7 @@ def __CycleEnd (_ : Unit) : SailM Unit := do
   (__EndCycle ())
 
 
-def __ArmCertEndOfDecode (_ : Unit) : SailM Unit := do
+noncomputable def __ArmCertEndOfDecode (_ : Unit) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveBTIExt ())) : Bool)
@@ -170,7 +170,7 @@ def __ArmCertEndOfDecode (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: localtimeout : Int -/
-def Hint_WFE (localtimeout : Int) (wfxtype : WFxType) : SailM Unit := do
+noncomputable def Hint_WFE (localtimeout : Int) (wfxtype : WFxType) : SailM Unit := do
   let delay ← (( do (undefined_int_at (← occLabel 730) ()) ) : SailM Int )
   let delay_enabled ← (( do (undefined_bool_at (← occLabel 731) ()) ) : SailM Bool )
   let sctlr ← (( do (undefined_SCTLRType (← occLabel 732) ()) ) : SailM SCTLRType )
@@ -313,7 +313,7 @@ def Hint_WFE (localtimeout : Int) (wfxtype : WFxType) : SailM Unit := do
 
 
 /-- Type quantifiers: localtimeout : Int -/
-def Hint_WFI (localtimeout : Int) (wfxtype : WFxType) : SailM Unit := do
+noncomputable def Hint_WFI (localtimeout : Int) (wfxtype : WFxType) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveTME ())) : Bool)
@@ -392,7 +392,7 @@ def Hint_WFI (localtimeout : Int) (wfxtype : WFxType) : SailM Unit := do
       (WaitForInterrupt localtimeout))
 
 
-def AArch32_Abort (vaddress : (BitVec 32)) (fault : FaultRecord) : SailM Unit := do
+noncomputable def AArch32_Abort (vaddress : (BitVec 32)) (fault : FaultRecord) : SailM Unit := do
   let route_to_aarch64 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -492,7 +492,7 @@ def AArch32_Abort (vaddress : (BitVec 32)) (fault : FaultRecord) : SailM Unit :=
           (AArch32_TakeDataAbortException vaddress fault)))
 
 
-def AArch32_FPTrappedException (accumulated_exceptions : (BitVec 8)) : SailM Unit := do
+noncomputable def AArch32_FPTrappedException (accumulated_exceptions : (BitVec 8)) : SailM Unit := do
   let element ← (( do (undefined_int_at (← occLabel 888) ()) ) : SailM Int )
   let is_ase ← (( do (undefined_bool_at (← occLabel 889) ()) ) : SailM Bool )
   let w__0 ← (( do (AArch32_GeneralExceptionsToAArch64 ()) ) : SailM Bool )
@@ -527,7 +527,7 @@ def AArch32_FPTrappedException (accumulated_exceptions : (BitVec 8)) : SailM Uni
 
 
 /-- Type quantifiers: k_is_combined : Bool -/
-def AuthIA (x : (BitVec 64)) (y : (BitVec 64)) (is_combined : Bool) : SailM (BitVec 64) := do
+noncomputable def AuthIA (x : (BitVec 64)) (y : (BitVec 64)) (is_combined : Bool) : SailM (BitVec 64) := do
   let TrapEL2 ← (( do (undefined_bool_at (← occLabel 1323) ()) ) : SailM Bool )
   let TrapEL3 ← (( do (undefined_bool_at (← occLabel 1324) ()) ) : SailM Bool )
   let Enable ← (( do (undefined_bitvector_at (← occLabel 1325) 1) ) : SailM (BitVec 1) )
@@ -677,7 +677,7 @@ def AuthIA (x : (BitVec 64)) (y : (BitVec 64)) (is_combined : Bool) : SailM (Bit
 
 
 /-- Type quantifiers: k_is_combined : Bool -/
-def AuthIB (x : (BitVec 64)) (y : (BitVec 64)) (is_combined : Bool) : SailM (BitVec 64) := do
+noncomputable def AuthIB (x : (BitVec 64)) (y : (BitVec 64)) (is_combined : Bool) : SailM (BitVec 64) := do
   let TrapEL2 ← (( do (undefined_bool_at (← occLabel 1328) ()) ) : SailM Bool )
   let TrapEL3 ← (( do (undefined_bool_at (← occLabel 1329) ()) ) : SailM Bool )
   let Enable ← (( do (undefined_bitvector_at (← occLabel 1330) 1) ) : SailM (BitVec 1) )

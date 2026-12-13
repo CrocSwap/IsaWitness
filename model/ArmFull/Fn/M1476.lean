@@ -123,7 +123,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int -/
-def PMSLATFR_EL1_SysRegWrite_6af1adf09fbb97a5 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def PMSLATFR_EL1_SysRegWrite_6af1adf09fbb97a5 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg MDCR_EL3 ) : SailM (BitVec 64) )
@@ -383,7 +383,7 @@ def PMSLATFR_EL1_SysRegWrite_6af1adf09fbb97a5 (el : (BitVec 2)) (op0 : (BitVec 2
 
 
 /-- Type quantifiers: t : Int -/
-def PMSNEVFR_EL1_SysRegWrite_0f72514b1c6d06c6 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def PMSNEVFR_EL1_SysRegWrite_0f72514b1c6d06c6 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg MDCR_EL3 ) : SailM (BitVec 64) )

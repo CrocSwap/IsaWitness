@@ -135,7 +135,7 @@ open ATAccess
   : Bool, 0 ≤ t ∧
   t ≤ 31 ∧
   List.elem regsize [32, 64] ∧ 0 ≤ n ∧ n ≤ 31 ∧ List.elem datasize [8, 16, 32, 64] -/
-def execute_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv (datasize : Nat) (memop : MemOp) (n : Nat) (nontemporal : Bool) (offset : (BitVec 64)) (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (is_signed : Bool) (t : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv (datasize : Nat) (memop : MemOp) (n : Nat) (nontemporal : Bool) (offset : (BitVec 64)) (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (is_signed : Bool) (t : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4583) 64) ) : SailM (BitVec 64) )
   let data ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 4584)
@@ -232,7 +232,7 @@ def execute_aarch64_instrs_memory_single_general_immediate_signed_offset_unpriv 
 /-- Type quantifiers: datasize : Nat, n : Nat, k_nontemporal : Bool, k_postindex : Bool, t : Nat, k_tagchecked
   : Bool, k_wback : Bool, 0 ≤ t ∧
   t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 ∧ List.elem datasize [8, 16, 32, 64, 128, 256, 512, 1024] -/
-def execute_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_normal (datasize : Nat) (memop : MemOp) (n : Nat) (nontemporal : Bool) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (tagchecked : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_normal (datasize : Nat) (memop : MemOp) (n : Nat) (nontemporal : Bool) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (tagchecked : Bool) (wback : Bool) : SailM Unit := do
   (CheckFPEnabled64 ())
   let address ← (( do (undefined_bitvector_at (← occLabel 4612) 64) ) : SailM (BitVec 64) )
   let data ← (( do
@@ -297,7 +297,7 @@ def execute_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_normal (
   : Bool, 0 ≤ t ∧
   t ≤ 31 ∧
   List.elem regsize [32, 64] ∧ 0 ≤ n ∧ n ≤ 31 ∧ List.elem datasize [8, 16, 32, 64] -/
-def execute_aarch64_instrs_memory_single_general_immediate_signed_offset_normal (datasize : Nat) (memop : MemOp) (n : Nat) (nontemporal : Bool) (offset : (BitVec 64)) (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (is_signed : Bool) (t : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_single_general_immediate_signed_offset_normal (datasize : Nat) (memop : MemOp) (n : Nat) (nontemporal : Bool) (offset : (BitVec 64)) (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (is_signed : Bool) (t : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4614) 64) ) : SailM (BitVec 64) )
   let data ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 4615)
@@ -397,7 +397,7 @@ def execute_aarch64_instrs_memory_single_general_immediate_signed_offset_normal 
   : Bool, 0 ≤ t ∧
   t ≤ 31 ∧
   List.elem regsize [32, 64] ∧ 0 ≤ n ∧ n ≤ 31 ∧ List.elem datasize [8, 16, 32, 64] -/
-def execute_aarch64_instrs_memory_single_general_immediate_unsigned (datasize : Nat) (memop : MemOp) (n : Nat) (nontemporal : Bool) (offset : (BitVec 64)) (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (is_signed : Bool) (t : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_single_general_immediate_unsigned (datasize : Nat) (memop : MemOp) (n : Nat) (nontemporal : Bool) (offset : (BitVec 64)) (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (is_signed : Bool) (t : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4678) 64) ) : SailM (BitVec 64) )
   let data ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 4679)
@@ -494,7 +494,7 @@ def execute_aarch64_instrs_memory_single_general_immediate_unsigned (datasize : 
 
 /-- Type quantifiers: d : Nat, n : Nat, s : Nat, 0 ≤ s ∧
   s ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_memory_mcpymset_set (d : Nat) (n : Nat) (options_name : (BitVec 2)) (s : Nat) (stage : MOPSStage) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_mcpymset_set (d : Nat) (n : Nat) (options_name : (BitVec 2)) (s : Nat) (stage : MOPSStage) : SailM Unit := do
   let toaddress ← (( do (X_read d 64) ) : SailM (BitVec 64) )
   let setsize ← (( do (X_read n 64) ) : SailM (BitVec 64) )
   let data ← (( do (X_read s 8) ) : SailM (BitVec 8) )
@@ -696,7 +696,7 @@ def execute_aarch64_instrs_memory_mcpymset_set (d : Nat) (n : Nat) (options_name
 
 /-- Type quantifiers: d : Nat, n : Nat, s : Nat, 0 ≤ s ∧
   s ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_memory_mcpymset_setg (d : Nat) (n : Nat) (options_name : (BitVec 2)) (s : Nat) (stage : MOPSStage) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_mcpymset_setg (d : Nat) (n : Nat) (options_name : (BitVec 2)) (s : Nat) (stage : MOPSStage) : SailM Unit := do
   let toaddress ← (( do (X_read d 64) ) : SailM (BitVec 64) )
   let setsize ← (( do (X_read n 64) ) : SailM (BitVec 64) )
   let data ← (( do (X_read s 8) ) : SailM (BitVec 8) )

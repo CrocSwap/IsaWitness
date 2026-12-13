@@ -121,7 +121,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_TLBContextEL3 (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : SailM TLBContext := do
+noncomputable def AArch64_TLBContextEL3 (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : SailM TLBContext := do
   let tlbcontext ← (( do (undefined_TLBContext (← occLabel 1475) ()) ) : SailM TLBContext )
   let tlbcontext : TLBContext := { tlbcontext with ss := ss }
   let tlbcontext : TLBContext := { tlbcontext with regime := Regime_EL3 }
@@ -140,7 +140,7 @@ def AArch64_TLBContextEL3 (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : S
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def AArch64_S1TTBaseAddress (walkparams : S1TTWParams) (regime : Regime) (ttbr : (BitVec k_N)) : SailM (BitVec 56) := do
+noncomputable def AArch64_S1TTBaseAddress (walkparams : S1TTWParams) (regime : Regime) (ttbr : (BitVec k_N)) : SailM (BitVec 56) := do
   let tablebase : (BitVec 56) := (Zeros (n := 56))
   let iasize : Int := (AArch64_IASize walkparams.txsz)
   let granulebits : Int := (TGxGranuleBits walkparams.tgx)
@@ -206,7 +206,7 @@ def AArch64_S1TTBaseAddress (walkparams : S1TTWParams) (regime : Regime) (ttbr :
 
 
 /-- Type quantifiers: k_N : Nat, level : Int, k_N ≥ 0 -/
-def AArch64_LeafBase (descriptor : (BitVec k_N)) (d128 : (BitVec 1)) (ds : (BitVec 1)) (tgx : TGx) (level : Int) : SailM (BitVec 56) := do
+noncomputable def AArch64_LeafBase (descriptor : (BitVec k_N)) (d128 : (BitVec 1)) (ds : (BitVec 1)) (tgx : TGx) (level : Int) : SailM (BitVec 56) := do
   let leafbase : (BitVec 56) := (Zeros (n := 56))
   let granulebits : Int := (TGxGranuleBits tgx)
   let descsizelog2 : Int :=
@@ -255,7 +255,7 @@ def AArch64_LeafBase (descriptor : (BitVec k_N)) (d128 : (BitVec 1)) (ds : (BitV
 
 
 /-- Type quantifiers: index : Int -/
-def AArch64_MAIRAttr (index : Int) (mair2 : (BitVec 64)) (mair : (BitVec 64)) : SailM (BitVec 8) := do
+noncomputable def AArch64_MAIRAttr (index : Int) (mair2 : (BitVec 64)) (mair : (BitVec 64)) : SailM (BitVec 8) := do
   let bit_index : Int := (8 *i index)
   let w__2 ← (( do
     if (((index <b 8) : Bool) : Bool)
@@ -281,7 +281,7 @@ def AArch64_MAIRAttr (index : Int) (mair2 : (BitVec 64)) (mair : (BitVec 64)) : 
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def AArch64_NextTableBase (descriptor : (BitVec k_N)) (d128 : (BitVec 1)) (ds : (BitVec 1)) (tgx : TGx) : SailM (BitVec 56) := do
+noncomputable def AArch64_NextTableBase (descriptor : (BitVec k_N)) (d128 : (BitVec 1)) (ds : (BitVec 1)) (tgx : TGx) : SailM (BitVec 56) := do
   let tablebase : (BitVec 56) := (Zeros (n := 56))
   let tablebase ← (( do
     match tgx with
@@ -340,14 +340,14 @@ def AArch64_NextTableBase (descriptor : (BitVec k_N)) (d128 : (BitVec 1)) (ds : 
           else (pure (tablebase))))
 
 
-def AArch64_IPAIsOutOfRange (ipa : (BitVec 56)) (walkparams : S2TTWParams) : Bool :=
+noncomputable def AArch64_IPAIsOutOfRange (ipa : (BitVec 56)) (walkparams : S2TTWParams) : Bool :=
   let iasize : Int := (AArch64_IASize walkparams.txsz)
   if ((iasize <b 56) : Bool)
   then (! (is_zero_subrange ipa 55 iasize))
   else false
 
 
-def AArch64_S2ComputePermissions (permissions : Permissions) (walkparams : S2TTWParams) (accdesc : AccessDescriptor) : SailM S2AccessControls := do
+noncomputable def AArch64_S2ComputePermissions (permissions : Permissions) (walkparams : S2TTWParams) (accdesc : AccessDescriptor) : SailM S2AccessControls := do
   let s2overlay_perms ← (( do (undefined_S2AccessControls (← occLabel 1535) ()) ) : SailM
     S2AccessControls )
   let s2perms ← (( do (undefined_S2AccessControls (← occLabel 1536) ()) ) : SailM
@@ -396,7 +396,7 @@ def AArch64_S2ComputePermissions (permissions : Permissions) (walkparams : S2TTW
 
 
 /-- Type quantifiers: k_aligned : Bool -/
-def AArch64_S2HasAlignmentFault (accdesc : AccessDescriptor) (aligned : Bool) (memattrs : MemoryAttributes) : SailM Bool := do
+noncomputable def AArch64_S2HasAlignmentFault (accdesc : AccessDescriptor) (aligned : Bool) (memattrs : MemoryAttributes) : SailM Bool := do
   if ((BEq.beq accdesc.acctype AccessType_IFETCH) : Bool)
   then (pure (false))
   else
@@ -423,7 +423,7 @@ def AArch64_S2HasAlignmentFault (accdesc : AccessDescriptor) (aligned : Bool) (m
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def AArch64_S2TTBaseAddress (walkparams : S2TTWParams) (paspace : PASpace) (ttbr : (BitVec k_N)) : SailM (BitVec 56) := do
+noncomputable def AArch64_S2TTBaseAddress (walkparams : S2TTWParams) (paspace : PASpace) (ttbr : (BitVec k_N)) : SailM (BitVec 56) := do
   let tablebase : (BitVec 56) := (Zeros (n := 56))
   let iasize : Int := (AArch64_IASize walkparams.txsz)
   let granulebits : Int := (TGxGranuleBits walkparams.tgx)
@@ -489,7 +489,7 @@ def AArch64_S2TTBaseAddress (walkparams : S2TTWParams) (paspace : PASpace) (ttbr
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def AArch64_S2ApplyOutputPerms (descriptor : (BitVec k_N)) (walkparams : S2TTWParams) : SailM Permissions := do
+noncomputable def AArch64_S2ApplyOutputPerms (descriptor : (BitVec k_N)) (walkparams : S2TTWParams) : SailM Permissions := do
   let bit_index ← (( do (undefined_int_at (← occLabel 1557) ()) ) : SailM Int )
   let permissions ← (( do (undefined_Permissions (← occLabel 1558) ()) ) : SailM Permissions )
   let s2pi_index ← (( do (undefined_bitvector_at (← occLabel 1559) 4) ) : SailM (BitVec 4) )
@@ -617,7 +617,7 @@ def AArch64_S2ApplyOutputPerms (descriptor : (BitVec k_N)) (walkparams : S2TTWPa
   else (pure (permissions))
 
 
-def AArch64_VAIsOutOfRange (va_in : (BitVec 64)) (acctype : AccessType) (regime : Regime) (walkparams : S1TTWParams) : Bool :=
+noncomputable def AArch64_VAIsOutOfRange (va_in : (BitVec 64)) (acctype : AccessType) (regime : Regime) (walkparams : S1TTWParams) : Bool :=
   let va : (BitVec 64) := va_in
   let addrtop : Int := (AArch64_AddrTop walkparams.tbid acctype walkparams.tbi)
   let va : (BitVec 64) :=
@@ -640,13 +640,13 @@ def AArch64_VAIsOutOfRange (va_in : (BitVec 64)) (acctype : AccessType) (regime 
     else (! (is_zero_subrange va addrtop iasize)))
 
 
-def SetPSTATE_SVCR (svcr : (BitVec 32)) : SailM Unit := do
+noncomputable def SetPSTATE_SVCR (svcr : (BitVec 32)) : SailM Unit := do
   (SetPSTATE_SM (BitVec.setWidth 1 (BitVec.join1 [(BitVec.access svcr 0)])))
   (SetPSTATE_ZA (BitVec.setWidth 1 (BitVec.join1 [(BitVec.access svcr 1)])))
 
 
 /-- Type quantifiers: N : Nat, N = 32 -/
-def BFRound (op : real) (N : Nat) : SailM (BitVec N) := do
+noncomputable def BFRound (op : real) (N : Nat) : SailM (BitVec N) := do
   ArmFull.assert (N == 32) "sail-inputs/03-v8_base.sail:32016.18-32016.19"
   ArmFull.assert (bne op (0)) "sail-inputs/03-v8_base.sail:32017.20-32017.21"
   let result ← (( do
@@ -711,7 +711,7 @@ def BFRound (op : real) (N : Nat) : SailM (BitVec N) := do
         (pure (result))))
 
 
-def RMR_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def RMR_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do readReg _RMR ) : SailM RMR_Type )
   let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
   if (w__0 : Bool)
@@ -727,7 +727,7 @@ def RMR_read (_ : Unit) : SailM (BitVec 32) := do
       (pure (r)))
 
 
-def RMR_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def RMR_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : RMR_Type := value_name
   let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
   if (w__0 : Bool)

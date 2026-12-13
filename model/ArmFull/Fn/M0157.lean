@@ -111,7 +111,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_cold : Bool -/
-def AArch64_AutoGen_ArchitectureReset__seg3 (cold : Bool) : SailM Bool := do
+noncomputable def AArch64_AutoGen_ArchitectureReset__seg3 (cold : Bool) : SailM Bool := do
   let w__1094 ← (( do
     if (((! cold) : Bool) : Bool)
     then

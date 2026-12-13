@@ -132,7 +132,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int -/
-def HSCTLR_SysRegRead32_7d1999deb1c478b9 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def HSCTLR_SysRegRead32_7d1999deb1c478b9 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -200,7 +200,7 @@ def HSCTLR_SysRegRead32_7d1999deb1c478b9 (el : (BitVec 2)) (coproc : (BitVec 4))
 
 
 /-- Type quantifiers: t : Int -/
-def HSR_SysRegRead32_8b698f9bb5858477 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def HSR_SysRegRead32_8b698f9bb5858477 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -266,7 +266,7 @@ def HSR_SysRegRead32_8b698f9bb5858477 (el : (BitVec 2)) (coproc : (BitVec 4)) (o
 
 
 /-- Type quantifiers: t : Int -/
-def HSTR_SysRegRead32_1f7e6811bde077a5 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def HSTR_SysRegRead32_1f7e6811bde077a5 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -332,7 +332,7 @@ def HSTR_SysRegRead32_1f7e6811bde077a5 (el : (BitVec 2)) (coproc : (BitVec 4)) (
 
 
 /-- Type quantifiers: t : Int -/
-def HTCR_SysRegRead32_ad0d0f0fabd96a9f (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def HTCR_SysRegRead32_ad0d0f0fabd96a9f (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -398,7 +398,7 @@ def HTCR_SysRegRead32_ad0d0f0fabd96a9f (el : (BitVec 2)) (coproc : (BitVec 4)) (
 
 
 /-- Type quantifiers: t : Int -/
-def HTPIDR_SysRegRead32_882efba325cc7f8f (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def HTPIDR_SysRegRead32_882efba325cc7f8f (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -464,7 +464,7 @@ def HTPIDR_SysRegRead32_882efba325cc7f8f (el : (BitVec 2)) (coproc : (BitVec 4))
 
 
 /-- Type quantifiers: t : Int -/
-def HTRFCR_SysRegRead32_b1ffee03b0b71c5a (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def HTRFCR_SysRegRead32_b1ffee03b0b71c5a (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -646,7 +646,7 @@ def HTRFCR_SysRegRead32_b1ffee03b0b71c5a (el : (BitVec 2)) (coproc : (BitVec 4))
 
 
 /-- Type quantifiers: t : Int -/
-def HVBAR_SysRegRead32_d6c8aecebbe5fd70 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def HVBAR_SysRegRead32_d6c8aecebbe5fd70 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -712,7 +712,7 @@ def HVBAR_SysRegRead32_d6c8aecebbe5fd70 (el : (BitVec 2)) (coproc : (BitVec 4)) 
 
 
 /-- Type quantifiers: t : Int -/
-def ICC_BPR0_SysRegRead32_7c3bac42de4de5ac (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def ICC_BPR0_SysRegRead32_7c3bac42de4de5ac (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCR_EL3 ) : SailM (BitVec 64) )

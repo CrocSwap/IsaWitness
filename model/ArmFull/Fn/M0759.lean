@@ -127,7 +127,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int -/
-def CONTEXTIDR_SysRegWrite32_3295051c92606610 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def CONTEXTIDR_SysRegWrite32_3295051c92606610 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -260,7 +260,7 @@ def CONTEXTIDR_SysRegWrite32_3295051c92606610 (el : (BitVec 2)) (coproc : (BitVe
 
 
 /-- Type quantifiers: t : Int -/
-def COSPRCTX_SysRegWrite32_4f4dd157b3f4905c (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def COSPRCTX_SysRegWrite32_4f4dd157b3f4905c (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCTLR_EL1 ) : SailM (BitVec 64) )
@@ -531,7 +531,7 @@ def COSPRCTX_SysRegWrite32_4f4dd157b3f4905c (el : (BitVec 2)) (coproc : (BitVec 
 
 
 /-- Type quantifiers: t : Int -/
-def CP15DMB_SysRegWrite32_d17f32fecbb5fdad (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def CP15DMB_SysRegWrite32_d17f32fecbb5fdad (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCTLR_EL1 ) : SailM (BitVec 64) )
@@ -691,7 +691,7 @@ def CP15DMB_SysRegWrite32_d17f32fecbb5fdad (el : (BitVec 2)) (coproc : (BitVec 4
 
 
 /-- Type quantifiers: t : Int -/
-def CP15DSB_SysRegWrite32_e8d50e04da138ecc (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def CP15DSB_SysRegWrite32_e8d50e04da138ecc (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg SCTLR_EL1 ) : SailM (BitVec 64) )

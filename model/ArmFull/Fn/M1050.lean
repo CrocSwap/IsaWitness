@@ -144,13 +144,13 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: N : Nat, List.elem N [16, 32, 64] -/
-def FPRound__1 (op : real) (fpcr_in : (BitVec 64)) (rounding : FPRounding) (N : Nat) : SailM (BitVec N) := do
+noncomputable def FPRound__1 (op : real) (fpcr_in : (BitVec 64)) (rounding : FPRounding) (N : Nat) : SailM (BitVec N) := do
   let fpexc : Bool := true
   ((Sail.BitVec.castWidth ) <$> (FPRound__2 op fpcr_in rounding fpexc N))
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPUnpack (fpval : (BitVec k_N)) (fpcr_in : (BitVec 64)) : SailM (FPType × (BitVec 1) × real) := do
+noncomputable def FPUnpack (fpval : (BitVec k_N)) (fpcr_in : (BitVec 64)) : SailM (FPType × (BitVec 1) × real) := do
   let fp_type ← (( do (undefined_FPType (← occLabel 912) ()) ) : SailM FPType )
   let sign ← (( do (undefined_bitvector_at (← occLabel 913) 1) ) : SailM (BitVec 1) )
   let value_name ← (( do (undefined_real_at (← occLabel 914) ()) ) : SailM real )
@@ -166,7 +166,7 @@ def FPUnpack (fpval : (BitVec k_N)) (fpcr_in : (BitVec 64)) : SailM (FPType × (
 
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, List.elem k_N [16, 32, 64] -/
-def FPUnpack__1 (fpval : (BitVec k_N)) (fpcr_in : (BitVec 64)) (fpexc : Bool) : SailM (FPType × (BitVec 1) × real) := do
+noncomputable def FPUnpack__1 (fpval : (BitVec k_N)) (fpcr_in : (BitVec 64)) (fpexc : Bool) : SailM (FPType × (BitVec 1) × real) := do
   let fp_type ← (( do (undefined_FPType (← occLabel 915) ()) ) : SailM FPType )
   let sign ← (( do (undefined_bitvector_at (← occLabel 916) 1) ) : SailM (BitVec 1) )
   let value_name ← (( do (undefined_real_at (← occLabel 917) ()) ) : SailM real )
@@ -181,13 +181,13 @@ def FPUnpack__1 (fpval : (BitVec k_N)) (fpcr_in : (BitVec 64)) (fpexc : Bool) : 
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPProcessNaNs (type1 : FPType) (type2 : FPType) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM (Bool × (BitVec k_N)) := do
+noncomputable def FPProcessNaNs (type1 : FPType) (type2 : FPType) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM (Bool × (BitVec k_N)) := do
   let fpexc : Bool := true
   (FPProcessNaNs__1 type1 type2 op1 op2 fpcr fpexc)
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPUnpackCV (fpval : (BitVec k_N)) (fpcr_in : (BitVec 64)) : SailM (FPType × (BitVec 1) × real) := do
+noncomputable def FPUnpackCV (fpval : (BitVec k_N)) (fpcr_in : (BitVec 64)) : SailM (FPType × (BitVec 1) × real) := do
   let fp_type ← (( do (undefined_FPType (← occLabel 965) ()) ) : SailM FPType )
   let sign ← (( do (undefined_bitvector_at (← occLabel 966) 1) ) : SailM (BitVec 1) )
   let value_name ← (( do (undefined_real_at (← occLabel 967) ()) ) : SailM real )
@@ -202,7 +202,7 @@ def FPUnpackCV (fpval : (BitVec k_N)) (fpcr_in : (BitVec 64)) : SailM (FPType ×
   (pure ((fp_type, sign, value_name)))
 
 
-def AArch64_CheckTag (memaddrdesc : AddressDescriptor) (accdesc : AccessDescriptor) (ptag : (BitVec 4)) : SailM Bool := do
+noncomputable def AArch64_CheckTag (memaddrdesc : AddressDescriptor) (accdesc : AccessDescriptor) (ptag : (BitVec 4)) : SailM Bool := do
   if ((BEq.beq memaddrdesc.memattrs.tags MemTag_AllocationTagged) : Bool)
   then
     (do
@@ -214,7 +214,7 @@ def AArch64_CheckTag (memaddrdesc : AddressDescriptor) (accdesc : AccessDescript
 
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, k_isbfloat16 : Bool, k_N = 32 -/
-def FPDot__1 (op1_a : (BitVec (k_N / 2))) (op1_b : (BitVec (k_N / 2))) (op2_a : (BitVec (k_N / 2))) (op2_b : (BitVec (k_N / 2))) (fpcr_in : (BitVec 64)) (isbfloat16 : Bool) (fpexc : Bool) : SailM (BitVec k_N) := do
+noncomputable def FPDot__1 (op1_a : (BitVec (k_N / 2))) (op1_b : (BitVec (k_N / 2))) (op2_a : (BitVec (k_N / 2))) (op2_b : (BitVec (k_N / 2))) (fpcr_in : (BitVec 64)) (isbfloat16 : Bool) (fpexc : Bool) : SailM (BitVec k_N) := do
   let infPa ← (( do (undefined_bool_at (← occLabel 1801) ()) ) : SailM Bool )
   let infPb ← (( do (undefined_bool_at (← occLabel 1802) ()) ) : SailM Bool )
   let invalidop ← (( do (undefined_bool_at (← occLabel 1803) ()) ) : SailM Bool )
@@ -362,13 +362,13 @@ def FPDot__1 (op1_a : (BitVec (k_N / 2))) (op1_b : (BitVec (k_N / 2))) (op2_a : 
 
 
 /-- Type quantifiers: k_N : Nat, k_N = 16 -/
-def BFNeg (op : (BitVec k_N)) : SailM (BitVec k_N) := do
+noncomputable def BFNeg (op : (BitVec k_N)) : SailM (BitVec k_N) := do
   ArmFull.assert ((Sail.BitVec.length op) == 16) "sail-inputs/03-v8_base.sail:32452.19-32452.20"
   let honor_altfp : Bool := true
   ((Sail.BitVec.castWidth ) <$> (BFNeg__1 (k_N := 16) (Sail.BitVec.castWidth op) honor_altfp))
 
 
-def SPEWriteToBuffer (_ : Unit) : SailM Unit := do
+noncomputable def SPEWriteToBuffer (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (ProfilingBufferEnabled ()) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:35294.35-35294.36"
   let w__1 ← (( do readReg PMBPTR_EL1 ) : SailM (BitVec 64) )
@@ -442,12 +442,12 @@ def SPEWriteToBuffer (_ : Unit) : SailM Unit := do
   (pure (()))
 
 
-def AArch64_IC (opscope : CacheOpScope) : SailM Unit := do
+noncomputable def AArch64_IC (opscope : CacheOpScope) : SailM Unit := do
   let regval ← (( do (__UNKNOWN_bits 64) ) : SailM (BitVec 64) )
   (AArch64_IC__1 regval opscope)
 
 
-def AArch32_DC (regval : (BitVec 32)) (cacheop : CacheOp) (opscope : CacheOpScope) : SailM Unit := do
+noncomputable def AArch32_DC (regval : (BitVec 32)) (cacheop : CacheOp) (opscope : CacheOpScope) : SailM Unit := do
   let cache ← (( do (undefined_CacheRecord (← occLabel 2680) ()) ) : SailM CacheRecord )
   let cache : CacheRecord := { cache with acctype := AccessType_DC }
   let cache : CacheRecord := { cache with cacheop := cacheop }
@@ -656,7 +656,7 @@ def AArch32_DC (regval : (BitVec 32)) (cacheop : CacheOp) (opscope : CacheOpScop
       (CACHE_OP cache))
 
 
-def AArch32_IC__1 (regval : (BitVec 32)) (opscope : CacheOpScope) : SailM Unit := SailME.run do
+noncomputable def AArch32_IC__1 (regval : (BitVec 32)) (opscope : CacheOpScope) : SailM Unit := SailME.run do
   let need_translate ← (( do (undefined_bool_at (← occLabel 2681) ()) ) : SailME Unit Bool )
   let cache ← (( do (undefined_CacheRecord (← occLabel 2682) ()) ) : SailME Unit CacheRecord )
   let cache : CacheRecord := { cache with acctype := AccessType_IC }

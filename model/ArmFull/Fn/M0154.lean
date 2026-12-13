@@ -118,7 +118,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_ex10380538_ : Bool -/
-def C27bReservedBP64 (bt2_in : (BitVec 1)) (bt_in : (BitVec 4)) (context_aware : Bool) : SailM Bool := do
+noncomputable def C27bReservedBP64 (bt2_in : (BitVec 1)) (bt_in : (BitVec 4)) (context_aware : Bool) : SailM Bool := do
   let bt2 : (BitVec 1) := bt2_in
   let bt : (BitVec 4) := bt_in
   let reserved : Bool := false
@@ -203,7 +203,7 @@ def C27bReservedBP64 (bt2_in : (BitVec 1)) (bt_in : (BitVec 4)) (context_aware :
     (pure (reserved)))
 
 
-def DebugAddrTop (_ : Unit) : SailM Int := do
+noncomputable def DebugAddrTop (_ : Unit) : SailM Int := do
   let w__0 ← (( do (Have56BitVAExt ()) ) : SailM Bool )
   if (w__0 : Bool)
   then (pure (55))
@@ -217,7 +217,7 @@ def DebugAddrTop (_ : Unit) : SailM Int := do
       (pure (w__2)))
 
 
-def __WriteGIC (offset : (BitVec 16)) (data : (BitVec 32)) : SailM Unit := do
+noncomputable def __WriteGIC (offset : (BitVec 16)) (data : (BitVec 32)) : SailM Unit := do
   match offset with
   | 0x1004 => (pure ((gic_readonly offset)))
   | 0x1100 =>
@@ -244,7 +244,7 @@ def __WriteGIC (offset : (BitVec 16)) (data : (BitVec 32)) : SailM Unit := do
     (pure ((prerr_bits "[GIC] Unknown write data: " data))))
 
 
-def AArch64_S1IndirectBasePermissions (regime : Regime) (walkstate : TTWState) (walkparams : S1TTWParams) (accdesc : AccessDescriptor) : SailM S1AccessControls := do
+noncomputable def AArch64_S1IndirectBasePermissions (regime : Regime) (walkstate : TTWState) (walkparams : S1TTWParams) (accdesc : AccessDescriptor) : SailM S1AccessControls := do
   let gcs ← (( do (undefined_bitvector_at (← occLabel 1421) 1) ) : SailM (BitVec 1) )
   let overlay ← (( do (undefined_bitvector_at (← occLabel 1422) 1) ) : SailM (BitVec 1) )
   let r ← (( do (undefined_bitvector_at (← occLabel 1423) 1) ) : SailM (BitVec 1) )
@@ -644,7 +644,7 @@ def AArch64_S1IndirectBasePermissions (regime : Regime) (walkstate : TTWState) (
 
 
 /-- Type quantifiers: k_aligned : Bool -/
-def AArch64_S1HasAlignmentFault (accdesc : AccessDescriptor) (aligned : Bool) (ntlsmd : (BitVec 1)) (memattrs : MemoryAttributes) : SailM Bool := do
+noncomputable def AArch64_S1HasAlignmentFault (accdesc : AccessDescriptor) (aligned : Bool) (ntlsmd : (BitVec 1)) (memattrs : MemoryAttributes) : SailM Bool := do
   if ((BEq.beq accdesc.acctype AccessType_IFETCH) : Bool)
   then (pure (false))
   else
@@ -673,7 +673,7 @@ def AArch64_S1HasAlignmentFault (accdesc : AccessDescriptor) (aligned : Bool) (n
             else ((BEq.beq memattrs.memtype MemType_Device) && (! aligned))))))
 
 
-def AArch64_TLBContextEL2 (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : SailM TLBContext := do
+noncomputable def AArch64_TLBContextEL2 (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : SailM TLBContext := do
   let tlbcontext ← (( do (undefined_TLBContext (← occLabel 1473) ()) ) : SailM TLBContext )
   let tlbcontext : TLBContext := { tlbcontext with ss := ss }
   let tlbcontext : TLBContext := { tlbcontext with regime := Regime_EL2 }
@@ -691,7 +691,7 @@ def AArch64_TLBContextEL2 (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : S
   (pure (tlbcontext))
 
 
-def AArch64_TLBContextEL20 (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : SailM TLBContext := do
+noncomputable def AArch64_TLBContextEL20 (ss : SecurityState) (va : (BitVec 64)) (tg : TGx) : SailM TLBContext := do
   let tlbcontext ← (( do (undefined_TLBContext (← occLabel 1474) ()) ) : SailM TLBContext )
   let tlbcontext : TLBContext := { tlbcontext with ss := ss }
   let tlbcontext : TLBContext := { tlbcontext with regime := Regime_EL20 }

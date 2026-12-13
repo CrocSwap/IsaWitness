@@ -130,7 +130,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_IsUnprivAccessPriv (_ : Unit) : SailM Bool := do
+noncomputable def AArch64_IsUnprivAccessPriv (_ : Unit) : SailM Bool := do
   let privileged ← (( do (undefined_bool_at (← occLabel 1676) ()) ) : SailM Bool )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let questionMark := w__0.EL
@@ -194,7 +194,7 @@ def AArch64_IsUnprivAccessPriv (_ : Unit) : SailM Bool := do
   else (pure (privileged))
 
 
-def IsTMEEnabled (_ : Unit) : SailM Bool := SailME.run do
+noncomputable def IsTMEEnabled (_ : Unit) : SailM Bool := SailME.run do
   let w__6 ← (( do
     if ((← do
          if ((← do
@@ -252,7 +252,7 @@ def IsTMEEnabled (_ : Unit) : SailM Bool := SailME.run do
   (pure (true))
 
 
-def EffectiveMDSELR_EL1_BANK (_ : Unit) : SailM (BitVec 2) := do
+noncomputable def EffectiveMDSELR_EL1_BANK (_ : Unit) : SailM (BitVec 2) := do
   let num_bp ← (( do (NumBreakpointsImplemented ()) ) : SailM Int )
   let num_wp ← (( do (NumWatchpointsImplemented ()) ) : SailM Int )
   if (((num_bp ≤b 16) && (num_wp ≤b 16)) : Bool)
@@ -319,7 +319,7 @@ def EffectiveMDSELR_EL1_BANK (_ : Unit) : SailM (BitVec 2) := do
 
 
 /-- Type quantifiers: k_is_ATS1Ex : Bool -/
-def AArch64_isPARFormatD128 (regime : Regime) (is_ATS1Ex : Bool) : SailM Bool := do
+noncomputable def AArch64_isPARFormatD128 (regime : Regime) (is_ATS1Ex : Bool) : SailM Bool := do
   let isPARFormatD128 ← (( do (undefined_bool_at (← occLabel 2638) ()) ) : SailM Bool )
   let w__1 ← (( do
     if (((BEq.beq regime Regime_EL2) : Bool) : Bool)
@@ -376,7 +376,7 @@ def AArch64_isPARFormatD128 (regime : Regime) (is_ATS1Ex : Bool) : SailM Bool :=
 
 
 /-- Type quantifiers: idx : Nat, increment_name : Int, 0 ≤ idx ∧ idx < 31 -/
-def AArch32_IncrementEventCounter (idx : Nat) (increment_name : Int) : SailM Unit := do
+noncomputable def AArch32_IncrementEventCounter (idx : Nat) (increment_name : Int) : SailM Unit := do
   let w__0 ← (( do (HaveAArch64 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -417,7 +417,7 @@ def AArch32_IncrementEventCounter (idx : Nat) (increment_name : Int) : SailM Uni
       else (pure (())))
 
 
-def __get_ID_AA64ISAR0_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def __get_ID_AA64ISAR0_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   let tmp : ID_AA64ISAR0_EL1_Type := value_name
   let tmp : ID_AA64ISAR0_EL1_Type :=
     (Mk_ID_AA64ISAR0_EL1_Type
@@ -466,7 +466,7 @@ def __get_ID_AA64ISAR0_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
 
 
 /-- Type quantifiers: crm : Int, crn : Int, op0 : Int, op1 : Int, op2 : Int -/
-def AArch64_CheckNVCondsIfCurrentEL (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : Int) : SailM Bool := do
+noncomputable def AArch64_CheckNVCondsIfCurrentEL (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : Int) : SailM Bool := do
   let is_reg_current_el : Bool :=
     (((((op0 == 3) && (op1 == 0)) && (crn == 4)) && (crm == 2)) && (op2 == 2))
   let have_nv_trap_conds ← (( do
@@ -492,7 +492,7 @@ def AArch64_CheckNVCondsIfCurrentEL (op0 : Int) (op1 : Int) (crn : Int) (crm : I
 
 
 /-- Type quantifiers: t : Int -/
-def CurrentEL_SysRegRead_94be544516d41cc8 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def CurrentEL_SysRegRead_94be544516d41cc8 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
   let __HCR_EL2_NV : (BitVec 1) := (_get_HCR_EL2_Type_NV w__0)
   let w__1 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -535,7 +535,7 @@ def CurrentEL_SysRegRead_94be544516d41cc8 (el : (BitVec 2)) (op0 : (BitVec 2)) (
 
 
 /-- Type quantifiers: t : Int -/
-def VDISR_EL2_SysRegRead_07ff39acd959bbaf (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def VDISR_EL2_SysRegRead_07ff39acd959bbaf (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
@@ -609,7 +609,7 @@ def VDISR_EL2_SysRegRead_07ff39acd959bbaf (el : (BitVec 2)) (op0 : (BitVec 2)) (
 
 
 /-- Type quantifiers: t : Int -/
-def VDISR_EL2_SysRegWrite_22757a602e967277 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def VDISR_EL2_SysRegWrite_22757a602e967277 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
@@ -678,7 +678,7 @@ def VDISR_EL2_SysRegWrite_22757a602e967277 (el : (BitVec 2)) (op0 : (BitVec 2)) 
               else (pure (())))))
 
 
-def execute_aarch32_instrs_DMB_Op_A_txt (option_name : (BitVec 4)) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_DMB_Op_A_txt (option_name : (BitVec 4)) : SailM Unit := do
   let domain ← (( do (undefined_MBReqDomain (← occLabel 3009) ()) ) : SailM MBReqDomain )
   let types ← (( do (undefined_MBReqTypes (← occLabel 3010) ()) ) : SailM MBReqTypes )
   let (domain, types) : (MBReqDomain × MBReqTypes) :=

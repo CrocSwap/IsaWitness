@@ -136,7 +136,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def TLBIRange (regime : Regime) (Xt : (BitVec 64)) : SailM (Bool × (BitVec 2) × (BitVec 64) × (BitVec 64)) := do
+noncomputable def TLBIRange (regime : Regime) (Xt : (BitVec 64)) : SailM (Bool × (BitVec 2) × (BitVec 64) × (BitVec 64)) := do
   let valid_name : Bool := true
   let start_address : (BitVec 64) := (Zeros (n := 64))
   let end_address_name : (BitVec 64) := (Zeros (n := 64))
@@ -216,7 +216,7 @@ def TLBIRange (regime : Regime) (Xt : (BitVec 64)) : SailM (Bool × (BitVec 2) �
       (pure ((valid_name, tg, start_address, end_address_name))))
 
 
-def AArch32_S1TTWParamsEL30 (va : (BitVec 32)) : SailM S1TTWParams := do
+noncomputable def AArch32_S1TTWParamsEL30 (va : (BitVec 32)) : SailM S1TTWParams := do
   let w__0 ← (( do readReg TTBCR_S ) : SailM (BitVec 32) )
   ArmFull.assert ((_get_TTBCR_Type_EAE w__0) == 1#1) "sail-inputs/03-v8_base.sail:37254.30-37254.31"
   let walkparams ← (( do (undefined_S1TTWParams (← occLabel 2506) ()) ) : SailM S1TTWParams )
@@ -286,7 +286,7 @@ def AArch32_S1TTWParamsEL30 (va : (BitVec 32)) : SailM S1TTWParams := do
       (pure (walkparams)))
 
 
-def AArch32_TLBContextEL30 (va : (BitVec 32)) : SailM TLBContext := do
+noncomputable def AArch32_TLBContextEL30 (va : (BitVec 32)) : SailM TLBContext := do
   let tlbcontext ← (( do (undefined_TLBContext (← occLabel 2533) ()) ) : SailM TLBContext )
   let tlbcontext : TLBContext := { tlbcontext with ss := SS_Secure }
   let tlbcontext : TLBContext := { tlbcontext with regime := Regime_EL30 }
@@ -350,7 +350,7 @@ def AArch32_TLBContextEL30 (va : (BitVec 32)) : SailM TLBContext := do
 
 
 /-- Type quantifiers: k_enabled : Bool -/
-def __ConfigureV85 (enabled : Bool) : SailM Unit := do
+noncomputable def __ConfigureV85 (enabled : Bool) : SailM Unit := do
   writeReg v8Ap5_IMPLEMENTED enabled
   if (enabled : Bool)
   then
@@ -359,7 +359,7 @@ def __ConfigureV85 (enabled : Bool) : SailM Unit := do
   else (pure (()))
 
 
-def A32ExpandImm (imm12 : (BitVec 12)) : SailM (BitVec 32) := do
+noncomputable def A32ExpandImm (imm12 : (BitVec 12)) : SailM (BitVec 32) := do
   let imm32 ← (( do (undefined_bitvector_at (← occLabel 2699) 32) ) : SailM (BitVec 32) )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let (__tup_0, _) ← (( do (A32ExpandImm_C imm12 w__0.C) ) : SailM ((BitVec 32) × (BitVec 1)) )
@@ -367,7 +367,7 @@ def A32ExpandImm (imm12 : (BitVec 12)) : SailM (BitVec 32) := do
 
 
 /-- Type quantifiers: cp_num : Int -/
-def AArch32_SysRegReadCanWriteAPSR (cp_num : Int) (instr : (BitVec 32)) : SailM Bool := do
+noncomputable def AArch32_SysRegReadCanWriteAPSR (cp_num : Int) (instr : (BitVec 32)) : SailM Bool := do
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:42713.25-42713.26"
   ArmFull.assert ((cp_num == 14) || (cp_num == 15)) "sail-inputs/03-v8_base.sail:42714.38-42714.39"
@@ -381,7 +381,7 @@ def AArch32_SysRegReadCanWriteAPSR (cp_num : Int) (instr : (BitVec 32)) : SailM 
     else false))
 
 
-def __set_MPAM1_EL1 (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def __set_MPAM1_EL1 (value_name : (BitVec 64)) : SailM Unit := do
   let r : MPAM1_EL1_Type := value_name
   let w__0 ← (( do (MPAM1_EL1_read ()) ) : SailM (BitVec 64) )
   (MPAM1_EL1_write (Mk_MPAM1_EL1_Type (set_slice 54 w__0 0 (BitVec.slice r 0 54))))
@@ -407,7 +407,7 @@ def __set_MPAM1_EL1 (value_name : (BitVec 64)) : SailM Unit := do
 
 
 /-- Type quantifiers: t : Int -/
-def SCR_EL3_SysRegRead_b8dcdb7a98ef0967 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def SCR_EL3_SysRegRead_b8dcdb7a98ef0967 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -432,7 +432,7 @@ def SCR_EL3_SysRegRead_b8dcdb7a98ef0967 (el : (BitVec 2)) (op0 : (BitVec 2)) (op
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_PAALLOS_SysOpsWrite_b02935bd045e4472 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_PAALLOS_SysOpsWrite_b02935bd045e4472 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -455,7 +455,7 @@ def TLBI_PAALLOS_SysOpsWrite_b02935bd045e4472 (el : (BitVec 2)) (op0 : (BitVec 2
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_PAALL_SysOpsWrite_30c81768c02bd90b (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_PAALL_SysOpsWrite_30c81768c02bd90b (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -478,7 +478,7 @@ def TLBI_PAALL_SysOpsWrite_30c81768c02bd90b (el : (BitVec 2)) (op0 : (BitVec 2))
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_RPALOS_SysOpsWrite_a11d11817d32a6eb (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_RPALOS_SysOpsWrite_a11d11817d32a6eb (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -502,7 +502,7 @@ def TLBI_RPALOS_SysOpsWrite_a11d11817d32a6eb (el : (BitVec 2)) (op0 : (BitVec 2)
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_RPAOS_SysOpsWrite_a15697b49d6ed58f (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_RPAOS_SysOpsWrite_a15697b49d6ed58f (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -525,7 +525,7 @@ def TLBI_RPAOS_SysOpsWrite_a15697b49d6ed58f (el : (BitVec 2)) (op0 : (BitVec 2))
               else (pure (())))))
 
 
-def SetResetVector (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def SetResetVector (value_name : (BitVec 64)) : SailM Unit := do
   let w__0 ← (( do (HaveAArch64 ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -562,7 +562,7 @@ def SetResetVector (value_name : (BitVec 64)) : SailM Unit := do
   shift_amount ≤ 63 ∧
   0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) (setflags : Bool) (shift_amount : Nat) (shift_type : ShiftType) (sub_op : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) (setflags : Bool) (shift_amount : Nat) (shift_type : ShiftType) (sub_op : Bool) : SailM Unit := do
   let result ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 3918)
       (Sail.Int.toNatChecked (datasize)))) ) : SailM (BitVec datasize) )
@@ -605,7 +605,7 @@ def execute_aarch64_instrs_integer_arithmetic_add_sub_shiftedreg (d : Nat) (data
   : Bool, List.elem shift [0, 1, 2, 3, 4, 5, 6, 7] ∧
   0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (d : Nat) (datasize : Nat) (extend_type : ExtendType) (m : Nat) (n : Nat) (setflags : Bool) (shift : Nat) (sub_op : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (d : Nat) (datasize : Nat) (extend_type : ExtendType) (m : Nat) (n : Nat) (setflags : Bool) (shift : Nat) (sub_op : Bool) : SailM Unit := do
   let result ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 3928)
       (Sail.Int.toNatChecked (datasize)))) ) : SailM (BitVec datasize) )
@@ -662,7 +662,7 @@ def execute_aarch64_instrs_integer_arithmetic_add_sub_extendedreg (d : Nat) (dat
   shift_amount ≤ 63 ∧
   0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_logical_shiftedreg (d : Nat) (datasize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : LogicalOp) (setflags : Bool) (shift_amount : Nat) (shift_type : ShiftType) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_logical_shiftedreg (d : Nat) (datasize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : LogicalOp) (setflags : Bool) (shift_amount : Nat) (shift_type : ShiftType) : SailM Unit := do
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n datasize)) ) : SailM
     (BitVec datasize) )
   let operand2 ← (( do
@@ -701,7 +701,7 @@ def execute_aarch64_instrs_integer_logical_shiftedreg (d : Nat) (datasize : Nat)
 
 /-- Type quantifiers: d : Nat, datasize : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_shift_variable (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) (shift_type : ShiftType) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_shift_variable (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) (shift_type : ShiftType) : SailM Unit := do
   let operand2 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read m datasize)) ) : SailM
     (BitVec datasize) )
   let result ← (( do
@@ -712,7 +712,7 @@ def execute_aarch64_instrs_integer_shift_variable (d : Nat) (datasize : Nat) (m 
 
 /-- Type quantifiers: d : Nat, datasize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_cnt (d : Nat) (datasize : Nat) (n : Nat) (opcode : CountOp) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_cnt (d : Nat) (datasize : Nat) (n : Nat) (opcode : CountOp) : SailM Unit := do
   let result ← (( do (undefined_int_at (← occLabel 4031) ()) ) : SailM Int )
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -724,19 +724,19 @@ def execute_aarch64_instrs_integer_arithmetic_cnt (d : Nat) (datasize : Nat) (n 
   (X_set d datasize (Sail.BitVec.castWidth (integer_subrange result (datasize -i 1) 0)))
 
 
-def __UNKNOWN_AddressDescriptor (_ : Unit) : SailM AddressDescriptor := do
+noncomputable def __UNKNOWN_AddressDescriptor (_ : Unit) : SailM AddressDescriptor := do
   (undefined_AddressDescriptor (← occLabel 388) ())
 
 
-def __UNKNOWN_TLBLine (_ : Unit) : SailM TLBLine := do
+noncomputable def __UNKNOWN_TLBLine (_ : Unit) : SailM TLBLine := do
   (undefined_TLBLine (← occLabel 468) ())
 
 
-def __IMPDEF_boolean (x : String) : SailM Bool := do
+noncomputable def __IMPDEF_boolean (x : String) : SailM Bool := do
   (ImpDefBool x)
 
 
-def ImpDefInt (x : String) : SailM Int := do
+noncomputable def ImpDefInt (x : String) : SailM Int := do
   if ((x == "Number of breakpoints") : Bool)
   then
     (do

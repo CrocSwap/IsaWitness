@@ -136,7 +136,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_cold : Bool -/
-def AArch32_AutoGen_ArchitectureReset__seg2 (cold : Bool) : SailM Bool := do
+noncomputable def AArch32_AutoGen_ArchitectureReset__seg2 (cold : Bool) : SailM Bool := do
   let w__735 ← (( do (ICH_MISR_read ()) ) : SailM (BitVec 32) )
   (ICH_MISR_write (_update_ICH_MISR_Type_VGrp1E w__735 0#1))
   let w__736 ← (( do (ICH_MISR_read ()) ) : SailM (BitVec 32) )

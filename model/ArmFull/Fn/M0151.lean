@@ -114,7 +114,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def undefined_TLBRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM TLBRecord := do
+noncomputable def undefined_TLBRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM TLBRecord := do
   let w__0 ← (( do (undefined_TLBContext (ℓ.child 0) ()) ) : SailM TLBContext )
   let w__1 ← (( do (undefined_TTWState (ℓ.child 1) ()) ) : SailM TTWState )
   let w__2 ← (( do (undefined_int_at (ℓ.child 2) ()) ) : SailM Int )
@@ -129,7 +129,7 @@ def undefined_TLBRecord (ℓ : ChoiceLabel) (_ : Unit) : SailM TLBRecord := do
            s2descriptor := w__5 }))
 
 
-def undefined_TranslationStartInfo (ℓ : ChoiceLabel) (_ : Unit) : SailM TranslationStartInfo := do
+noncomputable def undefined_TranslationStartInfo (ℓ : ChoiceLabel) (_ : Unit) : SailM TranslationStartInfo := do
   let w__0 ← (( do (undefined_SecurityState (ℓ.child 0) ()) ) : SailM SecurityState )
   let w__1 ← (( do (undefined_Regime (ℓ.child 1) ()) ) : SailM Regime )
   let w__2 ← (( do (undefined_bitvector_at (ℓ.child 2) 16) ) : SailM (BitVec 16) )
@@ -149,7 +149,7 @@ def undefined_TranslationStartInfo (ℓ : ChoiceLabel) (_ : Unit) : SailM Transl
 
 
 /-- Type quantifiers: k_secure : Bool -/
-def ELStateUsingAArch32K (el : (BitVec 2)) (secure : Bool) : SailM (Bool × Bool) := do
+noncomputable def ELStateUsingAArch32K (el : (BitVec 2)) (secure : Bool) : SailM (Bool × Bool) := do
   let w__0 ← (( do (HaveAArch32EL el) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure ((true, false)))
@@ -260,7 +260,7 @@ def ELStateUsingAArch32K (el : (BitVec 2)) (secure : Bool) : SailM (Bool × Bool
               (pure ((known, aarch32))))))
 
 
-def SCR_GEN_read (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def SCR_GEN_read (_ : Unit) : SailM (BitVec 64) := do
   let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:3479.22-3479.23"
   let r ← (( do (undefined_bitvector_at (← occLabel 490) 64) ) : SailM (BitVec 64) )
@@ -278,7 +278,7 @@ def SCR_GEN_read (_ : Unit) : SailM (BitVec 64) := do
   (pure ((Mk_SCRType r)))
 
 
-def HighestEL (_ : Unit) : SailM (BitVec 2) := do
+noncomputable def HighestEL (_ : Unit) : SailM (BitVec 2) := do
   let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
   if (w__0 : Bool)
   then (pure (EL3))
@@ -292,7 +292,7 @@ def HighestEL (_ : Unit) : SailM (BitVec 2) := do
       (pure (w__2)))
 
 
-def UsingAArch32 (_ : Unit) : SailM Bool := do
+noncomputable def UsingAArch32 (_ : Unit) : SailM Bool := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let aarch32 : Bool := (w__0.nRW == 1#1)
   let w__1 ← (( do (HaveAArch32 ()) ) : SailM Bool )
@@ -310,7 +310,7 @@ def UsingAArch32 (_ : Unit) : SailM Bool := do
   (pure (aarch32))
 
 
-def ExternalNoninvasiveDebugEnabled (_ : Unit) : SailM Bool := do
+noncomputable def ExternalNoninvasiveDebugEnabled (_ : Unit) : SailM Bool := do
   if ((← do
        if ((← do
             let w__0 ← (( do (HaveNoninvasiveDebugAuth ()) ) : SailM Bool )
@@ -326,7 +326,7 @@ def ExternalNoninvasiveDebugEnabled (_ : Unit) : SailM Bool := do
       (pure (((BEq.beq w__3 Signal_High) : Bool))))
 
 
-def SDER_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def SDER_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do readReg _SDER ) : SailM SDER_Type )
   let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
   if (w__0 : Bool)
@@ -342,7 +342,7 @@ def SDER_read (_ : Unit) : SailM (BitVec 32) := do
       (pure (r)))
 
 
-def SPEEvent (pmuevent : (BitVec 16)) : SailM Unit := SailME.run do
+noncomputable def SPEEvent (pmuevent : (BitVec 16)) : SailM Unit := SailME.run do
   let questionMark := pmuevent
   if ((questionMark == PMU_EVENT_DSNP_HIT_RD) : Bool)
   then

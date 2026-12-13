@@ -134,7 +134,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPRSqrtEstimate (operand : (BitVec k_N)) (fpcr_in : (BitVec 64)) : SailM (BitVec k_N) := do
+noncomputable def FPRSqrtEstimate (operand : (BitVec k_N)) (fpcr_in : (BitVec 64)) : SailM (BitVec k_N) := do
   let estimate ← (( do (undefined_int_at (← occLabel 1115) ()) ) : SailM Int )
   let fptype ← (( do (undefined_FPType (← occLabel 1116) ()) ) : SailM FPType )
   let sign ← (( do (undefined_bitvector_at (← occLabel 1117) 1) ) : SailM (BitVec 1) )
@@ -304,7 +304,7 @@ def FPRSqrtEstimate (operand : (BitVec k_N)) (fpcr_in : (BitVec 64)) : SailM (Bi
 
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, List.elem k_N [16, 32, 64] -/
-def FPSub__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
+noncomputable def FPSub__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
   let done ← (( do (undefined_bool_at (← occLabel 1128) ()) ) : SailM Bool )
   let inf1 ← (( do (undefined_bool_at (← occLabel 1129) ()) ) : SailM Bool )
   let inf2 ← (( do (undefined_bool_at (← occLabel 1130) ()) ) : SailM Bool )
@@ -405,7 +405,7 @@ def FPSub__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpe
 
 /-- Type quantifiers: M : Nat, k_N : Nat, fbits : Int, k_is_unsigned : Bool, List.elem k_N
   [16, 32, 64] ∧ List.elem M [16, 32, 64] -/
-def FPToFixed (op : (BitVec k_N)) (fbits : Int) (is_unsigned : Bool) (fpcr : (BitVec 64)) (rounding : FPRounding) (M : Nat) : SailM (BitVec M) := do
+noncomputable def FPToFixed (op : (BitVec k_N)) (fbits : Int) (is_unsigned : Bool) (fpcr : (BitVec 64)) (rounding : FPRounding) (M : Nat) : SailM (BitVec M) := do
   let fptype ← (( do (undefined_FPType (← occLabel 1142) ()) ) : SailM FPType )
   let overflow ← (( do (undefined_bool_at (← occLabel 1143) ()) ) : SailM Bool )
   let result ← (( do
@@ -479,7 +479,7 @@ def FPToFixed (op : (BitVec k_N)) (fbits : Int) (is_unsigned : Bool) (fpcr : (Bi
 
 
 /-- Type quantifiers: k_Is64 : Bool, k_M : Nat, N : Nat, k_M = 64 ∧ N = 32 -/
-def FPToFixedJS (op : (BitVec k_M)) (fpcr : (BitVec 64)) (Is64 : Bool) (N : Nat) : SailM ((BitVec N) × (BitVec 1)) := do
+noncomputable def FPToFixedJS (op : (BitVec k_M)) (fpcr : (BitVec 64)) (Is64 : Bool) (N : Nat) : SailM ((BitVec N) × (BitVec 1)) := do
   let fptype ← (( do (undefined_FPType (← occLabel 1148) ()) ) : SailM FPType )
   let sign ← (( do (undefined_bitvector_at (← occLabel 1149) 1) ) : SailM (BitVec 1) )
   let value_name ← (( do (undefined_real_at (← occLabel 1150) ()) ) : SailM real )
@@ -554,7 +554,7 @@ def FPToFixedJS (op : (BitVec k_M)) (fpcr : (BitVec 64)) (Is64 : Bool) (N : Nat)
 
 
 /-- Type quantifiers: k_aligned : Bool, k_ispair : Bool, size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def AArch64_MemSingle_read__1 (address : (BitVec 64)) (size : Nat) (accdesc_in : AccessDescriptor) (aligned : Bool) (ispair : Bool) : SailM (BitVec (size * 8)) := do
+noncomputable def AArch64_MemSingle_read__1 (address : (BitVec 64)) (size : Nat) (accdesc_in : AccessDescriptor) (aligned : Bool) (ispair : Bool) : SailM (BitVec (size * 8)) := do
   ArmFull.assert ((size == 1) || ((size == 2) || ((size == 4) || ((size == 8) || (size == 16))))) "sail-inputs/03-v8_base.sail:27987.69-27987.70"
   let value_name ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 1631)

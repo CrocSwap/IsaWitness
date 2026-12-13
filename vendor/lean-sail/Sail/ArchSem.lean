@@ -220,14 +220,12 @@ namespace PreSail
 
 variable [Arch]
 
-@[simp_sail]
 def sailTryCatch (e : PreSailM ue α) (h : ue → PreSailM ue α) : PreSailM ue α :=
   match e with
   | .pure v => .pure v
   | .impure (.inl (.error (.User e))) _cont => h e
   | .impure eff cont => .impure eff (fun v => sailTryCatch (cont v) h)
 
-@[simp_sail]
 def sailThrow (e : ue) : PreSailM ue α := .impure (.inl (.error (.User e))) Empty.elim
 
 instance: MonadExceptOf (Sail.Error userError) (PreSailM userError) where
@@ -278,33 +276,26 @@ def internal_pick {α : Type} (l : List α) : PreSailM ue α := do
   else
     return l.get (← choose_fin l.length)
 
-@[simp_sail]
 def writeReg (r : Arch.register) (v : Arch.register_type r) : PreSailM ue PUnit :=
   FreeM.impure (.inl (.ok (InstructionEffect.regWrite r Option.none v))) FreeM.pure
 
-@[simp_sail]
 def readReg (r : Arch.register) : PreSailM ue (Arch.register_type r) :=
   FreeM.impure (.inl (.ok (InstructionEffect.regRead r Option.none))) FreeM.pure
 
-@[simp_sail]
 def readRegRef (reg_ref : RegisterRef α) : PreSailM ue α :=
   let .Reg r := reg_ref
   readReg r
 
-@[simp_sail]
 def writeRegRef (reg_ref : RegisterRef α) (v : α) : PreSailM ue Unit :=
   let .Reg r := reg_ref
   writeReg r v
 
-@[simp_sail]
 def reg_deref (reg_ref : RegisterRef α) : PreSailM ue α :=
   readRegRef reg_ref
 
-@[simp_sail]
 def assert (p : Bool) (s : String) : PreSailM ue Unit :=
   if p then .pure () else .impure (.inl (.error (.Assertion s))) Empty.elim
 
-@[simp_sail]
 def sail_mem_read (mem_req : Mem_request n nt Arch.addr_size Arch.addr_space Arch.mem_acc) :
     PreSailM ue (Result ((Vector (BitVec 8) n) × (Vector Bool nt)) Arch.abort) :=
   let req := mem_req.toArchSem
@@ -322,7 +313,6 @@ def sail_mem_read (mem_req : Mem_request n nt Arch.addr_size Arch.addr_space Arc
     (.pure ∘ exceptToResult ∘ bitVecsToSail)
 
 
-@[simp_sail]
 def sail_mem_write (mem_req : Mem_request n nt Arch.addr_size Arch.addr_space Arch.mem_acc)
     (valueBytes : Vector (BitVec 8) n) (tagsVector : Vector Bool nt)
     : PreSailM ue (Result (Option Bool) Arch.abort) :=
@@ -336,11 +326,9 @@ def sail_mem_write (mem_req : Mem_request n nt Arch.addr_size Arch.addr_space Ar
     (.pure ∘ resultToSail)
 
 
-@[simp_sail]
 def sail_sys_reg_read (_id : Arch.sys_reg_id) (r : RegisterRef α) : PreSailM ue α :=
   readRegRef r
 
-@[simp_sail]
 def sail_sys_reg_write (_id : Arch.sys_reg_id) (r : RegisterRef α) (v : α) : PreSailM ue Unit :=
   writeRegRef r v
 
@@ -348,39 +336,30 @@ def sail_mem_address_announce (ann : Mem_request n nt Arch.addr_size Arch.addr_s
     : PreSailM ue Unit :=
   .impure (.inl (.ok (.memWriteAnnounce ann.toArchSem))) .pure
 
-@[simp_sail]
 def sail_translation_start (t : Arch.trans_start) : PreSailM ue Unit :=
   .impure (.inl (.ok (.translationStart t))) .pure
 
-@[simp_sail]
 def sail_translation_end (t : Arch.trans_end) : PreSailM ue Unit :=
   .impure (.inl (.ok (.translationEnd t))) .pure
 
-@[simp_sail]
 def sail_barrier (b : Arch.barrier) : PreSailM ue Unit :=
   .impure (.inl (.ok (.barrier b))) .pure
 
-@[simp_sail]
 def sail_take_exception (e : Arch.exn) : PreSailM ue Unit :=
   .impure (.inl (.ok (.archException e))) .pure
 
-@[simp_sail]
 def sail_return_exception (_ : Unit) : PreSailM ue Unit :=
   .impure (.inl (.ok (.returnException))) .pure
 
-@[simp_sail]
 def sail_cache_op (op : Arch.cache_op) : PreSailM ue Unit :=
   .impure (.inl (.ok (.cacheOp op))) .pure
 
-@[simp_sail]
 def sail_tlbi (op : Arch.tlbi) : PreSailM ue Unit :=
   .impure (.inl (.ok (.tlbOp op))) .pure
 
-@[simp_sail]
 def cycle_count (_ : Unit) : PreSailM ue Unit :=
   .impure (.inl (.ok (.clockCycle))) .pure
 
-@[simp_sail]
 def get_cycle_count (_ : Unit) : PreSailM ue Nat := do
   .impure (.inl (.ok (.getCycleCount))) .pure
 

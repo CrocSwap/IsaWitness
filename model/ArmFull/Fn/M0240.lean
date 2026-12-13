@@ -135,7 +135,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_N : Nat, k_branch_conditional : Bool, k_N ≥ 0 -/
-def BranchTo (target : (BitVec k_N)) (branch_type : BranchType) (branch_conditional : Bool) : SailM Unit := do
+noncomputable def BranchTo (target : (BitVec k_N)) (branch_type : BranchType) (branch_conditional : Bool) : SailM Unit := do
   (Hint_Branch branch_type)
   if (((Sail.BitVec.length target) == 32) : Bool)
   then
@@ -179,7 +179,7 @@ def BranchTo (target : (BitVec k_N)) (branch_type : BranchType) (branch_conditio
   writeReg __BranchTaken true
 
 
-def gic_read_ram (offset : (BitVec 16)) : SailM (BitVec 32) := do
+noncomputable def gic_read_ram (offset : (BitVec 16)) : SailM (BitVec 32) := do
   let accdesc ← (( do (CreateAccDescGPR MemOp_LOAD false true false) ) : SailM AccessDescriptor )
   let pa := (Sail.BitVec.zeroExtend (GIC_BASE +++ offset) 56)
   let w__0 ← (( do (sail_mem_read (read_request accdesc none 4 (Sail.BitVec.zeroExtend pa 64) pa))
@@ -193,7 +193,7 @@ def gic_read_ram (offset : (BitVec 16)) : SailM (BitVec 32) := do
 
 
 /-- Type quantifiers: k_data : Bool -/
-def Strip (A : (BitVec 64)) (data : Bool) : SailM (BitVec 64) := do
+noncomputable def Strip (A : (BitVec 64)) (data : Bool) : SailM (BitVec 64) := do
   let original_ptr ← (( do (undefined_bitvector_at (← occLabel 1292) 64) ) : SailM (BitVec 64) )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do (EffectiveTBI A (! data) w__0.EL) ) : SailM (BitVec 1) )
@@ -245,7 +245,7 @@ def Strip (A : (BitVec 64)) (data : Bool) : SailM (BitVec 64) := do
 
 
 /-- Type quantifiers: k_data : Bool -/
-def AddPAC (ptr : (BitVec 64)) (modifier : (BitVec 64)) (K : (BitVec 128)) (data : Bool) : SailM (BitVec 64) := do
+noncomputable def AddPAC (ptr : (BitVec 64)) (modifier : (BitVec 64)) (K : (BitVec 128)) (data : Bool) : SailM (BitVec 64) := do
   let result ← (( do (undefined_bitvector_at (← occLabel 1296) 64) ) : SailM (BitVec 64) )
   let ext_ptr ← (( do (undefined_bitvector_at (← occLabel 1297) 64) ) : SailM (BitVec 64) )
   let selbit ← (( do (undefined_bitvector_at (← occLabel 1298) 1) ) : SailM (BitVec 1) )
@@ -528,7 +528,7 @@ def AddPAC (ptr : (BitVec 64)) (modifier : (BitVec 64)) (K : (BitVec 128)) (data
 
 
 /-- Type quantifiers: k_isbreakpnt : Bool, k_linked_to : Bool, n_in : Int -/
-def AArch64_BreakpointValueMatch (n_in : Int) (vaddress : (BitVec 64)) (linked_to : Bool) (isbreakpnt : Bool) : SailM (Bool × Bool) := SailME.run do
+noncomputable def AArch64_BreakpointValueMatch (n_in : Int) (vaddress : (BitVec 64)) (linked_to : Bool) (isbreakpnt : Bool) : SailM (Bool × Bool) := SailME.run do
   let n : Int := n_in
   let c ← (( do (undefined_Constraint (← occLabel 1373) ()) ) : SailME (Bool × Bool) Constraint
     )

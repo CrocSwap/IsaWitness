@@ -126,7 +126,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch32_TakeDataAbortException (vaddress : (BitVec 32)) (fault : FaultRecord) : SailM Unit := do
+noncomputable def AArch32_TakeDataAbortException (vaddress : (BitVec 32)) (fault : FaultRecord) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 858) ()) ) : SailM ExceptionRecord )
   let route_to_monitor ← (( do
     if ((← do
@@ -233,7 +233,7 @@ def AArch32_TakeDataAbortException (vaddress : (BitVec 32)) (fault : FaultRecord
           (AArch32_EnterMode M32_Abort preferred_exception_return lr_offset vect_offset)))
 
 
-def AArch32_TakePrefetchAbortException (vaddress : (BitVec 32)) (fault : FaultRecord) : SailM Unit := do
+noncomputable def AArch32_TakePrefetchAbortException (vaddress : (BitVec 32)) (fault : FaultRecord) : SailM Unit := do
   let route_to_monitor ← (( do
     if ((← do
          if ((← do
@@ -352,7 +352,7 @@ def AArch32_TakePrefetchAbortException (vaddress : (BitVec 32)) (fault : FaultRe
           (AArch32_EnterMode M32_Abort preferred_exception_return lr_offset vect_offset)))
 
 
-def AArch64_BreakpointException (fault : FaultRecord) : SailM Unit := do
+noncomputable def AArch64_BreakpointException (fault : FaultRecord) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   ArmFull.assert (w__0.EL != EL3) "sail-inputs/03-v8_base.sail:14848.27-14848.28"
   let route_to_el2 ← (( do
@@ -397,7 +397,7 @@ def AArch64_BreakpointException (fault : FaultRecord) : SailM Unit := do
   (AArch64_TakeException target_el except preferred_exception_return vect_offset)
 
 
-def AArch64_DataAbort (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
+noncomputable def AArch64_DataAbort (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
   let route_to_el2 ← (( do (undefined_bool_at (← occLabel 871) ()) ) : SailM Bool )
   let target_el ← (( do (undefined_bitvector_at (← occLabel 872) 2) ) : SailM (BitVec 2) )
   let w__0 ← (( do (IsExternalAbort__1 fault) ) : SailM Bool )
@@ -497,7 +497,7 @@ def AArch64_DataAbort (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Uni
   (AArch64_TakeException target_el except preferred_exception_return vect_offset)
 
 
-def AArch64_InstructionAbort (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
+noncomputable def AArch64_InstructionAbort (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
   let route_to_el2 ← (( do (undefined_bool_at (← occLabel 875) ()) ) : SailM Bool )
   let w__0 ← (( do (HaveDoubleFaultExt ()) ) : SailM Bool )
   if (w__0 : Bool)
@@ -585,7 +585,7 @@ def AArch64_InstructionAbort (vaddress : (BitVec 64)) (fault : FaultRecord) : Sa
   (AArch64_TakeException target_el except preferred_exception_return vect_offset)
 
 
-def AArch64_VectorCatchException (fault : FaultRecord) : SailM Unit := do
+noncomputable def AArch64_VectorCatchException (fault : FaultRecord) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   ArmFull.assert (w__0.EL != EL2) "sail-inputs/03-v8_base.sail:15061.27-15061.28"
   let w__5 ← (( do
@@ -611,7 +611,7 @@ def AArch64_VectorCatchException (fault : FaultRecord) : SailM Unit := do
   (AArch64_TakeException EL2 except preferred_exception_return vect_offset)
 
 
-def AArch64_WatchpointException (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
+noncomputable def AArch64_WatchpointException (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   ArmFull.assert (w__0.EL != EL3) "sail-inputs/03-v8_base.sail:15073.27-15073.28"
   let route_to_el2 ← (( do
@@ -667,7 +667,7 @@ def AArch64_WatchpointException (vaddress : (BitVec 64)) (fault : FaultRecord) :
   (AArch64_TakeException target_el except preferred_exception_return vect_offset)
 
 
-def TakeGPCException (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
+noncomputable def TakeGPCException (vaddress : (BitVec 64)) (fault : FaultRecord) : SailM Unit := do
   let w__0 ← (( do (HaveRME ()) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:15157.20-15157.21"
   let w__1 ← (( do (HaveAtomicExt ()) ) : SailM Bool )

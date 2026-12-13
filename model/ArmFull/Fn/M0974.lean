@@ -109,7 +109,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_LSR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_LSR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -160,7 +160,7 @@ def decode_LSR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (U
       | _ => (pure (())))
 
 
-def decode_ASR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_ASR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -211,7 +211,7 @@ def decode_ASR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (U
       | _ => (pure (())))
 
 
-def decode_LSRR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_LSRR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -262,7 +262,7 @@ def decode_LSRR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (
       | _ => (pure (())))
 
 
-def decode_ASRR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_ASRR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -313,7 +313,7 @@ def decode_ASRR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (L : (BitVec 1)) (
       | _ => (pure (())))
 
 
-def decode_UABD_Z_P_ZZ__ (size : (BitVec 2)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_UABD_Z_P_ZZ__ (size : (BitVec 2)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -365,7 +365,7 @@ def decode_UABD_Z_P_ZZ__ (size : (BitVec 2)) (U : (BitVec 1)) (Pg : (BitVec 3)) 
       | _ => (pure (())))
 
 
-def decode_SABD_Z_P_ZZ__ (size : (BitVec 2)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_SABD_Z_P_ZZ__ (size : (BitVec 2)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -417,7 +417,7 @@ def decode_SABD_Z_P_ZZ__ (size : (BitVec 2)) (U : (BitVec 1)) (Pg : (BitVec 3)) 
       | _ => (pure (())))
 
 
-def decode_UDIV_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_UDIV_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -484,7 +484,7 @@ def decode_UDIV_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) (
           | _ => (pure (()))))
 
 
-def decode_SDIV_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_SDIV_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -551,7 +551,7 @@ def decode_SDIV_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) (
           | _ => (pure (()))))
 
 
-def decode_UDIVR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_UDIVR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -618,7 +618,7 @@ def decode_UDIVR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) 
           | _ => (pure (()))))
 
 
-def decode_SDIVR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_SDIVR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -685,7 +685,7 @@ def decode_SDIVR_Z_P_ZZ__ (size : (BitVec 2)) (R : (BitVec 1)) (U : (BitVec 1)) 
           | _ => (pure (()))))
 
 
-def decode_UMAX_Z_P_ZZ__ (size : (BitVec 2)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_UMAX_Z_P_ZZ__ (size : (BitVec 2)) (U : (BitVec 1)) (Pg : (BitVec 3)) (Zm : (BitVec 5)) (Zdn : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do

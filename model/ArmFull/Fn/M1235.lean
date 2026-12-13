@@ -131,7 +131,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: N : Nat, offset : Int, List.elem N [64, 128] -/
-def NVMem_read__1 (offset : Int) (N : Nat) : SailM (BitVec N) := do
+noncomputable def NVMem_read__1 (offset : Int) (N : Nat) : SailM (BitVec N) := do
   ArmFull.assert (offset >b 0) "sail-inputs/03-v8_base.sail:28773.21-28773.22"
   ArmFull.assert ((N == 64) || (N == 128)) "sail-inputs/03-v8_base.sail:28774.29-28774.30"
   let w__0 ← (( do readReg VNCR_EL2 ) : SailM (BitVec 64) )
@@ -142,7 +142,7 @@ def NVMem_read__1 (offset : Int) (N : Nat) : SailM (BitVec N) := do
 
 
 /-- Type quantifiers: N : Nat, offset : Int, List.elem N [64, 128] -/
-def NVMem_set__1 (offset : Int) (N : Nat) (value_name : (BitVec N)) : SailM Unit := do
+noncomputable def NVMem_set__1 (offset : Int) (N : Nat) (value_name : (BitVec N)) : SailM Unit := do
   ArmFull.assert (offset >b 0) "sail-inputs/03-v8_base.sail:28793.21-28793.22"
   ArmFull.assert ((N == 64) || (N == 128)) "sail-inputs/03-v8_base.sail:28794.29-28794.30"
   let w__0 ← (( do readReg VNCR_EL2 ) : SailM (BitVec 64) )
@@ -154,7 +154,7 @@ def NVMem_set__1 (offset : Int) (N : Nat) (value_name : (BitVec N)) : SailM Unit
 
 
 /-- Type quantifiers: k_M : Nat, k_N : Nat, k_esize : Nat, k_N ≥ 0 ∧ k_M ≥ 0 ∧ k_esize ≥ 0 -/
-def ReducePredicated (op : ReduceOp) (input : (BitVec k_N)) (mask : (BitVec k_M)) (identity : (BitVec k_esize)) : SailM (BitVec k_esize) := do
+noncomputable def ReducePredicated (op : ReduceOp) (input : (BitVec k_N)) (mask : (BitVec k_M)) (identity : (BitVec k_esize)) : SailM (BitVec k_esize) := do
   ArmFull.assert ((Sail.BitVec.length input) == ((Sail.BitVec.length mask) *i 8)) "sail-inputs/03-v8_base.sail:30881.23-30881.24"
   let p2bits ← (( do (CeilPow2 (Sail.BitVec.length input)) ) : SailM Nat )
   let operand ← (( do
@@ -203,7 +203,7 @@ def ReducePredicated (op : ReduceOp) (input : (BitVec k_N)) (mask : (BitVec k_M)
   ((Sail.BitVec.castWidth ) <$> (Reduce op operand (Sail.BitVec.length identity)))
 
 
-def AddGCSRecord (vaddress : (BitVec 64)) : SailM Unit := do
+noncomputable def AddGCSRecord (vaddress : (BitVec 64)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let accdesc ← (( do (CreateAccDescGCS w__0.EL MemOp_STORE) ) : SailM AccessDescriptor )
   let ptr ← (( do (GetCurrentGCSPointer ()) ) : SailM (BitVec 64) )
@@ -212,7 +212,7 @@ def AddGCSRecord (vaddress : (BitVec 64)) : SailM Unit := do
   (SetCurrentGCSPointer ptr)
 
 
-def AddGCSExRecord (elr : (BitVec 64)) (spsr : (BitVec 64)) (lr : (BitVec 64)) : SailM Unit := do
+noncomputable def AddGCSExRecord (elr : (BitVec 64)) (spsr : (BitVec 64)) (lr : (BitVec 64)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let accdesc ← (( do (CreateAccDescGCS w__0.EL MemOp_STORE) ) : SailM AccessDescriptor )
   let ptr ← (( do (GetCurrentGCSPointer ()) ) : SailM (BitVec 64) )
@@ -224,7 +224,7 @@ def AddGCSExRecord (elr : (BitVec 64)) (spsr : (BitVec 64)) (lr : (BitVec 64)) :
   (SetCurrentGCSPointer ptr)
 
 
-def LoadCheckGCSRecord (vaddress : (BitVec 64)) (gcsinst_type : GCSInstruction) : SailM (BitVec 64) := do
+noncomputable def LoadCheckGCSRecord (vaddress : (BitVec 64)) (gcsinst_type : GCSInstruction) : SailM (BitVec 64) := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let accdesc ← (( do (CreateAccDescGCS w__0.EL MemOp_LOAD) ) : SailM AccessDescriptor )
   let ptr ← (( do (GetCurrentGCSPointer ()) ) : SailM (BitVec 64) )
@@ -242,7 +242,7 @@ def LoadCheckGCSRecord (vaddress : (BitVec 64)) (gcsinst_type : GCSInstruction) 
   (pure (recorded_va))
 
 
-def CheckGCSExRecord (elr : (BitVec 64)) (spsr : (BitVec 64)) (lr : (BitVec 64)) (gcsinst_type : GCSInstruction) : SailM Unit := do
+noncomputable def CheckGCSExRecord (elr : (BitVec 64)) (spsr : (BitVec 64)) (lr : (BitVec 64)) (gcsinst_type : GCSInstruction) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let accdesc ← (( do (CreateAccDescGCS w__0.EL MemOp_LOAD) ) : SailM AccessDescriptor )
   let ptr ← (( do (GetCurrentGCSPointer ()) ) : SailM (BitVec 64) )
@@ -274,7 +274,7 @@ def CheckGCSExRecord (elr : (BitVec 64)) (spsr : (BitVec 64)) (lr : (BitVec 64))
   (SetCurrentGCSPointer ptr)
 
 
-def GCSSS2 (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def GCSSS2 (_ : Unit) : SailM (BitVec 64) := do
   let outgoing_pointer ← (( do (undefined_bitvector_at (← occLabel 1761) 64) ) : SailM
     (BitVec 64) )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -310,7 +310,7 @@ def GCSSS2 (_ : Unit) : SailM (BitVec 64) := do
       (pure (outgoing_pointer)))
 
 
-def GCSPOPM (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def GCSPOPM (_ : Unit) : SailM (BitVec 64) := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let accdesc ← (( do (CreateAccDescGCS w__0.EL MemOp_LOAD) ) : SailM AccessDescriptor )
   let w__1 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -332,7 +332,7 @@ def GCSPOPM (_ : Unit) : SailM (BitVec 64) := do
   (pure (entry))
 
 
-def GCSPOPX (_ : Unit) : SailM Unit := do
+noncomputable def GCSPOPX (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do (GCSEnabled w__0.EL) ) : SailM Bool )
   if ((! w__1) : Bool)
@@ -356,7 +356,7 @@ def GCSPOPX (_ : Unit) : SailM Unit := do
   (SetCurrentGCSPointer ptr)
 
 
-def DBGDTRRXint_STC_521dc9133ebece9c (coproc : (BitVec 4)) (CRd : (BitVec 4)) (address : (BitVec 32)) : SailM Unit := do
+noncomputable def DBGDTRRXint_STC_521dc9133ebece9c (coproc : (BitVec 4)) (CRd : (BitVec 4)) (address : (BitVec 32)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg MDSCR_EL1 ) : SailM (BitVec 64) )

@@ -130,7 +130,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_GetS2TLBContext (ss : SecurityState) (ipa : FullAddress) (tg : TGx) : SailM TLBContext := do
+noncomputable def AArch64_GetS2TLBContext (ss : SecurityState) (ipa : FullAddress) (tg : TGx) : SailM TLBContext := do
   let w__0 ← (( do (EL2Enabled ()) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:26622.23-26622.24"
   let tlbcontext ← (( do (undefined_TLBContext (← occLabel 1551) ()) ) : SailM TLBContext )
@@ -167,7 +167,7 @@ def AArch64_GetS2TLBContext (ss : SecurityState) (ipa : FullAddress) (tg : TGx) 
   (pure (tlbcontext))
 
 
-def MismatchedCpySetTargetEL (_ : Unit) : SailM (BitVec 2) := do
+noncomputable def MismatchedCpySetTargetEL (_ : Unit) : SailM (BitVec 2) := do
   let target_el ← (( do (undefined_bitvector_at (← occLabel 1763) 2) ) : SailM (BitVec 2) )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if (((BitVec.toNat w__0.EL) >b (BitVec.toNat EL1)) : Bool)
@@ -222,7 +222,7 @@ def MismatchedCpySetTargetEL (_ : Unit) : SailM (BitVec 2) := do
           (pure (target_el))))
 
 
-def ExternalDebugInterruptsDisabled (target : (BitVec 2)) : SailM Bool := do
+noncomputable def ExternalDebugInterruptsDisabled (target : (BitVec 2)) : SailM Bool := do
   let int_dis ← (( do (undefined_bool_at (← occLabel 1929) ()) ) : SailM Bool )
   let ss ← (( do (SecurityStateAtEL target) ) : SailM SecurityState )
   let w__0 ← (( do (Havev8p4Debug ()) ) : SailM Bool )
@@ -306,7 +306,7 @@ def ExternalDebugInterruptsDisabled (target : (BitVec 2)) : SailM Bool := do
               else (pure (int_dis)))))
 
 
-def AArch64_ClearEventCounters (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_ClearEventCounters (_ : Unit) : SailM Unit := do
   let counters ← (( do (AArch64_GetNumEventCountersAccessible ()) ) : SailM Int )
   if ((counters != 0) : Bool)
   then
@@ -325,7 +325,7 @@ def AArch64_ClearEventCounters (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def AArch64_PMUSwIncrement (sw_incr : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch64_PMUSwIncrement (sw_incr : (BitVec 32)) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do readReg PMCR_EL0 ) : SailM (BitVec 64) )
@@ -361,7 +361,7 @@ def AArch64_PMUSwIncrement (sw_incr : (BitVec 32)) : SailM Unit := do
       else (pure (())))
 
 
-def AArch32_WriteModeByInstr (mode : (BitVec 5)) : SailM Unit := do
+noncomputable def AArch32_WriteModeByInstr (mode : (BitVec 5)) : SailM Unit := do
   let el ← (( do (undefined_bitvector_at (← occLabel 2766) 2) ) : SailM (BitVec 2) )
   let valid_name ← (( do (undefined_bool_at (← occLabel 2767) ()) ) : SailM Bool )
   let w__0 ← (( do (ELFromM32 mode) ) : SailM (Bool × (BitVec 2)) )
@@ -423,7 +423,7 @@ def AArch32_WriteModeByInstr (mode : (BitVec 5)) : SailM Unit := do
       (AArch32_WriteMode mode))
 
 
-def AArch32_PMUSwIncrement (sw_incr : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_PMUSwIncrement (sw_incr : (BitVec 32)) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do (PMCR_read ()) ) : SailM (BitVec 32) )
@@ -460,7 +460,7 @@ def AArch32_PMUSwIncrement (sw_incr : (BitVec 32)) : SailM Unit := do
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_ALLE3IS_SysOpsWrite_95e13b1ef487429e (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_ALLE3IS_SysOpsWrite_95e13b1ef487429e (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (IsFeatureImplemented FEAT_XS) ) : SailM Bool )
@@ -489,7 +489,7 @@ def TLBI_ALLE3IS_SysOpsWrite_95e13b1ef487429e (el : (BitVec 2)) (op0 : (BitVec 2
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_ALLE3IS_SysOpsWrite_f68dcd86f3998afd (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_ALLE3IS_SysOpsWrite_f68dcd86f3998afd (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -513,7 +513,7 @@ def TLBI_ALLE3IS_SysOpsWrite_f68dcd86f3998afd (el : (BitVec 2)) (op0 : (BitVec 2
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_ALLE3OS_SysOpsWrite_7d60d9e9832a86fc (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_ALLE3OS_SysOpsWrite_7d60d9e9832a86fc (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -537,7 +537,7 @@ def TLBI_ALLE3OS_SysOpsWrite_7d60d9e9832a86fc (el : (BitVec 2)) (op0 : (BitVec 2
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_ALLE3OS_SysOpsWrite_f5180bd2c6904111 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_ALLE3OS_SysOpsWrite_f5180bd2c6904111 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (IsFeatureImplemented FEAT_XS) ) : SailM Bool )
@@ -566,7 +566,7 @@ def TLBI_ALLE3OS_SysOpsWrite_f5180bd2c6904111 (el : (BitVec 2)) (op0 : (BitVec 2
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_ALLE3_SysOpsWrite_154b769b60a9a83a (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_ALLE3_SysOpsWrite_154b769b60a9a83a (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (IsFeatureImplemented FEAT_XS) ) : SailM Bool )
@@ -595,7 +595,7 @@ def TLBI_ALLE3_SysOpsWrite_154b769b60a9a83a (el : (BitVec 2)) (op0 : (BitVec 2))
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_ALLE3_SysOpsWrite_f67a5db4b11c6ca5 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_ALLE3_SysOpsWrite_f67a5db4b11c6ca5 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -619,7 +619,7 @@ def TLBI_ALLE3_SysOpsWrite_f67a5db4b11c6ca5 (el : (BitVec 2)) (op0 : (BitVec 2))
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_RVAE3IS_SysOpsWrite_61186878beebdd00 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_RVAE3IS_SysOpsWrite_61186878beebdd00 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (IsFeatureImplemented FEAT_XS) ) : SailM Bool )
@@ -651,7 +651,7 @@ def TLBI_RVAE3IS_SysOpsWrite_61186878beebdd00 (el : (BitVec 2)) (op0 : (BitVec 2
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_RVAE3IS_SysOpsWrite_e7bda4e5b52e0dd2 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_RVAE3IS_SysOpsWrite_e7bda4e5b52e0dd2 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -678,7 +678,7 @@ def TLBI_RVAE3IS_SysOpsWrite_e7bda4e5b52e0dd2 (el : (BitVec 2)) (op0 : (BitVec 2
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_RVAE3OS_SysOpsWrite_51cc3eac56f81d7f (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_RVAE3OS_SysOpsWrite_51cc3eac56f81d7f (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)
@@ -705,7 +705,7 @@ def TLBI_RVAE3OS_SysOpsWrite_51cc3eac56f81d7f (el : (BitVec 2)) (op0 : (BitVec 2
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_RVAE3OS_SysOpsWrite_b68e938dbaed6553 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_RVAE3OS_SysOpsWrite_b68e938dbaed6553 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do (IsFeatureImplemented FEAT_XS) ) : SailM Bool )
@@ -737,7 +737,7 @@ def TLBI_RVAE3OS_SysOpsWrite_b68e938dbaed6553 (el : (BitVec 2)) (op0 : (BitVec 2
 
 
 /-- Type quantifiers: t : Int -/
-def TLBI_RVAE3_SysOpsWrite_9115183869722fc4 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def TLBI_RVAE3_SysOpsWrite_9115183869722fc4 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   if ((__PSTATE_EL == EL0) : Bool)

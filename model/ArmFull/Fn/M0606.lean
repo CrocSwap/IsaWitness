@@ -141,7 +141,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: ec : Int -/
-def AArch32_SystemAccessTrap (mode : (BitVec 5)) (ec : Int) : SailM Unit := do
+noncomputable def AArch32_SystemAccessTrap (mode : (BitVec 5)) (ec : Int) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2709) ()) ) : SailM ExceptionRecord
     )
   let target_el ← (( do (undefined_bitvector_at (← occLabel 2710) 2) ) : SailM (BitVec 2) )
@@ -176,7 +176,7 @@ def AArch32_SystemAccessTrap (mode : (BitVec 5)) (ec : Int) : SailM Unit := do
 
 
 /-- Type quantifiers: k_advsimd : Bool -/
-def AArch32_CheckFPAdvSIMDTrap (advsimd : Bool) : SailM Unit := do
+noncomputable def AArch32_CheckFPAdvSIMDTrap (advsimd : Bool) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2713) ()) ) : SailM ExceptionRecord
     )
   let hcptr_cp10 ← (( do (undefined_bitvector_at (← occLabel 2714) 1) ) : SailM (BitVec 1) )
@@ -303,7 +303,7 @@ def AArch32_CheckFPAdvSIMDTrap (advsimd : Bool) : SailM Unit := do
       else (pure (())))
 
 
-def AArch32_UndefinedFault (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_UndefinedFault (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (AArch32_GeneralExceptionsToAArch64 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -313,7 +313,7 @@ def AArch32_UndefinedFault (_ : Unit) : SailM Unit := do
   (AArch32_TakeUndefInstrException ())
 
 
-def AArch32_CheckIllegalState (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_CheckIllegalState (_ : Unit) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (.site 2777) ()) ) : SailM ExceptionRecord )
   let route_to_hyp ← (( do (undefined_bool_at (.site 2778) ()) ) : SailM Bool )
   let vect_offset ← (( do (undefined_int_at (.site 2779) ()) ) : SailM Int )
@@ -367,7 +367,7 @@ def AArch32_CheckIllegalState (_ : Unit) : SailM Unit := do
       else (pure (())))
 
 
-def AArch32_CheckForWFxTrap (target_el : (BitVec 2)) (wfxtype : WFxType) : SailM Unit := do
+noncomputable def AArch32_CheckForWFxTrap (target_el : (BitVec 2)) (wfxtype : WFxType) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2785) ()) ) : SailM ExceptionRecord
     )
   let w__0 ← (( do (HaveEL target_el) ) : SailM Bool )
@@ -489,7 +489,7 @@ def AArch32_CheckForWFxTrap (target_el : (BitVec 2)) (wfxtype : WFxType) : SailM
       else (pure (())))
 
 
-def TakePendingInterrupts (interrupt_req : InterruptReq) : SailM Bool := do
+noncomputable def TakePendingInterrupts (interrupt_req : InterruptReq) : SailM Bool := do
   let interrupt_pend ← (( do (undefined_bool_at (← occLabel 2871) ()) ) : SailM Bool )
   let interrupt_taken ← (( do (undefined_bool_at (← occLabel 2872) ()) ) : SailM Bool )
   let vAA ← (( do (undefined_bool_at (← occLabel 2873) ()) ) : SailM Bool )
@@ -736,7 +736,7 @@ def TakePendingInterrupts (interrupt_req : InterruptReq) : SailM Bool := do
 
 
 /-- Type quantifiers: t : Int, t2 : Int -/
-def AMEVCNTR0_SysRegWrite64_00363288e0ffc481 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
+noncomputable def AMEVCNTR0_SysRegWrite64_00363288e0ffc481 (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 4)) (CRm : (BitVec 4)) (t : Int) (t2 : Int) : SailM Unit := do
   let w__0 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
   let __HSTR_EL2_T0 : (BitVec 1) := (_get_HSTR_EL2_Type_T0 w__0)
   let w__1 ← (( do (HSTR_read ()) ) : SailM (BitVec 32) )

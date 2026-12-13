@@ -113,7 +113,7 @@ open ATAccess
 
 /-- Type quantifiers: d : Nat, datasize : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_max_min_smax_reg (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_smax_reg (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n datasize)) ) : SailM
     (BitVec datasize) )
   let operand2 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read m datasize)) ) : SailM
@@ -124,7 +124,7 @@ def execute_aarch64_instrs_integer_arithmetic_max_min_smax_reg (d : Nat) (datasi
 
 /-- Type quantifiers: d : Nat, datasize : Nat, imm : Int, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_max_min_smin_imm (d : Nat) (datasize : Nat) (imm : Int) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_smin_imm (d : Nat) (datasize : Nat) (imm : Int) (n : Nat) : SailM Unit := do
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n datasize)) ) : SailM
     (BitVec datasize) )
   let result : Int := (Min.min (BitVec.toInt operand1) imm)
@@ -133,7 +133,7 @@ def execute_aarch64_instrs_integer_arithmetic_max_min_smin_imm (d : Nat) (datasi
 
 /-- Type quantifiers: d : Nat, datasize : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_max_min_smin_reg (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_smin_reg (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n datasize)) ) : SailM
     (BitVec datasize) )
   let operand2 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read m datasize)) ) : SailM
@@ -144,7 +144,7 @@ def execute_aarch64_instrs_integer_arithmetic_max_min_smin_reg (d : Nat) (datasi
 
 /-- Type quantifiers: d : Nat, datasize : Nat, k_is_unsigned : Bool, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ datasize = 64 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_mul_widening_64_128hi (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_mul_widening_64_128hi (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) (is_unsigned : Bool) : SailM Unit := do
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n datasize)) ) : SailM
     (BitVec datasize) )
   let operand2 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read m datasize)) ) : SailM
@@ -157,7 +157,7 @@ def execute_aarch64_instrs_integer_arithmetic_mul_widening_64_128hi (d : Nat) (d
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, k_setflags : Bool, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddress (d : Nat) (m : Nat) (n : Nat) (setflags : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddress (d : Nat) (m : Nat) (n : Nat) (setflags : Bool) : SailM Unit := do
   let operand1 ← (( do
     if ((n == 31) : Bool)
     then
@@ -199,7 +199,7 @@ def execute_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddress (d
 
 /-- Type quantifiers: d : Nat, m : Nat, n : Nat, k_setflags : Bool, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddresssetflags (d : Nat) (m : Nat) (n : Nat) (setflags : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddresssetflags (d : Nat) (m : Nat) (n : Nat) (setflags : Bool) : SailM Unit := do
   let operand1 ← (( do
     if ((n == 31) : Bool)
     then
@@ -241,7 +241,7 @@ def execute_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddressset
 
 /-- Type quantifiers: d : Nat, datasize : Nat, imm : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ imm ∧ imm ≤ 255 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_max_min_umax_imm (d : Nat) (datasize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_umax_imm (d : Nat) (datasize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n datasize)) ) : SailM
     (BitVec datasize) )
   let result : Int := (Max.max (BitVec.toNat operand1) imm)
@@ -250,7 +250,7 @@ def execute_aarch64_instrs_integer_arithmetic_max_min_umax_imm (d : Nat) (datasi
 
 /-- Type quantifiers: d : Nat, datasize : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_max_min_umax_reg (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_umax_reg (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n datasize)) ) : SailM
     (BitVec datasize) )
   let operand2 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read m datasize)) ) : SailM
@@ -261,7 +261,7 @@ def execute_aarch64_instrs_integer_arithmetic_max_min_umax_reg (d : Nat) (datasi
 
 /-- Type quantifiers: d : Nat, datasize : Nat, m : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_max_min_umin_reg (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_umin_reg (d : Nat) (datasize : Nat) (m : Nat) (n : Nat) : SailM Unit := do
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n datasize)) ) : SailM
     (BitVec datasize) )
   let operand2 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read m datasize)) ) : SailM
@@ -272,7 +272,7 @@ def execute_aarch64_instrs_integer_arithmetic_max_min_umin_reg (d : Nat) (datasi
 
 /-- Type quantifiers: d : Nat, datasize : Nat, imm : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ imm ∧ imm ≤ 255 ∧ List.elem datasize [32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_integer_arithmetic_max_min_umin_imm (d : Nat) (datasize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_integer_arithmetic_max_min_umin_imm (d : Nat) (datasize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
   let operand1 ← (( do ((Sail.BitVec.castWidth ) <$> (X_read n datasize)) ) : SailM
     (BitVec datasize) )
   let result : Int := (Min.min (BitVec.toNat operand1) imm)
@@ -280,11 +280,11 @@ def execute_aarch64_instrs_integer_arithmetic_max_min_umin_imm (d : Nat) (datasi
 
 
 /-- Type quantifiers: shift : Int, j : Int, i : Int, k_n : Nat, m : Nat, k_n ≥ 0 ∧ m ≥ 0 -/
-def place_subrange_signed {m : _} (xs : (BitVec k_n)) (i : Int) (j : Int) (shift : Int) : (BitVec m) :=
+noncomputable def place_subrange_signed {m : _} (xs : (BitVec k_n)) (i : Int) (j : Int) (shift : Int) : (BitVec m) :=
   (Sail.BitVec.castWidth (place_slice_signed (m := m) xs j ((i -i j) +i 1) shift))
 
 
-def InitFeatureImpl (_ : Unit) : SailM Unit := do
+noncomputable def InitFeatureImpl (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg FeatureImpl ) : SailM (Vector Bool 259) )
   let w__1 ← (( do readReg FEAT_AA32EL0_IMPLEMENTED ) : SailM Bool )
   writeReg FeatureImpl (vectorUpdate w__0 (Sail.Int.toNatChecked ((num_of_Feature FEAT_AA32EL0)))

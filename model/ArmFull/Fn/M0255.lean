@@ -137,7 +137,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def CheckSPAlignment (_ : Unit) : SailM Unit := do
+noncomputable def CheckSPAlignment (_ : Unit) : SailM Unit := do
   let sp ← (( do (SP_read ()) ) : SailM (BitVec 64) )
   let stack_align_check ← (( do (undefined_bool_at (← occLabel 1352) ()) ) : SailM Bool )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -160,7 +160,7 @@ def CheckSPAlignment (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def AArch64_TagCheckFault (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) : SailM Unit := do
+noncomputable def AArch64_TagCheckFault (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) : SailM Unit := do
   let tcf ← (( do (AArch64_EffectiveTCF accdesc.el) ) : SailM (BitVec 2) )
   let fault ← (( do (NoFault__1 accdesc) ) : SailM FaultRecord )
   let fault : FaultRecord := { fault with statuscode := Fault_TagCheck }
@@ -196,7 +196,7 @@ def AArch64_TagCheckFault (vaddress : (BitVec 64)) (accdesc : AccessDescriptor) 
 
 
 /-- Type quantifiers: N : Nat, 10 < N -/
-def AArch64_S1Walk (fault_in : FaultRecord) (walkparams : S1TTWParams) (va : (BitVec 64)) (regime : Regime) (accdesc : AccessDescriptor) (N : Nat) : SailM (FaultRecord × AddressDescriptor × TTWState × (BitVec N)) := SailME.run do
+noncomputable def AArch64_S1Walk (fault_in : FaultRecord) (walkparams : S1TTWParams) (va : (BitVec 64)) (regime : Regime) (accdesc : AccessDescriptor) (N : Nat) : SailM (FaultRecord × AddressDescriptor × TTWState × (BitVec N)) := SailME.run do
   let fault : FaultRecord := fault_in
   let s1aarch64 ← (( do (undefined_bool_at (← occLabel 1591) ()) ) : SailME
     (FaultRecord × AddressDescriptor × TTWState × (BitVec N)) Bool )

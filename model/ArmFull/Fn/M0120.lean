@@ -113,7 +113,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_S2StartLevel (walkparams : S2TTWParams) : SailM Int := do
+noncomputable def AArch64_S2StartLevel (walkparams : S2TTWParams) : SailM Int := do
   let descsizelog2 ← (( do (undefined_int_at (← occLabel 1542) ()) ) : SailM Int )
   let granulebits ← (( do (undefined_int_at (← occLabel 1543) ()) ) : SailM Int )
   let iasize ← (( do (undefined_int_at (← occLabel 1544) ()) ) : SailM Int )
@@ -163,7 +163,7 @@ def AArch64_S2StartLevel (walkparams : S2TTWParams) : SailM Int := do
               (undefined_int_at (← occLabel 1549) ()))))
 
 
-def AArch64_SettingAccessFlagPermitted (fault : FaultRecord) : SailM Bool := do
+noncomputable def AArch64_SettingAccessFlagPermitted (fault : FaultRecord) : SailM Bool := do
   if ((BEq.beq fault.statuscode Fault_None) : Bool)
   then (pure (true))
   else
@@ -175,7 +175,7 @@ def AArch64_SettingAccessFlagPermitted (fault : FaultRecord) : SailM Bool := do
       else (pure (false)))
 
 
-def AArch64_SettingDirtyStatePermitted (fault : FaultRecord) : SailM Bool := do
+noncomputable def AArch64_SettingDirtyStatePermitted (fault : FaultRecord) : SailM Bool := do
   if ((BEq.beq fault.statuscode Fault_None) : Bool)
   then (pure (true))
   else
@@ -188,27 +188,27 @@ def AArch64_SettingDirtyStatePermitted (fault : FaultRecord) : SailM Bool := do
 
 
 /-- Type quantifiers: counter_index : Nat, 0 ≤ counter_index ∨ (not (counter_index < 32)) -/
-def SPEStartCounter (counter_index : Nat) : SailM Unit := do
+noncomputable def SPEStartCounter (counter_index : Nat) : SailM Unit := do
   ArmFull.assert (counter_index <b SPEMaxCounters) "sail-inputs/03-v8_base.sail:27806.41-27806.42"
   let w__0 ← (( do readReg SPESampleCounterPending ) : SailM (Vector Bool 32) )
   writeReg SPESampleCounterPending (vectorUpdate w__0 counter_index true)
 
 
-def _set_RCWMASK_EL1_Type_Mask (r_ref : (RegisterRef (BitVec 128))) (v : (BitVec 128)) : SailM Unit := do
+noncomputable def _set_RCWMASK_EL1_Type_Mask (r_ref : (RegisterRef (BitVec 128))) (v : (BitVec 128)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 128) )
   writeRegRef r_ref (_update_RCWMASK_EL1_Type_Mask r v)
 
 
-def _set_RCWSMASK_EL1_Type_Software_Mask (r_ref : (RegisterRef (BitVec 128))) (v : (BitVec 128)) : SailM Unit := do
+noncomputable def _set_RCWSMASK_EL1_Type_Software_Mask (r_ref : (RegisterRef (BitVec 128))) (v : (BitVec 128)) : SailM Unit := do
   let r ← (( do (reg_deref r_ref) ) : SailM (BitVec 128) )
   writeRegRef r_ref (_update_RCWSMASK_EL1_Type_Software_Mask r v)
 
 
-def AddressSupportsLS64 (paddress : (BitVec 56)) : SailM Bool := do
+noncomputable def AddressSupportsLS64 (paddress : (BitVec 56)) : SailM Bool := do
   (__UNKNOWN_boolean ())
 
 
-def ResetSMEState (_ : Unit) : SailM Unit := do
+noncomputable def ResetSMEState (_ : Unit) : SailM Unit := do
   let vectors_name : Nat := (Sail.Int.toNatChecked ((Int.ediv MAX_VL 8)))
   let loop_n_lower : Nat := 0
   let loop_n_upper : Int := (vectors_name -i 1)
@@ -225,7 +225,7 @@ def ResetSMEState (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: k_N : Nat, esize : Int, k_N ≥ 0 -/
-def FirstActive (mask : (BitVec k_N)) (x : (BitVec k_N)) (esize : Int) : SailM (BitVec 1) := SailME.run do
+noncomputable def FirstActive (mask : (BitVec k_N)) (x : (BitVec k_N)) (esize : Int) : SailM (BitVec 1) := SailME.run do
   let elements : Int := (fdiv_int (Sail.BitVec.length x) (fdiv_int esize 8))
   let loop_e_lower : Nat := 0
   let loop_e_upper : Int := (elements -i 1)
@@ -246,7 +246,7 @@ def FirstActive (mask : (BitVec k_N)) (x : (BitVec k_N)) (esize : Int) : SailM (
 
 
 /-- Type quantifiers: k_N : Nat, esize : Int, k_N ≥ 0 -/
-def LastActive (mask : (BitVec k_N)) (x : (BitVec k_N)) (esize : Int) : SailM (BitVec 1) := SailME.run do
+noncomputable def LastActive (mask : (BitVec k_N)) (x : (BitVec k_N)) (esize : Int) : SailM (BitVec 1) := SailME.run do
   let elements : Int := (fdiv_int (Sail.BitVec.length x) (fdiv_int esize 8))
   let loop_e_lower : Nat := 0
   let loop_e_upper : Int := (elements -i 1)
@@ -267,7 +267,7 @@ def LastActive (mask : (BitVec k_N)) (x : (BitVec k_N)) (esize : Int) : SailM (B
 
 
 /-- Type quantifiers: k_N : Nat, esize : Int, k_N ≥ 0 -/
-def NoneActive (mask : (BitVec k_N)) (x : (BitVec k_N)) (esize : Int) : SailM (BitVec 1) := SailME.run do
+noncomputable def NoneActive (mask : (BitVec k_N)) (x : (BitVec k_N)) (esize : Int) : SailM (BitVec 1) := SailME.run do
   let elements : Int := (fdiv_int (Sail.BitVec.length x) (fdiv_int esize 8))
   let loop_e_lower : Nat := 0
   let loop_e_upper : Int := (elements -i 1)
@@ -293,13 +293,13 @@ def NoneActive (mask : (BitVec k_N)) (x : (BitVec k_N)) (esize : Int) : SailM (B
 
 
 /-- Type quantifiers: e : Int, esize : Int -/
-def ElemFFR_read (e : Int) (esize : Int) : SailM (BitVec 1) := do
+noncomputable def ElemFFR_read (e : Int) (esize : Int) : SailM (BitVec 1) := do
   let w__0 ← (( do readReg _FFR ) : SailM (BitVec 256) )
   (PredicateElement w__0 e esize)
 
 
 /-- Type quantifiers: k_N : Nat, esize : Int, k_N ≥ 0 -/
-def LastActiveElement (mask : (BitVec k_N)) (esize : Int) : SailM Int := SailME.run do
+noncomputable def LastActiveElement (mask : (BitVec k_N)) (esize : Int) : SailM Int := SailME.run do
   let elements : Int := (fdiv_int (Sail.BitVec.length mask) (fdiv_int esize 8))
   let loop_e_lower : Nat := 0
   let loop_e_upper : Int := (elements -i 1)
@@ -319,7 +319,7 @@ def LastActiveElement (mask : (BitVec k_N)) (esize : Int) : SailM Int := SailME.
 
 
 /-- Type quantifiers: M : Int, k_N : Nat, k_N ≥ 0 -/
-def Reverse (word : (BitVec k_N)) (M : Int) : SailM (BitVec k_N) := do
+noncomputable def Reverse (word : (BitVec k_N)) (M : Int) : SailM (BitVec k_N) := do
   let result ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 1735)
       (Sail.BitVec.length word))) ) : SailM (BitVec k_N) )
@@ -342,7 +342,7 @@ def Reverse (word : (BitVec k_N)) (M : Int) : SailM (BitVec k_N) := do
 
 
 /-- Type quantifiers: N : Nat, index : Int, List.elem N [16, 32, 64] -/
-def FPTrigMAddCoefficient_read (index : Int) (N : Nat) : SailM (BitVec N) := do
+noncomputable def FPTrigMAddCoefficient_read (index : Int) (N : Nat) : SailM (BitVec N) := do
   ArmFull.assert ((N == 16) || ((N == 32) || (N == 64))) "sail-inputs/03-v8_base.sail:30044.38-30044.39"
   let result ← (( do (undefined_int_at (← occLabel 1740) ()) ) : SailM Int )
   let result : Int :=
@@ -411,7 +411,7 @@ def FPTrigMAddCoefficient_read (index : Int) (N : Nat) : SailM (BitVec N) := do
 
 
 /-- Type quantifiers: N : Nat, index : Int, List.elem N [16, 32, 64] -/
-def FPExpCoefficient_read (index : Int) (N : Nat) : SailM (BitVec N) := do
+noncomputable def FPExpCoefficient_read (index : Int) (N : Nat) : SailM (BitVec N) := do
   ArmFull.assert ((N == 16) || ((N == 32) || (N == 64))) "sail-inputs/03-v8_base.sail:30232.38-30232.39"
   let result ← (( do (undefined_int_at (← occLabel 1741) ()) ) : SailM Int )
   let result : Int :=
@@ -592,7 +592,7 @@ def FPExpCoefficient_read (index : Int) (N : Nat) : SailM (BitVec N) := do
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def BitDeposit (data : (BitVec k_N)) (mask : (BitVec k_N)) : SailM (BitVec k_N) := do
+noncomputable def BitDeposit (data : (BitVec k_N)) (mask : (BitVec k_N)) : SailM (BitVec k_N) := do
   let res : (BitVec k_N) := (Sail.BitVec.castWidth (Zeros (n := (Sail.BitVec.length mask))))
   let db : Int := 0
   let (db, res) ← (( do
@@ -621,7 +621,7 @@ def BitDeposit (data : (BitVec k_N)) (mask : (BitVec k_N)) : SailM (BitVec k_N) 
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def BitExtract (data : (BitVec k_N)) (mask : (BitVec k_N)) : SailM (BitVec k_N) := do
+noncomputable def BitExtract (data : (BitVec k_N)) (mask : (BitVec k_N)) : SailM (BitVec k_N) := do
   let res : (BitVec k_N) := (Sail.BitVec.castWidth (Zeros (n := (Sail.BitVec.length mask))))
   let rb : Int := 0
   let (rb, res) ← (( do
@@ -650,7 +650,7 @@ def BitExtract (data : (BitVec k_N)) (mask : (BitVec k_N)) : SailM (BitVec k_N) 
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def BitGroup (data : (BitVec k_N)) (mask : (BitVec k_N)) : SailM (BitVec k_N) := do
+noncomputable def BitGroup (data : (BitVec k_N)) (mask : (BitVec k_N)) : SailM (BitVec k_N) := do
   let res ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 1746)
       (Sail.BitVec.length mask))) ) : SailM (BitVec k_N) )
@@ -702,7 +702,7 @@ def BitGroup (data : (BitVec k_N)) (mask : (BitVec k_N)) : SailM (BitVec k_N) :=
   (pure ((Sail.BitVec.castWidth res)))
 
 
-def GetCurrentGCSPointer (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def GetCurrentGCSPointer (_ : Unit) : SailM (BitVec 64) := do
   let ptr ← (( do (undefined_bitvector_at (← occLabel 1759) 64) ) : SailM (BitVec 64) )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let questionMark := w__0.EL

@@ -135,7 +135,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def CheckLDST64BEnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckLDST64BEnabled (_ : Unit) : SailM Unit := do
   let trap : Bool := false
   let iss : (BitVec 25) := (Sail.BitVec.zeroExtend 0b10#2 25)
   let target_el ← (( do (undefined_bitvector_at (← occLabel 2405) 2) ) : SailM (BitVec 2) )
@@ -222,7 +222,7 @@ def CheckLDST64BEnabled (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def CheckST64BVEnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckST64BVEnabled (_ : Unit) : SailM Unit := do
   let trap : Bool := false
   let iss : (BitVec 25) := (Zeros (n := 25))
   let target_el ← (( do (undefined_bitvector_at (← occLabel 2406) 2) ) : SailM (BitVec 2) )
@@ -307,7 +307,7 @@ def CheckST64BVEnabled (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def CheckST64BV0Enabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckST64BV0Enabled (_ : Unit) : SailM Unit := do
   let trap : Bool := false
   let iss : (BitVec 25) := (Sail.BitVec.zeroExtend 1#1 25)
   let target_el ← (( do (undefined_bitvector_at (← occLabel 2407) 2) ) : SailM (BitVec 2) )
@@ -446,7 +446,7 @@ def CheckST64BV0Enabled (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def AArch64_CheckFPAdvSIMDTrap (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_CheckFPAdvSIMDTrap (_ : Unit) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -551,7 +551,7 @@ def AArch64_CheckFPAdvSIMDTrap (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: CRm : Int, CRn : Int, nreg : Int -/
-def AArch64_CheckCP15InstrCoarseTraps (CRn : Int) (nreg : Int) (CRm : Int) : SailM Unit := do
+noncomputable def AArch64_CheckCP15InstrCoarseTraps (CRn : Int) (nreg : Int) (CRm : Int) : SailM Unit := do
   let major ← (( do (undefined_int_at (← occLabel 2418) ()) ) : SailM Int )
   let trapped_encoding : Bool :=
     ((((CRn == 9) && ((CRm == 0) || ((CRm == 1) || ((CRm == 2) || ((CRm == 5) || ((CRm == 6) || ((CRm == 7) || (CRm == 8)))))))) || ((CRn == 10) && ((CRm == 0) || ((CRm == 1) || ((CRm == 4) || (CRm == 8)))))) || ((CRn == 11) && ((CRm == 0) || ((CRm == 1) || ((CRm == 2) || ((CRm == 3) || ((CRm == 4) || ((CRm == 5) || ((CRm == 6) || ((CRm == 7) || ((CRm == 8) || (CRm == 15))))))))))))
@@ -686,7 +686,7 @@ def AArch64_CheckCP15InstrCoarseTraps (CRn : Int) (nreg : Int) (CRm : Int) : Sai
   else (pure (()))
 
 
-def AArch64_CheckPCAlignment (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_CheckPCAlignment (_ : Unit) : SailM Unit := do
   let pc ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   if (((Sail.BitVec.castWidth (m := 2) (Sail.BitVec.extractLsb pc 1 0)) != 0b00#2) : Bool)
   then
@@ -696,7 +696,7 @@ def AArch64_CheckPCAlignment (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: k_aligned : Bool -/
-def AArch32_S2Translate (fault_in : FaultRecord) (ipa : AddressDescriptor) (s1level : (Option Int)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor) := do
+noncomputable def AArch32_S2Translate (fault_in : FaultRecord) (ipa : AddressDescriptor) (s1level : (Option Int)) (aligned : Bool) (accdesc : AccessDescriptor) : SailM (FaultRecord × AddressDescriptor) := do
   let s1aarch64 ← (( do (undefined_bool_at (← occLabel 2551) ()) ) : SailM Bool )
   let fault : FaultRecord := fault_in
   ArmFull.assert (IsZero (Sail.BitVec.extractLsb ipa.paddress.address 55 40)) "sail-inputs/03-v8_base.sail:38002.49-38002.50"

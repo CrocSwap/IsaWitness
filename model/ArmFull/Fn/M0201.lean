@@ -129,7 +129,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: n : Int -/
-def ICC_AP1R_set (n : Int) (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def ICC_AP1R_set (n : Int) (value_name : (BitVec 32)) : SailM Unit := do
   let r : ICC_AP1R_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -150,7 +150,7 @@ def ICC_AP1R_set (n : Int) (value_name : (BitVec 32)) : SailM Unit := do
       (ICC_AP1R_NS_set (Sail.Int.toNatChecked (n)) r))
 
 
-def AMAIR0_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def AMAIR0_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2845) 32) ) : SailM AMAIR0_Type )
   let w__2 ← (( do
     if ((← do
@@ -169,7 +169,7 @@ def AMAIR0_read (_ : Unit) : SailM (BitVec 32) := do
       (AMAIR0_NS_read ()))
 
 
-def AMAIR0_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def AMAIR0_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : AMAIR0_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -188,7 +188,7 @@ def AMAIR0_write (value_name : (BitVec 32)) : SailM Unit := do
       (AMAIR0_NS_write r))
 
 
-def ACTLR2_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def ACTLR2_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2850) 32) ) : SailM ACTLR2_Type )
   let w__2 ← (( do
     if ((← do
@@ -207,7 +207,7 @@ def ACTLR2_read (_ : Unit) : SailM (BitVec 32) := do
       (ACTLR2_NS_read ()))
 
 
-def ACTLR2_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def ACTLR2_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : ACTLR2_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -226,7 +226,7 @@ def ACTLR2_write (value_name : (BitVec 32)) : SailM Unit := do
       (ACTLR2_NS_write r))
 
 
-def __set_SCTLR (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def __set_SCTLR (value_name : (BitVec 32)) : SailM Unit := do
   let r : SCTLR_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -245,7 +245,7 @@ def __set_SCTLR (value_name : (BitVec 32)) : SailM Unit := do
       (__set_SCTLR_NS r))
 
 
-def __set_CNTP_CTL (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def __set_CNTP_CTL (value_name : (BitVec 32)) : SailM Unit := do
   let r : CNTP_CTL_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -264,7 +264,7 @@ def __set_CNTP_CTL (value_name : (BitVec 32)) : SailM Unit := do
       (__set_CNTP_CTL_NS r))
 
 
-def TPIDRPRW_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def TPIDRPRW_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2851) 32) ) : SailM TPIDRPRW_Type )
   let w__2 ← (( do
     if ((← do
@@ -283,7 +283,7 @@ def TPIDRPRW_read (_ : Unit) : SailM (BitVec 32) := do
       (TPIDRPRW_NS_read ()))
 
 
-def TPIDRPRW_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def TPIDRPRW_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : TPIDRPRW_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -302,7 +302,7 @@ def TPIDRPRW_write (value_name : (BitVec 32)) : SailM Unit := do
       (TPIDRPRW_NS_write r))
 
 
-def IFAR_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def IFAR_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2852) 32) ) : SailM IFAR_Type )
   let w__2 ← (( do
     if ((← do
@@ -321,7 +321,7 @@ def IFAR_read (_ : Unit) : SailM (BitVec 32) := do
       (IFAR_NS_read ()))
 
 
-def CONTEXTIDR_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def CONTEXTIDR_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : CONTEXTIDR_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -340,7 +340,7 @@ def CONTEXTIDR_write (value_name : (BitVec 32)) : SailM Unit := do
       (CONTEXTIDR_NS_write r))
 
 
-def DFAR_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def DFAR_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2854) 32) ) : SailM DFAR_Type )
   let w__2 ← (( do
     if ((← do
@@ -359,7 +359,7 @@ def DFAR_read (_ : Unit) : SailM (BitVec 32) := do
       (DFAR_NS_read ()))
 
 
-def AMAIR1_read (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def AMAIR1_read (_ : Unit) : SailM (BitVec 32) := do
   let r ← (( do (undefined_bitvector_at (← occLabel 2856) 32) ) : SailM AMAIR1_Type )
   let w__2 ← (( do
     if ((← do
@@ -378,7 +378,7 @@ def AMAIR1_read (_ : Unit) : SailM (BitVec 32) := do
       (AMAIR1_NS_read ()))
 
 
-def AMAIR1_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def AMAIR1_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : AMAIR1_Type := value_name
   let w__2 ← (( do
     if ((← do
@@ -397,7 +397,7 @@ def AMAIR1_write (value_name : (BitVec 32)) : SailM Unit := do
       (AMAIR1_NS_write r))
 
 
-def decode_aarch32_instrs_DSB_A1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_DSB_A1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -406,7 +406,7 @@ def decode_aarch32_instrs_DSB_A1enc_A_txt (option_name : (BitVec 4)) : SailM Uni
   else (pure (()))
 
 
-def decode_aarch32_instrs_DSB_T1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_DSB_T1enc_A_txt (option_name : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -417,7 +417,7 @@ def decode_aarch32_instrs_DSB_T1enc_A_txt (option_name : (BitVec 4)) : SailM Uni
 
 /-- Type quantifiers: k_affectA : Bool, k_affectF : Bool, k_affectI : Bool, k_changemode : Bool, k_disable
   : Bool, k_enable : Bool -/
-def execute_aarch32_instrs_CPS_OpT_AS_txt (affectA : Bool) (affectF : Bool) (affectI : Bool) (changemode : Bool) (disable : Bool) (enable : Bool) (mode : (BitVec 5)) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_CPS_OpT_AS_txt (affectA : Bool) (affectF : Bool) (affectI : Bool) (changemode : Bool) (disable : Bool) (enable : Bool) (mode : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.EL != EL0) : Bool)
   then
@@ -475,7 +475,7 @@ def execute_aarch32_instrs_CPS_OpT_AS_txt (affectA : Bool) (affectF : Bool) (aff
 
 
 /-- Type quantifiers: increment_name : Int -/
-def IncrementInstructionCounter (increment_name : Int) : SailM Unit := do
+noncomputable def IncrementInstructionCounter (increment_name : Int) : SailM Unit := do
   let w__0 ← (( do (CountPMUEvents INSTRUCTION_COUNTER_ID) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -497,7 +497,7 @@ def IncrementInstructionCounter (increment_name : Int) : SailM Unit := do
 
 
 /-- Type quantifiers: k_IsInstr : Bool -/
-def AddrTop (address : (BitVec 64)) (IsInstr : Bool) (el : (BitVec 2)) : SailM Int := do
+noncomputable def AddrTop (address : (BitVec 64)) (IsInstr : Bool) (el : (BitVec 2)) : SailM Int := do
   let w__0 ← (( do (HaveEL el) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:6128.21-6128.22"
   let regime ← (( do (S1TranslationRegime el) ) : SailM (BitVec 2) )
@@ -515,7 +515,7 @@ def AddrTop (address : (BitVec 64)) (IsInstr : Bool) (el : (BitVec 2)) : SailM I
 
 
 /-- Type quantifiers: n : Int -/
-def R_read (n : Int) : SailM (BitVec 32) := do
+noncomputable def R_read (n : Int) : SailM (BitVec 32) := do
   let offset ← (( do (undefined_int_at (← occLabel 573) ()) ) : SailM Int )
   if ((n == 15) : Bool)
   then
@@ -535,7 +535,7 @@ def R_read (n : Int) : SailM (BitVec 32) := do
 
 /-- Type quantifiers: k_N : Nat, k_conditional : Bool, k_is_isb : Bool, k_taken_flag : Bool, k_N ≥
   0 -/
-def SPEBranch__1 (target : (BitVec k_N)) (branch_type : BranchType) (conditional : Bool) (taken_flag : Bool) (is_isb : Bool) : SailM Unit := do
+noncomputable def SPEBranch__1 (target : (BitVec k_N)) (branch_type : BranchType) (conditional : Bool) (taken_flag : Bool) (is_isb : Bool) : SailM Unit := do
   let is_direct ← (( do (undefined_bool_at (← occLabel 593) ()) ) : SailM Bool )
   let collect_prev_br ← (( do (undefined_bool_at (← occLabel 594) ()) ) : SailM Bool )
   let collect_prev_br_eret ← (( do (__IMPDEF_boolean "SPE prev br on eret") ) : SailM Bool )
@@ -702,7 +702,7 @@ def SPEBranch__1 (target : (BitVec k_N)) (branch_type : BranchType) (conditional
       else (pure (())))
 
 
-def CurrentVL_read (_ : Unit) : SailM Int := do
+noncomputable def CurrentVL_read (_ : Unit) : SailM Int := do
   let w__2 ← (( do
     if ((← do
          (HaveSME ())) : Bool)
@@ -722,7 +722,7 @@ def CurrentVL_read (_ : Unit) : SailM Int := do
   (__ArmCertRequireVectorLength vl)
 
 
-def AArch32_IsFPEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
+noncomputable def AArch32_IsFPEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
   let w__1 ← (( do
     if (((el == EL0) : Bool) : Bool)
     then

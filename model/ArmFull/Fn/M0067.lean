@@ -104,803 +104,803 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def _update_HAFGRTR_EL2_Type_AMEVCNTR14_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVCNTR14_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 26 26 x)
 
 
-def _update_AMCG1IDR_EL0_Type_AMEVCNTR14_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_AMCG1IDR_EL0_Type_AMEVCNTR14_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 4 4 x)
 
 
-def _get_AMCG1IDR_EL0_Type_AMEVCNTR14_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_AMCG1IDR_EL0_Type_AMEVCNTR14_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 4 4)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVCNTR15_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVCNTR15_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 28 28)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVCNTR15_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVCNTR15_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 28 28 x)
 
 
-def _update_AMCG1IDR_EL0_Type_AMEVCNTR15_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_AMCG1IDR_EL0_Type_AMEVCNTR15_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 5 5 x)
 
 
-def _get_AMCG1IDR_EL0_Type_AMEVCNTR15_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_AMCG1IDR_EL0_Type_AMEVCNTR15_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 5 5)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVCNTR16_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVCNTR16_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 30 30)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVCNTR16_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVCNTR16_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 30 30 x)
 
 
-def _update_AMCG1IDR_EL0_Type_AMEVCNTR16_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_AMCG1IDR_EL0_Type_AMEVCNTR16_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 6 6 x)
 
 
-def _get_AMCG1IDR_EL0_Type_AMEVCNTR16_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_AMCG1IDR_EL0_Type_AMEVCNTR16_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 6 6)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVCNTR17_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVCNTR17_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 32 32)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVCNTR17_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVCNTR17_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 32 32 x)
 
 
-def _update_AMCG1IDR_EL0_Type_AMEVCNTR17_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_AMCG1IDR_EL0_Type_AMEVCNTR17_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 7 x)
 
 
-def _get_AMCG1IDR_EL0_Type_AMEVCNTR17_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_AMCG1IDR_EL0_Type_AMEVCNTR17_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 7 7)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVCNTR18_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVCNTR18_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 34 34)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVCNTR18_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVCNTR18_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 34 34 x)
 
 
-def _update_AMCG1IDR_EL0_Type_AMEVCNTR18_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_AMCG1IDR_EL0_Type_AMEVCNTR18_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 8 8 x)
 
 
-def _get_AMCG1IDR_EL0_Type_AMEVCNTR18_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_AMCG1IDR_EL0_Type_AMEVCNTR18_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 8 8)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVCNTR19_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVCNTR19_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 36 36)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVCNTR19_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVCNTR19_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 36 36 x)
 
 
-def _update_AMCG1IDR_EL0_Type_AMEVCNTR19_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_AMCG1IDR_EL0_Type_AMEVCNTR19_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 9 9 x)
 
 
-def _get_AMCG1IDR_EL0_Type_AMEVCNTR19_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_AMCG1IDR_EL0_Type_AMEVCNTR19_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 9 9)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER10_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER10_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 19 19)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER10_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER10_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 19 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER110_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER110_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 39 39)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER110_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER110_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 39 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER111_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER111_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 41 41)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER111_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER111_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 41 41 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER112_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER112_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 43 43)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER112_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER112_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 43 43 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER113_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER113_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 45 45)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER113_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER113_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 45 45 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER114_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER114_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 47 47)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER114_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER114_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 47 47 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER115_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER115_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 49 49)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER115_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER115_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 49 49 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER11_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER11_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 21 21)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER11_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER11_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 21 21 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER12_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER12_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 23 23)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER12_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER12_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 23 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER13_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER13_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 25 25)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER13_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER13_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 25 25 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER14_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER14_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 27 27)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER14_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER14_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 27 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER15_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER15_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 29 29)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER15_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER15_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 29 29 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER16_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER16_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 31 31)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER16_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER16_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 31 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER17_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER17_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 33 33)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER17_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER17_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 33 33 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER18_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER18_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 35 35)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER18_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER18_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 35 x)
 
 
-def _get_HAFGRTR_EL2_Type_AMEVTYPER19_EL0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_HAFGRTR_EL2_Type_AMEVTYPER19_EL0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 37 37)
 
 
-def _update_HAFGRTR_EL2_Type_AMEVTYPER19_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_HAFGRTR_EL2_Type_AMEVTYPER19_EL0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 37 37 x)
 
 
-def Mk_ICC_BPR0_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_ICC_BPR0_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def Mk_ID_AA64DFR1_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_ID_AA64DFR1_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_ID_AA64DFR1_EL1_Type_ABLE (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64DFR1_EL1_Type_ABLE (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 43 40)
 
 
-def _update_ID_AA64DFR1_EL1_Type_ABLE (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64DFR1_EL1_Type_ABLE (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 43 40 x)
 
 
-def _update_EDDFR1_Type_ABLE (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_EDDFR1_Type_ABLE (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 43 40 x)
 
 
-def _get_EDDFR1_Type_ABLE (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_EDDFR1_Type_ABLE (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 43 40)
 
 
-def _get_ID_AA64DFR1_EL1_Type_ABL_CMPs (v : (BitVec 64)) : (BitVec 8) :=
+noncomputable def _get_ID_AA64DFR1_EL1_Type_ABL_CMPs (v : (BitVec 64)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 63 56)
 
 
-def _update_ID_AA64DFR1_EL1_Type_ABL_CMPs (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64DFR1_EL1_Type_ABL_CMPs (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 63 56 x)
 
 
-def _update_EDDFR1_Type_ABL_CMPs (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
+noncomputable def _update_EDDFR1_Type_ABL_CMPs (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 63 56 x)
 
 
-def _get_EDDFR1_Type_ABL_CMPs (v : (BitVec 64)) : (BitVec 8) :=
+noncomputable def _get_EDDFR1_Type_ABL_CMPs (v : (BitVec 64)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 63 56)
 
 
-def _get_ID_AA64DFR1_EL1_Type_DPFZS (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64DFR1_EL1_Type_DPFZS (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 55 52)
 
 
-def _update_ID_AA64DFR1_EL1_Type_DPFZS (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64DFR1_EL1_Type_DPFZS (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 55 52 x)
 
 
-def _get_ID_AA64DFR1_EL1_Type_EBEP (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64DFR1_EL1_Type_EBEP (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 51 48)
 
 
-def _update_ID_AA64DFR1_EL1_Type_EBEP (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64DFR1_EL1_Type_EBEP (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 51 48 x)
 
 
-def _update_EDDFR1_Type_EBEP (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_EDDFR1_Type_EBEP (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 51 48 x)
 
 
-def _get_EDDFR1_Type_EBEP (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_EDDFR1_Type_EBEP (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 51 48)
 
 
-def _get_ID_AA64DFR1_EL1_Type_PMICNTR (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64DFR1_EL1_Type_PMICNTR (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _update_ID_AA64DFR1_EL1_Type_PMICNTR (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64DFR1_EL1_Type_PMICNTR (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_EDDFR1_Type_PMICNTR (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_EDDFR1_Type_PMICNTR (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _get_EDDFR1_Type_PMICNTR (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_EDDFR1_Type_PMICNTR (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _get_ID_AA64DFR1_EL1_Type_SPMU (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64DFR1_EL1_Type_SPMU (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _update_ID_AA64DFR1_EL1_Type_SPMU (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64DFR1_EL1_Type_SPMU (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _update_EDDFR1_Type_SPMU (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_EDDFR1_Type_SPMU (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _get_EDDFR1_Type_SPMU (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_EDDFR1_Type_SPMU (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _get_ID_AA64DFR1_EL1_Type_SYSPMUID (v : (BitVec 64)) : (BitVec 8) :=
+noncomputable def _get_ID_AA64DFR1_EL1_Type_SYSPMUID (v : (BitVec 64)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _update_ID_AA64DFR1_EL1_Type_SYSPMUID (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64DFR1_EL1_Type_SYSPMUID (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _update_EDDFR1_Type_SYSPMUID (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
+noncomputable def _update_EDDFR1_Type_SYSPMUID (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def _get_EDDFR1_Type_SYSPMUID (v : (BitVec 64)) : (BitVec 8) :=
+noncomputable def _get_EDDFR1_Type_SYSPMUID (v : (BitVec 64)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def Mk_ACCDATA_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_ACCDATA_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_ACCDATA_EL1_Type_ACCDATA (v : (BitVec 64)) : (BitVec 32) :=
+noncomputable def _get_ACCDATA_EL1_Type_ACCDATA (v : (BitVec 64)) : (BitVec 32) :=
   (Sail.BitVec.extractLsb v 31 0)
 
 
-def _update_ACCDATA_EL1_Type_ACCDATA (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
+noncomputable def _update_ACCDATA_EL1_Type_ACCDATA (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 0 x)
 
 
-def Mk_PMSSCR_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_PMSSCR_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_PMSSCR_EL1_Type_NC (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_PMSSCR_EL1_Type_NC (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 32 32)
 
 
-def _update_PMSSCR_EL1_Type_NC (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_PMSSCR_EL1_Type_NC (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 32 32 x)
 
 
-def Mk_LORID_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_LORID_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_LORID_EL1_Type_LR (v : (BitVec 64)) : (BitVec 8) :=
+noncomputable def _get_LORID_EL1_Type_LR (v : (BitVec 64)) : (BitVec 8) :=
   (Sail.BitVec.extractLsb v 7 0)
 
 
-def _update_LORID_EL1_Type_LR (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
+noncomputable def _update_LORID_EL1_Type_LR (v : (BitVec 64)) (x : (BitVec 8)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 0 x)
 
 
-def Mk_CNTP_TVAL_EL0_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_CNTP_TVAL_EL0_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_CNTP_TVAL_EL0_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
+noncomputable def _get_CNTP_TVAL_EL0_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
   (Sail.BitVec.extractLsb v 31 0)
 
 
-def _update_CNTP_TVAL_EL0_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
+noncomputable def _update_CNTP_TVAL_EL0_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 0 x)
 
 
-def _update_CNTHPS_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
+noncomputable def _update_CNTHPS_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 0 x)
 
 
-def _update_CNTHP_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
+noncomputable def _update_CNTHP_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 0 x)
 
 
-def _update_CNTHVS_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
+noncomputable def _update_CNTHVS_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 0 x)
 
 
-def _update_CNTHV_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
+noncomputable def _update_CNTHV_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 0 x)
 
 
-def _update_CNTPS_TVAL_EL1_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
+noncomputable def _update_CNTPS_TVAL_EL1_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 0 x)
 
 
-def _update_CNTV_TVAL_EL0_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
+noncomputable def _update_CNTV_TVAL_EL0_Type_TimerValue (v : (BitVec 64)) (x : (BitVec 32)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 0 x)
 
 
-def _get_CNTHPS_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
+noncomputable def _get_CNTHPS_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
   (Sail.BitVec.extractLsb v 31 0)
 
 
-def _get_CNTHP_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
+noncomputable def _get_CNTHP_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
   (Sail.BitVec.extractLsb v 31 0)
 
 
-def _get_CNTHVS_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
+noncomputable def _get_CNTHVS_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
   (Sail.BitVec.extractLsb v 31 0)
 
 
-def _get_CNTHV_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
+noncomputable def _get_CNTHV_TVAL_EL2_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
   (Sail.BitVec.extractLsb v 31 0)
 
 
-def _get_CNTPS_TVAL_EL1_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
+noncomputable def _get_CNTPS_TVAL_EL1_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
   (Sail.BitVec.extractLsb v 31 0)
 
 
-def _get_CNTV_TVAL_EL0_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
+noncomputable def _get_CNTV_TVAL_EL0_Type_TimerValue (v : (BitVec 64)) : (BitVec 32) :=
   (Sail.BitVec.extractLsb v 31 0)
 
 
-def Mk_ID_AA64ISAR1_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_ID_AA64ISAR1_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_ID_AA64ISAR1_EL1_Type_APA (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_APA (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 7 4)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_APA (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_APA (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 4 x)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_BF16 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_BF16 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 47 44)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_BF16 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_BF16 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 47 44 x)
 
 
-def _update_ID_AA64ZFR0_EL1_Type_BF16 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ZFR0_EL1_Type_BF16 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _update_ID_ISAR6_EL1_Type_BF16 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_ISAR6_EL1_Type_BF16 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _get_ID_AA64ZFR0_EL1_Type_BF16 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ZFR0_EL1_Type_BF16 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_ID_ISAR6_EL1_Type_BF16 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_ISAR6_EL1_Type_BF16 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_ID_ISAR6_Type_BF16 (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_ISAR6_Type_BF16 (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_DGH (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_DGH (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 51 48)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_DGH (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_DGH (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 51 48 x)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_DPB (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_DPB (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 3 0)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_DPB (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_DPB (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 3 0 x)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_FCMA (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_FCMA (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_FCMA (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_FCMA (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_FRINTTS (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_FRINTTS (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 35 32)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_FRINTTS (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_FRINTTS (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 35 32 x)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_GPA (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_GPA (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_GPA (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_GPA (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_GPI (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_GPI (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 31 28)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_GPI (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_GPI (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 31 28 x)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_I8MM (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_I8MM (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 55 52)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_I8MM (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_I8MM (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 55 52 x)
 
 
-def _update_ID_AA64ZFR0_EL1_Type_I8MM (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ZFR0_EL1_Type_I8MM (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 47 44 x)
 
 
-def _update_ID_ISAR6_EL1_Type_I8MM (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_ISAR6_EL1_Type_I8MM (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 27 24 x)
 
 
-def _get_ID_AA64ZFR0_EL1_Type_I8MM (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ZFR0_EL1_Type_I8MM (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 47 44)
 
 
-def _get_ID_ISAR6_EL1_Type_I8MM (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_ISAR6_EL1_Type_I8MM (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_ID_ISAR6_Type_I8MM (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_ISAR6_Type_I8MM (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 27 24)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_JSCVT (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_JSCVT (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_JSCVT (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_JSCVT (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_ID_ISAR6_EL1_Type_JSCVT (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_ISAR6_EL1_Type_JSCVT (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 3 0 x)
 
 
-def _get_ID_ISAR6_EL1_Type_JSCVT (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_ISAR6_EL1_Type_JSCVT (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 3 0)
 
 
-def _get_ID_ISAR6_Type_JSCVT (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_ISAR6_Type_JSCVT (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 3 0)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_LRCPC (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_LRCPC (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 23 20)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_LRCPC (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_LRCPC (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 23 20 x)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_LS64 (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_LS64 (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 63 60)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_LS64 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_LS64 (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 63 60 x)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_SB (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_SB (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 39 36)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_SB (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_SB (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 39 36 x)
 
 
-def _update_ID_ISAR6_EL1_Type_SB (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_ISAR6_EL1_Type_SB (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _update_ID_ISAR6_Type_SB (v : (BitVec 32)) (x : (BitVec 4)) : (BitVec 32) :=
+noncomputable def _update_ID_ISAR6_Type_SB (v : (BitVec 32)) (x : (BitVec 4)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 15 12 x)
 
 
-def _get_ID_ISAR6_EL1_Type_SB (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_ISAR6_EL1_Type_SB (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_ID_ISAR6_Type_SB (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_ISAR6_Type_SB (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 15 12)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_SPECRES (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_SPECRES (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 43 40)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_SPECRES (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_SPECRES (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 43 40 x)
 
 
-def _update_ID_ISAR6_EL1_Type_SPECRES (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_ISAR6_EL1_Type_SPECRES (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 19 16 x)
 
 
-def _get_ID_ISAR6_EL1_Type_SPECRES (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_ISAR6_EL1_Type_SPECRES (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_ID_ISAR6_Type_SPECRES (v : (BitVec 32)) : (BitVec 4) :=
+noncomputable def _get_ID_ISAR6_Type_SPECRES (v : (BitVec 32)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 19 16)
 
 
-def _get_ID_AA64ISAR1_EL1_Type_XS (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64ISAR1_EL1_Type_XS (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 59 56)
 
 
-def _update_ID_AA64ISAR1_EL1_Type_XS (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64ISAR1_EL1_Type_XS (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 59 56 x)
 
 
-def Mk_ID_AA64MMFR4_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_ID_AA64MMFR4_EL1_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_ID_AA64MMFR4_EL1_Type_EIESB (v : (BitVec 64)) : (BitVec 4) :=
+noncomputable def _get_ID_AA64MMFR4_EL1_Type_EIESB (v : (BitVec 64)) : (BitVec 4) :=
   (Sail.BitVec.extractLsb v 7 4)
 
 
-def _update_ID_AA64MMFR4_EL1_Type_EIESB (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
+noncomputable def _update_ID_AA64MMFR4_EL1_Type_EIESB (v : (BitVec 64)) (x : (BitVec 4)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 7 4 x)
 
 
-def Mk_ICH_EISR_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
+noncomputable def Mk_ICH_EISR_EL2_Type (v : (BitVec 64)) : (BitVec 64) :=
   v
 
 
-def _get_ICH_EISR_EL2_Type_Status0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_ICH_EISR_EL2_Type_Status0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 0 0)
 
 
-def _update_ICH_EISR_EL2_Type_Status0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_ICH_EISR_EL2_Type_Status0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 0 0 x)
 
 
-def _update_GICH_EISR_Type_Status0 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_GICH_EISR_Type_Status0 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 0 0 x)
 
 
-def _update_GICH_ELRSR_Type_Status0 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_GICH_ELRSR_Type_Status0 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 0 0 x)
 
 
-def _update_ICH_ELRSR_EL2_Type_Status0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_ICH_ELRSR_EL2_Type_Status0 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 0 0 x)
 
 
-def _update_ICH_ELRSR_Type_Status0 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_ICH_ELRSR_Type_Status0 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 0 0 x)
 
 
-def _get_GICH_EISR_Type_Status0 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_GICH_EISR_Type_Status0 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 0 0)
 
 
-def _get_GICH_ELRSR_Type_Status0 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_GICH_ELRSR_Type_Status0 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 0 0)
 
 
-def _get_ICH_EISR_Type_Status0 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_ICH_EISR_Type_Status0 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 0 0)
 
 
-def _get_ICH_ELRSR_EL2_Type_Status0 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_ICH_ELRSR_EL2_Type_Status0 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 0 0)
 
 
-def _get_ICH_ELRSR_Type_Status0 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_ICH_ELRSR_Type_Status0 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 0 0)
 
 
-def _get_ICH_EISR_EL2_Type_Status1 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_ICH_EISR_EL2_Type_Status1 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 1 1)
 
 
-def _update_ICH_EISR_EL2_Type_Status1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_ICH_EISR_EL2_Type_Status1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 1 1 x)
 
 
-def _update_GICH_EISR_Type_Status1 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_GICH_EISR_Type_Status1 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 1 1 x)
 
 
-def _update_GICH_ELRSR_Type_Status1 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_GICH_ELRSR_Type_Status1 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 1 1 x)
 
 
-def _update_ICH_ELRSR_EL2_Type_Status1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_ICH_ELRSR_EL2_Type_Status1 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 1 1 x)
 
 
-def _update_ICH_ELRSR_Type_Status1 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_ICH_ELRSR_Type_Status1 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 1 1 x)
 
 
-def _get_GICH_EISR_Type_Status1 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_GICH_EISR_Type_Status1 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 1 1)
 
 
-def _get_GICH_ELRSR_Type_Status1 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_GICH_ELRSR_Type_Status1 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 1 1)
 
 
-def _get_ICH_EISR_Type_Status1 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_ICH_EISR_Type_Status1 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 1 1)
 
 
-def _get_ICH_ELRSR_EL2_Type_Status1 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_ICH_ELRSR_EL2_Type_Status1 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 1 1)
 
 
-def _get_ICH_ELRSR_Type_Status1 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_ICH_ELRSR_Type_Status1 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 1 1)
 
 
-def _get_ICH_EISR_EL2_Type_Status10 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_ICH_EISR_EL2_Type_Status10 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 10 10)
 
 
-def _update_ICH_EISR_EL2_Type_Status10 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_ICH_EISR_EL2_Type_Status10 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 10 10 x)
 
 
-def _update_GICH_EISR_Type_Status10 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_GICH_EISR_Type_Status10 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 10 10 x)
 
 
-def _update_GICH_ELRSR_Type_Status10 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_GICH_ELRSR_Type_Status10 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 10 10 x)
 
 
-def _update_ICH_ELRSR_EL2_Type_Status10 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_ICH_ELRSR_EL2_Type_Status10 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 10 10 x)
 
 
-def _update_ICH_ELRSR_Type_Status10 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_ICH_ELRSR_Type_Status10 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 10 10 x)
 
 
-def _get_GICH_EISR_Type_Status10 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_GICH_EISR_Type_Status10 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 10 10)
 
 
-def _get_GICH_ELRSR_Type_Status10 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_GICH_ELRSR_Type_Status10 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 10 10)
 
 
-def _get_ICH_EISR_Type_Status10 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_ICH_EISR_Type_Status10 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 10 10)
 
 
-def _get_ICH_ELRSR_EL2_Type_Status10 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_ICH_ELRSR_EL2_Type_Status10 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 10 10)
 
 
-def _get_ICH_ELRSR_Type_Status10 (v : (BitVec 32)) : (BitVec 1) :=
+noncomputable def _get_ICH_ELRSR_Type_Status10 (v : (BitVec 32)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 10 10)
 
 
-def _get_ICH_EISR_EL2_Type_Status11 (v : (BitVec 64)) : (BitVec 1) :=
+noncomputable def _get_ICH_EISR_EL2_Type_Status11 (v : (BitVec 64)) : (BitVec 1) :=
   (Sail.BitVec.extractLsb v 11 11)
 
 
-def _update_ICH_EISR_EL2_Type_Status11 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_ICH_EISR_EL2_Type_Status11 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 11 11 x)
 
 
-def _update_GICH_EISR_Type_Status11 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_GICH_EISR_Type_Status11 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 11 11 x)
 
 
-def _update_GICH_ELRSR_Type_Status11 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
+noncomputable def _update_GICH_ELRSR_Type_Status11 (v : (BitVec 32)) (x : (BitVec 1)) : (BitVec 32) :=
   (Sail.BitVec.updateSubrange v 11 11 x)
 
 
-def _update_ICH_ELRSR_EL2_Type_Status11 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
+noncomputable def _update_ICH_ELRSR_EL2_Type_Status11 (v : (BitVec 64)) (x : (BitVec 1)) : (BitVec 64) :=
   (Sail.BitVec.updateSubrange v 11 11 x)
 
 

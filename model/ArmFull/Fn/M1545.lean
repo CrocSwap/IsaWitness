@@ -149,7 +149,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int -/
-def AArch64_AutoGen_SysRegWrite__seg7 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def AArch64_AutoGen_SysRegWrite__seg7 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   if ((((((CRm == 0b0101#4) && (CRn == 0b0010#4)) && (op0 == 0b11#2)) && (op1 == 0b101#3)) && (op2 == 0b000#3)) : Bool)
   then
     (do
@@ -268,7 +268,7 @@ def AArch64_AutoGen_SysRegWrite__seg7 (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 
 
 
 /-- Type quantifiers: t : Int -/
-def AArch64_AutoGen_SysOpsWrite (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def AArch64_AutoGen_SysOpsWrite (el : (BitVec 2)) (op0 : (BitVec 2)) (op1 : (BitVec 3)) (CRn : (BitVec 4)) (op2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   if ((((((CRm == 0b0001#4) && (CRn == 0b1000#4)) && (op0 == 0b01#2)) && (op1 == 0b110#3)) && (op2 == 0b001#3)) : Bool)
   then
     (do

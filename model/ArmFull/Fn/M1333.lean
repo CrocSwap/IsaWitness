@@ -114,7 +114,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeA32_Unconditional__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
+noncomputable def __DecodeA32_Unconditional__seg0 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
   let w__1 ← (( do
     if (((__opcode == 0b11110101011111111111000000011111#32) : Bool) : Bool)
     then

@@ -118,14 +118,14 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: N : Nat, List.elem N [16, 32, 64] -/
-def FPRound (op : real) (fpcr : (BitVec 64)) (N : Nat) : SailM (BitVec N) := do
+noncomputable def FPRound (op : real) (fpcr : (BitVec 64)) (N : Nat) : SailM (BitVec N) := do
   let w__0 ← (( do (FPRoundingMode fpcr) ) : SailM FPRounding )
   ((Sail.BitVec.castWidth ) <$> (FPRound__1 op fpcr w__0 N))
 
 
 /-- Type quantifiers: k_M : Nat, N : Nat, fbits : Int, k_is_unsigned : Bool, List.elem N
   [16, 32, 64] ∧ List.elem k_M [16, 32, 64] -/
-def FixedToFP (op : (BitVec k_M)) (fbits : Int) (is_unsigned : Bool) (fpcr : (BitVec 64)) (rounding : FPRounding) (N : Nat) : SailM (BitVec N) := do
+noncomputable def FixedToFP (op : (BitVec k_M)) (fbits : Int) (is_unsigned : Bool) (fpcr : (BitVec 64)) (rounding : FPRounding) (N : Nat) : SailM (BitVec N) := do
   ArmFull.assert ((N == 16) || ((N == 32) || (N == 64))) "sail-inputs/03-v8_base.sail:15925.38-15925.39"
   ArmFull.assert (((Sail.BitVec.length op) == 16) || (((Sail.BitVec.length op) == 32) || ((Sail.BitVec.length
           op) == 64))) "sail-inputs/03-v8_base.sail:15926.41-15926.42"
@@ -146,7 +146,7 @@ def FixedToFP (op : (BitVec k_M)) (fbits : Int) (is_unsigned : Bool) (fpcr : (Bi
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPAbs (op : (BitVec k_N)) : SailM (BitVec k_N) := SailME.run do
+noncomputable def FPAbs (op : (BitVec k_N)) : SailM (BitVec k_N) := SailME.run do
   let fptype ← (( do (undefined_FPType (← occLabel 918) ()) ) : SailME (BitVec k_N) FPType )
   ArmFull.assert (((Sail.BitVec.length op) == 16) || (((Sail.BitVec.length op) == 32) || ((Sail.BitVec.length
           op) == 64))) "sail-inputs/03-v8_base.sail:16112.41-16112.42"
@@ -180,7 +180,7 @@ def FPAbs (op : (BitVec k_N)) : SailM (BitVec k_N) := SailME.run do
 
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, List.elem k_N [16, 32, 64] -/
-def FPAdd__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
+noncomputable def FPAdd__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
   let done ← (( do (undefined_bool_at (← occLabel 921) ()) ) : SailM Bool )
   let inf1 ← (( do (undefined_bool_at (← occLabel 922) ()) ) : SailM Bool )
   let inf2 ← (( do (undefined_bool_at (← occLabel 923) ()) ) : SailM Bool )
@@ -280,7 +280,7 @@ def FPAdd__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpe
 
 
 /-- Type quantifiers: k_N : Nat, k_signal_nans : Bool, List.elem k_N [16, 32, 64] -/
-def FPCompare (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (signal_nans : Bool) (fpcr : (BitVec 64)) : SailM (BitVec 4) := do
+noncomputable def FPCompare (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (signal_nans : Bool) (fpcr : (BitVec 64)) : SailM (BitVec 4) := do
   let sign1 ← (( do (undefined_bitvector_at (← occLabel 935) 1) ) : SailM (BitVec 1) )
   let sign2 ← (( do (undefined_bitvector_at (← occLabel 936) 1) ) : SailM (BitVec 1) )
   let type1 ← (( do (undefined_FPType (← occLabel 937) ()) ) : SailM FPType )
@@ -325,7 +325,7 @@ def FPCompare (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (signal_nans : Bool) (fp
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPCompareEQ (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM Bool := do
+noncomputable def FPCompareEQ (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM Bool := do
   let sign1 ← (( do (undefined_bitvector_at (← occLabel 942) 1) ) : SailM (BitVec 1) )
   let sign2 ← (( do (undefined_bitvector_at (← occLabel 943) 1) ) : SailM (BitVec 1) )
   let type1 ← (( do (undefined_FPType (← occLabel 944) ()) ) : SailM FPType )
@@ -364,7 +364,7 @@ def FPCompareEQ (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) :
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPCompareGE (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM Bool := do
+noncomputable def FPCompareGE (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM Bool := do
   let sign1 ← (( do (undefined_bitvector_at (← occLabel 949) 1) ) : SailM (BitVec 1) )
   let sign2 ← (( do (undefined_bitvector_at (← occLabel 950) 1) ) : SailM (BitVec 1) )
   let type1 ← (( do (undefined_FPType (← occLabel 951) ()) ) : SailM FPType )
@@ -399,7 +399,7 @@ def FPCompareGE (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) :
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPCompareGT (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM Bool := do
+noncomputable def FPCompareGT (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) : SailM Bool := do
   let sign1 ← (( do (undefined_bitvector_at (← occLabel 956) 1) ) : SailM (BitVec 1) )
   let sign2 ← (( do (undefined_bitvector_at (← occLabel 957) 1) ) : SailM (BitVec 1) )
   let type1 ← (( do (undefined_FPType (← occLabel 958) ()) ) : SailM FPType )
@@ -434,7 +434,7 @@ def FPCompareGT (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) :
 
 
 /-- Type quantifiers: M : Nat, k_N : Nat, List.elem M [16, 32, 64] ∧ List.elem k_N [16, 32, 64] -/
-def FPConvert (op : (BitVec k_N)) (fpcr : (BitVec 64)) (rounding : FPRounding) (M : Nat) : SailM (BitVec M) := do
+noncomputable def FPConvert (op : (BitVec k_N)) (fpcr : (BitVec 64)) (rounding : FPRounding) (M : Nat) : SailM (BitVec M) := do
   let fptype ← (( do (undefined_FPType (← occLabel 968) ()) ) : SailM FPType )
   let sign ← (( do (undefined_bitvector_at (← occLabel 969) 1) ) : SailM (BitVec 1) )
   let value_name ← (( do (undefined_real_at (← occLabel 970) ()) ) : SailM real )
@@ -505,7 +505,7 @@ def FPConvert (op : (BitVec k_N)) (fpcr : (BitVec 64)) (rounding : FPRounding) (
 
 
 /-- Type quantifiers: k_N : Nat, k_altfp : Bool, List.elem k_N [16, 32, 64] -/
-def FPMax__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr_in : (BitVec 64)) (altfp : Bool) : SailM (BitVec k_N) := do
+noncomputable def FPMax__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr_in : (BitVec 64)) (altfp : Bool) : SailM (BitVec k_N) := do
   let rounding ← (( do (undefined_FPRounding (← occLabel 985) ()) ) : SailM FPRounding )
   let sign1 ← (( do (undefined_bitvector_at (← occLabel 986) 1) ) : SailM (BitVec 1) )
   let sign2 ← (( do (undefined_bitvector_at (← occLabel 987) 1) ) : SailM (BitVec 1) )
@@ -616,7 +616,7 @@ def FPMax__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr_in : (BitVec 64)) (
 
 
 /-- Type quantifiers: k_N : Nat, k_altfp : Bool, List.elem k_N [16, 32, 64] -/
-def FPMin__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr_in : (BitVec 64)) (altfp : Bool) : SailM (BitVec k_N) := do
+noncomputable def FPMin__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr_in : (BitVec 64)) (altfp : Bool) : SailM (BitVec k_N) := do
   let sign1 ← (( do (undefined_bitvector_at (← occLabel 999) 1) ) : SailM (BitVec 1) )
   let sign2 ← (( do (undefined_bitvector_at (← occLabel 1000) 1) ) : SailM (BitVec 1) )
   let type1 ← (( do (undefined_FPType (← occLabel 1001) ()) ) : SailM FPType )
@@ -728,7 +728,7 @@ def FPMin__1 (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr_in : (BitVec 64)) (
 
 
 /-- Type quantifiers: k_N : Nat, k_fpexc : Bool, List.elem k_N [16, 32, 64] -/
-def FPMulAdd__1 (addend : (BitVec k_N)) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
+noncomputable def FPMulAdd__1 (addend : (BitVec k_N)) (op1 : (BitVec k_N)) (op2 : (BitVec k_N)) (fpcr : (BitVec 64)) (fpexc : Bool) : SailM (BitVec k_N) := do
   let done ← (( do (undefined_bool_at (← occLabel 1028) ()) ) : SailM Bool )
   let infA ← (( do (undefined_bool_at (← occLabel 1029) ()) ) : SailM Bool )
   let infP ← (( do (undefined_bool_at (← occLabel 1030) ()) ) : SailM Bool )

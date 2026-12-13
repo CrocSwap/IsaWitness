@@ -149,7 +149,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def CheckStreamingSVEEnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckStreamingSVEEnabled (_ : Unit) : SailM Unit := do
   (CheckSMEEnabled ())
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.SM == 0#1) : Bool)
@@ -160,7 +160,7 @@ def CheckStreamingSVEEnabled (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def CheckSMEAndZAEnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckSMEAndZAEnabled (_ : Unit) : SailM Unit := do
   (CheckSMEEnabled ())
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.ZA == 0#1) : Bool)
@@ -171,7 +171,7 @@ def CheckSMEAndZAEnabled (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def AArch64_CheckFPEnabled (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_CheckFPEnabled (_ : Unit) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -215,7 +215,7 @@ def AArch64_CheckFPEnabled (_ : Unit) : SailM Unit := do
   (AArch64_CheckFPAdvSIMDTrap ())
 
 
-def AArch32_S1WalkLD (fault_in : FaultRecord) (regime : Regime) (walkparams : S1TTWParams) (accdesc : AccessDescriptor) (va : (BitVec 32)) : SailM (FaultRecord × TTWState) := SailME.run do
+noncomputable def AArch32_S1WalkLD (fault_in : FaultRecord) (regime : Regime) (walkparams : S1TTWParams) (accdesc : AccessDescriptor) (va : (BitVec 32)) : SailM (FaultRecord × TTWState) := SailME.run do
   let finalwalkstate ← (( do (undefined_TTWState (← occLabel 2554) ()) ) : SailME
     (FaultRecord × TTWState) TTWState )
   let s2aligned ← (( do (undefined_bool_at (← occLabel 2555) ()) ) : SailME
@@ -696,7 +696,7 @@ def AArch32_S1WalkLD (fault_in : FaultRecord) (regime : Regime) (walkparams : S1
                   (pure ((fault, walkstate)))))))
 
 
-def AArch32_S1WalkSD (fault_in : FaultRecord) (regime : Regime) (accdesc : AccessDescriptor) (va : (BitVec 32)) : SailM (FaultRecord × TTWState) := SailME.run do
+noncomputable def AArch32_S1WalkSD (fault_in : FaultRecord) (regime : Regime) (accdesc : AccessDescriptor) (va : (BitVec 32)) : SailM (FaultRecord × TTWState) := SailME.run do
   let finalwalkstate ← (( do (undefined_TTWState (← occLabel 2599) ()) ) : SailME
     (FaultRecord × TTWState) TTWState )
   let s2aligned ← (( do (undefined_bool_at (← occLabel 2600) ()) ) : SailME

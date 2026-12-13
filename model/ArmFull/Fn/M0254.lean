@@ -118,7 +118,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AddPACIA (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def AddPACIA (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
   let TrapEL2 ← (( do (undefined_bool_at (← occLabel 1299) ()) ) : SailM Bool )
   let TrapEL3 ← (( do (undefined_bool_at (← occLabel 1300) ()) ) : SailM Bool )
   let Enable ← (( do (undefined_bitvector_at (← occLabel 1301) 1) ) : SailM (BitVec 1) )
@@ -267,7 +267,7 @@ def AddPACIA (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
                   (AddPAC x y APIAKey_EL1 false)))))
 
 
-def AddPACIB (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def AddPACIB (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
   let TrapEL2 ← (( do (undefined_bool_at (← occLabel 1304) ()) ) : SailM Bool )
   let TrapEL3 ← (( do (undefined_bool_at (← occLabel 1305) ()) ) : SailM Bool )
   let Enable ← (( do (undefined_bitvector_at (← occLabel 1306) 1) ) : SailM (BitVec 1) )
@@ -416,7 +416,7 @@ def AddPACIB (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
                   (AddPAC x y APIBKey_EL1 false)))))
 
 
-def AddPACDA (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def AddPACDA (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
   let TrapEL2 ← (( do (undefined_bool_at (← occLabel 1309) ()) ) : SailM Bool )
   let TrapEL3 ← (( do (undefined_bool_at (← occLabel 1310) ()) ) : SailM Bool )
   let Enable ← (( do (undefined_bitvector_at (← occLabel 1311) 1) ) : SailM (BitVec 1) )
@@ -565,7 +565,7 @@ def AddPACDA (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
                   (AddPAC x y APDAKey_EL1 true)))))
 
 
-def AddPACDB (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def AddPACDB (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
   let TrapEL2 ← (( do (undefined_bool_at (← occLabel 1314) ()) ) : SailM Bool )
   let TrapEL3 ← (( do (undefined_bool_at (← occLabel 1315) ()) ) : SailM Bool )
   let Enable ← (( do (undefined_bitvector_at (← occLabel 1316) 1) ) : SailM (BitVec 1) )
@@ -714,7 +714,7 @@ def AddPACDB (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
                   (AddPAC x y APDBKey_EL1 true)))))
 
 
-def AddPACGA (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def AddPACGA (x : (BitVec 64)) (y : (BitVec 64)) : SailM (BitVec 64) := do
   let TrapEL2 ← (( do (undefined_bool_at (← occLabel 1319) ()) ) : SailM Bool )
   let TrapEL3 ← (( do (undefined_bool_at (← occLabel 1320) ()) ) : SailM Bool )
   let isgeneric : Bool := true

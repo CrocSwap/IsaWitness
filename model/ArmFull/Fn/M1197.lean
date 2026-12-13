@@ -160,7 +160,7 @@ open ATAccess
 
 /-- Type quantifiers: VL : Nat, d : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FCVT_MZ2_Z__ (VL : Nat) (d : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_FCVT_MZ2_Z__ (VL : Nat) (d : Nat) (n : Nat) : SailM Unit := do
   (CheckStreamingSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 16)))
@@ -190,7 +190,7 @@ def execute_FCVT_MZ2_Z__ (VL : Nat) (d : Nat) (n : Nat) : SailM Unit := do
 
 /-- Type quantifiers: VL : Nat, d : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FCVTL_MZ2_Z__ (VL : Nat) (d : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_FCVTL_MZ2_Z__ (VL : Nat) (d : Nat) (n : Nat) : SailM Unit := do
   (CheckStreamingSVEEnabled ())
   let VL : Nat := VL
   let pairs : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 32)))
@@ -227,7 +227,7 @@ def execute_FCVTL_MZ2_Z__ (VL : Nat) (d : Nat) (n : Nat) : SailM Unit := do
 
 /-- Type quantifiers: VL : Nat, d : Nat, m : Nat, n : Nat, nreg : Nat, nreg = 2 ∧
   0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_BFCLAMP_MZ_ZZ_2 (VL : Nat) (d : Nat) (m : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
+noncomputable def execute_BFCLAMP_MZ_ZZ_2 (VL : Nat) (d : Nat) (m : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
   (CheckStreamingSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 16)))
@@ -286,7 +286,7 @@ def execute_BFCLAMP_MZ_ZZ_2 (VL : Nat) (d : Nat) (m : Nat) (n : Nat) (nreg : Nat
 
 /-- Type quantifiers: VL : Nat, d : Nat, m : Nat, n : Nat, nreg : Nat, nreg = 4 ∧
   0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ m ∧ m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_BFCLAMP_MZ_ZZ_4 (VL : Nat) (d : Nat) (m : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
+noncomputable def execute_BFCLAMP_MZ_ZZ_4 (VL : Nat) (d : Nat) (m : Nat) (n : Nat) (nreg : Nat) : SailM Unit := do
   (CheckStreamingSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 16)))
@@ -343,7 +343,7 @@ def execute_BFCLAMP_MZ_ZZ_4 (VL : Nat) (d : Nat) (m : Nat) (n : Nat) (nreg : Nat
     (pure loop_vars))
 
 
-def __FetchInstr (pc : (BitVec 64)) : SailM (__InstrEnc × (BitVec 32)) := do
+noncomputable def __FetchInstr (pc : (BitVec 64)) : SailM (__InstrEnc × (BitVec 32)) := do
   let hw1 ← (( do (undefined_bitvector_at (.site 7632) 16) ) : SailM (BitVec 16) )
   let hw2 ← (( do (undefined_bitvector_at (.site 7633) 16) ) : SailM (BitVec 16) )
   let isT16 ← (( do (undefined_bool_at (.site 7634) ()) ) : SailM Bool )
@@ -402,7 +402,7 @@ def __FetchInstr (pc : (BitVec 64)) : SailM (__InstrEnc × (BitVec 32)) := do
 
 
 /-- Type quantifiers: size : Nat, (size * 8) ≥ 0 -/
-def Mem_read (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor) : SailM (BitVec (size * 8)) := do
+noncomputable def Mem_read (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor) : SailM (BitVec (size * 8)) := do
   let ispair : Bool := false
   let highestAddressfirst : Bool := false
   ArmFull.assert (((((size == 1) || (size == 2)) || (size == 4)) || (size == 8)) || (size == 16)) "sail-inputs/03-v8_base.sail:28178.48-28178.49"
@@ -410,28 +410,28 @@ def Mem_read (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor) :
 
 
 /-- Type quantifiers: k_ispair : Bool, size : Nat, (size * 8) ≥ 0 -/
-def Mem_read__1 (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor) (ispair : Bool) : SailM (BitVec (size * 8)) := do
+noncomputable def Mem_read__1 (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor) (ispair : Bool) : SailM (BitVec (size * 8)) := do
   let highestAddressfirst : Bool := false
   ArmFull.assert (((((size == 1) || (size == 2)) || (size == 4)) || (size == 8)) || (size == 16)) "sail-inputs/03-v8_base.sail:28184.48-28184.49"
   ((Sail.BitVec.castWidth ) <$> (Mem_read__2 address size accdesc ispair highestAddressfirst))
 
 
 /-- Type quantifiers: size : Nat, (size * 8) ≥ 0 -/
-def Mem_set (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor) (value_in_name : (BitVec (size * 8))) : SailM Unit := do
+noncomputable def Mem_set (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor) (value_in_name : (BitVec (size * 8))) : SailM Unit := do
   let ispair : Bool := false
   let highestAddressfirst : Bool := false
   (Mem_set__2 address size accdesc ispair highestAddressfirst (Sail.BitVec.castWidth value_in_name))
 
 
 /-- Type quantifiers: k_ispair : Bool, size : Nat, (size * 8) ≥ 0 -/
-def Mem_set__1 (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor) (ispair : Bool) (value_in_name : (BitVec (size * 8))) : SailM Unit := do
+noncomputable def Mem_set__1 (address : (BitVec 64)) (size : Nat) (accdesc : AccessDescriptor) (ispair : Bool) (value_in_name : (BitVec (size * 8))) : SailM Unit := do
   let highestAddressfirst : Bool := false
   (Mem_set__2 address size accdesc ispair highestAddressfirst (Sail.BitVec.castWidth value_in_name))
 
 
 /-- Type quantifiers: k_N : Nat, esize : Nat, List.elem k_N
   [8, 16, 32, 64, 128, 256, 512, 1024, 2048] ∧ List.elem esize [8, 16, 32, 64] ∧ k_N ≥ esize -/
-def Reduce (op : ReduceOp) (input : (BitVec k_N)) (esize : Nat) : SailM (BitVec esize) := do
+noncomputable def Reduce (op : ReduceOp) (input : (BitVec k_N)) (esize : Nat) : SailM (BitVec esize) := do
   let altfp ← (( do
     if ((← do
          if ((← do
@@ -450,7 +450,7 @@ def Reduce (op : ReduceOp) (input : (BitVec k_N)) (esize : Nat) : SailM (BitVec 
 
 
 /-- Type quantifiers: size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def MemA_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) := do
+noncomputable def MemA_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) := do
   let acqrel : Bool := false
   let tagchecked : Bool := false
   let accdesc ← (( do (CreateAccDescExLDST MemOp_LOAD acqrel tagchecked) ) : SailM
@@ -459,7 +459,7 @@ def MemA_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) :
 
 
 /-- Type quantifiers: size : Nat, (8 * size) ≥ 0 -/
-def MemA_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * size))) : SailM Unit := do
+noncomputable def MemA_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * size))) : SailM Unit := do
   let acqrel : Bool := false
   let tagchecked : Bool := false
   let accdesc ← (( do (CreateAccDescExLDST MemOp_STORE acqrel tagchecked) ) : SailM
@@ -468,7 +468,7 @@ def MemA_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * siz
 
 
 /-- Type quantifiers: size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def MemU_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) := do
+noncomputable def MemU_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) := do
   let nontemporal : Bool := false
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let privileged : Bool := (w__0.EL != EL0)
@@ -479,7 +479,7 @@ def MemU_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) :
 
 
 /-- Type quantifiers: size : Nat, (8 * size) ≥ 0 -/
-def MemU_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * size))) : SailM Unit := do
+noncomputable def MemU_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * size))) : SailM Unit := do
   let nontemporal : Bool := false
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let privileged : Bool := (w__0.EL != EL0)
@@ -490,7 +490,7 @@ def MemU_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * siz
 
 
 /-- Type quantifiers: size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def MemU_unpriv_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) := do
+noncomputable def MemU_unpriv_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) := do
   let nontemporal : Bool := false
   let privileged : Bool := false
   let tagchecked : Bool := false
@@ -500,7 +500,7 @@ def MemU_unpriv_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * s
 
 
 /-- Type quantifiers: size : Nat, (8 * size) ≥ 0 -/
-def MemU_unpriv_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * size))) : SailM Unit := do
+noncomputable def MemU_unpriv_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * size))) : SailM Unit := do
   let nontemporal : Bool := false
   let privileged : Bool := false
   let tagchecked : Bool := false
@@ -510,33 +510,33 @@ def MemU_unpriv_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (
 
 
 /-- Type quantifiers: size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def MemO_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) := do
+noncomputable def MemO_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) := do
   let tagchecked : Bool := false
   let accdesc ← (( do (CreateAccDescAcqRel MemOp_LOAD tagchecked) ) : SailM AccessDescriptor )
   ((Sail.BitVec.castWidth ) <$> (Mem_with_type_read address size accdesc))
 
 
 /-- Type quantifiers: size : Nat, (8 * size) ≥ 0 -/
-def MemO_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * size))) : SailM Unit := do
+noncomputable def MemO_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * size))) : SailM Unit := do
   let tagchecked : Bool := false
   let accdesc ← (( do (CreateAccDescAcqRel MemOp_STORE tagchecked) ) : SailM AccessDescriptor )
   (Mem_with_type_set address size accdesc (Sail.BitVec.castWidth value_name))
 
 
 /-- Type quantifiers: size : Nat, List.elem size [1, 2, 4, 8, 16] -/
-def MemS_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) := do
+noncomputable def MemS_read (address : (BitVec 32)) (size : Nat) : SailM (BitVec (8 * size)) := do
   let accdesc ← (( do (CreateAccDescA32LSMD MemOp_LOAD) ) : SailM AccessDescriptor )
   ((Sail.BitVec.castWidth ) <$> (Mem_with_type_read address size accdesc))
 
 
 /-- Type quantifiers: size : Nat, (8 * size) ≥ 0 -/
-def MemS_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * size))) : SailM Unit := do
+noncomputable def MemS_set (address : (BitVec 32)) (size : Nat) (value_name : (BitVec (8 * size))) : SailM Unit := do
   let accdesc ← (( do (CreateAccDescA32LSMD MemOp_STORE) ) : SailM AccessDescriptor )
   (Mem_with_type_set address size accdesc (Sail.BitVec.castWidth value_name))
 
 
 /-- Type quantifiers: cp_num : Int, t : Int -/
-def AArch32_SysRegWrite (cp_num : Int) (instr : (BitVec 32)) (t : Int) : SailM Unit := do
+noncomputable def AArch32_SysRegWrite (cp_num : Int) (instr : (BitVec 32)) (t : Int) : SailM Unit := do
   let el ← (( do (undefined_bitvector_at (← occLabel 2905) 2) ) : SailM (BitVec 2) )
   let temprt ← (( do (R_read t) ) : SailM (BitVec 32) )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )

@@ -123,7 +123,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [64, 128] -/
-def AArch64_S1OutputMECID (walkparams : S1TTWParams) (regime : Regime) (varange : VARange) (paspace : PASpace) (descriptor : (BitVec k_N)) : SailM (BitVec 16) := do
+noncomputable def AArch64_S1OutputMECID (walkparams : S1TTWParams) (regime : Regime) (varange : VARange) (paspace : PASpace) (descriptor : (BitVec k_N)) : SailM (BitVec 16) := do
   ArmFull.assert (((Sail.BitVec.length descriptor) == 64) || ((Sail.BitVec.length descriptor) == 128)) "sail-inputs/03-v8_base.sail:24800.31-24800.32"
   if ((walkparams.emec == 0#1) : Bool)
   then (pure (DEFAULT_MECID))
@@ -192,7 +192,7 @@ def AArch64_S1OutputMECID (walkparams : S1TTWParams) (regime : Regime) (varange 
 
 
 /-- Type quantifiers: level : Int -/
-def AArch64_S1SLTTEntryAddress (level : Int) (walkparams : S1TTWParams) (ia : (BitVec 64)) (tablebase : FullAddress) : SailM FullAddress := do
+noncomputable def AArch64_S1SLTTEntryAddress (level : Int) (walkparams : S1TTWParams) (ia : (BitVec 64)) (tablebase : FullAddress) : SailM FullAddress := do
   let iasize : Int := (AArch64_IASize walkparams.txsz)
   let granulebits : Int := (TGxGranuleBits walkparams.tgx)
   let descsizelog2 : Int :=
@@ -215,7 +215,7 @@ def AArch64_S1SLTTEntryAddress (level : Int) (walkparams : S1TTWParams) (ia : (B
   (pure (descaddress))
 
 
-def AArch64_S2InconsistentSL (walkparams : S2TTWParams) : SailM Bool := do
+noncomputable def AArch64_S2InconsistentSL (walkparams : S2TTWParams) : SailM Bool := do
   let startlevel ← (( do (AArch64_S2StartLevel walkparams) ) : SailM Int )
   let levels : Int := (FINAL_LEVEL -i startlevel)
   let granulebits : Int := (TGxGranuleBits walkparams.tgx)
@@ -228,7 +228,7 @@ def AArch64_S2InconsistentSL (walkparams : S2TTWParams) : SailM Bool := do
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [64, 128] -/
-def AArch64_S2OutputMECID (walkparams : S2TTWParams) (paspace : PASpace) (descriptor : (BitVec k_N)) : SailM (BitVec 16) := do
+noncomputable def AArch64_S2OutputMECID (walkparams : S2TTWParams) (paspace : PASpace) (descriptor : (BitVec k_N)) : SailM (BitVec 16) := do
   ArmFull.assert (((Sail.BitVec.length descriptor) == 64) || ((Sail.BitVec.length descriptor) == 128)) "sail-inputs/03-v8_base.sail:26586.31-26586.32"
   if ((walkparams.emec == 0#1) : Bool)
   then (pure (DEFAULT_MECID))
@@ -257,7 +257,7 @@ def AArch64_S2OutputMECID (walkparams : S2TTWParams) (paspace : PASpace) (descri
               (pure ((_get_VMECID_A_EL2_Type_MECID w__1))))))
 
 
-def AArch64_S2SLTTEntryAddress (walkparams : S2TTWParams) (ipa : (BitVec 56)) (tablebase : FullAddress) : SailM FullAddress := do
+noncomputable def AArch64_S2SLTTEntryAddress (walkparams : S2TTWParams) (ipa : (BitVec 56)) (tablebase : FullAddress) : SailM FullAddress := do
   let startlevel ← (( do (AArch64_S2StartLevel walkparams) ) : SailM Int )
   let iasize : Int := (AArch64_IASize walkparams.txsz)
   let granulebits : Int := (TGxGranuleBits walkparams.tgx)
@@ -282,7 +282,7 @@ def AArch64_S2SLTTEntryAddress (walkparams : S2TTWParams) (ipa : (BitVec 56)) (t
 
 
 /-- Type quantifiers: level : Int -/
-def AArch64_TTEntryAddress (level : Int) (d128 : (BitVec 1)) (skl : (BitVec 2)) (tgx : TGx) (txsz : (BitVec 6)) (ia : (BitVec 64)) (tablebase : FullAddress) : SailM FullAddress := do
+noncomputable def AArch64_TTEntryAddress (level : Int) (d128 : (BitVec 1)) (skl : (BitVec 2)) (tgx : TGx) (txsz : (BitVec 6)) (ia : (BitVec 64)) (tablebase : FullAddress) : SailM FullAddress := do
   let iasize : Int := (AArch64_IASize txsz)
   let granulebits : Int := (TGxGranuleBits tgx)
   let descsizelog2 : Int :=
@@ -310,7 +310,7 @@ def AArch64_TTEntryAddress (level : Int) (d128 : (BitVec 1)) (skl : (BitVec 2)) 
   (pure (descaddress))
 
 
-def AArch64_TTWalkMECID (emec : (BitVec 1)) (regime : Regime) (ss : SecurityState) : SailM (BitVec 16) := do
+noncomputable def AArch64_TTWalkMECID (emec : (BitVec 1)) (regime : Regime) (ss : SecurityState) : SailM (BitVec 16) := do
   if ((emec == 0#1) : Bool)
   then (pure (DEFAULT_MECID))
   else
@@ -346,11 +346,11 @@ def AArch64_TTWalkMECID (emec : (BitVec 1)) (regime : Regime) (ss : SecurityStat
               (undefined_bitvector_at (← occLabel 1573) 16))))
 
 
-def PhysMemTagWrite (desc : AddressDescriptor) (accdesc : AccessDescriptor) (data : (BitVec 4)) : SailM PhysMemRetStatus := do
+noncomputable def PhysMemTagWrite (desc : AddressDescriptor) (accdesc : AccessDescriptor) (data : (BitVec 4)) : SailM PhysMemRetStatus := do
   (undefined_PhysMemRetStatus (← occLabel 1667) ())
 
 
-def SetPSTATE_SM (value_name : (BitVec 1)) : SailM Unit := do
+noncomputable def SetPSTATE_SM (value_name : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.SM != value_name) : Bool)
   then
@@ -361,7 +361,7 @@ def SetPSTATE_SM (value_name : (BitVec 1)) : SailM Unit := do
   else (pure (()))
 
 
-def SetPSTATE_ZA (value_name : (BitVec 1)) : SailM Unit := do
+noncomputable def SetPSTATE_ZA (value_name : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.ZA != value_name) : Bool)
   then
@@ -373,13 +373,13 @@ def SetPSTATE_ZA (value_name : (BitVec 1)) : SailM Unit := do
 
 
 /-- Type quantifiers: k_N : Nat, esize : Int, k_N ≥ 0 -/
-def AnyActiveElement (mask : (BitVec k_N)) (esize : Int) : SailM Bool := do
+noncomputable def AnyActiveElement (mask : (BitVec k_N)) (esize : Int) : SailM Bool := do
   let w__0 ← (( do (LastActiveElement mask esize) ) : SailM Int )
   (pure ((w__0 ≥b 0)))
 
 
 /-- Type quantifiers: N : Nat, List.elem N [16, 32, 64] -/
-def FPOne (sign : (BitVec 1)) (N : Nat) : SailM (BitVec N) := do
+noncomputable def FPOne (sign : (BitVec 1)) (N : Nat) : SailM (BitVec N) := do
   ArmFull.assert ((N == 16) || ((N == 32) || (N == 64))) "sail-inputs/03-v8_base.sail:29928.38-29928.39"
   let E : Nat :=
     if ((N == 16) : Bool)
@@ -397,7 +397,7 @@ def FPOne (sign : (BitVec 1)) (N : Nat) : SailM (BitVec N) := do
 
 
 /-- Type quantifiers: N : Nat, List.elem N [16, 32, 64] -/
-def FPPointFive (sign : (BitVec 1)) (N : Nat) : SailM (BitVec N) := do
+noncomputable def FPPointFive (sign : (BitVec 1)) (N : Nat) : SailM (BitVec N) := do
   ArmFull.assert ((N == 16) || ((N == 32) || (N == 64))) "sail-inputs/03-v8_base.sail:29939.38-29939.39"
   let E : Nat :=
     if ((N == 16) : Bool)
@@ -415,7 +415,7 @@ def FPPointFive (sign : (BitVec 1)) (N : Nat) : SailM (BitVec N) := do
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32, 64] -/
-def FPExpA (op : (BitVec k_N)) : SailM (BitVec k_N) := do
+noncomputable def FPExpA (op : (BitVec k_N)) : SailM (BitVec k_N) := do
   ArmFull.assert (((Sail.BitVec.length op) == 16) || (((Sail.BitVec.length op) == 32) || ((Sail.BitVec.length
           op) == 64))) "sail-inputs/03-v8_base.sail:30734.41-30734.42"
   let result ← (( do
@@ -445,7 +445,7 @@ def FPExpA (op : (BitVec k_N)) : SailM (BitVec k_N) := do
 
 
 /-- Type quantifiers: k_N : Nat, esize : Int, k_N ≥ 0 -/
-def PredTest (mask : (BitVec k_N)) (result : (BitVec k_N)) (esize : Int) : SailM (BitVec 4) := do
+noncomputable def PredTest (mask : (BitVec k_N)) (result : (BitVec k_N)) (esize : Int) : SailM (BitVec 4) := do
   let n ← (( do (FirstActive mask result esize) ) : SailM (BitVec 1) )
   let z ← (( do (NoneActive mask result esize) ) : SailM (BitVec 1) )
   let w__0 ← (( do (LastActive mask result esize) ) : SailM (BitVec 1) )
@@ -455,7 +455,7 @@ def PredTest (mask : (BitVec k_N)) (result : (BitVec k_N)) (esize : Int) : SailM
 
 
 /-- Type quantifiers: M : Nat, k_immediate : Bool, M ≥ 0 -/
-def DecodeBitMasks (immN : (BitVec 1)) (imms : (BitVec 6)) (immr : (BitVec 6)) (immediate : Bool) (M : Nat) : SailM ((BitVec M) × (BitVec M)) := do
+noncomputable def DecodeBitMasks (immN : (BitVec 1)) (imms : (BitVec 6)) (immr : (BitVec 6)) (immediate : Bool) (M : Nat) : SailM ((BitVec M) × (BitVec M)) := do
   let len : Int := (HighestSetBit (immN +++ (Complement.complement imms)))
   if ((len <b 1) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -490,76 +490,76 @@ def DecodeBitMasks (immN : (BitVec 1)) (imms : (BitVec 6)) (immr : (BitVec 6)) (
 
 
 /-- Type quantifiers: val_name : Int -/
-def IsEven (val_name : Int) : Bool :=
+noncomputable def IsEven (val_name : Int) : Bool :=
   ((fmod_int val_name 2) == 0)
 
 
-def HaveSVEFP32MatMulExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveSVEFP32MatMulExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_F32MM)
 
 
-def HaveSVEFP64MatMulExt (_ : Unit) : SailM Bool := do
+noncomputable def HaveSVEFP64MatMulExt (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_F64MM)
 
 
-def HaveSVE2 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSVE2 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SVE2)
 
 
-def HaveSVE2AES (_ : Unit) : SailM Bool := do
+noncomputable def HaveSVE2AES (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SVE_AES)
 
 
-def HaveSVE2PMULL128 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSVE2PMULL128 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SVE_PMULL128)
 
 
-def HaveSVE2SHA3 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSVE2SHA3 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SVE_SHA3)
 
 
-def HaveSVE2SM4 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSVE2SM4 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SVE_SM4)
 
 
-def HaveSVE2BitPerm (_ : Unit) : SailM Bool := do
+noncomputable def HaveSVE2BitPerm (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SVE_BitPerm)
 
 
-def HaveSVE2p1 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSVE2p1 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SVE2p1)
 
 
-def HaveSVEB16B16 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSVEB16B16 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SVE_B16B16)
 
 
-def HaveSMEF64F64 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSMEF64F64 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SME_F64F64)
 
 
-def HaveSMEI16I64 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSMEI16I64 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SME_I16I64)
 
 
-def HaveSME2 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSME2 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SME2)
 
 
-def HaveSME2p1 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSME2p1 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SME2p1)
 
 
-def HaveSMEB16B16 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSMEB16B16 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SVE_B16B16)
 
 
-def HaveSMEF16F16 (_ : Unit) : SailM Bool := do
+noncomputable def HaveSMEF16F16 (_ : Unit) : SailM Bool := do
   (IsFeatureImplemented FEAT_SME_F16F16)
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [16, 32] -/
-def BFUnpack (fpval : (BitVec k_N)) : SailM (FPType × (BitVec 1) × real) := do
+noncomputable def BFUnpack (fpval : (BitVec k_N)) : SailM (FPType × (BitVec 1) × real) := do
   ArmFull.assert (((Sail.BitVec.length fpval) == 16) || ((Sail.BitVec.length fpval) == 32)) "sail-inputs/03-v8_base.sail:32066.30-32066.31"
   let sign ← (( do (undefined_bitvector_at (← occLabel 1767) 1) ) : SailM (BitVec 1) )
   let exp ← (( do (undefined_bitvector_at (← occLabel 1768) 8) ) : SailM (BitVec 8) )
@@ -615,7 +615,7 @@ def BFUnpack (fpval : (BitVec k_N)) : SailM (FPType × (BitVec 1) × real) := do
 
 
 /-- Type quantifiers: N : Nat, N = 16 -/
-def BFInfinity (sign : (BitVec 1)) (N : Nat) : SailM (BitVec N) := do
+noncomputable def BFInfinity (sign : (BitVec 1)) (N : Nat) : SailM (BitVec N) := do
   ArmFull.assert (N == 16) "sail-inputs/03-v8_base.sail:32484.18-32484.19"
   let E : Nat := 8
   let F : Int := (N -i (E +i 1))
@@ -624,7 +624,7 @@ def BFInfinity (sign : (BitVec 1)) (N : Nat) : SailM (BitVec N) := do
 
 
 /-- Type quantifiers: k_cold : Bool -/
-def __Reset (cold : Bool) : SailM Unit := do
+noncomputable def __Reset (cold : Bool) : SailM Unit := do
   writeReg __last_cycle_count 0
   writeReg __last_branch_valid false
   writeReg sp_rel_access_pc (Ones (n := 64))
@@ -632,7 +632,7 @@ def __Reset (cold : Bool) : SailM Unit := do
 
 
 /-- Type quantifiers: k_conditional : Bool, k_taken : Bool -/
-def SPESampleAddOpOther (conditional : Bool) (taken : Bool) : SailM Unit := do
+noncomputable def SPESampleAddOpOther (conditional : Bool) (taken : Bool) : SailM Unit := do
   let w__0 ← (( do readReg SPESampleEvents ) : SailM (BitVec 64) )
   writeReg SPESampleEvents (BitVec.update w__0 6
     (Bit
@@ -643,7 +643,7 @@ def SPESampleAddOpOther (conditional : Bool) (taken : Bool) : SailM Unit := do
 
 
 /-- Type quantifiers: k_N : Nat, List.elem k_N [8, 16, 32, 64] -/
-def SPEAddPacketToRecord (header_hi : (BitVec 2)) (header_lo : (BitVec 4)) (payload : (BitVec k_N)) : SailM Unit := do
+noncomputable def SPEAddPacketToRecord (header_hi : (BitVec 2)) (header_lo : (BitVec 4)) (payload : (BitVec k_N)) : SailM Unit := do
   ArmFull.assert ((Nat.mod (Sail.BitVec.length payload) 8) == 0) "sail-inputs/03-v8_base.sail:35125.26-35125.27"
   let sz ← (( do (undefined_bitvector_at (← occLabel 2436) 2) ) : SailM (BitVec 2) )
   let sz ← (( do
@@ -672,7 +672,7 @@ def SPEAddPacketToRecord (header_hi : (BitVec 2)) (header_lo : (BitVec 4)) (payl
     (pure loop_vars))
 
 
-def AArch64_TLBI_ALL (security : SecurityState) (regime : Regime) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
+noncomputable def AArch64_TLBI_ALL (security : SecurityState) (regime : Regime) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -698,7 +698,7 @@ def AArch64_TLBI_ALL (security : SecurityState) (regime : Regime) (shareability 
   (pure (()))
 
 
-def AArch64_TLBI_VMALL (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
+noncomputable def AArch64_TLBI_VMALL (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -731,7 +731,7 @@ def AArch64_TLBI_VMALL (security : SecurityState) (regime : Regime) (vmid : (Bit
   (pure (()))
 
 
-def AArch64_TLBI_VMALLS12 (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
+noncomputable def AArch64_TLBI_VMALLS12 (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -758,7 +758,7 @@ def AArch64_TLBI_VMALLS12 (security : SecurityState) (regime : Regime) (vmid : (
   (pure (()))
 
 
-def AArch64_TLBI_ASID (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) (Xt : (BitVec 64)) : SailM Unit := do
+noncomputable def AArch64_TLBI_ASID (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (attr : TLBIMemAttr) (Xt : (BitVec 64)) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )

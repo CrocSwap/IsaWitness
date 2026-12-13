@@ -138,7 +138,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: crm : Int, crn : Int, op0 : Int, op1 : Int, op2 : Int, t : Int -/
-def AArch64_SysRegRead (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : Int) (t : Int) : SailM Unit := SailME.run do
+noncomputable def AArch64_SysRegRead (op0 : Int) (op1 : Int) (crn : Int) (crm : Int) (op2 : Int) (t : Int) : SailM Unit := SailME.run do
   let index ← (( do (undefined_int_at (← occLabel 2895) ()) ) : SailME Unit Int )
   let n ← (( do (undefined_int_at (← occLabel 2896) ()) ) : SailME Unit Int )
   if ((((op0 == 3) && (op1 == 3)) && (crn == 13)) : Bool)
