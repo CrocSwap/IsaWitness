@@ -392,7 +392,7 @@ noncomputable def undefined_GICC_CTLR_Type (ℓ : ChoiceLabel) (_ : Unit) : Sail
   (undefined_bitvector_at (ℓ.child 0) 32)
 
 
-noncomputable def GIC_PENDING_NONE : (BitVec 32) := 0x000003FF#32
+def GIC_PENDING_NONE : (BitVec 32) := 0x000003FF#32
 
 
 noncomputable def AccessDescriptor_to_Access_kind (accdesc : AccessDescriptor) : (Access_kind arm_acc_type) :=
@@ -430,13 +430,13 @@ noncomputable def AccessDescriptor_to_Access_kind (accdesc : AccessDescriptor) :
   | .AccessType_GPTW => (AK_arch (SAcc_GPTW ()))
 
 
-noncomputable def GIC_BASE := 0x2C00#16
+def GIC_BASE := 0x2C00#16
 
 
-noncomputable def __GICC_IIDR := 0x0002043B#32
+def __GICC_IIDR := 0x0002043B#32
 
 
-noncomputable def UART_BASE := 0x3C00#16
+def UART_BASE := 0x3C00#16
 
 
 /-- Type quantifiers: gpt_range : Int -/

@@ -377,10 +377,10 @@ noncomputable def num_of_DescriptorType (arg_ : DescriptorType) : Int :=
   | .DescriptorType_Invalid => 2
 
 
-noncomputable def Domain_NoAccess : (BitVec 2) := 0b00#2
+def Domain_NoAccess : (BitVec 2) := 0b00#2
 
 
-noncomputable def Domain_Client : (BitVec 2) := 0b01#2
+def Domain_Client : (BitVec 2) := 0b01#2
 
 
 noncomputable def undefined_SDFType (ℓ : ChoiceLabel) (_ : Unit) : SailM SDFType := do
@@ -409,7 +409,7 @@ noncomputable def num_of_SDFType (arg_ : SDFType) : Int :=
   | .SDFType_SmallPage => 5
 
 
-noncomputable def FINAL_LEVEL : Nat := 3
+def FINAL_LEVEL : Nat := 3
 
 
 noncomputable def undefined_SVECmp (ℓ : ChoiceLabel) (_ : Unit) : SailM SVECmp := do
@@ -439,13 +439,13 @@ noncomputable def num_of_SVECmp (arg_ : SVECmp) : Int :=
   | .Cmp_UN => 6
 
 
-noncomputable def MAX_VL : Nat := 2048
+def MAX_VL : Nat := 2048
 
 
-noncomputable def MAX_PL : Nat := 256
+def MAX_PL : Nat := 256
 
 
-noncomputable def ZT0_LEN : Nat := 512
+def ZT0_LEN : Nat := 512
 
 
 noncomputable def undefined_SMEExceptionType (ℓ : ChoiceLabel) (_ : Unit) : SailM SMEExceptionType := do

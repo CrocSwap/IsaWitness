@@ -148,13 +148,13 @@ noncomputable def num_of_ArchVersion (arg_ : ArchVersion) : Int :=
   | .v9Ap4 => 14
 
 
-noncomputable def EL0 : (BitVec 2) := 0b00#2
+def EL0 : (BitVec 2) := 0b00#2
 
 
-noncomputable def EL1 : (BitVec 2) := 0b01#2
+def EL1 : (BitVec 2) := 0b01#2
 
 
-noncomputable def EL2 : (BitVec 2) := 0b10#2
+def EL2 : (BitVec 2) := 0b10#2
 
 
 noncomputable def undefined_SCRType (ℓ : ChoiceLabel) (_ : Unit) : SailM (BitVec 64) := do

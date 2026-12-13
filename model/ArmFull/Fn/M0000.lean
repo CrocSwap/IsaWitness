@@ -384,10 +384,10 @@ noncomputable def mem_read_request_is_ifetch (request : (Mem_read_request k_n k_
   | _ => false
 
 
-noncomputable def __monomorphize_reads : Bool := false
+def __monomorphize_reads : Bool := false
 
 
-noncomputable def __monomorphize_writes : Bool := false
+def __monomorphize_writes : Bool := false
 
 
 /-- Type quantifiers: k_n : Nat, k_vasize : Nat, k_pa : Type, k_translation_summary : Type, k_arch_ak

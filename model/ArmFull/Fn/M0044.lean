@@ -371,7 +371,7 @@ noncomputable def _update_HCRX_EL2_Type_VINMI (v : (BitVec 64)) (x : (BitVec 1))
   (Sail.BitVec.updateSubrange v 7 7 x)
 
 
-noncomputable def TAG_GRANULE : Nat := 16
+def TAG_GRANULE : Nat := 16
 
 
 noncomputable def IsDataAccess (acctype : AccessType) : Bool :=

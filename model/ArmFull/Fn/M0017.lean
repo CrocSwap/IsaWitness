@@ -343,28 +343,28 @@ noncomputable def undefined_MemAttrHints (ℓ : ChoiceLabel) (_ : Unit) : SailM 
            transient := w__2 }))
 
 
-noncomputable def LOG2_TAG_GRANULE : Nat := 4
+def LOG2_TAG_GRANULE : Nat := 4
 
 
-noncomputable def MemAttr_NC : (BitVec 2) := 0b00#2
+def MemAttr_NC : (BitVec 2) := 0b00#2
 
 
-noncomputable def MemAttr_WT : (BitVec 2) := 0b10#2
+def MemAttr_WT : (BitVec 2) := 0b10#2
 
 
-noncomputable def MemAttr_WB : (BitVec 2) := 0b11#2
+def MemAttr_WB : (BitVec 2) := 0b11#2
 
 
-noncomputable def MemHint_No : (BitVec 2) := 0b00#2
+def MemHint_No : (BitVec 2) := 0b00#2
 
 
-noncomputable def MemHint_WA : (BitVec 2) := 0b01#2
+def MemHint_WA : (BitVec 2) := 0b01#2
 
 
-noncomputable def MemHint_RA : (BitVec 2) := 0b10#2
+def MemHint_RA : (BitVec 2) := 0b10#2
 
 
-noncomputable def MemHint_RWA : (BitVec 2) := 0b11#2
+def MemHint_RWA : (BitVec 2) := 0b11#2
 
 
 noncomputable def undefined_Shareability (ℓ : ChoiceLabel) (_ : Unit) : SailM Shareability := do

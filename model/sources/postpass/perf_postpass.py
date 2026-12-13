@@ -6,6 +6,8 @@ critical path from about 155 s to about 60-70 s. No model behaviour changes; eve
 
 L1  Every generated function is `noncomputable def`, and so is `ArmFull.initialState`. Nothing executes the
     model, and code generation was most of the cost of the large functions (M0210: 41 s -> 5 s).
+    EXCEPT parameterless constants with a literal value (`def UART_BASE := 0x3C00#16`), which stay
+    computable: computable signed definitions use them.
 L2  No `Repr` instances in ArmFull.Defs or the Sail runtime, and no ExposedRepr/ExposedHashable meta-imports.
     One is KEPT: `BarrierExt` derives `Repr` (built in), because `sail_barrier_ext` logs `reprStr b` into
     the event trace.
@@ -27,6 +29,10 @@ import json
 import os
 import re
 from pathlib import Path
+
+# L1 exemption: a parameterless constant whose value is a literal stays computable, because computable
+# signed definitions use such constants (Arch's isMMIO uses UART_BASE and GIC_BASE; D553 defect, 04:10Z).
+LITERAL_CONST = r"[A-Za-z_][\w']*(?: : [^:=\n]+)? := (?:\d+|0[xb][0-9A-Fa-f_]+#\d+|true|false)$"
 
 NT0, NREG = 4, 4
 
@@ -227,7 +233,8 @@ def main():
         put(rel, s)
     # L1
     for p in sorted((r / "ArmFull/Fn").glob("*.lean")):
-        put(p.relative_to(r).as_posix(), re.sub(r"^def ", "noncomputable def ", rd(p), flags=re.M))
+        put(p.relative_to(r).as_posix(), re.sub(r"^def (?!" + LITERAL_CONST + ")", "noncomputable def ", rd(p),
+                                                flags=re.M))
     put("ArmFull.lean", once(rd(r / "ArmFull.lean"), "\ndef initialState ", "\nnoncomputable def initialState ",
                              "initialState"))
     for p in sorted(r.rglob("*.lean")):
