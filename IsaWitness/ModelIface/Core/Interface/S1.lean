@@ -2,14 +2,15 @@ module
 public import IsaWitness.ModelIface.Core.Interface.Vocab
 @[expose] public section
 /-!
-# IsaWitness.ModelIface.Core.Interface.S1 ([F], D578)
+# IsaWitness.ModelIface.Core.Interface.S1 ([F], D578, D617)
 
-The vocabulary that the signed statement S1 (`s1-summary`) names, under its v10 namespaces so that
-the signed text stays verbatim: `Kit.Closure` (`St`, `M`), `Kit.Closure.CS.ClosedCS`,
-`Kit.Closure.WKeep` (`W`, `mapFin`, `WKeep`), `Kit.Closure.UserOnly` (`Allowed`, `Runs`, `UserOnly`)
-and `SummaryPhase0` (the phase-0 summary record and `Respects`). Copied from the pinned v10 files
-(PINNED.txt); definitions only (rule C7). The S1 theorems are `IsaWitness.ModelIface.Export`
-theorems, proved in P.
+The vocabulary that the signed statement S1 (`s1-summary`) and the ModelFacts statements name, under
+their v10 namespaces so that the signed text stays verbatim: `Kit.Closure` (`St`, `M`, `Closed`),
+`Kit.Closure.CS` (`ClosedCS`, `fin`, `CsKeep`), `Kit.Closure.RL.ClosedRL`, `Kit.Closure.WKeep`
+(`W`, `mapFin`, `sameRegs`, `WKeep`), `Kit.Closure.UserOnly` (`Allowed`, `Runs`, `UserOnly`,
+`ReadBacked`, `SafeME`) and `SummaryPhase0` (the phase-0 summary record and `Respects`). Copied from
+the pinned v10 files (PINNED.txt); definitions only (rule C7). The S1 theorems are
+`IsaWitness.ModelIface.Export` theorems, proved in P.
 -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull
 set_option autoImplicit false
@@ -18,6 +19,28 @@ namespace IsaWitness.Std.Kit.Closure
 
 abbrev St := SequentialState Regs oracleChoiceSource
 abbrev M := SailM
+
+/-- A program property closed under `pure`, `bind`, `throw` and the Sail library primitives. -/
+structure Closed (P : ∀ {α : Type}, M α → Prop) : Prop where
+  pure : ∀ {α : Type} (a : α), P (pure a : M α)
+  bind : ∀ {α β : Type} (p : M α) (f : α → M β), P p → (∀ a, P (f a)) → P (p >>= f)
+  throw : ∀ {α : Type} (e : Sail.Error ArmFull.exception), P (EStateM.throw e : M α)
+  readReg : ∀ {α : Type} (r : RegisterRef ArmFull.Regs α), P (readReg r : M α)
+  logEvent : ∀ (e : Sail.ConcurrencyInterfaceV1.Event),
+    P (Sail.ConcurrencyInterfaceV1.PreSail.logEvent e : M Unit)
+  occLabel : ∀ (n : Nat), P (occLabel n : M ChoiceLabel)
+  chooseAt : ∀ (q : Sail.Primitive) (l : ChoiceLabel),
+    P (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect)
+  choose : ∀ (q : Sail.Primitive), P (Sail.ConcurrencyInterfaceV1.PreSail.choose q : M q.reflect)
+  memRead : ∀ {n vasize pa_size : Nat} {ts : Type}
+    (req : Mem_read_request n vasize (BitVec pa_size) ts Arch.arch_ak),
+    P (Sail.ConcurrencyInterfaceV1.PreSail.sail_mem_read req : M _)
+  writeByte : ∀ (a : Nat) (v : BitVec 8),
+    P (Sail.ConcurrencyInterfaceV1.PreSail.writeByte a v : M PUnit)
+  /-- exception handling (`sailTryCatch`: the instruction-level handler of
+  `ExecuteA64`/`ExecuteA32`/`ExecuteT32`) -/
+  tryCatch : ∀ {α : Type} (p : M α) (h : Sail.Error ArmFull.exception → M α), P p → (∀ e, P (h e)) →
+    P (EStateM.tryCatch p h : M α)
 
 end IsaWitness.Std.Kit.Closure
 
@@ -46,7 +69,43 @@ structure ClosedCS (P : ∀ {α : Type}, M α → Prop) : Prop where
   tryCatch : ∀ {α : Type} (p : M α) (h : Sail.Error ArmFull.exception → M α), P p → (∀ e, P (h e)) →
     P (EStateM.tryCatch p h : M α)
 
+/-- The final state of a run, on success or error. -/
+def fin {ε α : Type} : EStateM.Result ε St α → St
+  | .ok _ s => s
+  | .error _ s => s
+
+/-- Every run keeps `choiceState`. Irreducible, so a failed rule attempt never evaluates the
+program. -/
+@[irreducible] def CsKeep {α : Type} (p : M α) : Prop :=
+  ∀ s : St, (fin (p s)).choiceState = s.choiceState
+
 end IsaWitness.Std.Kit.Closure.CS
+
+namespace IsaWitness.Std.Kit.Closure.RL
+open IsaWitness.Std.Kit.Closure (St M)
+
+/-- A program property closed under `pure`, `bind`, `throw` and the Sail library primitives. -/
+structure ClosedRL (sameRegs : Regs → Regs → Prop) (P : ∀ {α : Type}, M α → Prop) : Prop where
+  pure : ∀ {α : Type} (a : α), P (pure a : M α)
+  bind : ∀ {α β : Type} (p : M α) (f : α → M β), P p → (∀ a, P (f a)) → P (p >>= f)
+  throw : ∀ {α : Type} (e : Sail.Error ArmFull.exception), P (EStateM.throw e : M α)
+  readReg : ∀ {α : Type} (r : RegisterRef ArmFull.Regs α),
+    (∀ a b, sameRegs a b → r.get a = r.get b) →
+    P (readReg r : M α)
+  logEvent : ∀ (e : Sail.ConcurrencyInterfaceV1.Event),
+    P (Sail.ConcurrencyInterfaceV1.PreSail.logEvent e : M Unit)
+  occLabel : ∀ (n : Nat), P (occLabel n : M ChoiceLabel)
+  chooseAt : ∀ (q : Sail.Primitive) (l : ChoiceLabel),
+    P (Sail.ConcurrencyInterfaceV1.PreSail.chooseAt q l : M q.reflect)
+  choose : ∀ (q : Sail.Primitive), P (Sail.ConcurrencyInterfaceV1.PreSail.choose q : M q.reflect)
+  writeByte : ∀ (a : Nat) (v : BitVec 8),
+    P (Sail.ConcurrencyInterfaceV1.PreSail.writeByte a v : M PUnit)
+  /-- exception handling (`sailTryCatch`: the instruction-level handler of
+  `ExecuteA64`/`ExecuteA32`/`ExecuteT32`) -/
+  tryCatch : ∀ {α : Type} (p : M α) (h : Sail.Error ArmFull.exception → M α), P p → (∀ e, P (h e)) →
+    P (EStateM.tryCatch p h : M α)
+
+end IsaWitness.Std.Kit.Closure.RL
 
 namespace IsaWitness.Std.Kit.Closure.WKeep
 open IsaWitness.Std.Kit.Closure (St M)
@@ -63,6 +122,9 @@ def mapFin {ε α : Type} (f : St → St) : EStateM.Result ε St α → EStateM.
 program. -/
 @[irreducible] def WKeep {τ : Type} (R : RegisterRef Regs τ) {α : Type} (p : M α) : Prop :=
   ∀ (v : τ) (s : St), p (W R v s) = mapFin (W R v) (p s)
+
+/-- Register files related by one write to `R`. -/
+def sameRegs {τ : Type} (R : RegisterRef Regs τ) (a b : Regs) : Prop := ∃ v, b = R.set v a
 
 end IsaWitness.Std.Kit.Closure.WKeep
 
@@ -85,6 +147,21 @@ def Runs {α : Type} (start : St → Prop) (normal : α → St → Prop)
 /-- The action can only finish normally or raise a modelled architectural exception. -/
 @[irreducible] def UserOnly {α : Type} (action : SailM α) : Prop :=
   Runs (fun _ => True) (fun _ _ => True) (fun _ _ => True) action
+
+/-- Every byte read is backed by the memory actually used by this action. -/
+def ReadBacked (size address : Nat) (state : St) : Prop :=
+  ∀ i, i < size → ∃ byte, state.mem.get? (address + i) = some byte
+
+/-- Public here (private in the pinned v10 file): `SafeME`'s exposed body names it. -/
+def safeEarlyResult {ε α : Type} : Except (Sail.Error exception ⊕ ε) α → St → Prop
+  | .error (.inl (.User _)), _ => True
+  | .error (.inl _), _ => False
+  | _, _ => True
+
+/-- A Sail early-return block may carry an error in `ExceptT`'s value. A lifted model error is
+excluded before the block is lowered, as well as a direct model error from its state monad. -/
+def SafeME {ε α : Type} (action : SailME ε α) : Prop :=
+  Runs (fun _ => True) safeEarlyResult (fun _ _ => True) (ExceptT.run action)
 
 end IsaWitness.Std.Kit.Closure.UserOnly
 
