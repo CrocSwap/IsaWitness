@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Base.Interface.Classify
+public import IsaWitness.Base.Interface.FormValid
 public import IsaWitness.Base.Interface.FormSchema
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.Base.Interface.MemCall
@@ -409,28 +410,3 @@ exception. -/
 
 end IsaWitness.Std.Cycle
 
--- source: IsaWitness/Std/Cycle/Kit/Step/Defs/RunOK2.lean
-namespace IsaWitness.Std
-open IsaWitness.Std IsaWitness.Std.UserView
-open IsaWitness.ModelIface.Model
-
-/-- The call-argument condition `Q` holds at every call, under the guard the path to it establishes:
-a `peek` fixes the value read, a `test` records which branch was taken (as: some state with
-these registers takes it), and a register update forgets the guard; after a call the guard is
-the exact post-state of a run of the call returning `v` from a guarded state (so after an
-always-erroring call it is `False`). Draw steps keep it (they keep the registers). -/
-@[expose] def Prog.CallArgs (Q : ∀ {α : Type}, State → Call α → Prop) : (Regs → Prop) → Prog → Prop
-  | _, .done => True
-  | G, .setRegs g _ k => Prog.CallArgs Q (fun r => ∃ s : State, G s.regs ∧ r = g s s.regs) k
-  | G, .bump _ k => Prog.CallArgs Q G k
-  | G, .skip _ k => Prog.CallArgs Q G k
-  | G, .peek f k => ∀ v, Prog.CallArgs Q (fun r => G r ∧ f r = v) (k v)
-  | G, .choose _ _ k => ∀ v, Prog.CallArgs Q G (k v)
-  | G, .test c t e =>
-      Prog.CallArgs Q (fun r => G r ∧ ∃ s : State, s.regs = r ∧ c s = true) t ∧
-        Prog.CallArgs Q (fun r => G r ∧ ∃ s : State, s.regs = r ∧ c s = false) e
-  | G, .call c k => (∀ s, G s.regs → Q s (c s)) ∧
-      ∀ v, Prog.CallArgs Q (fun r => ∃ s t, G s.regs ∧ (c s).run s = .ok v t ∧ t.regs = r) (k v)
-  | _, .raise _ => True
-
-end IsaWitness.Std
