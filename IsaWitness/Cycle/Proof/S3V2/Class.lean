@@ -447,7 +447,6 @@ v10 theorem statement, verbatim (its `S3V2F` def). -/
 class _root_.IsaWitness.Cycle.Proof.S3V2Top.Leaves : Prop where
   prog_runOK_execInv : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.prog_runOK_execInv
   raiseOK2_untaken : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.raiseOK2_untaken
-  classifyAbove_sound : _root_.IsaWitness.Std.Cycle.S3V2F.classifyAbove_sound
   dcByVa_sysLeafOK : _root_.IsaWitness.Std.Cycle.Proof.DcVa.S3V2F.dcByVa_sysLeafOK
   exclReadObligationNT : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.exclReadObligationNT
   simdHalvesReadPObligationNT : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.simdHalvesReadPObligationNT
@@ -460,23 +459,14 @@ class _root_.IsaWitness.Cycle.Proof.S3V2Top.Leaves : Prop where
   memSet2SimdHalves_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memSet2SimdHalves_runOK2
   call_runOK2_of_gaps_writeV2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.call_runOK2_of_gaps_writeV2
   prog_runOK_execInvTS_sets : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.prog_runOK_execInvTS_sets
-  censusWrites_eq_taken : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.censusWrites_eq_taken
-  censusWritesNC_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.censusWritesNC_gap
+  censusDataLocs_eq : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.censusDataLocs_eq
+  s3DataLocs_eq : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.s3DataLocs_eq
   el3Traps_of_gapFp : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.el3Traps_of_gapFp
   hintEsbCall_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.hintEsbCall_runOK2
   esbFacts_of_runR : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.esbFacts_of_runR
-  callTaken_el0_execW : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.callTaken_el0_execW
   execInvW_featureAt_eq : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.execInvW_featureAt_eq
-  mem_execWritesFp_of_mem : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.mem_execWritesFp_of_mem
-  see_mem_execWritesFp : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.see_mem_execWritesFp
-  monitor_mem_callWrites : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.monitor_mem_callWrites
-  profile_mem_callWrites : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.profile_mem_callWrites
-  rc_mem_callWrites : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.rc_mem_callWrites
   callT_runOK2_of_gaps : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.callT_runOK2_of_gaps
   timedWait_runOK2_el3 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.timedWait_runOK2_el3
-  waitState_mem_callWrites : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.waitState_mem_callWrites
-  s3_decodeExecute_of_classify :
-      _root_.IsaWitness.Std.Cycle.Proof.S3V2F.s3_decodeExecute_of_classify
   prog_runOK_execInvTS : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.prog_runOK_execInvTS
   runOK2_weaken_taken : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.runOK2_weaken_taken
   sys_writePState_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.SysGen.S3V2F.sys_writePState_runOK2
@@ -495,30 +485,16 @@ class _root_.IsaWitness.Cycle.Proof.S3V2Top.Leaves : Prop where
       _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memWritePPremise_of_writePQ_any
   memWrite_runOK2_of_writeV2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memWrite_runOK2_of_writeV2
   userSysOtherCalls_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.userSysOtherCalls_gap
-  noDefect_of_callScope : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.noDefect_of_callScope
   writePStateRes_proved : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.writePStateRes_proved
   landScopeQImp_of : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.landScopeQImp_of
-  landScopeQ357_of_S : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.landScopeQ357_of_S
   writePO_absurdV2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.writePO_absurdV2
   excTakenDone_of_insert_see : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.excTakenDone_of_insert_see
   exceptionOutcomeTaken_mono : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.exceptionOutcomeTaken_mono
-  cycleExecReady_iff : _root_.IsaWitness.Std.UserView.S3V2F.cycleExecReady_iff
-  earlyEndDone_iff : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.earlyEndDone_iff
   earlyEndDone_of_execW : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.earlyEndDone_of_execW
-  classify_of_word : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.classify_of_word
-  execHandler_taken : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.execHandler_taken
   topLevel_eq : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.topLevel_eq
-  topLevel_of_body : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.topLevel_of_body
-  userBody_err : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.userBody_err
-  userBody_err_err : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.userBody_err_err
-  topLevel_of_body_taken : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.topLevel_of_body_taken
-  userBody_ok : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.userBody_ok
-  decodeExecute_retry_eq : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.decodeExecute_retry_eq
-  taken_of_kind : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.taken_of_kind
   retire_of_ready : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.retire_of_ready
   retryRun : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.retryRun
   undefined_entryV2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.undefined_entryV2
-  thisInstrA64_iff : _root_.IsaWitness.Std.UserView.S3V2F.thisInstrA64_iff
 
 /-- OPEN leaves of the v10 S3 V2 top (D586/D664) that mention the canonical inventory `canon`. -/
 class _root_.IsaWitness.Cycle.Proof.S3V2Top.Facts (canon : InventoryWitnesses) : Prop where
