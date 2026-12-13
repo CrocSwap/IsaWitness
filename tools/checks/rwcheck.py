@@ -611,8 +611,8 @@ def land_build(worktree, sha, v):
         for cmd in (["lake", "-d", "model", "build"], ["lake", "build"]):
             w.write(f"$ {' '.join(cmd)}\n")
             w.flush()
-            proc = subprocess.Popen(cmd, cwd=worktree, stdout=w, stderr=subprocess.STDOUT,
-                                    env={**os.environ, "LEAN_NUM_THREADS": "1"})      # one lean = one core
+            env = {k: x for k, x in os.environ.items() if k != "LEAN_NUM_THREADS"}   # Lake's job pool = all cores;
+            proc = subprocess.Popen(cmd, cwd=worktree, stdout=w, stderr=subprocess.STDOUT, env=env)  # lean gets -j1
             pin_and_watch(proc, parts, placed, os.path.realpath(worktree))
             if proc.returncode != 0:
                 v["C4 module-time"].append(f"`{' '.join(cmd)}` failed (rc {proc.returncode}); see {log}")
