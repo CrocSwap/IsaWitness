@@ -56,8 +56,8 @@ end Forms.Extract.Extr
 def Forms.Extract.Extr.operands :
     Forms.Extract.Extr.Fields → Forms.Extract.Operands :=
   fun (x :
-      Forms.Extract.Extr.Fields) => { sf := x.sf, N := x.N, lsb := x.imms, Rd := x.Rd, Rn :=
-          x.Rn, Rm := x.Rm }
+      Forms.Extract.Extr.Fields) =>
+    { sf := x.sf, N := x.N, lsb := x.imms, Rd := x.Rd, Rn := x.Rn, Rm := x.Rm }
 
 def Forms.Extract.bad :
     Forms.Extract.Operands → Bool :=

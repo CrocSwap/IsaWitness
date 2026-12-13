@@ -660,8 +660,9 @@ def Forms.System.dmbCall :
     BitVec 4 → Call Unit :=
   fun (crm : BitVec 4) =>
     match Forms.System.dmbParts crm with
-    | (domain, types) => Call.barrier (Model.Barrier.Barrier_DMB { domain := domain, types :=
-        types, nXS := false })
+    | (domain, types) =>
+      Call.barrier
+        (Model.Barrier.Barrier_DMB { domain := domain, types := types, nXS := false })
 
 namespace Forms.System
 theorem markCompatible_reads {reads : List Loc} {body : Prog} (bti : Bool)
