@@ -15,6 +15,7 @@ set_option autoImplicit false
 namespace IsaWitness.Std.LdstKit
 
 @[expose]
-def registerShift (size : VectorTransferSize) (scaled : Bool) : Nat := if scaled then size.scale else 0
+def registerShift (size : VectorTransferSize) (scaled : Bool) : Nat :=
+  if scaled then size.scale else 0
 
 end IsaWitness.Std.LdstKit

@@ -6,9 +6,9 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDF
 
 @[expose] public section
 
-/-! [F] (D726) The signed-immediate SIMD/FP addressing mode of v10 `Kit/LoadStore/SIMDFPImmediate/Defs`,
-verbatim: `VectorImmediateMode` and its four selectors (definitions only, rule C7). The programs and
-models of that v10 module stay in Core.P. -/
+/-! [F] (D726) The signed-immediate SIMD/FP addressing mode of v10
+`Kit/LoadStore/SIMDFPImmediate/Defs`, verbatim: `VectorImmediateMode` and its four selectors
+(definitions only, rule C7). The programs and models of that v10 module stay in Core.P. -/
 set_option autoImplicit false
 
 namespace IsaWitness.Std.LdstKit

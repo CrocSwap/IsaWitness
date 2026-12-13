@@ -69,3 +69,11 @@ ArmFull.Regs.ref_Signal
 ArmFull.Functions.HighestSetBit
 # ct-1 07:32Z: every Feature constructor (FEAT_*)
 ArmFull.Feature.*
+# cycle-design 16:16Z/16:17Z (D751): Cycle [F] S3.Calls + S6 EntryCtx
+ArmFull.Functions._get_SCR_EL3_Type_TWI
+ArmFull.Functions._get_SCR_EL3_Type_TWE
+ArmFull.Functions._get_SCR_EL3_Type_API
+ArmFull.PSTATEField
+ArmFull.PSTATEField.*
+ArmFull.Functions.HaveTME
+ArmFull.Functions.SecurityStateAtEL
