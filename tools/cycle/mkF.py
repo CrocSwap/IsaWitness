@@ -153,9 +153,18 @@ CALLS_EXT = ["IsaWitness.Base.Interface.Features", "IsaWitness.Base.Interface.Me
              MD + "Arch.Memory.Defs.MemPlanStmt", MD + "Arch.SysTableFpModel.Defs"]
 D623E = {"Vocab": [("  | G, .setRegs g _ _ k =>", "  | G, .setRegs g _ k =>")],
          "S3.Calls": [("  | .setRegs _ fp _ k =>", "  | .setRegs _ fp k =>")]}
-EXT = {"Vocab": [BASE_CLASSIFY], "S7": [DECODE_NONINV], "S3.Calls": CALLS_EXT}
+# NEW (in-tree trial vs rewrite 5f405c8): the Base [F] modules Vocab names, plus the model re-export (D592), which
+# replaces CycleDeps in tree mode. In check mode these all come from CycleDeps (v10cold).
+MODEL_IFACE = "IsaWitness.ModelIface.Core.Interface.Model"
+VOCAB_EXT = [BASE_CLASSIFY] + ["IsaWitness.Base.Interface." + b for b in
+                               ["FormSchema", "Features", "MemCall", "Readiness", "ReadinessCycle", "Regime"]]
+# Arch [F] homes of the rest (runtime-arch, arch fc232201c49; not landed yet).
+VOCAB_ARCH = ["IsaWitness.Arch.Interface." + a for a in
+              ["Translate.Spec", "Translate.Equiv", "Translate.View", "Memory.Store", "Exception.Iesb",
+               "Exception.Entry", "Debug"]]
+EXT = {"Vocab": VOCAB_EXT + VOCAB_ARCH + [MODEL_IFACE], "S7": [DECODE_NONINV], "S3.Calls": CALLS_EXT}
 CHECK_SHIM = {DECODE_NONINV: "DecodeShim.NonInventory", BASE_CLASSIFY: "BaseShim.Classify",
-              **{e: None for e in CALLS_EXT}}
+              **{e: None for e in CALLS_EXT}, **{e: None for e in VOCAB_EXT[1:] + VOCAB_ARCH}, MODEL_IFACE: "CycleDeps"}
 DEPS = {"NonInventory": [], "Vocab": [], "S3.Calls": ["Outcome"], "Outcome": ["Vocab"], "S3.Hyp": ["Outcome"], "S3.Scope": ["S3.Hyp"], "S3.V2": ["S3.Scope"],
         "S4": ["Outcome"], "S5": ["Vocab"], "S6": ["Outcome"], "S7": ["Outcome"]}
 secs = {f: sections(f) for f in {"cycle-s3-s7.lean.txt", "s3-scoped-v2.lean.txt", "vocabulary.lean.txt"}}
@@ -219,7 +228,7 @@ for mod in ORDER:
     ext = [(CHECK_SHIM[e] if PREFIX != TREE else e) for e in EXT.get(mod, [])]
     ext = [e for e in ext if e]
     imps = "\n".join([f"public import {PREFIX}.{d}" for d in DEPS[mod]] + [f"public import {e}" for e in ext]
-                     + ([] if DEPS[mod] else ["public import CycleDeps"]))
+                     + ([] if DEPS[mod] or mod in EXT else ["public import CycleDeps"]))
     txt = (f"/-\nCopyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.\n-/\n"
            f"module\n{imps}\n{PRE.get(mod, '')}\n@[expose] public section\n\n/-! # Cycle.{mod}: foundational (statements only; text verbatim from the\n"
            f"signed-statement reference set, theorems restated as `Prop`s). -/\n\nset_option autoImplicit false\n\n"

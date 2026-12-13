@@ -3,7 +3,20 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Base.Interface.Classify
-public import CycleDeps
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.ReadinessCycle
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.Arch.Interface.Translate.Spec
+public import IsaWitness.Arch.Interface.Translate.Equiv
+public import IsaWitness.Arch.Interface.Translate.View
+public import IsaWitness.Arch.Interface.Memory.Store
+public import IsaWitness.Arch.Interface.Exception.Iesb
+public import IsaWitness.Arch.Interface.Exception.Entry
+public import IsaWitness.Arch.Interface.Debug
+public import IsaWitness.ModelIface.Core.Interface.Model
 
 @[expose] public section
 
