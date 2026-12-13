@@ -1,0 +1,4 @@
+IsaWitness.Std.Model.Closure.Core.Defs	IsaWitness.ModelIface.Core.Interface.S1
+IsaWitness.Std.Model.Closure.CSKeep.Defs	IsaWitness.ModelIface.Core.Interface.S1
+IsaWitness.Std.Model.Closure.UserOnly.Contracts.Defs	IsaWitness.ModelIface.Core.Interface.S1
+IsaWitness.Std.Model.Closure.UserOnly.Primitives.Defs	IsaWitness.ModelIface.Core.Interface.S1
