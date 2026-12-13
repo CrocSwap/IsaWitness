@@ -22,6 +22,7 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Model.BtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
 public import IsaWitness.ModelIface.Step.Shims
