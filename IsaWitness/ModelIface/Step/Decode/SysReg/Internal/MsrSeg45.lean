@@ -17,12 +17,8 @@ open IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.Std.Kit.Closure
 
 namespace IsaWitness.Std.UserView.Decode
-set_option autoImplicit false
-set_option maxHeartbeats 8000000
-set_option maxRecDepth 20000
-set_option Elab.async false
 
-#replay_table ka_el0 [
+#replay_table ka_p0 [
   (IsaWitness.Std.UserView.Decode.KAAuto.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg4,
     #[5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7,
       5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7,
@@ -696,10 +692,14 @@ set_option Elab.async false
     #[3, 1, 4, 9, 1, 4, 61, 1, 4, 9, 1, 4, 9, 1, 4, 9, 1, 4, 9, 1, 5, 12]),
   (IsaWitness.Std.UserView.Decode.KAAuto.ArmFull.Functions.ZCR_EL3_SysRegWrite_8b6f2f3c0ab9da70,
     #[3, 1, 4, 9, 1, 5, 12])]
+set_option autoImplicit false
+set_option maxHeartbeats 8000000
+set_option maxRecDepth 20000
+set_option Elab.async false
 
 open Lean Elab Command in
 elab "#ka_msr_msrseg45" : command => do
-  let script ← `(Parser.Tactic.tacticSeq| ka_el0_replay)
+  let script ← `(Parser.Tactic.tacticSeq| ka_replay_with [] [])
   let names : Array Name := #[
     `ArmFull.Functions.AFSR1_EL3_SysRegWrite_9124b1facd539906,
     `ArmFull.Functions.AMAIR2_EL3_SysRegWrite_2519753087e4450a,
@@ -899,14 +899,14 @@ theorem KAAuto.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg4
     KeepsA64EL0
         (_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg4 el op0 op1 CRn op2 CRm t) := by
   unfold _root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg4
-  ka_el0_replay
+  ka_replay_with [] []
 theorem KAAuto.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg5
     (el : BitVec 2) (op0 : BitVec 2) (op1 : BitVec 3) (CRn : BitVec 4) (op2 : BitVec 3)
     (CRm : BitVec 4) (t : Int) :
     KeepsA64EL0
         (_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg5 el op0 op1 CRn op2 CRm t) := by
   unfold _root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg5
-  ka_el0_replay
+  ka_replay_with [] []
 
 end IsaWitness.Std.UserView.Decode
 end

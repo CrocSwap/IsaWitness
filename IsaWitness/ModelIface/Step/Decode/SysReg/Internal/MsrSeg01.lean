@@ -17,12 +17,8 @@ open IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.Std.Kit.Closure
 
 namespace IsaWitness.Std.UserView.Decode
-set_option autoImplicit false
-set_option maxHeartbeats 8000000
-set_option maxRecDepth 20000
-set_option Elab.async false
 
-#replay_table ka_el0 [
+#replay_table ka_p0 [
   (IsaWitness.Std.UserView.Decode.KAAuto.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg0,
     #[5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7,
       5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7, 5, 4, 61, 7,
@@ -888,10 +884,14 @@ set_option Elab.async false
     #[3, 1, 4, 9, 1, 4, 9, 1, 5, 12]),
   (IsaWitness.Std.UserView.Decode.KAAuto.ArmFull.Functions.VTCR_EL2_SysRegWrite_087e5f2e2721566e,
     #[3, 1, 4, 9, 1, 5, 12])]
+set_option autoImplicit false
+set_option maxHeartbeats 8000000
+set_option maxRecDepth 20000
+set_option Elab.async false
 
 open Lean Elab Command in
 elab "#ka_msr_msrseg01" : command => do
-  let script ← `(Parser.Tactic.tacticSeq| ka_el0_replay)
+  let script ← `(Parser.Tactic.tacticSeq| ka_replay_with [] [])
   let names : Array Name := #[
     `ArmFull.Functions.ACCDATA_EL1_SysRegWrite_8e0ffec0877851f7,
     `ArmFull.Functions.ACTLR_EL2_SysRegWrite_55fae67ae0a6faf2,
@@ -1091,14 +1091,14 @@ theorem KAAuto.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg0
     KeepsA64EL0
         (_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg0 el op0 op1 CRn op2 CRm t) := by
   unfold _root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg0
-  ka_el0_replay
+  ka_replay_with [] []
 theorem KAAuto.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg1
     (el : BitVec 2) (op0 : BitVec 2) (op1 : BitVec 3) (CRn : BitVec 4) (op2 : BitVec 3)
     (CRm : BitVec 4) (t : Int) :
     KeepsA64EL0
         (_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg1 el op0 op1 CRn op2 CRm t) := by
   unfold _root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg1
-  ka_el0_replay
+  ka_replay_with [] []
 
 end IsaWitness.Std.UserView.Decode
 end

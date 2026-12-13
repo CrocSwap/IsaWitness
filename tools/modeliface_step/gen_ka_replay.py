@@ -2,13 +2,18 @@
 """Porting tool (D691, D713): the KA (`KeepsA64EL0`) propGen modules on `replay_named`.
 
   gen_ka_replay.py lib [step|v10]      write KaReplay (KAREPLAY_OUT, default its Step path)
-  gen_ka_replay.py rec MOD OUT         the v10 module with its scripts recording (generator step)
+  gen_ka_replay.py rec MOD OUT         the v10 module with its scripts recording (porting step)
   gen_ka_replay.py rep MOD LOG OUT     the v10 module replaying the tables recorded in LOG
   gen_ka_replay.py emit REPO LOGDIR [ONLY]   port surge-program-a's KA modules into REPO (Step paths)
 
-The KA step is v10's `ka_step_no_unfold` (A64EL0), flattened into one list of alternatives. A family
-appends alternatives to it (`ka_el0_split`: SeeRetry's `repeat' (first | ka_step_no_unfold | split)`),
-so the fast-rule indices are the same in every family.
+The KA step is v10's `ka_step_no_unfold` (A64EL0), flattened into one list of alternatives. A module's
+script `repeat' (first | p.. | ka_step_no_unfold | q..)` (or `ka_steps_no_unfold`, with no p, q)
+becomes `ka_replay_with [p..] [q..]`: the module's own alternatives stay in the module, where the
+lemmas they cite are. The fast-rule table `ka_p<n>` is the KA one shifted past n alternatives in front.
+
+Scripts converted: every propGenNames `let script`, and a hand theorem's script when it is the one KA
+script of its declaration and runs once (no `<;>`, `·`, match arms or `all_goals` in the declaration):
+`replay_named` keys by declaration, one script each.
 """
 import os
 import re
@@ -22,13 +27,8 @@ OUT_LIB = os.environ.get("KAREPLAY_OUT", "IsaWitness/ModelIface/Step/Decode/Outc
 LIB_MOD = "IsaWitness.ModelIface.Step.Decode.Outcome.Internal.KaReplay"
 A64 = "UserView.Decode.Outcome.Internal.A64EL0"
 NS = "IsaWitness.Std.UserView.Decode"
-
-# family -> (alternatives appended to ka_step_no_unfold, the v10 script it replaces)
-FAMILIES = {
-    "ka_el0": ([], "ka_steps_no_unfold"),
-    "ka_el0_split": (["split"], "repeat' (first | ka_step_no_unfold | split)"),
-}
-# fast rules: (index, head or None for bind, lemma); each index is checked against its alternative
+MAX_PRE = 4           # fast-rule tables ka_p0 .. ka_p<MAX_PRE>
+# fast rules: (index, head or None for bind, lemma, the alternative it stands for: checked)
 FAST = [(4, None, "ka_bind", "(ev_head Bind.bind; refine ka_bind ?_ (fun _ => ?_))"),
         (7, "Pure.pure", "ka_pure", "(ev_head Pure.pure; exact ka_pure _)"),
         (9, "ArmFull.readReg", "ka_read", "(ev_head ArmFull.readReg; exact ka_read _)"),
@@ -56,6 +56,21 @@ def ka_alts():
     return alts
 
 
+def split_top(s, sep="|"):
+    """Split at `sep` outside parentheses/brackets."""
+    parts, depth, cur = [], 0, ""
+    for c in s:
+        depth += c in "(["
+        depth -= c in ")]"
+        if depth == 0 and c == sep:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += c
+    parts.append(cur)
+    return parts
+
+
 def split_first(a, ind=6):
     """`(ev_head h; first | t1 | t2)` too long for one line -> one `| t` per line. A term continued on
     a new line must lie right of `first`'s position, so a plain wrap does not parse; `first` takes its
@@ -64,41 +79,30 @@ def split_first(a, ind=6):
     if len("    (" + a + "),") <= R.LINE_MAX or k < 0:
         return a
     head, rest = a[:k + len("; first")], a[k + len("; first "):]
-    parts, depth, cur = [], 0, ""
-    i = 0
-    while i < len(rest):
-        c = rest[i]
-        depth += c == "("
-        depth -= c == ")"
-        if depth == 0 and rest.startswith(" | ", i):
-            parts.append(cur)
-            cur, i = "", i + 3
-            continue
-        cur += c
-        i += 1
-    parts.append(cur)
-    assert parts[0].startswith("| "), a
-    parts[0] = parts[0][2:]
-    out = head + "".join(f"\n{' ' * ind}| {p}" for p in parts)
+    parts = [p.strip() for p in split_top(rest)]
+    assert parts[0] == "", a
+    out = head + "".join(f"\n{' ' * ind}| {p}" for p in parts[1:])
     assert all(len(l) <= R.LINE_MAX - 2 for l in out.split("\n")), out
     return out
 
 
 def lib(target="step"):
     base = ka_alts()
-    pre = "IsaWitness.Std." if target == "v10" else "IsaWitness.ModelIface.Step."
+    a64 = "IsaWitness.Std." + A64 if target == "v10" else "IsaWitness.ModelIface.Step." + A64.removeprefix("UserView.")
     out = ["/-",
            "Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.",
            "-/",
            "module",
            "public meta import IsaWitness.ModelIface.Core.Tools.Replay",
-           f"public import {pre}{A64.removeprefix('UserView.') if target != 'v10' else A64}",
+           f"public import {a64}",
            "",
            "/-! # Replay of the `KeepsA64EL0` propGen scripts",
            "",
-           "Ported with tools/modeliface_step/gen_ka_replay.py. `<family>_rec` records (porting step),",
-           "`<family>_replay` replays the script `#replay_table` loaded for the declaration. The",
-           f"alternatives are `ka_step_no_unfold`'s {len(base)}, in its order, then the family's own. -/",
+           "Ported with tools/modeliface_step/gen_ka_replay.py. `ka_replay_with [p..] [q..]` replays the",
+           "script `#replay_table` loaded for the declaration over the alternatives `p..`, then the",
+           f"{len(base)} of `ka_step_no_unfold` in its order, then `q..`: v10's",
+           "`repeat' (first | p.. | ka_step_no_unfold | q..)`. `ka_rec_with` records it (porting step).",
+           "The fast-rule table of a script with n alternatives in front is `ka_p<n>`. -/",
            "",
            "open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions",
            "open IsaWitness.Std IsaWitness.Std.UserView",
@@ -108,72 +112,263 @@ def lib(target="step"):
            "public section",
            "",
            "open Lean Meta IsaWitness.Replay in",
-           "/-- Fast paths: `ka_bind`, `ka_pure`, `ka_read`, `ka_throwUser`, built in MetaM. -/",
-           "meta def kaFast : Array FastRule := #["]
+           "/-- Fast paths: `ka_bind`, `ka_pure`, `ka_read`, `ka_throwUser`, built in MetaM; `n`",
+           "alternatives in front. -/",
+           "meta def kaFast (n : Nat) : Array FastRule := #["]
     rules = []
     for k, head, lem, _ in FAST:
         c = f"(mkConstWithFreshMVarLevels ``{NS}.{lem})"
         if head is None:
-            rules.append(f"  FastRule.bind {k} false {c}")
+            rules.append(f"  FastRule.bind ({k} + n) false {c}")
         else:
-            rules.append(f"  {{ idx := {k}, isRun := false, head := ``{head},\n    rule := {c}, goals := [] }}")
+            rules.append(f"  {{ idx := {k} + n, isRun := false, head := ``{head},\n    rule := {c}, goals := [] }}")
     out += [",\n".join(rules) + "]", ""]
-    for fam in FAMILIES:
-        out += [f"meta initialize IsaWitness.Replay.registerFast `{fam} kaFast"]
+    for n in range(MAX_PRE + 1):
+        out += [f"meta initialize IsaWitness.Replay.registerFast `ka_p{n} (kaFast {n})"]
+    altlist = ",\n".join("    (" + split_first(a) + ")" for a in base)
     out += ["",
-            "/-- `ka_rec_budget n [..]`: `rec_named` with the heartbeat limit raised to `n` (thousands) for",
-            "the record step: the record walk saves and restores the state around every alternative. -/",
-            "syntax (name := kaRecBudget)",
-            '  "ka_rec_budget " num " [" sepBy1(tacticSeq, ", ") "]" : tactic',
+            "open Lean Elab Tactic in",
+            "/-- The alternatives of `ka_step_no_unfold`, as syntax of this module. -/",
+            "meta def kaAlts : TacticM (Array Syntax) := do",
+            "  let s ← `(tactic| replay_named [",
+            altlist + "])",
+            "  return s.raw[2].getSepArgs",
+            "",
+            "syntax (name := kaRecWith)",
+            '  "ka_rec_with " "[" sepBy(tacticSeq, ", ") "]" " [" sepBy(tacticSeq, ", ") "]" : tactic',
+            "syntax (name := kaReplayWith)",
+            '  "ka_replay_with " "[" sepBy(tacticSeq, ", ") "]" " [" sepBy(tacticSeq, ", ") "]" : tactic',
             "",
             "open Lean Elab Tactic in",
-            "@[tactic kaRecBudget] meta def evalKaRecBudget : Tactic := fun stx => do",
-            "  let n := stx[1].isNatLit?.getD 0",
-            "  withTheReader Core.Context (fun c => { c with maxHeartbeats := n * 1000 }) do",
+            "/-- The record walk saves and restores the state around every alternative: the porting step",
+            "gets the 1600000 heartbeats of v10's costly propGen functions. -/",
+            "@[tactic kaRecWith] meta def evalKaRecWith : Tactic := fun stx => do",
+            "  let pre := stx[2].getSepArgs",
+            "  let alts := pre ++ (← kaAlts) ++ stx[5].getSepArgs",
+            "  withTheReader Core.Context (fun c => { c with maxHeartbeats := 1600000 * 1000 }) do",
             "    let d ← IsaWitness.Replay.currentDecl",
-            "    let (ks, gs) ← IsaWitness.Replay.record stx[3].getSepArgs .keep",
-            '    logInfo m!"replay_entry ({d}, {IsaWitness.Replay.scriptLit ks})"',
+            "    let (ks, gs) ← IsaWitness.Replay.record alts .keep",
+            '    logInfo m!"replay_entry ka_p{pre.size} ({d}, {IsaWitness.Replay.scriptLit ks})"',
             "    setGoals gs",
-            ""]
-    for fam, (extra, _) in FAMILIES.items():
-        altlist = ",\n".join("    (" + split_first(a) + ")" for a in base + extra)
-        for mode, tac in (("rec", "ka_rec_budget 1600000"), ("replay", "replay_named")):
-            out += [f'macro "{fam}_{mode}" : tactic =>', f"  `(tactic| {tac} [", altlist + "])", ""]
-    out += ["end", f"end {NS}", ""]
+            "",
+            "open Lean Elab Tactic in",
+            "@[tactic kaReplayWith] meta def evalKaReplayWith : Tactic := fun stx => do",
+            "  let alts := stx[2].getSepArgs ++ (← kaAlts) ++ stx[5].getSepArgs",
+            "  evalTactic (Syntax.node .none ``IsaWitness.Replay.replayNamed #[mkAtom \"replay_named \",",
+            "    mkAtom \"[\", mkNullNode (mkSepArray alts (mkAtom \",\")), mkAtom \"]\"])",
+            "",
+            "end", f"end {NS}", ""]
     text = "\n".join(R.wrap_code(l) for l in "\n".join(out).split("\n"))
     os.makedirs(os.path.dirname(OUT_LIB) or ".", exist_ok=True)
     open(OUT_LIB, "w").write(text)
     print(f"{OUT_LIB}: {len(base)} alternatives")
 
 
-SCRIPT = re.compile(r"let script ← `\(Parser\.Tactic\.tacticSeq\| (.*)\)\n")
+# ---- module rewriting
+
+def balanced_end(text, i):
+    """Index just past the parenthesis closing the one opened at text[i] == '('."""
+    depth = 0
+    for j in range(i, len(text)):
+        depth += text[j] == "("
+        depth -= text[j] == ")"
+        if depth == 0:
+            return j + 1
+    raise ValueError("unbalanced")
 
 
-def family_of(text):
-    m = SCRIPT.search(text)
+def as_with(script):
+    """A KA script -> (pre, post) alternatives, or None if it is not one."""
+    s = " ".join(script.split())
+    if s == "ka_steps_no_unfold":
+        return [], []
+    m = re.fullmatch(r"repeat' \(first (\|.*)\)", s)
     if not m:
         return None
-    for fam, (_, orig) in FAMILIES.items():
-        if m.group(1) == orig:
-            return fam
-    raise SystemExit(f"unknown KA script {m.group(1)!r}")
+    alts = [a.strip() for a in split_top(m.group(1))][1:]
+    if alts.count("ka_step_no_unfold") != 1:
+        return None
+    k = alts.index("ka_step_no_unfold")
+    return alts[:k], alts[k + 1:]
 
 
-def rewrite(text, fam, mode, target="v10"):
-    """The script of propGenNames and of the hand theorems -> the family's rec/replay tactic."""
-    tac = f"{fam}_{mode}"
-    orig = FAMILIES[fam][1]
-    text = SCRIPT.sub(lambda m: f"let script ← `(Parser.Tactic.tacticSeq| {tac})\n", text, count=1)
-    text = re.sub(rf"^(\s+){re.escape(orig)}$", rf"\1{tac}", text, flags=re.M)
+def with_text(pre, post, mode, ind):
+    paren = [a if a.startswith("(") and balanced_end(a, 0) == len(a) else f"({a})" for a in pre + post]
+    p, q = paren[:len(pre)], paren[len(pre):]
+    one = f"ka_{mode}_with [{', '.join(p)}] [{', '.join(q)}]"
+    if ind + len(one) <= R.LINE_MAX - 2:
+        return one
+    sp = " " * (ind + 4)
+    return f"ka_{mode}_with\n{sp}[{', '.join(p)}]\n{sp}[{', '.join(q)}]"
+
+
+ELAB_SCRIPT = re.compile(r"let script ← `\((?:Lean\.)?Parser\.Tactic\.tacticSeq\| ")
+HAND = re.compile(r"ka_steps_no_unfold\b|repeat' \(first\b")
+DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected )?(?:theorem|lemma|def|elab|macro|open|#|/--|/-!|"
+                  r"namespace|end\b|section|set_option)", re.M)
+MULTI = re.compile(r"<;>|·|^\s*\| |\ball_goals\b|\bany_goals\b|^\s*case |^\s*next\b", re.M)
+
+
+def convert(text, mode):
+    """Rewrite the KA scripts of a module (see the module doc). Returns (text, elab, hand, kept)."""
+    out, pos = [], 0
+    n_elab = n_hand = kept = 0
+    for m in ELAB_SCRIPT.finditer(text):
+        open_ = text.rindex("(", 0, m.end())
+        end = balanced_end(text, open_)
+        script = text[m.end():end - 1]
+        pw = as_with(script)
+        if pw is None:
+            raise SystemExit(f"unknown propGen script {script!r}")
+        out.append(text[pos:m.end()] + with_text(*pw, mode, 4) + ")")
+        pos = end
+        n_elab += 1
+    out.append(text[pos:])
+    text = "".join(out)
+    starts = [m.start() for m in DECL.finditer(text)] + [len(text)]
+    res, last = [], 0
+    for a, b in zip(starts, starts[1:]):
+        chunk = text[a:b]
+        if not re.match(r"(?:@\[[^\]]*\]\s*)?(?:private |protected )?(?:theorem|lemma)\b", chunk):
+            continue
+        hits = []
+        for h in HAND.finditer(chunk):
+            if h.group(0).startswith("repeat"):
+                e = balanced_end(chunk, chunk.index("(", h.start()))
+            else:
+                e = h.end()
+            pw = as_with(chunk[h.start():e])
+            if pw is not None:
+                hits.append((h.start(), e, pw))
+        if not hits:
+            continue
+        if len(hits) != 1 or MULTI.search(chunk):
+            kept += len(hits)
+            continue
+        s, e, pw = hits[0]
+        ind = s - (chunk.rfind("\n", 0, s) + 1)
+        res.append(text[last:a + s] + with_text(*pw, mode, ind))
+        last = a + e
+        n_hand += 1
+    res.append(text[last:])
+    return "".join(res), n_elab, n_hand, kept
+
+
+SHOW01 = re.compile(r"^(\s*)(rcases )?\(show (\w+) = 0#1 ∨ \3 = 1#1 by rcases \3 with ⟨⟨v, hv⟩⟩; match v, hv with "
+                    r"\| 0, _ => exact Or\.inl rfl \| 1, _ => exact Or\.inr rfl\)(.*)$", re.M)
+
+
+def depth_breaks(line, start, opens="([{⟨", closes=")]}⟩"):
+    """Positions of the spaces in line[start:] at bracket depth 0 relative to `start`."""
+    out, d = [], 0
+    for i in range(start, len(line)):
+        c = line[i]
+        d += c in opens
+        d -= c in closes
+        if c == " " and d == 0:
+            out.append(i)
+    return out
+
+
+def wrap_line(line):
+    """C6 for a v10 hand-proof line: break where Lean reads the continuation the same (inside a
+    bracket list, between rcases patterns, between a term's arguments), continuation to the right
+    of the construct's start. Lines with no such place are returned whole (and C6 reports them)."""
+    if len(line) <= R.LINE_MAX or re.fullmatch(r"\s*[\w.«»]+", line):
+        return [line]
+    ind = len(line) - len(line.lstrip())
+    body = line.lstrip()
+    if body.startswith("/--") or body.startswith("--"):
+        k = line.rfind(" ", ind + 4, R.LINE_MAX + 1)
+        return [line[:k]] + wrap_line(" " * (ind + 4) + line[k + 1:])
+    # inside the last bracket list that crosses the limit: break after a comma, align after `[`
+    # (also when the list closes before the limit and what follows it overflows: `simp only [..] at h`
+    # must not break before `h`)
+    for m in reversed(list(re.finditer(r"\[", line[:R.LINE_MAX]))):
+        b = m.start()
+        k = line.rfind(", ", b, R.LINE_MAX - 1)
+        if k > b and "]" not in line[b:k]:
+            return [line[:k + 1]] + wrap_line(" " * (b + 1) + line[k + 2:])
+    # `t1; t2` at depth 0 -> t2 on its own line at the column where the tactic sequence starts
+    if "<;>" not in body:
+        m = re.match(r"\s*(?:\| [^=]*=> |· )?", line)
+        col = m.end()
+        semis = [i for i in range(col, len(line) - 1) if line[i:i + 2] == "; " and
+                 line[col:i].count("(") == line[col:i].count(")") and
+                 line[col:i].count("[") == line[col:i].count("]")]
+        fits = [i for i in semis if i < R.LINE_MAX] or semis[:1]
+        if fits:
+            k = fits[-1]
+            return wrap_line(line[:k]) + wrap_line(" " * col + line[k + 2:])
+    # rcases patterns: break before a ` | `, align at the first pattern
+    m = re.match(r"\s*(?:· )?(?:rcases|obtain) [^()]*? with ", line)
+    if m:
+        k = line.rfind(" | ", m.end(), R.LINE_MAX - 1)
+        if k > 0:
+            return [line[:k]] + wrap_line(" " * m.end() + line[k + 1:])
+    # a term's arguments (`exact f a ..`, a statement line): break at a top-level space
+    if not re.search(r";|=>|\bby\b(?!$)", body.removesuffix(":= by")):
+        start = ind + (len("exact ") if body.startswith("exact ") else 0)
+        ks = [k for k in depth_breaks(line, start) if ind + 8 < k <= R.LINE_MAX]
+        if ks:
+            return [line[:ks[-1]]] + wrap_line(" " * (ind + 4) + line[ks[-1] + 1:])
+    return [line]
+
+
+def wrap_proofs(text):
+    """C6 over the v10 hand proofs of a ported module, before port_module's wrap_long (which breaks
+    the long lines left, at " (": inside a structure instance that does not parse)."""
+    def show01(m):
+        ind, x = m.group(1), m.group(3)
+        head = f"{ind}rcases\n" if m.group(2) else ""
+        ind = ind + "    " if m.group(2) else ind
+        return (f"{head}{ind}(show {x} = 0#1 ∨ {x} = 1#1 by\n{ind}  rcases {x} with ⟨⟨v, hv⟩⟩\n"
+                f"{ind}  match v, hv with\n{ind}  | 0, _ => exact Or.inl rfl\n"
+                f"{ind}  | 1, _ => exact Or.inr rfl){m.group(4)}")
+    text = SHOW01.sub(show01, text)
+    return "\n".join(l for line in text.split("\n") for l in wrap_line(line))
+
+
+def port_wrap(text):
+    """l6-2's wrap_long (gen_step_port, REPO/tools/modeliface_step), so that the v10 rec/rep text has
+    the hand-proof layout of the port."""
+    sys.path.insert(0, os.path.join(os.environ.get("REPO", os.path.expanduser("~/fleet/rw/step-rows")),
+                                    "tools/modeliface_step"))
+    import gen_step_port as gp
+    return gp.wrap_long(text)
+
+
+def add_import(text, target):
     lib_mod = LIB_MOD if target == "step" else "IsaWitness.Std." + A64.rsplit(".", 1)[0] + ".KaReplay"
     last = list(R.IMPORT_LINE.finditer(text))[-1]
     eol = text.index("\n", last.start())
     return text[:eol + 1] + f"import {lib_mod}\n" + text[eol + 1:]
 
 
-def add_table(text, got, fam):
-    k = text.index("open Lean Elab Command in\nelab")
-    return text[:k] + R.table(got, fam) + "\n" + text[k:]
+ENTRY = re.compile(r"replay_entry (ka_p\d+) \(([^,\s]+), #\[([0-9, ]*)\]\)")
+
+
+def entries(log):
+    """{tag: {decl: script}} from a record log."""
+    got = {}
+    for m in ENTRY.finditer(open(log).read()):
+        tag, d, ks = m.group(1), m.group(2), m.group(3).replace(" ", "")
+        for t, g in got.items():
+            if d in g and (t != tag or g[d] != ks):
+                raise SystemExit(f"{d}: two different scripts")
+        got.setdefault(tag, {})[d] = ks
+    return got
+
+
+def add_tables(text, got):
+    """The tables, after the module's first `namespace` line (before any declaration that replays)."""
+    m = re.search(r"^namespace .*\n", text, re.M)
+    tabs = "".join("\n" + R.table(got[t], t) for t in sorted(got))
+    return text[:m.end()] + tabs + text[m.end():]
+
+
+def has_ka(text):
+    return bool(ELAB_SCRIPT.search(text))
 
 
 def src_of(mod):
@@ -204,16 +399,15 @@ def emit(repo, logdir, only=None):
         if r[2] != "surge-program-a" or (sel is not None and r[0] not in sel):
             continue
         src = src_of(r[0])
-        fam = family_of(src)
-        if fam is None:
+        if not has_ka(src):
             continue
         log = os.path.join(logdir, r[0].split(".")[-1] + ".rec.log")
         if not os.path.exists(log):
             missing += 1
             continue
         txt = gp.apply_omits(gp.port_module(src, step_of, imap, unmapped, r[0]), omits.get(r[1], []))
-        txt = gp.wrap_long(rewrite(txt, fam, "replay", target="step"))
-        txt = add_table(txt, R.entries(log), fam)
+        txt = gp.wrap_long(wrap_proofs(convert(add_import(txt, "step"), "replay")[0]))
+        txt = add_tables(txt, entries(log))
         changed += gp.write(gp.mod_path(repo, r[1]), txt, False)
         done += 1
     for t in sorted(unmapped):
@@ -228,17 +422,17 @@ def main():
         lib(sys.argv[2] if len(sys.argv) > 2 else "step")
     elif cmd == "rec":
         mod, out = sys.argv[2], sys.argv[3]
-        src = src_of(mod)
-        fam = family_of(src)
-        open(out, "w").write(rewrite(src, fam, "rec"))
-        print(f"{mod}\t{fam}\trec")
+        txt, e, h, k = convert(add_import(src_of(mod), "v10"), "rec")
+        open(out, "w").write(port_wrap(wrap_proofs(txt)))
+        print(f"{mod}\trec\t{e} propGen scripts\t{h} hand scripts\t{k} kept")
     elif cmd == "rep":
         mod, log, out = sys.argv[2], sys.argv[3], sys.argv[4]
-        src = src_of(mod)
-        fam = family_of(src)
-        got = R.entries(log)
-        open(out, "w").write(add_table(rewrite(src, fam, "replay"), got, fam))
-        print(f"{mod}\t{fam}\t{len(got)} entries\t{sum(len(v.split(',')) for v in got.values())} steps")
+        txt, e, h, k = convert(add_import(src_of(mod), "v10"), "replay")
+        got = entries(log)
+        open(out, "w").write(add_tables(port_wrap(wrap_proofs(txt)), got))
+        n = sum(len(g) for g in got.values())
+        steps = sum(len(v.split(",")) for g in got.values() for v in g.values())
+        print(f"{mod}\t{','.join(sorted(got))}\t{n} entries\t{steps} steps\t{e}+{h} scripts\t{k} kept")
     elif cmd == "emit":
         emit(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None)
     else:
