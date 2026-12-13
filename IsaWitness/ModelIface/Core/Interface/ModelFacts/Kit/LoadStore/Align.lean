@@ -11,7 +11,9 @@ public import IsaWitness.Base.Interface.Regime
 public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Model.BtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MemStep
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.MemStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Align.Defs
 @[expose] public section

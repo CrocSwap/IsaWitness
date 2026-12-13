@@ -9,6 +9,8 @@ public import IsaWitness.ModelIface.Decode.Interface.LdstRouting.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.RangedBtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureGate.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelGen
 public import IsaWitness.Base.Interface.Form
@@ -19,6 +21,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Mpa
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDesc
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescAtomicEL0
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.AccDescAtomicEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Single
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.LoadStore.Single.Tactic
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubShift.Core.Defs
@@ -27,11 +30,15 @@ public import ArmFull
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import Sail.ConcurrencyInterfaceV1
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MemStep
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.MemStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Align.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Single.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Ordered.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.LoadStore.Ordered.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Atomic
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.Atomic
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Exclusive
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.Exclusive
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AtomicReads
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.BigEndian.Defs
 @[expose] public section
