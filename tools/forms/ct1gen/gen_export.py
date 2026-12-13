@@ -160,7 +160,25 @@ for c in ctors:
     L += wrap(f"  | {q(c)}, _, h", f"by cases h; exact {data_of[c]}.writes_ok" if c in data_of else "nomatch h")
 L += ["", "end IsaWitness.Forms", "end", ""]
 open(f"{F}/Table/Writes.lean", "w").write("\n".join(L))
-long = [l for n in ["Raises", "Data", "Draws", "Calls", "Writes"] for l in open(f"{F}/Table/{n}.lean").read().split("\n")
+# Frames dispatch
+fs = set()
+for p in glob.glob(f"{F}/*/Frames*.lean"):
+    fs |= set(re.findall(r"theorem (\S+)\.framesOk :", open(p).read()))
+missing = [d for d in data_of.values() if d not in fs]
+if missing:
+    raise SystemExit(f"no framesOk for {missing[:3]}")
+fmods = sorted({os.path.relpath(p, root)[:-5].replace("/", ".")
+                for p in glob.glob(f"{F}/*/Frames*.lean") if "/Kit/" not in p and "/Table/" not in p})
+L = ["module", "public import IsaWitness.Forms.Table.Data"] + [f"public import {m}" for m in fmods] + [
+    "", "/-! Dispatch of the per-form frame-preservation facts over `Export.data` (gen_export.py, D852). -/",
+    "", "public section"] + hdr
+L += ["open Form in", "theorem Export.framesOk : ∀ (f : Form) (d : FormData f), Export.data f = some d →",
+      "    d.AllProgs (·.FramesOK)"]
+for c in ctors:
+    L += wrap(f"  | {q(c)}, _, h", f"by cases h; exact {data_of[c]}.framesOk" if c in data_of else "nomatch h")
+L += ["", "end IsaWitness.Forms", "end", ""]
+open(f"{F}/Table/Frames.lean", "w").write("\n".join(L))
+long = [l for n in ["Raises", "Data", "Draws", "Calls", "Writes", "Frames"] for l in open(f"{F}/Table/{n}.lean").read().split("\n")
         if len(l) > 100]
 if long:
     raise SystemExit(f"C6: {long[0]}")

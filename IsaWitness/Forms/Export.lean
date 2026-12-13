@@ -4,15 +4,16 @@ public import IsaWitness.Forms.Table.Raises
 public import IsaWitness.Forms.Table.Draws
 public import IsaWitness.Forms.Table.Calls
 public import IsaWitness.Forms.Table.Writes
+public import IsaWitness.Forms.Table.Frames
 
 /-!
 # IsaWitness.Forms.Export: the Forms instance (D852)
 
 `Export.instance : Forms.Api.Instance Q V` over the Forms data table `Export.data`. The `FormValid`
 fields that are proved for every form come from the per-form theorems (`Export.raiseKinds_ok`,
-`Export.raises_ok`, `Export.drawsSafe_ok`, `Export.calls_ok`, `Export.writes_ok`); the others are
-the fields of the class `Open Q V`, the state of the work (D664): each is discharged here as its
-per-form proofs land, and leaves `Open`.
+`Export.raises_ok`, `Export.drawsSafe_ok`, `Export.calls_ok`, `Export.writes_ok`,
+`Export.framesOk`); the others are the fields of the class `Open Q V`, the state of the work
+(D664): each is discharged here as its per-form proofs land, and leaves `Open`.
 -/
 
 @[expose] public noncomputable section
@@ -45,7 +46,6 @@ class Open (Q : ∀ {α : Type}, State → Call α → Prop) (V : Prog → Prop)
   callArgs_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d →
     d.AllProgs (·.CallArgs Q (fun _ => True))
   viewQuiet_ok : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.AllProgs V
-  framesOk : ∀ (f : Form) (d : FormData f), Export.data f = some d → d.AllProgs (·.FramesOK)
 
 /-- The Forms instance: the table `Export.data`, valid given the open fields. -/
 def Export.instance [h : Open Q V] : Api.Instance Q V where
@@ -68,7 +68,7 @@ def Export.instance [h : Open Q V] : Api.Instance Q V where
       drawsSafe_ok := Export.drawsSafe_ok f d hd
       callArgs_ok := h.callArgs_ok f d hd
       viewQuiet_ok := h.viewQuiet_ok f d hd
-      framesOk := h.framesOk f d hd }
+      framesOk := Export.framesOk f d hd }
 
 end IsaWitness.Forms
 end
