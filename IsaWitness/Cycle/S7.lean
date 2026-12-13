@@ -7,8 +7,8 @@ public import IsaWitness.ModelIface.Decode.Interface.NonInventory
 
 @[expose] public section
 
-/-! # Cycle.S7: foundational (statements only; text verbatim from the
-signed-statement reference set, theorems restated as `Prop`s). -/
+/-! # Cycle.S7: foundational (statements only; text verbatim from the signed-statement reference
+set, theorems restated as `Prop`s). -/
 
 set_option autoImplicit false
 
@@ -29,8 +29,8 @@ end IsaWitness.Std.Cycle
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std
 
-/-- **S7b (`classify_complete`, signed amendment B').** Every encoding of a witnessed inventory
-form that avoids the form's reserved cubes classifies, under an inventory that witnesses every form
+/-- **S7b (`classify_complete`, signed amendment B').** Every encoding of a witnessed inventory form
+that avoids the form's reserved cubes classifies, under an inventory that witnesses every form
 outside `Std.Cycle.excludedForms`. -/
 def s7_classify_complete_stmt : Prop :=
   ∀ (inv : InventoryWitnesses)
@@ -48,8 +48,8 @@ open IsaWitness.Std.Forms.AddSubImm
 open IsaWitness.ModelIface.Model
 
 /-- **S7 decoder agreement.** A word classified as `d` decodes, under `__DecodeA64`, to exactly the
-run of `d`'s case program on `d`'s fields, in any state user-ready for `d.form` that satisfies the
-case's context. -/
+run of `d`'s case program on `d`'s fields, in any state user-ready for `d.form` that satisfies
+the case's context. -/
 def s7_classify_decode_agrees_stmt : Prop :=
   ∀ (inv : InventoryWitnesses) (w : BitVec 32) (d : DecodedForm inv)
     (h : classify inv w = some d) (c : Case d.witness.spec.Fields) (hc : c ∈ d.witness.spec.cases)
@@ -64,16 +64,13 @@ namespace IsaWitness.Std.Cycle
 open IsaWitness.ModelIface.Model
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
 
-/-- **S7c (Optional decoder coverage).**
-Any 32-bit word outside the inventory (`classifyForm w = none`) and outside every non-inventory
-decode root whose
-decode guard can pass in `s` (`OutsideInventoryEnabled s.regs w = false`, `Std/Cycle/NonInventory`,
-generated)
-causes Sail's A64 decoder `__DecodeA64` to raise an unallocated/undefined/SEE exception (which
-`__InstructionExecute` converts to `AArch64_UndefinedFault ()`, giving S3 branch (b) `.undefined`).
-Amended by Doug 2026-12-09 (option A, `hscope`): without it the statement is false, e.g. BFCVTN on a
-state with
-FEAT_BF16 decodes and executes. -/
+/-- **S7c (Optional decoder coverage).** Any 32-bit word outside the inventory (`classifyForm w =
+none`) and outside every non-inventory decode root whose decode guard can pass in `s`
+(`OutsideInventoryEnabled s.regs w = false`, `Std/Cycle/NonInventory`, generated) causes Sail's
+A64 decoder `__DecodeA64` to raise an unallocated/undefined/SEE exception (which
+`__InstructionExecute` converts to `AArch64_UndefinedFault ()`, giving S3 branch (b)
+`.undefined`). Amended by Doug 2026-12-09 (option A, `hscope`): without it the statement is
+false, e.g. BFCVTN on a state with FEAT_BF16 decodes and executes. -/
 def s7_decoder_coverage_stmt : Prop :=
   ∀ (w : BitVec 32)
     (hnone : classifyForm w = none)

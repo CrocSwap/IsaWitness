@@ -6,8 +6,8 @@ public import IsaWitness.Cycle.S3.Scope
 
 @[expose] public section
 
-/-! # Cycle.S3.V2: foundational (statements only; text verbatim from the
-signed-statement reference set, theorems restated as `Prop`s). -/
+/-! # Cycle.S3.V2: foundational (statements only; text verbatim from the signed-statement reference
+set, theorems restated as `Prop`s). -/
 
 set_option autoImplicit false
 
@@ -17,8 +17,8 @@ open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView
 open IsaWitness.ModelIface.Model
 
 /-- **AMENDMENT (decision 236)**: for every fetched word, the re-decode target of its first form
-(the first form above
-that form's `SEE` index) is witnessed. Same shape as `S3HypBase.witnessed`. -/
+(the first form above that form's `SEE` index) is witnessed. Same shape as
+`S3HypBase.witnessed`. -/
 def WitnessedRetry (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (acc :
     AccessDescriptor) : Prop :=
   ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,

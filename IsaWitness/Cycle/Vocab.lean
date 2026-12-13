@@ -7,8 +7,7 @@ meta import Lean
 
 open Lean Elab Term Meta in
 /-- Enumerates the constructors of `IsaWitness.Std.Form` (from the old `Cycle.AllForms.Defs`; moves
-to Base or
-Tactics when lane-c/pipeline land it). -/
+to Base or Tactics when lane-c/pipeline land it). -/
 local elab "gen_all_forms%" : term => do
   let .inductInfo info ← getConstInfo ``IsaWitness.Std.Form
     | throwError "expected inductive type IsaWitness.Std.Form"
@@ -20,8 +19,8 @@ local elab "gen_all_forms%" : term => do
 
 @[expose] public section
 
-/-! # Cycle.Vocab: foundational (statements only; text verbatim from the
-signed-statement reference set, theorems restated as `Prop`s). -/
+/-! # Cycle.Vocab: foundational (statements only; text verbatim from the signed-statement reference
+set, theorems restated as `Prop`s). -/
 
 set_option autoImplicit false
 
@@ -45,10 +44,9 @@ open IsaWitness.Std
 open IsaWitness.ModelIface.Model
 
 /-- Candidate software-configured system-register atoms (`Atom` vocabulary) NOT determined by
-`MatchesChipFull`. Every atom is a pure Arm architectural control bit; in Phase 1, each atom kept by
-the
-pilot proof receives a negative control and a satisfiability witness together with `UserReadyCycle`.
--/
+`MatchesChipFull`. Every atom is a pure Arm architectural control bit; in Phase 1, each atom
+kept by the pilot proof receives a negative control and a satisfiability witness together with
+`UserReadyCycle`. -/
 def kernelMaintainedCfgAtoms : Ctx :=
   [ .sys32 ._EDSCR 14 1 0#1,
     .sys32 ._EDSCR 21 1 0#1,
@@ -70,8 +68,7 @@ def kernelMaintainedCfgAtoms : Ctx :=
   ]
 
 /-- `EL0E0pd1` (below) on the registers it reads: the implemented features, SCR_EL3, SCR, HCR_EL2
-(what
-`ELIsInHost(EL0)` reads) and the two TCRs. -/
+(what `ELIsInHost(EL0)` reads) and the two TCRs. -/
 def EL0E0pd1Of (fi : Vector Bool 259) (scr3 hcr tcr1 tcr2 : BitVec 64) (scr : BitVec 32) : Prop :=
   let d : Regs := default
   let r : Regs := { d with
@@ -86,32 +83,22 @@ def EL0E0pd1Of (fi : Vector Bool 259) (scr3 hcr tcr1 tcr2 : BitVec 64) (scr : Bi
       _get_TCR_EL1_Type_E0PD1 tcr1 = 1#1
 
 /-- The kernel denies EL0 access to the upper (TTBR1) VA range: FEAT_E0PD is implemented (without it
-the bit is
-RES0 and the walk ignores it) and `E0PD1 = 1` in the TCR that the EL0 translation regime uses. That
-    is TCR_EL2 when EL0 is in the EL2&0 host regime (`elIsInHost0`, i.e. FEAT_VHE, EL2 enabled,
-HCR_EL2.{E2H,TGE} = 11), and TCR_EL1 otherwise.
+the bit is RES0 and the walk ignores it) and `E0PD1 = 1` in the TCR that the EL0 translation
+regime uses. That is TCR_EL2 when EL0 is in the EL2&0 host regime (`elIsInHost0`, i.e. FEAT_VHE,
+EL2 enabled, HCR_EL2.{E2H,TGE} = 11), and TCR_EL1 otherwise.
 
 Decision 178 (Doug review). `E0PD1` makes every EL0 access to a VA with bit 55 set take a level-0
-    translation fault,
-with no walk and no descriptor update (`Translate.translate`, the `e0pd` arm). That is what retires
-    the VA-range
-straddle scope row (plan item 3.6). Without it, the straddle closer would need facts about the
-    kernel's own TTBR1
-tables. It is the same class as the PMSCR/BRBCR atoms: a control-register value the kernel sets at
-    boot and keeps.
-It is regime-aware rather than an atom because in the EL2&0 host regime the kernel's TCR is TCR_EL2
-    (its TCR_EL1
-writes are redirected there under E2H), and TCR_EL1 then belongs to guests and is not
-    kernel-maintained.
-Evidence on GB10 (measured 2026-12-11, kernel 7.0.0-1019-nvidia, current boot 2026-10-25): the
-    kernel is built
-with CONFIG_ARM64_E0PD=y and its boot log reports 'CPU features: detected: E0PD'; the capability's
-    enable hook
-cpu_enable_e0pd sets TCR_E0PD1 through tcr_el1, which under E2H is TCR_EL2. This is kernel evidence,
-    not a raw TCR
-read. Bit 56 lies outside the measured VHE host TCR mask (`vheTcrMask`); the witness fills it as an
-    unmeasured bit
-(`vheWitnessChoices.tcrUnmeasured`). Decision 178a. -/
+translation fault, with no walk and no descriptor update (`Translate.translate`, the `e0pd` arm).
+That is what retires the VA-range straddle scope row (plan item 3.6). Without it, the straddle
+closer would need facts about the kernel's own TTBR1 tables. It is the same class as the PMSCR/BRBCR
+atoms: a control-register value the kernel sets at boot and keeps. It is regime-aware rather than an
+atom because in the EL2&0 host regime the kernel's TCR is TCR_EL2 (its TCR_EL1 writes are redirected
+there under E2H), and TCR_EL1 then belongs to guests and is not kernel-maintained. Evidence on GB10
+(measured 2026-12-11, kernel 7.0.0-1019-nvidia, current boot 2026-10-25): the kernel is built with
+CONFIG_ARM64_E0PD=y and its boot log reports 'CPU features: detected: E0PD'; the capability's enable
+hook cpu_enable_e0pd sets TCR_E0PD1 through tcr_el1, which under E2H is TCR_EL2. This is kernel
+evidence, not a raw TCR read. Bit 56 lies outside the measured VHE host TCR mask (`vheTcrMask`); the
+witness fills it as an unmeasured bit (`vheWitnessChoices.tcrUnmeasured`). Decision 178a. -/
 def EL0E0pd1 (r : Regs) : Prop :=
   EL0E0pd1Of r.FeatureImpl (r.bank_BitVec_64 .SCR_EL3) (r.bank_BitVec_64 .HCR_EL2) (r.bank_BitVec_64
       .TCR_EL1)
@@ -120,9 +107,8 @@ def EL0E0pd1 (r : Regs) : Prop :=
 
 
 /-- The software-maintained configuration predicate: the atoms that a chip profile
-(`MatchesChipFull`)
-does not determine because privileged software sets them before returning to EL0.
-Also includes the non-debug `EDSCR.STATUS ∈ {1, 2}` condition (`Halted () = false`). -/
+(`MatchesChipFull`) does not determine because privileged software sets them before returning to
+EL0. Also includes the non-debug `EDSCR.STATUS ∈ {1, 2}` condition (`Halted () = false`). -/
 structure KernelMaintainedCfg (r : Regs) : Prop where
   atoms : kernelMaintainedCfgAtoms.Holds r
   edscrNonDebug :
@@ -148,8 +134,7 @@ structure Cfg (s : State) : Prop where
   cycleReady : CycleReady s.regs
 
 /-- `UserReadyCycle s`: `UserReady` without the form-specific `SEE` latch (`seeLt`/`seeGe`), plus
-`Cfg`
-and cycle-boundary invariants (`SEE < 0`, no active TME transaction). -/
+`Cfg` and cycle-boundary invariants (`SEE < 0`, no active TME transaction). -/
 structure UserReadyCycle (s : State) : Prop where
   el0 : s.regs.PSTATE.EL = 0#2
   aarch64 : s.regs.PSTATE.nRW = 0#1
@@ -228,7 +213,7 @@ translation/permission/access-flag fault. -/
 inductive FetchTranslationOutcome (s : State) (pc : BitVec 64) (c : Translate.Cfg) (acc :
     AccessDescriptor) : Prop where
   /-- Mapped and executable: every walk alternative succeeds with a valid PA and 4 present RAM
-  bytes. -/
+bytes. -/
   | mapped
       (inScope : Translate.InScope s pc acc c)
       (memPremises : Mem.Store.MemPremises s)
@@ -267,8 +252,7 @@ noncomputable def endOfInstruction : SailM Unit := do
   if advSS then SSAdvance ()
 
 /-- Postcondition of end-of-instruction bookkeeping (S5) for an A64 instruction (`__ThisInstrEnc =
-__A64`,
-`ShouldAdvanceIT = false`) under `Cfg`. -/
+__A64`, `ShouldAdvanceIT = false`) under `Cfg`. -/
 structure EndOfInstructionPost (s t : State) : Prop where
   pcAdvance :
     t.regs._PC = if Register.__BranchTaken.get s.regs then s.regs._PC else s.regs._PC + 4#64
@@ -283,8 +267,8 @@ structure EndOfInstructionPost (s t : State) : Prop where
   choicePreserved : t.choiceState = s.choiceState
 
 /-- The inventory of proved form witnesses (`Std/Forms`: currently 785/786 complete;
-`fsqrt_float_aarch64_instrs_float_arithmetic_unary` is tracked as a Phase-1 item).
-Partial so the type is inhabited today without any unsatisfiable totality assumption. -/
+`fsqrt_float_aarch64_instrs_float_arithmetic_unary` is tracked as a Phase-1 item). Partial so
+the type is inhabited today without any unsatisfiable totality assumption. -/
 abbrev InventoryWitnesses := (f : Form) → Option (FormWitness f)
 
 /-- The named exclusion from the witnessed inventory (Doug, 2026-12-09, option B): the single form
@@ -294,9 +278,8 @@ abbrev InventoryWitnesses := (f : Form) → Option (FormWitness f)
 Reason: its model pipeline calls `sqrt_real`, and the pinned `SailReal.sqrt?` is partial by design.
 An inexact root raises the Sail-internal `RealInexact` error for every partial lawful carrier
 (`UserView.fsqrt_two_realInexact`, at `Rat` on the operand 2.0), and a `Prog` cannot express that
-error without a `Schema` change. S7b and S3 handle the form through their partial-`inv`
-hypotheses. To be revisited (option A, a `ModelDefect` case for `RealInexact`) after the rest of L1.
--/
+error without a `Schema` change. S7b and S3 handle the form through their partial-`inv` hypotheses.
+To be revisited (option A, a `ModelDefect` case for `RealInexact`) after the rest of L1. -/
 def excludedForms : List Form := [.«fsqrt_float_aarch64_instrs_float_arithmetic_unary»]
 
 /-- A decoded instruction word paired with its inventory form, proved witness, and field value. -/
@@ -311,9 +294,9 @@ structure DecodedForm (inv : InventoryWitnesses) where
 def classifyForm (w : BitVec 32) : Option Form :=
   allForms.find? (fun f => matchesForm f w)
 
-/-- **S7 (Generic word classifier).**
-Scans the `Std.Inventory.Form` table via `classifyForm`, looks up the form's witness in `inv`, and
-extracts the decoded field value using `FormSpec.encode_onto`. Pure L1: words and forms only. -/
+/-- **S7 (Generic word classifier).** Scans the `Std.Inventory.Form` table via `classifyForm`, looks
+up the form's witness in `inv`, and extracts the decoded field value using
+`FormSpec.encode_onto`. Pure L1: words and forms only. -/
 @[expose] noncomputable def classify (inv : InventoryWitnesses) (w : BitVec 32) :
     Option (DecodedForm inv) :=
   match classifyForm w with
@@ -326,8 +309,8 @@ extracts the decoded field value using `FormSpec.encode_onto`. Pure L1: words an
             some ⟨f, W, hinv, Classical.choose (W.spec.encode_onto w hm.1 hm.2)⟩
           else none
 
-/-- Full S6 exception-entry outcome (core `Exception.Iesb.Receipt` plus `FAR_ELx = rec.vaddress`
-for FAR-writing classes). Verbatim from frozen S6/S3 statements. -/
+/-- Full S6 exception-entry outcome (core `Exception.Iesb.Receipt` plus `FAR_ELx = rec.vaddress` for
+FAR-writing classes). Verbatim from frozen S6/S3 statements. -/
 def ExceptionOutcome (cls : ExceptionClass) (s t : State) : Prop :=
   ∃ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64) (off : Int),
     (el = 1#2 ∨ el = 2#2) ∧
@@ -379,14 +362,11 @@ open IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.ModelIface.Model
 
 /-- AMENDMENT (signed by Doug 2026-12-10): internal non-architectural / monitor registers written by
-a
-program's calls on a path before a later call can take an exception (`.setExclusive` writes
+a program's calls on a path before a later call can take an exception (`.setExclusive` writes
 `__ExclusiveMonitorSet` before `LDXR`/`LDXP` loads; `.pac` writes QARMA scratch `RC` before
-`LDRAA`/`LDRAB` loads; `.timedWait` (WFET / WFIT) writes the wait state on normal return: decision
-    165, cleanup
-3.4). Complete across all 35 `CallKind`s: every other call kind either writes no registers on normal
-    return or is
-terminal. -/
+`LDRAA`/`LDRAB` loads; `.timedWait` (WFET / WFIT) writes the wait state on normal return:
+decision 165, cleanup 3.4). Complete across all 35 `CallKind`s: every other call kind either
+writes no registers on normal return or is terminal. -/
 @[expose] def callKindWrites : CallKind → Footprint
   | .setExclusive => [.bBool .«__ExclusiveMonitorSet»]
   | .pac => [.field .RC]
@@ -405,11 +385,9 @@ def callWrites (cs : List CallKind) : Footprint :=
   (cs.flatMap callKindWrites).eraseDups
 
 /-- DECISION (A) (boss 2026-12-11, strictly stronger receipt; for signature in l6-2's batch 2): the
-locations a census
-program may leave changed when it takes an exception: every GPR and Z register, the census data
-    locations, and the
-branch bookkeeping (`_PC`, `Branchtypetaken`, `__BranchTaken`, `BTypeNext`: BTI, decision 159.2).
-    Equal to `S3Exact.s3DataLocs ++ branchLocs`
+locations a census program may leave changed when it takes an exception: every GPR and Z
+register, the census data locations, and the branch bookkeeping (`_PC`, `Branchtypetaken`,
+`__BranchTaken`, `BTypeNext`: BTI, decision 159.2). Equal to `S3Exact.s3DataLocs ++ branchLocs`
 (`S3CensusFp.censusLocs_eq_taken`). -/
 @[expose] def takenLocs : Footprint :=
   ((List.finRange 31).map Loc.gpr ++ (List.finRange 32).map Loc.z ++
@@ -455,14 +433,10 @@ open IsaWitness.Std IsaWitness.Std.UserView
 open IsaWitness.ModelIface.Model
 
 /-- The call-argument condition `Q` holds at every call, under the guard the path to it establishes:
-a `peek`
-fixes the value read, a `test` records which branch was taken (as: some state with these registers
-    takes it), and a
-register update forgets the guard; after a call the guard is the exact post-state of a run of the
-    call returning
-`v` from a guarded state (so after an always-erroring call it is `False`). Draw steps keep it (they
-    keep the
-registers). -/
+a `peek` fixes the value read, a `test` records which branch was taken (as: some state with
+these registers takes it), and a register update forgets the guard; after a call the guard is
+the exact post-state of a run of the call returning `v` from a guarded state (so after an
+always-erroring call it is `False`). Draw steps keep it (they keep the registers). -/
 @[expose] def Prog.CallArgs (Q : ∀ {α : Type}, State → Call α → Prop) : (Regs → Prop) → Prog → Prop
   | _, .done => True
   | G, .setRegs g _ _ k => Prog.CallArgs Q (fun r => ∃ s : State, G s.regs ∧ r = g s s.regs) k

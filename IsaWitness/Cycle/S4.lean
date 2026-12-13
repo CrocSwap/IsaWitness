@@ -6,8 +6,8 @@ public import IsaWitness.Cycle.Outcome
 
 @[expose] public section
 
-/-! # Cycle.S4: foundational (statements only; text verbatim from the
-signed-statement reference set, theorems restated as `Prop`s). -/
+/-! # Cycle.S4: foundational (statements only; text verbatim from the signed-statement reference
+set, theorems restated as `Prop`s). -/
 
 set_option autoImplicit false
 
@@ -20,8 +20,8 @@ open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.
 inductive FetchOutcome (s : State) (pc : BitVec 64) (c : Translate.Cfg) (acc : AccessDescriptor) :
     Prop where
   /-- Translation succeeded: returns `(.__A64, w)` where `w` is the 4-byte little-endian word at the
-  translated PA, descriptor updates (if any) are applied to `t.mem`, and `InGuardedPage` records
-  `g`. -/
+translated PA, descriptor updates (if any) are applied to `t.mem`, and `InGuardedPage` records
+`g`. -/
   | ok (w : BitVec 32) (t : State)
       (hrun : __FetchInstr pc s = .ok (.__A64, w) t)
       (haligned : pc.extractLsb' 0 2 = 0#2)
@@ -34,20 +34,17 @@ inductive FetchOutcome (s : State) (pc : BitVec 64) (c : Translate.Cfg) (acc : A
       (htags : t.tags = s.tags)
       (hchoice : t.choiceState = s.choiceState)
   /-- Fetch raised an architectural exception (PC alignment, instruction abort with syndrome, or
-  illegal
-  execution state), classified by S6. -/
+illegal execution state), classified by S6. -/
   | exc (cls : ExceptionClass) (t : State)
       (hrun : __FetchInstr pc s = .error (.User (.Error_ExceptionTaken ())) t)
       (hout : ExceptionOutcome cls s t)
       (hcls : cls = .instrAbort ∨ cls = .alignment ∨ cls = .otherSync)
 
-/-- **S4 (Instruction fetch).**
-Under `UserReadyCycle s`, parameterized by `htr : FetchTranslationOutcome`:
-* when `htr` is `.mapped`, `__FetchInstr pc` returns the A64 word at the translated PA (or raises
-  `.alignment` / `.otherSync` if PC is misaligned or `PSTATE.IL = 1`);
-* when `htr` is `.fault k lvl`, `__FetchInstr pc` raises `.instrAbort` (or `.alignment` if PC is
-  misaligned first), classified by S6;
-* never hits a model error or halt. -/
+/-- **S4 (Instruction fetch).** Under `UserReadyCycle s`, parameterized by `htr :
+FetchTranslationOutcome`: * when `htr` is `.mapped`, `__FetchInstr pc` returns the A64 word at
+the translated PA (or raises `.alignment` / `.otherSync` if PC is misaligned or `PSTATE.IL =
+1`); * when `htr` is `.fault k lvl`, `__FetchInstr pc` raises `.instrAbort` (or `.alignment` if
+PC is misaligned first), classified by S6; * never hits a model error or halt. -/
 def s4_fetchInstr_stmt : Prop :=
   ∀
     (s : State) (c : Translate.Cfg) (acc : AccessDescriptor)

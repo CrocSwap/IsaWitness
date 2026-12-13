@@ -6,8 +6,8 @@ public import IsaWitness.Cycle.Outcome
 
 @[expose] public section
 
-/-! # Cycle.S6: foundational (statements only; text verbatim from the
-signed-statement reference set, theorems restated as `Prop`s). -/
+/-! # Cycle.S6: foundational (statements only; text verbatim from the signed-statement reference
+set, theorems restated as `Prop`s). -/
 
 set_option autoImplicit false
 
@@ -16,11 +16,10 @@ namespace IsaWitness.Std.Cycle
 open IsaWitness.ModelIface.Model
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
 
-/-- **S6 (Exception entry interface).**
-`AArch64_TakeException` to a target EL ∈ {EL1, EL2} never returns normally and, whenever observed,
-raises `Error_ExceptionTaken ()` with the `ExceptionOutcome` receipt (ELR, SPSR, ESR, FAR,
-VBAR+offset).
-Reuses `IsaWitness.Std.Exception.Iesb.takeException_observed`. -/
+/-- **S6 (Exception entry interface).** `AArch64_TakeException` to a target EL ∈ {EL1, EL2} never
+returns normally and, whenever observed, raises `Error_ExceptionTaken ()` with the
+`ExceptionOutcome` receipt (ELR, SPSR, ESR, FAR, VBAR+offset). Reuses
+`IsaWitness.Std.Exception.Iesb.takeException_observed`. -/
 def s6_exceptionEntry_stmt : Prop :=
   ∀
     (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2)

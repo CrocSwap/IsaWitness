@@ -6,8 +6,8 @@ public import IsaWitness.Cycle.Vocab
 
 @[expose] public section
 
-/-! # Cycle.S5: foundational (statements only; text verbatim from the
-signed-statement reference set, theorems restated as `Prop`s). -/
+/-! # Cycle.S5: foundational (statements only; text verbatim from the signed-statement reference
+set, theorems restated as `Prop`s). -/
 
 set_option autoImplicit false
 
@@ -16,8 +16,8 @@ namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std IsaWitness.Std.Regime
 open IsaWitness.ModelIface.Model
 
-/-- **S5 (signed name; S5 amended by Doug 2026-12-09).**
-Exact signed S5 signature with the NonSecure software-step scope (`hssStep`) stated explicitly. -/
+/-- **S5 (signed name; S5 amended by Doug 2026-12-09).** Exact signed S5 signature with the
+NonSecure software-step scope (`hssStep`) stated explicitly. -/
 def s5_endOfInstruction_stmt : Prop :=
   ∀ (s : State)
     (hcfg : Cfg s)

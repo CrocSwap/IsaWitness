@@ -105,6 +105,12 @@ def thm2prop(body):
     return "\n".join(out)
 MODS = {  # module -> list of sources in order (refset section, FILE slice, SIGNED slice, OLD defs)
  "NonInventory": [("COPY", "IsaWitness/Std/Cycle/NonInventory.lean")],
+ # NEW (D611/D582): the call/view vocabulary FormValid's Q and V name (viewQuiet_ok := ViewQuietTS entryReadLocs
+ # PartTakenTerm). Old-tree defs, verbatim; ExcArgsOK/ExcOK/PartTakenQ follow from lane-c's text.
+ "S3.Calls": [("OLD", "IsaWitness/Std/Cycle/Kit/Step/Defs/RunOK2.lean", ["Prog.Late"], "IsaWitness.Std"),
+              ("OLD", "IsaWitness/Std/Cycle/Kit/Receipt/Defs/Transport.lean", ["entryReadLocs"], "IsaWitness.Std.Exception.Iesb"),
+              ("OLD", "IsaWitness/Std/Cycle/Proof/S3TerminalCallStrict/Defs.lean", ["Prog.ViewQuietTS"], "IsaWitness.Std"),
+              ("OLD", "IsaWitness/Std/Cycle/Proof/S3TakenQ.lean", ["PartTakenTerm"], "IsaWitness.Std.Cycle.Proof")],
  "Vocab": [("s3-scoped-v2.lean.txt", "IsaWitness/Std/Cycle/AllForms/Defs.lean"),
            ("cycle-s3-s7.lean.txt", "IsaWitness/Std/Cycle/Defs/Defs.lean"),
            ("vocabulary.lean.txt", "IsaWitness/Std/Cycle/DataMemory.lean"),
@@ -129,12 +135,12 @@ MODS = {  # module -> list of sources in order (refset section, FILE slice, SIGN
 V2OWN = {"IsaWitness/Std/Cycle/Proof/S3PartSeeRetryV2.lean", "IsaWitness/Std/Cycle/Proof/S3ScopedV2.lean",
          "IsaWitness/Std/Cycle/Proof/S3ClassifiedFullV2.lean",
          "IsaWitness/Std/Cycle/AllForms/Defs.lean"}
-ORDER = ["NonInventory", "Vocab", "Outcome", "S3.Hyp", "S3.Scope", "S3.V2", "S4", "S5", "S6", "S7"]
+ORDER = ["NonInventory", "Vocab", "Outcome", "S3.Calls", "S3.Hyp", "S3.Scope", "S3.V2", "S4", "S5", "S6", "S7"]
 # D611(b): NonInventory is ModelIface.Decode [F]. In tree mode S7 imports Decode's module and no copy is emitted;
 # in check mode (PREFIX != IsaWitness.Cycle) a copy is emitted as DecodeShim.NonInventory for compile checks only.
 DECODE_NONINV = "IsaWitness.ModelIface.Decode.Interface.NonInventory"
 EXT = {"S7": [DECODE_NONINV]}
-DEPS = {"NonInventory": [], "Vocab": [], "Outcome": ["Vocab"], "S3.Hyp": ["Outcome"], "S3.Scope": ["S3.Hyp"], "S3.V2": ["S3.Scope"],
+DEPS = {"NonInventory": [], "Vocab": [], "S3.Calls": ["Outcome"], "Outcome": ["Vocab"], "S3.Hyp": ["Outcome"], "S3.Scope": ["S3.Hyp"], "S3.V2": ["S3.Scope"],
         "S4": ["Outcome"], "S5": ["Vocab"], "S6": ["Outcome"], "S7": ["Outcome"]}
 secs = {f: sections(f) for f in {"cycle-s3-s7.lean.txt", "s3-scoped-v2.lean.txt", "vocabulary.lean.txt"}}
 oldimports = set()
@@ -167,11 +173,13 @@ for mod in ORDER:
                 m = re.match(r"^(?:@\[[^\]]*\] )?(?:public |private )?(?:noncomputable )?(?:def|structure|abbrev|inductive) (\S+)", l)
                 if m and m.group(1) in want:
                     a = i
-                    while a > 0 and (L[a-1].startswith("/--") or (L[a-1] and not L[a-1].startswith(("def", "@[", "theorem")) and got is not None and L[a-1].strip().endswith("-/"))): a -= 1
+                    if a > 0 and L[a-1].strip().endswith("-/"):          # take the whole doc comment
+                        while a > 0 and "/--" not in L[a-1]: a -= 1
+                        a -= 1
                     b = i
                     while b < len(L) and L[b] != "": b += 1
                     got.append("\n".join(L[a:b]))
-            parts.append(f"-- source: {f} (old tree; missing from the refset closure)\nnamespace {ns}\nopen Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions\nopen IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof IsaWitness.Std.Cycle.Proof.SysGen\n\n" + "\n\n".join(got) + f"\n\nend {ns}\n")
+            parts.append(f"-- source: {f} (old tree; missing from the refset closure)\nnamespace {ns}\nopen Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions\nopen IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof\n\n" + "\n\n".join(got) + f"\n\nend {ns}\n")
             continue
         if ent[0] == "FILE":
             _, f, a, b, ns = ent; T = open(RS + f).read(); body = T[T.index(a):T.index(b)].rstrip()
