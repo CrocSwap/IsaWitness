@@ -1,5 +1,5 @@
 module
-public import IsaWitness.Cycle.L2
+public import IsaWitness.Cycle.Interface.L2
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Chip IsaWitness.Std.Regime IsaWitness.Std.Debug
 open IsaWitness.Std.Cycle.Proof IsaWitness.Std.UserView
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions

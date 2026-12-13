@@ -4,7 +4,8 @@ import os, re, sys
 RS = os.path.expanduser("~/fleet/sprint/rewrite/statements-refset-v2/")
 OLD = os.path.expanduser("~/fleet/sprint/launch-1/v10cold/")
 OUT = sys.argv[1]
-PREFIX = sys.argv[2] if len(sys.argv) > 2 else "IsaWitness.Cycle"
+TREE = "IsaWitness.Cycle.Interface"   # D644: Cycle [F] lives under .Interface (layout only; Lean namespaces unchanged)
+PREFIX = sys.argv[2] if len(sys.argv) > 2 else TREE
 PRE = {}
 HDR = re.compile(r"^-- ===== (\S+) \(namespace (\S+)\) =====$")
 def sections(fn):
@@ -160,7 +161,7 @@ oldimports = set()
 for mod in ORDER:
     parts = []
     if MODS[mod][0][0] == "COPY":
-        if mod == "NonInventory" and PREFIX == "IsaWitness.Cycle": continue   # D611(b): Decode [F]
+        if mod == "NonInventory" and PREFIX == TREE: continue   # D611(b): Decode [F]
         src = open(OLD + MODS[mod][0][1]).read()
         body = re.sub(r"^module\n(?:public import [^\n]*\n)+", "", src, count=1, flags=re.M)
         body = re.sub(r"^/-\nCopyright[^\n]*\n-/\n", "", body)
@@ -212,8 +213,8 @@ for mod in ORDER:
                 body = thm2prop(dropdefs(body)).strip("\n")
                 parts.append(f"-- source: {path}\nnamespace {ns}\n" + "\n".join(opens) + "\n\n" + body + f"\n\nend {ns}\n")
     if mod == "S3.Scope": parts = topo(parts)
-    if mod == "NonInventory" and PREFIX == "IsaWitness.Cycle": continue
-    ext = [(CHECK_SHIM[e] if PREFIX != "IsaWitness.Cycle" else e) for e in EXT.get(mod, [])]
+    if mod == "NonInventory" and PREFIX == TREE: continue
+    ext = [(CHECK_SHIM[e] if PREFIX != TREE else e) for e in EXT.get(mod, [])]
     ext = [e for e in ext if e]
     imps = "\n".join([f"public import {PREFIX}.{d}" for d in DEPS[mod]] + [f"public import {e}" for e in ext]
                      + ([] if DEPS[mod] else ["public import CycleDeps"]))
@@ -229,7 +230,7 @@ open(os.path.join(OUT, "imports.txt"), "w").write("\n".join(sorted(oldimports)) 
 print(len(oldimports), "old non-Cycle imports")
 
 # check mode: Base's Classify against the old tree (Base.Form -> CycleDeps), for compile checks only
-if PREFIX != "IsaWitness.Cycle":
+if PREFIX != TREE:
     src = open(os.path.expanduser("~/fleet/sprint/rewrite/formrows-draft/base/Classify.lean")).read()
     src = re.sub(r"public import IsaWitness\.Base\.(Interface\.)?Form\b", "public import CycleDeps", src)
     os.makedirs(os.path.join(OUT, "BaseShim"), exist_ok=True)

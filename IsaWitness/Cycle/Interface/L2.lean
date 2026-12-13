@@ -1,5 +1,5 @@
 module
-public import IsaWitness.Cycle.S3.V2
+public import IsaWitness.Cycle.Interface.S3.V2
 public import IsaWitness.Chip.Readiness
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Chip IsaWitness.Std.Regime IsaWitness.Std.Debug
 open IsaWitness.Std.Cycle.Proof
