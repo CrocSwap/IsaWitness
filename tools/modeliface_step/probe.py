@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""D725 probe/build runner for the Step port: compile ported Step modules with plain `lean` in topological waves over
+several cores (one module per core, ulimit -t, LEAN_NUM_THREADS=1), oleans into OUT, one log per module, then
+classify the errors by cause. Tooling, not a gate (the land's lake build is the check).
+
+  probe.py --repo R --out OUT --lean-path LP [--cores 10,11,..] [--mods FILE | --probe N] [--cpu 50]
+  probe.py --classify OUT          (re-classify existing logs)
+"""
+import argparse, os, re, subprocess, sys, time, collections, queue, concurrent.futures as cf
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_step_port as G
+
+STEP = "IsaWitness.ModelIface.Step."
+LEAN = os.path.expanduser("~/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean")
+CLASSES = [   # (class, regex over one error message); first match wins
+    ("unknown-module", r"unknown module prefix|object file .* does not exist|unknown package"),
+    ("unknown-namespace", r"unknown namespace"),
+    ("unknown-identifier", r"unknown (identifier|constant)"),
+    ("missing-instance", r"failed to synthesize"),
+    ("private-access", r"private declaration|is private"),
+    ("unexposed-unfold", r"failed to unfold|cannot unfold|irreducible|not exposed|unknown declaration"),
+    ("simp-failed", r"simp made no progress|simp failed"),
+    ("timeout", r"deterministic timeout|maximum recursion|heartbeats"),
+    ("type-mismatch", r"type mismatch|application type mismatch"),
+    ("unsolved-goals", r"unsolved goals"),
+    ("parse", r"unexpected token|expected"),
+    ("killed", r"^KILLED"),
+]
+
+def step_files(repo):
+    root = os.path.join(repo, "IsaWitness/ModelIface/Step")
+    out = {}
+    for d, _, fs in os.walk(root):
+        for f in fs:
+            if f.endswith(".lean"):
+                p = os.path.join(d, f)
+                out[os.path.relpath(p, repo)[:-5].replace(os.sep, ".")] = p
+    return out
+
+def imports(path):
+    r, depth = [], 0
+    for l in open(path):
+        in_c = depth > 0 or l.lstrip().startswith(("/-", "--"))
+        depth += l.count("/-") - l.count("-/")
+        if in_c or not l.strip() or l.strip() == "module": continue
+        m = G.IMPORT.match(l.rstrip("\n"))
+        if not m: break
+        r.append(m.group(4))
+    return r
+
+def waves(files, want):
+    deps = {m: [i for i in imports(files[m]) if i in files] for m in files}
+    need, st = set(), list(want)
+    while st:
+        m = st.pop()
+        if m in need: continue
+        need.add(m); st += deps[m]
+    level = {}
+    def lv(m, seen=()):
+        if m in level: return level[m]
+        if m in seen: raise SystemExit(f"import cycle at {m}")
+        level[m] = 1 + max((lv(d, seen + (m,)) for d in deps[m]), default=-1)
+        return level[m]
+    for m in need: lv(m)
+    w = collections.defaultdict(list)
+    for m in need: w[level[m]].append(m)
+    return [sorted(w[k]) for k in sorted(w)]
+
+def classify(out):
+    cls, per = collections.Counter(), collections.defaultdict(list)
+    for f in sorted(os.listdir(os.path.join(out, "logs"))):
+        txt = open(os.path.join(out, "logs", f)).read()
+        msgs = re.split(r"\n(?=\S+\.lean:\d+:\d+: )", txt)
+        seen = set()
+        for msg in msgs:
+            if ": error" not in msg and not msg.startswith("KILLED"): continue
+            c = next((k for k, rx in CLASSES if re.search(rx, msg, re.M)), "other")
+            if c in seen: continue
+            seen.add(c); cls[c] += 1
+            first = re.sub(r"\s+", " ", msg.split(": error", 1)[-1])[:160]
+            per[c].append((f[:-4], first))
+    with open(os.path.join(out, "classes.tsv"), "w") as o:
+        for c, items in per.items():
+            for m, e in items: o.write(f"{c}\t{m}\t{e}\n")
+    for c, n in cls.most_common(): print(f"{n:5d} modules  {c}")
+    return per
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", default=".")
+    ap.add_argument("--out")
+    ap.add_argument("--lean-path")
+    ap.add_argument("--cores", default="10")
+    ap.add_argument("--mods")
+    ap.add_argument("--probe", type=int)
+    ap.add_argument("--cpu", type=int, default=50)
+    ap.add_argument("--classify")
+    a = ap.parse_args()
+    if a.classify: classify(a.classify); return
+    files = step_files(a.repo)
+    want = [l.strip() for l in open(a.mods)] if a.mods else sorted(files)
+    want = [m for m in want if m in files]
+    ws = waves(files, want)
+    if a.probe:                                   # topo-first modules, round-robin over the top-level areas
+        flat = [m for w in ws for m in w]
+        by = collections.defaultdict(list)
+        for m in flat: by[m[len(STEP):].split(".")[0]].append(m)
+        pick, k = [], 0
+        while len(pick) < a.probe and any(by.values()):
+            for area in sorted(by):
+                if by[area] and len(pick) < a.probe: pick.append(by[area].pop(0))
+        ws = waves(files, pick)
+    cores = a.cores.split(",")
+    os.makedirs(os.path.join(a.out, "logs"), exist_ok=True)
+    # Lean resolves the IsaWitness package from the first search-path entry that has an IsaWitness/ directory, so
+    # OUT is a symlink farm of every entry's IsaWitness tree (first wins) and Step oleans are written into it
+    farm = [d for d in a.lean_path.split(":") if os.path.isdir(os.path.join(d, "IsaWitness"))]
+    if not os.path.exists(os.path.join(a.out, "IsaWitness")):
+        for d in farm:
+            subprocess.run(["cp", "-rsn", os.path.join(os.path.abspath(d), "IsaWitness"), a.out], check=True)
+        subprocess.run(["find", os.path.join(a.out, "IsaWitness"), "-type", "d", "-exec", "chmod", "u+w", "{}", "+"],
+                       check=True)
+    rest = ":".join(d for d in a.lean_path.split(":") if d not in farm)
+    env = dict(os.environ, LEAN_PATH=f"{os.path.abspath(a.out)}:{rest}", LEAN_NUM_THREADS="1")
+    status = {}
+    free = queue.Queue()
+    for c in cores: free.put(c)
+    def run(m):
+        core = free.get()
+        try: return run1(m, core)
+        finally: free.put(core)
+    def run1(m, core):
+        rel = m.replace(".", "/")
+        ol = os.path.join(a.out, rel + ".olean"); os.makedirs(os.path.dirname(ol), exist_ok=True)
+        for ext in (".olean", ".ilean", ".olean.private", ".olean.server", ".ir"):
+            if os.path.islink(ol[:-6] + ext): os.unlink(ol[:-6] + ext)
+        cmd = (f"ulimit -t {a.cpu}; exec taskset -c {core} {LEAN} --root={os.path.abspath(a.repo)} -o {ol} "
+               f"-i {ol[:-6]}.ilean {files[m]}")
+        t = time.time()
+        r = subprocess.run(["bash", "-c", cmd], capture_output=True, text=True, env=env, cwd=a.repo)
+        dt = time.time() - t
+        log = r.stdout + r.stderr + (f"\nKILLED rc={r.returncode}\n" if r.returncode < 0 or r.returncode > 128 else "")
+        open(os.path.join(a.out, "logs", m + ".log"), "w").write(log)
+        return m, r.returncode, dt
+    t0 = time.time(); n = sum(len(w) for w in ws)
+    with cf.ThreadPoolExecutor(len(cores)) as ex, open(os.path.join(a.out, "times.tsv"), "a") as tf:
+        for i, w in enumerate(ws):
+            ready = [m for m in w if all(status.get(d, 0) == 0 for d in imports(files[m]) if d in files)]
+            for m in set(w) - set(ready):
+                status[m] = -1; open(os.path.join(a.out, "logs", m + ".log"), "w").write("SKIPPED: a Step dependency failed\n")
+            for m, rc, dt in ex.map(run, ready):
+                status[m] = rc; tf.write(f"{m}\t{rc}\t{dt:.2f}\n")
+            print(f"wave {i}: {len(ready)} built, {sum(1 for m in ready if status[m] == 0)} ok, "
+                  f"{time.time() - t0:.0f}s", file=sys.stderr)
+    ok = sum(1 for v in status.values() if v == 0)
+    print(f"{ok}/{n} ok, {sum(1 for v in status.values() if v == -1)} skipped, wall {time.time() - t0:.0f}s", file=sys.stderr)
+    classify(a.out)
+
+if __name__ == "__main__":
+    main()

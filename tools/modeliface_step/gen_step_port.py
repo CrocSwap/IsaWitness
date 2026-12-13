@@ -199,6 +199,7 @@ def main():
     ap.add_argument("--owner", default="l6-2")
     ap.add_argument("--only", help="file with v10 module names to port (subset)")
     ap.add_argument("--report", action="store_true", help="list unmapped imports, write nothing")
+    ap.add_argument("--allow-unmapped", action="store_true", help="probe mode: drop unmapped imports and write anyway")
     ap.add_argument("--record", nargs="+", metavar="LOG",
                     help="Lean logs of the modules generated WITHOUT omits: add their unused-StepFacts rows to omit.tsv")
     a = ap.parse_args()
@@ -266,7 +267,7 @@ def main():
         for t in sorted(unmapped, key=lambda t: -len(unmapped[t])):
             print(f"{t}\t{len(unmapped[t])}")
         print(f"unmapped imports: {len(unmapped)} (over {len(todo)} modules)", file=sys.stderr)
-        sys.exit(1 if unmapped else 0)
+        if a.report or not a.allow_unmapped: sys.exit(1 if unmapped else 0)
     classes = [(r[0], r[1], r[2] if len(r) > 2 else "") for r in tsv(os.path.join(cfg, "classes.tsv"), skip_header=False)]
     ac = os.path.join(cfg, "archfacts-classes.txt")          # runtime-arch's generated list, verbatim
     if os.path.exists(ac):
