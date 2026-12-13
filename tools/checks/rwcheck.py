@@ -19,7 +19,8 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
                         NAMESPACES.tsv present at base are unchanged
   C3 thin               foundational share <= 10% on each of: lines, non-whitespace characters, declarations.
                         Everything but the vendored Sail model counts, our own generated files included (D531)
-  C6 line-length        no line of any module is longer than 100 characters
+  C6 line-length        no line of any module is longer than 100 characters, except a line that is only
+                        indentation and one identifier token (D615)
   C7 foundational-rfl   a foundational module holds no theorem, lemma or example whose proof is not `rfl`; no
                         definition in it contains a tactic proof or names a theorem proved by more than rfl (D589)
                         (export modules [X] are not foundational and may hold proofs)
@@ -460,6 +461,15 @@ def sha256_manifest(tree_files, blob_text, prefix, manifest):
     return bad
 
 
+ONE_IDENT = re.compile(r"\s*(?:«[^»\n]*»|[^\W\d][\w'!?₀-₉ₐ-ₜ]*)(?:\.(?:«[^»\n]*»|[^\W\d][\w'!?₀-₉ₐ-ₜ]*|\d+))*\s*")
+
+
+def too_long(line):
+    """C6: over 100 characters, unless the line is only indentation and one identifier token (D615: Lean cannot
+    break an identifier, and some vendored model names are longer than 100 characters)."""
+    return len(line) > LINE_MAX and not ONE_IDENT.fullmatch(line)
+
+
 def static_checks(repo, ref, base, ns_text=None):
     """C1, C2, C2f, C3, C6-C10 and the git-only part of C11. Returns (violations, facts, tree)."""
     v = collections.defaultdict(list)
@@ -481,7 +491,7 @@ def static_checks(repo, ref, base, ns_text=None):
         text = tree.source(m)
         rows = text.split("\n")
         measure[m] = (len(rows) - (rows[-1] == ""), sum(1 for c in text if not c.isspace()), len(DECL.findall(text)))
-        long = [i + 1 for i, r in enumerate(rows) if len(r) > LINE_MAX]
+        long = [i + 1 for i, r in enumerate(rows) if too_long(r)]
         if long:
             v["C6 line-length"].append(f"{m}: {len(long)} line(s) over {LINE_MAX} characters, first at line {long[0]}")
     for m in sorted(code):
@@ -730,7 +740,7 @@ def instance_check(tree, ns, found, v, facts):
             if not (d in card or d in found or (drow and drow[0] == row[0])):
                 v["C12 instance"].append(f"{m}: imports {d}; only Release.Card, [F] modules and its own package")
         text = strip_comments(tree.body[m].decode("utf-8", "replace"))
-        long = [i + 1 for i, r in enumerate(tree.source(m).split("\n")) if len(r) > LINE_MAX]
+        long = [i + 1 for i, r in enumerate(tree.source(m).split("\n")) if too_long(r)]
         if long:
             v["C6 line-length"].append(f"{m}: {len(long)} line(s) over {LINE_MAX} characters, first at line {long[0]}")
         starts = [x.start() for x in TOP.finditer(text)] + [len(text)]
