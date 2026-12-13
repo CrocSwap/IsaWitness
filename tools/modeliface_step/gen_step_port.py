@@ -13,6 +13,9 @@ Inputs (all checked in under tools/modeliface_step/):
   archfacts-classes.txt  runtime-arch's generated class list, verbatim; each class's module follows the rule
                    ArchFacts.<X>.Facts[.PartN] -> Arch.Interface.ArchFacts.<X>, and it takes [ForArch] (passed
                    explicitly as the StepFacts field ModelFacts_ForArch)
+  interface.tsv    v10_module, step_interface_module, decls: declarations MOVED to a Step [F] interface module
+                   (D706: Forms-free defs that Forms private may import). cut_decls.py generates the interface
+                   module; here they are removed from the ported module, which imports the interface module.
   omit.tsv         step_module, line: theorems that cite no fact (recorded, see --record)
 Source: the v10 tree given by --v10 (read-only).
 
@@ -71,7 +74,7 @@ def tsv(path, skip_header=True):
 def mod_path(root, m):
     return os.path.join(root, *m.split(".")) + ".lean"
 
-def port_module(src, step_of, imap, unmapped, me):
+def port_module(src, step_of, imap, unmapped, me, facts=True):
     out, body, in_header, depth = [], [], True, 0
     for line in src.split("\n"):
         m = IMPORT.match(line) if in_header and depth == 0 else None
@@ -85,7 +88,7 @@ def port_module(src, step_of, imap, unmapped, me):
                 elif tgt in imap:
                     for r in imap[tgt]:
                         out.append(f"public {meta or ''}import {r}")
-                elif tgt.split(".")[0] in ("Lean", "Init", "Std", "ArmFull", "Sail"):
+                elif tgt.split(".")[0] in ("Lean", "Init", "Std", "ArmFull", "Sail") or tgt.startswith("IsaWitness.ModelIface.Step."):
                     out.append(line)
                 else:
                     unmapped.setdefault(tgt, []).append(me)
@@ -94,9 +97,10 @@ def port_module(src, step_of, imap, unmapped, me):
             continue
         if in_header:
             in_header = False
-            out.append(f"public import {SHIMS}")
-            out.append("")
-            out.append(f"variable [{FACTS}]")
+            if facts:
+                out.append(f"public import {SHIMS}")
+                out.append("")
+                out.append(f"variable [{FACTS}]")
         body.append(line)
     # header comment block lines that open a doc comment are kept above; body verbatim
     seen, ded = set(), []
@@ -174,9 +178,18 @@ def main():
         print(f"recorded {len(new)} omit rows ({len(rows)} total)", file=sys.stderr)
         sys.exit(0)
     todo = [r for r in pm if r[2] == a.owner and (only is None or r[0] in only)]
+    moved = {}
+    ip = os.path.join(cfg, "interface.tsv")
+    for r in (tsv(ip) if os.path.exists(ip) else []):
+        moved[r[0]] = (r[1], [x.strip() for x in r[2].split(",") if x.strip()])
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     unmapped, outs = {}, []
     for r in todo:
         src = open(mod_path(a.v10, r[0])).read()
+        if r[0] in moved:                 # declarations moved to a Step [F] interface module (D706)
+            import cut_decls as C
+            src, gone = C.remove_decls(src, moved[r[0]][1])
+            src = C.add_import(src, moved[r[0]][0], v10_form=True)
         txt = port_module(src, step_of, imap, unmapped, r[0])
         outs.append((mod_path(a.repo, r[1]), apply_omits(txt, omits.get(r[1], []))))
     if unmapped or a.report:

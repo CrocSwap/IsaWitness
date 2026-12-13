@@ -1,0 +1,5 @@
+v10_module	step_interface_module	decls
+IsaWitness.Std.UserView.Cycle.Internal.CycleStmt	IsaWitness.ModelIface.Step.Interface.Ready	BttNotReset,StepReady
+IsaWitness.Std.UserView.Cycle.Internal.CycleAssembly	IsaWitness.ModelIface.Step.Interface.Ready	NonSecureCycle,CycleExecReady
+IsaWitness.Std.UserView.CycleBttAssemblyDefs	IsaWitness.ModelIface.Step.Interface.Ready	KeepsBtt
+IsaWitness.Std.UserView.Decode.Forms.Internal.BtiNoME	IsaWitness.ModelIface.Step.Interface.Ready	TakenBtiEdge

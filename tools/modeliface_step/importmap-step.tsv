@@ -1,2 +1,7 @@
 v10_module	replacements
 IsaWitness.Std.Model.ModelGenRun	IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part0,IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.ModelGenRun.Part1
+IsaWitness.Std.Base.EndOfDecode.Defs	IsaWitness.Base.Interface.EndOfDecode
+IsaWitness.Std.Base.Regime.Defs	IsaWitness.Base.Interface.Regime
+IsaWitness.Std.Base.Features.Defs	IsaWitness.Base.Interface.Features,IsaWitness.ModelIface.Core.Interface.Vocab
+IsaWitness.Std.Base.Schema.Defs	IsaWitness.Base.Interface.FormSchema
+IsaWitness.Std.Arch.Exception.Defs.Drive	IsaWitness.Arch.Interface.Exception.Drive

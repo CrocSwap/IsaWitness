@@ -100,6 +100,33 @@ def cut(src, targets):
             out += seg
     return "\n".join(out), sorted(want)
 
+def remove_decls(src, names):
+    """src with the named top-level declarations (and their attached doc comments) removed."""
+    lines = src.split("\n")
+    hdr_end, depth = 0, 0
+    for k, l in enumerate(lines):
+        in_c = depth > 0 or l.lstrip().startswith(("/-", "--"))
+        depth += l.count("/-") - l.count("-/")
+        if in_c or l.strip() == "module" or G.IMPORT.match(l) or not l.strip():
+            hdr_end = k + 1
+            continue
+        break
+    body = lines[hdr_end:]
+    drop, gone = set(), []
+    for sg in segments(body):
+        if sg[0] == "decl" and (sg[1] in names or sg[1].split(".")[-1] in names):
+            drop |= set(range(sg[2], sg[3])); gone.append(sg[1])
+    missing = [n for n in names if n not in gone and not any(g.split(".")[-1] == n for g in gone)]
+    if missing: raise SystemExit(f"remove_decls: not found: {missing}")
+    return "\n".join(lines[:hdr_end] + [l for i, l in enumerate(body) if i not in drop]), gone
+
+def add_import(src, mod, v10_form=False):
+    """Add `public import mod` after the last import (mod is a Step module; v10_form: the text still has v10
+    imports, so the Step name is marked to pass through port_module unchanged)."""
+    lines = src.split("\n")
+    last = max(i for i, l in enumerate(lines) if G.IMPORT.match(l))
+    return "\n".join(lines[:last + 1] + [f"public import {mod}"] + lines[last + 1:])
+
 def v10_imports(v10, m, public_only=False, memo={}):
     if (m, public_only) not in memo:
         p = G.mod_path(v10, m)
@@ -144,6 +171,7 @@ def main():
     ap.add_argument("--kept", help="append (v10_module, kept decl) rows here")
     ap.add_argument("--needs", help="tsv (v10_module, module a kept decl uses), from the v10 oleans (rf/CutMods.lean)")
     ap.add_argument("--v10check", help="write the cuts in v10 form under this dir instead (no import rewriting)")
+    ap.add_argument("--iface-needs", help="closure tsv (v10_module, constant, kind) for interface modules (rf/DefClosure.lean)")
     ap.add_argument("--drop", help="file of v10 modules whose imports are dropped (the D695 22)")
     a = ap.parse_args()
     cfg = os.path.join(a.repo, "tools/modeliface_step")
@@ -155,9 +183,19 @@ def main():
             got = [] if r[1].strip() == "-" else [x.strip() for x in r[1].split(",") if x.strip()]
             imap[r[0]] = imap.get(r[0], []) + [x for x in got if x not in imap.get(r[0], [])]
     bad = 0
-    for r in G.tsv(os.path.join(cfg, "cut.tsv")):
+    iface_chunks = {}                  # step interface module -> [(v10 module, cut body)]
+    rows = [(r, False) for r in G.tsv(os.path.join(cfg, "cut.tsv"))]
+    ip = os.path.join(cfg, "interface.tsv")
+    rows += [(r, True) for r in (G.tsv(ip) if os.path.exists(ip) else [])]
+    for r, iface in rows:
         v10m, stepm, targets = r[0], r[1], [x.strip() for x in r[2].split(",") if x.strip()]
         txt, kept = cut(open(G.mod_path(a.v10, v10m)).read(), targets)
+        if iface:
+            extra = sorted(set(kept) - set(targets))
+            if extra:
+                raise SystemExit(f"{v10m}: interface decls need same-module helpers not listed: {extra}")
+            iface_chunks.setdefault(stepm, []).append((v10m, txt))
+            continue
         if a.kept:
             with open(a.kept, "a") as kf:
                 kf.write("".join(f"{v10m}\t{k}\n" for k in kept))
@@ -175,7 +213,7 @@ def main():
             open(q, "w").write(txt + "\n")
             continue
         unmapped = {}
-        txt = G.port_module(txt, step_of, imap, unmapped, v10m)
+        txt = G.port_module(txt, step_of, imap, unmapped, v10m, facts=not iface)
         cyc = [t for t in unmapped if t.startswith("IsaWitness.Std.Cycle.")]
         print(f"{stepm}: {len(targets)} targets, {len(kept)} decls kept; unmapped imports {sorted(unmapped)}", file=sys.stderr)
         if unmapped:
@@ -184,6 +222,35 @@ def main():
         p = G.mod_path(a.repo, stepm)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "w").write(txt + ("\n" if not txt.endswith("\n") else ""))
+    for stepm, chunks in iface_chunks.items():
+        # one module for all chunks: imports = the closure modules (a.iface_needs: v10_module TAB constant ...)
+        # that are not chunk sources, mapped to rewrite names; bodies concatenated in interface.tsv order
+        srcs = {v for v, _ in chunks}
+        need = sorted({l.split("\t")[0] for l in open(a.iface_needs) if l.strip() and not l.startswith("MISSING")} - srcs)
+        imports, unm = [], []
+        for n in need:
+            if n in imap: imports += [x for x in imap[n] if x not in imports and ".Core.Tools." not in x]   # defs need no [T]
+            else: unm.append(n)
+        if unm:
+            print(f"{stepm}: unmapped closure modules {unm}", file=sys.stderr); bad += 1; continue
+        bodies = []
+        for v, t in chunks:
+            ls = t.split("\n")
+            k, depth = 0, 0
+            while k < len(ls):
+                l = ls[k]
+                in_c = depth > 0 or l.lstrip().startswith(("/-", "--"))
+                depth += l.count("/-") - l.count("-/")
+                if in_c or l.strip() == "module" or G.IMPORT.match(l) or not l.strip(): k += 1; continue
+                break
+            bodies.append(f"-- from v10 {v}\nsection\n" + "\n".join(ls[k:]).rstrip() + "\nend\n")
+        head = ["module", "", "/-! Generated by tools/modeliface_step/cut_decls.py (D706): Step [F] definitions that Forms",
+                "private may import. Base + ModelIface vocabulary only, never Forms.Api. Do not edit. -/", ""]
+        txt = "\n".join(head + [f"public import {m}" for m in imports] + ["", "@[expose] public section", ""] + bodies) + "\n"
+        p = G.mod_path(a.repo, stepm)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w").write(txt)
+        print(f"{stepm}: {len(chunks)} chunks, {len(imports)} imports", file=sys.stderr)
     sys.exit(1 if bad else 0)
 
 if __name__ == "__main__":
