@@ -1,6 +1,9 @@
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CallEventsV1Mem
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCallDischargeRel2
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Step.Shims
 
 /-! Typed successful prefixes of EL0 GPR and AdvSIMD memory programs.

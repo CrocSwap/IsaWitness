@@ -109,8 +109,8 @@ def LatchedCycleInv.toS {P I E Selected : State → Prop} (inv : LatchedCycleInv
   exact ⟨off, user, cycle, btt, entry, draws, noInt, pf, addr, scope, fetch, midK,
     midQ, selected, decK, pmu, ending, handler, epilogue⟩
 
-theorem LatchedCycleInv.entry {P I E Selected : State → Prop} (inv : LatchedCycleInv P I E Selected)
-    {t : State}
+theorem LatchedCycleInv.entry {P I E Selected : State → Prop}
+    (inv : LatchedCycleInv P I E Selected) {t : State}
     (start : P t) : I t :=
   inv.toS.entry t start
 

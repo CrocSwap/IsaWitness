@@ -133,8 +133,7 @@ theorem callAgreementOfCover {V : List Loc} {kinds : List CallKind}
 theorem concreteDecodeProjection {form : Form} (W : FormWitness form)
     (hl : liftable systemProfile W.spec W.effects = true) {V : List Loc}
     (reads : {α : Type} → Call α → List Loc)
-    (receipts : ∀ {α : Type} (c : Call α), c.kind ∈ systemProfile.calls → ActionRequires (reads c)
-     c.run)
+    (receipts : ∀ {α : Type} (c : Call α), c.kind ∈ systemProfile.calls → ActionRequires (reads c) c.run)
     (covers : ∀ {α : Type} (c : Call α), c.kind ∈ systemProfile.calls → ∀ l ∈ reads c, l ∈ V)
     (base : ∀ l ∈ readClass systemProfile W.spec, l ∈ V) :
     ∀ c ∈ W.spec.cases, ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : W.spec.Fields)

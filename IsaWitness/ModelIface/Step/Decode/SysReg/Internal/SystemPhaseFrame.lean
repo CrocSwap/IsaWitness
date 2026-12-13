@@ -3,8 +3,37 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.ObservationFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.RmwFrame
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SourceLoopFrames.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SuccessFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
+public import IsaWitness.ModelIface.Core.Tools.Pilot.DemandedProjection
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ExceptLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.FiniteControl
+public import IsaWitness.ModelIface.Core.Tools.Pilot.InvariantLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Log
+public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopFrame
+public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepCert
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StructuredFacts
+public import IsaWitness.ModelIface.Core.Tools.NoReturn
+public import IsaWitness.ModelIface.Core.Tools.ProjectionFrameLeaves
 public import IsaWitness.ModelIface.Core.Tools.NoUser
+public import IsaWitness.ModelIface.Core.Tools.NoUser.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.GPR
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.DecoderOutcomeCompose
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.FpDecoderReady
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome

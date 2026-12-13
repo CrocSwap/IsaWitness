@@ -8,6 +8,12 @@ public import IsaWitness.Base.Interface.FormClass
 public import IsaWitness.Base.Interface.FormValid
 public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
 public import IsaWitness.ModelIface.Step.Kit.UserView
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -86,8 +92,8 @@ claims a location is fixed. Showing that the two states agree on `V` is the cons
 /-- Locations named by the form's context atoms (union over cases: an over-approximation, which only
     strengthens
 the agreement premise). -/
-@[expose] def ctxLocs {form : Form} (S : FormSpec form) : List Loc :=
-  S.cases.flatMap fun c => c.ctx.filterMap Atom.loc?
+@[expose] def ctxLocs {form : Form}
+    (S : FormSpec form) : List Loc := S.cases.flatMap fun c => c.ctx.filterMap Atom.loc?
 
 /-- A liftability profile: the configuration locations (fixed by the deployment profile or by an
     "off" frame),
@@ -100,15 +106,15 @@ structure LiftProfile where
   calls : List CallKind
 
 /-- The read class of `S` under `P`. -/
-@[expose] def readClass (P : LiftProfile) {form : Form} (S : FormSpec form) : List Loc :=
-  userLocs ++ ctxLocs S ++ P.config
+@[expose] def readClass (P : LiftProfile) {form : Form}
+    (S : FormSpec form) : List Loc := userLocs ++ ctxLocs S ++ P.config
 
 /-- The write class under `P`. -/
 @[expose] def writeClass (P : LiftProfile) : List Loc := userLocs ++ P.kept
 
 /-- **Liftable**, decidable from the specification's lists. -/
-@[expose] def liftable (P : LiftProfile) {form : Form} (S : FormSpec form) (E : FormEffects S) :
-    Bool :=
+@[expose] def liftable (P : LiftProfile) {form : Form} (S : FormSpec form)
+    (E : FormEffects S) : Bool :=
   S.reads.all (· ∈ readClass P S) && E.writes.all (· ∈ writeClass P) && E.calls.all (· ∈ P.calls)
 
 /-- The findings: reads, writes and calls outside the profile's classes. -/

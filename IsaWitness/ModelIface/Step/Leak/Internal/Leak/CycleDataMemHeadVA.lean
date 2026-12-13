@@ -564,8 +564,7 @@ theorem memSingle_read_head_va (va : BitVec 64) (size : Nat) (acc : AccessDescri
           obtain ⟨pr2, s1u, opm2, h1⟩ := bind_ok_elim h1
           simp only [Functor.map, EStateM.map] at opm2
           let ad_hi : AddressDescriptor :=
-              { ad1 with paddress :=
-                { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs0 } }
+              { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs0 } }
           cases op2 : PhysMemRead ad_hi hs0 acc none s1s with
           | error _ _ => rw [op2] at opm2; cases opm2
           | ok rv2 u2 =>
@@ -601,8 +600,7 @@ theorem memSingle_read_head_va (va : BitVec 64) (size : Nat) (acc : AccessDescri
       simp only [forIn, forIn', IntRange.forIn'] at oloop
       rw [IntRange.forIn'.loop.eq_1] at oloop
       have hmem0 : (↑(0 : Nat) : Int) ∈
-          ({ start := ↑(0 : Nat), stop := ↑(Int.toNatChecked (↑size - 1)), step := 1 } : IntRange)
-              := by
+          ({ start := ↑(0 : Nat), stop := ↑(Int.toNatChecked (↑size - 1)), step := 1 } : IntRange) := by
         simp [Membership.mem]
       rw [dite_eq_left hmem0] at oloop
       obtain ⟨step0, u0, hstep0, hcont0⟩ := bind_ok_elim oloop
@@ -804,8 +802,7 @@ theorem memSingle_set_head_va (va : BitVec 64) (size : Nat) (acc : AccessDescrip
       rw [hret1, isFault2_none] at h1; simp only [Bool.false_eq_true, ↓reduceIte] at h1
       have h_ep_rest : EventsPrefix s1s t := by
         let ad_hi : AddressDescriptor :=
-            { ad1 with paddress :=
-              { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs0 } }
+            { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs0 } }
         obtain ⟨ret2, s1u, opm2, h1⟩ := bind_ok_elim h1
         have hhs := memSingle_halfsize_lt_16 hsz
         have hG_hi := hG_off _ hhs.1 hhs.2
@@ -836,8 +833,7 @@ theorem memSingle_set_head_va (va : BitVec 64) (size : Nat) (acc : AccessDescrip
       simp only [forIn, forIn', IntRange.forIn'] at oloop
       rw [IntRange.forIn'.loop.eq_1] at oloop
       have hmem0 : (↑(0 : Nat) : Int) ∈
-          ({ start := ↑(0 : Nat), stop := ↑(Int.toNatChecked (↑size - 1)), step := 1 } : IntRange)
-              := by
+          ({ start := ↑(0 : Nat), stop := ↑(Int.toNatChecked (↑size - 1)), step := 1 } : IntRange) := by
         simp [Membership.mem]
       rw [dite_eq_left hmem0] at oloop
       obtain ⟨step0, u0, hstep0, hcont0⟩ := bind_ok_elim oloop

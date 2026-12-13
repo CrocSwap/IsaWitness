@@ -5,6 +5,23 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSError
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSError
 public import IsaWitness.ModelIface.Step.Shims

@@ -31,8 +31,8 @@ local macro "fp_safe_step" : tactic => `(tactic|
     | (intro)
     | (split)
     | dsimp (config := { failIfUnchanged := true }) only
-    | simp (config := { failIfUnchanged := true }) only [SafeRaises, Bind.bind, Functor.map,
-                                                         Pure.pure,
+    | simp (config := { failIfUnchanged := true }) only
+        [SafeRaises, Bind.bind, Functor.map, Pure.pure,
         IsaWitness.Std.Forms.ScalarFP.Effects.signal,
         IsaWitness.Std.Forms.ScalarFP.Effects.alternateFP,
         IsaWitness.Std.Forms.ScalarFP.Effects.markTinyRound,

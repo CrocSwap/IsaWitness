@@ -16,8 +16,8 @@ set_option maxRecDepth 24000
 set_option autoImplicit false
 public section
 
-abbrev InScope {α : Type} (p : SailM α) :=
-  Agreement IsaWitness.Std.UserView.ConcreteSystemWrite128Scope.direct p
+abbrev InScope {α : Type}
+    (p : SailM α) := Agreement IsaWitness.Std.UserView.ConcreteSystemWrite128Scope.direct p
 
 macro "systemWrite128Step" : tactic =>
   `(tactic| repeat' first

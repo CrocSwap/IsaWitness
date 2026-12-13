@@ -6,8 +6,111 @@ public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BranchTargetNoME
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.BtiNoME
 public import IsaWitness.ModelIface.Step.Cycle.Internal.ThisInstrA64
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.EntryIesb
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.CatchSplit
+public import IsaWitness.Arch.Interface.Exception.Drive
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.RdFrames
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.RestoreCompose
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Seg
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Seg4Split
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Spsr
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Tail
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Vo
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Catch
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.CatchSplit
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Head5
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Obs
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Only
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Pre
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Seg5
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg5Eq
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Spsr
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Trace
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Vo
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.ObservationFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.RmwFrame
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SourceLoopFrames.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SuccessFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
+public import IsaWitness.ModelIface.Core.Tools.Pilot.DemandedProjection
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ExceptLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.FiniteControl
+public import IsaWitness.ModelIface.Core.Tools.Pilot.InvariantLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Log
+public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopFrame
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ModelInterfaceGenerator
+public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepCert
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StructuredFacts
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdReg
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg.Defs
+public import IsaWitness.ModelIface.Core.Tools.NoReturn
+public import IsaWitness.ModelIface.Core.Tools.NoUser
+public import IsaWitness.ModelIface.Core.Tools.NoUser.Defs
+public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
+public import IsaWitness.ModelIface.Core.Tools.ProjectionFrameLeaves
+public import IsaWitness.ModelIface.Core.Tools.ReadCongr
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Choice.Defs.DeadDraw
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Choice.Defs.DeadDraw
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Tools.ReadCongr.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Tools.ReadCongr.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.UserView.LocAlg.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntryCatchRuns
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Security
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.Config
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
@@ -172,8 +275,8 @@ theorem takenBtiEdge_of_profileReport {form : Form} (sites : List Nat) (s : Stat
         Iesb.EntryCtx target before → CatchQuiet before → ThisInstrA64 before.regs →
         ∃ final, AArch64_TakeException target record after.regs._PC 0 before =
           .error (.User (.Error_ExceptionTaken ())) final) :
-    TakenBtiEdge (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs})
-        := by
+    TakenBtiEdge
+        (BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}) := by
   let after := BtiStep.bumpsState sites {s with regs := Register.SEE.set form.seeIndex s.regs}
   have regs : after.regs = Register.SEE.set form.seeIndex s.regs := BtiStep.bumpsState_regs _ _
   have user : Debug.UserCtx after := by

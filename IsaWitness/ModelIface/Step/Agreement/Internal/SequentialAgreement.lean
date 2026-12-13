@@ -4,6 +4,8 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.ProjStep
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.RL
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
 public import IsaWitness.ModelIface.Step.Shims
 
 /-! Agreement for Sail actions with equal non-register state and an extensible register view. -/

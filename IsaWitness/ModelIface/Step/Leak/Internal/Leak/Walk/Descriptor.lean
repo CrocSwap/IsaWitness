@@ -6,6 +6,13 @@ module
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Pair
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Devices
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultLoop
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Endian
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.MPAM
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultRead
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.CacheWalkFaultWrite
@@ -330,8 +337,8 @@ theorem scopedLiftSnapshot {ε α : Type} {m : SailM α}
     off.keep (success_projection walkSnapshot _ frame _ _ _ actual))
 
 theorem scopedECongr {ε α : Type} {scope : IsaWitness.Std.State → Prop}
-    {m n : SailME ε α} (eq : ∀ s, scope s → ExceptT.run m s = ExceptT.run n s) (h : ScopedE scope n)
-        :
+    {m n : SailME ε α} (eq : ∀ s, scope s → ExceptT.run m s = ExceptT.run n s)
+        (h : ScopedE scope n) :
     ScopedE scope m := by
   refine ⟨scopedCongr eq h.1, ?_⟩
   intro s t value hs ran

@@ -109,8 +109,7 @@ private theorem setX32_pair_spe_run (acqrel : Bool) (Rt Rt2 : BitVec 5) (v1 v2 :
   simp only [setX, Prog.run_setRegs]
   refine (bind_okS (IsaWitness.Std.Regs.x_write32_total_spec Rt.toNat v1 s Rt.isLt)).trans ?_
   have h1 : (if Rt.toNat = 31 then s else
-      { s with regs :=
-        { s.regs with gpr := s.regs.gpr.setIfInBounds Rt.toNat (Sail.BitVec.zeroExtend v1 64) } }) =
+      { s with regs := { s.regs with gpr := s.regs.gpr.setIfInBounds Rt.toNat (Sail.BitVec.zeroExtend v1 64) } }) =
       { s with regs := writeX64 Rt (Sail.BitVec.zeroExtend v1 64) s.regs } := by
     by_cases hz : Rt.toNat = 31 <;> simp [writeX64, hz]
   rw [h1]
@@ -194,8 +193,8 @@ theorem exclLoadPair_run (acqrel : Bool) (elsz : Nat) (he : elsz = 32 ∨ elsz =
                 32)) =
               X_set r 32 (Sail.BitVec.extractLsb data 63 32) := fun _ => rfl
           cases bigEnd0 s2.regs
-          · simp (config := { decide := true }) only [Bool.false_eq_true, ↓reduceIte,
-                                                      ArmFull.assert, PreSail.assert,
+          · simp (config := { decide := true }) only
+              [Bool.false_eq_true, ↓reduceIte, ArmFull.assert, PreSail.assert,
               pure_bind, bind_assoc, Sail.BitVec.castWidth_eq, hcast1, hxs]
             simpa only [ExclPairLoad.exclArBit]
                 using setX32_pair_spe_run acqrel Rt Rt2 _ _ (bigEndState s2)
@@ -206,8 +205,8 @@ theorem exclLoadPair_run (acqrel : Bool) (elsz : Nat) (he : elsz = 32 ∨ elsz =
         · rename_i e s2 hmr2
           simp only [hmr2]
       · -- rt_unknown = true, elsz = 32 (datasize = 64): valid
-        simp (config := { decide := true }) only [↓reduceIte, ArmFull.assert, PreSail.assert,
-                                                  pure_bind, bind_assoc]
+        simp (config := { decide := true }) only
+            [↓reduceIte, ArmFull.assert, PreSail.assert, pure_bind, bind_assoc]
         refine unknownBits_run 64 _ _ s1 fun v s2 => ?_
         simp only [setX, Prog.run_setRegs]
         refine (bind_okS (IsaWitness.Std.Regs.x_write64_total_spec Rt.toNat _ s2 Rt.isLt)).trans ?_
@@ -258,8 +257,7 @@ theorem exclLoadPair_run (acqrel : Bool) (elsz : Nat) (he : elsz = 32 ∨ elsz =
             simp only [hr1, setX, Prog.run_setRegs]
             refine (bind_okS (IsaWitness.Std.Regs.x_write64_total_spec Rt.toNat w13 u1 Rt.isLt)).trans ?_
             have h1 : (if Rt.toNat = 31 then u1 else
-                { u1 with regs :=
-                  { u1.regs with gpr := u1.regs.gpr.setIfInBounds Rt.toNat w13 } }) =
+                { u1 with regs := { u1.regs with gpr := u1.regs.gpr.setIfInBounds Rt.toNat w13 } }) =
                 { u1 with regs := writeX64 Rt w13 u1.regs } := by
               by_cases hz : Rt.toNat = 31 <;> simp [writeX64, hz]
             rw [h1]
@@ -271,8 +269,7 @@ theorem exclLoadPair_run (acqrel : Bool) (elsz : Nat) (he : elsz = 32 ∨ elsz =
               simp only [hr2, setX, Prog.run_setRegs]
               refine (bind_okS (IsaWitness.Std.Regs.x_write64_total_spec Rt2.toNat w14 u2 Rt2.isLt)).trans ?_
               have h2 : (if Rt2.toNat = 31 then u2 else
-                  { u2 with regs :=
-                    { u2.regs with gpr := u2.regs.gpr.setIfInBounds Rt2.toNat w14 } }) =
+                  { u2 with regs := { u2.regs with gpr := u2.regs.gpr.setIfInBounds Rt2.toNat w14 } }) =
                   { u2 with regs := writeX64 Rt2 w14 u2.regs } := by
                 by_cases hz2 : Rt2.toNat = 31 <;> simp [writeX64, hz2]
               rw [h2]

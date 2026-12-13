@@ -6,6 +6,61 @@ public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.MsrHelpers
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.Retry
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorResultNoME
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.GPR
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureGate.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureProgram
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureProgram.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.RangeFold
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.RangeFold.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ReadyBtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLength
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdLength
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLengthQuery
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdLengthQuery.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdReg
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdVectorStore
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdVectorStore.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorEnable
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorEnable.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorEnableModel
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorEnableModel.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorHalves
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorHalves.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorLanes.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorResult
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorResult.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.BtiEffects
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.BtiEffects.Defs
+public import IsaWitness.Arch.Interface.UserView
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
@@ -249,8 +304,8 @@ theorem rangedBtiStep_a64EL0 {F real : Type} [SailReal real] {form : Form}
     A64EL0OK ((__DecodeA64 (real := real) (BitVec.toNat s.regs._PC) (encode x) : SailM Unit) s) :=
         by
   have hsplit := decodeA64_bti_outcome_at (sites := []) x s ready (dispatch real x _ s ready)
-  let after : State :=
-    BtiStep.bumpsState [] { s with regs := Register.SEE.set form.seeIndex s.regs }
+  let after : State := BtiStep.bumpsState []
+      { s with regs := Register.SEE.set form.seeIndex s.regs }
   have hregs : after.regs = Register.SEE.set form.seeIndex s.regs := BtiStep.bumpsState_regs [] _
   have h0 : AtEL0 after := ⟨hregs.symm ▸ step.user.el0, hregs.symm ▸ step.btt⟩
   have hn : after.regs.PSTATE.nRW = 0#1 := hregs.symm ▸ step.user.aarch64

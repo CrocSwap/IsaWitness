@@ -194,8 +194,8 @@ theorem named_RLPIDEN : .bSignal .RLPIDEN ∈ direct := inGroup1 (by decide)
 theorem named_RTPIDEN : .bSignal .RTPIDEN ∈ direct := inGroup1 (by decide)
 theorem named_Records_INF : .bVector_BitVec_64_64 .Records_INF ∈ direct := inGroup1 (by decide)
 
-private theorem inGroup2 {l : Loc} (h : l ∈ group2) : l ∈ direct :=
-  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))
+private theorem inGroup2 {l : Loc} (h : l ∈ group2) : l ∈ direct := List.mem_append_left _
+    (List.mem_append_left _ (List.mem_append_right _ h))
 theorem named_Records_SRC : .bVector_BitVec_64_64 .Records_SRC ∈ direct := inGroup2 (by decide)
 theorem named_Records_TGT : .bVector_BitVec_64_64 .Records_TGT ∈ direct := inGroup2 (by decide)
 theorem named_SCR : .bBitVec_32 .SCR ∈ direct := inGroup2 (by decide)
@@ -221,8 +221,8 @@ theorem named_TCR_EL3 : .bBitVec_64 .TCR_EL3 ∈ direct := inGroup2 (by decide)
 theorem named_TTBCR_S : .bBitVec_32 .TTBCR_S ∈ direct := inGroup2 (by decide)
 theorem named_TTBR0_EL3 : .bBitVec_64 .TTBR0_EL3 ∈ direct := inGroup2 (by decide)
 
-private theorem inGroup3 {l : Loc} (h : l ∈ group3) : l ∈ direct :=
-  List.mem_append_left _ (List.mem_append_right _ h)
+private theorem inGroup3 {l : Loc} (h : l ∈ group3) : l ∈ direct := List.mem_append_left _
+    (List.mem_append_right _ h)
 theorem named_TTBR0_NS : .bBitVec_64 .TTBR0_NS ∈ direct := inGroup3 (by decide)
 theorem named_TTBR0_S : .bBitVec_64 .TTBR0_S ∈ direct := inGroup3 (by decide)
 theorem named_TTBR1_EL2 : .bBitVec_128 .TTBR1_EL2 ∈ direct := inGroup3 (by decide)

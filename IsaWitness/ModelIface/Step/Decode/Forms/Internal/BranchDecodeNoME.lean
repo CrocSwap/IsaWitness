@@ -16,8 +16,8 @@ namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 
 /-- A raw decoder row excludes internal model errors under its architectural prerequisites. -/
-def BranchDecodeForm.NoModelError {context : State → Prop} (row : BranchDecodeForm context) : Prop
-    :=
+def BranchDecodeForm.NoModelError {context : State → Prop}
+    (row : BranchDecodeForm context) : Prop :=
   ∀ (real : Type) [SailReal real] [SailReal.Laws real] (x : row.fields) (s : State),
     UserReady row.form s → Debug.Off s → ThisInstrA64 s.regs → context s → row.cfg x s →
     NoME (__DecodeExecute (real := real) .__A64 (row.encode x)) s

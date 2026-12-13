@@ -4,8 +4,42 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSErrorEntry
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.IntHook
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.IntHook
+public import IsaWitness.Arch.Interface.Exception.Drive
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.IntHook
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Abt
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Irq
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Svc
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
+public import IsaWitness.ModelIface.Core.Tools.Pilot.DemandedProjection
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ExceptLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.FiniteControl
+public import IsaWitness.ModelIface.Core.Tools.Pilot.InvariantLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Log
+public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopFrame
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ModelInterfaceGenerator
+public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepCert
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StructuredFacts
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
 import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleSError

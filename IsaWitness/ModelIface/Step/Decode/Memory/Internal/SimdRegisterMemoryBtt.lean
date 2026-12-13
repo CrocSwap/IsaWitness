@@ -7,10 +7,47 @@ import IsaWitness.ModelIface.Step.Decode.Memory.Internal.ScalarImmediateMemoryBt
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.SimdFpRegisterNoME
 
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.SimdFpMemoryNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.SimdFpRegisterNoME
 import IsaWitness.ModelIface.Step.Decode.Memory.Internal.LdrNoME
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescASIMD
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDesc
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescASIMD
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MemStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MpamASIMD
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MpamEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Security
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.AccDescEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MemStep
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.MpamEL0
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.Security
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 import IsaWitness.ModelIface.Step.Kit.Memory.Internal.AccDesc
 public import IsaWitness.ModelIface.Step.Shims
 

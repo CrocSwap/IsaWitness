@@ -3,8 +3,32 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.FetchWord
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Fetch.V22
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.V22
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Det
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Facts
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.PropsWalk
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Wf
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Det
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Facts
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.PropsWalk
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Wf
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Wf
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.WpDet
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Arch.Interface.UserView
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.UserOnly.Primitives
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.UserOnly.Contracts
+public import IsaWitness.ModelIface.Core.Interface.S1
 
 public import IsaWitness.ModelIface.Step.Shims
 

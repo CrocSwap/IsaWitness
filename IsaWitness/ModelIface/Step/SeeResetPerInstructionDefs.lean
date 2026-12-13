@@ -7,8 +7,12 @@ public import IsaWitness.Base.Interface.FormClass
 public import IsaWitness.Base.Interface.FormValid
 public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.Base.Interface.Form
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
 import IsaWitness.ModelIface.Step.UserView.ReleaseSetupFrameDefs
 public import IsaWitness.ModelIface.Step.Shims
 

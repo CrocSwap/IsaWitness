@@ -8,13 +8,95 @@ import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Agreement.Internal.ConcreteBranchAgreement
 import IsaWitness.ModelIface.Step.Agreement.Internal.CycleReads
 import IsaWitness.ModelIface.Step.ProjStep
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Debug.Defs.OffStmt
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Debug.Internal.OffStmt
+public import IsaWitness.Arch.Interface.Exception.Drive
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
+public import IsaWitness.ModelIface.Core.Tools.Pilot.DemandedProjection
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ExceptLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.FiniteControl
+public import IsaWitness.ModelIface.Core.Tools.Pilot.InvariantLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Log
+public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopFrame
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ModelInterfaceGenerator
+public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepCert
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StructuredFacts
+public import IsaWitness.ModelIface.Core.Tools.FootprintFrame
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.CS
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Closure.CSKeep
+public import IsaWitness.ModelIface.Core.Interface.S1
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.UserView.LocAlg.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ReadyBtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.GPR
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.SP
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubImm.Core.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Branch.GcsPlan.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Branch.GcsPlan.Hcrx
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.ObservationFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.RmwFrame
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SourceLoopFrames.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SuccessFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.GcsPush
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Memory.Internal.GcsPush
+public import IsaWitness.ModelIface.Core.Tools.NoReturn
+public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
+public import IsaWitness.ModelIface.Core.Tools.ProjectionFrameLeaves
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubShift.Core.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.AddSubShift.Core.Lemmas
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+
+
+
+
+
 public import IsaWitness.ModelIface.Step.Shims
-
-
-
-
-
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
@@ -238,7 +320,7 @@ private theorem bl_returns (imm : BitVec 26) (s : State)
   have afterCfg : ReadyBtiStep.ExecutionConfig after.regs := regs.symm ▸ cfg
   have hGate : gcsPushAt after.regs = false := regs.symm ▸ gcsGate_off s.regs gcs
   let linked : State :=
-    {after with regs := Register.R30.set (BL.returnAddress after.regs) after.regs}
+      {after with regs := Register.R30.set (BL.returnAddress after.regs) after.regs}
   have linkedCfg : ReadyBtiStep.ExecutionConfig linked.regs :=
     ⟨afterCfg.el0, afterCfg.aarch64, afterCfg.aa64el0, afterCfg.noAArch32Above,
       afterCfg.implementationParameters⟩
@@ -304,10 +386,8 @@ private theorem noME_of_branch_route {F real : Type} [SailReal real] {f : Form}
     {encode : F → BitVec 32} {body : F → SailM Unit} {sites : List Nat}
     (dispatch : RangedBtiStep.DecodeEq encode body f sites) (x : F) (s : State)
     (ready : UserReady f s) (off : Debug.Off s)
-    (ordinary : ∃ t, body x
-     (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}) = .ok () t)
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs})) :
+    (ordinary : ∃ t, body x (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}) = .ok () t)
+    (taken : TakenBtiEdge (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (encode x)) s := by
   obtain ⟨t, success⟩ := ordinary
   exact noME_a64_bti_at x s ready off (dispatch real x _ s ready)
@@ -315,8 +395,7 @@ private theorem noME_of_branch_route {F real : Type} [SailReal real] {f : Form}
 
 theorem b_noME {real : Type} [SailReal real] (imm : BitVec 26) (s : State)
     (ready : UserReady B.form s) (off : Debug.Off s)
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set B.form.seeIndex s.regs})) :
+    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set B.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (B.encode imm)) s := by
   apply noME_of_branch_route B.decode_eq imm s ready off ?_ taken
   exact b_returns imm _ (ReadyBtiStep.preparedConfig ready _ _)
@@ -325,8 +404,7 @@ theorem b_noME {real : Type} [SailReal real] (imm : BitVec 26) (s : State)
 theorem bl_noME {real : Type} [SailReal real] (imm : BitVec 26) (s : State)
     (ready : UserReady BL.form s) (off : Debug.Off s)
     (gcs : featureAt s.regs .FEAT_GCS = false)
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set BL.form.seeIndex s.regs})) :
+    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set BL.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (BL.encode imm)) s := by
   apply noME_of_branch_route BL.decode_eq imm s ready off ?_ taken
   exact bl_returns imm _ (ReadyBtiStep.preparedConfig ready _ _)
@@ -334,8 +412,7 @@ theorem bl_noME {real : Type} [SailReal real] (imm : BitVec 26) (s : State)
 
 theorem bcond_noME {real : Type} [SailReal real] (x : BCond.Fields) (s : State)
     (ready : UserReady BCond.form s) (off : Debug.Off s)
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set BCond.form.seeIndex s.regs})) :
+    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set BCond.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (BCond.encode x)) s := by
   apply noME_of_branch_route BCond.decode_eq x s ready off ?_ taken
   exact bcond_returns x _ (ReadyBtiStep.preparedConfig ready _ _)
@@ -343,8 +420,7 @@ theorem bcond_noME {real : Type} [SailReal real] (x : BCond.Fields) (s : State)
 
 theorem cbz_noME {real : Type} [SailReal real] (x : CBZ.Fields) (s : State)
     (ready : UserReady CBZ.form s) (off : Debug.Off s)
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set CBZ.form.seeIndex s.regs})) :
+    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set CBZ.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (CBZ.encode x)) s := by
   apply noME_of_branch_route CBZ.decode_eq x s ready off ?_ taken
   exact cbz_returns x _ (ReadyBtiStep.preparedConfig ready _ _)
@@ -353,8 +429,7 @@ theorem cbz_noME {real : Type} [SailReal real] (x : CBZ.Fields) (s : State)
 theorem ret_noME {real : Type} [SailReal real] (x : RET.Fields) (s : State)
     (ready : UserReady RET.form s) (off : Debug.Off s)
     (gcs : featureAt s.regs .FEAT_GCS = false)
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [4009] {s with regs := Register.SEE.set RET.form.seeIndex s.regs})) :
+    (taken : TakenBtiEdge (BtiStep.bumpsState [4009] {s with regs := Register.SEE.set RET.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (RET.encode x)) s := by
   apply noME_of_branch_route RET.decode_eq x s ready off ?_ taken
   exact ret_returns x _ (ReadyBtiStep.preparedConfig ready _ _)
@@ -385,8 +460,7 @@ private theorem branch_route_outcomes {F real : Type} [SailReal real] {f : Form}
     {encode : F → BitVec 32} {body : F → SailM Unit} {sites : List Nat}
     (dispatch : RangedBtiStep.DecodeEq encode body f sites) (x : F) (s : State)
     (ready : UserReady f s) (off : Debug.Off s)
-    (ordinary : ∃ t, body x
-     (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}) = .ok () t) :
+    (ordinary : ∃ t, body x (BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}) = .ok () t) :
     let after := BtiStep.bumpsState sites {s with regs := Register.SEE.set f.seeIndex s.regs}
     let action := (__DecodeExecute (real := real) .__A64 (encode x) : SailM Unit)
     (TakenBtiEdge after → NoME action s) ∧ (BttNotReset s.regs → AvoidsSErrorAt action s) := by

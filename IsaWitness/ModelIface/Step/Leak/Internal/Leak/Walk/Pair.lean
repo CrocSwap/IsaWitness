@@ -5,7 +5,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak
-import ArmFull
 public import IsaWitness.ModelIface.Step.Shims
 
 /-! Paired successful execution, event deltas, and state invariants. -/

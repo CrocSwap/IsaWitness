@@ -13,7 +13,30 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Descriptor
 import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame
 public import IsaWitness.ModelIface.Step.DecodeEL0.CacheWalkReadiness
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+public import IsaWitness.Arch.Interface.Exception.Drive
+public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
+public import IsaWitness.ModelIface.Core.Tools.Pilot.DemandedProjection
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ExceptLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.FiniteControl
+public import IsaWitness.ModelIface.Core.Tools.Pilot.InvariantLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Log
+public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopFrame
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ModelInterfaceGenerator
+public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepCert
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StructuredFacts
 public import IsaWitness.ModelIface.Core.Tools.ReadCongr
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Choice.Defs.DeadDraw
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Choice.Defs.DeadDraw
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Tools.ReadCongr.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Tools.ReadCongr.Defs
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Regime
 public import IsaWitness.ModelIface.Step.Shims
 /-! Paired, scoped `AArch64_TranslateAddress` for EL0 accesses under the release walk controls
@@ -43,9 +66,8 @@ theorem snapshot_regs {s t : State} (h : walkSnapshot t = walkSnapshot s) :
     t.regs = walkReg.set t.regs s.regs :=
   ((walkReg_eq s.regs t.regs).trans (patch_actual h)).symm
 
-theorem TScope.keep {s t : State} (h : TScope s) (frame : walkSnapshot t = walkSnapshot s) : TScope
-    t :=
-  by
+theorem TScope.keep {s t : State} (h : TScope s)
+    (frame : walkSnapshot t = walkSnapshot s) : TScope t := by
   obtain ⟨off, reg, mde, hde⟩ := h
   have e := snapshot_regs frame
   refine ⟨off.keep frame, ?_, ?_, ?_⟩
@@ -147,8 +169,8 @@ structure SK {α : Type} (m : SailM α) : Prop where
   sc : ScopedChecked TScope m
   ks : KeepsScope TScope m
 
-theorem SK.pure {α : Type} (a : α) : SK (Pure.pure a : SailM α) :=
-  ⟨(scopedPure a).1, (scopedPure a).2⟩
+theorem SK.pure {α : Type} (a : α) : SK (Pure.pure a : SailM α) := ⟨(scopedPure a).1,
+    (scopedPure a).2⟩
 
 theorem SK.bind {α β : Type} {m : SailM α} {k : α → SailM β} (h : SK m) (next : ∀ a, SK (k a)) :
     SK (m >>= k) :=

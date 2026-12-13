@@ -183,8 +183,8 @@ theorem wfeTail_eq (delay : Int) (seed : BitVec 2) (s : State)
       p1, Bool.not_false, pure, EStateM.pure, beq_self_eq_true, en2]
     cases enabled : el2At s.regs
     · cases hv : haveEL s.regs EL3 <;>
-        simp (config := {decide := true}) only [enabled, hv, Bool.false_eq_true, ↓reduceIte,
-                                                Bind.bind,
+        simp (config := {decide := true}) only
+            [enabled, hv, Bool.false_eq_true, ↓reduceIte, Bind.bind,
           EStateM.bind, PreSail.readReg_apply, has3 v sameV, p3 v sameV, noDelay v sameV, pure,
           EStateM.pure, Prod.snd, Bool.not_false, waitAction]
       all_goals try rfl
@@ -194,8 +194,8 @@ theorem wfeTail_eq (delay : Int) (seed : BitVec 2) (s : State)
           noDelay z sameZ, check2 enabled, midDef, Bind.bind, EStateM.bind, PreSail.readReg_apply]
         cases trap2 : wfxTrapControl true EL2 z.regs
         · cases hv : haveEL s.regs EL3 <;>
-            simp (config := {decide := true}) only [check2 enabled, midDef, trap2, hv,
-                                                    Bool.false_eq_true, ↓reduceIte,
+            simp (config := {decide := true}) only
+                [check2 enabled, midDef, trap2, hv, Bool.false_eq_true, ↓reduceIte,
               Bind.bind, EStateM.bind, PreSail.readReg_apply, has3 mid stable, p3 mid stable,
               noDelay mid stable, pure, EStateM.pure, Prod.snd, Bool.not_false, waitAction]
           all_goals try rfl

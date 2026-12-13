@@ -40,8 +40,8 @@ theorem lastWrite_split (W1 W2 : List (BitVec 64 × BitVec 8)) (q : BitVec 64) :
 
 /-- **Composition**: a completed cut then a cut. -/
 theorem MemFaultCut.after_done {s t z : State} {L1 L2 : List (Bool × BitVec 64 × Nat)} {k : Nat}
-    {W1 W2 : List (BitVec 64 × BitVec 8)} (h1 : MemDoneCut s t L1 W1) (h2 : MemFaultCut t z L2 k W2)
-        :
+    {W1 W2 : List (BitVec 64 × BitVec 8)} (h1 : MemDoneCut s t L1 W1)
+        (h2 : MemFaultCut t z L2 k W2) :
     MemFaultCut s z (L1 ++ L2) ((accBytes L1).length + k) (W1 ++ W2) := by
   have take_eq : (accBytes (L1 ++ L2)).take ((accBytes L1).length + k) = accBytes L1 ++
       (accBytes L2).take k :=
@@ -78,8 +78,8 @@ theorem MemDoneCut.trans {s t z : State} {L1 L2 : List (Bool × BitVec 64 × Nat
 
 /-- A completed cut then an abort is an abort. -/
 theorem MemAbortCut.after_done {s t z : State} {L1 L2 : List (Bool × BitVec 64 × Nat)} {k : Nat}
-    {W1 W2 : List (BitVec 64 × BitVec 8)} (h1 : MemDoneCut s t L1 W1) (h2 : MemAbortCut t z L2 k W2)
-        :
+    {W1 W2 : List (BitVec 64 × BitVec 8)} (h1 : MemDoneCut s t L1 W1)
+        (h2 : MemAbortCut t z L2 k W2) :
     MemAbortCut s z (L1 ++ L2) ((accBytes L1).length + k) (W1 ++ W2) :=
   ⟨MemFaultCut.after_done h1 h2.1, by rw [accBytes_split, List.length_append]; have := h2.2; omega⟩
 

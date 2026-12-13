@@ -3,7 +3,6 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Kit.UserView.Liftable
-public import Lean
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
@@ -89,8 +88,7 @@ where
 
 /-- The branches of a branch point, each under fresh variables, folded with `f`; `none` if `e` is not one. -/
 meta partial def foldBranches {σ : Type} (e : Expr) (init : σ) (f : Expr → σ → MetaM σ) : MetaM
-    (Option σ) :=
-  do
+    (Option σ) := do
   let args := e.getAppArgs
   let some h := e.getAppFn.constName? | return none
   let branch (value : Expr) (tail : Array Expr) (st : σ) : MetaM σ :=
@@ -181,7 +179,7 @@ meta partial def walk (users : Array String) (fuel : Nat) (e : Expr) (acc : Acc)
         let mut s ← locStr l
         while s.startsWith "fun " do s := ((s.splitOn " => ").drop 1 |> " => ".intercalate)
         unless isUser || users.contains s || acc.fps.contains s do acc :=
-          { acc with fps := acc.fps.push s }
+            { acc with fps := acc.fps.push s }
       walk (fuel - 1) k acc
   | (``Prog.bump, #[_, k]) => walk (fuel - 1) k acc
   | (``Prog.skip, #[_, k]) => walk (fuel - 1) k acc

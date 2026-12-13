@@ -25,8 +25,8 @@ set_option autoImplicit false
 noncomputable section
 variable {real : Type} [SailReal real]
 
-theorem keeps_of_frame {α : Type} {x : SailM α} (h : Preserves bttP x) (t : State) : KeepsBtt x t :=
-  by
+theorem keeps_of_frame {α : Type} {x : SailM α} (h : Preserves bttP x)
+    (t : State) : KeepsBtt x t := by
   intro hb; have := h t; simp only [bttP] at this; unfold BttNotReset at *; rw [this]; exact hb
 
 theorem keeps_bind {α β : Type} {x : SailM α} {f : α → SailM β} {s : State} (hx : KeepsBtt x s)

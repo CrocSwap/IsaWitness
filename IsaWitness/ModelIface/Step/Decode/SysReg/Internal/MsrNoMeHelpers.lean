@@ -5,8 +5,27 @@ module
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.El0User
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
 public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.El0User
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
 public import IsaWitness.ModelIface.Step.Shims

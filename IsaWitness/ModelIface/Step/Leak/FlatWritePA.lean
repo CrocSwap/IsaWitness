@@ -29,8 +29,8 @@ public section
 /-- The physical address an EL0 data write of `va` reaches (the write twin of `el0ReadPA?`; A48). -/
 @[expose] noncomputable def el0WritePA? (s : State) (va : BitVec 64) : Option Nat := do
   let c ← cfgAt s va
-  let (pa, _) ← okResult (translate c (memOf s) { fetch := false, read := false, write := true,
-      aligned := true } va)
+  let (pa, _) ← okResult
+      (translate c (memOf s) { fetch := false, read := false, write := true, aligned := true } va)
   pure pa
 
 end
@@ -66,8 +66,8 @@ theorem el0WritePA_of_writeAt {s : State} {va : BitVec 64} {b : Bool} {x : Nat �
             =
         some x := by
       cases b
-      · exact FlatCore.okResult_aligned c (memOf s) { fetch :=
-        false, read := false, write := true, aligned := false }
+      · exact FlatCore.okResult_aligned c (memOf s)
+          { fetch := false, read := false, write := true, aligned := false }
           va x rfl h
       · exact h
     rw [h']

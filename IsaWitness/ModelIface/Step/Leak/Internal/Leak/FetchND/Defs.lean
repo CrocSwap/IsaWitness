@@ -49,8 +49,8 @@ theorem noData_iff {α : Type} (p : M α) :
   unfold NoData; exact Iff.rfl
 
 /-- A run that keeps the event log. -/
-theorem of_events_eq {α : Type} (p : M α) (h : ∀ s : St, (fin (p s)).events = s.events) : NoData p
-    :=
+theorem of_events_eq {α : Type} (p : M α)
+    (h : ∀ s : St, (fin (p s)).events = s.events) : NoData p :=
   (noData_iff p).2 fun s => ⟨[], by rw [h s, List.append_nil], dataVATraceV2_nil⟩
 
 theorem pureN {α : Type} (a : α) : NoData (pure a : M α) := of_events_eq _ (fun _ => rfl)

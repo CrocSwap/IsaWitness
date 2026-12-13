@@ -49,9 +49,8 @@ private theorem run_bind_ok {ε α β : Type} {x : SailME ε α} {k : α → Sai
   rfl
 
 private theorem run_bind_err {ε α β : Type} {x : SailME ε α} {k : α → SailME ε β} {u f : State}
-    {e : Error exception} (h : ExceptT.run x u = .error e f) : ExceptT.run (x >>= k) u = .error e f
-        :=
-      by
+    {e : Error exception} (h : ExceptT.run x u = .error e f) : ExceptT.run
+        (x >>= k) u = .error e f := by
   simp only [Bind.bind, ExceptT.bind, ExceptT.mk, ExceptT.run] at h ⊢
   simp only [EStateM.bind, h]
 

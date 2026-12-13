@@ -376,8 +376,8 @@ deployment assumption only (no hardware or architectural grounding claimed). The
 from the same microarchitectural state
     (no secret-dependent co-resident cache or predictor state at window start:
 flush or partitioning). A hypothesis where C6 composes. -/
-@[expose] def PublicInitialMicro {Micro : Type} (micro : State → Micro) (s1 s2 : State) : Prop :=
-  micro s1 = micro s2
+@[expose] def PublicInitialMicro {Micro : Type} (micro : State → Micro)
+    (s1 s2 : State) : Prop := micro s1 = micro s2
 
 /-- **L5-B `HwUptakeCommitted`** (uptake, scoped form). STATUS: ratified, Doug 2026-12-07T01:47Z (U1); the r4
 same-history form was not ratified, and the modelled alternative
@@ -391,8 +391,8 @@ accesses (including Spectre-class transient loads and stores), hardware prefetch
 activity beyond the committed walk reads (walk caches, TLB fills) are OUTSIDE the claim and are
     listed as residual
 channels. `phys` is then the committed-access component of the physical trace. -/
-@[expose] def HwUptakeCommitted {Core : Type} (G : Core → CacheGeometry) (phys : PhysLines Core) :
-    Prop :=
+@[expose] def HwUptakeCommitted {Core : Type} (G : Core → CacheGeometry)
+    (phys : PhysLines Core) : Prop :=
   ∀ (cores : List Core) (run : List State), cores.length = (deltas run).length →
     phys cores run = lineTraceAt G cores run
 

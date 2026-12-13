@@ -2,7 +2,46 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-meta import Lean.Elab.Tactic
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.GPR
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.SP
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubImm.Core.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubShift.Core.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.AddSubShift.Core.Lemmas
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.EodCases
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.EodCases
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.EodCases.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureGate.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ReadyBtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ScalarFP.EffectBounds
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ScalarFP.EffectBounds.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 public import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemControlNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.Retry
 import IsaWitness.ModelIface.Step.Decode.SysReg.Internal.SystemControlNoME
@@ -44,8 +83,8 @@ private theorem hintUnallocated (op : BitVec 3) (s : State)
   obtain ⟨value, picked⟩ : ∃ v, undefined_SystemHintOp (nextLabel 4018 s) () (bumpState 4018 s) =
       .ok v (bumpState 4018 s) := ⟨_, rfl⟩
   rcases other with rfl | rfl <;>
-    simp (config := {decide := true}) only [decode_hint_aarch64_instrs_system_hints,
-                                            ArmFull.occLabel,
+    simp (config := {decide := true}) only
+        [decode_hint_aarch64_instrs_system_hints, ArmFull.occLabel,
       occLabel_run, picked, Sail.BitVec.castWidth_eq, Sail.BitVec.extractLsb, Sail.BitVec.slice,
           BitVec.extractLsb,
       BitVec.setWidth_eq, Nat.reduceSub, Nat.reduceAdd, BitVec.reduceBEq, Bool.false_eq_true,

@@ -7,7 +7,6 @@ public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpRoundRais
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpRoundedNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpSafeRaises
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.ScalarFpRoundedNoME
-meta import Lean.Elab.Tactic
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]

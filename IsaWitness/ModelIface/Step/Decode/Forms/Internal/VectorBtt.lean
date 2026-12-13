@@ -9,12 +9,75 @@ import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.A64EL0
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.SimdShiftRetry
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorArithmeticNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorArithmeticNoME
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.GPR
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureGate.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureProgram
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureProgram.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.RangeFold
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.RangeFold.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ReadyBtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLength
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdLength
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLengthQuery
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdLengthQuery.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdReg
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdVectorStore
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdVectorStore.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorEnable
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorEnable.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorEnableModel
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorEnableModel.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorHalves
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorHalves.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorLanes.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorResult
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorResult.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.BtiEffects
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.BtiEffects.Defs
+public import IsaWitness.Arch.Interface.UserView
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorLogicalNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorLogicalNoME
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorPermuteNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorPermuteNoME
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorTransferNoME
 import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorTransferNoME
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.SP
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubImm.Core.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubShift.Core.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.AddSubShift.Core.Lemmas
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.GprResult
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.GprResult
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.GprResult.Defs
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
@@ -148,11 +211,9 @@ theorem addv_btt {real : Type} [SailReal real] (x : Addv.Fields) (s : State)
 theorem cmeqReg_btt {real : Type} [SailReal real] (x : CmeqReg.Fields) (s : State)
     (ready : UserReady CmeqReg.form s) (step : StepReady s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (CmeqReg.decodeSites x)
-       {s with regs := Register.SEE.set CmeqReg.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (CmeqReg.decodeSites x) {s with regs := Register.SEE.set CmeqReg.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (CmeqReg.decodeSites x)
-       {s with regs := Register.SEE.set CmeqReg.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (CmeqReg.decodeSites x) {s with regs := Register.SEE.set CmeqReg.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (CmeqReg.encode x)) s := by
   apply decodedAdvSimdProgram_btt (decodeSites := CmeqReg.decodeSites)
     CmeqReg.decode_eq CmeqReg.exec_eq x s ready step access taken
@@ -166,11 +227,9 @@ theorem cmeqReg_btt {real : Type} [SailReal real] (x : CmeqReg.Fields) (s : Stat
 theorem cmeqZero_btt {real : Type} [SailReal real] (x : CmeqZero.Fields) (s : State)
     (ready : UserReady CmeqZero.form s) (step : StepReady s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (CmeqZero.decodeSites x)
-       {s with regs := Register.SEE.set CmeqZero.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (CmeqZero.decodeSites x) {s with regs := Register.SEE.set CmeqZero.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (CmeqZero.decodeSites x)
-       {s with regs := Register.SEE.set CmeqZero.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (CmeqZero.decodeSites x) {s with regs := Register.SEE.set CmeqZero.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (CmeqZero.encode x)) s := by
   apply decodedAdvSimdProgram_btt (decodeSites := CmeqZero.decodeSites)
     CmeqZero.decode_eq CmeqZero.exec_eq x s ready step access taken
@@ -184,11 +243,9 @@ theorem cmeqZero_btt {real : Type} [SailReal real] (x : CmeqZero.Fields) (s : St
 theorem cmgeZero_btt {real : Type} [SailReal real] (x : CmgeZero.Fields) (s : State)
     (ready : UserReady CmgeZero.form s) (step : StepReady s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (CmgeZero.decodeSites x)
-       {s with regs := Register.SEE.set CmgeZero.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (CmgeZero.decodeSites x) {s with regs := Register.SEE.set CmgeZero.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (CmgeZero.decodeSites x)
-       {s with regs := Register.SEE.set CmgeZero.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (CmgeZero.decodeSites x) {s with regs := Register.SEE.set CmgeZero.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (CmgeZero.encode x)) s := by
   apply decodedAdvSimdProgram_btt (decodeSites := CmgeZero.decodeSites)
     CmgeZero.decode_eq CmgeZero.exec_eq x s ready step access taken
@@ -202,11 +259,9 @@ theorem cmgeZero_btt {real : Type} [SailReal real] (x : CmgeZero.Fields) (s : St
 theorem cmhi_btt {real : Type} [SailReal real] (x : Cmhi.Fields) (s : State)
     (ready : UserReady Cmhi.form s) (step : StepReady s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (Cmhi.decodeSites x)
-       {s with regs := Register.SEE.set Cmhi.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (Cmhi.decodeSites x) {s with regs := Register.SEE.set Cmhi.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (Cmhi.decodeSites x)
-       {s with regs := Register.SEE.set Cmhi.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (Cmhi.decodeSites x) {s with regs := Register.SEE.set Cmhi.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Cmhi.encode x)) s := by
   apply decodedAdvSimdProgram_btt (decodeSites := Cmhi.decodeSites)
     Cmhi.decode_eq Cmhi.exec_eq x s ready step access taken
@@ -220,11 +275,9 @@ theorem cmhi_btt {real : Type} [SailReal real] (x : Cmhi.Fields) (s : State)
 theorem cmltZero_btt {real : Type} [SailReal real] (x : CmltZero.Fields) (s : State)
     (ready : UserReady CmltZero.form s) (step : StepReady s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (CmltZero.decodeSites x)
-       {s with regs := Register.SEE.set CmltZero.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (CmltZero.decodeSites x) {s with regs := Register.SEE.set CmltZero.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (CmltZero.decodeSites x)
-       {s with regs := Register.SEE.set CmltZero.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (CmltZero.decodeSites x) {s with regs := Register.SEE.set CmltZero.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (CmltZero.encode x)) s := by
   apply decodedAdvSimdProgram_btt (decodeSites := CmltZero.decodeSites)
     CmltZero.decode_eq CmltZero.exec_eq x s ready step access taken
@@ -318,11 +371,9 @@ theorem addpVector_btt {real : Type} [SailReal real] (x : AddpVector.Fields) (s 
 theorem cmgeZeroScalar_btt {real : Type} [SailReal real] (x : CmgeZeroScalar.Fields) (s : State)
     (ready : UserReady CmgeZeroScalar.form s) (step : StepReady s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (CmgeZeroScalar.decodeSites x)
-       {s with regs := Register.SEE.set CmgeZeroScalar.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (CmgeZeroScalar.decodeSites x) {s with regs := Register.SEE.set CmgeZeroScalar.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (CmgeZeroScalar.decodeSites x)
-       {s with regs := Register.SEE.set CmgeZeroScalar.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (CmgeZeroScalar.decodeSites x) {s with regs := Register.SEE.set CmgeZeroScalar.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (CmgeZeroScalar.encode x)) s := by
   apply decodedAdvSimdProgram_btt (decodeSites := CmgeZeroScalar.decodeSites)
     CmgeZeroScalar.decode_eq CmgeZeroScalar.exec_eq x s ready step access taken
@@ -336,11 +387,9 @@ theorem cmgeZeroScalar_btt {real : Type} [SailReal real] (x : CmgeZeroScalar.Fie
 theorem cmhs_btt {real : Type} [SailReal real] (x : Cmhs.Fields) (s : State)
     (ready : UserReady Cmhs.form s) (step : StepReady s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (Cmhs.decodeSites x)
-       {s with regs := Register.SEE.set Cmhs.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (Cmhs.decodeSites x) {s with regs := Register.SEE.set Cmhs.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (Cmhs.decodeSites x)
-       {s with regs := Register.SEE.set Cmhs.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (Cmhs.decodeSites x) {s with regs := Register.SEE.set Cmhs.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Cmhs.encode x)) s := by
   apply decodedAdvSimdProgram_btt (decodeSites := Cmhs.decodeSites)
     Cmhs.decode_eq Cmhs.exec_eq x s ready step access taken
@@ -497,10 +546,8 @@ theorem ushl_btt {real : Type} [SailReal real] (x : Ushl.Fields) (s : State)
 
 theorem andVector_btt {real : Type} [SailReal real] (x : And.Fields) (s : State)
     (ready : UserReady And.form s) (step : StepReady s)
-    (access : AdvSimdAccessEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set And.form.seeIndex s.regs}))
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set And.form.seeIndex s.regs})) :
+    (access : AdvSimdAccessEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set And.form.seeIndex s.regs}))
+    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set And.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (And.encode x)) s :=
   decodedVector_btt (decodeSites := fun _ => []) And.decode_eq x s ready step
     (dataSize_legal (And.wide x))
@@ -509,10 +556,8 @@ theorem andVector_btt {real : Type} [SailReal real] (x : And.Fields) (s : State)
 
 theorem bicRegVector_btt {real : Type} [SailReal real] (x : BicReg.Fields) (s : State)
     (ready : UserReady BicReg.form s) (step : StepReady s)
-    (access : AdvSimdAccessEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set BicReg.form.seeIndex s.regs}))
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set BicReg.form.seeIndex s.regs})) :
+    (access : AdvSimdAccessEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set BicReg.form.seeIndex s.regs}))
+    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set BicReg.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (BicReg.encode x)) s :=
   decodedVector_btt (decodeSites := fun _ => []) BicReg.decode_eq x s ready step
     (dataSize_legal (BicReg.wide x))
@@ -522,10 +567,8 @@ theorem bicRegVector_btt {real : Type} [SailReal real] (x : BicReg.Fields) (s : 
 
 theorem orrRegVector_btt {real : Type} [SailReal real] (x : OrrReg.Fields) (s : State)
     (ready : UserReady OrrReg.form s) (step : StepReady s)
-    (access : AdvSimdAccessEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set OrrReg.form.seeIndex s.regs}))
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set OrrReg.form.seeIndex s.regs})) :
+    (access : AdvSimdAccessEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set OrrReg.form.seeIndex s.regs}))
+    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set OrrReg.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (OrrReg.encode x)) s :=
   decodedVector_btt (decodeSites := fun _ => []) OrrReg.decode_eq x s ready step
     (dataSize_legal (OrrReg.wide x))
@@ -535,10 +578,8 @@ theorem orrRegVector_btt {real : Type} [SailReal real] (x : OrrReg.Fields) (s : 
 
 theorem bifVector_btt {real : Type} [SailReal real] (x : Bif.Fields) (s : State)
     (ready : UserReady Bif.form s) (step : StepReady s)
-    (access : AdvSimdAccessEdge
-     (BtiStep.bumpsState [4000] {s with regs := Register.SEE.set Bif.form.seeIndex s.regs}))
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [4000] {s with regs := Register.SEE.set Bif.form.seeIndex s.regs})) :
+    (access : AdvSimdAccessEdge (BtiStep.bumpsState [4000] {s with regs := Register.SEE.set Bif.form.seeIndex s.regs}))
+    (taken : TakenBtiEdge (BtiStep.bumpsState [4000] {s with regs := Register.SEE.set Bif.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Bif.encode x)) s :=
   decodedVector_btt (decodeSites := fun _ => [4000]) Bif.decode_eq x s ready step
     (dataSize_legal (Bif.wide x))
@@ -547,10 +588,8 @@ theorem bifVector_btt {real : Type} [SailReal real] (x : Bif.Fields) (s : State)
 
 theorem bitVector_btt {real : Type} [SailReal real] (x : Bit.Fields) (s : State)
     (ready : UserReady Bit.form s) (step : StepReady s)
-    (access : AdvSimdAccessEdge
-     (BtiStep.bumpsState [4001] {s with regs := Register.SEE.set Bit.form.seeIndex s.regs}))
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [4001] {s with regs := Register.SEE.set Bit.form.seeIndex s.regs})) :
+    (access : AdvSimdAccessEdge (BtiStep.bumpsState [4001] {s with regs := Register.SEE.set Bit.form.seeIndex s.regs}))
+    (taken : TakenBtiEdge (BtiStep.bumpsState [4001] {s with regs := Register.SEE.set Bit.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Bit.encode x)) s :=
   decodedVector_btt (decodeSites := fun _ => [4001]) Bit.decode_eq x s ready step
     (dataSize_legal (Bit.wide x))
@@ -559,10 +598,8 @@ theorem bitVector_btt {real : Type} [SailReal real] (x : Bit.Fields) (s : State)
 
 theorem bslVector_btt {real : Type} [SailReal real] (x : Bsl.Fields) (s : State)
     (ready : UserReady Bsl.form s) (step : StepReady s)
-    (access : AdvSimdAccessEdge
-     (BtiStep.bumpsState [4002] {s with regs := Register.SEE.set Bsl.form.seeIndex s.regs}))
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [4002] {s with regs := Register.SEE.set Bsl.form.seeIndex s.regs})) :
+    (access : AdvSimdAccessEdge (BtiStep.bumpsState [4002] {s with regs := Register.SEE.set Bsl.form.seeIndex s.regs}))
+    (taken : TakenBtiEdge (BtiStep.bumpsState [4002] {s with regs := Register.SEE.set Bsl.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Bsl.encode x)) s :=
   decodedVector_btt (decodeSites := fun _ => [4002]) Bsl.decode_eq x s ready step
     (dataSize_legal (Bsl.wide x))
@@ -571,10 +608,8 @@ theorem bslVector_btt {real : Type} [SailReal real] (x : Bsl.Fields) (s : State)
 
 theorem eorVector_btt {real : Type} [SailReal real] (x : Eor.Fields) (s : State)
     (ready : UserReady Eor.form s) (step : StepReady s)
-    (access : AdvSimdAccessEdge
-     (BtiStep.bumpsState [4003] {s with regs := Register.SEE.set Eor.form.seeIndex s.regs}))
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [4003] {s with regs := Register.SEE.set Eor.form.seeIndex s.regs})) :
+    (access : AdvSimdAccessEdge (BtiStep.bumpsState [4003] {s with regs := Register.SEE.set Eor.form.seeIndex s.regs}))
+    (taken : TakenBtiEdge (BtiStep.bumpsState [4003] {s with regs := Register.SEE.set Eor.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Eor.encode x)) s :=
   decodedVector_btt (decodeSites := fun _ => [4003]) Eor.decode_eq x s ready step
     (dataSize_legal (Eor.wide x))
@@ -583,10 +618,8 @@ theorem eorVector_btt {real : Type} [SailReal real] (x : Eor.Fields) (s : State)
 
 theorem notVector_btt {real : Type} [SailReal real] (x : Not.Fields) (s : State)
     (ready : UserReady Not.form s) (step : StepReady s)
-    (access : AdvSimdAccessEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set Not.form.seeIndex s.regs}))
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState [] {s with regs := Register.SEE.set Not.form.seeIndex s.regs})) :
+    (access : AdvSimdAccessEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Not.form.seeIndex s.regs}))
+    (taken : TakenBtiEdge (BtiStep.bumpsState [] {s with regs := Register.SEE.set Not.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Not.encode x)) s :=
   decodedVector_btt (decodeSites := fun _ => []) Not.decode_eq x s ready step
     (dataSize_legal (Not.wide x)) (Not.model_run x) access taken
@@ -803,11 +836,8 @@ theorem movi_btt {real : Type} [SailReal real] (x : Movi.Fields) (s : State)
     (ready : UserReady Movi.form s) (step : StepReady s)
     (access : (Movi.option x).isSome = true →
       AdvSimdAccessEdge
-          (BtiStep.bumpsState (Movi.preSites x)
-           {s with regs := Register.SEE.set Movi.form.seeIndex s.regs}))
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState (Movi.preSites x)
-      {s with regs := Register.SEE.set Movi.form.seeIndex s.regs})) :
+          (BtiStep.bumpsState (Movi.preSites x) {s with regs := Register.SEE.set Movi.form.seeIndex s.regs}))
+    (taken : TakenBtiEdge (BtiStep.bumpsState (Movi.preSites x) {s with regs := Register.SEE.set Movi.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Movi.encode x)) s := by
   refine btt_of_decodedProgram x s ready step (Movi.decode_eq real x s.regs._PC.toNat s ready) taken
       ?_
@@ -828,11 +858,8 @@ theorem bicImmVector_btt {real : Type} [SailReal real] (x : BicImm.Fields) (s : 
     (ready : UserReady BicImm.form s) (step : StepReady s)
     (access : (BicImm.option x).isSome = true →
       AdvSimdAccessEdge
-          (BtiStep.bumpsState (BicImm.preSites x)
-           {s with regs := Register.SEE.set BicImm.form.seeIndex s.regs}))
-    (taken : TakenBtiEdge
-     (BtiStep.bumpsState (BicImm.preSites x)
-      {s with regs := Register.SEE.set BicImm.form.seeIndex s.regs})) :
+          (BtiStep.bumpsState (BicImm.preSites x) {s with regs := Register.SEE.set BicImm.form.seeIndex s.regs}))
+    (taken : TakenBtiEdge (BtiStep.bumpsState (BicImm.preSites x) {s with regs := Register.SEE.set BicImm.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (BicImm.encode x)) s := by
   refine btt_of_decodedProgram x s ready step (BicImm.decode_eq real x s.regs._PC.toNat s ready)
       taken ?_

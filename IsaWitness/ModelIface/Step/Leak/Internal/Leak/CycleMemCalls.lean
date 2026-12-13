@@ -6,6 +6,19 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleExplicitV2
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemPrim
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CyclePureProg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]

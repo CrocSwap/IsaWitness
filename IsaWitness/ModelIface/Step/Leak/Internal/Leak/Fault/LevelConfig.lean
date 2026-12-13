@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelWrite
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelRegime
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelWalk
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Fault.LevelControls

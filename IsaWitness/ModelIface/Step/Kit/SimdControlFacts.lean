@@ -6,8 +6,37 @@ public import IsaWitness.ModelIface.Step.Kit.SimdControlFacts.Defs
 import IsaWitness.ModelIface.Step.Kit.SimdControlFacts.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorEnable
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorEnable.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLengthQuery
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdLengthQuery.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLength
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdLength
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
@@ -30,8 +59,7 @@ theorem ControlClosed.bumps {P : Prog → Prop} (closed : ControlClosed P) (site
 variable {P : Prog → Prop}
 
 theorem askEL2 (closed : ControlClosed P) {k : Bool → Prog} (h : ∀ b, P (k b)) : P
-    (SimdAccess.askEL2 k) :=
-  by
+    (SimdAccess.askEL2 k) := by
   unfold SimdAccess.askEL2 testRegs
   exact closed.test (closed.test
     (closed.bump (closed.test (h true)
@@ -39,8 +67,7 @@ theorem askEL2 (closed : ControlClosed P) {k : Bool → Prog} (h : ∀ b, P (k b
     (h true)) (h false)
 
 theorem askHost (closed : ControlClosed P) {k : Bool → Prog} (h : ∀ b, P (k b)) : P
-    (SimdAccess.askHost k) :=
-  by
+    (SimdAccess.askHost k) := by
   have mode : P (SimdAccess.askEL2 fun enabled => if enabled then testRegs hostBits (k true)
                  (k false) else k false) :=
     by

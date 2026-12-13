@@ -314,10 +314,8 @@ private theorem fmovCheck_controls (fmt : Format) (dst src : Fin 32)
 theorem fabs_btt {real : Type} [SailReal real] (x : Fabs.Fields) (s : State)
     (ready : UserReady Fabs.form s) (step : StepReady s)
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs})
-    (validTaken : TakenBtiEdge
-     (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
-    (access : FpAccessEdge
-     (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
+    (validTaken : TakenBtiEdge (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
+    (access : FpAccessEdge (bumpState 4107 {s with regs := Register.SEE.set Fabs.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fabs.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fabs.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -343,10 +341,8 @@ theorem fabs_btt {real : Type} [SailReal real] (x : Fabs.Fields) (s : State)
 theorem fneg_btt {real : Type} [SailReal real] (x : Fneg.Fields) (s : State)
     (ready : UserReady Fneg.form s) (step : StepReady s)
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs})
-    (validTaken : TakenBtiEdge
-     (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
-    (access : FpAccessEdge
-     (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
+    (validTaken : TakenBtiEdge (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
+    (access : FpAccessEdge (bumpState 4109 {s with regs := Register.SEE.set Fneg.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fneg.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fneg.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -477,10 +473,8 @@ theorem fmadd_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fmadd.
 theorem fmov_btt {real : Type} [SailReal real] (x : Fmov.Fields) (s : State)
     (ready : UserReady Fmov.form s) (step : StepReady s)
     (taken : TakenBtiEdge {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs})
-    (validTaken : TakenBtiEdge
-     (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs}))
-    (access : FpAccessEdge
-     (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs})) :
+    (validTaken : TakenBtiEdge (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs}))
+    (access : FpAccessEdge (bumpState 4108 {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fmov.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
   let t : State := {s with regs := Register.SEE.set Fmov.form.seeIndex s.regs}

@@ -4,6 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeeCache
 public import IsaWitness.ModelIface.Core.Tools.NoUser
+public import IsaWitness.ModelIface.Core.Tools.NoUser.Defs
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeePhysical
 public import IsaWitness.ModelIface.Step.Shims
 variable [IsaWitness.ModelIface.Step.StepFacts]
@@ -70,8 +71,7 @@ elab "#system_nonsee_early " fn:ident : command => do
       let proof ← proveCore cache stem (mkConst ``nonSee) body cuts
       let ty ← mkForallFVars xs expected
       let term ← mkLambdaFVars xs (← instantiateMVars proof)
-      if term.hasMVar || term.hasFVar || term.hasSorry then throwError "Incomplete source proof for
-          {root}"
+      if term.hasMVar || term.hasFVar || term.hasSorry then throwError "Incomplete source proof for {root}"
       addDecl (.thmDecl {name := auxPrefix ++ root, levelParams := [], type := ty, value := term})
 
 #system_nonsee_early ArmFull.Functions.AArch64_UnallocatedSysRegAccess

@@ -6,6 +6,31 @@ import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleExplicitV2
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCalls
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleMemCalls
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.ObservationFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.RmwFrame
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SourceLoopFrames.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SuccessFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
+public import IsaWitness.ModelIface.Core.Tools.Pilot.DemandedProjection
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ExceptLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.FiniteControl
+public import IsaWitness.ModelIface.Core.Tools.Pilot.InvariantLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Log
+public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopFrame
+public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepCert
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StructuredFacts
+public import IsaWitness.ModelIface.Core.Tools.NoReturn
+public import IsaWitness.ModelIface.Core.Tools.ProjectionFrameLeaves
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEventsBase
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEventsBase
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleWalkEvents.checkDebug_events
@@ -554,8 +579,7 @@ theorem createAccDescTTEUpdate_acctype (accIn : AccessDescriptor)
 
 def ScopedWalkNoExplicitE {ε α : Type} (scope : State → Prop) (m : SailME ε α) : Prop :=
   ScopedWalkNoExplicit scope (ExceptT.run m) ∧
-  (∀ {s t : State} {r : Except (Sail.Error exception ⊕ ε) α}, scope s → ExceptT.run m s = .ok r t →
-   scope t)
+  (∀ {s t : State} {r : Except (Sail.Error exception ⊕ ε) α}, scope s → ExceptT.run m s = .ok r t → scope t)
 
 theorem wneE_run {α : Type} {scope : State → Prop} {m : SailME α α}
     (h : ScopedWalkNoExplicitE scope m) : ScopedWalkNoExplicit scope (ArmFull.SailME.run m) := by

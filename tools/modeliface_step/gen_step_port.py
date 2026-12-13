@@ -129,7 +129,7 @@ def wrap_proofs(text):
     runs after apply_omits."""
     import gen_ka_replay as K
     return "\n".join(l for line in text.split("\n")
-                     for l in ([line] if ";" in line else K.wrap_line(line)))   # ; inside parens: keep
+                     for l in ([line] if (";" in line or "{" in line) else K.wrap_line(line)))   # ; inside parens: keep
 
 
 def wrap_long(text, width=100):
@@ -151,6 +151,27 @@ def wrap_long(text, width=100):
     return "\n".join(out)
 
 
+_PUB = {}
+def pub_closure(v10, mod):
+    """v10 modules reachable from mod through `public import` (what importing mod made visible in v10)."""
+    if mod in _PUB: return _PUB[mod]
+    _PUB[mod] = set()
+    seen, st = set(), [mod]
+    while st:
+        m = st.pop()
+        p = mod_path(v10, m)
+        if not os.path.exists(p): continue
+        for l in open(p):
+            x = IMPORT.match(l.rstrip("\n"))
+            if x and x.group(1) and x.group(4) not in seen:
+                seen.add(x.group(4)); st.append(x.group(4))
+    _PUB[mod] = seen
+    return seen
+
+
+V10_ROOT = None
+
+
 def port_module(src, step_of, imap, unmapped, me, facts=True):
     out, body, in_header, depth = [], [], True, 0
     for line in src.split("\n"):
@@ -165,6 +186,11 @@ def port_module(src, step_of, imap, unmapped, me, facts=True):
                 elif tgt in imap:
                     for r in imap[tgt]:
                         out.append(f"public {meta or ''}import {r}")
+                if V10_ROOT and tgt not in step_of:   # v10 re-exports: what tgt made visible, mapped (non-Step)
+                    for t2 in sorted(pub_closure(V10_ROOT, tgt)):
+                        if t2 in imap and t2 not in step_of:
+                            for r in imap[t2]:
+                                if ".Core.Tools." not in r or facts: out.append(f"public import {r}")
                 elif tgt.split(".")[0] in ("Lean", "Init", "Std", "ArmFull", "Sail") or tgt.startswith("IsaWitness.ModelIface.Step."):
                     out.append(f"{pub or ''}{meta or ''}import {tgt}")          # C1: never import all
                 else:
@@ -232,9 +258,11 @@ def main():
     ap.add_argument("--record", nargs="+", metavar="LOG",
                     help="Lean logs of the modules generated WITHOUT omits: add their unused-StepFacts rows to omit.tsv")
     a = ap.parse_args()
+    global V10_ROOT
+    V10_ROOT = a.v10
     cfg = os.path.join(a.repo, "tools/modeliface_step")
     pm = tsv(os.path.join(a.repo, "IsaWitness/ModelIface/Step/PORTMAP.tsv"))
-    step_of = {r[0]: r[1] for r in pm}
+    step_of = {r[0]: r[1] for r in pm if r[1] != "-"}
     imap = {}
     for f in sorted(x for x in os.listdir(cfg) if x.startswith("importmap") and x.endswith(".tsv")):
         for r in tsv(os.path.join(cfg, f)):

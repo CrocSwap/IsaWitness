@@ -35,8 +35,8 @@ theorem toRequires {direct : List Loc} {α : Type} {p : SailM α}
 theorem closed (direct : List Loc) : ClosedRL (Agree (reads direct)) (@Agreement direct) :=
   actionRequires_closed (reads direct)
 
-theorem dataIn {direct : List Loc} (l : Loc) (h : l ∈ ConcreteMemoryDataScope.reads) : l ∈ reads
-    direct :=
+theorem dataIn {direct : List Loc} (l : Loc)
+    (h : l ∈ ConcreteMemoryDataScope.reads) : l ∈ reads direct :=
   List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ h))
 
 theorem trapIn {direct : List Loc} (l : Loc) (h : l ∈ ExceptionAdapterAgreement.enableReads) :
@@ -99,8 +99,7 @@ theorem Leaf.ArmFull.Functions.X_set {direct : List Loc} (n : Int) (w : Nat) (v 
     Agreement direct (X_set n w v) := ConcreteSystemGprAgreement.xWrite n w v
 
 theorem Leaf.ArmFull.Functions.EL2Enabled {direct : List Loc} (u : Unit) : Agreement direct
-    (EL2Enabled u) :=
-  by
+    (EL2Enabled u) := by
   cases u
   apply fromRequires
   unfold ActionRequires
@@ -143,16 +142,14 @@ private theorem pIn {direct : List Loc} (i : Fin 16) : Loc.p i ∈ reads direct 
     (List.mem_append_right _ (List.mem_ofFn.mpr ⟨i, rfl⟩)))
 
 theorem readZ {direct : List Loc} : Agreement direct
-    (readReg Register._Z : SailM (Vector (BitVec 2048) 32)) :=
-  by
+    (readReg Register._Z : SailM (Vector (BitVec 2048) 32)) := by
   refine (closed direct).readReg _ (fun a b h => ?_)
   apply Vector.ext
   intro n hn
   exact SimdReg.agree_Z h ⟨n, hn⟩ (zIn ⟨n, hn⟩)
 
 theorem readP {direct : List Loc} : Agreement direct
-    (readReg Register._P : SailM (Vector (BitVec 256) 16)) :=
-  by
+    (readReg Register._P : SailM (Vector (BitVec 256) 16)) := by
   refine (closed direct).readReg _ (fun a b h => ?_)
   apply Vector.ext
   intro n hn
@@ -160,8 +157,7 @@ theorem readP {direct : List Loc} : Agreement direct
   simpa [Loc.copy] using he
 
 theorem writeZ {direct : List Loc} (z : Vector (BitVec 2048) 32) : Agreement direct
-    (writeReg Register._Z z : SailM PUnit) :=
-  by
+    (writeReg Register._Z z : SailM PUnit) := by
   apply fromRequires
   unfold ActionRequires
   intro V _ s t agree hm
@@ -174,8 +170,7 @@ theorem writeZ {direct : List Loc} (z : Vector (BitVec 2048) 32) : Agreement dir
   case field f => cases f <;> exact he
 
 theorem writeP {direct : List Loc} (p : Vector (BitVec 256) 16) : Agreement direct
-    (writeReg Register._P p : SailM PUnit) :=
-  by
+    (writeReg Register._P p : SailM PUnit) := by
   apply fromRequires
   unfold ActionRequires
   intro V _ s t agree hm
@@ -231,20 +226,20 @@ elab "use_system_callee" : tactic => withMainContext do
 theorem TranslationRead.TTBR1_EL2 {direct : List Loc} : Loc.bBitVec_128 .TTBR1_EL2 ∈ reads direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead._TTBR0_EL1 {direct : List Loc} : Loc.bBitVec_128 ._TTBR0_EL1 ∈ reads direct
-    :=
+theorem TranslationRead._TTBR0_EL1 {direct : List Loc} : Loc.bBitVec_128 ._TTBR0_EL1 ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead._TTBR0_EL2 {direct : List Loc} : Loc.bBitVec_128 ._TTBR0_EL2 ∈ reads direct
-    :=
+theorem TranslationRead._TTBR0_EL2 {direct : List Loc} : Loc.bBitVec_128 ._TTBR0_EL2 ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead._TTBR1_EL1 {direct : List Loc} : Loc.bBitVec_128 ._TTBR1_EL1 ∈ reads direct
-    :=
+theorem TranslationRead._TTBR1_EL1 {direct : List Loc} : Loc.bBitVec_128 ._TTBR1_EL1 ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead._VTTBR_EL2 {direct : List Loc} : Loc.bBitVec_128 ._VTTBR_EL2 ∈ reads direct
-    :=
+theorem TranslationRead._VTTBR_EL2 {direct : List Loc} : Loc.bBitVec_128 ._VTTBR_EL2 ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
 theorem TranslationRead.__impdef_TG0 {direct : List Loc} : Loc.bBitVec_2 .__impdef_TG0 ∈ reads
@@ -275,8 +270,8 @@ theorem TranslationRead.CONTEXTIDR_EL2 {direct : List Loc} : Loc.bBitVec_64 .CON
     direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead.DBGPRCR_EL1 {direct : List Loc} : Loc.bBitVec_64 .DBGPRCR_EL1 ∈ reads direct
-    :=
+theorem TranslationRead.DBGPRCR_EL1 {direct : List Loc} : Loc.bBitVec_64 .DBGPRCR_EL1 ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
 theorem TranslationRead.GPCCR_EL3 {direct : List Loc} : Loc.bBitVec_64 .GPCCR_EL3 ∈ reads direct :=
@@ -309,8 +304,8 @@ theorem TranslationRead.MAIR_EL2 {direct : List Loc} : Loc.bBitVec_64 .MAIR_EL2 
 theorem TranslationRead.MAIR_EL3 {direct : List Loc} : Loc.bBitVec_64 .MAIR_EL3 ∈ reads direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead.MDCCSR_EL0 {direct : List Loc} : Loc.bBitVec_64 .MDCCSR_EL0 ∈ reads direct
-    :=
+theorem TranslationRead.MDCCSR_EL0 {direct : List Loc} : Loc.bBitVec_64 .MDCCSR_EL0 ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
 theorem TranslationRead.MDCR_EL2 {direct : List Loc} : Loc.bBitVec_64 .MDCR_EL2 ∈ reads direct :=
@@ -381,12 +376,12 @@ theorem TranslationRead.S2PIR_EL2 {direct : List Loc} : Loc.bBitVec_64 .S2PIR_EL
 theorem TranslationRead.S2POR_EL1 {direct : List Loc} : Loc.bBitVec_64 .S2POR_EL1 ∈ reads direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead.SCTLR2_EL2 {direct : List Loc} : Loc.bBitVec_64 .SCTLR2_EL2 ∈ reads direct
-    :=
+theorem TranslationRead.SCTLR2_EL2 {direct : List Loc} : Loc.bBitVec_64 .SCTLR2_EL2 ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead.SCTLR2_EL3 {direct : List Loc} : Loc.bBitVec_64 .SCTLR2_EL3 ∈ reads direct
-    :=
+theorem TranslationRead.SCTLR2_EL3 {direct : List Loc} : Loc.bBitVec_64 .SCTLR2_EL3 ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
 theorem TranslationRead.SCTLR_EL1 {direct : List Loc} : Loc.bBitVec_64 .SCTLR_EL1 ∈ reads direct :=
@@ -398,8 +393,8 @@ theorem TranslationRead.SCTLR_EL2 {direct : List Loc} : Loc.bBitVec_64 .SCTLR_EL
 theorem TranslationRead.SCTLR_EL3 {direct : List Loc} : Loc.bBitVec_64 .SCTLR_EL3 ∈ reads direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead.SDER32_EL2 {direct : List Loc} : Loc.bBitVec_64 .SDER32_EL2 ∈ reads direct
-    :=
+theorem TranslationRead.SDER32_EL2 {direct : List Loc} : Loc.bBitVec_64 .SDER32_EL2 ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
 theorem TranslationRead.TCR2_EL1 {direct : List Loc} : Loc.bBitVec_64 .TCR2_EL1 ∈ reads direct :=
@@ -443,8 +438,8 @@ theorem TranslationRead.VMECID_P_EL2 {direct : List Loc} : Loc.bBitVec_64 .VMECI
 theorem TranslationRead.VSTCR_EL2 {direct : List Loc} : Loc.bBitVec_64 .VSTCR_EL2 ∈ reads direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead.VSTTBR_EL2 {direct : List Loc} : Loc.bBitVec_64 .VSTTBR_EL2 ∈ reads direct
-    :=
+theorem TranslationRead.VSTTBR_EL2 {direct : List Loc} : Loc.bBitVec_64 .VSTTBR_EL2 ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
 theorem TranslationRead.VTCR_EL2 {direct : List Loc} : Loc.bBitVec_64 .VTCR_EL2 ∈ reads direct :=
@@ -453,8 +448,8 @@ theorem TranslationRead.VTCR_EL2 {direct : List Loc} : Loc.bBitVec_64 .VTCR_EL2 
 theorem TranslationRead.VTTBR {direct : List Loc} : Loc.bBitVec_64 .VTTBR ∈ reads direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead._SDER32_EL3 {direct : List Loc} : Loc.bBitVec_64 ._SDER32_EL3 ∈ reads direct
-    :=
+theorem TranslationRead._SDER32_EL3 {direct : List Loc} : Loc.bBitVec_64 ._SDER32_EL3 ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
 theorem TranslationRead.SPESampleInFlight {direct : List Loc} : Loc.bBool .SPESampleInFlight ∈ reads
@@ -465,8 +460,8 @@ theorem TranslationRead.__apply_effective_shareability {direct : List Loc} : Loc
     .__apply_effective_shareability ∈ reads direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
-theorem TranslationRead.__tlb_enabled {direct : List Loc} : Loc.bBool .__tlb_enabled ∈ reads direct
-    :=
+theorem TranslationRead.__tlb_enabled {direct : List Loc} : Loc.bBool .__tlb_enabled ∈ reads
+    direct :=
   dataIn _ (ConcreteMemoryCallGlue.translationIn _ (List.mem_append_right _ (by decide)))
 
 theorem TranslationRead.NUM_BREAKPOINTS {direct : List Loc} : Loc.bInt .NUM_BREAKPOINTS ∈ reads

@@ -4,6 +4,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.SystemNoSeePhysical
 public import IsaWitness.ModelIface.Core.Tools.NoUser
+public import IsaWitness.ModelIface.Core.Tools.NoUser.Defs
 public import IsaWitness.ModelIface.Step.Shims
 
 /-! Derive source-level SEE exclusion using previously checked model actions. -/
@@ -41,8 +42,7 @@ elab "#system_nonsee " fn:ident : command => do
       let proof ← instantiateMVars proof
       let ty ← mkForallFVars xs expected
       let term ← mkLambdaFVars xs proof
-      if term.hasMVar || term.hasFVar || term.hasSorry then throwError "Incomplete source proof for
-          {root}"
+      if term.hasMVar || term.hasFVar || term.hasSorry then throwError "Incomplete source proof for {root}"
       addDecl (.thmDecl {name := result, levelParams := [], type := ty, value := term})
       logInfo m!"{result}"
 end

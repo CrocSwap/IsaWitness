@@ -3,8 +3,64 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.VectorResultNoME
-public import IsaWitness.ModelIface.Step.Shims
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.GPR
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureGate.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureProgram
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureProgram.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.RangeFold
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.RangeFold.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ReadyBtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLength
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdLength
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLengthQuery
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdLengthQuery.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdReg
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdVectorStore
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdVectorStore.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorEnable
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorEnable.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorEnableModel
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorEnableModel.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorHalves
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorHalves.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorLanes.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorResult
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorResult.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.BtiEffects
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.BtiEffects.Defs
+public import IsaWitness.Arch.Interface.UserView
 
+public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
@@ -49,11 +105,9 @@ theorem addv_noME {real : Type} [SailReal real] (x : Addv.Fields) (s : State)
 theorem cmeqReg_noME {real : Type} [SailReal real] (x : CmeqReg.Fields) (s : State)
     (ready : UserReady CmeqReg.form s) (off : Debug.Off s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (CmeqReg.decodeSites x)
-       {s with regs := Register.SEE.set CmeqReg.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (CmeqReg.decodeSites x) {s with regs := Register.SEE.set CmeqReg.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (CmeqReg.decodeSites x)
-       {s with regs := Register.SEE.set CmeqReg.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (CmeqReg.decodeSites x) {s with regs := Register.SEE.set CmeqReg.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (CmeqReg.encode x)) s := by
   apply decodedAdvSimdProgram_noME (decodeSites := CmeqReg.decodeSites)
     CmeqReg.decode_eq CmeqReg.exec_eq x s ready off access taken
@@ -66,11 +120,9 @@ theorem cmeqReg_noME {real : Type} [SailReal real] (x : CmeqReg.Fields) (s : Sta
 theorem cmeqZero_noME {real : Type} [SailReal real] (x : CmeqZero.Fields) (s : State)
     (ready : UserReady CmeqZero.form s) (off : Debug.Off s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (CmeqZero.decodeSites x)
-       {s with regs := Register.SEE.set CmeqZero.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (CmeqZero.decodeSites x) {s with regs := Register.SEE.set CmeqZero.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (CmeqZero.decodeSites x)
-       {s with regs := Register.SEE.set CmeqZero.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (CmeqZero.decodeSites x) {s with regs := Register.SEE.set CmeqZero.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (CmeqZero.encode x)) s := by
   apply decodedAdvSimdProgram_noME (decodeSites := CmeqZero.decodeSites)
     CmeqZero.decode_eq CmeqZero.exec_eq x s ready off access taken
@@ -83,11 +135,9 @@ theorem cmeqZero_noME {real : Type} [SailReal real] (x : CmeqZero.Fields) (s : S
 theorem cmgeZero_noME {real : Type} [SailReal real] (x : CmgeZero.Fields) (s : State)
     (ready : UserReady CmgeZero.form s) (off : Debug.Off s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (CmgeZero.decodeSites x)
-       {s with regs := Register.SEE.set CmgeZero.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (CmgeZero.decodeSites x) {s with regs := Register.SEE.set CmgeZero.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (CmgeZero.decodeSites x)
-       {s with regs := Register.SEE.set CmgeZero.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (CmgeZero.decodeSites x) {s with regs := Register.SEE.set CmgeZero.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (CmgeZero.encode x)) s := by
   apply decodedAdvSimdProgram_noME (decodeSites := CmgeZero.decodeSites)
     CmgeZero.decode_eq CmgeZero.exec_eq x s ready off access taken
@@ -100,11 +150,9 @@ theorem cmgeZero_noME {real : Type} [SailReal real] (x : CmgeZero.Fields) (s : S
 theorem cmhi_noME {real : Type} [SailReal real] (x : Cmhi.Fields) (s : State)
     (ready : UserReady Cmhi.form s) (off : Debug.Off s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (Cmhi.decodeSites x)
-       {s with regs := Register.SEE.set Cmhi.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (Cmhi.decodeSites x) {s with regs := Register.SEE.set Cmhi.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (Cmhi.decodeSites x)
-       {s with regs := Register.SEE.set Cmhi.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (Cmhi.decodeSites x) {s with regs := Register.SEE.set Cmhi.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (Cmhi.encode x)) s := by
   apply decodedAdvSimdProgram_noME (decodeSites := Cmhi.decodeSites)
     Cmhi.decode_eq Cmhi.exec_eq x s ready off access taken
@@ -117,11 +165,9 @@ theorem cmhi_noME {real : Type} [SailReal real] (x : Cmhi.Fields) (s : State)
 theorem cmltZero_noME {real : Type} [SailReal real] (x : CmltZero.Fields) (s : State)
     (ready : UserReady CmltZero.form s) (off : Debug.Off s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (CmltZero.decodeSites x)
-       {s with regs := Register.SEE.set CmltZero.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (CmltZero.decodeSites x) {s with regs := Register.SEE.set CmltZero.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (CmltZero.decodeSites x)
-       {s with regs := Register.SEE.set CmltZero.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (CmltZero.decodeSites x) {s with regs := Register.SEE.set CmltZero.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (CmltZero.encode x)) s := by
   apply decodedAdvSimdProgram_noME (decodeSites := CmltZero.decodeSites)
     CmltZero.decode_eq CmltZero.exec_eq x s ready off access taken
@@ -239,11 +285,9 @@ theorem addpVector_noME {real : Type} [SailReal real] (x : AddpVector.Fields) (s
 theorem cmgeZeroScalar_noME {real : Type} [SailReal real] (x : CmgeZeroScalar.Fields) (s : State)
     (ready : UserReady CmgeZeroScalar.form s) (off : Debug.Off s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (CmgeZeroScalar.decodeSites x)
-       {s with regs := Register.SEE.set CmgeZeroScalar.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (CmgeZeroScalar.decodeSites x) {s with regs := Register.SEE.set CmgeZeroScalar.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (CmgeZeroScalar.decodeSites x)
-       {s with regs := Register.SEE.set CmgeZeroScalar.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (CmgeZeroScalar.decodeSites x) {s with regs := Register.SEE.set CmgeZeroScalar.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (CmgeZeroScalar.encode x)) s := by
   apply decodedAdvSimdProgram_noME (decodeSites := CmgeZeroScalar.decodeSites)
     CmgeZeroScalar.decode_eq CmgeZeroScalar.exec_eq x s ready off access taken
@@ -256,11 +300,9 @@ theorem cmgeZeroScalar_noME {real : Type} [SailReal real] (x : CmgeZeroScalar.Fi
 theorem cmhs_noME {real : Type} [SailReal real] (x : Cmhs.Fields) (s : State)
     (ready : UserReady Cmhs.form s) (off : Debug.Off s)
     (access : AdvSimdAccessEdge
-      (BtiStep.bumpsState (Cmhs.decodeSites x)
-       {s with regs := Register.SEE.set Cmhs.form.seeIndex s.regs}))
+      (BtiStep.bumpsState (Cmhs.decodeSites x) {s with regs := Register.SEE.set Cmhs.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState (Cmhs.decodeSites x)
-       {s with regs := Register.SEE.set Cmhs.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState (Cmhs.decodeSites x) {s with regs := Register.SEE.set Cmhs.form.seeIndex s.regs})) :
     NoME (__DecodeExecute (real := real) .__A64 (Cmhs.encode x)) s := by
   apply decodedAdvSimdProgram_noME (decodeSites := Cmhs.decodeSites)
     Cmhs.decode_eq Cmhs.exec_eq x s ready off access taken

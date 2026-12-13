@@ -5,6 +5,13 @@ module
 public import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkStageOneFrame
 import IsaWitness.ModelIface.Step.Translate.Internal.Frames.CacheWalkFrame
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Draws
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Defs.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Translate.Internal.Draws
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Props
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
 public import IsaWitness.ModelIface.Step.Shims
 
 /-! Walk-snapshot frame for the stage-1 walk leaf `AArch64_S1NextWalkStateLeaf`

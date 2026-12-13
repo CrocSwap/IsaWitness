@@ -6,8 +6,85 @@ public import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.EntrySError
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.CatchSplit
+public import IsaWitness.Arch.Interface.Exception.Drive
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.RdFrames
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Run
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Seg
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Seg4Split
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Spsr
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Tail
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.Vo
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Feat
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Catch
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.CatchSplit
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Head5
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Obs
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Only
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Pre
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Seg5
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg5Eq
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Spsr
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Trace
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Vo
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Choice.Internal.DeadDraw
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.ObservationFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.ObservationFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.RmwFrame
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SourceLoopFrames.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SourceLoopFrames.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Core.SuccessFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Kit.Core.SuccessFrame.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
+public import IsaWitness.ModelIface.Core.Tools.Pilot.DemandedProjection
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ExceptLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.FiniteControl
+public import IsaWitness.ModelIface.Core.Tools.Pilot.InvariantLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Log
+public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopFrame
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ModelInterfaceGenerator
+public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepCert
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StructuredFacts
+public import IsaWitness.ModelIface.Core.Tools.NoReturn
+public import IsaWitness.ModelIface.Core.Tools.NoUser
+public import IsaWitness.ModelIface.Core.Tools.NoUser.Defs
+public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
+public import IsaWitness.ModelIface.Core.Tools.ProjectionFrameLeaves
+public import IsaWitness.ModelIface.Core.Tools.ReadCongr
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Choice.Defs.DeadDraw
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Choice.Defs.DeadDraw
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.Tools.ReadCongr.Defs
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Tools.ReadCongr.Defs
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
-import Lean
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
@@ -126,8 +203,7 @@ theorem pe_dite {α : Type} {p : Prop} {inst : Decidable p} {a : p → SailM α}
   | isTrue h => simpa only [dite_eq_left h] using ha h
   | isFalse h => simpa only [dite_eq_right h] using hb h
 theorem pe_pick {α : Type} (l : ChoiceLabel) (vs : List α) : KeepsPostExc
-    (PreSail.internal_pick_at l vs : SailM α) :=
-  by
+    (PreSail.internal_pick_at l vs : SailM α) := by
   cases vs with
   | nil => intro s hb _; exact hb
   | cons hd tl =>
@@ -141,8 +217,8 @@ theorem pe_range (l : ChoiceLabel) (lo hi : Int) : KeepsPostExc
   split
   · exact pe_bind (pe_chooseAt _ _) (fun _ => pe_pure _) s hb hn
   · exact hb
-theorem pe_map {α β : Type} (f : α → β) (m : SailM α) (hm : KeepsPostExc m) : KeepsPostExc (f <$> m)
-    :=
+theorem pe_map {α β : Type} (f : α → β) (m : SailM α) (hm : KeepsPostExc m) : KeepsPostExc
+    (f <$> m) :=
   pe_bind hm (fun a => pe_pure (f a))
 theorem pe_cast {γ β : Type} {a b : γ} (m : SailM β) (h : b = a) (hm : KeepsPostExc m) :
     KeepsPostExc (@Eq.ndrec_symm γ a (fun _ => SailM β) m b h) := by cases h; exact hm
@@ -199,8 +275,8 @@ theorem pe_intForIn {β : Type} (range : IntRange) (init : β)
   pe_intLoop range (fun i _ v => body i v) (fun i _ v => hb i v) init range.start (by simp)
 
 def PostExcMERes {ε α : Type}
-    (r : EStateM.Result (Sail.Error exception) State (Except (Sail.Error exception ⊕ ε) α)) : Prop
-        :=
+    (r : EStateM.Result (Sail.Error exception) State (Except (Sail.Error exception ⊕ ε) α)) :
+        Prop :=
   match r with
   | .ok (.error (.inl (.User e))) t => e = .Error_ExceptionTaken () ∧ BttNotReset t.regs
   | .ok (.error (.inl _)) t => BttNotReset t.regs
@@ -212,8 +288,8 @@ def PostExcME {ε α : Type} (action : SailME ε α) : Prop :=
   ∀ s, BttNotReset s.regs → s.regs.PSTATE.nRW = 0#1 → PostExcMERes (action s)
 
 theorem pe_pureME {ε α : Type} (a : α) : PostExcME (pure a : SailME ε α) := fun _ hb hn => ⟨hb, hn⟩
-theorem pe_throwME {ε α : Type} (e : ε) : PostExcME (SailME.throw e : SailME ε α) :=
-  fun _ hb hn => ⟨hb, hn⟩
+theorem pe_throwME {ε α : Type} (e : ε) : PostExcME
+    (SailME.throw e : SailME ε α) := fun _ hb hn => ⟨hb, hn⟩
 theorem pe_bindME {ε α β : Type} {x : SailME ε α} {k : α → SailME ε β}
     (hx : PostExcME x) (hk : ∀ a, PostExcME (k a)) : PostExcME (x >>= k) := by
   intro s hb hn

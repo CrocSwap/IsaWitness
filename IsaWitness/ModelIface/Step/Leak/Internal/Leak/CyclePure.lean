@@ -41,8 +41,8 @@ private theorem occLabel_mem (k : Nat) (s : State) :
   refine ⟨_, _, rfl, ?_⟩
   rfl
 
-private theorem undef_pure_mem {α : Type} (u : Undef α) (hu : u.Safe) (l : ChoiceLabel) (s : State)
-    :
+private theorem undef_pure_mem {α : Type} (u : Undef α) (hu : u.Safe) (l : ChoiceLabel)
+    (s : State) :
     ∃ v, u.run l s = .ok v s :=
   undef_pure u hu l s
 

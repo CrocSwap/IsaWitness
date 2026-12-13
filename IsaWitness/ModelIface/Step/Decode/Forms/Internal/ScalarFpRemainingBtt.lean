@@ -113,11 +113,9 @@ theorem fcvtzs_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvtz
     (s : State)
     (ready : UserReady Fcvtzs.form s) (step : StepReady s)
     (access : FpAccessEdge
-      (BtiStep.bumpsState Fcvtzs.sites
-       {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzs.sites {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState Fcvtzs.sites
-       {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzs.sites {s with regs := Register.SEE.set Fcvtzs.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fcvtzs.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fcvtzs.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -150,11 +148,9 @@ theorem fcvtzu_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Fcvtz
     (s : State)
     (ready : UserReady Fcvtzu.form s) (step : StepReady s)
     (access : FpAccessEdge
-      (BtiStep.bumpsState Fcvtzu.sites
-       {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzu.sites {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState Fcvtzu.sites
-       {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
+      (BtiStep.bumpsState Fcvtzu.sites {s with regs := Register.SEE.set Fcvtzu.form.seeIndex s.regs}))
     (edges : FpExceptionEdges P) (scope : P (Register.SEE.set Fcvtzu.form.seeIndex s.regs)) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (Fcvtzu.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
@@ -285,11 +281,9 @@ theorem ucvtf_btt {real : Type} [SailReal real] [SailReal.Laws real] (x : Ucvtf.
 theorem fmovGen_btt {real : Type} [SailReal real] [SailReal.Laws real]
     (x : FmovGen.Fields) (s : State) (ready : UserReady FmovGen.form s) (step : StepReady s)
     (access : FpAccessEdge
-      (BtiStep.bumpsState FmovGen.sites
-       {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs}))
+      (BtiStep.bumpsState FmovGen.sites {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs}))
     (taken : TakenBtiEdge
-      (BtiStep.bumpsState FmovGen.sites
-       {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs})) :
+      (BtiStep.bumpsState FmovGen.sites {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs})) :
     KeepsBtt (__DecodeExecute (real := real) .__A64 (FmovGen.encode x)) s := by
   let bti := featureAt s.regs .FEAT_BTI
   let decoded : State := {s with regs := Register.SEE.set FmovGen.form.seeIndex s.regs}

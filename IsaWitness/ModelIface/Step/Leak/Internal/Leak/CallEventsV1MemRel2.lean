@@ -122,8 +122,8 @@ private theorem vb_congr {α : Type} {P Q : VByte → Prop} {m : SailM α} (h : 
     VBytes Q m :=
   fun s v t hr hrun => let ⟨a, b, c⟩ := hm s v t hr hrun; ⟨a, b, fun x => (c x).trans (h x)⟩
 
-private theorem vb_noOk {α : Type} (P : VByte → Prop) {m : SailM α} (hno : ∀ s a t, m s ≠ .ok a t) :
-    VBytes P m :=
+private theorem vb_noOk {α : Type} (P : VByte → Prop) {m : SailM α}
+    (hno : ∀ s a t, m s ≠ .ok a t) : VBytes P m :=
   fun s v t _ h => (hno s v t h).elim
 
 private theorem vb_pure {α : Type} (a : α) : VBytes (fun _ => False) (Pure.pure a : SailM α) :=
@@ -166,8 +166,8 @@ private theorem vb_ite {α : Type} {P : VByte → Prop} (c : Prop) [Decidable c]
   · simp only [hc, ↓reduceIte]; exact ht hc
   · simp only [hc, ↓reduceIte]; exact he hc
 
-private theorem vb_assert_bind {α : Type} {P : VByte → Prop} (c : Bool) (msg : String)
-    {k : Unit → SailM α}
+private theorem vb_assert_bind {α : Type} {P : VByte → Prop} (c : Bool)
+    (msg : String) {k : Unit → SailM α}
     (hk : c = true → VBytes P (k ())) : VBytes P (ArmFull.assert c msg >>= k) :=
   fun s v t hrel h => by
     obtain ⟨_, u, oa, ok⟩ := bind_ok_elim h
@@ -284,8 +284,8 @@ private theorem half_add (size : Nat) (h : size = 2 ∨ size = 4 ∨ size = 8 �
       by
   rcases h with rfl | rfl | rfl | rfl <;> decide
 
-private theorem orF {P : VByte → Prop} (b : VByte) : (P b ∨ False) ↔ P b :=
-  ⟨fun h => h.elim id False.elim, Or.inl⟩
+private theorem orF {P : VByte → Prop} (b : VByte) :
+    (P b ∨ False) ↔ P b := ⟨fun h => h.elim id False.elim, Or.inl⟩
 
 @[expose] public section
 

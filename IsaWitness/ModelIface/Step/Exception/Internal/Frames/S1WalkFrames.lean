@@ -84,8 +84,8 @@ theorem S1WF.ArmFull.Functions.CreateAccDescTTEUpdate (a0 : AccessDescriptor) :
     Preserves walkSnapshot (CreateAccDescTTEUpdate a0) :=
   cacheTTE_snapshot a0
 
-theorem preserves_of_frameOk {α : Type} {m : SailM α} (h : FrameOk m) : Preserves walkSnapshot m :=
-  by
+theorem preserves_of_frameOk {α : Type} {m : SailM α}
+    (h : FrameOk m) : Preserves walkSnapshot m := by
   intro s
   obtain ⟨v, t, hr, fr⟩ := h s
   rw [hr]

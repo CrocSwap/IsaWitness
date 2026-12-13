@@ -442,47 +442,7 @@ def group42 : List Loc :=
                       group41 ++ group42 ++ group43
 
 private theorem inGroup0 {l : Loc} (h : l ∈ group0) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _
-                                   (List.mem_append_left _
-                                    (List.mem_append_left _
-                                     (List.mem_append_left _
-                                      (List.mem_append_left _
-                                       (List.mem_append_left _
-                                        (List.mem_append_left _
-                                         (List.mem_append_left _
-                                          (List.mem_append_left _
-                                           (List.mem_append_left _
-                                            (List.mem_append_left _ (List.mem_append_left _ (h)))))))))))))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (h)))))))))))))))))))))))))))))))))))))))))))
 theorem named_ACCDATA_EL1 : .bBitVec_64 .ACCDATA_EL1 ∈ direct := inGroup0 (by decide)
 theorem named_AMCFGR_EL0 : .bBitVec_64 .AMCFGR_EL0 ∈ direct := inGroup0 (by decide)
 theorem named_AMCG1IDR_EL0 : .bBitVec_64 .AMCG1IDR_EL0 ∈ direct := inGroup0 (by decide)
@@ -512,47 +472,7 @@ theorem named_AMPIDR0 : .bBitVec_32 .AMPIDR0 ∈ direct := inGroup0 (by decide)
 theorem named_AMPIDR1 : .bBitVec_32 .AMPIDR1 ∈ direct := inGroup0 (by decide)
 
 private theorem inGroup1 {l : Loc} (h : l ∈ group1) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _
-                                   (List.mem_append_left _
-                                    (List.mem_append_left _
-                                     (List.mem_append_left _
-                                      (List.mem_append_left _
-                                       (List.mem_append_left _
-                                        (List.mem_append_left _
-                                         (List.mem_append_left _
-                                          (List.mem_append_left _
-                                           (List.mem_append_left _
-                                            (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))))))))))))
 theorem named_AMPIDR2 : .bBitVec_32 .AMPIDR2 ∈ direct := inGroup1 (by decide)
 theorem named_AMPIDR3 : .bBitVec_32 .AMPIDR3 ∈ direct := inGroup1 (by decide)
 theorem named_AMPIDR4 : .bBitVec_32 .AMPIDR4 ∈ direct := inGroup1 (by decide)
@@ -579,46 +499,7 @@ theorem named_CCSIDR_EL1 : .bBitVec_64 .CCSIDR_EL1 ∈ direct := inGroup1 (by de
 theorem named_CFG_MPIDR : .bBitVec_32 .CFG_MPIDR ∈ direct := inGroup1 (by decide)
 
 private theorem inGroup2 {l : Loc} (h : l ∈ group2) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _
-                                   (List.mem_append_left _
-                                    (List.mem_append_left _
-                                     (List.mem_append_left _
-                                      (List.mem_append_left _
-                                       (List.mem_append_left _
-                                        (List.mem_append_left _
-                                         (List.mem_append_left _
-                                          (List.mem_append_left _
-                                           (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))))))))))))
 theorem named_CFG_RMR_AA64 : .bBitVec_1 .CFG_RMR_AA64 ∈ direct := inGroup2 (by decide)
 theorem named_CFG_RVBAR : .bBitVec_64 .CFG_RVBAR ∈ direct := inGroup2 (by decide)
 theorem named_CLIDR_EL1 : .bBitVec_64 .CLIDR_EL1 ∈ direct := inGroup2 (by decide)
@@ -645,45 +526,7 @@ theorem named_CNTP_CTL_S : .bBitVec_32 .CNTP_CTL_S ∈ direct := inGroup2 (by de
 theorem named_CNTP_TVAL_EL0 : .bBitVec_64 .CNTP_TVAL_EL0 ∈ direct := inGroup2 (by decide)
 
 private theorem inGroup3 {l : Loc} (h : l ∈ group3) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _
-                                   (List.mem_append_left _
-                                    (List.mem_append_left _
-                                     (List.mem_append_left _
-                                      (List.mem_append_left _
-                                       (List.mem_append_left _
-                                        (List.mem_append_left _
-                                         (List.mem_append_left _
-                                          (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))))))))))
 theorem named_CNTSR : .bBitVec_32 .CNTSR ∈ direct := inGroup3 (by decide)
 theorem named_CNTVOFF_EL2 : .bBitVec_64 .CNTVOFF_EL2 ∈ direct := inGroup3 (by decide)
 theorem named_CNTV_CTL_EL0 : .bBitVec_64 .CNTV_CTL_EL0 ∈ direct := inGroup3 (by decide)
@@ -710,44 +553,7 @@ theorem named_CTIDEVID1 : .bBitVec_32 .CTIDEVID1 ∈ direct := inGroup3 (by deci
 theorem named_CTIDEVID2 : .bBitVec_32 .CTIDEVID2 ∈ direct := inGroup3 (by decide)
 
 private theorem inGroup4 {l : Loc} (h : l ∈ group4) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _
-                                   (List.mem_append_left _
-                                    (List.mem_append_left _
-                                     (List.mem_append_left _
-                                      (List.mem_append_left _
-                                       (List.mem_append_left _
-                                        (List.mem_append_left _
-                                         (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))))))))))
 theorem named_CTIDEVTYPE : .bBitVec_32 .CTIDEVTYPE ∈ direct := inGroup4 (by decide)
 theorem named_CTIITCTRL : .bBitVec_32 .CTIITCTRL ∈ direct := inGroup4 (by decide)
 theorem named_CTILAR : .bBitVec_32 .CTILAR ∈ direct := inGroup4 (by decide)
@@ -774,43 +580,7 @@ theorem named_DBGDTRTX_EL0 : .bBitVec_64 .DBGDTRTX_EL0 ∈ direct := inGroup4 (b
 theorem named_DBGPRCR_EL1 : .bBitVec_64 .DBGPRCR_EL1 ∈ direct := inGroup4 (by decide)
 
 private theorem inGroup5 {l : Loc} (h : l ∈ group5) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _
-                                   (List.mem_append_left _
-                                    (List.mem_append_left _
-                                     (List.mem_append_left _
-                                      (List.mem_append_left _
-                                       (List.mem_append_left _
-                                        (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))))))))
 theorem named_DBGVCR32_EL2 : .bBitVec_64 .DBGVCR32_EL2 ∈ direct := inGroup5 (by decide)
 theorem named_DBGWCR_EL1 : .bVector_BitVec_64_64 .DBGWCR_EL1 ∈ direct := inGroup5 (by decide)
 theorem named_DBGWFAR : .bBitVec_32 .DBGWFAR ∈ direct := inGroup5 (by decide)
@@ -837,42 +607,7 @@ theorem named_EDESR : .bBitVec_32 .EDESR ∈ direct := inGroup5 (by decide)
 theorem named_EDHSR : .bBitVec_64 .EDHSR ∈ direct := inGroup5 (by decide)
 
 private theorem inGroup6 {l : Loc} (h : l ∈ group6) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _
-                                   (List.mem_append_left _
-                                    (List.mem_append_left _
-                                     (List.mem_append_left _
-                                      (List.mem_append_left _
-                                       (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))))))))
 theorem named_EDITCTRL : .bBitVec_32 .EDITCTRL ∈ direct := inGroup6 (by decide)
 theorem named_EDLAR : .bBitVec_32 .EDLAR ∈ direct := inGroup6 (by decide)
 theorem named_EDLSR : .bBitVec_32 .EDLSR ∈ direct := inGroup6 (by decide)
@@ -901,41 +636,7 @@ theorem named_FEAT_AA32EL0_IMPLEMENTED : .bBool .FEAT_AA32EL0_IMPLEMENTED ∈ di
   inGroup6 (by decide)
 
 private theorem inGroup7 {l : Loc} (h : l ∈ group7) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _
-                                   (List.mem_append_left _
-                                    (List.mem_append_left _
-                                     (List.mem_append_left _
-                                      (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))))))
 theorem named_FEAT_AA32EL1_IMPLEMENTED : .bBool .FEAT_AA32EL1_IMPLEMENTED ∈ direct :=
   inGroup7 (by decide)
 theorem named_FEAT_AA32EL2_IMPLEMENTED : .bBool .FEAT_AA32EL2_IMPLEMENTED ∈ direct :=
@@ -978,40 +679,7 @@ theorem named_FEAT_BRBEv1p1_IMPLEMENTED : .bBool .FEAT_BRBEv1p1_IMPLEMENTED ∈ 
 theorem named_FEAT_BTI_IMPLEMENTED : .bBool .FEAT_BTI_IMPLEMENTED ∈ direct := inGroup7 (by decide)
 
 private theorem inGroup8 {l : Loc} (h : l ∈ group8) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _
-                                   (List.mem_append_left _
-                                    (List.mem_append_left _
-                                     (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))))))
 theorem named_FEAT_CCIDX_IMPLEMENTED : .bBool .FEAT_CCIDX_IMPLEMENTED ∈ direct :=
   inGroup8 (by decide)
 theorem named_FEAT_CHK_IMPLEMENTED : .bBool .FEAT_CHK_IMPLEMENTED ∈ direct := inGroup8 (by decide)
@@ -1052,39 +720,7 @@ theorem named_FEAT_Debugv8p9_IMPLEMENTED : .bBool .FEAT_Debugv8p9_IMPLEMENTED �
   inGroup8 (by decide)
 
 private theorem inGroup9 {l : Loc} (h : l ∈ group9) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _
-                                   (List.mem_append_left _
-                                    (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))))
 theorem named_FEAT_DoPD_IMPLEMENTED : .bBool .FEAT_DoPD_IMPLEMENTED ∈ direct := inGroup9 (by decide)
 theorem named_FEAT_DotProd_IMPLEMENTED : .bBool .FEAT_DotProd_IMPLEMENTED ∈ direct :=
   inGroup9 (by decide)
@@ -1125,38 +761,7 @@ theorem named_FEAT_ETMv4p3_IMPLEMENTED : .bBool .FEAT_ETMv4p3_IMPLEMENTED ∈ di
   inGroup9 (by decide)
 
 private theorem inGroup10 {l : Loc} (h : l ∈ group10) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _
-                                   (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))))
 theorem named_FEAT_ETMv4p4_IMPLEMENTED : .bBool .FEAT_ETMv4p4_IMPLEMENTED ∈ direct :=
   inGroup10 (by decide)
 theorem named_FEAT_ETMv4p5_IMPLEMENTED : .bBool .FEAT_ETMv4p5_IMPLEMENTED ∈ direct :=
@@ -1201,37 +806,7 @@ theorem named_FEAT_GICv3_TDIR_IMPLEMENTED : .bBool .FEAT_GICv3_TDIR_IMPLEMENTED 
   inGroup10 (by decide)
 
 private theorem inGroup11 {l : Loc} (h : l ∈ group11) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _
-                                  (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))))
 theorem named_FEAT_GICv3p1_IMPLEMENTED : .bBool .FEAT_GICv3p1_IMPLEMENTED ∈ direct :=
   inGroup11 (by decide)
 theorem named_FEAT_GICv4_IMPLEMENTED : .bBool .FEAT_GICv4_IMPLEMENTED ∈ direct :=
@@ -1276,36 +851,7 @@ theorem named_FEAT_LS64_ACCDATA_IMPLEMENTED : .bBool .FEAT_LS64_ACCDATA_IMPLEMEN
   inGroup11 (by decide)
 
 private theorem inGroup12 {l : Loc} (h : l ∈ group12) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _
-                                 (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))))
 theorem named_FEAT_LS64_IMPLEMENTED : .bBool .FEAT_LS64_IMPLEMENTED ∈ direct :=
   inGroup12 (by decide)
 theorem named_FEAT_LS64_V_IMPLEMENTED : .bBool .FEAT_LS64_V_IMPLEMENTED ∈ direct :=
@@ -1354,35 +900,7 @@ theorem named_FEAT_MTE_TAGGED_FAR_IMPLEMENTED : .bBool .FEAT_MTE_TAGGED_FAR_IMPL
   inGroup12 (by decide)
 
 private theorem inGroup13 {l : Loc} (h : l ∈ group13) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _
-                                (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))))
 theorem named_FEAT_MTPMU_IMPLEMENTED : .bBool .FEAT_MTPMU_IMPLEMENTED ∈ direct :=
   inGroup13 (by decide)
 theorem named_FEAT_NMI_IMPLEMENTED : .bBool .FEAT_NMI_IMPLEMENTED ∈ direct := inGroup13 (by decide)
@@ -1429,34 +947,7 @@ theorem named_FEAT_PMUv3_SS_IMPLEMENTED : .bBool .FEAT_PMUv3_SS_IMPLEMENTED ∈ 
   inGroup13 (by decide)
 
 private theorem inGroup14 {l : Loc} (h : l ∈ group14) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _
-                               (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))))
 theorem named_FEAT_PMUv3_TH_IMPLEMENTED : .bBool .FEAT_PMUv3_TH_IMPLEMENTED ∈ direct :=
   inGroup14 (by decide)
 theorem named_FEAT_PMUv3p1_IMPLEMENTED : .bBool .FEAT_PMUv3p1_IMPLEMENTED ∈ direct :=
@@ -1503,33 +994,7 @@ theorem named_FEAT_S2POE_IMPLEMENTED : .bBool .FEAT_S2POE_IMPLEMENTED ∈ direct
   inGroup14 (by decide)
 
 private theorem inGroup15 {l : Loc} (h : l ∈ group15) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _
-                              (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))))
 theorem named_FEAT_SB_IMPLEMENTED : .bBool .FEAT_SB_IMPLEMENTED ∈ direct := inGroup15 (by decide)
 theorem named_FEAT_SCTLR2_IMPLEMENTED : .bBool .FEAT_SCTLR2_IMPLEMENTED ∈ direct :=
   inGroup15 (by decide)
@@ -1575,32 +1040,7 @@ theorem named_FEAT_SPEv1p2_IMPLEMENTED : .bBool .FEAT_SPEv1p2_IMPLEMENTED ∈ di
   inGroup15 (by decide)
 
 private theorem inGroup16 {l : Loc} (h : l ∈ group16) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _
-                             (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))))
 theorem named_FEAT_SPEv1p3_IMPLEMENTED : .bBool .FEAT_SPEv1p3_IMPLEMENTED ∈ direct :=
   inGroup16 (by decide)
 theorem named_FEAT_SPEv1p4_IMPLEMENTED : .bBool .FEAT_SPEv1p4_IMPLEMENTED ∈ direct :=
@@ -1648,31 +1088,7 @@ theorem named_FEAT_TRBE_IMPLEMENTED : .bBool .FEAT_TRBE_IMPLEMENTED ∈ direct :
   inGroup16 (by decide)
 
 private theorem inGroup17 {l : Loc} (h : l ∈ group17) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _
-                            (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))))
 theorem named_FEAT_TRBE_MPAM_IMPLEMENTED : .bBool .FEAT_TRBE_MPAM_IMPLEMENTED ∈ direct :=
   inGroup17 (by decide)
 theorem named_FEAT_TRC_EXT_IMPLEMENTED : .bBool .FEAT_TRC_EXT_IMPLEMENTED ∈ direct :=
@@ -1709,30 +1125,7 @@ theorem named_GCSCRE0_EL1 : .bBitVec_64 .GCSCRE0_EL1 ∈ direct := inGroup17 (by
 theorem named_GCSCR_EL1 : .bBitVec_64 .GCSCR_EL1 ∈ direct := inGroup17 (by decide)
 
 private theorem inGroup18 {l : Loc} (h : l ∈ group18) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _
-                           (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))))
 theorem named_GCSCR_EL2 : .bBitVec_64 .GCSCR_EL2 ∈ direct := inGroup18 (by decide)
 theorem named_GCSCR_EL3 : .bBitVec_64 .GCSCR_EL3 ∈ direct := inGroup18 (by decide)
 theorem named_GCSPR_EL0 : .bBitVec_64 .GCSPR_EL0 ∈ direct := inGroup18 (by decide)
@@ -1759,29 +1152,7 @@ theorem named_GICD_IIDR : .bBitVec_32 .GICD_IIDR ∈ direct := inGroup18 (by dec
 theorem named_GICD_SETSPI_NSR : .bBitVec_32 .GICD_SETSPI_NSR ∈ direct := inGroup18 (by decide)
 
 private theorem inGroup19 {l : Loc} (h : l ∈ group19) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _
-                          (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))))
 theorem named_GICD_SETSPI_SR : .bBitVec_32 .GICD_SETSPI_SR ∈ direct := inGroup19 (by decide)
 theorem named_GICD_SGIR : .bBitVec_32 .GICD_SGIR ∈ direct := inGroup19 (by decide)
 theorem named_GICD_STATUSR : .bBitVec_32 .GICD_STATUSR ∈ direct := inGroup19 (by decide)
@@ -1808,28 +1179,7 @@ theorem named_GICR_INVLPIR : .bBitVec_64 .GICR_INVLPIR ∈ direct := inGroup19 (
 theorem named_GICR_ISENABLER0 : .bBitVec_32 .GICR_ISENABLER0 ∈ direct := inGroup19 (by decide)
 
 private theorem inGroup20 {l : Loc} (h : l ∈ group20) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _
-                        (List.mem_append_left _
-                         (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))))
 theorem named_GICR_MPAMIDR : .bBitVec_32 .GICR_MPAMIDR ∈ direct := inGroup20 (by decide)
 theorem named_GICR_PARTIDR : .bBitVec_32 .GICR_PARTIDR ∈ direct := inGroup20 (by decide)
 theorem named_GICR_PENDBASER : .bBitVec_64 .GICR_PENDBASER ∈ direct := inGroup20 (by decide)
@@ -1856,26 +1206,7 @@ theorem named_GICV_PMR : .bBitVec_32 .GICV_PMR ∈ direct := inGroup20 (by decid
 theorem named_GICV_RPR : .bBitVec_32 .GICV_RPR ∈ direct := inGroup20 (by decide)
 
 private theorem inGroup21 {l : Loc} (h : l ∈ group21) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _
-                       (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))))
 theorem named_GICV_STATUSR : .bBitVec_32 .GICV_STATUSR ∈ direct := inGroup21 (by decide)
 theorem named_GITS_CBASER : .bBitVec_64 .GITS_CBASER ∈ direct := inGroup21 (by decide)
 theorem named_GITS_CREADR : .bBitVec_64 .GITS_CREADR ∈ direct := inGroup21 (by decide)
@@ -1902,25 +1233,7 @@ theorem named_HFGITR2_EL2 : .bBitVec_64 .HFGITR2_EL2 ∈ direct := inGroup21 (by
 theorem named_HFGITR_EL2 : .bBitVec_64 .HFGITR_EL2 ∈ direct := inGroup21 (by decide)
 
 private theorem inGroup22 {l : Loc} (h : l ∈ group22) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _
-                      (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))))
 theorem named_HFGRTR2_EL2 : .bBitVec_64 .HFGRTR2_EL2 ∈ direct := inGroup22 (by decide)
 theorem named_HFGRTR_EL2 : .bBitVec_64 .HFGRTR_EL2 ∈ direct := inGroup22 (by decide)
 theorem named_HFGWTR2_EL2 : .bBitVec_64 .HFGWTR2_EL2 ∈ direct := inGroup22 (by decide)
@@ -1949,24 +1262,7 @@ theorem named_ICC_IAR0_EL1 : .bBitVec_64 .ICC_IAR0_EL1 ∈ direct := inGroup22 (
 theorem named_ICC_IAR1_EL1 : .bBitVec_64 .ICC_IAR1_EL1 ∈ direct := inGroup22 (by decide)
 
 private theorem inGroup23 {l : Loc} (h : l ∈ group23) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _
-                     (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))))
 theorem named_ICC_IGRPEN0_EL1 : .bBitVec_64 .ICC_IGRPEN0_EL1 ∈ direct := inGroup23 (by decide)
 theorem named_ICC_IGRPEN1_EL1_NS : .bBitVec_64 .ICC_IGRPEN1_EL1_NS ∈ direct := inGroup23 (by decide)
 theorem named_ICC_IGRPEN1_EL1_S : .bBitVec_64 .ICC_IGRPEN1_EL1_S ∈ direct := inGroup23 (by decide)
@@ -1993,23 +1289,7 @@ theorem named_ICH_MISR_EL2 : .bBitVec_64 .ICH_MISR_EL2 ∈ direct := inGroup23 (
 theorem named_ICH_VMCR_EL2 : .bBitVec_64 .ICH_VMCR_EL2 ∈ direct := inGroup23 (by decide)
 
 private theorem inGroup24 {l : Loc} (h : l ∈ group24) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _
-                    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))))
 theorem named_ICH_VTR_EL2 : .bBitVec_64 .ICH_VTR_EL2 ∈ direct := inGroup24 (by decide)
 theorem named_ICV_AP0R_EL1 : .bVector_BitVec_64_4 .ICV_AP0R_EL1 ∈ direct := inGroup24 (by decide)
 theorem named_ICV_AP1R_EL1 : .bVector_BitVec_64_4 .ICV_AP1R_EL1 ∈ direct := inGroup24 (by decide)
@@ -2036,22 +1316,7 @@ theorem named_ID_AA64ISAR0_EL1 : .bBitVec_64 .ID_AA64ISAR0_EL1 ∈ direct := inG
 theorem named_ID_AA64ISAR1_EL1 : .bBitVec_64 .ID_AA64ISAR1_EL1 ∈ direct := inGroup24 (by decide)
 
 private theorem inGroup25 {l : Loc} (h : l ∈ group25) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _
-                   (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))))
 theorem named_ID_AA64ISAR2_EL1 : .bBitVec_64 .ID_AA64ISAR2_EL1 ∈ direct := inGroup25 (by decide)
 theorem named_ID_AA64MMFR0_EL1 : .bBitVec_64 .ID_AA64MMFR0_EL1 ∈ direct := inGroup25 (by decide)
 theorem named_ID_AA64MMFR1_EL1 : .bBitVec_64 .ID_AA64MMFR1_EL1 ∈ direct := inGroup25 (by decide)
@@ -2078,21 +1343,7 @@ theorem named_ID_MMFR1_EL1 : .bBitVec_64 .ID_MMFR1_EL1 ∈ direct := inGroup25 (
 theorem named_ID_MMFR2_EL1 : .bBitVec_64 .ID_MMFR2_EL1 ∈ direct := inGroup25 (by decide)
 
 private theorem inGroup26 {l : Loc} (h : l ∈ group26) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _
-                  (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))))
 theorem named_ID_MMFR3_EL1 : .bBitVec_64 .ID_MMFR3_EL1 ∈ direct := inGroup26 (by decide)
 theorem named_ID_MMFR4_EL1 : .bBitVec_64 .ID_MMFR4_EL1 ∈ direct := inGroup26 (by decide)
 theorem named_ID_MMFR5_EL1 : .bBitVec_64 .ID_MMFR5_EL1 ∈ direct := inGroup26 (by decide)
@@ -2119,20 +1370,7 @@ theorem named_MAIR_EL3 : .bBitVec_64 .MAIR_EL3 ∈ direct := inGroup26 (by decid
 theorem named_MDCCINT_EL1 : .bBitVec_64 .MDCCINT_EL1 ∈ direct := inGroup26 (by decide)
 
 private theorem inGroup27 {l : Loc} (h : l ∈ group27) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _
-                 (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))))
 theorem named_MDCCSR_EL0 : .bBitVec_64 .MDCCSR_EL0 ∈ direct := inGroup27 (by decide)
 theorem named_MDCR_EL2 : .bBitVec_64 .MDCR_EL2 ∈ direct := inGroup27 (by decide)
 theorem named_MDCR_EL3 : .bBitVec_64 .MDCR_EL3 ∈ direct := inGroup27 (by decide)
@@ -2159,19 +1397,7 @@ theorem named_MVFR0_EL1 : .bBitVec_64 .MVFR0_EL1 ∈ direct := inGroup27 (by dec
 theorem named_MVFR1_EL1 : .bBitVec_64 .MVFR1_EL1 ∈ direct := inGroup27 (by decide)
 
 private theorem inGroup28 {l : Loc} (h : l ∈ group28) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _
-                (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))))
 theorem named_MVFR2_EL1 : .bBitVec_64 .MVFR2_EL1 ∈ direct := inGroup28 (by decide)
 theorem named_NMRR_S : .bBitVec_32 .NMRR_S ∈ direct := inGroup28 (by decide)
 theorem named_NSACR : .bBitVec_32 .NSACR ∈ direct := inGroup28 (by decide)
@@ -2200,18 +1426,7 @@ theorem named_PFAR_EL2 : .bBitVec_64 .PFAR_EL2 ∈ direct := inGroup28 (by decid
 theorem named_PIRE0_EL1 : .bBitVec_64 .PIRE0_EL1 ∈ direct := inGroup28 (by decide)
 
 private theorem inGroup29 {l : Loc} (h : l ∈ group29) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _
-               (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))))
 theorem named_PIRE0_EL2 : .bBitVec_64 .PIRE0_EL2 ∈ direct := inGroup29 (by decide)
 theorem named_PIR_EL1 : .bBitVec_64 .PIR_EL1 ∈ direct := inGroup29 (by decide)
 theorem named_PIR_EL2 : .bBitVec_64 .PIR_EL2 ∈ direct := inGroup29 (by decide)
@@ -2238,17 +1453,7 @@ theorem named_PMECR_EL1 : .bBitVec_64 .PMECR_EL1 ∈ direct := inGroup29 (by dec
 theorem named_PMEVCNTR_EL0 : .bVector_BitVec_64_32 .PMEVCNTR_EL0 ∈ direct := inGroup29 (by decide)
 
 private theorem inGroup30 {l : Loc} (h : l ∈ group30) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _
-              (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))))
 theorem named_PMEVTYPER_EL0 : .bVector_BitVec_64_32 .PMEVTYPER_EL0 ∈ direct := inGroup30 (by decide)
 theorem named_PMICFILTR_EL0 : .bBitVec_64 .PMICFILTR_EL0 ∈ direct := inGroup30 (by decide)
 theorem named_PMIIDR : .bBitVec_64 .PMIIDR ∈ direct := inGroup30 (by decide)
@@ -2275,16 +1480,7 @@ theorem named_PMSEVFR_EL1 : .bBitVec_64 .PMSEVFR_EL1 ∈ direct := inGroup30 (by
 theorem named_PMSFCR_EL1 : .bBitVec_64 .PMSFCR_EL1 ∈ direct := inGroup30 (by decide)
 
 private theorem inGroup31 {l : Loc} (h : l ∈ group31) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _
-             (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))))
 theorem named_PMSICR_EL1 : .bBitVec_64 .PMSICR_EL1 ∈ direct := inGroup31 (by decide)
 theorem named_PMSIDR_EL1 : .bBitVec_64 .PMSIDR_EL1 ∈ direct := inGroup31 (by decide)
 theorem named_PMSIRR_EL1 : .bBitVec_64 .PMSIRR_EL1 ∈ direct := inGroup31 (by decide)
@@ -2311,15 +1507,7 @@ theorem named_RVBAR_EL1 : .bBitVec_64 .RVBAR_EL1 ∈ direct := inGroup31 (by dec
 theorem named_RVBAR_EL2 : .bBitVec_64 .RVBAR_EL2 ∈ direct := inGroup31 (by decide)
 
 private theorem inGroup32 {l : Loc} (h : l ∈ group32) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _
-            (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))))
 theorem named_RVBAR_EL3 : .bBitVec_64 .RVBAR_EL3 ∈ direct := inGroup32 (by decide)
 theorem named_Records_INF : .bVector_BitVec_64_64 .Records_INF ∈ direct := inGroup32 (by decide)
 theorem named_Records_SRC : .bVector_BitVec_64_64 .Records_SRC ∈ direct := inGroup32 (by decide)
@@ -2346,14 +1534,7 @@ theorem named_SPMACCESSR_EL2 : .bBitVec_64 .SPMACCESSR_EL2 ∈ direct := inGroup
 theorem named_SPMACCESSR_EL3 : .bBitVec_64 .SPMACCESSR_EL3 ∈ direct := inGroup32 (by decide)
 
 private theorem inGroup33 {l : Loc} (h : l ∈ group33) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _
-           (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))))
 theorem named_SPMSELR_EL0 : .bBitVec_64 .SPMSELR_EL0 ∈ direct := inGroup33 (by decide)
 theorem named_SPSR_EL1 : .bBitVec_64 .SPSR_EL1 ∈ direct := inGroup33 (by decide)
 theorem named_SPSR_EL2 : .bBitVec_64 .SPSR_EL2 ∈ direct := inGroup33 (by decide)
@@ -2380,13 +1561,7 @@ theorem named_TTBCR_S : .bBitVec_32 .TTBCR_S ∈ direct := inGroup33 (by decide)
 theorem named_TTBR0_EL3 : .bBitVec_64 .TTBR0_EL3 ∈ direct := inGroup33 (by decide)
 
 private theorem inGroup34 {l : Loc} (h : l ∈ group34) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _
-          (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))))
 theorem named_TTBR0_NS : .bBitVec_64 .TTBR0_NS ∈ direct := inGroup34 (by decide)
 theorem named_TTBR0_S : .bBitVec_64 .TTBR0_S ∈ direct := inGroup34 (by decide)
 theorem named_TTBR1_EL2 : .bBitVec_128 .TTBR1_EL2 ∈ direct := inGroup34 (by decide)
@@ -2413,12 +1588,7 @@ theorem named_ZCR_EL2 : .bBitVec_64 .ZCR_EL2 ∈ direct := inGroup34 (by decide)
 theorem named_ZCR_EL3 : .bBitVec_64 .ZCR_EL3 ∈ direct := inGroup34 (by decide)
 
 private theorem inGroup35 {l : Loc} (h : l ∈ group35) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _
-         (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))))
 theorem named_ZCR_EL3_LEN_VALUE : .bInt .ZCR_EL3_LEN_VALUE ∈ direct := inGroup35 (by decide)
 theorem named__AMCFGR : .bBitVec_32 ._AMCFGR ∈ direct := inGroup35 (by decide)
 theorem named__AMCGCR : .bBitVec_32 ._AMCGCR ∈ direct := inGroup35 (by decide)
@@ -2446,11 +1616,7 @@ theorem named__CPACR : .bBitVec_32 ._CPACR ∈ direct := inGroup35 (by decide)
 theorem named__CSSELR_NS : .bBitVec_32 ._CSSELR_NS ∈ direct := inGroup35 (by decide)
 
 private theorem inGroup36 {l : Loc} (h : l ∈ group36) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _
-        (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))))
 theorem named__CTR : .bBitVec_32 ._CTR ∈ direct := inGroup36 (by decide)
 theorem named__ConfigReg : .bBitVec_32 ._ConfigReg ∈ direct := inGroup36 (by decide)
 theorem named__DBGAUTHSTATUS : .bBitVec_32 ._DBGAUTHSTATUS ∈ direct := inGroup36 (by decide)
@@ -2477,10 +1643,7 @@ theorem named__FPEXC : .bBitVec_32 ._FPEXC ∈ direct := inGroup36 (by decide)
 theorem named__FPSCR : .bBitVec_32 ._FPSCR ∈ direct := inGroup36 (by decide)
 
 private theorem inGroup37 {l : Loc} (h : l ∈ group37) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _
-       (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))))
 theorem named__HCPTR : .bBitVec_32 ._HCPTR ∈ direct := inGroup37 (by decide)
 theorem named__HCR : .bBitVec_32 ._HCR ∈ direct := inGroup37 (by decide)
 theorem named__HCR2 : .bBitVec_32 ._HCR2 ∈ direct := inGroup37 (by decide)
@@ -2507,9 +1670,7 @@ theorem named__ICC_HSRE : .bBitVec_32 ._ICC_HSRE ∈ direct := inGroup37 (by dec
 theorem named__ICC_IAR0 : .bBitVec_32 ._ICC_IAR0 ∈ direct := inGroup37 (by decide)
 
 private theorem inGroup38 {l : Loc} (h : l ∈ group38) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _
-      (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h)))))
 theorem named__ICC_IAR1 : .bBitVec_32 ._ICC_IAR1 ∈ direct := inGroup38 (by decide)
 theorem named__ICC_IGRPEN0 : .bBitVec_32 ._ICC_IGRPEN0 ∈ direct := inGroup38 (by decide)
 theorem named__ICC_IGRPEN1_NS : .bBitVec_32 ._ICC_IGRPEN1_NS ∈ direct := inGroup38 (by decide)
@@ -2536,8 +1697,7 @@ theorem named__ICV_HPPIR0 : .bBitVec_32 ._ICV_HPPIR0 ∈ direct := inGroup38 (by
 theorem named__ICV_HPPIR1 : .bBitVec_32 ._ICV_HPPIR1 ∈ direct := inGroup38 (by decide)
 
 private theorem inGroup39 {l : Loc} (h : l ∈ group39) : l ∈ direct := List.mem_append_left _
-    (List.mem_append_left _
-     (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))
+    (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))))
 theorem named__ICV_IAR0 : .bBitVec_32 ._ICV_IAR0 ∈ direct := inGroup39 (by decide)
 theorem named__ICV_IAR1 : .bBitVec_32 ._ICV_IAR1 ∈ direct := inGroup39 (by decide)
 theorem named__ICV_IGRPEN0 : .bBitVec_32 ._ICV_IGRPEN0 ∈ direct := inGroup39 (by decide)
@@ -2590,8 +1750,8 @@ theorem named__PRRR_NS : .bBitVec_32 ._PRRR_NS ∈ direct := inGroup40 (by decid
 theorem named__RMR : .bBitVec_32 ._RMR ∈ direct := inGroup40 (by decide)
 theorem named__SCTLR_NS : .bBitVec_32 ._SCTLR_NS ∈ direct := inGroup40 (by decide)
 
-private theorem inGroup41 {l : Loc} (h : l ∈ group41) : l ∈ direct :=
-  List.mem_append_left _ (List.mem_append_left _ (List.mem_append_right _ h))
+private theorem inGroup41 {l : Loc} (h : l ∈ group41) : l ∈ direct := List.mem_append_left _
+    (List.mem_append_left _ (List.mem_append_right _ h))
 theorem named__SDER : .bBitVec_32 ._SDER ∈ direct := inGroup41 (by decide)
 theorem named__SDER32_EL3 : .bBitVec_64 ._SDER32_EL3 ∈ direct := inGroup41 (by decide)
 theorem named__SPSR_svc : .bBitVec_32 ._SPSR_svc ∈ direct := inGroup41 (by decide)
@@ -2624,8 +1784,8 @@ theorem named___empam_tidr_implemented : .bBool .__empam_tidr_implemented ∈ di
 theorem named___exclusive_granule_size : .bBitVec_4 .__exclusive_granule_size ∈ direct :=
   inGroup41 (by decide)
 
-private theorem inGroup42 {l : Loc} (h : l ∈ group42) : l ∈ direct :=
-  List.mem_append_left _ (List.mem_append_right _ h)
+private theorem inGroup42 {l : Loc} (h : l ∈ group42) : l ∈ direct := List.mem_append_left _
+    (List.mem_append_right _ h)
 theorem named___feat_rpres : .bBool .__feat_rpres ∈ direct := inGroup42 (by decide)
 theorem named___g1_activity_monitor_implemented : .bBitVec_16 .__g1_activity_monitor_implemented ∈
     direct :=

@@ -5,6 +5,18 @@ module
 public import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleExplicitV2
 public import IsaWitness.ModelIface.Step.ProjStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.CycleSkeleton
 public import IsaWitness.ModelIface.Step.Shims
 
@@ -188,8 +200,7 @@ theorem prog_callBytes (A : AccFn) (p : Prog) (s : State) (h : CallsBytes A p s)
   | setRegs g fp frames k ih =>
     have hk := ih { s with regs := g s s.regs } h
     simp only [Prog.runWith, accLog]
-    exact ⟨fun t ht => tr_ok (s' := { s with regs := g s s.regs }) rfl (hk.1 t ht),
-           fun e t ht => tr_err (s' := { s with regs := g s s.regs }) rfl (hk.2 e t ht)⟩
+    exact ⟨fun t ht => tr_ok (s' := { s with regs := g s s.regs }) rfl (hk.1 t ht), fun e t ht => tr_err (s' := { s with regs := g s s.regs }) rfl (hk.2 e t ht)⟩
   | bump site k ih =>
     have hk := ih (bumpState site s) h
     simp only [Prog.runWith, accLog]

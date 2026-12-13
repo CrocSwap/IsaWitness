@@ -128,8 +128,8 @@ def DataMemCtrl (s : State) : Prop :=
       AArch64_TranslateAddress va acc aligned size u = .ok ad m →
       ∀ e ∈ eventDelta u m, ∀ pa n v k tag, e = .memRead pa n v k tag → pa >>> 16 ≠ GIC_BASE.toNat)
 
-theorem DataMemCtrl.tlbOff {s} (h : DataMemCtrl s) : Register.__tlb_enabled.get s.regs = false :=
-  h.1
+theorem DataMemCtrl.tlbOff {s}
+    (h : DataMemCtrl s) : Register.__tlb_enabled.get s.regs = false := h.1
 theorem DataMemCtrl.rmeOff {s} (h : DataMemCtrl s) : featureAt s.regs .FEAT_RME = false := h.2.1
 theorem DataMemCtrl.regimeEL20 {s} (h : DataMemCtrl s) :
     IsaWitness.Std.Translate.runVal (TranslationRegime EL0) s = some .Regime_EL20 := h.2.2.1
@@ -137,12 +137,12 @@ theorem DataMemCtrl.mdeZero {s} (h : DataMemCtrl s) :
     _get_MDSCR_EL1_Type_MDE (Register.MDSCR_EL1.get s.regs) = 0#1 := h.2.2.2.1
 theorem DataMemCtrl.hdeZero {s} (h : DataMemCtrl s) :
     _get_EDSCR_Type_HDE (Register._EDSCR.get s.regs) = 0#1 := h.2.2.2.2.1
-theorem DataMemCtrl.atEL0 {s} (h : DataMemCtrl s) : (Register.PSTATE.get s.regs).EL = EL0 :=
-  h.2.2.2.2.2.1
-theorem DataMemCtrl.tmeOff {s} (h : DataMemCtrl s) : featureAt s.regs .FEAT_TME = false :=
-  h.2.2.2.2.2.2.1
-theorem DataMemCtrl.mte2Off {s} (h : DataMemCtrl s) : featureAt s.regs .FEAT_MTE2 = false :=
-  h.2.2.2.2.2.2.2.1
+theorem DataMemCtrl.atEL0 {s} (h : DataMemCtrl s) :
+    (Register.PSTATE.get s.regs).EL = EL0 := h.2.2.2.2.2.1
+theorem DataMemCtrl.tmeOff {s}
+    (h : DataMemCtrl s) : featureAt s.regs .FEAT_TME = false := h.2.2.2.2.2.2.1
+theorem DataMemCtrl.mte2Off {s}
+    (h : DataMemCtrl s) : featureAt s.regs .FEAT_MTE2 = false := h.2.2.2.2.2.2.2.1
 theorem DataMemCtrl.mteStoreOnlyOff {s} (h : DataMemCtrl s) :
     featureAt s.regs .FEAT_MTE_STORE_ONLY = false := h.2.2.2.2.2.2.2.2.1
 theorem DataMemCtrl.speNotInFlight {s} (h : DataMemCtrl s) :
@@ -1420,8 +1420,7 @@ theorem memSingle_read_pair
                 simp only [Functor.map, EStateM.map] at om1b om2b
                 let hs : Nat := Sail.Int.toNatChecked (Int.ediv (↑size) 2)
                 let ad_hi : AddressDescriptor :=
-                    { ad1 with paddress :=
-                      { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
+                    { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
                 cases or1b : PhysMemRead ad_hi hs acc none u1a with
                 | error _ _ => rw [or1b] at om1b; cases om1b
                 | ok pr1b _ =>
@@ -1449,10 +1448,8 @@ theorem memSingle_read_pair
         let R : Int → (AddressDescriptor × PhysMemRetStatus × BitVec (size * 8)) →
             (AddressDescriptor × PhysMemRetStatus × BitVec (size * 8)) → Prop :=
           fun i x y =>
-            x.1 = { ad1 with paddress :=
-              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
-            y.1 = { ad1 with paddress :=
-              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
+            x.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
+            y.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
         have hR0 : R rng.start (ad1, ms0, val0_1) (ad1, ms0, val0_1) := by
           simp [R, rng, bv_addInt_zero]
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure _ _)
@@ -1571,8 +1568,7 @@ theorem memSingle_read_pair
                 simp only [Functor.map, EStateM.map] at om1b om2b
                 let hs : Nat := Sail.Int.toNatChecked (Int.ediv (↑size) 2)
                 let ad_hi : AddressDescriptor :=
-                    { ad1 with paddress :=
-                      { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
+                    { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
                 cases or1b : PhysMemRead ad_hi hs acc none u1a with
                 | error _ _ => rw [or1b] at om1b; cases om1b
                 | ok pr1b _ =>
@@ -1600,10 +1596,8 @@ theorem memSingle_read_pair
         let R : Int → (AddressDescriptor × PhysMemRetStatus × BitVec (size * 8)) →
             (AddressDescriptor × PhysMemRetStatus × BitVec (size * 8)) → Prop :=
           fun i x y =>
-            x.1 = { ad1 with paddress :=
-              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
-            y.1 = { ad1 with paddress :=
-              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
+            x.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
+            y.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
         have hR0 : R rng.start (ad1, ms0, val0_1) (ad1, ms0, val0_1) := by
           simp [R, rng, bv_addInt_zero]
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure _ _)
@@ -1818,8 +1812,7 @@ theorem memSingle_set_pair
             obtain ⟨ms2a, u2a, ow2a, hb2⟩ := bind_ok_elim hb2
             let hs : Nat := Sail.Int.toNatChecked (Int.ediv (↑size) 2)
             let ad_hi : AddressDescriptor :=
-                { ad1 with paddress :=
-                  { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
+                { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
             obtain ⟨hf1a, hf2a, hp1a, hp2a, heva, hlowa⟩ :=
               physMemWrite_nonGic_pair ad1 hs acc none _ _
                   (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG0 D' s1' s2' u1a u2a ms1a ms2a hlow'
@@ -1851,10 +1844,8 @@ theorem memSingle_set_pair
         let R : Int → (AddressDescriptor × PhysMemRetStatus) →
             (AddressDescriptor × PhysMemRetStatus) → Prop :=
           fun i x y =>
-            x.1 = { ad1 with paddress :=
-              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
-            y.1 = { ad1 with paddress :=
-              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
+            x.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
+            y.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
         have hR0 : R rng.start (ad1, ms0) (ad1, ms0) := by
           simp [R, rng, bv_addInt_zero]
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure _ _)
@@ -1965,8 +1956,7 @@ theorem memSingle_set_pair
             obtain ⟨ms2a, u2a, ow2a, hb2⟩ := bind_ok_elim hb2
             let hs : Nat := Sail.Int.toNatChecked (Int.ediv (↑size) 2)
             let ad_hi : AddressDescriptor :=
-                { ad1 with paddress :=
-                  { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
+                { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs } }
             obtain ⟨hf1a, hf2a, hp1a, hp2a, heva, hlowa⟩ :=
               physMemWrite_nonGic_pair ad1 hs acc none _ _
                   (isReleaseAccType_nonTtw hrelAcc _ _ _ _ _) hG0 D' s1' s2' u1a u2a ms1a ms2a hlow'
@@ -1998,10 +1988,8 @@ theorem memSingle_set_pair
         let R : Int → (AddressDescriptor × PhysMemRetStatus) →
             (AddressDescriptor × PhysMemRetStatus) → Prop :=
           fun i x y =>
-            x.1 = { ad1 with paddress :=
-              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
-            y.1 = { ad1 with paddress :=
-              { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
+            x.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } } ∧
+            y.1 = { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address i } }
         have hR0 : R rng.start (ad1, ms0) (ad1, ms0) := by
           simp [R, rng, bv_addInt_zero]
         refine pwp_bind_any ?_ (fun _ _ => pwp_pure _ _)

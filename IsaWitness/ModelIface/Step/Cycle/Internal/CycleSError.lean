@@ -6,6 +6,7 @@ public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEpilogue
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleEncoding
 public import IsaWitness.ModelIface.Step.Cycle.Internal.LatchedCycleInv
 public import IsaWitness.ModelIface.Core.Tools.NoUser
+public import IsaWitness.ModelIface.Core.Tools.NoUser.Defs
 import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 import IsaWitness.ModelIface.Step.Cycle.Internal.LatchedCycleInv
 public import IsaWitness.ModelIface.Step.Shims

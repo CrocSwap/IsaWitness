@@ -79,9 +79,8 @@ theorem cu_overlap_run (u : Unpredictable) (site : Nat) (overlap : Bool) (bti : 
       occLabel_run, Undef.run, Bind.bind, EStateM.bind, Pure.pure, EStateM.pure, hrank]
     have hregs : (bumpState site s).regs = s.regs := rfl
     by_cases r0 : (Sail.Int.toNatChecked rank == 0) = true
-    · simp (config := {decide := true}) only [r0, pairAction, ↓reduceIte, ArmFull.assert,
-                                              PreSail.assert, Bool.or_true, pure_bind, bind_assoc,
-                                                  pure, EStateM.pure]
+    · simp (config := {decide := true}) only
+        [r0, pairAction, ↓reduceIte, ArmFull.assert, PreSail.assert, Bool.or_true, pure_bind, bind_assoc, pure, EStateM.pure]
       have h1 : EStateM.bind (__ArmCertEndOfDecode ())
           (fun _ => EStateM.bind (EndOfInstruction ()) (fun _ => m false)) (bumpState site s) =
           (eodW bti (.raise fun _ => .Error_ExceptionTaken ())).run (bumpState site s) :=
@@ -91,8 +90,8 @@ theorem cu_overlap_run (u : Unpredictable) (site : Nat) (overlap : Bool) (bti : 
       rw [← h1]; simp only [EStateM.bind]; cases __ArmCertEndOfDecode () (bumpState site s) <;> simp
           [EndOfInstruction, sailThrow, PreSail.sailThrow, throw, MonadExceptOf.throw, EStateM.throw]
     · by_cases r1 : (Sail.Int.toNatChecked rank == 1) = true
-      · simp (config := {decide := true}) only [r0, r1, pairAction, Bool.false_eq_true,
-                                                ↓reduceIte, ArmFull.assert, PreSail.assert,
+      · simp (config := {decide := true}) only
+          [r0, r1, pairAction, Bool.false_eq_true, ↓reduceIte, ArmFull.assert, PreSail.assert,
           Bool.or_true, pure_bind, bind_assoc, pure, EStateM.pure]
         have h1 : EStateM.bind (__ArmCertEndOfDecode ())
             (fun _ => EStateM.bind (sailThrow (.Error_Undefined ())) m) (bumpState site s) =
@@ -102,8 +101,8 @@ theorem cu_overlap_run (u : Unpredictable) (site : Nat) (overlap : Bool) (bti : 
                        EStateM.bind, Prog.run_raise])
         rw [← h1]; simp only [EStateM.bind]; cases __ArmCertEndOfDecode () (bumpState site s) <;>
             simp [sailThrow, PreSail.sailThrow, throw, MonadExceptOf.throw, EStateM.throw]
-      · simp (config := {decide := true}) only [r0, r1, pairAction, Bool.false_eq_true,
-                                                ↓reduceIte, ArmFull.assert, PreSail.assert,
+      · simp (config := {decide := true}) only
+          [r0, r1, pairAction, Bool.false_eq_true, ↓reduceIte, ArmFull.assert, PreSail.assert,
           Bool.true_or, pure_bind, bind_assoc, pure, EStateM.pure]
         exact hk true (bumpState site s) hregs
 

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
@@ -158,14 +159,12 @@ theorem runME {α : Type} (m : PreSailME ArmFull.Regs oracleChoiceSource ArmFull
   · exact C.pure _
 
 theorem runSME {α : Type} (m : ArmFull.SailME α α) (hm : P (ExceptT.run m)) : P
-    (ArmFull.SailME.run m) :=
-  by
+    (ArmFull.SailME.run m) := by
   unfold ArmFull.SailME.run
   exact runME C m hm
 
 theorem throwSME {ε α : Type} (e : ε) : P
-    (ExceptT.run (ArmFull.SailME.throw e : ArmFull.SailME ε α)) :=
-  by
+    (ExceptT.run (ArmFull.SailME.throw e : ArmFull.SailME ε α)) := by
   unfold ArmFull.SailME.throw Sail.ConcurrencyInterfaceV1.PreSail.PreSailME.throw
   exact C.pure _
 
@@ -194,8 +193,8 @@ theorem rangeG (l : ChoiceLabel) (lo hi : Int) :
   refine iteG C _ _ _ ?_ (C.throw _)
   exact C.bind _ _ (C.chooseAt _ _) (fun _ => C.pure _)
 
-theorem forMG {β : Type} (l : List β) (f : β → M PUnit) (hf : ∀ b, P (f b)) : P (List.forM l f) :=
-  by
+theorem forMG {β : Type} (l : List β) (f : β → M PUnit) (hf : ∀ b, P (f b)) : P
+    (List.forM l f) := by
   induction l with
   | nil => exact C.pure _
   | cons b bs ih => exact C.bind _ _ (hf b) (fun _ => ih)

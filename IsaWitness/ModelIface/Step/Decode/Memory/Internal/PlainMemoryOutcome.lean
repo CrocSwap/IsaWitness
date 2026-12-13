@@ -21,8 +21,8 @@ namespace IsaWitness.Std.UserView.Decode
 set_option autoImplicit false
 
 /-- A memory call preserves all registers on return or supplies its actual abort state. -/
-def MemoryTransferOutcome {α : Type} (action : SailM α) (s : State) (terminal : State → Prop) : Prop
-    :=
+def MemoryTransferOutcome {α : Type} (action : SailM α) (s : State)
+    (terminal : State → Prop) : Prop :=
   (∃ value final, action s = .ok value final ∧ final.regs = s.regs) ∨
     ∃ final, action s = .error (.User (.Error_ExceptionTaken ())) final ∧ terminal final
 

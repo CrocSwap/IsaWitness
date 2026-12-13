@@ -3,11 +3,77 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.BranchTargetEntry
+public import IsaWitness.Arch.Interface.Exception.Drive
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Defs.UndefEntry
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Abt
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Drive
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Irq
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Svc
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.UndefEntry
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Tools.Pilot.BitFieldSummary
+public import IsaWitness.ModelIface.Core.Tools.Pilot.DemandedProjection
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Driver.Defs
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ExceptLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.FiniteControl
+public import IsaWitness.ModelIface.Core.Tools.Pilot.InvariantLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.Log
+public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopFrame
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ModelInterfaceGenerator
+public import IsaWitness.ModelIface.Core.Tools.Pilot.PureInterface
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepCert
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StructuredFacts
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.SimdAccess.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ReadyBtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.Defs
-public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Draw
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureGate.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureProgram
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.FeatureProgram.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ScalarFP.EffectBounds
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ScalarFP.EffectBounds.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLength
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdLength
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdLengthQuery
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdLengthQuery.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdReg
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdReg.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.SimdVectorStore
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdVectorStore.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorEnable
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorEnable.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorEnableModel
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorEnableModel.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.VectorResult
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.VectorResult.Defs
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
@@ -61,7 +127,7 @@ theorem softwareBreakpoint_handoff (immediate : BitVec 16) (s : State)
   obtain ⟨record, actual, syndrome, recordFrame, kind, noIpa, noPa⟩ :=
     softwareBreakpointRecord before
   let reported :=
-    {record with syndrome := Sail.BitVec.updateSubrange record.syndrome 15 0 immediate}
+      {record with syndrome := Sail.BitVec.updateSubrange record.syndrome 15 0 immediate}
   let entry := AArch64_TakeException (breakpointTarget s.regs) reported s.regs._PC 0
   refine ⟨entry, actual, ⟨reported, kind, noIpa, noPa, rfl⟩, ⟨recordFrame.1.trans frame.1, recordFrame.2.1.trans frame.2.1,
     recordFrame.2.2.1.trans frame.2.2.1, recordFrame.2.2.2.trans frame.2.2.2⟩, ?_⟩
@@ -215,14 +281,14 @@ theorem fpAccessTrap_handoff (target : BitVec 2) (s : State)
     have frame : Same s final := ⟨same.1.trans hSame.1, same.2.1.trans hSame.2.1,
       same.2.2.1.trans hSame.2.2.1, same.2.2.2.trans hSame.2.2.2⟩
     let reported :=
-      {record with syndrome := Sail.BitVec.updateSubrange record.syndrome 24 20 condition}
+        {record with syndrome := Sail.BitVec.updateSubrange record.syndrome 24 20 condition}
     refine ⟨_, final, ⟨reported, target, .inr ⟨rfl, kind⟩, noIpa, noPa, rfl⟩, frame, ?_⟩
     have call : AArch64_AdvSIMDFPAccessTrap target s =
         (do let r ← ExceptionSyndrome .Exception_AdvSIMDFPAccessTrap
             let c ← ConditionSyndrome ()
             AArch64_TakeException target
-              {r with syndrome :=
-                Sail.BitVec.updateSubrange r.syndrome 24 20 c} s.regs._PC 0 : SailM Unit) t := by
+              {r with syndrome := Sail.BitVec.updateSubrange r.syndrome 24 20 c} s.regs._PC 0 :
+                  SailM Unit) t := by
       rw [ite_eq_right routed] at actual
       exact actual
     exact call.trans (by simp only [bind, EStateM.bind, hOut, conditionOut, reported])
@@ -232,8 +298,8 @@ theorem fpAccessTrap_handoff (target : BitVec 2) (s : State)
 theorem fpProcessException_handoff_or_sticky (except : FPExc) (ctrl : BitVec 64) (s : State)
     (cfg : ReadyBtiStep.ExecutionConfig s.regs) :
     (∃ t, FPProcessException except ctrl s = .ok () t ∧
-      t.regs = {s.regs with FPSR :=
-        t.regs.FPSR} ∧ t.mem = s.mem ∧ t.tags = s.tags ∧ t.events = s.events) ∨
+      t.regs = {s.regs with FPSR := t.regs.FPSR} ∧ t.mem = s.mem ∧ t.tags = s.tags ∧ t.events =
+          s.events) ∨
     Lead (FPProcessException except ctrl) s (fun action => ∃ record,
       record.exceptype = .Exception_FPTrappedException ∧ record.ipavalid = false ∧
       record.pavalid = false ∧

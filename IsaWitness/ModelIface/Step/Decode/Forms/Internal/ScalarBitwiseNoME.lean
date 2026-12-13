@@ -3,7 +3,43 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.GuardedScalarNoME
+public import IsaWitness.Base.Interface.EndOfDecode
+public import IsaWitness.Base.Interface.Features
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
+public import IsaWitness.ModelIface.Core.Interface.Vocab
+public import IsaWitness.Base.Interface.Form
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Inventory
+public import IsaWitness.Base.Interface.MemCall
+public import IsaWitness.Base.Interface.Readiness
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.GPR
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Base.Regs.SP
+public import IsaWitness.Base.Interface.Run
+public import IsaWitness.Base.Interface.FormSchema
+public import IsaWitness.Base.Interface.Enum
+public import IsaWitness.Base.Interface.FormClass
+public import IsaWitness.Base.Interface.FormValid
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubImm.Core.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.AddSubShift.Core.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.AddSubShift.Core.Lemmas
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.GprResult
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.GprResult
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.GprResult.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.AlwaysErr
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.EndOfDecode
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Run
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.RangeFold
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.RangeFold.Defs
 
+public import IsaWitness.Base.Interface.Regime
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.ReadyBtiStep
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Regime
 
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
 public import IsaWitness.ModelIface.Step.Shims
@@ -20,8 +56,8 @@ set_option autoImplicit false
 local macro "scalar_result" : tactic => `(tactic|
   repeat' (first | exact ⟨_, Or.inl rfl⟩ | exact ⟨_, Or.inr rfl⟩ | split))
 
-theorem andsShift_decodeOutcomes {real : Type} [SailReal real] (x : Forms.LogicalShift.Ands.Fields)
-    (s : State)
+theorem andsShift_decodeOutcomes {real : Type} [SailReal real]
+    (x : Forms.LogicalShift.Ands.Fields) (s : State)
     (ready : UserReady Forms.LogicalShift.Ands.form s) (off : Debug.Off s) :
     (TakenBtiEdge (BtiStep.bumpsState [3960, 3961]
       {s with regs := Register.SEE.set Forms.LogicalShift.Ands.form.seeIndex s.regs}) → NoME (__DecodeExecute (real := real) .__A64 (Forms.LogicalShift.Ands.encode x) : SailM Unit) s) ∧
@@ -48,8 +84,8 @@ theorem bicShift_decodeOutcomes {real : Type} [SailReal real] (x : Forms.Logical
       simp only [Forms.LogicalShift.execSpec, Forms.LogicalShift.execProg]
       scalar_result) x s ready off
 
-theorem bicsShift_decodeOutcomes {real : Type} [SailReal real] (x : Forms.LogicalShift.Bics.Fields)
-    (s : State)
+theorem bicsShift_decodeOutcomes {real : Type} [SailReal real]
+    (x : Forms.LogicalShift.Bics.Fields) (s : State)
     (ready : UserReady Forms.LogicalShift.Bics.form s) (off : Debug.Off s) :
     (TakenBtiEdge (BtiStep.bumpsState [3964, 3965]
       {s with regs := Register.SEE.set Forms.LogicalShift.Bics.form.seeIndex s.regs}) → NoME (__DecodeExecute (real := real) .__A64 (Forms.LogicalShift.Bics.encode x) : SailM Unit) s) ∧

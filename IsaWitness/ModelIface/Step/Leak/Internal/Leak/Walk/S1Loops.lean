@@ -4,6 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Pair
+public import IsaWitness.ModelIface.Core.Interface.ModelFacts.Kit.Core.FuelLoops
+public import IsaWitness.ModelIface.Core.Tools.Pilot.ExceptLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.InvariantLoop
+public import IsaWitness.ModelIface.Core.Tools.Pilot.LoopFrame
+public import IsaWitness.ModelIface.Core.Tools.Pilot.StepRuntime
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.LeafAttributes
 import IsaWitness.ModelIface.Step.Leak.Internal.Leak.Walk.Descriptor
 import IsaWitness.ModelIface.Step.Exception.Internal.Frames.S1WalkFrames

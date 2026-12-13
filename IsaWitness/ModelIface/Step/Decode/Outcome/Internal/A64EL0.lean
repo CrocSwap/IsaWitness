@@ -7,8 +7,8 @@ public import IsaWitness.ModelIface.Step.Decode.Forms.Internal.Retry
 public import IsaWitness.ModelIface.Step.Decode.Handoff.Internal.TakeException
 public import IsaWitness.ModelIface.Step.Cycle.Internal.CycleNoME
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Tactic
+public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.Closure.Core.Defs
 import IsaWitness.ModelIface.Step.Decode.Outcome.Internal.Outcome
-import Lean
 public import IsaWitness.ModelIface.Step.Shims
 
 variable [IsaWitness.ModelIface.Step.StepFacts]
@@ -164,8 +164,7 @@ theorem ka_assert (g : Bool) (m : String) : KeepsA64EL0 (ArmFull.assert g m) := 
       MonadExcept.throw, MonadExceptOf.throw, EStateM.throw, A64EL0OK] using h0.2
   · exact ⟨h0, hn⟩
 theorem ka_pick {α : Type} (l : ChoiceLabel) (vs : List α) : KeepsA64EL0
-    (ArmFull.internal_pick_at l vs : SailM α) :=
-  by
+    (ArmFull.internal_pick_at l vs : SailM α) := by
   cases vs with
   | nil => intro s h0 _; exact h0.2
   | cons hd tl =>
@@ -202,8 +201,8 @@ theorem ka_dite {α : Type} {p : Prop} {inst : Decidable p} {a : p → SailM α}
   cases inst with
   | isTrue h => simpa only [dite_eq_left h] using ha h
   | isFalse h => simpa only [dite_eq_right h] using hb h
-theorem ka_map {α β : Type} (f : α → β) (m : SailM α) (hm : KeepsA64EL0 m) : KeepsA64EL0 (f <$> m)
-    :=
+theorem ka_map {α β : Type} (f : α → β) (m : SailM α) (hm : KeepsA64EL0 m) : KeepsA64EL0
+    (f <$> m) :=
   ka_bind hm (fun a => ka_pure (f a))
 theorem ka_cast {γ β : Type} {a b : γ} (m : SailM β) (h : b = a) (hm : KeepsA64EL0 m) :
     KeepsA64EL0 (@Eq.ndrec_symm γ a (fun _ => SailM β) m b h) := by cases h; exact hm
@@ -260,8 +259,8 @@ theorem ka_intForIn {β : Type} (range : IntRange) (init : β)
   ka_intLoop range (fun i _ v => body i v) (fun i _ v => hb i v) init range.start (by simp)
 
 def A64EL0MERes {ε α : Type}
-    (r : EStateM.Result (Sail.Error exception) State (Except (Sail.Error exception ⊕ ε) α)) : Prop
-        :=
+    (r : EStateM.Result (Sail.Error exception) State (Except (Sail.Error exception ⊕ ε) α)) :
+        Prop :=
   match r with
   | .ok (.error (.inl (.User e))) t => (t.regs.PSTATE.EL = 0#2 ∨ e = .Error_ExceptionTaken ()) ∧
       BttNotReset t.regs
@@ -274,8 +273,8 @@ def A64EL0MERes {ε α : Type}
 def KeepsA64EL0ME {ε α : Type} (action : SailME ε α) : Prop :=
   ∀ s, AtEL0 s → s.regs.PSTATE.nRW = 0#1 → A64EL0MERes (action s)
 
-theorem ka_pureME {ε α : Type} (a : α) : KeepsA64EL0ME (pure a : SailME ε α) :=
-  fun _ h0 hn => ⟨h0, hn⟩
+theorem ka_pureME {ε α : Type} (a : α) : KeepsA64EL0ME
+    (pure a : SailME ε α) := fun _ h0 hn => ⟨h0, hn⟩
 theorem ka_bindME_undef {ε β : Type} {x : SailM Unit} {k : Unit → SailME ε β}
     (hx : ∀ s, s.regs.PSTATE.EL = 0#2 → x s = .error (.User (.Error_Undefined ())) s) :
     KeepsA64EL0ME ((liftM x : SailME ε Unit) >>= k) := by
@@ -291,8 +290,8 @@ theorem ka_throwUserME {ε α : Type} (e : exception) :
   simpa only [ArmFull.sailThrow, PreSail.sailThrow, throw, throwThe, MonadExcept.throw,
     MonadExceptOf.throw, EStateM.throw, ExceptT.mk, pure, EStateM.pure, A64EL0MERes]
         using And.intro (Or.inl h0.1) h0.2
-theorem ka_throwME {ε α : Type} (e : ε) : KeepsA64EL0ME (SailME.throw e : SailME ε α) :=
-  fun _ h0 hn => ⟨h0, hn⟩
+theorem ka_throwME {ε α : Type} (e : ε) : KeepsA64EL0ME
+    (SailME.throw e : SailME ε α) := fun _ h0 hn => ⟨h0, hn⟩
 theorem ka_bindME {ε α β : Type} {x : SailME ε α} {k : α → SailME ε β}
     (hx : KeepsA64EL0ME x) (hk : ∀ a, KeepsA64EL0ME (k a)) : KeepsA64EL0ME (x >>= k) := by
   intro s h0 hn
@@ -313,8 +312,7 @@ theorem ka_bindME {ε α β : Type} {x : SailME ε α} {k : α → SailME ε β}
     rw [ox] at h1
     cases e <;> simpa only [EStateM.bind, ox, A64EL0MERes] using h1
 theorem ka_liftME {ε α : Type} (x : SailM α) (hx : KeepsA64EL0 x) : KeepsA64EL0ME
-    (liftM x : SailME ε α) :=
-  by
+    (liftM x : SailME ε α) := by
   intro s h0 hn
   have h1 := hx s h0 hn
   change A64EL0MERes (EStateM.bind x (fun a => pure (Except.ok a)) s)

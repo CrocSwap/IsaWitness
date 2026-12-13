@@ -283,12 +283,7 @@ theorem setExclusive_events_clean (va : BitVec 64) (sz : Int) (s t : State)
     have ⟨hp1, hng1⟩ := translateAddress_nonGicNonExplicit va acc1 (IsAligned__1 va sz) sz
       hacc_el s1c t ad1 hts_c.1.1 hts_c.1.2 hts_c.2.1 hts_c.2.2.1 hts_c.2.2.2 ot1
     have hclean := nonGicNonExplicit_to_dataVATraceV2_nil hng1
-      (hrel.ctrl.noGicWalk s1c va acc1 (IsAligned__1 va sz) sz ad1 t hm1c_eq (by first
-          | exact .inl (hr1c.trans hr1b)
-          | exact .inr ⟨true, hr1c.trans hr1b⟩) hacc_el (createAccDescExLDST_release .MemOp_LOAD
-                false false (x := { s with regs := Register.__ExclusiveMonitorSet.set true s.regs })
-                    hrel.ctrl.atEL0 hrel.ctrl.noA32 hrel.ctrl.aa64 hrel.ctrl.secValid hrel.ctrl.nRW0
-                        hrel.ctrl.secNS hrel.ctrl.tmeOff oc1) ot1)
+      (hrel.ctrl.noGicWalk s1c va acc1 (IsAligned__1 va sz) sz ad1 t hm1c_eq (by first | exact .inl (hr1c.trans hr1b) | exact .inr ⟨true, hr1c.trans hr1b⟩) hacc_el (createAccDescExLDST_release .MemOp_LOAD false false (x := { s with regs := Register.__ExclusiveMonitorSet.set true s.regs }) hrel.ctrl.atEL0 hrel.ctrl.noA32 hrel.ctrl.aa64 hrel.ctrl.secValid hrel.ctrl.nRW0 hrel.ctrl.secNS hrel.ctrl.tmeOff oc1) ot1)
     refine ⟨(EventsPrefix.of_eq he1_eq).trans hp1, ?_⟩
     rw [hdelta1]; exact hclean.2.2
 
@@ -577,8 +572,7 @@ theorem memSingle_read_head_va (va : BitVec 64) (size : Nat) (acc : AccessDescri
           obtain ⟨pr2, s1u, opm2, h1⟩ := bind_ok_elim h1
           simp only [Functor.map, EStateM.map] at opm2
           let ad_hi : AddressDescriptor :=
-              { ad1 with paddress :=
-                { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs0 } }
+              { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs0 } }
           cases op2 : PhysMemRead ad_hi hs0 acc none s1s with
           | error _ _ => rw [op2] at opm2; cases opm2
           | ok rv2 u2 =>
@@ -614,8 +608,7 @@ theorem memSingle_read_head_va (va : BitVec 64) (size : Nat) (acc : AccessDescri
       simp only [forIn, forIn', IntRange.forIn'] at oloop
       rw [IntRange.forIn'.loop.eq_1] at oloop
       have hmem0 : (↑(0 : Nat) : Int) ∈
-          ({ start := ↑(0 : Nat), stop := ↑(Int.toNatChecked (↑size - 1)), step := 1 } : IntRange)
-              := by
+          ({ start := ↑(0 : Nat), stop := ↑(Int.toNatChecked (↑size - 1)), step := 1 } : IntRange) := by
         simp [Membership.mem]
       rw [dite_eq_left hmem0] at oloop
       obtain ⟨step0, u0, hstep0, hcont0⟩ := bind_ok_elim oloop
@@ -820,8 +813,7 @@ theorem memSingle_set_head_va (va : BitVec 64) (size : Nat) (acc : AccessDescrip
       rw [hret1, isFault2_none] at h1; simp only [Bool.false_eq_true, ↓reduceIte] at h1
       have h_ep_rest : EventsPrefix s1s t := by
         let ad_hi : AddressDescriptor :=
-            { ad1 with paddress :=
-              { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs0 } }
+            { ad1 with paddress := { ad1.paddress with address := BitVec.addInt ad1.paddress.address ↑hs0 } }
         obtain ⟨ret2, s1u, opm2, h1⟩ := bind_ok_elim h1
         have hhs := memSingle_halfsize_lt_16 hsz
         have hG_hi := hG_off _ hhs.1 hhs.2
@@ -852,8 +844,7 @@ theorem memSingle_set_head_va (va : BitVec 64) (size : Nat) (acc : AccessDescrip
       simp only [forIn, forIn', IntRange.forIn'] at oloop
       rw [IntRange.forIn'.loop.eq_1] at oloop
       have hmem0 : (↑(0 : Nat) : Int) ∈
-          ({ start := ↑(0 : Nat), stop := ↑(Int.toNatChecked (↑size - 1)), step := 1 } : IntRange)
-              := by
+          ({ start := ↑(0 : Nat), stop := ↑(Int.toNatChecked (↑size - 1)), step := 1 } : IntRange) := by
         simp [Membership.mem]
       rw [dite_eq_left hmem0] at oloop
       obtain ⟨step0, u0, hstep0, hcont0⟩ := bind_ok_elim oloop
