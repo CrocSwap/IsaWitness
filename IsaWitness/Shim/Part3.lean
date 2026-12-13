@@ -116,6 +116,7 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Comm.Field
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Model.UserView.LocAlg.Copy
+public import IsaWitness.ModelIface.Arch.Interface.Open.FetchCongr
 @[expose] public section
 
 /-! D818 shim set, part 3: each `IsaWitness.Shim.<v10 name>` is the ModelFacts/ArchFacts field it
@@ -462,6 +463,20 @@ shim_fact IsaWitness.Shim.IsaWitness.Std.undef_pure :=
   IsaWitness.ModelIface.ModelFacts.Base.Draw.Facts.undef_pure
 shim_fact IsaWitness.Shim.IsaWitness.Std.usingAArch32_run :=
   IsaWitness.ModelIface.ModelFacts.Model.EndOfDecode.Facts.usingAArch32_run
+shim_fact IsaWitness.Shim.IsaWitness.Std.UserView.FetchCongr.cfgAt_Btype :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open.cfgAt_Btype
+shim_fact IsaWitness.Shim.IsaWitness.Std.UserView.FetchCongr.cfgAt_Step :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open.cfgAt_Step
+shim_fact IsaWitness.Shim.IsaWitness.Std.UserView.FetchCongr.cfgAt_Igp :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open.cfgAt_Igp
+shim_fact IsaWitness.Shim.IsaWitness.Std.UserView.FetchCongr.keep_AArch64_S1Enabled :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open.keep_AArch64_S1Enabled
+shim_fact IsaWitness.Shim.IsaWitness.Std.UserView.FetchCongr.keep_CurrentSecurityState :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open.keep_CurrentSecurityState
+shim_fact IsaWitness.Shim.IsaWitness.Std.UserView.FetchCongr.keep_AArch64_GenerateDebugExceptions :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open.keep_AArch64_GenerateDebugExceptions
+shim_fact IsaWitness.Shim.IsaWitness.Std.UserView.FetchCongr.keep_HaltOnBreakpointOrWatchpoint :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open.keep_HaltOnBreakpointOrWatchpoint
 shim_fact IsaWitness.Shim.IsaWitness.Std.Exception.catchPre_noUser :=
   IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.NoUserFrames.Facts.catchPre_noUser
 shim_fact IsaWitness.Shim.IsaWitness.Std.Exception.Iesb.entrySyncPlan_noUser :=

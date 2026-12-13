@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Cycle.Interface.S4
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.FetchRegs
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Fetch.FetchStmt
@@ -39,9 +40,6 @@ open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
 
 namespace IsaWitness.Std.UserView
 set_option autoImplicit false
-
-def cutRegs (s : State) : Regs :=
-  Register.__InstructionStep.set false (Register.BTypeCompatible.set false s.regs)
 
 def fetchAbortRegs (s : IsaWitness.Std.State) (guarded : Option Bool) : Regs :=
   match guarded with
@@ -165,12 +163,6 @@ the rest are proved in `Arch.Fetch.Internal.S4Proofs` and `S4Frames.Facts` follo
 (Arch.Export.S4). -/
 class _root_.IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Open [hMF :
 IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
-  takeException_el0_taken_fetchKind : ∀ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64)
-    (off : Int) (s : State) (ctx : Iesb.EntryCtx el s) (quiet : CatchQuiet s)
-    (el0 : s.regs.PSTATE.EL = EL0) (cfg : EntryLivenessConfig s.regs)
-    (recKind : rec.exceptype = .Exception_PCAlignment ∨ rec.exceptype = .Exception_IllegalState)
-        (recNoPa : rec.pavalid = false),
-    ∃ t, AArch64_TakeException el rec ret off s = .error (.User (.Error_ExceptionTaken ())) t
   exceptionEntry_ctx_of_halted : ∀ (s before : State) (same : Drive.Same s before)
     (user : Debug.UserCtx s) (halted : haltedAt s.regs = false)
     (noRme : featureAt s.regs .FEAT_RME = false)
@@ -216,12 +208,5 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
                        false s.regs)) } u ∧
       (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
         (AArch64_PCAlignmentFault () >>= k) u
-  userCtx_cutRegs : ∀ {s t : State} (context : Debug.UserCtx s) (regs : t.regs = cutRegs s),
-    Debug.UserCtx t
-  fetchProducer : FetchProducerNS
-  fetch_word_and_guarded : ∀ (equiv : TranslateEquiv) {s : State} (scope : FetchScopeNS s)
-    {word : BitVec 32} (view : fetchWord? s s.regs._PC = some word),
-    ∃ t, (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, word) t ∧
-      el0FetchGuarded? s s.regs._PC = some (Register.InGuardedPage.get t.regs)
 
 end IsaWitness.Std.UserView
