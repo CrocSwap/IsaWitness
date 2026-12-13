@@ -10,7 +10,8 @@ public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public section
 noncomputable section
 
-/-! Signed text (vocabulary.lean.txt, section IsaWitness.Std.Arch.Exception.Defs.EntryFps); body verbatim (D593). Re-rooted per NAMEMAP (D591/D592). -/
+/-! Signed text (vocabulary.lean.txt, section IsaWitness.Std.Arch.Exception.Defs.EntryFps); body
+  verbatim (D593). Re-rooted per NAMEMAP (D591/D592). -/
 
 namespace IsaWitness.Std.Exception
 open IsaWitness.Std.UserView.LocAlg
@@ -20,7 +21,8 @@ open IsaWitness.ModelIface.Model
 def brbeFp : Footprint :=
   CycleAmbient ++ [.bVector_BitVec_64_64 .Records_INF,
    .bVector_BitVec_64_64 .Records_SRC, .bVector_BitVec_64_64 .Records_TGT, .bBitVec_32 .EDESR,
-   .bInt .__last_cycle_count, .bInt .NUM_BREAKPOINTS, .bInt .NUM_WATCHPOINTS, .bInt .__num_ctx_breakpoints]
+   .bInt .__last_cycle_count, .bInt .NUM_BREAKPOINTS, .bInt .NUM_WATCHPOINTS, .bInt
+       .__num_ctx_breakpoints]
 
 /-- `SPEBranch`'s writes not already in `brbeFp`, and `Hint_Branch`'s `Branchtypetaken`. -/
 def speSub : Footprint :=

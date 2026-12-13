@@ -22,7 +22,8 @@ public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public section
 noncomputable section
 
-/-! Signed text (vocabulary.lean.txt, section IsaWitness.Std.Arch.Exception.Defs.EntryLiveness); body verbatim (D593). Re-rooted per NAMEMAP (D591/D592). -/
+/-! Signed text (vocabulary.lean.txt, section IsaWitness.Std.Arch.Exception.Defs.EntryLiveness);
+  body verbatim (D593). Re-rooted per NAMEMAP (D591/D592). -/
 
 namespace IsaWitness.Std.Exception
 open IsaWitness.Std IsaWitness.Std.Exception IsaWitness.Std.Regime
@@ -34,7 +35,8 @@ open IsaWitness.ModelIface.Model
 def EntryLivenessConfig (r : Regs) : Prop :=
   featureAt r .FEAT_AA64EL0 = true ∧ featureAt r .FEAT_AA32EL0 = false ∧ noAArch32Above r ∧
     featureAt r .FEAT_SME = false ∧ featureAt r .FEAT_RME = false ∧ featureAt r .FEAT_PFAR = false ∧
-    featureAt r .FEAT_BRBE = false ∧ featureAt r .FEAT_GCS = false ∧ ImplementationParametersWellFormed r
+    featureAt r .FEAT_BRBE = false ∧ featureAt r .FEAT_GCS = false ∧
+        ImplementationParametersWellFormed r
 
 
 end IsaWitness.Std.Exception

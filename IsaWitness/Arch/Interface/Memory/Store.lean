@@ -9,7 +9,8 @@ public import IsaWitness.ModelIface.Core.Interface.Model
 @[expose] public section
 noncomputable section
 
-/-! Signed text (vocabulary.lean.txt, section IsaWitness.Std.Arch.Memory.Defs.StoreStmt); body verbatim (D593). Re-rooted per NAMEMAP (D591/D592). -/
+/-! Signed text (vocabulary.lean.txt, section IsaWitness.Std.Arch.Memory.Defs.StoreStmt); body
+  verbatim (D593). Re-rooted per NAMEMAP (D591/D592). -/
 
 namespace IsaWitness.Std.Mem.Store
 open IsaWitness.Std.Mem

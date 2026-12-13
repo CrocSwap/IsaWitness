@@ -12,7 +12,8 @@ noncomputable section
 # `IsaWitness.Std.Kit.UserView` — The ONE EL0 User-View Projection (L1, v2.1 FROZEN)
 
 Shared by L4 (`CertiFFI.Contract.OS.*`), IM v5 (`FlatState`), and L6 (`simulate_visit_generic`).
-Imports ONLY L0 (`ArmFull` / `IsaWitness.Std.State`) + `IsaWitness.Std.Kit.Translate.Internal.View` (`wmm-1`).
+Imports ONLY L0 (`ArmFull` / `IsaWitness.Std.State`) + `IsaWitness.Std.Kit.Translate.Internal.View`
+(`wmm-1`).
 Zero OS, chip, TBI, IM-step, or recording imports.
 
 ## Settled PC Convention (`boss fef1`, `USERVIEW-STATEMENT-V2.1.md` `a03fc8da`)
@@ -102,7 +103,8 @@ noncomputable def proj (m : State) : UserView :=
   ⟨projRegs m, projMem m⟩
 
 /-- Agreement between `UserView` and a flat logical memory `flat` on `region` (raw VAs). -/
-def AgreesWithFlat (region : BitVec 64 → Prop) (u : UserView) (flat : BitVec 64 → BitVec 8) : Prop :=
+def AgreesWithFlat (region : BitVec 64 → Prop) (u : UserView) (flat : BitVec 64 → BitVec 8) : Prop
+    :=
   ∀ va, region va → ∀ b, u.mem va = some b → flat va = b
 
 end IsaWitness.Std.UserView

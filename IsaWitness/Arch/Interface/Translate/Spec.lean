@@ -9,19 +9,27 @@ noncomputable section
 /-!
 # EL0 stage-1 translation: functional specification (statement draft)
 
-A pure function from a translation configuration, a physical-memory view and a virtual address to the outcome of a
-stage-1 translation of an EL0 access, with every descriptor read and the hardware flag update listed explicitly.
+A pure function from a translation configuration, a physical-memory view and a virtual address to
+the outcome of a
+stage-1 translation of an EL0 access, with every descriptor read and the hardware flag update listed
+explicitly.
 
-Scope of this draft (v1). An EL0 access in the EL2&0 or EL1&0 regime with stage 2 off, 64-bit descriptors
-(no FEAT_D128), no FEAT_LPA2 (`DS = 0`), no permission indirection or overlays (S1PIE / S1POE), no FEAT_HAFT, the
-model's TLB disabled. Granule size, TBI, hierarchical permissions, AF / dirty-state hardware updates, 52-bit output
-addresses with the 64KB granule (FEAT_LPA), big-endian walks are all in scope. Everything listed as out of scope is
+Scope of this draft (v1). An EL0 access in the EL2&0 or EL1&0 regime with stage 2 off, 64-bit
+descriptors
+(no FEAT_D128), no FEAT_LPA2 (`DS = 0`), no permission indirection or overlays (S1PIE / S1POE), no
+FEAT_HAFT, the
+model's TLB disabled. Granule size, TBI, hierarchical permissions, AF / dirty-state hardware
+updates, 52-bit output
+addresses with the 64KB granule (FEAT_LPA), big-endian walks are all in scope. Everything listed as
+out of scope is
 excluded by an explicit hypothesis of the equivalence theorem (`Equiv.lean`), never silently.
 
-Two architectural choices on this path are UNPREDICTABLE / CONSTRAINED. The spec never decides them: it lists every
+Two architectural choices on this path are UNPREDICTABLE / CONSTRAINED. The spec never decides them:
+it lists every
 allowed result (`Result.alts`) and names the choice (`Result.residuals`):
 * an instruction fetch from Device memory (`Unpredictable_INSTRDEVICE`): fault or not;
-* setting the access flag when the access takes a permission or alignment fault (`Unpredictable_AFUPDATE`), and
+* setting the access flag when the access takes a permission or alignment fault
+(`Unpredictable_AFUPDATE`), and
   setting dirty state when it takes an alignment fault (`Unpredictable_DBUPDATE`).
 -/
 
@@ -31,7 +39,8 @@ open IsaWitness.ModelIface.Model
 /-- Physical memory as the walk reads it: the byte at each physical address. -/
 abbrev PhysMem := Nat → BitVec 8
 
-/-- The translation configuration of one VA half (TTBR0 or TTBR1), already decoded from the system registers. -/
+/-- The translation configuration of one VA half (TTBR0 or TTBR1), already decoded from the system
+  registers. -/
 structure Cfg where
   /-- Translation regime: `Regime_EL20` or `Regime_EL10`. -/
   regime : Regime
@@ -68,7 +77,8 @@ structure Cfg where
   /-- Stage-1 data / instruction cacheability enabled (`SCTLR.C`, `SCTLR.I`). -/
   dcache : Bool
   icache : Bool
-  /-- IMPLEMENTATION DEFINED: a misprogrammed contiguous bit (run larger than the input range) faults. -/
+  /-- IMPLEMENTATION DEFINED: a misprogrammed contiguous bit (run larger than the input range)
+    faults. -/
   contigFault : Bool
   /-- A block descriptor with nT (bit 16) set takes a Translation fault (FEAT_BBM level 1 or 2). -/
   nTFault : Bool
@@ -104,12 +114,14 @@ def Cfg.iaBits (c : Cfg) : Nat := 64 - c.txsz
 def Cfg.startLevel (c : Cfg) : Nat := 3 - (c.iaBits - 1 - granuleBits c.tgx) / stride c.tgx
 
 /-- The most significant VA bit that translation looks at, plus one is the tag boundary. -/
-def Cfg.addrTop (c : Cfg) (a : Access) : Nat := if c.tbid && a.fetch then 63 else if c.tbi then 55 else 63
+def Cfg.addrTop (c : Cfg) (a : Access) : Nat := if c.tbid && a.fetch then 63 else
+    if c.tbi then 55 else 63
 
 /-- Bit 55 selects the VA half. -/
 def upperHalf (va : BitVec 64) : Bool := va.getLsbD 55
 
-/-- The VA is outside the half's input range: bits `[addrTop : iaBits]` are not all equal to bit 55. -/
+/-- The VA is outside the half's input range: bits `[addrTop : iaBits]` are not all equal to bit 55.
+  -/
 def Cfg.vaOutOfRange (c : Cfg) (a : Access) (va : BitVec 64) : Bool :=
   let top := c.addrTop a
   if top < c.iaBits then false
@@ -176,7 +188,8 @@ def Cfg.contiguous (c : Cfg) (level : Nat) (d : Nat) : Bool :=
   if (isG64 c.tgx && level == 1) || (isG16 c.tgx && level == 1) || (isG4 c.tgx && level == 0)
   then false else d.testBit 52
 
-/-- The output address of `va` through a leaf at `level`: leaf base above the (possibly contiguous) block size,
+/-- The output address of `va` through a leaf at `level`: leaf base above the (possibly contiguous)
+block size,
 VA below it. -/
 def Cfg.outputAddr (c : Cfg) (level : Nat) (base : Nat) (d : Nat) (va : BitVec 64) : Nat :=
   let tsize := granuleBits c.tgx + stride c.tgx * (3 - level)
@@ -201,7 +214,8 @@ structure Perms where
   w : Bool
   x : Bool
 
-/-- With hardware dirty-state management (`HA`, `HD`) a leaf whose DBM bit (51) is set is writable: the model
+/-- With hardware dirty-state management (`HA`, `HD`) a leaf whose DBM bit (51) is set is writable:
+the model
 clears AP[2] of its effective permissions (`AArch64_S1ApplyOutputPerms`). -/
 def Cfg.dbmWritable (c : Cfg) (d : Nat) : Bool := c.ha && c.hd && d.testBit 51
 
@@ -218,8 +232,10 @@ def Cfg.el0Perms (c : Cfg) (t : TablePerms) (d : Nat) : Perms :=
 
 /-! ## Memory attributes (raw) -/
 
-/-- The attributes of a translation, as encoded: the `MAIR` byte the leaf selects, the leaf's shareability field,
-and whether the stage-1 cacheability override applies. Decoding to the model's `MemoryAttributes` is a separate
+/-- The attributes of a translation, as encoded: the `MAIR` byte the leaf selects, the leaf's
+shareability field,
+and whether the stage-1 cacheability override applies. Decoding to the model's `MemoryAttributes` is
+a separate
 function of these (statement item for the next draft). -/
 structure Attrs where
   mairByte : BitVec 8
@@ -233,7 +249,8 @@ def Cfg.attrs (c : Cfg) (acc : Access) (d : Nat) : Attrs :=
   let idx := field d 4 2
   let byte := BitVec.ofNat 8 (field c.mair.toNat (8 * idx + 7) (8 * idx))
   let dev := byte.toNat >>> 4 == 0
-  -- the model replaces the attributes with Normal Non-cacheable for a fetch from Device memory or with the
+  -- the model replaces the attributes with Normal Non-cacheable for a fetch from Device memory or
+  -- with the
   -- instruction cache off, and for a data access to Normal memory with the data cache off
   let forceNC := if acc.fetch then dev || !c.icache else !dev && !c.dcache
   { mairByte := byte, sh := field d 9 8, forceNC := forceNC }
@@ -247,7 +264,8 @@ inductive FaultKind
 
 /-- The UNPREDICTABLE choices this path can reach. -/
 inductive Residual
-  /-- Instruction fetch from Device memory: the implementation may or may not take a permission fault. -/
+  /-- Instruction fetch from Device memory: the implementation may or may not take a permission
+    fault. -/
   | instrDevice
   /-- Hardware AF update when the access also takes a permission or alignment fault. -/
   | afUpdateOnFault
@@ -255,7 +273,8 @@ inductive Residual
   | dbUpdateOnFault
   deriving DecidableEq, Repr
 
-/-- A hardware update of the leaf descriptor: compare-and-swap of the 8 bytes at `addr` from `old` to `new`. -/
+/-- A hardware update of the leaf descriptor: compare-and-swap of the 8 bytes at `addr` from `old`
+  to `new`. -/
 structure LeafUpdate where
   addr : Nat
   old : BitVec 64
@@ -271,8 +290,10 @@ structure Alt where
   outcome : Outcome
   update : Option LeafUpdate
 
-/-- A translation: the descriptor addresses read in order, the leaf the walk reached (level, descriptor address,
-descriptor, table controls), and the allowed results. `alts` has exactly one element unless the access reaches an
+/-- A translation: the descriptor addresses read in order, the leaf the walk reached (level,
+descriptor address,
+descriptor, table controls), and the allowed results. `alts` has exactly one element unless the
+access reaches an
 UNPREDICTABLE choice, listed in `residuals`; then it lists every allowed combination. -/
 structure Result where
   reads : List Nat
@@ -282,15 +303,20 @@ structure Result where
 
 /-! ## The walk -/
 
-/-- Walk from `level` with the table at `base`, fuel bounding the levels left. Returns the descriptor addresses
-read, and either a fault with its level or the leaf (level, descriptor address, descriptor, table controls). -/
+/-- Walk from `level` with the table at `base`, fuel bounding the levels left. Returns the
+descriptor addresses
+read, and either a fault with its level or the leaf (level, descriptor address, descriptor, table
+controls). -/
 def Cfg.walkFrom (c : Cfg) (m : PhysMem) (va : BitVec 64) :
-    (fuel level base : Nat) → TablePerms → List Nat × Except (FaultKind × Nat) (Nat × Nat × BitVec 64 × TablePerms)
+    (fuel level base : Nat) → TablePerms → List Nat × Except (FaultKind × Nat) (Nat × Nat × BitVec
+        64 × TablePerms)
   | 0, level, _, _ => ([], .error (.translation, level))
   | fuel + 1, level, base, t =>
     let a := c.descAddr level base va
-    -- the model reports an out-of-range start table at level 0 and an out-of-range next table at the parent's level
-    if c.oaOutOfRange a then ([], .error (.addressSize, if level == c.startLevel then 0 else level - 1)) else
+    -- the model reports an out-of-range start table at level 0 and an out-of-range next table at
+    -- the parent's level
+    if c.oaOutOfRange a then
+        ([], .error (.addressSize, if level == c.startLevel then 0 else level - 1)) else
     let d := readDesc m c.ee a
     let dn := d.toNat
     let r : List Nat × Except (FaultKind × Nat) (Nat × Nat × BitVec 64 × TablePerms) :=
@@ -301,7 +327,8 @@ def Cfg.walkFrom (c : Cfg) (m : PhysMem) (va : BitVec 64) :
       else if dn.testBit 1 || c.blockOK level then
         -- leaf checks inside the walk, in the model's order
         let tsize := granuleBits c.tgx + stride c.tgx * (3 - level)
-        let contigBad := c.contiguous level dn && tsize + contiguousLog c.tgx level > c.iaBits && c.contigFault
+        let contigBad := c.contiguous level dn && tsize + contiguousLog c.tgx level > c.iaBits &&
+            c.contigFault
         let oa := c.outputAddr level (c.leafBase level dn) dn va
         if contigBad then ([], .error (.translation, level))
         else if level < 3 && dn.testBit 16 && c.nTFault then ([], .error (.translation, level))
@@ -320,11 +347,13 @@ def leafUpdate (a : Nat) (d : BitVec 64) (af db : Bool) : Option LeafUpdate :=
 /-- EL0 stage-1 translation of `va`. -/
 def translate (c : Cfg) (m : PhysMem) (acc : Access) (va : BitVec 64) : Result :=
   if c.epd || c.vaOutOfRange acc va || c.e0pd then
-    { reads := [], leaf := none, alts := [{ outcome := .fault .translation 0, update := none }], residuals := [] }
+    { reads := [], leaf := none, alts := [{ outcome := .fault .translation 0, update := none }],
+        residuals := [] }
   else
     let (reads, w) := c.walkFrom m va 4 c.startLevel c.tableBase0 {}
     match w with
-    | .error (k, l) => { reads := reads, leaf := none, alts := [{ outcome := .fault k l, update := none }],
+    | .error (k, l) =>
+        { reads := reads, leaf := none, alts := [{ outcome := .fault k l, update := none }],
                           residuals := [] }
     | .ok (level, a, d, t) =>
       let dn := d.toNat
@@ -334,13 +363,15 @@ def translate (c : Cfg) (m : PhysMem) (acc : Access) (va : BitVec 64) : Result :
       let permFault := if acc.fetch then !p.x else (acc.read && !p.r) || (acc.write && !p.w)
       let afWould := c.ha && !dn.testBit 10
       let dbWould := c.dbmWritable dn && acc.write
-      -- a faulting access may still update AF (AFUPDATE), and on an alignment fault the dirty state (DBUPDATE)
+      -- a faulting access may still update AF (AFUPDATE), and on an alignment fault the dirty state
+      -- (DBUPDATE)
       let faultAlts (k : FaultKind) : List Alt :=
         (if afWould then [false, true] else [false]).flatMap fun af =>
           (if k == .alignment && dbWould then [false, true] else [false]).map fun db =>
             { outcome := .fault k level, update := leafUpdate a d af db }
       let okAlt : Alt :=
-        { outcome := .ok (c.outputAddr level (c.leafBase level dn) dn va) attrs (dn.testBit 11) (dn.testBit 50),
+        { outcome := .ok (c.outputAddr level (c.leafBase level dn) dn va) attrs (dn.testBit 11)
+            (dn.testBit 50),
           update := leafUpdate a d c.ha dbWould }
       let instrDev := acc.fetch && attrs.device && p.x
       let alts : List Alt :=
