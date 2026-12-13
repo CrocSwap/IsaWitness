@@ -6,7 +6,8 @@
 # new-card/*.lean.txt: a .lean file under docs/ would be a module in no namespace (C2). Their bytes are identical;
 # docs/statements/check-signed.sh verifies the whole set against SHA256SUMS.
 # Re-rooting, renaming and re-wrapping of signed text: only through docs/statements/NAMEMAP.tsv (D591, D592).
-# Not yet signed: the L2 re-sign (gb10_cycle sats, negative control) and S7c (an open obligation).
+# The L2 re-sign (Doug D613, 2026-12-13 04:16Z): docs/statements/l2/, manifest l2/SHA256SUMS (sha256 61bf9cfb...).
+# Its rows come once C10 reads l2/SHA256SUMS too (asked of launch-1). Not yet signed: S7c (an open obligation).
 docs/statements/s1-summary.lean.txt	c092ec5c00355d8f1e7e8a37b9ced85379348596cfccdfdbb218d4e100909fa6	
 docs/statements/cycle-s3-s7.lean.txt	1c7cafd436ea0e5d483033b0e73165fd3b484f821e63a2d46d90690acc6bb955	
 docs/statements/s3-scoped-v2.lean.txt	f4f4d2efc711a6569a250045e896b275499d21e1bb992fbf8a24ad00c05699a4	
