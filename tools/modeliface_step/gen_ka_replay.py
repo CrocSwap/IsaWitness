@@ -209,10 +209,19 @@ DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected )?(?:theorem|lemma
 MULTI = re.compile(r"<;>|·|^\s*\| |\ball_goals\b|\bany_goals\b|^\s*case |^\s*next\b", re.M)
 
 
+KA_GEN = re.compile(r"^#ka_gen (\S+)$", re.M)
+
+
 def convert(text, mode):
-    """Rewrite the KA scripts of a module (see the module doc). Returns (text, elab, hand, kept)."""
+    """Rewrite the KA scripts of a module (see the module doc). Returns (text, elab, hand, kept).
+    `#ka_gen f` (A64EL0: propGenRun f KeepsA64EL0 KAAuto with `ka_steps`, i.e.
+    `repeat' (first | ka_steps_no_unfold | ev_unfold_head)`) becomes the same `#prop_gen` with the
+    alternatives flattened."""
     out, pos = [], 0
     n_elab = n_hand = kept = 0
+    text, n_gen = KA_GEN.subn(lambda m: (f"#prop_gen {m.group(1)} {NS}.KeepsA64EL0\n    {NS}.KAAuto by "
+                                         f"ka_{mode}_with [] [(ev_unfold_head)]"), text)
+    n_elab += n_gen
     for m in ELAB_SCRIPT.finditer(text):
         open_ = text.rindex("(", 0, m.end())
         end = balanced_end(text, open_)
@@ -312,6 +321,23 @@ def wrap_line(line):
         ks = [k for k in depth_breaks(line, start) if ind + 8 < k <= R.LINE_MAX]
         if ks:
             return [line[:ks[-1]]] + wrap_line(" " * (ind + 4) + line[ks[-1] + 1:])
+    # inside parentheses (read without position checks; not braces: a structure instance checks):
+    # break at a space of the outermost group crossing the limit, continuation one right of its `(`
+    for b in (i for i, c in enumerate(line[:R.LINE_MAX]) if c == "("):
+        try:
+            e = balanced_end(line, b)
+        except ValueError:
+            continue
+        if e <= R.LINE_MAX and len(line) - len(line[e:].lstrip()) <= R.LINE_MAX and e < len(line) - 3:
+            continue
+        d, ks = 0, []
+        for i in range(b + 1, min(e, R.LINE_MAX)):
+            d += line[i] in "([{⟨"
+            d -= line[i] in ")]}⟩"
+            if line[i] == " " and d == 0 and i > b + 8:
+                ks.append(i)
+        if ks:
+            return [line[:ks[-1]]] + wrap_line(" " * (b + 1) + line[ks[-1] + 1:])
     return [line]
 
 
@@ -368,11 +394,15 @@ def add_tables(text, got):
 
 
 def has_ka(text):
-    return bool(ELAB_SCRIPT.search(text))
+    return bool(ELAB_SCRIPT.search(text) or KA_GEN.search(text))
 
 
 def src_of(mod):
     return open(V10 + mod.removeprefix("IsaWitness.Std.").replace(".", "/") + ".lean").read()
+
+
+# held (l6-2, 14:31Z): its per-form theorems are D706 Forms-private facts; split with ct-1 pending
+HOLD = {"IsaWitness.Std.UserView.Decode.Forms.Internal.SeeRetryProofs"}
 
 
 def emit(repo, logdir, only=None):
@@ -399,7 +429,7 @@ def emit(repo, logdir, only=None):
         if r[2] != "surge-program-a" or (sel is not None and r[0] not in sel):
             continue
         src = src_of(r[0])
-        if not has_ka(src):
+        if not has_ka(src) or r[0] in HOLD:
             continue
         log = os.path.join(logdir, r[0].split(".")[-1] + ".rec.log")
         if not os.path.exists(log):
