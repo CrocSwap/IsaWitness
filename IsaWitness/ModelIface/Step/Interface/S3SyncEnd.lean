@@ -6,6 +6,7 @@ public import IsaWitness.Cycle.Interface.CycleStmt
 public import IsaWitness.Cycle.Interface.Outcome
 public import IsaWitness.Cycle.Interface.S5
 public import IsaWitness.Arch.Interface.Debug
+public import IsaWitness.Arch.Interface.UserView
 
 @[expose] public noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
