@@ -38,6 +38,13 @@ for line in open(TIMES):                                     # latest row per mo
         try: times[c[0]] = float(c[2])
         except ValueError: pass
 cost = {n: times.get(f"{PFX}.{home[n]}", 1.0) / count[home[n]] for n in order}
+if os.environ.get("COSTS"):                                   # the Gen's own SUM_GEN_LOG: name, ok/FAIL, ms, ...
+    for line in open(os.environ["COSTS"]):
+        c = line.rstrip("\n").split("\t")
+        if len(c) >= 3 and c[0] in cost and c[2].isdigit():
+            cost[c[0]] = int(c[2]) / 1000.0
+OVERHEAD_S = float(os.environ.get("OVERHEAD_S", "0"))       # fixed cost per piece (imports, env setup)
+CALLEE_IMPORTS = os.environ.get("IMPORTS") == "callee"
 
 level = {}
 for n in order:                                              # callee-first order: callees already have a level
@@ -47,7 +54,7 @@ for n in order:                                              # callee-first orde
 pieces = {}                                                   # (lv, k) -> [functions in global order]
 for lv in sorted(set(level.values())):
     fs = [n for n in order if level[n] == lv]
-    k = max(1, math.ceil(sum(cost[n] for n in fs) / TARGET_S))
+    k = max(1, math.ceil(sum(cost[n] for n in fs) / max(TARGET_S - OVERHEAD_S, 1.0)))
     bins = [[0.0, i, []] for i in range(k)]                   # LPT: heaviest first into the lightest bin
     for n in sorted(fs, key=lambda n: (-cost[n], order.index(n))):
         b = min(bins, key=lambda b: (b[0], b[1]))
@@ -81,13 +88,17 @@ for f in os.listdir(D):                                       # stale pieces fro
         os.remove(os.path.join(D, f))
 for key, fs in sorted(pieces.items()):
     lv = key[0]
-    below = [f"{PFX}.{name[k]}" for k in sorted(pieces) if k[0] == lv - 1]
+    if CALLEE_IMPORTS:                                        # only the pieces holding this piece's callees
+        below = sorted({f"{PFX}.{name[where[c]]}" for n in fs for c in calls[n] if where[c] != key})
+    else:
+        below = [f"{PFX}.{name[k]}" for k in sorted(pieces) if k[0] == lv - 1]
     est = sum(cost[n] for n in fs)
+    how = ("the pieces holding\nits functions' monadic callees" if CALLEE_IMPORTS
+           else "every piece one level\ndown, whose import closure is all lower levels")
     text = imports(BASE_PUBLIC + below, BASE_PRIVATE + below) + f"""
 /-! SummaryAuto summaries: {len(fs)} functions at call-depth level {lv}, about {est:.0f} A725-s estimated
 (D813 chain cut). Re-chunked from the planner's S01-S06 modules by rechunk.py. A level-{lv} function
-calls monadic SummaryAuto functions of lower levels only; this piece imports every piece one level
-down, whose import closure is all lower levels. -/
+calls monadic SummaryAuto functions of lower levels only; this piece imports {how}. -/
 
 @[expose] public noncomputable section
 

@@ -18,6 +18,10 @@ public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P14
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P15
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P16
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P17
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P18
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P19
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P20
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L01P21
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P01
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P02
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P03
@@ -28,6 +32,14 @@ public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P07
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P08
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P09
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P10
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P11
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P12
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P13
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P14
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P15
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P16
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P17
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L02P18
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P01
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P02
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P03
@@ -36,6 +48,12 @@ public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P05
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P06
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P07
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P08
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P09
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P10
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P11
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P12
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P13
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L03P14
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P01
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P02
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P03
@@ -43,8 +61,17 @@ public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P04
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P05
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P06
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P07
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P08
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P09
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P10
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P11
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P12
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P13
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P14
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L04P15
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L05P01
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L05P02
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L05P03
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P01
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P02
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P03
@@ -52,13 +79,19 @@ public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P04
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P05
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L06P06
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L07P01
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L07P02
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L08P01
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L08P02
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L08P03
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L09P01
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L10P01
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L10P02
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L11P01
-public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L11P02
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L10P03
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L10P04
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L10P05
 public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L11P03
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L11P04
+public import IsaWitness.ModelIface.Core.P.Model.SummaryAuto.L11P05
 
 /-! Re-export (D813 chain cut): the summaries this module and every earlier planner module held
 now live in the level pieces imported above. The name and import closure stay for consumers. -/
