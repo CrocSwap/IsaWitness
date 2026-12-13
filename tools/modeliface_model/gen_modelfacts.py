@@ -502,6 +502,39 @@ if _tsrc.is_dir():
     in_tools = [(n, _where(n, m)) for n, m in in_tools]
 (OUT / "tools/modeliface_model/modelfacts-in-tools.tsv").write_text(
     "fact\ttools module\n" + "".join(f"{n}\t{m}\n" for n, m in sorted(in_tools)))
-print(f"classes {len(classes)} fields {len(fields_tsv) - 1} missing {len(missing)} in-tools {len(in_tools)}")
+# Import map for consumer ports (l6-2, D694): each v10 IsaWitness.Std.<rel> module that Core.P or
+# the Tools map knows -> the rewrite modules that replace it: its ModelFacts class module, its
+# ModelDefs def closure (<rel>, <rel>.Defs), and the Core.Tools modules holding its tools facts.
+_src_of = {n: mod for mod, ns_ in want.items() for n in ns_}
+_cls_rel = {rel for _, rel, _ in classes}
+_mdroot = repo / "IsaWitness/ModelIface/Core/Interface/ModelDefs"
+_rels = {".".join(f.relative_to(P).with_suffix("").parts) for f in P.rglob("*.lean")} | set(TOOLS_RELS)
+_imap = ["v10_module\treplacements"]
+for rel in sorted(_rels):
+    reps = []
+    if rel in _cls_rel:
+        reps.append(f"IsaWitness.ModelIface.Core.Interface.ModelFacts.{rel}")
+    for r in (rel, rel + ".Defs"):
+        if (_mdroot / (r.replace(".", "/") + ".lean")).is_file():
+            reps.append(f"IsaWitness.ModelIface.Core.Interface.ModelDefs.{r}")
+    if rel in TOOLS_RELS:
+        reps.append(TOOLS_RELS[rel])
+    reps += [m for n, m in in_tools if _src_of.get(n) == "IsaWitness.Std." + rel]
+    if reps:
+        _imap.append(f"IsaWitness.Std.{rel}\t{','.join(dict.fromkeys(reps))}")
+# v10 Kit.Tools.* / Kit.Pilot.* moved wholesale to Core.Tools (tools-map rows Core.Interface.Tools.*).
+if _tm.is_file():
+    for _ln in _tm.read_text().splitlines()[1:]:
+        _old, _new = _ln.split("\t")
+        if ".Core.Interface.Tools." in _old:
+            _rest = _old.split(".Core.Interface.Tools.", 1)[1]
+            _v10 = "IsaWitness.Std.Kit." + (_rest if _rest.startswith("Pilot.") else "Tools." + _rest)
+            _imap.append(f"{_v10}\t{_new}")
+_imap = _imap[:1] + sorted(dict.fromkeys(_imap[1:]))
+(OUT / "tools/modeliface_model/modelfacts-importmap.tsv").write_text("\n".join(_imap) + "\n")
+(OUT / "tools/modeliface_model/modelfacts-classes.txt").write_text(
+    "".join(f"{c}\n" for c, _, _ in sorted(classes)))
+print(f"classes {len(classes)} fields {len(fields_tsv) - 1} missing {len(missing)} in-tools {len(in_tools)}"
+      f" importmap {len(_imap) - 1}")
 for n, why in missing[:40]:
     print("  missing", n, "--", why)
