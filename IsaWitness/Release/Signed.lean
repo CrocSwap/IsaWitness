@@ -54,7 +54,6 @@ theorem card_of_exports
     [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
     [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryLivenessFetchKind.Open]
-    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
     (canon : InventoryWitnesses) [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
     [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
     (s3Total : ∀ f, f ∉ excludedForms → (canon f).isSome)

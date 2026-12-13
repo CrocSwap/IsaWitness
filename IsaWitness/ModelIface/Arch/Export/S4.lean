@@ -16,6 +16,7 @@ import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.Fetch
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchIllegalState
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryCtx
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchAbortCut
+import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchTagsChoice
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Arch.Interface.Open.FetchCongr
 public import IsaWitness.ModelIface.Arch.Interface.Open.EntryLivenessFetchKind
@@ -86,6 +87,12 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
   [IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Facts]
   [Fetch.FetchTransport.Facts] [Exception.Internal.TranslateFault.Facts]
   [Exception.Internal.EntrySecurityState.Facts] [Exception.Internal.S6Frames.Facts]
+
+/-- D879: `S4Mapped.Facts` closed by `S4Proofs.fetch_tagsChoice`. -/
+instance s4MappedFacts [IsaWitness.ModelIface.Step.StepFacts]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] :
+    IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts where
+  fetch_tagsChoice := IsaWitness.Std.UserView.S4Proofs.fetch_tagsChoice
 
 theorem s4_fetchInstr [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts] :
     IsaWitness.Std.Cycle.s4_fetchInstr_stmt :=
