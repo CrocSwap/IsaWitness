@@ -1,13 +1,13 @@
 module
-public import IsaWitness.ModelIface.P.SetCopy.Field0
-public import IsaWitness.ModelIface.P.SetCopy.Field1
+public import IsaWitness.ModelIface.Core.P.SetCopy.Field0
+public import IsaWitness.ModelIface.Core.P.SetCopy.Field1
 public section
-/-! # IsaWitness.ModelIface.P.SetCopy.Field (private)
+/-! # IsaWitness.ModelIface.Core.P.SetCopy.Field (private)
 
 `Loc.copy` commutation for every `RField` location (assembles Field0/Field1). -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull IsaWitness.Std IsaWitness.ModelIface
 
-namespace IsaWitness.ModelIface.P
+namespace IsaWitness.ModelIface.Core.P
 
 theorem copy_comm_field (f : RField) (l' : Loc) (x y d : Regs) (h : (Loc.field f).bit ≠ l'.bit) :
     (Loc.field f).copy x (l'.copy y d) = l'.copy y ((Loc.field f).copy x d) := by
@@ -44,4 +44,4 @@ theorem copy_comm_field (f : RField) (l' : Loc) (x y d : Regs) (h : (Loc.field f
   | .VariantImplemented => exact copy_comm_field_29 l' x y d h
   | .FeatureImpl => exact copy_comm_field_30 l' x y d h
 
-end IsaWitness.ModelIface.P
+end IsaWitness.ModelIface.Core.P

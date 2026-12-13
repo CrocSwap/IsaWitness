@@ -1,8 +1,8 @@
 module
-public import IsaWitness.ModelIface.Interface.Vocab
+public import IsaWitness.ModelIface.Core.Interface.Vocab
 @[expose] public section
 /-!
-# IsaWitness.ModelIface.Interface.Summary ([F], D542/D578)
+# IsaWitness.ModelIface.Core.Interface.Summary ([F], D542/D578)
 
 The function-summary vocabulary of the model interface: location bits and masks, `FnSummary`, the
 unary frame predicate `Respects`, the relational predicate `RespectsRel`, and the law statements the

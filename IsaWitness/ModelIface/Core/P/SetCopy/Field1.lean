@@ -1,13 +1,13 @@
 module
-public import IsaWitness.ModelIface.P.SetCopy.Base
+public import IsaWitness.ModelIface.Core.P.SetCopy.Base
 public section
-/-! # IsaWitness.ModelIface.P.SetCopy.Field1 (private)
+/-! # IsaWitness.ModelIface.Core.P.SetCopy.Field1 (private)
 
 `Loc.copy` commutation for the second half of the `RField` locations. -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull IsaWitness.Std IsaWitness.ModelIface
 set_option maxHeartbeats 20000000
 
-namespace IsaWitness.ModelIface.P
+namespace IsaWitness.ModelIface.Core.P
 
 theorem copy_comm_field_15 (l' : Loc) (x y d : Regs) (h : (Loc.field .FPSR).bit ≠ l'.bit) :
     (Loc.field .FPSR).copy x (l'.copy y d) = l'.copy y ((Loc.field .FPSR).copy x d) := by
@@ -103,4 +103,4 @@ theorem copy_comm_field_30 (l' : Loc) (x y d : Regs) (h : (Loc.field .FeatureImp
   cases l' <;> (try rfl)
   case field g => cases g <;> first | rfl | (exfalso; exact h rfl)
 
-end IsaWitness.ModelIface.P
+end IsaWitness.ModelIface.Core.P

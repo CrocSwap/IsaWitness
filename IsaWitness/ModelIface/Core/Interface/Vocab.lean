@@ -3,7 +3,7 @@ public import ArmFull.Defs
 public import ArmFull.SpecializationV1
 @[expose] public section
 /-!
-# IsaWitness.ModelIface.Interface.Vocab ([F], D542/D578)
+# IsaWitness.ModelIface.Core.Interface.Vocab ([F], D542/D578)
 Model-derived location and kind vocabulary, in namespace `IsaWitness.Std` so that the v10 names
 (`IsaWitness.Std.Loc`, ...) are unchanged. Copied verbatim from today's
 `IsaWitness/Std/Base/Schema/Defs.lean` (PField..Loc.overlaps, ModelDefect, CallKind, RaiseKind); in

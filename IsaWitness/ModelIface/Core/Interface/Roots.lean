@@ -1,9 +1,9 @@
 module
-public import IsaWitness.ModelIface.Interface.Laws
+public import IsaWitness.ModelIface.Core.Interface.Laws
 public import ArmFull
 @[expose] public section
 /-!
-# IsaWitness.ModelIface.Interface.Roots ([F], D542/D578)
+# IsaWitness.ModelIface.Core.Interface.Roots ([F], D542/D578)
 
 The shapes consumers use to state facts about model roots. F holds NO per-root table:
 * A consumer states its theorem under hypotheses `(hX : ∀ args, RespectsSig σX (X args))` and mask

@@ -1,8 +1,8 @@
 module
-public import IsaWitness.ModelIface.Interface.Vocab
+public import IsaWitness.ModelIface.Core.Interface.Vocab
 @[expose] public section
 /-!
-# IsaWitness.ModelIface.Interface.S1 ([F], D578)
+# IsaWitness.ModelIface.Core.Interface.S1 ([F], D578)
 
 The vocabulary that the signed statement S1 (`s1-summary`) names, under its v10 namespaces so that
 the signed text stays verbatim: `Kit.Closure` (`St`, `M`), `Kit.Closure.CS.ClosedCS`,

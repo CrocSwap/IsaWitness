@@ -1,9 +1,9 @@
 module
-public import IsaWitness.ModelIface.Interface.Summary
+public import IsaWitness.ModelIface.Core.Interface.Summary
 public import ArmFull.AbstractReal
 @[expose] public section
 /-!
-# IsaWitness.ModelIface.Interface.Laws ([F], D542/D578)
+# IsaWitness.ModelIface.Core.Interface.Laws ([F], D542/D578)
 
 The step laws as two structures of `Prop` fields (statements only, rule C7). The proofs live in P.
 G's recorded scripts index these fields the same way they index the rule table (burn-5, from 11,386

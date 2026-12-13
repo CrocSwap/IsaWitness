@@ -1,18 +1,18 @@
 module
-public import IsaWitness.ModelIface.P.SetCopy.Pstate
-public import IsaWitness.ModelIface.P.SetCopy.Field
-public import IsaWitness.ModelIface.P.SetCopy.Vec
-public import IsaWitness.ModelIface.P.SetCopy.Bank
-public import IsaWitness.ModelIface.P.SetCopy.Z
+public import IsaWitness.ModelIface.Core.P.SetCopy.Pstate
+public import IsaWitness.ModelIface.Core.P.SetCopy.Field
+public import IsaWitness.ModelIface.Core.P.SetCopy.Vec
+public import IsaWitness.ModelIface.Core.P.SetCopy.Bank
+public import IsaWitness.ModelIface.Core.P.SetCopy.Z
 public section
-/-! # IsaWitness.ModelIface.P.SetCopy.Footprint (private)
+/-! # IsaWitness.ModelIface.Core.P.SetCopy.Footprint (private)
 
 `SetCopyFootprintLaw`: a register write's footprint follows from `RegSetCopy`, for every register.
 -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull IsaWitness.Std IsaWitness.ModelIface
 set_option maxHeartbeats 20000000
 
-namespace IsaWitness.ModelIface.P
+namespace IsaWitness.ModelIface.Core.P
 
 theorem copy_comm (l l' : Loc) (x y d : Regs) (h : l.bit ≠ l'.bit) :
     l.copy x (l'.copy y d) = l'.copy y (l.copy x d) := by
@@ -86,4 +86,4 @@ theorem setCopyFootprint : SetCopyFootprintLaw := by
   rw [hsc']
   exact keep x W regs ls hne
 
-end IsaWitness.ModelIface.P
+end IsaWitness.ModelIface.Core.P

@@ -1,14 +1,14 @@
 module
-public import IsaWitness.ModelIface.Interface.Laws
+public import IsaWitness.ModelIface.Core.Interface.Laws
 public section
-/-! # IsaWitness.ModelIface.P.SetCopy.Base (private)
+/-! # IsaWitness.ModelIface.Core.P.SetCopy.Base (private)
 
 Generic `RegMap` and `Loc.copy` facts: `copy_self`, set/set commutation. -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull IsaWitness.Std IsaWitness.ModelIface
 set_option maxHeartbeats 20000000
 set_option maxRecDepth 100000
 
-namespace IsaWitness.ModelIface.P
+namespace IsaWitness.ModelIface.Core.P
 
 theorem regmap_set_self {κ α : Type} [DecidableEq κ] (f : RegMap κ α) (k : κ) :
     RegMap.set f k (f k) = f := by
@@ -40,4 +40,4 @@ theorem copy_self (l : Loc) (x : Regs) : l.copy x x = x := by
     · rfl
   all_goals (simp only [Loc.copy, regmap_set_self])
 
-end IsaWitness.ModelIface.P
+end IsaWitness.ModelIface.Core.P
