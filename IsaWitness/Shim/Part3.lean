@@ -417,6 +417,8 @@ shim_fact IsaWitness.Shim.IsaWitness.Std.VectorHalves.getWrite :=
   IsaWitness.ModelIface.ModelFacts.Kit.VectorHalves.Facts.getWrite
 shim_fact IsaWitness.Shim.IsaWitness.Std.VectorResult.result_run :=
   IsaWitness.ModelIface.ModelFacts.Kit.VectorResult.Facts.result_run
+shim_fact IsaWitness.Shim.IsaWitness.Std.ae_bte :=
+  IsaWitness.ModelIface.ModelFacts.Model.AlwaysErr.Facts.ae_bte
 shim_fact IsaWitness.Shim.IsaWitness.Std.ae_take :=
   IsaWitness.ModelIface.ModelFacts.Model.AlwaysErr.Facts.ae_take
 shim_fact IsaWitness.Shim.IsaWitness.Std.agree_PC :=
