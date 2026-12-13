@@ -113,6 +113,36 @@ def row_lines(sc, h):
             "    ‹_› ‹_›", ""]
 
 
+def link_parts(ls):
+    """Link parts by callee level: levels accumulate into a part up to LINK_PER_MODULE; a level that
+    alone reaches it is split into equal parallel parts. Every part's callees lie in earlier parts."""
+    names = {r[0] for r in ls}
+    lvl = {}
+    for f, cs, _, _ in ls:  # callee-first order: callees already have levels
+        lvl[f] = 1 + max((lvl[c] for c in cs if c in names), default=-1)
+    by = {}
+    for r in ls:
+        by.setdefault(lvl[r[0]], []).append(r)
+    parts, band = [], []
+    for l in sorted(by):
+        rs = by[l]
+        if len(rs) >= LINK_PER_MODULE:
+            if band:
+                parts.append(band)
+                band = []
+            k = -(-len(rs) // LINK_PER_MODULE)
+            sz = -(-len(rs) // k)
+            parts += [rs[i:i + sz] for i in range(0, len(rs), sz)]
+            continue
+        if band and len(band) + len(rs) > LINK_PER_MODULE:
+            parts.append(band)
+            band = []
+        band += rs
+    if band:
+        parts.append(band)
+    return parts or [[]]
+
+
 def plan(rs):
     files = {}
     proved = [r for r in rs if r[2]]
@@ -137,13 +167,17 @@ def plan(rs):
         files[f"{OUT_DIR}/Ok{k:02d}.lean"] = module([SIGS, LIB, "ArmFull"],
                                                     sum((rel_lines(f, cs, ks) for f, cs, ks, _ in chunk), []))
     ls = [r for r in proved if r[0] in linked]
-    lchunks = [ls[i:i + LINK_PER_MODULE] for i in range(0, len(ls), LINK_PER_MODULE)] or [[]]
-    link = None
+    lchunks = link_parts(ls)
+    names = ["Link" if k == 0 else f"Link{k:02d}" for k in range(len(lchunks))]
+    where = {r[0]: k for k, ch in enumerate(lchunks) for r in ch}
+    link = []
     for k, ch in enumerate(lchunks):
-        name = "Link" if k == 0 else f"Link{k:02d}"
-        files[f"{OUT_DIR}/{name}.lean"] = module(ok_mods if link is None else ok_mods + [link],
-                                                 sum((link_lines(f, cs, prov) for f, cs, _, _ in ch), []))
-        link = f"IsaWitness.ModelIface.Summary.Rel.{name}"
+        # a part imports only the parts that hold its callees, so the chain is the callee depth
+        deps = sorted({where[c] for _, cs, _, _ in ch for c in cs if c in where and where[c] != k})
+        files[f"{OUT_DIR}/{names[k]}.lean"] = module(
+            ok_mods + [f"IsaWitness.ModelIface.Summary.Rel.{names[d]}" for d in deps],
+            sum((link_lines(f, cs, prov) for f, cs, _, _ in ch), []))
+        link.append(f"IsaWitness.ModelIface.Summary.Rel.{names[k]}")
     for sc in SCOPES:
         sp, hp = IN / "scope" / f"{sc}.txt", IN / "rows" / f"{sc}.txt"
         if not sp.exists():
@@ -152,7 +186,7 @@ def plan(rs):
         body = scope_lines(sc, lines_of(sp))
         chunks = [hs[i:i + ROWS_PER_MODULE] for i in range(0, len(hs), ROWS_PER_MODULE)] or [[]]
         base = f"IsaWitness.ModelIface.Summary.Rel.Rows.{sc}"
-        files[f"{OUT_DIR}/Rows/{sc}.lean"] = module([link], body + sum((row_lines(sc, h) for h in chunks[0]), []))
+        files[f"{OUT_DIR}/Rows/{sc}.lean"] = module(link, body + sum((row_lines(sc, h) for h in chunks[0]), []))
         for k, ch in enumerate(chunks[1:], 1):
             files[f"{OUT_DIR}/Rows/{sc}{k:02d}.lean"] = module([base], sum((row_lines(sc, h) for h in ch), []))
     return files
