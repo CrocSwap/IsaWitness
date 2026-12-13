@@ -4,7 +4,8 @@ ModelIface opens instead of `open Sail ArmFull ArmFull.Functions ...`.
 
 It exports, from each opened model namespace, exactly the declarations whose short names the signed texts
 use. Model declaration names are read from the committed model sources (namespace-tracked, textual), so
-the output depends only on the tree. Usage: gen_model.py <repo>. Inputs: docs/statements/**/*.lean.txt and tools/modeliface_model/names.txt;
+the output depends only on the tree. Usage: gen_model.py <repo>. Inputs: the statement files in
+docs/statements/SIGNED-REFSET.tsv, docs/statements/pinned/ and tools/modeliface_model/names.txt;
 writes $RW_GEN_OUT/IsaWitness/ModelIface/Core/Interface/Model.lean if set, else into <repo>.
 """
 import os, re, sys
@@ -151,13 +152,23 @@ def scoped_instances(repo):
     return out
 
 
+def signed_texts(repo):
+    """The signed statement texts (column 1 of docs/statements/SIGNED-REFSET.tsv, C10/C11) plus
+    the pinned definitions under docs/statements/pinned/ that they cite. Helpers, probes and
+    other .lean.txt files stored beside them do not feed the re-export."""
+    rows = (repo / "docs/statements/SIGNED-REFSET.tsv").read_text().split("\n")
+    signed = {repo / r.split("\t")[0] for r in rows if r.strip() and not r.startswith("#")}
+    pinned = set((repo / "docs/statements/pinned").rglob("*.lean.txt"))   # defs the texts cite
+    return sorted(signed | pinned)
+
+
 if __name__ == "__main__":
     repo = REPO = Path(sys.argv[1])
     texts, namesfile = repo / "docs/statements", repo / "tools/modeliface_model/names.txt"
     out = Path(os.environ.get("RW_GEN_OUT") or repo) / "IsaWitness/ModelIface/Core/Interface/Model.lean"
     names = model_names(repo)
     toks = set()
-    for f in sorted(p for p in texts.rglob("*.lean.txt") if "historical" not in p.parts):
+    for f in signed_texts(repo):
         toks |= tokens_of(f.read_text(errors="replace"))
     w = wanted(names, toks)
     manual = repo / "tools/modeliface_model/names-manual.txt"   # hand-kept: owners' requests harvest can't see
