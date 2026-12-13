@@ -61,8 +61,10 @@ def decl_start(lines, i):
 
 def apply_omits(text, rows):
     lines = text.split("\n")
+    # rows were recorded before port_module added the noncomputable section line under the header (+1)
+    shift = -1 if "noncomputable section" in lines[:40] else 0
     for ln in sorted({int(l) for l in rows}, reverse=True):
-        j = decl_start(lines, ln - 1)
+        j = decl_start(lines, ln - 1 + shift)
         ind = lines[j][: len(lines[j]) - len(lines[j].lstrip())]
         lines.insert(j, f"{ind}omit [{FACTS}] in")
     return "\n".join(lines)
