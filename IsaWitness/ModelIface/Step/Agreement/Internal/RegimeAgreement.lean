@@ -6,6 +6,7 @@ public import IsaWitness.ModelIface.Step.Agreement.Internal.SequentialAgreement
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Memory.Defs.CallFootprintCore
 public import IsaWitness.ModelIface.Arch.Interface.Defs.StepExports
 public import IsaWitness.ModelIface.Step.Kit.ArchAliases
+public import IsaWitness.Cycle.Interface.S3.CensusDefs
 public import IsaWitness.Base.Interface.Features
 public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Features
 public import IsaWitness.ModelIface.Core.Interface.Vocab
@@ -82,9 +83,7 @@ set_option maxHeartbeats 900000
 
 open Regime SimdAccess
 
-@[expose] public def regimeReads : List Loc :=
-  [.field .FeatureImpl, .bBitVec_32 .SCR, .bBitVec_64 .SCR_EL3, .bBitVec_64 .HCR_EL2,
-    .pstate .EL, .pstate .nRW]
+-- `regimeReads` is declared by its owner `Cycle.Interface.S3.CensusDefs` (D821).
 
 structure RegimeInputs (a b : Regs) : Prop where
   feat : a.FeatureImpl = b.FeatureImpl
