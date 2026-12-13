@@ -34,7 +34,7 @@ set_option maxRecDepth 30000
 set_option maxHeartbeats 350000
 
 omit hMF in
-private abbrev reportProj (el : BitVec 2) (s : State) :=
+abbrev reportProj (el : BitVec 2) (s : State) :=
   (reportFootprint el).restore default s.regs
 
 omit hMF in
@@ -80,7 +80,7 @@ private theorem reportAndRecord_frame (el : BitVec 2) (hel : el ≠ 0#2) (e : Ex
     | intro value
   all_goals first | exact hbr _ _ | rfl
 
-private theorem seg4pre_frame (el : BitVec 2) (hel : el ≠ 0#2) (e : ExceptionRecord)
+theorem seg4pre_frame (el : BitVec 2) (hel : el ≠ 0#2) (e : ExceptionRecord)
     (ret : BitVec 64) (vo : Int) : Preserves (reportProj el) (seg4pre el e ret vo) := by
   rcases el_cases el hel with rfl | rfl | rfl
   · rw [seg4pre_at1]
