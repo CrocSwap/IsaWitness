@@ -8,8 +8,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Exc
 
 @[expose] public noncomputable section
 
-/-! Vocabulary moved from Core.P `Kit.Memory.Defs.Exclusive` with the same names (D821/D822/D825):
-shared by Core.P and Step. -/
+/-! Vocabulary moved from Core.P `Kit.Memory.Defs.Exclusive`
+(same names, D821/D822/D825), shared by Core.P and Step. -/
 open IsaWitness.Std.SimdAccess
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Regime IsaWitness.Std.MemStep IsaWitness.Std.Mem

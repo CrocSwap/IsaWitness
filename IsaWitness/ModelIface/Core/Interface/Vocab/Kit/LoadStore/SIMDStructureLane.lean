@@ -7,8 +7,8 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDS
 
 @[expose] public noncomputable section
 
-/-! Vocabulary moved from Core.P `Kit.LoadStore.SIMDStructureLane` with the same names (D821/D822/D825):
-shared by Core.P and Step. -/
+/-! Vocabulary moved from Core.P `Kit.LoadStore.SIMDStructureLane`
+(same names, D821/D822/D825), shared by Core.P and Step. -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Mem IsaWitness.Std.UserView
 open IsaWitness.Std.UserView

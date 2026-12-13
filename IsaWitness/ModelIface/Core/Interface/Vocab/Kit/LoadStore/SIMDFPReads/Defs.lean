@@ -9,8 +9,8 @@ public import IsaWitness.ModelIface.Core.Interface.Roots
 
 @[expose] public noncomputable section
 
-/-! Vocabulary moved from Core.P `Kit.LoadStore.SIMDFPReads.Defs` with the same names (D821/D822/D825):
-shared by Core.P and Step. -/
+/-! Vocabulary moved from Core.P `Kit.LoadStore.SIMDFPReads.Defs`
+(same names, D821/D822/D825), shared by Core.P and Step. -/
 open IsaWitness.Std.SimdAccess
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Regime

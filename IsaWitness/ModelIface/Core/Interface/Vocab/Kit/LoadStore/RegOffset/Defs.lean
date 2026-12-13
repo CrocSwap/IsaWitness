@@ -11,8 +11,8 @@ public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.AddSubExtend.Extend
 
 @[expose] public noncomputable section
 
-/-! Vocabulary moved from Core.P `Kit.LoadStore.RegOffset.Defs` with the same names (D821/D822/D825):
-shared by Core.P and Step. -/
+/-! Vocabulary moved from Core.P `Kit.LoadStore.RegOffset.Defs`
+(same names, D821/D822/D825), shared by Core.P and Step. -/
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Regime IsaWitness.Std.BtiStep IsaWitness.Std.Mem
 open IsaWitness.Std.Forms.AddSubShift (rd64)
