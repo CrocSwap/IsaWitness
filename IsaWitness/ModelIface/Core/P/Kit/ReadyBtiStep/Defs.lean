@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.ReadyBtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.Defs
 public import IsaWitness.ModelIface.Core.P.Kit.RangedBtiStep
@@ -19,9 +20,6 @@ namespace IsaWitness.Std.ReadyBtiStep
 
 
 variable {F : Type}
-
-def ExecEq (body : F → SailM Unit) (E : ExecSpec F) : Prop :=
-  ∀ x (s : State), ExecutionConfig s.regs → body x s = (E.prog x).run s
 
 namespace Retry
 

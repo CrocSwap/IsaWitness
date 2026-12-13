@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Model.BtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
 public import IsaWitness.ModelIface.Core.P.Model.EndOfDecode
@@ -36,53 +37,6 @@ namespace IsaWitness.Std.BtiStep
 
 variable {F : Type}
 
-/-- The model's execute at EL0 equals the program. -/
-@[expose]
-def ExecEq (body : F → SailM Unit) (E : ExecSpec F) : Prop :=
-  ∀ x (s : State), s.regs.PSTATE.EL = 0#2 → body x s = (E.prog x).run s
-
-/-- A form's decode: through the binding, up to the end-of-decode check, then the family's execute.
-  -/
-@[expose]
-def DecodeEq (enc : F → BitVec 32) (body : F → SailM Unit) (see : Int) (ks : List Nat) : Prop :=
-  ∀ (real : Type) [SailReal real] (x : F) (pc : Int) (s : State),
-    (Register.SEE.get s.regs <b see) = true →
-    __DecodeA64 (real := real) pc (enc x) s =
-      EStateM.bind (__ArmCertEndOfDecode ()) (fun _ => body x)
-        (bumpsState ks { s with regs := Register.SEE.set see s.regs })
-
 /-! ## Satisfiability and coverage -/
-
-/-- The AArch32 features above EL0, off in every ready state (`UserReady.noAArch32Above`). -/
-@[expose]
-def aa32Above (i : Nat) : Bool :=
-  i = Sail.Int.toNatChecked (num_of_Feature .FEAT_AA32EL1) || i = Sail.Int.toNatChecked
-      (num_of_Feature .FEAT_AA32EL2) ||
-    i = Sail.Int.toNatChecked (num_of_Feature .FEAT_AA32EL3)
-
-/-- A feature vector: FEAT_BTI as given, AArch32 above EL0 off, every other feature implemented. -/
-def featVec (bti : Bool) : Vector Bool 259 :=
-  Vector.ofFn fun i =>
-    if i.val = Sail.Int.toNatChecked (num_of_Feature .FEAT_BTI) then bti else !aa32Above i.val
-
-@[expose]
-noncomputable def readyRegs (bti : Bool) : Regs :=
-  let d : Regs := default
-  Register.SEE.set (-1)
-    { d with
-      PSTATE := { d.PSTATE with EL := 0#2, nRW := 0#1 }
-      FeatureImpl := featVec bti
-      bank_Int := RegMap.set (RegMap.set (RegMap.set (RegMap.set (RegMap.set (RegMap.set
-        (RegMap.set d.bank_Int .__max_implemented_sveveclen 128) .__max_implemented_smeveclen 128)
-        .NUM_BREAKPOINTS (-1)) .NUM_WATCHPOINTS (-1)) .__num_ctx_breakpoints (-1))
-            .__supported_pa_size 48)
-        .NUM_PMU_COUNTERS 0
-      -- (v2.4) census readiness: DCZID_EL0.BS = 4 (64-byte blocks), BRBIDR0_EL1.NUMREC = 64
-      bank_BitVec_64 := RegMap.set (RegMap.set d.bank_BitVec_64 .DCZID_EL0 4#64) .BRBIDR0_EL1
-          0x40#64 }
-
-@[expose]
-noncomputable def readyState (bti : Bool) : State := let d : State := default;
-    { d with regs := readyRegs bti }
 
 end IsaWitness.Std.BtiStep
