@@ -3,6 +3,7 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 -/
 module
 public import IsaWitness.Cycle.Interface.S4
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Fetch.FetchRegs
 public import IsaWitness.ModelIface.Arch.ModelFactsShims
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Fetch.FetchStmt
@@ -39,9 +40,6 @@ open IsaWitness.Std.Translate IsaWitness.Std.Translate.Proof
 
 namespace IsaWitness.Std.UserView
 set_option autoImplicit false
-
-def cutRegs (s : State) : Regs :=
-  Register.__InstructionStep.set false (Register.BTypeCompatible.set false s.regs)
 
 def fetchAbortRegs (s : IsaWitness.Std.State) (guarded : Option Bool) : Regs :=
   match guarded with

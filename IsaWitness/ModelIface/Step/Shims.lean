@@ -830,4 +830,6 @@ end IsaWitness.Std.VectorHalves
 namespace IsaWitness.Std.VectorResult
 export IsaWitness.Shim.IsaWitness.Std.VectorResult («result_run»)
 end IsaWitness.Std.VectorResult
-
+export IsaWitness.Shim.IsaWitness.Std.UserView.FetchCongr («cfgAt_Btype» «cfgAt_Step» «cfgAt_Igp»
+    «keep_AArch64_S1Enabled» «keep_CurrentSecurityState» «keep_AArch64_GenerateDebugExceptions»
+    «keep_HaltOnBreakpointOrWatchpoint»)
