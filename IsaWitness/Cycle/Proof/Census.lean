@@ -52,6 +52,23 @@ theorem census_of_valid (I : Instance Q V) (P : Prog → Prop)
     exact hP f d hd (I.valid f d hd)
   · cases hw
 
+/-- Census for one form whose data is known: a per-case fact derived from that form's
+`FormValid` holds on its inventory witness. -/
+theorem census_of_data (I : Instance Q V) (P : Prog → Prop) {f : Form} {d : FormData f}
+    (hd : I.data f = some d) (hP : FormValid d Q V → d.AllProgs P)
+    {w : FormWitness f} (hw : fullInventory I f = some w) :
+    ∀ c ∈ w.spec.cases,
+        ∀ (real : Type) [IsaWitness.ModelIface.Model.SailReal real] (x : w.spec.Fields),
+      P (c.prog real x) := by
+  unfold fullInventory Instance.inventory at hw
+  split at hw
+  · rename_i d' hd'
+    rw [hd] at hd'
+    cases hd'
+    cases hw
+    exact hP (I.valid f d hd)
+  · cases hw
+
 /-- Call-argument census (FormValid.callArgs_ok). -/
 theorem census_callArgs (I : Instance Q V) {f : Form} {w : FormWitness f}
     (hw : fullInventory I f = some w) :
