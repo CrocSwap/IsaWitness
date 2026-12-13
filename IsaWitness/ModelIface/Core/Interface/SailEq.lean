@@ -6,7 +6,7 @@ public import IsaWitness.ModelIface.Core.Interface.Vocab
 
 Equations for the Sail runtime helpers that instruction proofs rewrite with, stated in plain
 `BitVec` / `Int` / `EStateM` terms, so private code writes `simp only [SailEq.slice_eq, ...]`
-instead of unfolding a model name (C9). Every equation here holds by `rfl`. The two facts that
+instead of unfolding a model name (C9). Every equation here holds by `rfl`. The facts that
 need a proof are fields of `SailLibLaws` (proved in Core's private part; Release discharges the
 hypothesis).
 -/
@@ -38,5 +38,7 @@ theorem sailThrow_eq {α : Type} (e : ArmFull.exception) :
 structure SailLibLaws : Prop where
   castWidth_eq : ∀ {n : Nat} (x : BitVec n), Sail.BitVec.castWidth (m := n) x = x
   toNatChecked_of_nonneg : ∀ (n : Int), 0 ≤ n → Sail.Int.toNatChecked n = n.toNat
+  join1_eq : ∀ xs : List (BitVec 1),
+    Sail.BitVec.join1 xs = BitVec.ofNat xs.length (BitVec.ofBoolListBE (xs.map fun x => x[0])).toNat
 
 end IsaWitness.ModelIface.SailEq
