@@ -3,8 +3,9 @@
 # Shared dev-build entry point (D708). Tooling, not a gate: nothing calls it automatically; the land is the
 # enforcing check. Usage, from a worktree of the rewrite repo on gb10:
 #   tools/checks/devbuild.sh [<worktree> [<base>]]        (defaults: the current worktree, rewrite)
-# 1. builds the branch's changed modules and their dependents, pinned A725-first like the land, and reports each
-#    module's A725-seconds, flagging >45 and failing >60 (devbuild.py; env DEVBUILD_CORES, DEVBUILD_TIMEOUT);
+# 1. builds the branch's changed modules and their dependents on all 20 cores (pinned like the land; D730: this
+#    only shows the change compiles, the land is the only timing measurement), printing module times for
+#    information (devbuild.py; env DEVBUILD_CORES to use fewer cores, DEVBUILD_TIMEOUT);
 # 2. runs rwcheck.py static on HEAD against <base>;
 # both with the checker taken from <base> (git archive, as land.sh does: the land's code, no copy).
 # It refuses to run while a land window (a launch-1 row of ~/fleet/sprint/rewrite/windows.tsv) is open. Exit non-zero on any

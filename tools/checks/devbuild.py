@@ -6,11 +6,13 @@ Run through tools/checks/devbuild.sh, which takes this file and rwcheck.py from 
 
   devbuild.py <worktree> <base>
 
-Builds `lake build <changed + dependents>` in <worktree> (its working tree), with Lean processes pinned by the
-land's pinner (rwcheck.pin_and_watch) to the cores in DEVBUILD_CORES (default: the 10 A725 cores, core 0 last, so
-every time is measured on an A725 core, not converted, and the X925 cores stay free for others). Lake's job pool is
-the number of those cores. The build is stopped after DEVBUILD_TIMEOUT seconds (default 600, rule 8).
-Exit 1 on a build failure, a timeout, or any module over 60 A725-seconds; modules over 45 are flagged."""
+Builds `lake build <changed + dependents>` in <worktree> (its working tree) to see that the change compiles
+(D730: the land is the only check and the only timing measurement). Lean processes are pinned by the land's pinner
+(rwcheck.pin_and_watch) to the cores in DEVBUILD_CORES (default: all 20, A725 first, core 0 last among them; give a
+subset, e.g. 5-9,15-19, to stay off cores lent to others). Lake's job pool is the number of those cores. The build
+is stopped after DEVBUILD_TIMEOUT seconds (default 600, rule 8).
+Per-module times are printed in A725-seconds (as measured on A725, x2.3 otherwise) for information only: a module
+the land may find over 60 is marked `>60?`, but only a build failure or a timeout gives exit 1."""
 import os, signal, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
@@ -34,8 +36,7 @@ def core_list(text, parts):
 def main():
     worktree, base = os.path.realpath(sys.argv[1]), sys.argv[2]
     parts = rw.core_parts()
-    a725 = sorted((c for c in parts if parts[c] == rw.A725_PART), key=lambda c: (c == rw.LAST_CORE, c))
-    cores = core_list(os.environ["DEVBUILD_CORES"], parts) if os.environ.get("DEVBUILD_CORES") else a725
+    cores = core_list(os.environ["DEVBUILD_CORES"], parts) if os.environ.get("DEVBUILD_CORES") else sorted(parts)
     timeout = float(os.environ.get("DEVBUILD_TIMEOUT", "600"))
     ns = rw.Namespaces(rw.show(worktree, "HEAD", rw.NAMESPACES))
     tree = rw.Tree(worktree, "HEAD", ns)
@@ -90,7 +91,7 @@ def main():
     bad = 0
     print(f"devbuild: {len(times)} module(s) built in {wall:.1f} s wall (log {log})")
     for s, m, c in rows:
-        flag = "FAIL >60" if s > rw.MODULE_MAX_S else "WARN >45" if s > WARN_S else ""
+        flag = ">60?" if s > rw.MODULE_MAX_S else ">45?" if s > WARN_S else ""
         bad += s > rw.MODULE_MAX_S
         kind = "A725" if parts.get(c) == rw.A725_PART else f"x{rw.X925_TO_A725_WORST}"
         print(f"  {s:7.1f} A725-s  core {c:>2} ({kind})  {m}  {flag}".rstrip())
@@ -101,8 +102,8 @@ def main():
         print(f"REJECT devbuild: lake build failed (rc {proc.returncode}); see {log}")
         return 1
     if bad:
-        print(f"REJECT C4 module-time: {bad} module(s) over {rw.MODULE_MAX_S:.0f} A725-s")
-        return 1
+        print(f"devbuild: note: {bad} module(s) over {rw.MODULE_MAX_S:.0f} A725-s here; the land measures C4 itself "
+              f"(times on X925 are x{rw.X925_TO_A725_WORST}, an upper bound)")
     return 0
 
 
