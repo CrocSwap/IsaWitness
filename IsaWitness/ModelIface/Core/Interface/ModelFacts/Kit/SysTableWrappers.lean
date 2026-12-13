@@ -20,6 +20,7 @@ public import IsaWitness.Base.Interface.Run
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
 public import IsaWitness.Base.Interface.EndOfDecode
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Model.BtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelGen
 public import IsaWitness.Base.Interface.Form
 public import IsaWitness.Base.Interface.Regime
@@ -29,6 +30,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Mpa
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDesc
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.AccDescEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MemStep
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.MemStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Align.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Single.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SysTableCore.Defs

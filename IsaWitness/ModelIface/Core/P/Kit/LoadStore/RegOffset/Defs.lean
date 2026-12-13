@@ -2,6 +2,7 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.LoadStore.RegOffset.Defs
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.P.Kit.AddSubExtend.Extend
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.WbDecode
@@ -28,39 +29,7 @@ set_option autoImplicit false
 namespace IsaWitness.Std.LdstKit
 noncomputable section
 
-/-- Register-offset load: `X[m]` extended and shifted, then the access at `base + offset`. -/
-@[expose]
-def regLoadProg (dsz regsize : Nat) (signed : Bool) (Rn Rt Rm : BitVec 5) (ext : ExtendType) (sh :
-    Nat) : Prog :=
-  .peek (rd64 Rm) fun v =>
-    bumps extendSites (loadProg 4546 4547 dsz regsize signed Rn Rt (regValue ext sh v) false false
-        false true)
-
-/-- Register-offset store. -/
-@[expose]
-def regStoreProg (dsz : Nat) (Rn Rt Rm : BitVec 5) (ext : ExtendType) (sh : Nat) : Prog :=
-  .peek (rd64 Rm) fun v =>
-    bumps extendSites (storeProg 4546 4547 dsz Rn Rt (regValue ext sh v) false false false false
-        true)
-
 /-! ## The decode: UNDEF for `option<1> = 0`, else three draws and the end of decode -/
-
-/-- The decode as a program: `ok` is `option<1>`; `ks` the decode's draws. -/
-@[expose]
-def regDecode (ok b : Bool) (ks : List Nat) (k : Prog) : Prog :=
-  if ok then bumps ks (EodCases.eodW b k) else EodCases.eodW b undefProg
-
-/-- The model's UNDEF branch. -/
-@[expose]
-def regUndefM : SailM Unit := do
-  (__ArmCertEndOfDecode ())
-  (sailThrow ((.Error_Undefined ())) : SailM Unit)
-
-/-- The model's end of decode then the execute. -/
-@[expose]
-def regOkM (m : SailM Unit) : SailM Unit := do
-  (__ArmCertEndOfDecode ())
-  m
 
 end
 

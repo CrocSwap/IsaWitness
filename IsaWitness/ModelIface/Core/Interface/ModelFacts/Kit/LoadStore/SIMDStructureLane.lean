@@ -10,7 +10,10 @@ public import IsaWitness.ModelIface.Core.Tools.Helpers.Base.Schema
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.AlwaysErr.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Model.BtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.RangedBtiStep.Defs
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.ReadyBtiStep.Defs
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.ReadyBtiStep.Defs
 public import IsaWitness.ModelIface.Core.Tools.ProjectionFrame
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.GcsPush
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.Sequence
@@ -26,6 +29,7 @@ public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.SimdVectorStore
 public import IsaWitness.ModelIface.Core.Interface.ModelGen
 public import IsaWitness.Base.Interface.Form
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MemStep
+public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.Memory.Defs.MemStep
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.Security
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MpamEL0
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.Memory.Defs.MpamASIMD
