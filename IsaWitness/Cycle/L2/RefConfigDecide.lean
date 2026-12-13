@@ -9,7 +9,7 @@ public import IsaWitness.Cycle.Interface.RefConfigR1
 SatValid decide at `RefConfig.R1`. -/
 
 @[expose] public section
-open IsaWitness.Chip IsaWitness.ModelIface.Model
+open IsaWitness.Chip
 namespace IsaWitness.Cycle.L2
 
 instance (R : RefConfig) (c : CoreProfile) (dflt : Bool) : Decidable (R.Matches c dflt) := by
