@@ -112,6 +112,23 @@ def stub_text(src):
     return "\n".join(out)
 
 
+ANY_DECL = re.compile(r"^(@\[[^\]]*\]\s*)*((private|protected|noncomputable|nonrec|public|partial|unsafe)\s+)*"
+                      r"(theorem|lemma|def|abbrev|instance|structure|inductive|class|example|opaque|axiom|macro|syntax|"
+                      r"elab|macro_rules|elab_rules|attribute|deriving|notation|infix\w*|prefix|postfix)\b")
+
+
+def drop_failing(src, log):
+    """Deeper stub: blank every top-level block (decl + its doc/attrs) that has an error, keeping line numbers."""
+    bad = {int(x) for x in re.findall(r"\.lean:(\d+):\d+: error", log)}
+    lines = src.split("\n"); starts = [i for i, l in enumerate(lines) if ANY_DECL.match(l)] + [len(lines)]
+    for a, b in zip(starts, starts[1:]):
+        if any(a < n <= b for n in bad):
+            for i in range(a, b):
+                if lines[i][:1].strip() and not ANY_DECL.match(lines[i]) and i > a: break   # stop at next col-0 cmd
+                lines[i] = ""
+    return "\n".join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=".")
@@ -174,23 +191,52 @@ def main():
         if rc != 0 and a.stub:
             sp = os.path.join(a.out, "stubsrc", rel + ".lean"); os.makedirs(os.path.dirname(sp), exist_ok=True)
             open(sp, "w").write(stub_text(open(os.path.join(a.repo, files[m])).read()))
-            r2 = subprocess.run(["bash", "-c", cmd.replace(f" {files[m]}", f" {sp}")], capture_output=True, text=True,
-                                env=env, cwd=a.repo)
+            scmd = cmd.replace(f" {files[m]}", f" {sp}").replace(f"--root={os.path.abspath(a.repo)}",
+                                                                f"--root={os.path.abspath(os.path.join(a.out, 'stubsrc'))}")
+            r2 = subprocess.run(["bash", "-c", scmd], capture_output=True, text=True, env=env, cwd=a.repo)
+            for _ in range(3):
+                if r2.returncode == 0 or "error" not in r2.stdout + r2.stderr: break
+                deeper = drop_failing(open(sp).read(), r2.stdout + r2.stderr)   # read before truncating
+                open(sp, "w").write(deeper)
+                r2 = subprocess.run(["bash", "-c", scmd], capture_output=True, text=True, env=env, cwd=a.repo)
             open(os.path.join(a.out, "logs", m + ".stub.log"), "w").write(r2.stdout + r2.stderr)
             with open(os.path.join(a.out, "stubs.tsv"), "a") as f: f.write(f"{m}\t{rc}\t{r2.returncode}\n")
             if r2.returncode == 0: stubbed.add(m)
         return m, rc, dt
-    t0 = time.time(); n = sum(len(w) for w in ws)
+    t0 = time.time(); need = [m for w in ws for m in w]; n = len(need); needs = set(need)
+    deps = {m: [d for d in imports(files[m]) if d in needs] for m in need}
+    users = collections.defaultdict(list)
+    for m in need:
+        for d in deps[m]: users[d].append(m)
+    def good(d): return status.get(d) == 0 or d in stubbed
+    # dependency-driven: a module starts as soon as its own Step deps are done (no wave barrier)
     with cf.ThreadPoolExecutor(len(cores)) as ex, open(os.path.join(a.out, "times.tsv"), "a") as tf:
-        for i, w in enumerate(ws):
-            ready = [m for m in w if all(status.get(d, 0) == 0 or d in stubbed for d in imports(files[m]) if d in files)
-                     and not (a.exclude and re.search(a.exclude, m))]
-            for m in set(w) - set(ready):
-                status[m] = -1; open(os.path.join(a.out, "logs", m + ".log"), "w").write("SKIPPED: a Step dependency failed\n")
-            for m, rc, dt in ex.map(run, ready):
-                status[m] = rc; tf.write(f"{m}\t{rc}\t{dt:.2f}\n")
-            print(f"wave {i}: {len(ready)} built, {sum(1 for m in ready if status[m] == 0)} ok, "
-                  f"{time.time() - t0:.0f}s", file=sys.stderr)
+        running = {}
+        def submit(m):
+            if a.exclude and re.search(a.exclude, m) or not all(good(d) for d in deps[m]):
+                skip(m); return
+            running[ex.submit(run, m)] = m
+        def skip(m):
+            if m in status: return
+            status[m] = -1
+            open(os.path.join(a.out, "logs", m + ".log"), "w").write("SKIPPED: a Step dependency failed\n")
+            for u in users[m]: maybe(u)
+        def maybe(u):
+            if u not in status and u not in running.values() and all(d in status for d in deps[u]): submit(u)
+        for m in need:
+            if not deps[m]: submit(m)
+        done_n = 0
+        while running:
+            fin, _ = cf.wait(list(running), return_when=cf.FIRST_COMPLETED)
+            for f in fin:
+                m = running.pop(f); _, rc, dt = f.result(); status[m] = rc
+                tf.write(f"{m}\t{rc}\t{dt:.2f}\n"); tf.flush(); done_n += 1
+                for u in users[m]: maybe(u)
+            if done_n % 50 == 0:
+                print(f"{done_n} built, {sum(1 for v in status.values() if v == 0)} ok, {time.time() - t0:.0f}s",
+                      file=sys.stderr, flush=True)
+        for m in need:
+            if m not in status: skip(m)
     ok = sum(1 for v in status.values() if v == 0)
     print(f"{ok}/{n} ok, {sum(1 for v in status.values() if v == -1)} skipped, wall {time.time() - t0:.0f}s", file=sys.stderr)
     classify(a.out)
