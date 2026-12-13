@@ -163,12 +163,6 @@ the rest are proved in `Arch.Fetch.Internal.S4Proofs` and `S4Frames.Facts` follo
 (Arch.Export.S4). -/
 class _root_.IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Open [hMF :
 IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
-  takeException_el0_taken_fetchKind : ∀ (el : BitVec 2) (rec : ExceptionRecord) (ret : BitVec 64)
-    (off : Int) (s : State) (ctx : Iesb.EntryCtx el s) (quiet : CatchQuiet s)
-    (el0 : s.regs.PSTATE.EL = EL0) (cfg : EntryLivenessConfig s.regs)
-    (recKind : rec.exceptype = .Exception_PCAlignment ∨ rec.exceptype = .Exception_IllegalState)
-        (recNoPa : rec.pavalid = false),
-    ∃ t, AArch64_TakeException el rec ret off s = .error (.User (.Error_ExceptionTaken ())) t
   exceptionEntry_ctx_of_halted : ∀ (s before : State) (same : Drive.Same s before)
     (user : Debug.UserCtx s) (halted : haltedAt s.regs = false)
     (noRme : featureAt s.regs .FEAT_RME = false)

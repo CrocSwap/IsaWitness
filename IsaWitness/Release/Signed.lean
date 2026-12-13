@@ -52,6 +52,7 @@ theorem card_of_exports
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
     [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryLivenessFetchKind.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
     (s3 : S3CardV2 @LandScopeQ357S)
     (c1 : ArchFacts.IdRegMrsTrap)

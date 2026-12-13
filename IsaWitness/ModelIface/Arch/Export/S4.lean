@@ -14,6 +14,7 @@ import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryFrames
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.AbortRoute
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.Fetch
 public import IsaWitness.ModelIface.Arch.Interface.Open.FetchCongr
+public import IsaWitness.ModelIface.Arch.Interface.Open.EntryLivenessFetchKind
 public import IsaWitness.ModelIface.Step.Shims
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames
@@ -36,9 +37,10 @@ open IsaWitness.Std.UserView.S4Proofs
 
 /-- D847: `S4Frames.Facts` from its OPEN part plus the proved fields. -/
 instance s4FramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Exception.EntryAbortRoute.Facts]
-    [S4Frames.Open] :
+    [Exception.EntryLivenessFetchKind.Open] [S4Frames.Open] :
     S4Frames.Facts where
-  takeException_el0_taken_fetchKind := S4Frames.Open.takeException_el0_taken_fetchKind
+  takeException_el0_taken_fetchKind :=
+    Exception.EntryLivenessFetchKind.Open.takeException_el0_taken_fetchKind
   exceptionEntry_ctx_of_halted := S4Frames.Open.exceptionEntry_ctx_of_halted
   actualFetchAbortCut := S4Frames.Open.actualFetchAbortCut
   checkIllegalState_route := S4Frames.Open.checkIllegalState_route
