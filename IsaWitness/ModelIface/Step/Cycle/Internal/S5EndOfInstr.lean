@@ -90,45 +90,78 @@ theorem s5_endOfInstruction_proved
   let r4 : Regs := if !Register.__BranchTaken.get s.regs then
       Register._PC.set (s.regs._PC + 4#64) r3 else r3
   let s4 : State := { s with regs := r4 }
+  -- Step-by-step single-update projections avoid 4-deep nested `Regs` struct reduction.
+  have hr4_pc :
+      r4._PC = if !Register.__BranchTaken.get s.regs then s.regs._PC + 4#64 else r3._PC := by
+    dsimp only [r4]; cases Register.__BranchTaken.get s.regs <;> rfl
+  have hr4_pstate : r4.PSTATE = r3.PSTATE := by
+    dsimp only [r4]; cases Register.__BranchTaken.get s.regs <;> rfl
+  have hr4_btypeNext : r4.BTypeNext = r3.BTypeNext := by
+    dsimp only [r4]; cases Register.__BranchTaken.get s.regs <;> rfl
+  have hr4_guard : Register.InGuardedPage.get r4 = Register.InGuardedPage.get r3 := by
+    dsimp only [r4]; cases Register.__BranchTaken.get s.regs <;> rfl
+  have hr4_it : Register.ShouldAdvanceIT.get r4 = Register.ShouldAdvanceIT.get r3 := by
+    dsimp only [r4]; cases Register.__BranchTaken.get s.regs <;> rfl
+  have hr4_ss : Register.ShouldAdvanceSS.get r4 = Register.ShouldAdvanceSS.get r3 := by
+    dsimp only [r4]; cases Register.__BranchTaken.get s.regs <;> rfl
+  have hr4_b64 : r4.bank_BitVec_64 = r3.bank_BitVec_64 := by
+    dsimp only [r4]; cases Register.__BranchTaken.get s.regs <;> rfl
+  have hr4_feat : r4.FeatureImpl = r3.FeatureImpl := by
+    dsimp only [r4]; cases Register.__BranchTaken.get s.regs <;> rfl
+  have hr3_pc : r3._PC = r2._PC := rfl
+  have hr3_pstate : r3.PSTATE = r2.PSTATE := rfl
+  have hr3_btypeNext : r3.BTypeNext = 0b00#2 := rfl
+  have hr3_guard : Register.InGuardedPage.get r3 = Register.InGuardedPage.get r2 := rfl
+  have hr3_br : Register.__BranchTaken.get r3 = Register.__BranchTaken.get r2 := rfl
+  have hr3_it : Register.ShouldAdvanceIT.get r3 = Register.ShouldAdvanceIT.get r2 := rfl
+  have hr3_ss : Register.ShouldAdvanceSS.get r3 = Register.ShouldAdvanceSS.get r2 := rfl
+  have hr3_b64 : r3.bank_BitVec_64 = r2.bank_BitVec_64 := rfl
+  have hr3_feat : r3.FeatureImpl = r2.FeatureImpl := rfl
+  have hr3_enc : Register.__ThisInstrEnc.get r3 = Register.__ThisInstrEnc.get r2 := rfl
+  have hr2_pc : r2._PC = r1._PC := by dsimp only [r2]; cases isEret <;> rfl
+  have hr2_el : r2.PSTATE.EL = r1.PSTATE.EL := by dsimp only [r2]; cases isEret <;> rfl
+  have hr2_guard : Register.InGuardedPage.get r2 = Register.InGuardedPage.get r1 := by
+    dsimp only [r2]; cases isEret <;> rfl
+  have hr2_br : Register.__BranchTaken.get r2 = Register.__BranchTaken.get r1 := by
+    dsimp only [r2]; cases isEret <;> rfl
+  have hr2_it : Register.ShouldAdvanceIT.get r2 = Register.ShouldAdvanceIT.get r1 := by
+    dsimp only [r2]; cases isEret <;> rfl
+  have hr2_ss : Register.ShouldAdvanceSS.get r2 = Register.ShouldAdvanceSS.get r1 := by
+    dsimp only [r2]; cases isEret <;> rfl
+  have hr2_b64 : r2.bank_BitVec_64 = r1.bank_BitVec_64 := by dsimp only [r2]; cases isEret <;> rfl
+  have hr2_feat : r2.FeatureImpl = r1.FeatureImpl := by dsimp only [r2]; cases isEret <;> rfl
+  have hr2_enc : Register.__ThisInstrEnc.get r2 = Register.__ThisInstrEnc.get r1 := by
+    dsimp only [r2]; cases isEret <;> rfl
+  have hr1_pc : r1._PC = s.regs._PC := rfl
+  have hr1_el : r1.PSTATE.EL = s.regs.PSTATE.EL := rfl
+  have hr1_guard : Register.InGuardedPage.get r1 = false := rfl
+  have hr1_br : Register.__BranchTaken.get r1 = Register.__BranchTaken.get s.regs := rfl
+  have hr1_it : Register.ShouldAdvanceIT.get r1 = Register.ShouldAdvanceIT.get s.regs := rfl
+  have hr1_ss : Register.ShouldAdvanceSS.get r1 = Register.ShouldAdvanceSS.get s.regs := rfl
+  have hr1_b64 : r1.bank_BitVec_64 = s.regs.bank_BitVec_64 := rfl
+  have hr1_feat : r1.FeatureImpl = s.regs.FeatureImpl := rfl
+  have hr1_enc : Register.__ThisInstrEnc.get r1 = Register.__ThisInstrEnc.get s.regs := rfl
+  have hpc3 : r3._PC = s.regs._PC := hr3_pc.trans (hr2_pc.trans hr1_pc)
+  have hbr3 : Register.__BranchTaken.get r3 = Register.__BranchTaken.get s.regs :=
+    hr3_br.trans (hr2_br.trans hr1_br)
+  have henc3 : Register.__ThisInstrEnc.get r3 = .__A64 :=
+    hr3_enc.trans (hr2_enc.trans (hr1_enc.trans henc))
+  have hit4 : Register.ShouldAdvanceIT.get s4.regs = false :=
+    hr4_it.trans (hr3_it.trans (hr2_it.trans (hr1_it.trans hnoIT)))
+  have hss4 : Register.ShouldAdvanceSS.get s4.regs = Register.ShouldAdvanceSS.get s.regs :=
+    hr4_ss.trans (hr3_ss.trans (hr2_ss.trans hr1_ss))
   have hpost4 : EndOfInstructionPost s s4 := by
     refine ⟨?_, ?_, ?_, ?_, ?_, rfl, rfl, rfl⟩
-    · dsimp only [s4, r4, r3, r2, r1]; cases Register.__BranchTaken.get s.regs <;> cases isEret <;>
-        (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true]) <;>
-        rfl
+    · change r4._PC = _; rw [hr4_pc, hpc3]
+      cases Register.__BranchTaken.get s.regs <;> rfl
     · intro hne
       have hisF : isEret = false := hE ▸ beq_false_of_ne hne
-      dsimp only [s4, r4, r3, r2, r1]; rw [hisF]; cases Register.__BranchTaken.get s.regs <;>
-          (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true])
-          <;> rfl
-    · dsimp only [s4, r4, r3, r2, r1]; cases Register.__BranchTaken.get s.regs <;> cases isEret <;>
-        (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true]) <;>
-        rfl
-    · dsimp only [s4, r4, r3, r2, r1]; cases Register.__BranchTaken.get s.regs <;> cases isEret <;>
-        (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true]) <;>
-        rfl
-    · dsimp only [s4, r4, r3, r2, r1]; cases Register.__BranchTaken.get s.regs <;> cases isEret <;>
-        (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true]) <;>
-        rfl
-  have hbr3 : Register.__BranchTaken.get r3 = Register.__BranchTaken.get s.regs := by
-    dsimp only [r3, r2, r1]; cases isEret <;>
-        (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true]) <;>
-        rfl
-  have henc3 : Register.__ThisInstrEnc.get r3 = .__A64 := by
-    dsimp only [r3, r2, r1]; cases isEret <;>
-        (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true]) <;>
-        exact henc
-  have hpc3 : r3._PC = s.regs._PC := by
-    dsimp only [r3, r2, r1]; cases isEret <;>
-        (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true]) <;>
-        rfl
-  have hit4 : Register.ShouldAdvanceIT.get s4.regs = false := by
-    dsimp only [s4, r4, r3, r2, r1]; cases Register.__BranchTaken.get s.regs <;> cases isEret <;>
-        (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true]) <;>
-        exact hnoIT
-  have hss4 : Register.ShouldAdvanceSS.get s4.regs = Register.ShouldAdvanceSS.get s.regs := by
-    dsimp only [s4, r4, r3, r2, r1]; cases Register.__BranchTaken.get s.regs <;> cases isEret <;>
-        (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true]) <;>
-        rfl
+      change r4.PSTATE.BTYPE = s.regs.BTypeNext
+      rw [hr4_pstate, hr3_pstate]
+      dsimp only [r2]; rw [hisF]; rfl
+    · change r4.BTypeNext = 0b00#2; rw [hr4_btypeNext, hr3_btypeNext]
+    · exact hr4_guard.trans (hr3_guard.trans (hr2_guard.trans hr1_guard))
+    · change r4.PSTATE.EL = s.regs.PSTATE.EL; rw [hr4_pstate, hr3_pstate, hr2_el, hr1_el]
   have hend_eq :
       endOfInstruction s =
         (if Register.ShouldAdvanceSS.get s.regs then SSAdvance () else pure ()) s4 := by
@@ -215,17 +248,13 @@ theorem s5_endOfInstruction_proved
   · simp only [ite_true]
     obtain ⟨noRme, has3, ns, h32, h64⟩ := hssStep hssv
     have hfeat4 : ∀ f, featureAt s4.regs f = featureAt s.regs f := fun f => by
-      dsimp only [s4, r4, r3, r2, r1]; cases Register.__BranchTaken.get s.regs <;> cases isEret <;>
-          (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true])
-          <;> rfl
+      dsimp only [s4, featureAt]; rw [hr4_feat, hr3_feat, hr2_feat, hr1_feat]
     have hscr4 : Register.SCR_EL3.get s4.regs = Register.SCR_EL3.get s.regs := by
-      dsimp only [s4, r4, r3, r2, r1]; cases Register.__BranchTaken.get s.regs <;> cases isEret <;>
-          (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true])
-          <;> rfl
+      change r4.bank_BitVec_64 _ = s.regs.bank_BitVec_64 _
+      rw [hr4_b64, hr3_b64, hr2_b64, hr1_b64]
     have hmd4 : Register.MDSCR_EL1.get s4.regs = Register.MDSCR_EL1.get s.regs := by
-      dsimp only [s4, r4, r3, r2, r1]; cases Register.__BranchTaken.get s.regs <;> cases isEret <;>
-          (try simp only [Bool.not_true, Bool.not_false, ite_true, ite_false, Bool.false_eq_true])
-          <;> rfl
+      change r4.bank_BitVec_64 _ = s.regs.bank_BitVec_64 _
+      rw [hr4_b64, hr3_b64, hr2_b64, hr1_b64]
     have hrunSS := UserView.CycleEndRoute.ssAdvance_off_at s4
       (by rw [hfeat4]; exact noRme)
       (by unfold haveEL at has3 ⊢; simpa [hfeat4] using has3)
