@@ -1,4 +1,5 @@
 module
+public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Loop.StageLoopBodies
 public import IsaWitness.ModelIface.Core.Interface.S1
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Translate.Internal.Wf
@@ -34,6 +35,7 @@ namespace IsaWitness.Std.Translate.Proof
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull
 open ArmFull.Functions
 open IsaWitness.Std.Translate
+open IsaWitness.Std.Translate.Loop.StageLoopBodies
 set_option autoImplicit true in
 /-- Facts restated from `Arch.Translate.Internal.L2.Loop` (verbatim statements). -/
 class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Translate.Internal.L2.Loop.Facts [hMF :

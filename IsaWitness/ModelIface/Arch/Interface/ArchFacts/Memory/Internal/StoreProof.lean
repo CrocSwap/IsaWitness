@@ -1,4 +1,5 @@
 module
+public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.BigEndian.Defs
 public import IsaWitness.ModelIface.Core.Interface.S1
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Interface.Defs.Exception.Internal.Entry
@@ -48,6 +49,7 @@ namespace IsaWitness.Std.Mem.Store
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull
 open ArmFull.Functions IsaWitness.Std IsaWitness.Std.Translate
 open IsaWitness.Std.Translate.Proof
+open IsaWitness.Std
 set_option autoImplicit true in
 /-- Facts restated from `Arch.Memory.Internal.StoreProof` (verbatim statements). -/
 class _root_.IsaWitness.ModelIface.Arch.ArchFacts.Memory.Internal.StoreProof.Facts [hMF :

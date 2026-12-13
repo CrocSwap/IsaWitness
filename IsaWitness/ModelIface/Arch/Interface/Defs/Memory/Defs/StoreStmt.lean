@@ -53,4 +53,26 @@ def ValidUpdates (m : PhysMem) (c : Cfg) (us : List LeafUpdate) : Prop :=
         ∧
   (∀ u ∈ us, ∀ u' ∈ us, u.addr = u'.addr → u = u')
 
+/-- The S1 conclusion for a run from `s` to `s'` storing `v` (already at width `8 * n`): some
+alternative of
+the translation is a success at `pa`; registers are unchanged; memory is the leaf update (AF / dirty
+state) then
+the bytes of `v` little-endian at `pa`; the run appends the walk's accesses and the leaf update,
+then either one
+`n`-byte write or (unaligned, memory not Normal write-back: `FEAT_LSE2: access is atomic` is false)
+`n` one-byte
+writes; the event log, oracle state, cycle count and output are otherwise kept; tags are unchanged
+(AMENDMENT (signed by Doug 2026-12-10): `s'.tags = s.tags`). -/
+def StorePost (s : State) (r : Result) (ee : Bool) (n : Nat) (v : BitVec (8 * n)) (s' : State) :
+    Prop :=
+  ∃ alt ∈ r.alts, ∃ pa a g p, alt.outcome = .ok pa a g p ∧ s'.regs = s.regs ∧
+    s'.mem = storeBytes (applyUpdate ee s.mem alt.update) pa v ∧
+    (memAccesses (s'.events.toList.drop s.events.size) = accessesOf r alt.update ++ [(true, pa, n)]
+        ∨
+      memAccesses (s'.events.toList.drop s.events.size) =
+        accessesOf r alt.update ++ List.ofFn (fun i : Fin n => (true, pa + i.val, 1))) ∧
+    s'.events.toList.take s.events.size = s.events.toList ∧
+    s'.choiceState = s.choiceState ∧ s'.cycleCount = s.cycleCount ∧ s'.sailOutput = s.sailOutput ∧
+    s'.tags = s.tags
+
 end IsaWitness.Std.Mem.Store
