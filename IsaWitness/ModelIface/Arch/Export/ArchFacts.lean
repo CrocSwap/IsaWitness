@@ -176,7 +176,7 @@ public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Pre
 public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.Tail
 public import IsaWitness.ModelIface.Arch.Translate.Internal.L2.TopFrame
 public import IsaWitness.ModelIface.Arch.Translate.Internal.WpDet
-public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.OpenIgp
+public import IsaWitness.ModelIface.Arch.Translate.Internal.IgpCongr.OpenInst
 public import IsaWitness.ModelIface.Arch.Exception.Internal.TranslateFault
 public import IsaWitness.ModelIface.Arch.Exception.BranchTargetEntry
 public import IsaWitness.ModelIface.Arch.Exception.EntryAbortRoute
@@ -1352,7 +1352,6 @@ IsaWitness.ModelIface.Arch.ArchFacts.Translate.Proof.FetchPhysical.Facts where
 
 instance [hMF : IsaWitness.ModelIface.ModelFacts.ForArch]
     [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
-    [IsaWitness.ModelIface.Arch.ArchFacts.Open.Translate.Internal.IgpCongr.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.Pmu.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePost.Facts]
     [IsaWitness.ModelIface.Arch.ArchFacts.Open.Debug.Internal.Off.SpePre.Facts]
