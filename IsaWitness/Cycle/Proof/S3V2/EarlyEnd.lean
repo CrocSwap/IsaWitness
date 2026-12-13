@@ -18,7 +18,7 @@ private theorem exec_to_end' {s : State} (entry : CycleExecReady s) : CycleEpilo
   refine ⟨h.off.speIdle, fun _ => ?_⟩
   refine ⟨cfg.1, cfg.2.1, cfg.2.2, h.user.noAArch32Above, h.user.aa64el0, ?_, h.off.mdscr.1⟩
   rw [h.user.el0]
-  exact fun disabled => False.elim (el2_ne disabled.symm)
+  exact fun h => absurd h (by decide)
 
 /-- D903: closes `S3V2Top.Leaves.earlyEndDone_of_execW` (v10 `S3EarlyEnd`). -/
 theorem earlyEndDone_of_execW [hSE : IsaWitness.ModelIface.Step.S3SyncEnd.Facts] :

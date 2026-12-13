@@ -65,7 +65,7 @@ theorem retire_of_ready
       rw [fSCR]; exact hns.2.2
     · unfold noAArch32Above featureAt; rw [fFeat]; exact hstep.user.noAArch32Above
     · unfold featureAt; rw [fFeat]; exact hstep.user.aa64el0
-    · rw [hel0P]; exact fun h => False.elim (el2_ne h.symm)
+    · rw [hel0P]; exact fun h => absurd h (by decide)
     · show _get_MDSCR_EL1_Type_SS (sP.regs.bank_BitVec_64 .MDSCR_EL1) = 0#1
       rw [fMDSCR]; exact hstep.off.mdscr.1
   obtain ⟨t, hSync, hed⟩ :=
