@@ -8,6 +8,7 @@ public import IsaWitness.Forms.LeadingCount.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.LeadingCount.Clz.raiseKinds_seeFree :
     ∀ k ∈ Forms.LeadingCount.Clz.data.raiseKinds,
@@ -19,4 +20,5 @@ theorem Forms.LeadingCount.Cls.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

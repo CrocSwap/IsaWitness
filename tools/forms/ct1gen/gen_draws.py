@@ -21,10 +21,10 @@ for p in sorted(glob.glob(os.path.join(W, "IsaWitness/Forms/*/Raises*.lean"))):
     out = ["module", f"public import {table}", "public import IsaWitness.Forms.Kit.Draws.Table", "",
            f"/-! Draw-safety facts (`drawsSafe_ok`) of the forms in `{table}`",
            "(gen_draws.py; cycle-design S3 V2). -/", "", "set_option autoImplicit false",
-           "namespace IsaWitness.Forms.Impl", "open IsaWitness.Std", ""]
+           "namespace IsaWitness.Forms.Impl", "open IsaWitness.Std", "public section", ""]
     for f in forms:
         out += [f"theorem {f}.drawsSafe_ok :", f"    {f}.data.AllProgs (·.DrawsSafe) := by", "  ds_walk", ""]
-    out += ["end IsaWitness.Forms.Impl", ""]
+    out += ["end", "end IsaWitness.Forms.Impl", ""]
     q = os.path.join(os.path.dirname(p), f"Draws{k}.lean")
     open(q, "w").write("\n".join(out))
     made.append(q[len(W) + 1:-5].replace("/", "."))

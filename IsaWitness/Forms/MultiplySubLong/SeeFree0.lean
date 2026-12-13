@@ -8,6 +8,7 @@ public import IsaWitness.Forms.MultiplySubLong.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.MultiplySubLong.Umsubl.raiseKinds_seeFree :
     ∀ k ∈ Forms.MultiplySubLong.Umsubl.data.raiseKinds,
@@ -19,4 +20,5 @@ theorem Forms.MultiplySubLong.Smsubl.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

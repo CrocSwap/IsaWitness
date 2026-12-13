@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Raises.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Crypto.SHA1M.raiseKinds_ok :
     Forms.Crypto.SHA1M.data.AllProgs
@@ -49,4 +50,5 @@ theorem Forms.Crypto.SHA1SU1.raiseKinds_ok :
       (·.Raises Forms.Crypto.SHA1SU1.data.raiseKinds) := by
   rk_walk
 
+end
 end IsaWitness.Forms.Impl

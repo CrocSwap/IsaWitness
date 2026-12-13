@@ -8,10 +8,12 @@ public import IsaWitness.Forms.ScalarFP.Table1
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.ScalarFP.SimdRoundIntegralN.Frint64z.raiseKinds_seeFree :
     ∀ k ∈ Forms.ScalarFP.SimdRoundIntegralN.Frint64z.data.raiseKinds,
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

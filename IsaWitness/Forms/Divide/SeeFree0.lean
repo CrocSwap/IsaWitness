@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Divide.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Divide.Udiv.raiseKinds_seeFree :
     ∀ k ∈ Forms.Divide.Udiv.data.raiseKinds,
@@ -19,4 +20,5 @@ theorem Forms.Divide.Sdiv.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

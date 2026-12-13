@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Raises.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.VectorArithmetic.SuqaddScalar.raiseKinds_ok :
     Forms.VectorArithmetic.SuqaddScalar.data.AllProgs
@@ -69,4 +70,5 @@ theorem Forms.VectorArithmetic.UrshrVector.raiseKinds_ok :
       (·.Raises Forms.VectorArithmetic.UrshrVector.data.raiseKinds) := by
   rk_walk
 
+end
 end IsaWitness.Forms.Impl

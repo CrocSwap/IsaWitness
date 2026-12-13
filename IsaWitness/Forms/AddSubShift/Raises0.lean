@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Kit.Raises.Table
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.AddSubShift.Add.raiseKinds_ok :
     Forms.AddSubShift.Add.data.AllProgs
@@ -29,4 +30,5 @@ theorem Forms.AddSubShift.Subs.raiseKinds_ok :
       (·.Raises Forms.AddSubShift.Subs.data.raiseKinds) := by
   rk_walk
 
+end
 end IsaWitness.Forms.Impl

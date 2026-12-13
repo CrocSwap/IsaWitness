@@ -8,6 +8,7 @@ public import IsaWitness.Forms.AddSubShift.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.AddSubShift.Add.raiseKinds_seeFree :
     ∀ k ∈ Forms.AddSubShift.Add.data.raiseKinds,
@@ -29,4 +30,5 @@ theorem Forms.AddSubShift.Subs.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

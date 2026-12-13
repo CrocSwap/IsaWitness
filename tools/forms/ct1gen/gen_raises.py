@@ -20,7 +20,7 @@ for p in sorted(glob.glob(f"{root}/IsaWitness/Forms/*/Table*.lean")):
         out = f"IsaWitness.Forms.{fam}.Raises{k}"
         L = ["module", f"public import {mod}", "public import IsaWitness.Forms.Kit.Raises.Table", "",
              f"/-! Raise facts of the forms in `{mod}`", "(gen_raises.py; D660/D706). -/", "",
-             "set_option autoImplicit false", "namespace IsaWitness.Forms.Impl", "open IsaWitness.Std", ""]
+             "set_option autoImplicit false", "namespace IsaWitness.Forms.Impl", "open IsaWitness.Std", "public section", ""]
         for nm, noraise in chunk:
             L += [f"theorem {nm}.raiseKinds_ok :", f"    {nm}.data.AllProgs", f"      (·.Raises {nm}.data.raiseKinds) := by",
                   "  rk_walk", ""]
@@ -29,7 +29,7 @@ for p in sorted(glob.glob(f"{root}/IsaWitness/Forms/*/Table*.lean")):
                 L += [f"theorem {nm}.raises_ok :", f"    {nm}.data.raises = false →", f"      {nm}.data.AllProgs (·.NoRaise) := by",
                       "  rk_walk", ""]
                 nr += 1
-        L += ["end IsaWitness.Forms.Impl", ""]
+        L += ["end", "end IsaWitness.Forms.Impl", ""]
         path = os.path.join(root, *out.split(".")) + ".lean"
         long = [l for l in L if len(l) > 100]
         if long: raise SystemExit(f"C6: {out}: {long[0]}")

@@ -8,6 +8,7 @@ public import IsaWitness.Forms.FlagManipulate.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.FlagManipulate.Cfinv.raiseKinds_seeFree :
     ∀ k ∈ Forms.FlagManipulate.Cfinv.data.raiseKinds,
@@ -34,4 +35,5 @@ theorem Forms.FlagManipulate.Rmif.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl

@@ -8,6 +8,7 @@ public import IsaWitness.Forms.Cssc.Table0
 set_option autoImplicit false
 namespace IsaWitness.Forms.Impl
 open IsaWitness.Std
+public section
 
 theorem Forms.Cssc.Umin.raiseKinds_seeFree :
     ∀ k ∈ Forms.Cssc.Umin.data.raiseKinds,
@@ -44,4 +45,5 @@ theorem Forms.Cssc.Umax.raiseKinds_seeFree :
       k ∈ ([.undefined, .exceptionTaken, .unpredictable] : List RaiseKind) := by
   decide
 
+end
 end IsaWitness.Forms.Impl
