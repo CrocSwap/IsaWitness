@@ -446,7 +446,6 @@ is a
 v10 theorem statement, verbatim (its `S3V2F` def). -/
 class _root_.IsaWitness.Cycle.Proof.S3V2Top.Leaves : Prop where
   prog_runOK_execInv : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.prog_runOK_execInv
-  raiseOK2_untaken : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.raiseOK2_untaken
   dcByVa_sysLeafOK : _root_.IsaWitness.Std.Cycle.Proof.DcVa.S3V2F.dcByVa_sysLeafOK
   exclReadObligationNT : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.exclReadObligationNT
   simdHalvesReadPObligationNT : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.simdHalvesReadPObligationNT
@@ -460,7 +459,6 @@ class _root_.IsaWitness.Cycle.Proof.S3V2Top.Leaves : Prop where
   call_runOK2_of_gaps_writeV2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.call_runOK2_of_gaps_writeV2
   prog_runOK_execInvTS_sets : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.prog_runOK_execInvTS_sets
   censusDataLocs_eq : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.censusDataLocs_eq
-  s3DataLocs_eq : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.s3DataLocs_eq
   el3Traps_of_gapFp : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.el3Traps_of_gapFp
   hintEsbCall_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.hintEsbCall_runOK2
   esbFacts_of_runR : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.esbFacts_of_runR
@@ -468,15 +466,9 @@ class _root_.IsaWitness.Cycle.Proof.S3V2Top.Leaves : Prop where
   callT_runOK2_of_gaps : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.callT_runOK2_of_gaps
   timedWait_runOK2_el3 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.timedWait_runOK2_el3
   prog_runOK_execInvTS : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.prog_runOK_execInvTS
-  runOK2_weaken_taken : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.runOK2_weaken_taken
   sys_writePState_runOK2 : _root_.IsaWitness.Std.Cycle.Proof.SysGen.S3V2F.sys_writePState_runOK2
   debugCalls_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.debugCalls_gap
   memExclusiveArgs_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memExclusiveArgs_gap
-  memOpenKinds_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memOpenKinds_gap
-  excArgs_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.excArgs_gap
-  memGcsGuard_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memGcsGuard_gap
-  readQ_of : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.readQ_of
-  readPQ_of : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.readPQ_of
   writePQ_of : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.writePQ_of
   memReadPremise_of_readQ_any : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memReadPremise_of_readQ_any
   memReadPPremise_of_readPQ_any :
@@ -485,10 +477,6 @@ class _root_.IsaWitness.Cycle.Proof.S3V2Top.Leaves : Prop where
       _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memWritePPremise_of_writePQ_any
   memWrite_runOK2_of_writeV2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.memWrite_runOK2_of_writeV2
   userSysOtherCalls_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.userSysOtherCalls_gap
-  writePStateRes_proved : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.writePStateRes_proved
-  landScopeQImp_of : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.landScopeQImp_of
-  writePO_absurdV2 : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.writePO_absurdV2
-  excTakenDone_of_insert_see : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.excTakenDone_of_insert_see
   exceptionOutcomeTaken_mono : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.exceptionOutcomeTaken_mono
   earlyEndDone_of_execW : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.earlyEndDone_of_execW
   topLevel_eq : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.topLevel_eq
@@ -505,7 +493,6 @@ class _root_.IsaWitness.Cycle.Proof.S3V2Top.Facts (canon : InventoryWitnesses) :
       canon
   failDsbTransaction_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.failDsbTransaction_gap canon
   esbRunR_callArgs : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.esbRunR_callArgs canon
-  gapCtx_of_run : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.gapCtx_of_run canon
   cfgScope_sX : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.cfgScope_sX canon
   cfgScope_of_gap : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.cfgScope_of_gap canon
   reachExec_execInv : _root_.IsaWitness.Std.Cycle.Proof.S3V2F.reachExec_execInv canon

@@ -478,18 +478,6 @@ private theorem prog_runOK_execInv : ∀ {E : State → Prop} {ws : List Loc} {c
   IsaWitness.Cycle.Proof.S3V2Top.Leaves.prog_runOK_execInv
 end IsaWitness.Std.Cycle.Proof
 
--- v10 IsaWitness.Std.Cycle.Kit.Step.Internal.RunOK2:695
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView
-set_option autoImplicit false
-private theorem raiseOK2_untaken : ∀ {Is Iw E : State → Prop} (hSW : ∀ s, Is s → Iw s) (e :
-    exception) (s : State)
-    (hk : RaiseKind.of e ∈ [RaiseKind.undefined, .see, .unpredictable]) (hs : Is s), RunOK2 Is Iw E
-        (.error (.User e) s : EStateM.Result _ State Unit) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.raiseOK2_untaken
-end IsaWitness.Std.Cycle.Proof
-
 -- v10 IsaWitness.Std.Cycle.Proof.DcVa.Leaves:37
 namespace IsaWitness.Std.Cycle.Proof.DcVa
 open Sail ArmFull ArmFull.Functions
@@ -844,16 +832,6 @@ private theorem censusDataLocs_eq : censusDataLocs =
   IsaWitness.Cycle.Proof.S3V2Top.Leaves.censusDataLocs_eq
 end IsaWitness.Std.Cycle.Proof
 
--- v10 IsaWitness.Std.Cycle.Proof.S3Exact:265
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.UserView
-set_option autoImplicit false
-private theorem s3DataLocs_eq : s3DataLocs = (List.finRange 31).map Loc.gpr ++ (List.finRange
-    32).map Loc.z ++ censusDataLocs :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.s3DataLocs_eq
-end IsaWitness.Std.Cycle.Proof
-
 -- v10 IsaWitness.Std.Cycle.Proof.S3DcClosed:12
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.Std.Translate.Proof
@@ -954,22 +932,6 @@ private theorem esbFacts_of_runR : ∀ {W : Footprint} {sX u : State} {op : User
     W sX u)
     (h : EsbRunR W sX u (Call.userSys op)), op = .hint .SystemHintOp_ESB → EsbCallFacts u.regs :=
   IsaWitness.Cycle.Proof.S3V2Top.Leaves.esbFacts_of_runR
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3GapCtx:36
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView
-set_option autoImplicit false
-variable {canon : InventoryWitnesses} [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
-private theorem gapCtx_of_run : ∀ {inv : InventoryWitnesses} {s : IsaWitness.Std.State} {c :
-    Translate.Cfg}
-    {acc0 : AccessDescriptor} {sF sX : IsaWitness.Std.State} {drawn : __InstrEnc × BitVec 32} {w :
-        BitVec 32}
-    (H : S3HypFullG canon inv s c acc0) (hReach : ReachExec s sF sX drawn w) (ws : List Loc) (cs :
-        List CallKind)
-    (hWs : ∀ l ∈ ws, l ∈ takenLocs), (GapCtx canon) (execWritesFp (ws ++ callWrites cs)) sX :=
-  IsaWitness.Cycle.Proof.S3V2Top.Facts.gapCtx_of_run (canon := canon)
 end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.Cycle.Proof.S3MemStateFacts:96
@@ -1119,23 +1081,6 @@ private theorem prog_runOK_execInvTS : ∀ {E : State → Prop} {ws : List Loc} 
     (hR : p.Raises rks) (hCh : p.DrawsSafe) (hA : p.CallArgs Q (fun _ => True)), ∀ s, ExecInvW W sX
         s → RunOK (ExecW sX) E (p.run s) :=
   IsaWitness.Cycle.Proof.S3V2Top.Leaves.prog_runOK_execInvTS
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3TimedWaitEl3:62
-namespace IsaWitness.Std.Cycle.Proof
-open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.UserView.Decode
-open IsaWitness.Std.Regime IsaWitness.Std.SimdAccess IsaWitness.Std.Exception
-open IsaWitness.Std.Exception.Drive
-set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
-set_option linter.unusedSimpArgs false
-private theorem runOK2_weaken_taken : ∀ {α : Type} {Is Iw : IsaWitness.Std.State → Prop}
-    {E1 E2 : IsaWitness.Std.State → Prop} {r : EStateM.Result (Sail.Error exception)
-        IsaWitness.Std.State α}
-    (hE : ∀ t, E1 t → E2 t) (h : RunOK2 Is Iw E1 r), RunOK2 Is Iw E2 r :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.runOK2_weaken_taken
 end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.Cycle.SysReg.Internal.Gen.S3SysGenArmPS:42
@@ -1375,7 +1320,7 @@ theorem formRun_of_gaps_scopedCfgW {Q P S : ∀ {α : Type}, IsaWitness.Std.Stat
   -- l6-2's `(GapCtx canon)` at the census footprint: the run reaches `sX` from an `S3HypFullG
   -- canon` start, and `W'` has gap shape
   have hCtx : (GapCtx canon) W' sX :=
-    gapCtx_of_run H hReach (censusWritesNC d.witness) d.witness.effects.calls (fun l hl =>
+    (gapCtx_of_run canon) H hReach (censusWritesNC d.witness) d.witness.effects.calls (fun l hl =>
         censusWritesNC_gap hl)
   -- D363: the configuration at every call state, from the actual start's `CfgScope s`.
   have hCfgU : ∀ {u : IsaWitness.Std.State}, ExecInvW W' sX u → CfgScope u := fun hI =>
@@ -1525,78 +1470,6 @@ private theorem memExclusiveArgs_gap : ∀ {W : Footprint} {sX u : IsaWitness.St
   IsaWitness.Cycle.Proof.S3V2Top.Leaves.memExclusiveArgs_gap
 end IsaWitness.Std.Cycle.Proof
 
--- v10 IsaWitness.Std.Cycle.Proof.S3GapOpenKinds:19
-namespace IsaWitness.Std.Cycle.Proof
-open Sail ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
-set_option autoImplicit false
-private theorem memOpenKinds_gap : ∀ {W : Footprint} {sX u : IsaWitness.Std.State}, WriteFpOK W →
-    W.Pairwise Exception.Disj → sX.regs.PSTATE.nRW = 0#1 → DataMemoryBacked sX →
-    ExecInvW W sX u →
-    (∀ {k : Nat} (va : BitVec 64) (cmp op : BitVec k) (acc : AccessDescriptor),
-      PartTakenQ u (.mem (.atomicRCW va cmp op acc)) →
-      RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.mem (.atomicRCW va cmp op acc)).run
-          u)) ∧
-    (∀ va acc, PartTakenQ u (.mem (.tagRead va acc)) →
-      RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.mem (.tagRead va acc)).run u)) ∧
-    (∀ va acc tag, PartTakenQ u (.mem (.tagWrite va acc tag)) →
-      RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.mem (.tagWrite va acc tag)).run u))
-          ∧
-    (∀ va acc, featureAt u.regs .FEAT_LS64 = false → PartTakenQ u (.mem (.load64B va acc)) →
-      RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.mem (.load64B va acc)).run u)) ∧
-    (∀ va v acc, featureAt u.regs .FEAT_LS64 = false → PartTakenQ u (.mem (.store64B va v acc)) →
-      RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.mem (.store64B va v acc)).run u)) ∧
-    (∀ va v acc, featureAt u.regs .FEAT_LS64_V = false ∧ featureAt u.regs .FEAT_LS64_ACCDATA = false
-        →
-      PartTakenQ u (.mem (.store64BRet va v acc)) →
-      RunOK2 (ExecInvW W sX) (ExecW sX) (CallTaken W sX) ((Call.mem (.store64BRet va v acc)).run u))
-          :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.memOpenKinds_gap
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3GapOpenKinds:48
-namespace IsaWitness.Std.Cycle.Proof
-open Sail ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
-set_option autoImplicit false
-private theorem excArgs_gap : ∀ {W : Footprint} {sX u : IsaWitness.Std.State} (e : Exc), ExecInvW W
-    sX u → PartTakenQ u (.exc e) → ExcCallPremise u e ∨ EL3TrapCallR u e :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.excArgs_gap
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3GapOpenKinds:53
-namespace IsaWitness.Std.Cycle.Proof
-open Sail ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
-set_option autoImplicit false
-private theorem memGcsGuard_gap : ∀ {W : Footprint} {sX u : IsaWitness.Std.State}, ExecInvW W sX u →
-    (∀ v, PartTakenQ u (.mem (.gcsPush v)) → Forms.Branch.gcsPushAt u.regs = true) ∧
-    (∀ v kind, PartTakenQ u (.mem (.gcsPop v kind)) → Forms.Branch.gcsPushAt u.regs = true) :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.memGcsGuard_gap
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3GapReadArgsClose:31
-namespace IsaWitness.Std.Cycle.Proof
-open Sail ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
-set_option autoImplicit false
-private theorem readQ_of : ∀ {u : IsaWitness.Std.State} {va : BitVec 64} {n : Nat} {acc :
-    AccessDescriptor}
-    (hQ : PartTakenQ u (.mem (.read va n acc))), ReadQ u n acc :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.readQ_of
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3GapReadArgsClose:37
-namespace IsaWitness.Std.Cycle.Proof
-open Sail ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
-set_option autoImplicit false
-private theorem readPQ_of : ∀ {u : IsaWitness.Std.State} {va : BitVec 64} {n : Nat} {acc :
-    AccessDescriptor} {pair : Bool}
-    (hQ : PartTakenQ u (.mem (.readP va n acc pair))), ReadPQ u n acc pair :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.readPQ_of
-end IsaWitness.Std.Cycle.Proof
-
 -- v10 IsaWitness.Std.Cycle.Proof.S3GapStoreArgs:491
 namespace IsaWitness.Std.Cycle.Proof
 open Sail ArmFull ArmFull.Functions
@@ -1713,18 +1586,9 @@ namespace IsaWitness.Std.Cycle.Proof
 open Sail ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
 set_option autoImplicit false
-private theorem writePStateRes_proved : WritePStateRes :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.writePStateRes_proved
-end IsaWitness.Std.Cycle.Proof
-
--- v10 IsaWitness.Std.Cycle.Proof.S3PartTakenFinalScopedEnc:82
-namespace IsaWitness.Std.Cycle.Proof
-open Sail ArmFull ArmFull.Functions
-open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
-set_option autoImplicit false
-private theorem landScopeQImp_of : ∀ {α : Type} (u : IsaWitness.Std.State) (c : Call α) (hS :
-    LandScopeQS u c) (hE : EncQ u c), LandScopeQImp u c :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.landScopeQImp_of
+/-- Gap 11T, PROVED (decision 160): burn-5's `SysGen.sys_writePState_runOK2`. -/
+theorem writePStateRes_proved : WritePStateRes :=
+  fun field operand hI hQ => SysGen.sys_writePState_runOK2 field operand hI hQ
 end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.Cycle.Proof.S3PartTakenScoped357:126
@@ -1927,17 +1791,62 @@ theorem formRun_scoped_closed :
               r.2.2.2 d h.1⟩)
 end IsaWitness.Std.Cycle.Proof
 
--- v10 IsaWitness.Std.Cycle.Proof.S3PartTakenScoped357CfgW:50
+-- v10 IsaWitness.Std.Cycle.Proof.S3PartTaken:113
 namespace IsaWitness.Std.Cycle.Proof
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Mem.ExclusiveMonitor IsaWitness.Std.Forms.Branch
 set_option autoImplicit false
-private theorem writePO_absurdV2 : ∀ {u : IsaWitness.Std.State} {va : BitVec 64} {n : Nat} {acc :
-    AccessDescriptor} {pair : Bool}
-    {hi : Bool} {v : BitVec (n * 8)}
-    (hQ : WithWriteV2 @PartTakenQ Mem.security0 Mem.tmeFlag u (.mem (.writePO va n acc pair hi v))),
-        False :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.writePO_absurdV2
+theorem restore_entry_insert_see (el : BitVec 2) (ws : List Loc)
+    (hWd : (execWritesFp ws).Pairwise Exception.Disj) (a b : Regs)
+    (h : (entryFootprint el (Iesb.entrySub.sve ++ Iesb.entrySub.brbe ++
+      (Iesb.entrySub.spe ++ execWritesFp ws))).restore a b = a) :
+    (entryFootprint el (Iesb.entrySub.sve ++ Iesb.entrySub.brbe ++
+      (Iesb.entrySub.spe ++ (ws ++ [.bInt .SEE])))).restore a b = a := by
+  let base : Footprint :=
+    [.bBitVec_64 (elrOf el), .bBitVec_64 (spsrOf el), .bBitVec_64 (esrOf el), .bBitVec_64
+        (Exception.farOf el),
+     .bBitVec_64 .HPFAR_EL2, .bBitVec_64 .PFAR_EL1, .bBitVec_64 .PFAR_EL2, .bBitVec_64 .MFAR_EL3,
+     .field ._PC, .field .«__BranchTaken», .field .BTypeNext] ++
+    ([PField.EXLOCK, .EL, .nRW, .SP, .SS, .ALLINT, .D, .A, .I, .F, .IL, .PAN, .UAO, .BTYPE, .SSBS,
+        .TCO].map .pstate) ++
+    (Iesb.entrySub.sve ++ Iesb.entrySub.brbe ++ Iesb.entrySub.spe)
+  have hBaseEq : ∀ extra : Footprint,
+      entryFootprint el (Iesb.entrySub.sve ++ Iesb.entrySub.brbe ++ (Iesb.entrySub.spe ++ extra)) =
+      base ++ extra := by
+    intro extra
+    simp [base, entryFootprint, List.append_assoc]
+  rw [hBaseEq] at h ⊢
+  rw [Exception.restore_append] at h ⊢
+  by_cases hSee : Loc.bInt .SEE ∈ ws
+  · have hIns : execWritesFp ws = ws := List.insert_of_mem hSee
+    rw [hIns] at h
+    rw [Exception.restore_append, h]
+    exact Exception.restore_self [.bInt .SEE] a
+  · have hIns : execWritesFp ws = .bInt .SEE :: ws := List.insert_of_not_mem hSee
+    rw [hIns] at h hWd
+    have hPerm : (Loc.bInt .SEE :: ws).Perm (ws ++ [.bInt .SEE]) :=
+      (List.perm_append_singleton (.bInt .SEE) ws).symm
+    rw [← Exception.restore_perm hPerm hWd]
+    exact h
+end IsaWitness.Std.Cycle.Proof
+
+-- v10 IsaWitness.Std.Cycle.Proof.S3PartTaken:145
+namespace IsaWitness.Std.Cycle.Proof
+open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
+open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
+open IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Mem.ExclusiveMonitor IsaWitness.Std.Forms.Branch
+set_option autoImplicit false
+/-- Transport `ExceptionOutcomeTaken` from `ws.insert (.bInt .SEE)` to the signed `ws ++ [.bInt
+  .SEE]`. -/
+theorem exceptionOutcomeTaken_of_insert_see {ws : List Loc}
+    (hWd : (execWritesFp ws).Pairwise Exception.Disj) {cls : ExceptionClass}
+    {sX tE : IsaWitness.Std.State} (h : ExceptionOutcomeTaken (execWritesFp ws) cls sX tE) :
+    ExceptionOutcomeTaken (ws ++ [.bInt .SEE]) cls sX tE := by
+  obtain ⟨el, rec, ret, off, hel, hcls, hEL, ⟨q, d, h1, h2, h3, h4, h5, h6, h7, hmem⟩, hfar⟩ := h
+  exact ⟨el, rec, ret, off, hel, hcls, hEL,
+    ⟨q, d, h1, h2, h3, h4, h5, h6, restore_entry_insert_see el ws hWd sX.regs tE.regs h7, hmem⟩,
+        hfar⟩
 end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.Cycle.Proof.S3PartTaken:154
@@ -1946,10 +1855,13 @@ open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Exception
 open IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Mem.ExclusiveMonitor IsaWitness.Std.Forms.Branch
 set_option autoImplicit false
-private theorem excTakenDone_of_insert_see : ∀ {ws : List Loc}
+/-- Transport `ExcTakenDone` from `ws.insert (.bInt .SEE)` to the signed `ws ++ [.bInt .SEE]`. -/
+theorem excTakenDone_of_insert_see {ws : List Loc}
     (hWd : (execWritesFp ws).Pairwise Exception.Disj) {sX tE : IsaWitness.Std.State}
-    (h : ExcTakenDone (execWritesFp ws) sX tE), ExcTakenDone (ws ++ [.bInt .SEE]) sX tE :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.excTakenDone_of_insert_see
+    (h : ExcTakenDone (execWritesFp ws) sX tE) :
+    ExcTakenDone (ws ++ [.bInt .SEE]) sX tE := by
+  obtain ⟨cls, hout, hsync⟩ := h
+  exact ⟨cls, exceptionOutcomeTaken_of_insert_see hWd hout, hsync⟩
 end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.Cycle.Proof.S3PartTakenBridge:89
@@ -2187,7 +2099,7 @@ theorem s3_partTaken_of_gaps2_scopedCfgW {Q P S : ∀ {α : Type}, IsaWitness.St
   -- l6-2's `(GapCtx canon)` at the census footprint: the run reaches `sX` from an `S3HypFullG
   -- canon` start, and `W'` has gap shape
   have hCtx : (GapCtx canon) W' sX :=
-    gapCtx_of_run H hReach (censusWritesNC d.witness) d.witness.effects.calls (fun l hl =>
+    (gapCtx_of_run canon) H hReach (censusWritesNC d.witness) d.witness.effects.calls (fun l hl =>
         censusWritesNC_gap hl)
   -- D363: the configuration at every call state, from the actual start's `CfgScope s`.
   have hCfgU : ∀ {u : IsaWitness.Std.State}, ExecInvW W' sX u → CfgScope u := fun hI =>
