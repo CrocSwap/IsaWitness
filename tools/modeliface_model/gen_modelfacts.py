@@ -75,6 +75,21 @@ def binders_of(var_text):
     return out
 
 
+FRAME_CMD = re.compile(r"^(source_success_projection_frame|source_projection_frame)\s+(\S+)\s*:\s*\n?"
+                       r"\s*\(fun\s+(.*?)\s*=>\s*(.*?)\)\s*using\s+(\S+)[ \t]*$", re.M | re.S)
+
+
+def desugar_frame_commands(src):
+    """Core.Tools frame commands declare theorems (ProjectionFrame: `∀ binders, SuccessFrame.Preserves
+    proj body`, or ObservationFrame for the all-results form); restate each as a theorem line."""
+    def rep(m):
+        kind = "SuccessFrame" if m.group(1).startswith("source_success") else "ObservationFrame"
+        body = " ".join(m.group(4).split())
+        return (f"theorem {m.group(2)} {' '.join(m.group(3).split())} :\n"
+                f"    IsaWitness.Std.Kit.Core.{kind}.Preserves {m.group(5)} ({body}) := by\n  exact frame")
+    return FRAME_CMD.sub(rep, src)
+
+
 def parse_module(path):
     """Theorems of a file: short name -> (namespace, header, used variables)."""
     src = strip_comments(path.read_text())
@@ -82,7 +97,7 @@ def parse_module(path):
     forced, pending, local_opens, scopes = set(), set(), [], []
     universes = sorted(set(re.findall(r"^\s*universe\s+([^\n]*?)(?:\s+in)?\s*$", src, re.M)))
     auto_false = bool(re.search(r"set_option autoImplicit false", src))
-    lines = src.split("\n")
+    lines = desugar_frame_commands(src).split("\n")
     k = 0
     while k < len(lines):
         line = lines[k]
@@ -123,7 +138,7 @@ def parse_module(path):
             pending.clear()
         m = re.match(r"^(?:@\[[^\]]*\]\s*)*(?:(?:protected|nonrec)\s+)*theorem\s+(\S+)", line)
         if m:
-            name = m.group(1)
+            name = m.group(1).replace("«", "").replace("»", "")   # ModelGen.«run_X» is ModelGen.run_X
             rest = line[m.end():] + "\n" + "\n".join(lines[k + 1:k + 200])
             raw = split_header(rest)
             hdr = (raw, m.end())
@@ -378,7 +393,8 @@ for cname, rel, fs in classes:
     n = UNIV.get(cname, 0)
     if n:
         us = [f"u_mf{i}" for i in range(1, n + 1)]
-        exp += ["universe " + " ".join(us), f"instance : {cname}.{{{','.join(us)}}} where"]
+        exp += ["universe " + " ".join(us) + " in",   # scoped: several classes may be polymorphic
+                f"instance : {cname}.{{{','.join(us)}}} where"]
     else:
         exp.append(f"instance : {cname} where")
     for f, full in fs:
