@@ -28,8 +28,8 @@ for p in sorted(glob.glob(os.path.join(W, "IsaWitness/Forms/*/Raises*.lean"))):
     table = re.search(r"public import (IsaWitness\.Forms\.\S+\.Table\d*)\n", s).group(1)
     k = os.path.basename(p)[len("Raises"):-len(".lean")]
     out = ["module", f"public import {table}", "",
-           f"/-! See-free raise kinds of the forms in `{table}` (gen_seefree.py): the `hk` premise of",
-           "Cycle `CensusSee.form_seeFree` (its `seeFreeKinds`).",
+           f"/-! See-free raise kinds of the forms in `{table}`",
+           "(gen_seefree.py): the `hk` premise of Cycle `CensusSee.form_seeFree`.",
            "-/", "", "set_option autoImplicit false", "namespace IsaWitness.Forms.Impl", "open IsaWitness.Std", ""]
     for f in keep:
         out += [f"theorem {f}.raiseKinds_seeFree :",
