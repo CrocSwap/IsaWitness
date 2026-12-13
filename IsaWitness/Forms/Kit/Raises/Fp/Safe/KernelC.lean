@@ -37,8 +37,8 @@ theorem ri_complete_safe (fmt mode exactInexact op fpcr input) :
     SafeRaises (RoundIntegral.complete (real := real) fmt mode exactInexact op fpcr input) := by
   unfold RoundIntegral.complete
   iterate 600 (try first | exact ri_finiteResult_safe _ _ _ _ _ _ _
-                         | exact unpackWithExceptions_safe _ _ _
-                         _ | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
+                         | exact unpackWithExceptions_safe _ _ _ _
+                         | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
                            | rk_fp_step | exact trivial | (simp only [ExceptT.bindCont]; split)
                                         | (dsimp only))
 
@@ -48,8 +48,8 @@ theorem rn_complete_safe (width size mode fpcr input) :
     SafeRaises (RoundIntegralN.complete (real := real) width size mode fpcr input) := by
   unfold RoundIntegralN.complete
   iterate 600 (try first | exact rn_finite_safe _ _ _ _ _ _ | exact rn_invalid_safe _ _ _
-                         | exact unpackWithExceptions_safe _ _ _
-                         _ | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
+                         | exact unpackWithExceptions_safe _ _ _ _
+                         | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
                            | rk_fp_step | exact trivial | (simp only [ExceptT.bindCont]; split)
                                         | (dsimp only))
 

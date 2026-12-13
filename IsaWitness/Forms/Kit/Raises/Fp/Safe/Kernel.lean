@@ -39,8 +39,8 @@ theorem roundIntegralN_compute_safe (width size : RoundIntegralN.Width) (mode : 
     SafeRaises (RoundIntegralN.compute (real := real) width size mode op fpcr) := by
   unfold RoundIntegralN.compute RoundIntegralN.entrySites
   iterate 600 (try first | exact rn_complete_safe _ _ _ _ _
-                         | exact unpackWithExceptions_safe _ _ _
-                         _ | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
+                         | exact unpackWithExceptions_safe _ _ _ _
+                         | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
                            | rk_fp_step | exact trivial | (simp only [ExceptT.bindCont]; split)
                                         | (dsimp only))
 

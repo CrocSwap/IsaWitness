@@ -36,8 +36,8 @@ theorem rn_zeroOrRound_safe (width size sgn n ok fpcr) :
     SafeRaises (RoundIntegralN.zeroOrRound (real := real) width size sgn n ok fpcr) := by
   unfold RoundIntegralN.zeroOrRound
   iterate 600 (try first | exact round_safe _ _ _ _ _ _ | exact unpackWithExceptions_safe _ _ _ _
-                         | exact processNaN_safe _ _ _ _ _
-                         _ | apply foldr_bump_safe | (intro _) | rk_fp_step | exact trivial
+                         | exact processNaN_safe _ _ _ _ _ _
+                         | apply foldr_bump_safe | (intro _) | rk_fp_step | exact trivial
                            | (simp only [ExceptT.bindCont]; split) | (dsimp only))
 
 end

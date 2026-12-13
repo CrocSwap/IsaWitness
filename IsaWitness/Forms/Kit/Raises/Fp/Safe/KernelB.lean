@@ -40,8 +40,8 @@ theorem ri_finiteResult_safe (fmt mode exactInexact fpcr sgn value fits) :
         := by
   unfold RoundIntegral.finiteResult
   iterate 600 (try first | exact ri_repack_safe _ _ _ _ _ | exact unpackWithExceptions_safe _ _ _ _
-                         | exact processNaN_safe _ _ _ _ _
-                         _ | apply foldr_bump_safe | (intro _) | rk_fp_step | exact trivial
+                         | exact processNaN_safe _ _ _ _ _ _
+                         | apply foldr_bump_safe | (intro _) | rk_fp_step | exact trivial
                            | (simp only [ExceptT.bindCont]; split) | (dsimp only))
 
 set_option maxHeartbeats 4000000 in
@@ -50,8 +50,8 @@ theorem rn_finite_safe (width size mode sgn value fpcr) :
     SafeRaises (RoundIntegralN.finite (real := real) width size mode sgn value fpcr) := by
   unfold RoundIntegralN.finite
   iterate 600 (try first | exact rn_zeroOrRound_safe _ _ _ _ _ _ | exact rn_invalid_safe _ _ _
-                         | exact unpackWithExceptions_safe _ _ _
-                         _ | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
+                         | exact unpackWithExceptions_safe _ _ _ _
+                         | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
                            | rk_fp_step | exact trivial | (simp only [ExceptT.bindCont]; split)
                                         | (dsimp only))
 

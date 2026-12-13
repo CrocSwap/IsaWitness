@@ -37,8 +37,8 @@ theorem ri_computeTail_safe (fmt mode exactInexact op fpcr fpexc) :
     SafeRaises (RoundIntegral.computeTail (real := real) fmt mode exactInexact op fpcr fpexc) := by
   unfold RoundIntegral.computeTail
   iterate 600 (try first | exact ri_complete_safe _ _ _ _ _ _
-                         | exact unpackWithExceptions_safe _ _ _
-                         _ | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
+                         | exact unpackWithExceptions_safe _ _ _ _
+                         | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
                            | rk_fp_step | exact trivial | (simp only [ExceptT.bindCont]; split)
                                         | (dsimp only))
 
@@ -50,8 +50,8 @@ theorem roundIntegral_compute_safe (fmt : Format) (mode : ToFixed.Rounding) (exa
     SafeRaises (RoundIntegral.compute (real := real) fmt mode exactInexact op fpcr) := by
   unfold RoundIntegral.compute
   iterate 600 (try first | exact ri_computeTail_safe _ _ _ _ _ _
-                         | exact unpackWithExceptions_safe _ _ _
-                         _ | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
+                         | exact unpackWithExceptions_safe _ _ _ _
+                         | exact processNaN_safe _ _ _ _ _ _ | apply foldr_bump_safe | (intro _)
                            | rk_fp_step | exact trivial | (simp only [ExceptT.bindCont]; split)
                                         | (dsimp only))
 
