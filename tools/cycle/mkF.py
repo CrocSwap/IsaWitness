@@ -164,7 +164,14 @@ def SimdRelease (a : AccessDescriptor) : Prop :=
 AMEND = {"S3.Calls": [
     ("/-- Canonical pure Q-side", SIMD_REL),
     ("((acc.acqsc || acc.acqpc || acc.relsc) = true \u2192 acc.acctype = .AccessType_GPR)\n",
-     "((acc.acqsc || acc.acqpc || acc.relsc) = true \u2192 acc.acctype = .AccessType_GPR \u2228 SimdRelease acc)\n")]}
+     "((acc.acqsc || acc.acqpc || acc.relsc) = true \u2192 acc.acctype = .AccessType_GPR \u2228 SimdRelease acc)\n"),
+    # NEW (D689): the defect scope of v10's CensusQ (NoDefectQ, decision 167). A modelled model defect call
+    # (ModelDefect.ldxpOverlap128, LDXP Rt = Rt2) is excluded, as S3 Hyp's signed noLdxpDefect amendment
+    # (trust list) excludes every fetched trigger word.
+    ("  | _, s, .exc e => ExcOK s.regs e\n",
+     "  | _, s, .exc e => ExcOK s.regs e\n"
+     "  -- NEW (D689): a modelled model defect is out of the census (decision 167; S3 Hyp `noLdxpDefect`).\n"
+     "  | _, _, .defect _ => True\n")]}
 D623E = {"Vocab": [("  | G, .setRegs g _ _ k =>", "  | G, .setRegs g _ k =>")],
          "S3.Calls": [("  | .setRegs _ fp _ k =>", "  | .setRegs _ fp k =>")]}
 # NEW (in-tree trial vs rewrite 5f405c8): the Base [F] modules Vocab names, plus the model re-export (D592), which

@@ -379,6 +379,8 @@ public def ExcOK (r : Regs) : Exc → Prop
 census and `PartTakenQ` cannot drift (cleanup 1.4). -/
 public def ExcArgsOK : ∀ {α : Type}, State → Call α → Prop
   | _, s, .exc e => ExcOK s.regs e
+  -- NEW (D689): a modelled model defect is out of the census (decision 167; S3 Hyp `noLdxpDefect`).
+  | _, _, .defect _ => True
   | _, s, c => PartTakenQ s c
 
 end IsaWitness.Std.Cycle.Proof.S3CallArgsAuto
