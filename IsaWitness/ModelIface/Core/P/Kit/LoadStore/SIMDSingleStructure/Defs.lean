@@ -2,7 +2,6 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.LoadStore.SIMDSingleStructure.Defs
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDSingleStructure.Defs
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.SIMDStructureAccess
@@ -117,6 +116,31 @@ private noncomputable def rawSingleTransfer (datasize esize : Nat) (index : Int)
                   (pure ((offs, rval, t)))
               (pure loop_vars)) ) : SailM ((BitVec 64) × (BitVec 128) × Int) )
           (pure (offs))) ) : SailM (BitVec 64) )
+
+
+
+def replicateProg (sz : StructureSize) (rt : Fin 32) (addr : BitVec 64)
+    (acc : AccessDescriptor) (next : Prog) : Prog :=
+  .call (fun _ => .mem (.read addr sz.lane.bytes acc)) fun lane =>
+    (SimdReg.writeV rt (fun _ => repeatedLane sz lane)).thenProg next
+
+
+def transferProg (load : Bool) (format : SingleStructureFormat load) (rt : Fin 32)
+    (base : BitVec 64) (acc : AccessDescriptor) (finish : BitVec 64 → Prog) : Prog :=
+  match format with
+  | .lane width index =>
+    let full : StructureSize := ⟨true, width⟩
+    let rest := finish (BitVec.ofNat 64 width.bytes)
+    if load then loadStructureLane full index.val rt base acc rest
+    else storeStructureLane full index.val rt base acc rest
+  | .replicate sz => replicateProg sz rt base acc (finish (BitVec.ofNat 64 sz.lane.bytes))
+
+
+def singleStructureProg (load : Bool) (format : SingleStructureFormat load) (rn : BitVec 5)
+    (post : Option (BitVec 5)) (rt : Fin 32) : Prog :=
+  structureBaseProg [4335, 4336, 4337] load rn (structureTag rn post) (fun acc base =>
+    transferProg load format rt base acc (structureExitProg rn post base))
+
 
 
 

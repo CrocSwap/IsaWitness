@@ -2,7 +2,6 @@
 Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.
 -/
 module
-public import IsaWitness.ModelIface.Core.Interface.Vocab.Kit.LoadStore.SIMDStructureLane
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.Interface.ModelDefs.Kit.LoadStore.SIMDStructureLane
 public import IsaWitness.ModelIface.Core.P.Kit.LoadStore.SIMDFPPairLoad
@@ -36,6 +35,18 @@ theorem StructureSize.inBounds (sz : StructureSize) (e : Nat) (he : e < sz.eleme
     (e + 1) * sz.lane.bits ≤ sz.bits :=
   Nat.le_trans (Nat.mul_le_mul_right _ (Nat.succ_le_of_lt he)) (Nat.div_mul_le_self _ _)
 
+def structureElemRead (sz : StructureSize) (e : Nat) (v : BitVec sz.bits) : BitVec sz.lane.bits :=
+  Sail.BitVec.castWidth (Sail.BitVec.extractLsb v
+    (Sail.Int.toNatChecked ((e : Int) * sz.lane.bits + sz.lane.bits - 1))
+    (Sail.Int.toNatChecked ((e : Int) * sz.lane.bits)))
+
+def structureElemPut (sz : StructureSize) (e : Nat) (v : BitVec sz.bits) (lane : BitVec
+    sz.lane.bits) :
+    BitVec sz.bits :=
+  Sail.BitVec.castWidth (Sail.BitVec.updateSubrange v
+    (Sail.Int.toNatChecked (((e : Int) + 1) * sz.lane.bits - 1))
+    (Sail.Int.toNatChecked ((e : Int) * sz.lane.bits)) (Sail.BitVec.castWidth lane))
+
 private theorem structureLane_guard (sz : StructureSize) (e : Nat) (he : e < sz.elements) (v :
     BitVec sz.bits) :
     ((0 ≤b (e : Int)) && (((e : Int) + 1) * sz.lane.bits ≤b Sail.BitVec.length v)) = true := by
@@ -56,6 +67,22 @@ theorem structureElemPut_model (sz : StructureSize) (e : Nat) (he : e < sz.eleme
   unfold Elem_set structureElemPut
   rw [structureLane_guard sz e he v]
   rfl
+
+/-- An element load reads the current register before the access, and commits it before the next
+  lane. -/
+def loadStructureLane (sz : StructureSize) (e : Nat) (rt : Fin 32) (addr : BitVec 64)
+    (acc : AccessDescriptor) (next : Prog) : Prog :=
+  .peek (SimdReg.readV rt sz.bits) fun current =>
+  .call (fun _ => .mem (.read addr sz.lane.bytes acc)) fun lane =>
+    (SimdReg.writeV rt (fun _ => structureElemPut sz e current lane)).thenProg next
+
+def storeStructureLane (sz : StructureSize) (e : Nat) (rt : Fin 32) (addr : BitVec 64)
+    (acc : AccessDescriptor) (next : Prog) : Prog :=
+  .peek (SimdReg.readV rt sz.bits) fun current =>
+  .call (fun _ => .mem (.write addr sz.lane.bytes acc (structureElemRead sz e current))) fun _ =>
+      next
+
+
 
 theorem loadStructureLane_run (sz : StructureSize) (e : Nat) (he : e < sz.elements) (rt : Fin 32)
     (addr : BitVec 64) (acc : AccessDescriptor) (m : BitVec sz.bits → SailM Unit) (k : Prog)
