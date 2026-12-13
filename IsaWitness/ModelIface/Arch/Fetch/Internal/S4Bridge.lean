@@ -166,4 +166,10 @@ theorem s4_fetchInstr_of_noRes [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapp
       exact .exc .instrAbort t hrun hout (.inl rfl)
   · exact s4_fetchInstr_misaligned s c acc hready syncCfg hal
 
+/-- **S4 (signed: amendments D808 and H5, D836)**. -/
+theorem s4_fetchInstr_holds [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts] :
+    s4_fetchInstr_stmt :=
+  fun s c acc hready syncCfg hacc htr hil hnoRes =>
+    s4_fetchInstr_of_noRes s c acc hready syncCfg hacc htr hil hnoRes
+
 end IsaWitness.Std.Cycle.Proof
