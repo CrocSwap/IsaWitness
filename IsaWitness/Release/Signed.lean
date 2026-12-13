@@ -10,6 +10,7 @@ public import IsaWitness.ModelIface.Step.Export.S5
 public import IsaWitness.ModelIface.Step.Export.C2
 public import IsaWitness.Cycle.Export.S3
 public import IsaWitness.ModelIface.Core.Export.ModelFacts
+public import IsaWitness.ModelIface.Core.Export.ModelFactsAdd
 public import IsaWitness.ModelIface.Decode.Export.S7c
 
 /-! # Release.Signed (sink): the L1 card from the namespaces' exports
@@ -51,15 +52,15 @@ theorem s1ProgRespects : S1ProgRespects := @IsaWitness.Export.S1.prog_respects
 theorem card_of_exports
     [IsaWitness.ModelIface.Step.StepFacts]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Open]
-    [IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
+    [IsaWitness.ModelIface.Arch.ArchFacts.Exception.EntryLivenessFetchKind.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
     (canon : InventoryWitnesses) [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
     [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
     (s3Total : ∀ f, f ∉ excludedForms → (canon f).isSome)
     (s3Retry : ∀ s c acc, WitnessedRetry canon s c acc)
-    (c1 : ArchFacts.IdRegMrsTrap)
-    (c3d : ArchFacts.WalkUpdatePreservesEl0Read) : L1Card :=
+    (c1 : ArchFacts.IdRegMrsTrap) : L1Card :=
   ⟨s1Lattice, s1Rules, s1ProgRespects,
     ⟨canon, s3Total, s3Retry, IsaWitness.Export.S3.s3Classified canon⟩,
     IsaWitness.Export.S4.s4_fetchInstr,
@@ -69,7 +70,8 @@ theorem card_of_exports
     IsaWitness.Export.S7.classifyDecodeAgrees, IsaWitness.Export.S7c.decoderCoverage, c1,
     IsaWitness.Export.C2.cfgAtControlLocal, IsaWitness.Export.C2.translationStable,
     IsaWitness.Export.C3.walkUpdateIsFlags, IsaWitness.Export.C3.updateBytesFrame,
-    IsaWitness.Export.C3.cfgAtSharedWalkControls, c3d⟩
+    IsaWitness.Export.C3.cfgAtSharedWalkControls,
+    IsaWitness.Export.C3.walkUpdatePreservesEl0Read⟩
 
 end IsaWitness.Release
 end
