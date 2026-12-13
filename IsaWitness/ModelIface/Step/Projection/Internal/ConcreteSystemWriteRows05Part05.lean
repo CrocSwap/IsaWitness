@@ -17,13 +17,30 @@ set_option autoImplicit false
 public section
 
 #replay_table system_write [
-  (IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_74ccc6eecceec9f9, #[10, 5, 8, 10, 5, 8, 10, 50, 8, 10, 5, 8, 10, 5, 8, 56]),
-  (IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_a45d1ca97a349f4b, #[10, 5, 8, 10, 5, 8, 10, 50, 8, 10, 5, 8, 10, 5, 8, 56]),
-  (IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.APDBKeyLo_EL1_SysRegWrite_e5f3a17864e0bd24, #[10, 5, 8, 10, 50, 8, 10, 5, 8, 10, 5, 8, 10, 5, 8, 10, 5, 8, 11, 56, 11, 10, 10, 50, 8, 6, 10, 7, 8, 6, 7, 11, 10, 2, 7, 9, 10, 7, 9, 11, 10, 50, 9, 10, 7, 9, 11, 56, 10, 10, 49, 7, 11, 49, 10, 10, 49, 8, 6, 8, 6, 7, 11, 10, 10, 50, 10, 7, 7, 9, 10, 7, 9, 11, 10, 49, 9, 10, 7, 9, 11, 49, 10, 10, 50, 7, 11, 10, 10, 50, 7, 11, 56, 49, 10, 49, 5, 11, 10, 10, 50, 8, 6, 10, 7, 8, 6, 7, 11, 10, 2, 7, 9, 10, 7, 9, 11, 10, 50, 9, 10, 7, 9, 11, 56, 10, 10, 50, 7, 11, 10, 10, 50, 7, 11, 56, 49, 10, 49, 5, 11, 10, 49, 5, 7]),
-  (IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.CNTHV_CTL_EL2_SysRegWrite_33f75e4b41646088, #[10, 5, 8, 10, 5, 8, 11, 56, 11, 10, 10, 49, 7, 11, 49, 56, 11, 10, 49, 66, 8, 10, 5, 10, 5, 10, 5, 5, 11, 10, 49, 66, 8, 10, 5, 10, 5, 10, 5, 5, 7])]
+  (
+    IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_74ccc6eecceec9f9
+    , #[10, 5, 8, 10, 5, 8, 10, 50, 8, 10, 5, 8, 10, 5, 8, 56]),
+  (
+    IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTVOFF0_EL2_SysRegWrite_a45d1ca97a349f4b
+    , #[10, 5, 8, 10, 5, 8, 10, 50, 8, 10, 5, 8, 10, 5, 8, 56]),
+  (
+    IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.APDBKeyLo_EL1_SysRegWrite_e5f3a17864e0bd24
+    , #[10, 5, 8, 10, 50, 8, 10, 5, 8, 10, 5, 8, 10, 5, 8, 10, 5, 8, 11, 56, 11, 10, 10, 50, 8,
+      6, 10, 7, 8, 6, 7, 11, 10, 2, 7, 9, 10, 7, 9, 11, 10, 50, 9, 10, 7, 9, 11, 56, 10, 10, 49,
+      7, 11, 49, 10, 10, 49, 8, 6, 8, 6, 7, 11, 10, 10, 50, 10, 7, 7, 9, 10, 7, 9, 11, 10, 49, 9,
+      10, 7, 9, 11, 49, 10, 10, 50, 7, 11, 10, 10, 50, 7, 11, 56, 49, 10, 49, 5, 11, 10, 10, 50,
+      8, 6, 10, 7, 8, 6, 7, 11, 10, 2, 7, 9, 10, 7, 9, 11, 10, 50, 9, 10, 7, 9, 11, 56, 10, 10,
+      50, 7, 11, 10, 10, 50, 7, 11, 56, 49, 10, 49, 5, 11, 10, 49, 5, 7]),
+  (
+    IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.CNTHV_CTL_EL2_SysRegWrite_33f75e4b41646088
+    , #[10, 5, 8, 10, 5, 8, 11, 56, 11, 10, 10, 49, 7, 11, 49, 56, 11, 10, 49, 66, 8, 10, 5, 10,
+      5, 10, 5, 5, 11, 10, 49, 66, 8, 10, 5, 10, 5, 10, 5, 5, 7])]
 
 #scoped_system_slice ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg5 from 20 take 4
-  using (@Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct) as IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf excluding [] by system_write_replay
+  using (@Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct)
+  as IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf
+  excluding []
+  by system_write_replay
 
 end
 end IsaWitness.Std.UserView.ConcreteSystemWrite

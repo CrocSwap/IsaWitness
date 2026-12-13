@@ -17,13 +17,28 @@ set_option autoImplicit false
 public section
 
 #replay_table system_write [
-  (IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_9193b8497c20a5ba, #[10, 66, 10, 57, 10, 5, 7, 11, 56, 10, 5, 10, 66, 10, 66, 10, 50, 11, 7, 10, 50, 8, 7, 7, 11, 10, 5, 10, 49, 5, 56]),
-  (IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_cef156af264e97db, #[10, 66, 10, 57, 10, 5, 7, 11, 56, 10, 5, 10, 66, 10, 66, 10, 50, 11, 7, 10, 50, 8, 7, 7, 11, 10, 5, 10, 49, 5, 56]),
-  (IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_d8f3e0edb71c094d, #[10, 66, 10, 57, 10, 5, 7, 11, 56, 10, 5, 10, 66, 10, 66, 10, 50, 11, 7, 10, 50, 8, 7, 7, 11, 10, 5, 10, 49, 5, 56]),
-  (IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_e45e9615b0ec1e8a, #[10, 66, 10, 57, 10, 5, 7, 11, 56, 10, 5, 10, 66, 10, 66, 10, 50, 11, 7, 10, 50, 8, 7, 7, 11, 10, 5, 10, 49, 5, 56])]
+  (
+    IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_9193b8497c20a5ba
+    , #[10, 66, 10, 57, 10, 5, 7, 11, 56, 10, 5, 10, 66, 10, 66, 10, 50, 11, 7, 10, 50, 8, 7, 7,
+      11, 10, 5, 10, 49, 5, 56]),
+  (
+    IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_cef156af264e97db
+    , #[10, 66, 10, 57, 10, 5, 7, 11, 56, 10, 5, 10, 66, 10, 66, 10, 50, 11, 7, 10, 50, 8, 7, 7,
+      11, 10, 5, 10, 49, 5, 56]),
+  (
+    IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_d8f3e0edb71c094d
+    , #[10, 66, 10, 57, 10, 5, 7, 11, 56, 10, 5, 10, 66, 10, 66, 10, 50, 11, 7, 10, 50, 8, 7, 7,
+      11, 10, 5, 10, 49, 5, 56]),
+  (
+    IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf.ArmFull.Functions.AMEVCNTR1_EL0_SysRegWrite_e45e9615b0ec1e8a
+    , #[10, 66, 10, 57, 10, 5, 7, 11, 56, 10, 5, 10, 66, 10, 66, 10, 50, 11, 7, 10, 50, 8, 7, 7,
+      11, 10, 5, 10, 49, 5, 56])]
 
 #scoped_system_slice ArmFull.Functions.AArch64_AutoGen_SysRegWrite__seg5 from 12 take 4
-  using (@Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct) as IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf excluding [] by system_write_replay
+  using (@Agreement IsaWitness.Std.UserView.ConcreteSystemWriteScope.direct)
+  as IsaWitness.Std.UserView.ConcreteSystemWrite.Leaf
+  excluding []
+  by system_write_replay
 
 end
 end IsaWitness.Std.UserView.ConcreteSystemWrite
