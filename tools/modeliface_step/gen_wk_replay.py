@@ -133,7 +133,7 @@ def lib(target="step"):
     print(f"{OUT_LIB}: {len(alts)} alternatives")
 
 
-PROP = re.compile(r"^(#prop_gen(?:_slice)? .*\bby )write_keep_tac (\S+) (\S+)", re.M)
+PROP = re.compile(r"^(#prop_gen(?:_slice)? .*\bby\s+)write_keep_tac (\S+) (\S+)", re.M)
 
 
 def convert(text, mode):

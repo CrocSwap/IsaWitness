@@ -293,6 +293,22 @@ def wrap_line(line):
     if body.startswith("/--"):
         k = line.rfind(" ", ind + 4, R.LINE_MAX + 1)
         return [line[:k]] + wrap_line(" " * (ind + 4) + line[k + 1:])
+    # a string literal crossing the limit: a string gap (`\` at the line end; the next line's leading
+    # whitespace is not part of the string) after a comma inside it
+    q = line.find('"')
+    if q >= 0:
+        e = line.find('"', q + 1)
+        if e > R.LINE_MAX:
+            k = line.rfind(",", q, R.LINE_MAX - 1)
+            if k > q:
+                return [line[:k + 1] + "\\"] + wrap_line(" " * (ind + 2) + line[k + 1:])
+    # `(name args)` whose name alone is too long for its line: `(` / the name alone (C6 identifier
+    # exemption) / the rest, inside the parentheses (read without position checks)
+    m = re.match(r"(\s*)(\(+)([\w.«»]{60,})( .*)?$", line)
+    if m and len(m.group(1) + m.group(2) + m.group(3)) > R.LINE_MAX:
+        c = len(m.group(1)) + len(m.group(2))
+        return ([m.group(1) + m.group(2), " " * c + m.group(3)] +
+                ([" " * c + m.group(4).strip()] if m.group(4) else []))
     # a declaration whose keyword and name alone are too long: the keyword alone, then the name alone
     # (the C6 identifier exemption), then the rest
     m = re.match(r"(\s*)((?:private |protected )?(?:theorem|lemma|def|abbrev)) ([^\s(]+)(.*)$", line)
@@ -370,6 +386,16 @@ def wrap_line(line):
                 ks.append(i)
         if ks:
             return [line[:ks[-1]]] + wrap_line(" " * (b + 1) + line[ks[-1] + 1:])
+    # a line that closes a group opened above (`(f _)) s r h`): break at a space outside it, the
+    # rest being further arguments of the enclosing application, at the line's indentation
+    d, ks = 0, []
+    for i in range(ind, min(len(line), R.LINE_MAX + 1)):
+        d += line[i] in "([{⟨"
+        d -= line[i] in ")]}⟩"
+        if line[i] == " " and d < 0:
+            ks.append(i)
+    if ks and "{" not in line[:ks[-1]]:
+        return [line[:ks[-1]]] + wrap_line(" " * ind + line[ks[-1] + 1:])
     return [line]
 
 
