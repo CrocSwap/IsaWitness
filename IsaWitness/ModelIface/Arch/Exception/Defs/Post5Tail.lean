@@ -99,7 +99,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-/-- Literal suffix of `AArch64_TakeException`, from `SynchronizeContext` to `EndOfInstruction`. -/
+/- Literal suffix of `AArch64_TakeException`, from `SynchronizeContext` to `EndOfInstruction`. -/
 
 noncomputable def pstateTail : SailM Unit := do
   let w__91 ← (( do (HaveUAOExt ()) ) : SailM Bool )

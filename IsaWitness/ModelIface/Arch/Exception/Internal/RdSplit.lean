@@ -107,8 +107,9 @@ open ArchVersion
 open AccessType
 open ATAccess
 
+/- Literal suffix of `AArch64_TakeException`, from `SynchronizeContext` to `EndOfInstruction`. -/
+
 omit hMF in
-/-- Literal suffix of `AArch64_TakeException`, from `SynchronizeContext` to `EndOfInstruction`. -/
 noncomputable def voBlock2 (target_el : BitVec 2) (vect_offset : Int) : SailM Int := do
   let w__22 ← (( do readReg PSTATE ) : SailM ProcState )
   (( do

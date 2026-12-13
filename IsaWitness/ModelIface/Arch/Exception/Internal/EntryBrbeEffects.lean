@@ -14,6 +14,7 @@ noncomputable section
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std.Kit.Core.ObservationFrame
 open IsaWitness.Std.UserView.LocAlg
+open IsaWitness.Std.Kit.Core.SourceLoopFrames (int_range_loop_preserves)
 namespace IsaWitness.Std.Exception.Iesb
 set_option autoImplicit false
 set_option maxRecDepth 30000
@@ -61,8 +62,7 @@ public theorem branchBuffer_frame (ccu : BitVec 1) (cc : BitVec 14) (lastfailed 
     | with_reducible exact number_frame
     | with_reducible refine bind_preserves _ _ _ ?_ ?_
     | with_reducible refine ite_preserves _ _ _ _ ?_ ?_
-    | with_reducible refine (IsaWitness.Std.Kit.Core.SourceLoopFrames.int_range_loop_preserves _ _ _
-        ?_ _ _ _)
+    | with_reducible refine int_range_loop_preserves _ _ _ ?_ _ _ _
     | solve | with_reducible apply brbe_writeRecords; decide
     | with_reducible exact pure_preserves _ _
     | with_reducible exact assert_frame _ _
@@ -133,8 +133,7 @@ public theorem pmuBrbEvent_frame :
   repeat' first
     | with_reducible refine bind_preserves _ _ _ ?_ ?_
     | with_reducible refine ite_preserves _ _ _ _ ?_ ?_
-    | with_reducible refine (IsaWitness.Std.Kit.Core.SourceLoopFrames.int_range_loop_preserves _ _ _
-        ?_ _ _ _)
+    | with_reducible refine int_range_loop_preserves _ _ _ ?_ _ _ _
     | with_reducible exact pmuCounter_frame _ _ _
     | intro value
   all_goals first | rw [IsaWitness.Std.Regime.haveAArch64_run]; rfl | rfl
