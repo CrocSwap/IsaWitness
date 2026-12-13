@@ -4,9 +4,11 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.Arch.Interface.Facts
 public import IsaWitness.ModelIface.Core.Interface.ModelFacts.ForArch
+public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.Basic
 import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.C3Flags
 import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.C3Shared
+import IsaWitness.ModelIface.Arch.Translate.ArchFactsProof.C3Read
 
 public section
 
@@ -28,5 +30,9 @@ theorem updateBytesFrame : IsaWitness.Std.ArchFacts.UpdateBytesFrame :=
 
 theorem cfgAtSharedWalkControls : IsaWitness.Std.ArchFacts.CfgAtSharedWalkControls :=
   IsaWitness.Std.ArchFacts.cfgAtSharedWalkControls
+
+theorem walkUpdatePreservesEl0Read [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts] :
+    IsaWitness.Std.ArchFacts.WalkUpdatePreservesEl0Read :=
+  IsaWitness.Std.ArchFacts.walkUpdatePreservesEl0Read_of cfgAtSharedWalkControls
 
 end IsaWitness.Export.C3

@@ -352,17 +352,17 @@ IsaWitness.Std.UserView.Fetch.Internal.ArchFactsProof.C2aWalkParams	IsaWitness.M
 IsaWitness.Std.UserView.Fetch.Internal.CycleAddress	IsaWitness.ModelIface.Step.Fetch.Internal.CycleAddress	surge-program-a	replay_named (row/propGen tables)	20.00	
 IsaWitness.Std.UserView.Fetch.Internal.CycleFetchEncoding	IsaWitness.ModelIface.Step.Fetch.Internal.CycleFetchEncoding	l6-2	port	1.60	
 IsaWitness.Std.UserView.Fetch.Internal.CycleFetchScope	IsaWitness.ModelIface.Step.Fetch.Internal.CycleFetchScope	l6-2	port	1.70	
-IsaWitness.Std.UserView.Fetch.Internal.Fetch	IsaWitness.ModelIface.Step.Fetch.Internal.Fetch	l6-2	port	2.50	
+IsaWitness.Std.UserView.Fetch.Internal.Fetch	IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.Fetch	l6-2	port	2.50	
 IsaWitness.Std.UserView.Fetch.Internal.FetchBacking	IsaWitness.ModelIface.Step.Fetch.Internal.FetchBacking	l6-2	port	1.00	
-IsaWitness.Std.UserView.Fetch.Internal.FetchCongr	IsaWitness.ModelIface.Step.Fetch.Internal.FetchCongr	surge-program-a	replay_named (row/propGen tables)	15.00	
-IsaWitness.Std.UserView.Fetch.Internal.FetchData	IsaWitness.ModelIface.Step.Fetch.Internal.FetchData	l6-2	port	2.40	
+IsaWitness.Std.UserView.Fetch.Internal.FetchCongr	IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchCongr	surge-program-a	replay_named (row/propGen tables)	15.00	
+IsaWitness.Std.UserView.Fetch.Internal.FetchData	IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchData	l6-2	port	2.40	
 IsaWitness.Std.UserView.Fetch.Internal.FetchDebugQueries	IsaWitness.ModelIface.Step.Fetch.Internal.FetchDebugQueries	l6-2	port	1.10	
 IsaWitness.Std.UserView.Fetch.Internal.FetchEntryLiveness	IsaWitness.ModelIface.Step.Fetch.Internal.FetchEntryLiveness	l6-2	port	1.40	
 IsaWitness.Std.UserView.Fetch.Internal.FetchFaultOutcome	IsaWitness.ModelIface.Step.Fetch.Internal.FetchFaultOutcome	l6-2	port	2.20	
 IsaWitness.Std.UserView.Fetch.Internal.FetchFaultRecordFrame	IsaWitness.ModelIface.Step.Fetch.Internal.FetchFaultRecordFrame	l6-2	frame: FrameFacts citation	1.90	
 IsaWitness.Std.UserView.Fetch.Internal.FetchGranuleFrame	IsaWitness.ModelIface.Step.Fetch.Internal.FetchGranuleFrame	l6-2	frame: FrameFacts citation	16.00	
 IsaWitness.Std.UserView.Fetch.Internal.FetchOutcome	IsaWitness.ModelIface.Step.Fetch.Internal.FetchOutcome	l6-2	port	1.60	
-IsaWitness.Std.UserView.Fetch.Internal.FetchPrelude	IsaWitness.ModelIface.Step.Fetch.Internal.FetchPrelude	l6-2	port	1.90	
+IsaWitness.Std.UserView.Fetch.Internal.FetchPrelude	IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchPrelude	l6-2	port	1.90	
 IsaWitness.Std.UserView.Fetch.Internal.FetchReadGuards	IsaWitness.ModelIface.Step.Fetch.Internal.FetchReadGuards	l6-2	port	1.20	
 IsaWitness.Std.UserView.Fetch.Internal.FetchTranslateObservation	IsaWitness.ModelIface.Step.Fetch.Internal.FetchTranslateObservation	l6-2	port	1.80	
 IsaWitness.Std.UserView.FlagQueryAgreementDefs	IsaWitness.ModelIface.Step.FlagQueryAgreementDefs	l6-2	port	2.00	
