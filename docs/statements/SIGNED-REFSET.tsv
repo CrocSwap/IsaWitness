@@ -1,5 +1,5 @@
 # SIGNED-REFSET.tsv (C10). Rows: statement file (docs/statements/...) <TAB> its sha256 <TAB> the Release module that
-# states it. Rows are added as the Release modules land (none exists yet), so C10 has nothing to compare today.
+# states it (empty until that module exists; R3.4 then pins only the sha256).
 #
 # The signed set (Doug D593, 2026-12-13 03:16Z): every file listed in docs/statements/SHA256SUMS (frozen, sha256
 # 90259d35bb364dc089cfd725b12af9ee5d757d4b6681ce3ac1fa926791966aca). The three new-card/*.lean files are committed as
@@ -7,3 +7,13 @@
 # docs/statements/check-signed.sh verifies the whole set against SHA256SUMS.
 # Re-rooting, renaming and re-wrapping of signed text: only through docs/statements/NAMEMAP.tsv (D591, D592).
 # Not yet signed: the L2 re-sign (gb10_cycle sats, negative control) and S7c (an open obligation).
+docs/statements/s1-summary.lean.txt	c092ec5c00355d8f1e7e8a37b9ced85379348596cfccdfdbb218d4e100909fa6	
+docs/statements/cycle-s3-s7.lean.txt	1c7cafd436ea0e5d483033b0e73165fd3b484f821e63a2d46d90690acc6bb955	
+docs/statements/s3-scoped-v2.lean.txt	f4f4d2efc711a6569a250045e896b275499d21e1bb992fbf8a24ad00c05699a4	
+docs/statements/signed-restored.lean.txt	0d85f4c319d44d72f9c46eacbc08a6fd290a2d9a97616e759439cf9dd6fc4599	
+docs/statements/vocabulary.lean.txt	4e069541574138470a43bf18f8020c44064ea7c27986c926f7d26c7a3e7f7948	
+docs/statements/archfacts-c1-c3.lean.txt	4207a0e2fe631a2f8eef1c5809fc1ee66dfde0e844bc14895065872ac10173b2	
+docs/statements/l2-gb10.lean.txt	75e426e0d7bb0bfa7c3167ed2b857ab9f26272f0784a4e673e14863a848e63be	
+docs/statements/new-card/CardV2.lean.txt	6faead7b3a14a8626322a37952e4ca9419a9a2ed6ddfb4f6c707635385d6d93a	
+docs/statements/new-card/S3ThinV2.lean.txt	649be1ebc6beb5f306b89ccb7ec1a4df82ce8f886fb58465ef9dce9ae27afadf	
+docs/statements/new-card/SignedProps.lean.txt	6ae04ee160b05a4c8bcc62bdbc99939c892a296638f7705736244a61e2f79f95	
