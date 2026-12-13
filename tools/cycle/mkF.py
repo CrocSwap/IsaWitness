@@ -141,8 +141,18 @@ ORDER = ["NonInventory", "Vocab", "Outcome", "S3.Calls", "S3.Hyp", "S3.Scope", "
 # in check mode (PREFIX != IsaWitness.Cycle) a copy is emitted as DecodeShim.NonInventory for compile checks only.
 DECODE_NONINV = "IsaWitness.ModelIface.Decode.Interface.NonInventory"
 BASE_CLASSIFY = "IsaWitness.Base.Classify"
-EXT = {"Vocab": [BASE_CLASSIFY], "S7": [DECODE_NONINV]}
-CHECK_SHIM = {DECODE_NONINV: "DecodeShim.NonInventory", BASE_CLASSIFY: "BaseShim.Classify"}
+# NEW (D582 helpers): the [F] homes of the non-Cycle defs S3.Calls names (runtime-arch, arch/mi-p 05a6e4296c9;
+# lane-c, base/lanec). v10 names and namespaces unchanged. In check mode they come from CycleDeps (v10cold).
+MD = "IsaWitness.ModelIface.Core.Interface.ModelDefs."
+CALLS_EXT = ["IsaWitness.Base.Features", "IsaWitness.Base.MemCall", "IsaWitness.Base.EndOfDecode",
+             "IsaWitness.Base.Regime", "IsaWitness.Arch.Interface.Exception.Entry",
+             MD + "Model.SimdAccess.Defs", MD + "Kit.VectorEnable.Defs", MD + "Kit.LoadStore.BigEndian.Defs",
+             MD + "Kit.LoadStore.LS64V0.Defs", MD + "Kit.Memory.Defs.Security", MD + "Kit.Memory.Defs.AccDescEL0",
+             MD + "Kit.Branch.GcsPlan.Defs", MD + "Arch.Exception.Defs.EntryLiveness",
+             MD + "Arch.Memory.Defs.MemPlanStmt", MD + "Arch.SysTableFpModel.Defs"]
+EXT = {"Vocab": [BASE_CLASSIFY], "S7": [DECODE_NONINV], "S3.Calls": CALLS_EXT}
+CHECK_SHIM = {DECODE_NONINV: "DecodeShim.NonInventory", BASE_CLASSIFY: "BaseShim.Classify",
+              **{e: None for e in CALLS_EXT}}
 DEPS = {"NonInventory": [], "Vocab": [], "S3.Calls": ["Outcome"], "Outcome": ["Vocab"], "S3.Hyp": ["Outcome"], "S3.Scope": ["S3.Hyp"], "S3.V2": ["S3.Scope"],
         "S4": ["Outcome"], "S5": ["Vocab"], "S6": ["Outcome"], "S7": ["Outcome"]}
 secs = {f: sections(f) for f in {"cycle-s3-s7.lean.txt", "s3-scoped-v2.lean.txt", "vocabulary.lean.txt"}}
@@ -204,6 +214,7 @@ for mod in ORDER:
     if mod == "S3.Scope": parts = topo(parts)
     if mod == "NonInventory" and PREFIX == "IsaWitness.Cycle": continue
     ext = [(CHECK_SHIM[e] if PREFIX != "IsaWitness.Cycle" else e) for e in EXT.get(mod, [])]
+    ext = [e for e in ext if e]
     imps = "\n".join([f"public import {PREFIX}.{d}" for d in DEPS[mod]] + [f"public import {e}" for e in ext]
                      + ([] if DEPS[mod] else ["public import CycleDeps"]))
     txt = (f"/-\nCopyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, Version 2.0.\n-/\n"
