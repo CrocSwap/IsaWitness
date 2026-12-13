@@ -157,29 +157,4 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
   haltedAt_of_off : ∀ {s : State} (h : Debug.Off s),
     haltedAt s.regs = false
 
-omit hMF in
-/-- D847 OPEN: the S4Frames.Facts fields with no proof in rewrite yet (9 of 11);
-the rest are proved in `Arch.Fetch.Internal.S4Proofs` and `S4Frames.Facts` follows
-(Arch.Export.S4). -/
-class _root_.IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Open [hMF :
-IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
-  exceptionEntry_ctx_of_halted : ∀ (s before : State) (same : Drive.Same s before)
-    (user : Debug.UserCtx s) (halted : haltedAt s.regs = false)
-    (noRme : featureAt s.regs .FEAT_RME = false)
-    (noTme : featureAt s.regs .FEAT_TME = false)
-    (target : BitVec 2) (targetLevels : target = EL1 ∨ target = EL2)
-    (targetEnabled : target = EL2 → (el2Enabled s).1 = true),
-    Iesb.EntryCtx target before
-  actualFetchAbortCut : ∀ (s : IsaWitness.Std.State) (scope : FetchScopeNS s) (c : Cfg)
-    (config : cfgAt s s.regs._PC = some c)
-    (allFaults : ∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
-      ∃ kind level, alt.outcome = .fault kind level)
-    (context : Debug.UserCtx s) (nv2Off : featureAt s.regs .FEAT_NV2 = false),
-    ∃ (ad : AddressDescriptor) (beforeAbort : State) (tail : Unit → SailM (__InstrEnc × BitVec 32)),
-      Exception.TranslationFaultShape ad.fault ∧ ad.fault.access.acctype = .AccessType_IFETCH ∧
-      Debug.UserCtx beforeAbort ∧ ∃ gp,
-        beforeAbort.regs = fetchAbortRegs s gp ∧
-        (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s =
-          (AArch64_Abort s.regs._PC ad.fault >>= tail) beforeAbort
-
 end IsaWitness.Std.UserView
