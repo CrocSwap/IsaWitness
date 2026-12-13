@@ -156,7 +156,7 @@ end IsaWitness.Std.Cycle.Proof
 namespace IsaWitness.Std.Cycle.Proof
 open IsaWitness.ModelIface.Model
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.Cycle.Proof
-open IsaWitness.Std.Exception IsaWitness.Std.Mem.Store.Atomic IsaWitness.Std.Mem.ExclusiveMonitor
+open IsaWitness.Std.Exception
 open IsaWitness.Std.Forms.Branch
 
 /-- Call-site arguments for `Exc` calls (all 10 constructors wired!). `callSupervisor`,
@@ -244,6 +244,17 @@ exclusive, not limited-ordered, not non-temporal (v10 `Cycle/Proof/S3WriteV2.Sim
 def SimdRelease (a : AccessDescriptor) : Prop :=
   a.acctype = .AccessType_ASIMD ∧ a.relsc = true ∧ a.acqsc = false ∧
   a.acqpc = false ∧ a.exclusive = false ∧ a.limitedordered = false ∧ a.nontemporal = false
+
+/-- NEW (SPRINT-90): copies of the two Forms register predicates `PartTakenQ` names (v10
+`Forms.System.HaltControl.{edscr, hde}`, `Forms.System.DsbBody.inTransaction`), under Cycle names until
+Forms [F] exports them. -/
+def callEdscr (r : Regs) : BitVec 32 :=
+  Sail.BitVec.updateSubrange (Register._EDSCR.get r) 30 29
+    (BitVec.slice (Register.MDCCSR_EL0.get r) 29 2)
+
+def callHde (r : Regs) : Bool := _get_EDSCR_Type_HDE (callEdscr r) != 0#1
+
+def callInTransaction (r : Regs) : Bool := featureAt r .FEAT_TME && (r.TSTATE.depth >b 0)
 
 /-- Canonical pure Q-side call-argument predicate for `PartTaken` (targeted by `ct-1` `S3Census`
 field 6: `CallArgs PartTakenQ (fun _ => True)`). Contains only pure Q-side shape/guard facts (no
@@ -333,8 +344,8 @@ discharged inside L1 by the census (decisions 106, 109, 112, 115); none is a hyp
   -- residual.
   | _, _, .userSys (.dcZva _) => True
   | _, u, .debug (.changeState _) => haltedAt u.regs = true
-  | _, u, .debug .haltInstruction => Forms.System.HaltControl.hde u.regs = true
-  | _, u, .failDsbTransaction => Forms.System.DsbBody.inTransaction u.regs = true
+  | _, u, .debug .haltInstruction => callHde u.regs = true
+  | _, u, .failDsbTransaction => callInTransaction u.regs = true
   | _, u, .profile (.speSetDataVA _) => Register.SPESampleInFlight.get u.regs = true
   | _, u, .profile (.speSampleExtendedLoadStore _ _ _ _) => Register.SPESampleInFlight.get u.regs =
       true
