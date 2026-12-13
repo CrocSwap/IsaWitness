@@ -14,19 +14,17 @@ set_option maxHeartbeats 1400000
 set_option maxRecDepth 24000
 public section
 
-theorem Leaf.ArmFull.Functions.HaveFGTExt {direct : List Loc} (u : Unit) :
-    Agreement direct (_root_.ArmFull.Functions.HaveFGTExt u) := by
-  unfold _root_.ArmFull.Functions.HaveFGTExt
+theorem Leaf.ArmFull.Functions.AArch64_UnallocatedSysRegAccess {direct : List Loc}
+    (op0 : BitVec 2) (op1 : BitVec 3) (crn : BitVec 4) (op2 : BitVec 3) (crm : BitVec 4)
+    (read : Bool) (t : Int) :
+    Agreement direct
+        (_root_.ArmFull.Functions.AArch64_UnallocatedSysRegAccess op0 op1 crn op2 crm read t) :=
+      by
+  unfold _root_.ArmFull.Functions.AArch64_UnallocatedSysRegAccess
   repeat' scoped_system_step direct leaf
       IsaWitness.Std.UserView.ConcreteSystemUnallocatedAgreement.Leaf member
-    (fail "HaveFGTExt reads from the shared system scope")
+    (fail "the unallocated action reads from the shared system scope")
 
-theorem Leaf.ArmFull.Functions.HaveIDSExt {direct : List Loc} (u : Unit) :
-    Agreement direct (_root_.ArmFull.Functions.HaveIDSExt u) := by
-  unfold _root_.ArmFull.Functions.HaveIDSExt
-  repeat' scoped_system_step direct leaf
-      IsaWitness.Std.UserView.ConcreteSystemUnallocatedAgreement.Leaf member
-    (fail "HaveIDSExt reads from the shared system scope")
 
 end
 end IsaWitness.Std.UserView.ConcreteSystemUnallocatedAgreement

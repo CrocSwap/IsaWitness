@@ -5,7 +5,6 @@ module
 public import IsaWitness.ModelIface.Step.Projection.Internal.ConcreteSystemAgreement
 public import IsaWitness.ModelIface.Step.Shims
 
-variable [IsaWitness.ModelIface.Step.StepFacts]
 noncomputable section
 namespace IsaWitness.Std.UserView.ConcreteSystemAuxScope
 open IsaWitness.Std IsaWitness.Std.UserView

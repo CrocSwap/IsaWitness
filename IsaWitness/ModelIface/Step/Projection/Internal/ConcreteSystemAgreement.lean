@@ -553,7 +553,7 @@ elab "ev_system_known " ns:ident " using " direct:term:max : tactic => withMainC
   let lemma := ns.getId.eraseMacroScopes ++ name
   unless (← getEnv).contains lemma do throwError "no scoped callee for {name}"
   let scope ← Term.elabTerm direct (some (mkApp (mkConst ``List [.zero]) (mkConst ``Loc)))
-  let proof := mkAppN (mkConst lemma head.constLevels!) (#[scope] ++ action.getAppArgs)
+  let proof ← mkAppOptM lemma (#[none, some scope] ++ action.getAppArgs.map some)
   unless ← isDefEq (← inferType proof) target do throwError "scoped callee type mismatch for {name}"
   goal.assign proof
   replaceMainGoal []
