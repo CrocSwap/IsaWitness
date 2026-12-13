@@ -757,7 +757,7 @@ def CallBytesOk (A : AccFn) {α : Type} (c : Call α) (s : State) : Prop :=
     safe. -/
 noncomputable def CallsBytesOk (A : AccFn) : Prog → State → Prop
   | .done, _ => True
-  | .setRegs g _ _ k, s => CallsBytesOk A k { s with regs := g s s.regs }
+  | .setRegs g _ k, s => CallsBytesOk A k { s with regs := g s s.regs }
   | .bump site k, s => CallsBytesOk A k (bumpState site s)
   | .skip ks k, s => CallsBytesOk A k (skipState (ks s.regs) s)
   | .peek f k, s => CallsBytesOk A (k (f s.regs)) s
@@ -787,7 +787,7 @@ theorem prog_callBytesOk (A : AccFn) (p : Prog) (s : State) (h : CallsBytesOk A 
     simp only [Prog.runWith, EStateM.Result.ok.injEq, true_and] at hrun
     subst hrun
     exact ⟨EventsPrefix.refl s, by simp [runBytes_self, accLog, accBytes]⟩
-  | setRegs g fp frames k ih =>
+  | setRegs g fp k ih =>
     simp only [Prog.runWith, accLog] at hrun ⊢
     exact tr_ok (s' := { s with regs := g s s.regs }) rfl (ih _ h hrun)
   | bump site k ih =>

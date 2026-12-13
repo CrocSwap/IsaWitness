@@ -436,7 +436,7 @@ theorem prog_entryGuardOnly_events (p : Prog) (cs : List CallKind)
   | done =>
     simp only [Prog.run, pure, EStateM.pure] at hrun
     cases hrun; rfl
-  | setRegs g fp frames k ih =>
+  | setRegs g fp k ih =>
     cases hcalls with
     | setRegs hk =>
       cases hsafe with

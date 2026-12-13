@@ -33,7 +33,7 @@ theorem Prog.runWith_congr {H H' : Handler} (e : ∀ {α : Type} (c : Call α), 
     Prog.runWith H p s = Prog.runWith H' p s := by
   induction p generalizing s with
   | done => rfl
-  | setRegs g fp fr k ih => simp only [Prog.runWith, ih]
+  | setRegs g fp k ih => simp only [Prog.runWith, ih]
   | bump site k ih => simp only [Prog.runWith, ih]
   | skip ks k ih => simp only [Prog.runWith, ih]
   | peek f k ih => simp only [Prog.runWith, ih]

@@ -64,7 +64,7 @@ theorem Prog.run_eq_runWith (p : Prog) (s : State) : p.run s = Prog.runWith (fun
   by
   induction p generalizing s with
   | done => rfl
-  | setRegs g fp fr k ih => simp only [Prog.run_setRegs, Prog.runWith, ih]
+  | setRegs g fp k ih => simp only [Prog.run_setRegs, Prog.runWith, ih]
   | bump site k ih => simp only [Prog.run_bump, Prog.runWith, ih]
   | skip ks k ih => simp only [Prog.run_skip, Prog.runWith, ih]
   | peek f k ih => simp only [Prog.run_peek, Prog.runWith, ih]

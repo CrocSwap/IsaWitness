@@ -322,7 +322,7 @@ abbrev AccFnR := ∀ {α : Type}, Regs → Call α → α → List (Bool × BitV
 /-- The accesses of the calls a run of `p` under `H` makes, in order; a call contributes once it has returned. -/
 noncomputable def accLogR (H : Handler) (A : AccFnR) : Prog → State → List (Bool × BitVec 64 × Nat)
   | .done, _ => []
-  | .setRegs g _ _ k, s => accLogR H A k { s with regs := g s s.regs }
+  | .setRegs g _ k, s => accLogR H A k { s with regs := g s s.regs }
   | .bump site k, s => accLogR H A k (bumpState site s)
   | .skip ks k, s => accLogR H A k (skipState (ks s.regs) s)
   | .peek f k, s => accLogR H A (k (f s.regs)) s
@@ -345,7 +345,7 @@ def CallBytesOkR (A : AccFnR) {α : Type} (c : Call α) (s : State) : Prop :=
     safe. -/
 noncomputable def CallsBytesOkR (A : AccFnR) : Prog → State → Prop
   | .done, _ => True
-  | .setRegs g _ _ k, s => CallsBytesOkR A k { s with regs := g s s.regs }
+  | .setRegs g _ k, s => CallsBytesOkR A k { s with regs := g s s.regs }
   | .bump site k, s => CallsBytesOkR A k (bumpState site s)
   | .skip ks k, s => CallsBytesOkR A k (skipState (ks s.regs) s)
   | .peek f k, s => CallsBytesOkR A (k (f s.regs)) s
@@ -388,7 +388,7 @@ theorem prog_callBytesOkR (A : AccFnR) (p : Prog) (s : State) (h : CallsBytesOkR
     simp only [Prog.runWith, EStateM.Result.ok.injEq, true_and] at hrun
     subst hrun
     exact ⟨EventsPrefix.refl s, by simp [runBytes_self, accLogR, accBytes]⟩
-  | setRegs g fp frames k ih =>
+  | setRegs g fp k ih =>
     simp only [Prog.runWith, accLogR] at hrun ⊢
     exact tr_ok (s' := { s with regs := g s s.regs }) rfl (ih _ h hrun)
   | bump site k ih =>

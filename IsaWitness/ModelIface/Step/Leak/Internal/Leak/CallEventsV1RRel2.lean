@@ -338,7 +338,7 @@ theorem prog_callBytesOkR (A : AccFnR) (p : Prog) (s : State) (h : CallsBytesOkR
     simp only [Prog.runWith, EStateM.Result.ok.injEq, true_and] at hrun
     subst hrun
     exact ⟨EventsPrefix.refl s, by simp [runBytes_self, accLogR, accBytes]⟩
-  | setRegs g fp frames k ih =>
+  | setRegs g fp k ih =>
     simp only [Prog.runWith, accLogR] at hrun ⊢
     exact tr_ok (s' := { s with regs := g s s.regs }) rfl (ih _ h hrun)
   | bump site k ih =>

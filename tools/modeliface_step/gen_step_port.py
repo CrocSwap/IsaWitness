@@ -35,7 +35,7 @@ Deterministic: modules in PORTMAP order, files written only when content changes
 """
 import argparse, os, re, sys
 
-IMPORT = re.compile(r"^(public\s+)?(meta\s+)?import\s+(all\s+)?([\w.«»]+)\s*$")
+IMPORT = re.compile(r"^(public\s+)?(meta\s+)?import\s+(all\s+)?([\w.«»]+)\s*(--.*)?$")
 SHIMS = "IsaWitness.ModelIface.Step.Shims"
 FACTS = "IsaWitness.ModelIface.Step.StepFacts"
 UNUSED = re.compile(r"^(.*\.lean):(\d+):\d+: warning: automatically included section variable\(s\) unused in theorem")
@@ -175,8 +175,9 @@ V10_ROOT = None
 
 
 # signed Base drift vs v10 (rewrite FormSchema): Prog.setRegs lost its frames argument (g fp frames k -> g fp k)
-DRIFT = [(re.compile(r"\bsetRegs (\S+) _ _ (\S+)"), r"setRegs \1 _ \2"),
-         (re.compile(r"\bsetRegs _ _ _ (\S+)"), r"setRegs _ _ \1")]
+_T = r"([\w'.]+|_)"   # a binder name or simple argument
+DRIFT = [(re.compile(r"\bsetRegs %s %s %s %s( %s)?(?=\s*(,|=>|\)|$))" % (_T, _T, _T, _T, _T)),
+          lambda m: "setRegs %s %s %s%s" % (m.group(1), m.group(2), m.group(4), m.group(5) or ""))]
 
 
 def drift(text):
@@ -192,7 +193,7 @@ def port_module(src, step_of, imap, unmapped, me, facts=True):
         depth += line.count("/-") - line.count("-/")
         if in_header and (in_comment or line.strip() == "module" or not line.strip() or m):
             if m:
-                pub, meta, al, tgt = m.groups()
+                pub, meta, al, tgt = m.groups()[:4]
                 if tgt in step_of:              # C1: no import all; its targets are promoted (promote())
                     out.append(f"{pub or ''}{meta or ''}import {step_of[tgt]}")
                 elif tgt in imap:

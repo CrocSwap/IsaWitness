@@ -191,7 +191,7 @@ def ActionErrorLeakPreserved (act : SailM Unit) : Prop :=
     -/
 def ProgUndefSafe : Prog → Prop
   | .done => True
-  | .setRegs _ _ _ k => ProgUndefSafe k
+  | .setRegs _ _ k => ProgUndefSafe k
   | .bump _ k => ProgUndefSafe k
   | .skip _ k => ProgUndefSafe k
   | .peek _ k => ∀ v, ProgUndefSafe (k v)
@@ -207,7 +207,7 @@ actually taken `.test` branches from `reach` produces a defined `Outcome`. Unlik
 the reachable envelope. -/
 def ProgSafeOn : (State → Prop) → Prog → Prop
   | _, .done => True
-  | reach, .setRegs g _ _ k =>
+  | reach, .setRegs g _ k =>
       ProgSafeOn (fun s' => ∃ s, reach s ∧ s' = { s with regs := g s s.regs }) k
   | reach, .bump site k =>
       ProgSafeOn (fun s' => ∃ s l, reach s ∧ (PreSail.occLabel site : SailM ChoiceLabel) s = .ok l
@@ -232,7 +232,7 @@ theorem ProgSafeOn.mono {r1 r2 : State → Prop} {p : Prog}
     (hsub : ∀ s, r1 s → r2 s) (h : ProgSafeOn r2 p) : ProgSafeOn r1 p := by
   induction p generalizing r1 r2 with
   | done => trivial
-  | setRegs g fp fr k ih =>
+  | setRegs g fp k ih =>
     exact ih (fun s' ⟨s, hs, heq⟩ => ⟨s, hsub s hs, heq⟩) h
   | bump site k ih =>
     exact ih (fun s' ⟨s, l, hs, ho⟩ => ⟨s, l, hsub s hs, ho⟩) h
@@ -254,7 +254,7 @@ theorem ProgSafeOn.mono {r1 r2 : State → Prop} {p : Prog}
 theorem ProgSafeOn.of_false {p : Prog} : ProgSafeOn (fun _ => False) p := by
   induction p with
   | done => trivial
-  | setRegs _ _ _ _ ih =>
+  | setRegs _ _ _ ih =>
     dsimp only [ProgSafeOn]; exact ProgSafeOn.mono (fun _ ⟨_, hf, _⟩ => hf) ih
   | bump _ _ ih =>
     dsimp only [ProgSafeOn]; exact ProgSafeOn.mono (fun _ ⟨_, _, hf, _⟩ => hf) ih
@@ -291,7 +291,7 @@ theorem ProgSafeOn.of_ok {p : Prog} (hu : ProgUndefSafe p) {s t : State}
     (hrun : p.run s = .ok () t) : ProgSafeOn (fun s0 => s0 = s) p := by
   induction p generalizing s with
   | done => trivial
-  | setRegs g fp fr k ih =>
+  | setRegs g fp k ih =>
     dsimp only [ProgSafeOn]
     simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get,
       set, MonadStateOf.set, EStateM.set] at hrun

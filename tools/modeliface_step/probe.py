@@ -85,6 +85,33 @@ def classify(out):
     for c, n in cls.most_common(): print(f"{n:5d} modules  {c}")
     return per
 
+DECL = re.compile(r"^(@\[[^\]]*\]\s*)*((private|protected|noncomputable|nonrec|public|partial)\s+)*(theorem|lemma)\b")
+OPEN, CLOSE = "([{⟨", ")]}⟩"
+
+
+def stub_text(src):
+    """Scratch stub (never committed): every top-level theorem's proof becomes sorry."""
+    lines = src.split("\n"); out = []; i = 0
+    while i < len(lines):
+        if not DECL.match(lines[i]):
+            out.append(lines[i]); i += 1; continue
+        j = i + 1
+        while j < len(lines) and not (lines[j][:1].strip() and not lines[j].startswith(("|", ")", "]"))):
+            j += 1
+        blk = "\n".join(lines[i:j]); d = 0; cut = None; k = 0
+        while k < len(blk):
+            c = blk[k]
+            if blk.startswith("--", k): k = blk.find("\n", k); k = len(blk) if k < 0 else k; continue
+            if c in OPEN: d += 1
+            elif c in CLOSE: d -= 1
+            elif d == 0 and blk.startswith(":=", k): cut = k; break
+            elif d == 0 and blk.startswith("\n  |", k): cut = k; break
+            k += 1
+        out.extend((blk[:cut].rstrip() + " := sorry").split("\n") if cut is not None else lines[i:j])
+        out.append(""); i = j
+    return "\n".join(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=".")
@@ -95,6 +122,7 @@ def main():
     ap.add_argument("--probe", type=int)
     ap.add_argument("--cpu", type=int, default=55)
     ap.add_argument("--classify")
+    ap.add_argument("--stub", action="store_true", help="on failure, build a sorry stub so dependents still build")
     ap.add_argument("--exclude", help="regex: modules never built (counted failed), e.g. a cone over the CPU cap")
     a = ap.parse_args()
     if a.classify: classify(a.classify); return
@@ -123,7 +151,7 @@ def main():
                        check=True)
     rest = ":".join(d for d in a.lean_path.split(":") if d not in farm)
     env = dict(os.environ, LEAN_PATH=f"{os.path.abspath(a.out)}:{rest}", LEAN_NUM_THREADS="1")
-    status = {}
+    status = {}; stubbed = set()
     free = queue.Queue()
     for c in cores: free.put(c)
     def run(m):
@@ -142,11 +170,20 @@ def main():
         dt = time.time() - t
         log = r.stdout + r.stderr + (f"\nKILLED rc={r.returncode}\n" if r.returncode < 0 or r.returncode > 128 else "")
         open(os.path.join(a.out, "logs", m + ".log"), "w").write(log)
-        return m, r.returncode, dt
+        rc = r.returncode
+        if rc != 0 and a.stub:
+            sp = os.path.join(a.out, "stubsrc", rel + ".lean"); os.makedirs(os.path.dirname(sp), exist_ok=True)
+            open(sp, "w").write(stub_text(open(os.path.join(a.repo, files[m])).read()))
+            r2 = subprocess.run(["bash", "-c", cmd.replace(f" {files[m]}", f" {sp}")], capture_output=True, text=True,
+                                env=env, cwd=a.repo)
+            open(os.path.join(a.out, "logs", m + ".stub.log"), "w").write(r2.stdout + r2.stderr)
+            with open(os.path.join(a.out, "stubs.tsv"), "a") as f: f.write(f"{m}\t{rc}\t{r2.returncode}\n")
+            if r2.returncode == 0: stubbed.add(m)
+        return m, rc, dt
     t0 = time.time(); n = sum(len(w) for w in ws)
     with cf.ThreadPoolExecutor(len(cores)) as ex, open(os.path.join(a.out, "times.tsv"), "a") as tf:
         for i, w in enumerate(ws):
-            ready = [m for m in w if all(status.get(d, 0) == 0 for d in imports(files[m]) if d in files)
+            ready = [m for m in w if all(status.get(d, 0) == 0 or d in stubbed for d in imports(files[m]) if d in files)
                      and not (a.exclude and re.search(a.exclude, m))]
             for m in set(w) - set(ready):
                 status[m] = -1; open(os.path.join(a.out, "logs", m + ".log"), "w").write("SKIPPED: a Step dependency failed\n")

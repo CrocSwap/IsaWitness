@@ -69,7 +69,7 @@ theorem skipSites_preserves_public (ks : List Nat) (s1 s2 t1 t2 : State)
 locations, and every `skip`/`peek`/`test`/`choose` branch depends only on public state. -/
 def PublicControlProg : Prog → Prop
   | .done => True
-  | .setRegs g fp _ k =>
+  | .setRegs g fp k =>
       ((∀ l ∈ fp, isUserContentFootprintLoc l = true) ∨
         (∀ s1 s2, UserContentRegsEq s1.regs s2.regs →
           UserContentRegsEq (g s1 s1.regs) (g s2 s2.regs))) ∧
@@ -95,7 +95,7 @@ theorem PublicControlProg.done : PublicControlProg .done := trivial
 theorem PublicControlProg.setRegs_footprint {g : State → Regs → Regs} {fp : Footprint}
     {fr : ∀ s, fp.Frames (g s)} {k : Prog}
     (hfp : ∀ l ∈ fp, isUserContentFootprintLoc l = true) (hk : PublicControlProg k) :
-    PublicControlProg (.setRegs g fp fr k) :=
+    PublicControlProg (.setRegs g fp k) :=
   ⟨Or.inl hfp, hk⟩
 
 theorem PublicControlProg.setRegs_preserves {g : State → Regs → Regs} {fp : Footprint}
@@ -103,7 +103,7 @@ theorem PublicControlProg.setRegs_preserves {g : State → Regs → Regs} {fp : 
     (hpres : ∀ s1 s2, UserContentRegsEq s1.regs s2.regs →
       UserContentRegsEq (g s1 s1.regs) (g s2 s2.regs))
     (hk : PublicControlProg k) :
-    PublicControlProg (.setRegs g fp fr k) :=
+    PublicControlProg (.setRegs g fp k) :=
   ⟨Or.inr hpres, hk⟩
 
 theorem PublicControlProg.bump {site : Nat} {k : Prog} (hk : PublicControlProg k) :
@@ -140,7 +140,7 @@ private theorem prog_pure_publicStatePreserved_aux (p : Prog) (cs : List CallKin
     simp only [Prog.run, pure, EStateM.pure] at h1 h2
     cases h1; cases h2
     exact ⟨hregs, hrest⟩
-  | setRegs g fp frames k ih =>
+  | setRegs g fp k ih =>
     cases hcalls with
     | setRegs hk =>
       rcases hpub with ⟨hfp, hpk⟩

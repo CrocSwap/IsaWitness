@@ -83,7 +83,7 @@ theorem prog_entryGuardOnly_mem (p : Prog) (cs : List CallKind)
   | done =>
     simp only [Prog.run, pure, EStateM.pure] at hrun
     cases hrun; rfl
-  | setRegs g fp frames k ih =>
+  | setRegs g fp k ih =>
     cases hcalls with
     | setRegs hk =>
       simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get,
@@ -150,7 +150,7 @@ theorem prog_entryGuardOnly_events_safeOn (p : Prog) (cs : List CallKind)
   | done =>
     simp only [Prog.run, pure, EStateM.pure] at hrun
     cases hrun; rfl
-  | setRegs g fp frames k ih =>
+  | setRegs g fp k ih =>
     cases hcalls with
     | setRegs hk =>
       simp only [Prog.run, bind, EStateM.bind, get, getThe, MonadStateOf.get, EStateM.get,

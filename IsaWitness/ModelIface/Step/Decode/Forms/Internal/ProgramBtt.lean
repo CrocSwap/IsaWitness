@@ -98,7 +98,7 @@ by source lemmas for the particular selector or by the model's dedicated interfa
 inductive DecoderProgram : Prog → Prop where
   | done : DecoderProgram .done
   | setRegs {g fp fr k} : PreservesDecodeControls fp →
-      DecoderProgram k → DecoderProgram (.setRegs g fp fr k)
+      DecoderProgram k → DecoderProgram (.setRegs g fp k)
   | bump {site k} : DecoderProgram k → DecoderProgram (.bump site k)
   | skip {sites k} : DecoderProgram k → DecoderProgram (.skip sites k)
   | peek {α} {getter : Regs → α} {k} : (∀ v, DecoderProgram (k v)) →

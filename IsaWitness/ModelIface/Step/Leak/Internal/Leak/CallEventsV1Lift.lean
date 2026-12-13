@@ -82,7 +82,7 @@ abbrev AccFn := ∀ {α : Type}, Regs → Call α → List (Bool × BitVec 64 ×
     `Prog.runWith`). -/
 noncomputable def accLog (H : Handler) (A : AccFn) : Prog → State → List (Bool × BitVec 64 × Nat)
   | .done, _ => []
-  | .setRegs g _ _ k, s => accLog H A k { s with regs := g s s.regs }
+  | .setRegs g _ k, s => accLog H A k { s with regs := g s s.regs }
   | .bump site k, s => accLog H A k (bumpState site s)
   | .skip ks k, s => accLog H A k (skipState (ks s.regs) s)
   | .peek f k, s => accLog H A (k (f s.regs)) s
@@ -109,7 +109,7 @@ def CallBytes (A : AccFn) {α : Type} (c : Call α) (s : State) : Prop :=
     -/
 noncomputable def CallsBytes (A : AccFn) : Prog → State → Prop
   | .done, _ => True
-  | .setRegs g _ _ k, s => CallsBytes A k { s with regs := g s s.regs }
+  | .setRegs g _ k, s => CallsBytes A k { s with regs := g s s.regs }
   | .bump site k, s => CallsBytes A k (bumpState site s)
   | .skip ks k, s => CallsBytes A k (skipState (ks s.regs) s)
   | .peek f k, s => CallsBytes A (k (f s.regs)) s
@@ -197,7 +197,7 @@ theorem prog_callBytes (A : AccFn) (p : Prog) (s : State) (h : CallsBytes A p s)
       subst ht
       exact ⟨EventsPrefix.refl s, by simp [runBytes_self, accLog, accBytes]⟩
     · simp [Prog.runWith] at ht
-  | setRegs g fp frames k ih =>
+  | setRegs g fp k ih =>
     have hk := ih { s with regs := g s s.regs } h
     simp only [Prog.runWith, accLog]
     exact ⟨fun t ht => tr_ok (s' := { s with regs := g s s.regs }) rfl (hk.1 t ht), fun e t ht => tr_err (s' := { s with regs := g s s.regs }) rfl (hk.2 e t ht)⟩

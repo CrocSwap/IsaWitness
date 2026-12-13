@@ -20,7 +20,7 @@ abbrev WriteFnR := ∀ {α : Type}, Regs → Call α → α → List (BitVec 64 
 noncomputable def writeLogR (H : Handler) (W : WriteFnR) : Prog → State → List
     (BitVec 64 × BitVec 8)
   | .done, _ => []
-  | .setRegs g _ _ k, s => writeLogR H W k { s with regs := g s s.regs }
+  | .setRegs g _ k, s => writeLogR H W k { s with regs := g s s.regs }
   | .bump site k, s => writeLogR H W k (bumpState site s)
   | .skip ks k, s => writeLogR H W k (skipState (ks s.regs) s)
   | .peek f k, s => writeLogR H W (k (f s.regs)) s
@@ -48,7 +48,7 @@ def OrderedCut (s : State) (r : EStateM.Result (Sail.Error exception) State Unit
 An abort uses the flat call's result to describe the whole access. -/
 noncomputable def CutCoupled (H : Handler) (A : AccFnR) (W : WriteFnR) : Prog → State → State → Prop
   | .done, _, _ => True
-  | .setRegs g _ _ k, s, f =>
+  | .setRegs g _ k, s, f =>
     MemDoneCut s { s with regs := g s s.regs } [] [] ∧
     CutCoupled H A W k { s with regs := g s s.regs } { f with regs := g f f.regs }
   | .bump site k, s, f =>
