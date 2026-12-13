@@ -1,0 +1,22 @@
+v10_module	replacement (D782 supply, gen_supply.py)
+IsaWitness.Std.Arch.Memory.Defs.MemPlanStmt	IsaWitness.ModelIface.Step.Supply.Arch.Memory.Defs.MemPlanStmt
+IsaWitness.Std.Arch.Memory.Internal.StoreLocal	IsaWitness.ModelIface.Step.Supply.Arch.Memory.Internal.StoreLocal
+IsaWitness.Std.Kit.AddSubExtend.Extend.Defs	IsaWitness.ModelIface.Step.Supply.Kit.AddSubExtend.Extend.Defs
+IsaWitness.Std.Kit.BtiEffects	IsaWitness.ModelIface.Step.Supply.Kit.BtiEffects
+IsaWitness.Std.Kit.FeatureGate	IsaWitness.ModelIface.Step.Supply.Kit.FeatureGate
+IsaWitness.Std.Kit.LoadStore.Ordered	IsaWitness.ModelIface.Step.Supply.Kit.LoadStore.Ordered
+IsaWitness.Std.Kit.LoadStore.Ordered.Defs	IsaWitness.ModelIface.Step.Supply.Kit.LoadStore.Ordered.Defs
+IsaWitness.Std.Kit.LoadStore.SIMDSingleStructure.Defs	IsaWitness.ModelIface.Step.Supply.Kit.LoadStore.SIMDSingleStructure.Defs
+IsaWitness.Std.Kit.LoadStore.SIMDStructureAccess	IsaWitness.ModelIface.Step.Supply.Kit.LoadStore.SIMDStructureAccess
+IsaWitness.Std.Kit.LoadStore.SIMDStructureAccess.Defs	IsaWitness.ModelIface.Step.Supply.Kit.LoadStore.SIMDStructureAccess.Defs
+IsaWitness.Std.Kit.LoadStore.SIMDStructureLane	IsaWitness.ModelIface.Step.Supply.Kit.LoadStore.SIMDStructureLane
+IsaWitness.Std.Kit.Memory.Defs.AccDescAtomicEL0	IsaWitness.ModelIface.Step.Supply.Kit.Memory.Defs.AccDescAtomicEL0
+IsaWitness.Std.Kit.Memory.Defs.Atomic	IsaWitness.ModelIface.Step.Supply.Kit.Memory.Defs.Atomic
+IsaWitness.Std.Kit.Memory.Defs.Exclusive	IsaWitness.ModelIface.Step.Supply.Kit.Memory.Defs.Exclusive
+IsaWitness.Std.Kit.Memory.Defs.MemStep	IsaWitness.ModelIface.Step.Supply.Kit.Memory.Defs.MemStep
+IsaWitness.Std.Kit.ReadyBtiStep	IsaWitness.ModelIface.Step.Supply.Kit.ReadyBtiStep
+IsaWitness.Std.Kit.ReadyBtiStep.Defs	IsaWitness.ModelIface.Step.Supply.Kit.ReadyBtiStep.Defs
+IsaWitness.Std.Kit.SimdReg	IsaWitness.ModelIface.Step.Supply.Kit.SimdReg
+IsaWitness.Std.Model.Agree	IsaWitness.ModelIface.Step.Supply.Model.Agree
+IsaWitness.Std.Model.BtiStep	IsaWitness.ModelIface.Step.Supply.Model.BtiStep
+IsaWitness.Std.Model.BtiStep.Defs	IsaWitness.ModelIface.Step.Supply.Model.BtiStep.Defs

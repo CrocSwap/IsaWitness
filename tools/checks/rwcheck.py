@@ -46,6 +46,8 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
   C10 signed            Release's signed statements match docs/statements/ (via docs/statements/SIGNED-REFSET.tsv,
                         checksums in the signed SHA256SUMS), modulo whitespace and the identifier renames listed in
                         docs/statements/NAMEMAP.tsv (D591); until SIGNED-REFSET.tsv is committed the check reports absent
+  C13 duplicate         (D820) a module the candidate adds or changes declares no fully qualified name that another
+                        module also declares (textual scan: namespaces, _root_, private and anonymous skipped)
   C12 instance          (D602) instances/<chip>/ modules (NAMESPACES kind `instance`) are configuration: literal-data
                         def/abbrev/instance, theorems proved by decide/rfl or by applying an imported generic theorem
                         to names/literals/(by decide), imports only Release.Card, [F] and the package; nothing imports them.
@@ -600,6 +602,7 @@ def static_checks(repo, ref, base, ns_text=None):
             v["C3 thin"].append(f"foundational is {100 * share:.2f}% of {name} ({part} of {total}); limit {100 * THIN_MAX:.0f}%")
     signed_check(repo, ref, tree, found, v, facts)
     instance_check(tree, ns, found, v, facts)
+    duplicate_names(tree, code, locals().get("old"), v, facts)
     generated_static(repo, ref, base, tree, v, facts)
     return v, facts, tree
 
@@ -859,6 +862,68 @@ def model_tooling(tree, tooling):
         if not more:
             return out
         out |= more
+
+
+NAMED_DECL = re.compile(r"^(?:@\[[^\]]*\][ \t]*)*(?:(?:private|protected|public|noncomputable|unsafe|partial|nonrec|"
+                        r"scoped)[ \t]+)*(theorem|lemma|def|abbrev|structure|inductive|class|opaque|axiom|instance|"
+                        r"shim_fact)[ \t]+([^\s:({\[]+)")
+SCOPE = re.compile(r"^(namespace|section|end)(?:[ \t]+([^\s]+))?[ \t]*$")
+
+
+def declared_names(text):
+    """Fully qualified names a module declares, from a textual scan (D820): top-level (unindented) declarations
+    with an explicit name, prefixed by the enclosing `namespace`s; `_root_.` resets the prefix; private
+    declarations (module-local in Lean) and anonymous instances are skipped."""
+    text = re.sub(r"/-.*?-/", "", text, flags=re.S)
+    scopes, out = [], set()
+    for line in text.split("\n"):
+        line = line.split("--")[0].rstrip()
+        if not line or line[0].isspace():
+            continue
+        sc = SCOPE.match(line)
+        if sc:
+            kind, name = sc.groups()
+            if kind == "namespace" and name:
+                scopes.append(("ns", name.split(".")))
+            elif kind == "section":
+                scopes.append(("sec", []))
+            elif scopes:
+                scopes.pop()
+            continue
+        m = NAMED_DECL.match(line)
+        if not m or "private" in re.sub(r"@\[[^\]]*\]", " ", line[:m.start(1)]).split():
+            continue
+        name = m.group(2)
+        if m.group(1) == "instance" and (name.startswith(("(", "[", "{", ":")) or name in {"where", ":="}):
+            continue
+        if name.startswith("_root_."):
+            out.add(name[len("_root_."):])
+        else:
+            out.add(".".join([c for kind, comps in scopes for c in comps] + [name]))
+    return out
+
+
+def duplicate_names(tree, code, old, v, facts):
+    """C13 duplicate (D820, Doug): a module changed or added by the candidate may not declare a fully qualified name
+    that another module of the tree also declares (two such modules fail together in one import closure).
+    Duplicates only among modules unchanged since base are reported as a fact, not a violation."""
+    t0 = time.monotonic()
+    names = {m: declared_names(tree.source(m)) for m in code}
+    owners = collections.defaultdict(set)
+    for m, ns_ in names.items():
+        for n in ns_:
+            owners[n].add(m)
+    changed = {m for m in code if old is None or old.modules.get(m, (None, None))[1] != tree.modules[m][1]}
+    dups = {n: ms for n, ms in owners.items() if len(ms) > 1}
+    bad = sorted((n, ms) for n, ms in dups.items() if ms & changed)
+    for n, ms in bad[:50]:
+        v["C13 duplicate"].append(f"{n}: declared in {', '.join(sorted(ms))}")
+    if len(bad) > 50:
+        v["C13 duplicate"].append(f"... {len(bad) - 50} more duplicated name(s)")
+    facts["duplicate names (C13)"] = (f"{sum(len(x) for x in names.values())} names in {len(code)} modules, "
+                                       f"{len(bad)} duplicated by changed modules, "
+                                       f"{len(dups) - len(bad)} pre-existing among unchanged modules; "
+                                       f"{time.monotonic() - t0:.2f} s")
 
 
 def instance_check(tree, ns, found, v, facts):
@@ -1261,15 +1326,16 @@ def instance_values(worktree, tree, v, facts):
                                        f"{time.monotonic() - t0:.1f} s")
 
 
-def budget_checks(tree, times, v):
-    """C4 and C5 on the import DAG of every built module (code and vendored model)."""
-    mods = sorted(tree.modules)
-    missing = [m for m in mods if m not in times]
-    v["C4 module-time"] += [f"{m}: no recorded build time for its current build key" for m in missing]
-    v["C4 module-time"] += [f"{m}: {times[m]:.1f} s > {MODULE_MAX_S:.0f} s" for m in mods if times.get(m, 0) > MODULE_MAX_S]
-    deps = {m: [d for d, _ in tree.imports[m] if d in tree.modules] for m in mods}
-    cost = {m: times.get(m, 0.0) for m in mods}
-    finish, order, state = {}, [], {}
+# D814 (Doug, rule 4 yes): C5 calibrated to measured wall. Source: the D777 cold re-measure of rewrite 290218e1f0
+# (18:35Z 2026-12-13, land log 290218e1f0-1797186928.log, rows in land-store/times-cold-w7.tsv): lake build wall
+# 800.9 s minus 203.0 s of solo re-times after the build = 597.9 s, against this simulator's 619.19 s on the same
+# cold times (model included) -> factor 597.9 / 619.19 = 0.9656. Re-calibrate after every cold re-measure.
+COLD_WALL_S, COLD_SIM_S = 597.9, 619.19
+COLD_CAL = COLD_WALL_S / COLD_SIM_S
+
+
+def longest_paths(mods, deps, cost):
+    finish, state = {}, {}
     for root in mods:                                    # iterative longest-path (import graphs are acyclic)
         stack = [(root, iter(deps[root]))]
         while stack:
@@ -1286,18 +1352,19 @@ def budget_checks(tree, times, v):
                     break
             else:
                 finish[m] = cost[m] + max((finish[d] for d in deps[m]), default=0.0)
-                order.append(m)
                 stack.pop()
-    critical = max(finish.values(), default=0.0)
-    total = sum(cost.values())
+    return finish
+
+
+def fifo_schedule(mods, deps, cost):
+    """The C5 list schedule: FIFO ready queue on 10 X925 (x1.5) + 10 A725 cores, fast cores first (D579)."""
     users, waiting = collections.defaultdict(list), {m: len(set(deps[m])) for m in mods}
     for m in mods:
         for d in set(deps[m]):
             users[d].append(m)
-    ready = sorted(m for m in mods if waiting[m] == 0)
+    ready = collections.deque(sorted(m for m in mods if waiting[m] == 0))
     running, now, makespan = [], 0.0, 0.0
-    ready = collections.deque(ready)
-    free = [X925_SPEEDUP_MIN] * FAST_CORES + [1.0] * SLOW_CORES      # D579: 10 X925 + 10 A725; fast cores first
+    free = [X925_SPEEDUP_MIN] * FAST_CORES + [1.0] * SLOW_CORES
     while ready or running:
         while ready and free:
             m = ready.popleft()
@@ -1311,9 +1378,29 @@ def budget_checks(tree, times, v):
             waiting[u] -= 1
             if waiting[u] == 0:
                 ready.append(u)
+    return makespan
+
+
+def budget_checks(tree, times, v):
+    """C4 on every built module (code and vendored model). C5 (D814) on our code only: the vendored Sail model is a
+    prebuilt dependency, so the schedule starts with its oleans built (its modules cost 0); the simulated schedule
+    is scaled by COLD_CAL to predict real wall seconds."""
+    mods = sorted(tree.modules)
+    missing = [m for m in mods if m not in times]
+    v["C4 module-time"] += [f"{m}: no recorded build time for its current build key" for m in missing]
+    v["C4 module-time"] += [f"{m}: {times[m]:.1f} s > {MODULE_MAX_S:.0f} s" for m in mods if times.get(m, 0) > MODULE_MAX_S]
+    deps = {m: [d for d, _ in tree.imports[m] if d in tree.modules] for m in mods}
+    cost = {m: times.get(m, 0.0) for m in mods}
+    model = {m for m in mods if tree.kind(m) == "vendored-model"}
+    cost5 = {m: 0.0 if m in model else cost[m] for m in mods}
+    finish = longest_paths(mods, deps, cost5)
+    critical = max(finish.values(), default=0.0)
+    total, model_total = sum(cost5.values()), sum(cost[m] for m in model)
+    sim = fifo_schedule(mods, deps, cost5)
+    makespan = sim * COLD_CAL
     capacity = FAST_CORES * X925_SPEEDUP_MIN + SLOW_CORES
     for name, value in (("critical path (A725)", critical), (f"total / {capacity:g} A725-equivalent cores", total / capacity),
-                        (f"simulated schedule on {FAST_CORES} X925 + {SLOW_CORES} A725 cores", makespan)):
+                        (f"calibrated schedule on {FAST_CORES} X925 + {SLOW_CORES} A725 cores", makespan)):
         if value > COLD_MAX_S:
             v["C5 cold-budget"].append(f"{name} {value:.0f} s > {COLD_MAX_S:.0f} s")
     end = max(finish, key=finish.get) if finish else None
@@ -1322,9 +1409,12 @@ def budget_checks(tree, times, v):
         chain.append(end)
         end = max(deps[end], key=lambda d: finish[d], default=None)
     return {"modules with a time": len(mods) - len(missing), "modules over 60 s": sum(1 for m in mods if cost[m] > MODULE_MAX_S),
-            "slowest module": f"{max(cost.values(), default=0):.1f} s", "total build time": f"{total:.0f} A725 core-s",
-            f"total / {capacity:g} A725-equivalent cores": f"{total / capacity:.0f} s", "critical path": f"{critical:.0f} A725-s over {len(chain)} modules",
-            "simulated cold build": f"{makespan:.0f} s", "upper bound (any greedy schedule)": f"{total / capacity + critical:.0f} s",
+            "slowest module": f"{max(cost.values(), default=0):.1f} s",
+            "total build time": f"{total:.0f} A725 core-s (vendored model, prebuilt for C5: {model_total:.0f} more)",
+            f"total / {capacity:g} A725-equivalent cores": f"{total / capacity:.0f} s",
+            "critical path": f"{critical:.0f} A725-s over {len(chain)} modules",
+            "simulated cold build": f"{makespan:.0f} s (schedule {sim:.0f} s x calibration {COLD_CAL:.4f}, D814)",
+            "upper bound (any greedy schedule)": f"{(total / capacity + critical) * COLD_CAL:.0f} s",
             "critical path head": " <- ".join(chain[:4])}
 
 

@@ -1,0 +1,1 @@
+Signed by Doug, 2026-12-13 19:03Z (boss D819): docs/statements/s4-D808/s4-D808.diff sha256 22224caa112f56c5d9f0bc1ae5d1f6a8a1db569534595bb27d6cacef62ee0b0b (D1 + D2 + H4; approved D808, boss verified).
