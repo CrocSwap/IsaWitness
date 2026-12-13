@@ -905,8 +905,11 @@ private def elaborateInput (mode : FrameMode) (name input projection : Syntax) :
       -- theorem). Either way the generated proof is about the requested action itself and is kernel
       -- checked.
       let rootModule := environment.header.moduleNames[index.toNat]!
+      -- In the rewrite layout the v10 `IsaWitness.Std.*` definitions live in ModelIface modules
+      -- (ModelDefs, Arch, Core.P); they are still imported, so the proof stays about the action.
+      let stdHome := [`IsaWitness.Std, `IsaWitness.ModelIface].any (·.isPrefixOf rootModule)
       unless ((`ArmFull.Functions).isPrefixOf root && (`ArmFull.Fn).isPrefixOf rootModule) ||
-          ((`IsaWitness.Std).isPrefixOf root && (`IsaWitness.Std).isPrefixOf rootModule) do
+          ((`IsaWitness.Std).isPrefixOf root && stdHome) do
         throwError "projection frame: expected an imported frozen model action or standard-library \
             suffix" 
       let actions ← IO.mkRef ({} : Std.HashMap Expr Expr)
