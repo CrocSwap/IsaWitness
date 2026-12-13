@@ -36,6 +36,12 @@ theorem drawsSafe_of_instance {Q : ∀ {α : Type}, IsaWitness.Std.State → Cal
     S3PartTakenCensusV2.S3V2F.drawsSafe_s3_free I.inventory :=
   IsaWitness.Std.Cycle.Proof.S3V2.drawsSafe_of_instance I
 
+/-- Unconditional `S3V2F.framesOk_s3_free` (D882) for any `Forms.Api.Instance`. -/
+theorem framesOk_of_instance {Q : ∀ {α : Type}, IsaWitness.Std.State → Call α → Prop}
+    {V : Prog → Prop} (I : IsaWitness.Forms.Api.Instance Q V) :
+    S3PartTakenCensusV2.S3V2F.framesOk_s3_free I.inventory :=
+  IsaWitness.Std.Cycle.Proof.S3V2.framesOk_of_instance I
+
 /-- `S3V2F.census_enc_v2` bridge from a `Forms.Api.Instance` at `@CensusEncQV2` and
 `ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm`. -/
 theorem census_of_instance
