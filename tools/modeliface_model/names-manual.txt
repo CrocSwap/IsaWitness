@@ -63,3 +63,9 @@ ArmFull.Regs.ref_BitVec_64
 ArmFull.Regs.ref_BitVec_8
 ArmFull.Regs.ref_Bool
 ArmFull.Regs.ref_Int
+ArmFull.Regs.ref_BitVec_32
+ArmFull.Regs.ref_Signal
+# ct-1 06:55Z: Base.Decode BitMasks.length copy (until ModelIface.Decode lands)
+ArmFull.Functions.HighestSetBit
+# ct-1 07:32Z: every Feature constructor (FEAT_*)
+ArmFull.Feature.*

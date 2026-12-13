@@ -3050,3 +3050,4 @@ IsaWitness/ModelIface/Decode/SimdSegments/S15.lean	tools/decode/generate.sh	this
 IsaWitness/ModelIface/Decode/Interface/Facts.lean	tools/decode/generate.sh	this repository (pipeline/decode)	sh tools/decode/generate.sh	active	
 IsaWitness/ModelIface/Decode/Export.lean	tools/decode/generate.sh	this repository (pipeline/decode)	sh tools/decode/generate.sh	active	
 IsaWitness/ModelIface/Decode/Interface/NonInventory.lean	tools/decode/inventory/noninventory.sh	this repository (pipeline/decode); vendored from IsaWitness@c7ccafc tools/gen_noninventory.py	sh tools/decode/inventory/noninventory.sh	active	
+IsaWitness/ModelIface/Core/Interface/Model/Add2.lean	tools/modeliface_model/gen_model.py	this repository (rewrite)	python3 tools/modeliface_model/gen_model.py .	active	
