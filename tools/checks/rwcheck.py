@@ -20,7 +20,7 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
   C3 thin               foundational share <= 10% on each of: lines, non-whitespace characters, declarations.
                         Everything but the vendored Sail model counts, our own generated files included (D531)
   C6 line-length        no line of any module is longer than 100 characters, except a line that is only
-                        indentation and one identifier token (D615)
+                        indentation and one identifier token too long to fit at indentation 8 (D615/D616)
   C7 foundational-rfl   a foundational module holds no theorem, lemma or example whose proof is not `rfl`; no
                         definition in it contains a tactic proof or names a theorem proved by more than rfl (D589)
                         (export modules [X] are not foundational and may hold proofs)
@@ -464,10 +464,16 @@ def sha256_manifest(tree_files, blob_text, prefix, manifest):
 ONE_IDENT = re.compile(r"\s*(?:«[^»\n]*»|[^\W\d][\w'!?₀-₉ₐ-ₜ]*)(?:\.(?:«[^»\n]*»|[^\W\d][\w'!?₀-₉ₐ-ₜ]*|\d+))*\s*")
 
 
+IDENT_INDENT = 8                                    # D616: the indentation an exempt identifier line may assume
+
+
 def too_long(line):
-    """C6: over 100 characters, unless the line is only indentation and one identifier token (D615: Lean cannot
-    break an identifier, and some vendored model names are longer than 100 characters)."""
-    return len(line) > LINE_MAX and not ONE_IDENT.fullmatch(line)
+    """C6: over 100 characters, unless the line is only indentation and one identifier token AND the identifier
+    itself makes it too long (D615/D616: Lean cannot break an identifier; some vendored model names exceed 100
+    characters): it would still exceed 100 at an indentation of 8. Deep indentation before a short name fails."""
+    if len(line) <= LINE_MAX:
+        return False
+    return not (ONE_IDENT.fullmatch(line) and len(line.strip()) + IDENT_INDENT > LINE_MAX)
 
 
 def static_checks(repo, ref, base, ns_text=None):
