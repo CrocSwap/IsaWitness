@@ -4,6 +4,9 @@ Copyright (c) 2026 IsaWitness contributors. Licensed under the Apache License, V
 module
 public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Core.P.Model.LocFrame.CaseTactic
+public import IsaWitness.ModelIface.Core.P.Model.LocFrame.PState.Part0
+public import IsaWitness.ModelIface.Core.P.Model.LocFrame.PState.Part1
+public import IsaWitness.ModelIface.Core.P.Model.LocFrame.PState.Part2
 
 @[expose] public noncomputable section
 
@@ -16,6 +19,34 @@ namespace IsaWitness.Std
 
 theorem pstate_frame (f : PField) (m : Loc) (h : (Loc.pstate f).overlaps m = false) (src dst : Regs) :
     m.copy dst ((Loc.pstate f).copy src dst) = (Loc.pstate f).copy src dst := by
-  cases f <;> cases m <;> frame_case
+  cases f
+  · exact pstate_frame_c00 m h src dst
+  · exact pstate_frame_c01 m h src dst
+  · exact pstate_frame_c02 m h src dst
+  · exact pstate_frame_c03 m h src dst
+  · exact pstate_frame_c04 m h src dst
+  · exact pstate_frame_c05 m h src dst
+  · exact pstate_frame_c06 m h src dst
+  · exact pstate_frame_c07 m h src dst
+  · exact pstate_frame_c08 m h src dst
+  · exact pstate_frame_c09 m h src dst
+  · exact pstate_frame_c10 m h src dst
+  · exact pstate_frame_c11 m h src dst
+  · exact pstate_frame_c12 m h src dst
+  · exact pstate_frame_c13 m h src dst
+  · exact pstate_frame_c14 m h src dst
+  · exact pstate_frame_c15 m h src dst
+  · exact pstate_frame_c16 m h src dst
+  · exact pstate_frame_c17 m h src dst
+  · exact pstate_frame_c18 m h src dst
+  · exact pstate_frame_c19 m h src dst
+  · exact pstate_frame_c20 m h src dst
+  · exact pstate_frame_c21 m h src dst
+  · exact pstate_frame_c22 m h src dst
+  · exact pstate_frame_c23 m h src dst
+  · exact pstate_frame_c24 m h src dst
+  · exact pstate_frame_c25 m h src dst
+  · exact pstate_frame_c26 m h src dst
+  · exact pstate_frame_c27 m h src dst
 
 end IsaWitness.Std
