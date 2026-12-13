@@ -155,6 +155,7 @@ public import IsaWitness.ModelIface.Arch.LoadStore.Pair
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreCross
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StoreLocal
 public import IsaWitness.ModelIface.Arch.Memory.Internal.StorePair
+public import IsaWitness.ModelIface.Arch.Memory.Internal.UserSysFootprint.DcZva
 public import IsaWitness.ModelIface.Arch.Memory.Internal.Atomic
 public import IsaWitness.ModelIface.Arch.Memory.Internal.ExclusivePayload
 public import IsaWitness.ModelIface.Arch.Memory.Internal.LoadRead2
