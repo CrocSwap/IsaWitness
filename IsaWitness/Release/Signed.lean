@@ -50,6 +50,7 @@ theorem card_of_exports
     [IsaWitness.ModelIface.Step.StepFacts]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Frames.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Open]
+    [IsaWitness.ModelIface.Arch.Fetch.Internal.Receipt.Lo32.Open]
     [IsaWitness.ModelIface.Arch.Fetch.Internal.S4Mapped.Facts]
     (s3 : S3CardV2 @LandScopeQ357S)
     (s7c : s7_decoder_coverage_stmt)
