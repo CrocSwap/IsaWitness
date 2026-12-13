@@ -142,22 +142,28 @@ meta partial def walkReplay (as : Array Syntax) (g : MVarId) (script : IO.Ref (L
   for g' in gs do out := out ++ (← walkReplay as g' script fast)
   return out
 
-/-- Records on the main goal and returns the script and the goals left open. Fails when the
-proof term built so far mentions `sorryAx`. -/
+/-- Records on every open goal in order, as `all_goals` would (one script, the goals' walks
+concatenated), and returns the script and the goals left open. Fails when a proof term built so
+far mentions `sorryAx`. -/
 meta def record (as : Array Syntax) (stuck : OnStuck) : TacticM (Array Nat × List MVarId) := do
-  let g ← getMainGoal
+  let gs0 ← getUnsolvedGoals
+  if gs0.isEmpty then throwError "replay record: no goals"
   let rec ← IO.mkRef #[]
-  let gs ← walkRecord as stuck g rec
-  if (← instantiateMVars (mkMVar g)).hasSorry then throwError "replay record: proof uses sorry"
-  return (← rec.get, gs)
+  let mut out := []
+  for g in gs0 do out := out ++ (← walkRecord as stuck g rec)
+  for g in gs0 do
+    if (← instantiateMVars (mkMVar g)).hasSorry then throwError "replay record: proof uses sorry"
+  return (← rec.get, out)
 
-/-- Replays `script` on the main goal; fails unless the script is used up exactly. -/
+/-- Replays `script` on every open goal in order (as `record` walked them); fails unless the
+script is used up exactly. -/
 meta def replay (as : Array Syntax) (script : List Nat) (fast : Array FastRule := #[]) :
     TacticM (List MVarId) := do
   let r ← IO.mkRef script
-  let gs ← walkReplay as (← getMainGoal) r fast
+  let mut out := []
+  for g in ← getUnsolvedGoals do out := out ++ (← walkReplay as g r fast)
   unless (← r.get).isEmpty do throwError "replay: script longer than the proof"
-  return gs
+  return out
 
 /-- The script as the literal `replay_first` takes. -/
 meta def scriptLit (ks : Array Nat) : String :=
