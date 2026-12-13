@@ -7,7 +7,7 @@ public import IsaWitness.ModelIface.Core.Interface.Roots
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryIesb
 public import IsaWitness.ModelIface.Arch.Exception.Internal.RestoreCompose
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EntryFps
-import all IsaWitness.ModelIface.Arch.Exception.Internal.Entry
+import IsaWitness.ModelIface.Arch.Exception.Internal.Entry
 public import IsaWitness.ModelIface.Arch.Exception.Internal.RdFrames
 public import IsaWitness.ModelIface.Arch.Exception.Internal.PostValuesEarly
 public import IsaWitness.ModelIface.Arch.Exception.Internal.BranchAddrCongr
@@ -17,7 +17,7 @@ public import IsaWitness.ModelIface.Arch.Exception.Internal.EsrTrace
 public import IsaWitness.ModelIface.Arch.Exception.Internal.EcCongr
 import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.Agree
 import IsaWitness.ModelIface.Core.Interface.ModelFacts.Model.SimdAccess
-import all IsaWitness.ModelIface.Arch.Exception.Internal.SpsrValues
+import IsaWitness.ModelIface.Arch.Exception.Internal.SpsrValues
 public import IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames
 public import IsaWitness.Cycle.Interface.S3.Calls
 
