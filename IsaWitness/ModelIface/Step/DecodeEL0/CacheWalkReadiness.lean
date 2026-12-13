@@ -249,7 +249,8 @@ theorem fullTranslate_execReady (va : BitVec 64) (acc : AccessDescriptor) (align
 while accessing an unbacked translation descriptor. -/
 theorem fullTranslate_outcome (va : BitVec 64) (acc : AccessDescriptor) (aligned : Bool)
     (s : State) (phase : CycleExecReady s) : DecoderOutcome (AArch64_FullTranslate va acc aligned) s
-        := by
+        :=
+      by
   have ready := fullTranslate_execReady va acc aligned s phase
   have clean := fullTranslate_noUser va acc aligned
   refine ⟨fun b t actual => clean s (.Error_SError b) t actual, ?_, ?_⟩

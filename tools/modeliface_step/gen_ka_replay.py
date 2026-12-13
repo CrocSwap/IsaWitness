@@ -293,6 +293,54 @@ def wrap_line(line):
     if body.startswith("/--"):
         k = line.rfind(" ", ind + 4, R.LINE_MAX + 1)
         return [line[:k]] + wrap_line(" " * (ind + 4) + line[k + 1:])
+    # match arms: two `| pat => ..` arms on one line -> the second on its own line, same column
+    if body.startswith("| "):
+        d, ks = 0, []
+        for i in range(ind + 2, len(line) - 3):
+            d += line[i] in "([{⟨"
+            d -= line[i] in ")]}⟩"
+            if d == 0 and line.startswith(" | ``", i):
+                ks.append(i)
+        if ks:
+            return wrap_line(line[:ks[0]]) + wrap_line(" " * ind + line[ks[0] + 1:])
+    # `first | a | b` on one line -> `first`, then one `| a` per line, all at one column (the position
+    # `first` takes for its alternatives is that of the first `|`)
+    k = line.find("first | ")
+    if k > 0 and line[:k].count('"') % 2 == 0:
+        parts = [p.strip() for p in split_top(line[k + len("first "):])]
+        if parts[0] == "" and len(parts) > 2:
+            col = ind + 4
+            return wrap_line(line[:k + len("first")]) + [l for p in parts[1:] for l in wrap_line(" " * col + "| " + p)]
+    # a first alternative `| (t1; t2; ..)`: break after a `;` inside it, continuing at t1's column
+    m = re.match(r"(\s*\| \()", line)
+    if m:
+        col = m.end()
+        d, ks = 0, []
+        for i in range(col, min(len(line) - 1, R.LINE_MAX)):
+            d += line[i] in "([{⟨"
+            d -= line[i] in ")]}⟩"
+            if d == 0 and line[i:i + 2] == "; ":
+                ks.append(i)
+        if ks:
+            return [line[:ks[-1] + 1]] + wrap_line(" " * col + line[ks[-1] + 2:])
+    # one long match arm `| pat => rhs`: rhs on its own line
+    if body.startswith("| ``"):
+        d = 0
+        for i in range(ind + 2, len(line) - 4):
+            d += line[i] in "([{⟨"
+            d -= line[i] in ")]}⟩"
+            if d == 0 and line.startswith(" => ", i):
+                return [line[:i + 3]] + wrap_line(" " * (ind + 4) + line[i + 4:])
+    # a first alternative `| refine/exact t a b ..`: break between t's arguments, right of the tactic
+    m = re.match(r"(\s*)\| (refine|exact|apply) ", line)
+    if m:
+        ks = [k for k in depth_breaks(line, m.end()) if m.end() + 8 < k <= R.LINE_MAX]
+        if ks:
+            return [line[:ks[-1]]] + wrap_line(" " * (len(m.group(1)) + 6) + line[ks[-1] + 1:])
+    # `.. : T := t` on one line: t on its own line
+    k = line.find(" := ")
+    if k > ind and line[:k].count("(") == line[:k].count(")") and len(line) - k - 4 + ind + 2 <= R.LINE_MAX:
+        return wrap_line(line[:k + 3]) + [" " * (ind + 2) + line[k + 4:]]
     # a string literal crossing the limit: a string gap (`\` at the line end; the next line's leading
     # whitespace is not part of the string) after a comma inside it
     q = line.find('"')
@@ -340,7 +388,7 @@ def wrap_line(line):
     for m in reversed(list(re.finditer(r"\[", line[:R.LINE_MAX]))):
         b = m.start()
         k = line.rfind(", ", b, R.LINE_MAX - 1)
-        if k > b and "]" not in line[b:k]:
+        if k > b and "]" not in line[b:k] and b < 60:
             return [line[:k + 1]] + wrap_line(" " * (b + 1) + line[k + 2:])
     # `simpa [..] using e` / `simp .. using`: `using e` on its own line (read as part of the tactic)
     k = line.rfind(" using ")
@@ -369,9 +417,13 @@ def wrap_line(line):
         ks = [k for k in depth_breaks(line, start) if ind + 8 < k <= R.LINE_MAX]
         if ks:
             return [line[:ks[-1]]] + wrap_line(" " * (ind + 4) + line[ks[-1] + 1:])
+    # `.. => do rest`: the do block on its own line, right of the line's start
+    k = line.rfind(" do ", 0, R.LINE_MAX)
+    if k > ind and len(line) - k - 4 + ind + 4 <= R.LINE_MAX:
+        return [line[:k + 3]] + wrap_line(" " * (ind + 4) + line[k + 4:])
     # inside parentheses (read without position checks; not braces: a structure instance checks):
     # break at a space of the outermost group crossing the limit, continuation one right of its `(`
-    for b in (i for i, c in enumerate(line[:R.LINE_MAX]) if c == "("):
+    for b in (i for i, c in enumerate(line[:60]) if c == "("):
         try:
             e = balanced_end(line, b)
         except ValueError:

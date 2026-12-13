@@ -321,7 +321,7 @@ theorem pmu_ready (s : State) (h : StepReady s) (ev : BitVec 16) :
 
 private theorem spePre_ready_config (s : State) (h : StepReady s) :
     ∃ t, SPEPreExecution () s = .ok () t ∧ StepReady t ∧ cycleConfig t.regs = cycleConfig s.regs :=
-        by
+      by
   obtain ⟨t, result, mem, tags, events, _, regs⟩ := Debug.Off.spePre_quiet s h.off
   have debug := success_projection readinessDebug _ (spePre_readinessDebug ()) s t () result
   exact ⟨t, result, ready_and_config_of_quiet h mem tags events regs debug⟩
@@ -349,7 +349,8 @@ theorem midFlags_ready (s : State) (h : StepReady s) : StepReady (midFlags s) :=
 theorem recordInstr_ready (s : State) (enc : __InstrEnc) (opcode : BitVec 32) (cond : BitVec 4)
     (h : StepReady s) : StepReady (recordInstr s enc opcode cond) := by
   have same : W bookkeepingReg (recordInstr s enc opcode cond).regs s = recordInstr s enc opcode
-      cond := by
+      cond :=
+    by
     simp [W, bookkeepingReg, recordInstr, Register.__currentCond, Register.__ThisInstr,
           Register.__ThisInstrEnc,
       Regs.ref_BitVec_4, Regs.ref_BitVec_32, LocAlg.regmap_set_self]
@@ -390,7 +391,7 @@ theorem defaultCond_ready (s : State) (enc : __InstrEnc) (h : StepReady s) :
 /-- The full setup between fetch and decode succeeds and keeps instruction readiness. -/
 theorem userMid_ready_config (s : State) (enc : __InstrEnc) (opcode : BitVec 32) (h : StepReady s) :
     ∃ t, userMid enc opcode s = .ok () t ∧ StepReady t ∧ cycleConfig t.regs = cycleConfig s.regs :=
-        by
+      by
   have emulator : __CheckForEmulatorTermination enc opcode s = .ok () s := by
     have off : (readReg Register.__emulator_termination_opcode : SailM (Option (BitVec 32))) s =
         .ok none s := by
@@ -399,8 +400,8 @@ theorem userMid_ready_config (s : State) (enc : __InstrEnc) (opcode : BitVec 32)
     simp only [__CheckForEmulatorTermination, bind, EStateM.bind, off, pure, EStateM.pure]
   obtain ⟨a, pmu, ha, configA⟩ := pmu_ready_config s h PMU_EVENT_INST_SPEC
   obtain ⟨cond, b, condition, hb, regsB⟩ := defaultCond_ready (midFlags a) enc (midFlags_ready a ha)
-  obtain ⟨t, spe, ht, configT⟩ := spePre_ready_config (recordInstr b enc opcode cond)
-      (recordInstr_ready b enc opcode cond hb)
+  obtain ⟨t, spe, ht, configT⟩ :=
+    spePre_ready_config (recordInstr b enc opcode cond) (recordInstr_ready b enc opcode cond hb)
   have configRecord : cycleConfig (recordInstr b enc opcode cond).regs = cycleConfig b.regs := rfl
   have configFlags : cycleConfig (midFlags a).regs = cycleConfig a.regs := rfl
   have configB := (congrArg cycleConfig regsB).trans configFlags
@@ -411,7 +412,7 @@ theorem userMid_ready_config (s : State) (enc : __InstrEnc) (opcode : BitVec 32)
     __SetThisInstrDetails enc opcode c >>= fun _ => SPEPreExecution ()) (midFlags a)) = _
   simp only [bind, EStateM.bind, condition]
   have details : __SetThisInstrDetails enc opcode cond b = .ok () (recordInstr b enc opcode cond) :=
-      rfl
+    rfl
   rw [details]
   exact spe
 
@@ -442,7 +443,8 @@ theorem fetch_success_ready_config (s : State) (ready : StepReady s) (scope : Fe
 theorem fetch_success_ready (s : State) (ready : StepReady s) (scope : FetchScope s)
     (w : BitVec 32) (word : fetchWord? s s.regs._PC = some w) :
     ∃ t, (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, w) t ∧
-        StepReady t := by
+        StepReady t :=
+      by
   obtain ⟨t, result, step, _⟩ := fetch_success_ready_config s ready scope w word
   exact ⟨t, result, step⟩
 

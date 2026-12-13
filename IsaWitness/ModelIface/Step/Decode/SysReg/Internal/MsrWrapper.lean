@@ -78,7 +78,7 @@ theorem KAAuto.ArmFull.Functions.AArch64_AutoGen_SysRegWrite
     (el : BitVec 2) (op0 : BitVec 2) (op1 : BitVec 3) (CRn : BitVec 4) (op2 : BitVec 3)
     (CRm : BitVec 4) (t : Int) :
     KeepsA64EL0 (_root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite el op0 op1 CRn op2 CRm t) :=
-        by
+      by
   unfold _root_.ArmFull.Functions.AArch64_AutoGen_SysRegWrite
   ka_replay_with [] []
 

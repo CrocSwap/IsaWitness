@@ -439,7 +439,8 @@ theorem AArch64_ImpDefSysRegWrite : ∀ op0 op1 crn crm op2 t,
 
 theorem AArch64_UnallocatedSysRegAccess : ∀ op0 op1 crn op2 crm r t,
     KeepsA64EL0 (_root_.ArmFull.Functions.AArch64_UnallocatedSysRegAccess op0 op1 crn op2 crm r t)
-        := by
+        :=
+      by
   intro op0 op1 crn op2 crm r t
   unfold _root_.ArmFull.Functions.AArch64_UnallocatedSysRegAccess
   ka_replay_with [] []

@@ -637,7 +637,8 @@ private theorem pipeViewFields (s : State) :
 write_keep PipeKeep : pipeRegister
 
 theorem _root_.IsaWitness.Std.UserView.CyclePrefix.PipeAuto.ArmFull.Functions.Halted (u : Unit) :
-    PipeKeep (Halted u) := by
+    PipeKeep (Halted u) :=
+  by
   cases u
   refine (PipeKeep.iff _).2 (WKeep.of_eq _ _ fun _ s => ?_)
   rw [Exception.halted_run, Exception.halted_run]

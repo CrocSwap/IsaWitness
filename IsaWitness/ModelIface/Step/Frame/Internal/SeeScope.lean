@@ -27,8 +27,8 @@ public section
 A decoder writes `SEE` and advances the oracle counters before it runs an execute body. Nothing that
 translation, the debug/profiling-off premise or the memory premises read depends on `SEE`. So
 `InScope`, `Debug.Off`, `MemPremises` and the endianness answer carry over from the decoder input to
-the decode-prefix state `bumpsState ks {s with regs := Register.SEE.set see s.regs}` at which a
-    form's
+the decode-prefix state `bumpsState ks {s with regs :=
+  Register.SEE.set see s.regs}` at which a form's
 execute body, and its memory access, run. This follows `CycleAddress`, which does the same for
 the fetch prelude's step-advance flags. -/
 
@@ -531,18 +531,21 @@ write_keep SeeKeep : Register.SEE
 #prop_gen ArmFull.Functions.AArch64_S1TTBR SeeKeep SeeAuto by wk_replay SeeKeep SeeAuto
 #prop_gen ArmFull.Functions.Have52BitPAExt SeeKeep SeeAuto by wk_replay SeeKeep SeeAuto
 #prop_gen ArmFull.Functions.AArch64_PAMax SeeKeep SeeAuto by wk_replay SeeKeep SeeAuto <;>
-  first | exact LocAlg.regmap_set_comm _ (by decide) _ _ | exact (LocAlg.regmap_set_comm _
-                                                                  (by decide) _ _).symm
+  first
+      | exact LocAlg.regmap_set_comm _ (by decide) _ _
+      | exact (LocAlg.regmap_set_comm _ (by decide) _ _).symm
 #prop_gen ArmFull.Functions.AArch64_PhysicalAddressSize SeeKeep SeeAuto
     by wk_replay SeeKeep SeeAuto <;>
-  first | exact LocAlg.regmap_set_comm _ (by decide) _ _ | exact (LocAlg.regmap_set_comm _
-                                                                  (by decide) _ _).symm
+  first
+      | exact LocAlg.regmap_set_comm _ (by decide) _ _
+      | exact (LocAlg.regmap_set_comm _ (by decide) _ _).symm
 #prop_gen ArmFull.Functions.AArch64_S1DCacheEnabled SeeKeep SeeAuto by wk_replay SeeKeep SeeAuto
 #prop_gen ArmFull.Functions.AArch64_S1ICacheEnabled SeeKeep SeeAuto by wk_replay SeeKeep SeeAuto
 #prop_gen ArmFull.Functions.__IMPDEF_boolean SeeKeep SeeAuto by wk_replay SeeKeep SeeAuto
 #prop_gen ArmFull.Functions.AArch64_BlocknTFaults SeeKeep SeeAuto by wk_replay SeeKeep SeeAuto <;>
-  first | exact LocAlg.regmap_set_comm _ (by decide) _ _ | exact (LocAlg.regmap_set_comm _
-                                                                  (by decide) _ _).symm
+  first
+      | exact LocAlg.regmap_set_comm _ (by decide) _ _
+      | exact (LocAlg.regmap_set_comm _ (by decide) _ _).symm
 #prop_gen ArmFull.Functions.AArch64_GenerateDebugExceptions SeeKeep SeeAuto
     by wk_replay SeeKeep SeeAuto
 #prop_gen ArmFull.Functions.HaltOnBreakpointOrWatchpoint SeeKeep SeeAuto
