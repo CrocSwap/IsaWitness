@@ -221,7 +221,8 @@ theorem scope_cut [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
       exact b.debugQuiet
     descMem := b.descMem }
 
-private theorem fetch_cut_of_scope [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] (equiv : TranslateEquiv)
+private theorem fetch_cut_of_scope
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] (equiv : TranslateEquiv)
     (s : State) (sc : FetchScope s) (word : BitVec 32)
     (view : fetchWord? s s.regs._PC = some word) :
     ∃ (t : State) (c : Cfg) (pa : Nat) (u : Option LeafUpdate),
@@ -288,12 +289,15 @@ private theorem fetch_cut_of_scope [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.F
 
 /-- The successful A64 fetch producer follows from the translation equivalence.
 The fetch's register writes and the selected leaf store are exact. -/
-theorem fetchProducer_of_translateEquiv [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] (equiv : TranslateEquiv) : FetchProducer := by
+theorem fetchProducer_of_translateEquiv
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
+    (equiv : TranslateEquiv) : FetchProducer := by
   intro s scope word view
   exact fetch_cut_of_scope equiv s scope word view
 
 /-- The scoped A64 fetch producer for the frozen Sail model. -/
-theorem fetchProducer [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] : FetchProducer :=
+theorem fetchProducer
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] : FetchProducer :=
   fetchProducer_of_translateEquiv Translate.Proof.translateEquiv
 
 /-- A successful fetch preserves EL0 data bytes at addresses satisfying the leaf-store locality
@@ -314,7 +318,9 @@ theorem fetch_projMem [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Ope
   exact projMem_fetch_update config mem locality
 
 /-- The successful fetch returns the projected word and records its defined guarded-page bit. -/
-theorem fetch_word_and_guarded [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] (equiv : TranslateEquiv) {s : State} (scope : FetchScope s)
+theorem fetch_word_and_guarded
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
+    (equiv : TranslateEquiv) {s : State} (scope : FetchScope s)
     {word : BitVec 32} (view : fetchWord? s s.regs._PC = some word) :
     ∃ t, (__FetchInstr s.regs._PC : SailM (__InstrEnc × BitVec 32)) s = .ok (.__A64, word) t ∧
       el0FetchGuarded? s s.regs._PC = some (Register.InGuardedPage.get t.regs) := by
@@ -374,7 +380,9 @@ private theorem leafBase_btt (acc : AccessDescriptor) (result : Result) (s : Sta
 set_option maxHeartbeats 2000000 in
 /-- The faulting fetch preserves AArch64 mode and the branch type up to
 the model's routed exception entry. -/
-theorem fetch_abort_handoff_framed [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] (s : State) (scope : FetchScope s) (c : Cfg)
+theorem fetch_abort_handoff_framed
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
+    (s : State) (scope : FetchScope s) (c : Cfg)
     (config : cfgAt s s.regs._PC = some c)
     (allFaults : ∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
       ∃ kind level, alt.outcome = .fault kind level)
@@ -459,7 +467,9 @@ theorem fetch_abort_handoff_framed [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.F
 set_option maxHeartbeats 2000000 in
 /-- When the instruction translation selects a fault, the actual fetch hands
 that record to exception entry at the model's routed level. -/
-theorem fetch_abort_handoff [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open] (s : State) (scope : FetchScope s) (c : Cfg)
+theorem fetch_abort_handoff
+    [IsaWitness.ModelIface.Arch.ArchFacts.Fetch.FetchCongr.Open]
+    (s : State) (scope : FetchScope s) (c : Cfg)
     (config : cfgAt s s.regs._PC = some c)
     (allFaults : ∀ alt ∈ (translate c (memOf s) fetchAccess s.regs._PC).alts,
       ∃ kind level, alt.outcome = .fault kind level)

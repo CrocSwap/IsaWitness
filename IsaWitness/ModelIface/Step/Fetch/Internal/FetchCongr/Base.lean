@@ -12,7 +12,8 @@ public import IsaWitness.ModelIface.Step.Shims
 @[expose] public section
 variable [IsaWitness.ModelIface.Step.StepFacts]
 
-/-! v10 `UserView.Fetch.Internal.FetchCongr` (D854 port, surge-program-a): `runVal_write` and the `BtypeKeep`/`StepKeep` write-keep predicates; the
+/-! v10 `UserView.Fetch.Internal.FetchCongr` (D854 port, surge-program-a): `runVal_write` and the
+`BtypeKeep`/`StepKeep` write-keep predicates; the
 `cfgAt` lemmas are `Fetch.FetchControl.Facts` fields (generated closures run past the 20 s cap). -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
