@@ -9,8 +9,8 @@ port of v10's signed-root cones (D621), 1,252 modules. UserView keeps only its [
 - Owners: `surge-program-a` owns the 382 row/propGen modules (D691) plus `Step.Projection.Internal.RowReplay`.
   l6-2 owns everything else. Nobody edits a module they don't own.
 - Methods (measured, see ~/fleet/sprint/rewrite/userview-F.md "Step build recipe"):
-  - `replay_named`: Core.Tools.Replay by-name scripts with checked-in `#replay_table`s. The record run is the
-    generator step (C11).
+  - `replay_named`: Core.Tools.Replay by-name scripts with checked-in `#replay_table`s. The record run is a port step;
+    the tables land as ordinary source (D713: no GENERATORS rows for port output).
   - `frame: shared-root dedup + alias` (D677): each eventsObs callee root is proved once and cited via
     `isawitness.sourceFrame.projectionFacts`.
   - `frame: FrameFacts citation` (D664): `preserves_of_agree` / `successPreserves_of_agree` from

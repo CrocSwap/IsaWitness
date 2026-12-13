@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut declarations out of v10 modules into Step private modules (D696/D698 LeakFacts proofs; C11 generator).
+"""Cut declarations out of v10 modules into Step private modules (D696/D698 LeakFacts proofs; D706 Step.Interface.Ready). PORT SCRIPT (D713): output is ordinary source; retires after the land.
 
 Input tools/modeliface_step/cut.tsv: v10_module, step_module, targets (comma-separated short decl names).
 For each row: the target declarations plus every declaration of the same v10 module they reach (identifier

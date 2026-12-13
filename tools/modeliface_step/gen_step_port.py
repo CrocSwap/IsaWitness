@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate IsaWitness/ModelIface/Step from the v10 sources (D612/D621/D693/D694; C11 generator).
+"""Generate IsaWitness/ModelIface/Step from the v10 sources (D612/D621/D693/D694). PORT SCRIPT (D713): its output lands as ordinary source, with no GENERATORS row; after the land the Step files are edited directly and this script retires.
 
 Inputs (all checked in under tools/modeliface_step/):
   PORTMAP.tsv      v10_module, step_module, owner, method, v10_R6s, note   (IsaWitness/ModelIface/Step/PORTMAP.tsv)
@@ -29,7 +29,7 @@ Per ported module (owner l6-2 by default; --owner to select):
 omit.tsv is recorded: compile the generated modules, then `--record LOG..` turns Lean's "automatically included
 section variable(s) unused in theorem" warnings (file:line) into rows; regenerate and repeat until no warning is
 left (omitting a lemma can make its users fact-free). As with
-#replay_table, the check is that regenerating from the checked-in table is byte-identical and compiles warning-free.
+#replay_table; the requirement is only that the landed files compile warning-free (D713: no regen check).
 Generated besides: Step/Shims.lean (class StepFacts holding the umbrella classes; one `shim_fact` per shims.tsv row).
 Deterministic: modules in PORTMAP order, files written only when content changes.
 """
