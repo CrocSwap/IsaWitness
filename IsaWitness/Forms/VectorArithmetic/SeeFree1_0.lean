@@ -2,7 +2,7 @@ module
 public import IsaWitness.Forms.VectorArithmetic.Table1
 
 /-! See-free raise kinds of the forms in `IsaWitness.Forms.VectorArithmetic.Table1` (gen_seefree.py): the `hk` premise of
-Cycle `CensusSee.form_seeFree` (`seeFreeKinds = [.undefined, .exceptionTaken, .unpredictable]`).
+Cycle `CensusSee.form_seeFree` (its `seeFreeKinds`).
 -/
 
 set_option autoImplicit false
