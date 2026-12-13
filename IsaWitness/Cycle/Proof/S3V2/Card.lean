@@ -22,6 +22,7 @@ variable [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 variable [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts]
 variable [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts]
+variable [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts]
 variable {canon : InventoryWitnesses} [IsaWitness.Cycle.Proof.S3V2Top.Facts canon]
 
 /-- **Thin S3 V2 (D849 CP3)** at the signed scope, from the OPEN classes. -/

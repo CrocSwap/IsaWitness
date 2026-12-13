@@ -17,6 +17,7 @@ import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchIllegalState
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.EntryCtx
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchAbortCut
 import IsaWitness.ModelIface.Arch.Fetch.Internal.S4Proofs.FetchTagsChoice
+import IsaWitness.ModelIface.Arch.Fetch.Internal.FetchCongr.Instance
 public import IsaWitness.ModelIface.Core.Interface.ModelFactsAdd.PairReads
 public import IsaWitness.ModelIface.Arch.Interface.Open.FetchCongr
 public import IsaWitness.ModelIface.Arch.Interface.Open.EntryLivenessFetchKind
@@ -40,10 +41,14 @@ variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 open IsaWitness.ModelIface.Arch.Fetch.Internal IsaWitness.ModelIface.Arch.ArchFacts
 open IsaWitness.Std.UserView.S4Proofs
 
+/-- D899: `FetchCongr.Open` discharged from `FetchKeep` + landed `IgpCongr`. -/
+instance fetchCongrOpen : Fetch.FetchCongr.Open :=
+  IsaWitness.Std.UserView.FetchCongrProof.instFetchCongrOpen
+
 /-- D847: `S4Frames.Facts` from its OPEN part plus the proved fields. -/
 instance s4FramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Exception.EntryAbortRoute.Facts]
     [IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
-    [Exception.EntryLivenessFetchKind.Open] [Fetch.FetchCongr.Open] :
+    [Exception.EntryLivenessFetchKind.Open] :
     S4Frames.Facts where
   takeException_el0_taken_fetchKind :=
     Exception.EntryLivenessFetchKind.Open.takeException_el0_taken_fetchKind
@@ -59,7 +64,7 @@ instance s4FramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Exception.EntryAb
   haltedAt_of_off := HaltedOff.haltedAt_of_off
 
 /-- D847/D869: `S4ExcFrames.Facts`, every field proved (Lo32 and FetchCongr OPEN). -/
-instance s4ExcFramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Fetch.FetchCongr.Open]
+instance s4ExcFramesFacts [IsaWitness.ModelIface.Step.StepFacts]
     [Receipt.Lo32.Open] :
     S4ExcFrames.Facts where
   receipt_transport := IsaWitness.Std.Exception.Iesb.receipt_transport

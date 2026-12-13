@@ -87,6 +87,7 @@ public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.PreEq
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreAlg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreCompose
+public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.RestoreComposeMono
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Run
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg
 public import IsaWitness.ModelIface.Arch.Interface.ArchFacts.Exception.Internal.Seg4Split
@@ -443,6 +444,7 @@ variable [IsaWitness.Cycle.Proof.S3V2Top.Leaves]
 variable [IsaWitness.ModelIface.ModelFacts.ForArch]
 variable [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreAlg.Facts]
 variable [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts]
+variable [IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts]
 
 namespace IsaWitness.Std.Exception
 open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
@@ -458,6 +460,14 @@ private theorem restore_perm {A B : List Loc} (hp : A.Perm B) (hA : A.Pairwise D
   IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreCompose.Facts.restore_perm
     hp hA a r
 end IsaWitness.Std.Exception
+
+namespace IsaWitness.Std.Cycle.Proof
+open IsaWitness.Std IsaWitness.Std.UserView.LocAlg
+private theorem restore_frame_mono {A B : Footprint} (h : A ⊆ B) {a b : ArmFull.Regs}
+    (hA : Footprint.restore A a b = a) : Footprint.restore B a b = a :=
+  IsaWitness.ModelIface.Arch.ArchFacts.Exception.Internal.RestoreComposeMono.Facts.restore_frame_mono
+    h hA
+end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.Cycle.Proof.DcVa.Leaves:37
 namespace IsaWitness.Std.Cycle.Proof.DcVa
@@ -1603,10 +1613,14 @@ namespace IsaWitness.Std.Cycle.Proof
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
 open IsaWitness.Std IsaWitness.Std.Cycle IsaWitness.Std.UserView IsaWitness.Std.UserView.LocAlg
 set_option autoImplicit false
-private theorem exceptionOutcomeTaken_mono : ∀ {E E' : Footprint} (hE : E ⊆ E') {cls :
-    ExceptionClass} {s t : State}, ExceptionOutcomeTaken E cls s t → ExceptionOutcomeTaken E' cls s
-    t :=
-  IsaWitness.Cycle.Proof.S3V2Top.Leaves.exceptionOutcomeTaken_mono
+/-- `ExceptionOutcomeTaken` is monotone in its extra footprint. -/
+theorem exceptionOutcomeTaken_mono {E E' : Footprint} (hE : E ⊆ E') {cls : ExceptionClass} {s t :
+    State} :
+    ExceptionOutcomeTaken E cls s t → ExceptionOutcomeTaken E' cls s t := by
+  rintro ⟨el, rec, ret, off, h1, h2, h3, ⟨q, d, r1, r2, r3, r4, r5, r6, r7, r8⟩, h5⟩
+  refine ⟨el, rec, ret, off, h1, h2, h3, ⟨q, d, r1, r2, r3, r4, r5, r6, restore_frame_mono ?_ r7,
+      r8⟩, h5⟩
+  exact append_subset_append_right (append_subset_append_right (append_subset_append_right hE))
 end IsaWitness.Std.Cycle.Proof
 
 -- v10 IsaWitness.Std.Cycle.Proof.S3PartTakenScopedCfgW:110
