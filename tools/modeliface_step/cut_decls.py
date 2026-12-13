@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Cut declarations out of v10 modules into Step private modules (D696/D698 LeakFacts proofs; C11 generator).
+
+Input tools/modeliface_step/cut.tsv: v10_module, step_module, targets (comma-separated short decl names).
+For each row: the target declarations plus every declaration of the same v10 module they reach (identifier
+references, transitively), in source order, with all structural lines kept (module header, namespace/section/end,
+open, variable, set_option, attribute). Proof text is verbatim. A target declared `private` is promoted (the
+modifier dropped; statement unchanged) so Step.Export can cite it. Imports: as gen_step_port.py rewrites them
+(this module is imported by it); an import of a Cycle module is an error (the cut must be Cycle-free).
+Usage: cut_decls.py --v10 DIR [--repo .]
+"""
+import argparse, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_step_port as G
+
+DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?((?:(?:private|protected|noncomputable|public|meta|partial|unsafe)\s+)*)"
+                  r"(theorem|lemma|def|abbrev|instance|structure|inductive|class|opaque|axiom)\s+([^\s:({\[]+)")
+STRUCT = re.compile(r"^(namespace|section|end|open|variable|set_option|universe|attribute|noncomputable section|public section|@\[expose\] public section|export)\b")
+TOK = re.compile(r"[^\W\d][\w'.!?]*")
+
+def segments(lines):
+    """[(kind, name, start, end, mods)]: 'decl' segments (with an attached doc comment / attribute lines above) and
+    'struct' lines; plain comments and blank lines between declarations are dropped."""
+    def is_attach(l):
+        return l.startswith("/--") or (l.startswith("@[") and not DECL.match(l) and "section" not in l)
+    segs, i, n = [], 0, len(lines)
+    while i < n:
+        l = lines[i]
+        if is_attach(l) or DECL.match(l):
+            start = i
+            while i < n and not DECL.match(lines[i]):      # skip the attached doc comment / attributes
+                i += 1
+            if i == n: break
+            m = DECL.match(lines[i])
+            j = i + 1
+            while j < n and not DECL.match(lines[j]) and not STRUCT.match(lines[j]) and not is_attach(lines[j]):
+                j += 1
+            segs.append(("decl", m.group(3), start, j, m.group(1)))
+            i = j
+        elif STRUCT.match(l):
+            segs.append(("struct", None, i, i + 1, ""))
+            i += 1
+        else:
+            i += 1
+    return segs
+
+def cut(src, targets):
+    lines = src.split("\n")
+    hdr_end, depth = 0, 0
+    for k, l in enumerate(lines):                       # header: module + imports + leading comments
+        in_c = depth > 0 or l.lstrip().startswith(("/-", "--"))
+        depth += l.count("/-") - l.count("-/")
+        if in_c or l.strip() == "module" or G.IMPORT.match(l) or not l.strip():
+            hdr_end = k + 1
+            continue
+        break
+    body = lines[hdr_end:]
+    segs = segments(body)
+    decls = {s[1].split(".")[-1]: s for s in segs if s[0] == "decl"}
+    full = {s[1]: s for s in segs if s[0] == "decl"}
+    def refs(s):
+        txt = "\n".join(body[s[2]:s[3]])
+        out = set()
+        for t in TOK.findall(txt):
+            for cand in (t, t.split(".")[-1]):
+                if cand in full or cand in decls: out.add(cand)
+        return out
+    want, todo = set(), list(targets)
+    missing = [t for t in targets if t not in full and t not in decls]
+    if missing: raise SystemExit(f"cut: targets not found: {missing}")
+    while todo:
+        t = todo.pop()
+        s = full.get(t) or decls.get(t)
+        if s is None or s[1] in want: continue
+        want.add(s[1]); todo += list(refs(s) - {s[1]})
+    out = lines[:hdr_end]
+    for s in segs:
+        if s[0] == "struct":
+            out += body[s[2]:s[3]]
+        elif s[1] in want:
+            seg = body[s[2]:s[3]]
+            if s[1] in targets or s[1].split(".")[-1] in targets:
+                seg = [re.sub(r"^(\s*(?:@\[[^\]]*\]\s*)?)private\s+", r"\1", x, count=1) if DECL.match(x) else x for x in seg]
+            out += seg
+    return "\n".join(out), sorted(want)
+
+def v10_imports(v10, m, memo={}):
+    if m not in memo:
+        p = G.mod_path(v10, m)
+        memo[m] = re.findall(r"^(?:public )?(?:meta )?import (?:all )?([\w.«»]+)", open(p).read(), re.M) if os.path.exists(p) else []
+    return memo[m]
+
+def closure(v10, roots):
+    seen, todo = set(), list(roots)
+    while todo:
+        x = todo.pop()
+        if x in seen: continue
+        seen.add(x); todo += v10_imports(v10, x)
+    return seen
+
+def retarget_imports(txt, v10, drop, needs):
+    """Drop imports of modules in `drop` (Cycle, the 22) and import directly every needed module the remaining
+    imports no longer reach."""
+    lines = txt.split("\n")
+    kept_imports, out = [], []
+    for l in lines:
+        m = G.IMPORT.match(l)
+        if m and (m.group(4) in drop or m.group(4).startswith("IsaWitness.Std.Cycle.")):
+            continue
+        if m: kept_imports.append(m.group(4))
+        out.append(l)
+    reach = closure(v10, kept_imports)
+    add = [n for n in needs if n.startswith("IsaWitness.") and n not in reach]
+    sub = {n: closure(v10, v10_imports(v10, n)) for n in add}        # minimal: drop what another addition reaches
+    add = sorted(n for n in add if not any(n in sub[o] for o in add if o != n))
+    last = max(i for i, l in enumerate(out) if G.IMPORT.match(l))
+    return "\n".join(out[:last + 1] + [f"public import {n}" for n in add] + out[last + 1:]), add
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", default=".")
+    ap.add_argument("--v10", required=True)
+    ap.add_argument("--kept", help="append (v10_module, kept decl) rows here")
+    ap.add_argument("--needs", help="tsv (v10_module, module a kept decl uses), from the v10 oleans (rf/CutMods.lean)")
+    ap.add_argument("--drop", help="file of v10 modules whose imports are dropped (the D695 22)")
+    a = ap.parse_args()
+    cfg = os.path.join(a.repo, "tools/modeliface_step")
+    pm = G.tsv(os.path.join(a.repo, "IsaWitness/ModelIface/Step/PORTMAP.tsv"))
+    step_of = {r[0]: r[1] for r in pm if r[1] != "-"}
+    imap = {}
+    for f in sorted(x for x in os.listdir(cfg) if x.startswith("importmap") and x.endswith(".tsv")):
+        for r in G.tsv(os.path.join(cfg, f)):
+            got = [] if r[1].strip() == "-" else [x.strip() for x in r[1].split(",") if x.strip()]
+            imap[r[0]] = imap.get(r[0], []) + [x for x in got if x not in imap.get(r[0], [])]
+    bad = 0
+    for r in G.tsv(os.path.join(cfg, "cut.tsv")):
+        v10m, stepm, targets = r[0], r[1], [x.strip() for x in r[2].split(",") if x.strip()]
+        txt, kept = cut(open(G.mod_path(a.v10, v10m)).read(), targets)
+        if a.kept:
+            with open(a.kept, "a") as kf:
+                kf.write("".join(f"{v10m}\t{k}\n" for k in kept))
+        if a.needs:
+            needs = {l.split("\t")[1].strip() for l in open(a.needs) if l.startswith(v10m + "\t") and "#" not in l}
+            drop = set(open(a.drop).read().split()) if a.drop else set()
+            txt, added = retarget_imports(txt, a.v10, drop, needs)
+            print(f"  {stepm}: +{len(added)} direct imports", file=sys.stderr)
+        unmapped = {}
+        txt = G.port_module(txt, step_of, imap, unmapped, v10m)
+        cyc = [t for t in unmapped if t.startswith("IsaWitness.Std.Cycle.")]
+        print(f"{stepm}: {len(targets)} targets, {len(kept)} decls kept; unmapped imports {sorted(unmapped)}", file=sys.stderr)
+        if unmapped:
+            bad += 1
+            continue
+        p = G.mod_path(a.repo, stepm)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w").write(txt + ("\n" if not txt.endswith("\n") else ""))
+    sys.exit(1 if bad else 0)
+
+if __name__ == "__main__":
+    main()
