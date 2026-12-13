@@ -14,7 +14,7 @@ variable [hPR : IsaWitness.ModelIface.ModelFacts.Add.PairReads.Facts]
 # D899: `EntryLivenessFetchKind.Open` instance
 
 Proves `takeException_el0_taken_fetchKind` for `.Exception_PCAlignment` and
-`.Exception_IllegalState` by the same segment composition as `EntryLiveness.takeException_el0_taken`.
+`.Exception_IllegalState` via the segment composition of `EntryLiveness.takeException_el0_taken`.
 -/
 
 open Sail Sail.ConcurrencyInterfaceV1 ArmFull ArmFull.Functions
