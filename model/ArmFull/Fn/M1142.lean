@@ -119,7 +119,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_aarch32_instrs_VCLE_i_T1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)) (Vd : (BitVec 4)) (F : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VCLE_i_T1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)) (Vd : (BitVec 4)) (F : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -170,7 +170,7 @@ def decode_aarch32_instrs_VCLE_i_T1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)
   else (pure (()))
 
 
-def decode_aarch32_instrs_VCLT_i_A1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)) (Vd : (BitVec 4)) (F : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VCLT_i_A1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)) (Vd : (BitVec 4)) (F : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -212,7 +212,7 @@ def decode_aarch32_instrs_VCLT_i_A1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)
   else (pure (()))
 
 
-def decode_aarch32_instrs_VCLT_i_T1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)) (Vd : (BitVec 4)) (F : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VCLT_i_T1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)) (Vd : (BitVec 4)) (F : (BitVec 1)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -263,7 +263,7 @@ def decode_aarch32_instrs_VCLT_i_T1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)
   else (pure (()))
 
 
-def decode_aarch32_instrs_VCMP_A1enc_A_txt (cond : (BitVec 4)) (D : (BitVec 1)) (Vd : (BitVec 4)) (size : (BitVec 2)) (E : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VCMP_A1enc_A_txt (cond : (BitVec 4)) (D : (BitVec 1)) (Vd : (BitVec 4)) (size : (BitVec 2)) (E : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -321,7 +321,7 @@ def decode_aarch32_instrs_VCMP_A1enc_A_txt (cond : (BitVec 4)) (D : (BitVec 1)) 
   else (pure (()))
 
 
-def decode_aarch32_instrs_VCMP_A2enc_A_txt (cond : (BitVec 4)) (D : (BitVec 1)) (Vd : (BitVec 4)) (size : (BitVec 2)) (E : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VCMP_A2enc_A_txt (cond : (BitVec 4)) (D : (BitVec 1)) (Vd : (BitVec 4)) (size : (BitVec 2)) (E : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -374,7 +374,7 @@ def decode_aarch32_instrs_VCMP_A2enc_A_txt (cond : (BitVec 4)) (D : (BitVec 1)) 
   else (pure (()))
 
 
-def decode_aarch32_instrs_VCMP_T1enc_A_txt (D : (BitVec 1)) (Vd : (BitVec 4)) (size : (BitVec 2)) (E : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VCMP_T1enc_A_txt (D : (BitVec 1)) (Vd : (BitVec 4)) (size : (BitVec 2)) (E : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -437,7 +437,7 @@ def decode_aarch32_instrs_VCMP_T1enc_A_txt (D : (BitVec 1)) (Vd : (BitVec 4)) (s
   else (pure (()))
 
 
-def decode_aarch32_instrs_VCMP_T2enc_A_txt (D : (BitVec 1)) (Vd : (BitVec 4)) (size : (BitVec 2)) (E : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VCMP_T2enc_A_txt (D : (BitVec 1)) (Vd : (BitVec 4)) (size : (BitVec 2)) (E : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -497,7 +497,7 @@ def decode_aarch32_instrs_VCMP_T2enc_A_txt (D : (BitVec 1)) (Vd : (BitVec 4)) (s
 
 /-- Type quantifiers: k_convert_from_half : Bool, d : Nat, lowbit : Nat, m : Nat, k_uses_double :
   Bool, 0 ≤ m ∧ m ≤ 31 ∧ List.elem lowbit [0, 16] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VCVTB_Op_A_txt (convert_from_half : Bool) (d : Nat) (lowbit : Nat) (m : Nat) (uses_double : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VCVTB_Op_A_txt (convert_from_half : Bool) (d : Nat) (lowbit : Nat) (m : Nat) (uses_double : Bool) : SailM Unit := do
   (CheckVFPEnabled true)
   let hp ← (( do (undefined_bitvector_at (← occLabel 3392) 16) ) : SailM (BitVec 16) )
   if (convert_from_half : Bool)
@@ -540,7 +540,7 @@ def execute_aarch32_instrs_VCVTB_Op_A_txt (convert_from_half : Bool) (d : Nat) (
 
 /-- Type quantifiers: d : Nat, k_double_to_single : Bool, m : Nat, 0 ≤ m ∧
   m ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VCVT_ds_Op_A_txt (d : Nat) (double_to_single : Bool) (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VCVT_ds_Op_A_txt (d : Nat) (double_to_single : Bool) (m : Nat) : SailM Unit := do
   (CheckVFPEnabled true)
   if (double_to_single : Bool)
   then
@@ -559,7 +559,7 @@ def execute_aarch32_instrs_VCVT_ds_Op_A_txt (d : Nat) (double_to_single : Bool) 
 
 /-- Type quantifiers: d__arg : Nat, elements : Nat, k_half_to_single : Bool, m : Nat, 0 ≤ m ∧
   m ≤ 31 ∧ elements = 4 ∧ 0 ≤ d__arg ∧ d__arg ≤ 31 -/
-def execute_aarch32_instrs_VCVT_hs_Op_A_txt (d__arg : Nat) (elements : Nat) (half_to_single : Bool) (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VCVT_hs_Op_A_txt (d__arg : Nat) (elements : Nat) (half_to_single : Bool) (m : Nat) : SailM Unit := do
   let d : Int := d__arg
   (CheckAdvSIMDEnabled ())
   let loop_e_lower : Nat := 0
@@ -591,7 +591,7 @@ def execute_aarch32_instrs_VCVT_hs_Op_A_txt (d__arg : Nat) (elements : Nat) (hal
     (pure loop_vars))
 
 
-def decode_aarch32_instrs_VCVT_is_A1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)) (Vd : (BitVec 4)) (op : (BitVec 2)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VCVT_is_A1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)) (Vd : (BitVec 4)) (op : (BitVec 2)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -641,7 +641,7 @@ def decode_aarch32_instrs_VCVT_is_A1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2
   else (pure (()))
 
 
-def decode_aarch32_instrs_VCVT_is_T1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)) (Vd : (BitVec 4)) (op : (BitVec 2)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VCVT_is_T1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2)) (Vd : (BitVec 4)) (op : (BitVec 2)) (Q : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -700,7 +700,7 @@ def decode_aarch32_instrs_VCVT_is_T1enc_A_txt (D : (BitVec 1)) (size : (BitVec 2
   else (pure (()))
 
 
-def decode_aarch32_instrs_VCVT_iv_A1enc_A_txt (cond : (BitVec 4)) (D : (BitVec 1)) (opc2 : (BitVec 3)) (Vd : (BitVec 4)) (size : (BitVec 2)) (op : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VCVT_iv_A1enc_A_txt (cond : (BitVec 4)) (D : (BitVec 1)) (opc2 : (BitVec 3)) (Vd : (BitVec 4)) (size : (BitVec 2)) (op : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (ConditionPassed ()) ) : SailM Bool )
   if (w__0 : Bool)
   then

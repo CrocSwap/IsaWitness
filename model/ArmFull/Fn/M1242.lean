@@ -135,7 +135,7 @@ open ATAccess
   0 ≤ m ∧
   m ≤ 15 ∧
   List.elem ebytes [1, 2, 4, 8] ∧ 0 ≤ d ∧ d ≤ 31 ∧ List.elem alignment [1, 4, 8, 16, 32] -/
-def execute_aarch32_instrs_VST2_m_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int) (ebytes : Nat) (elements : Int) (m : Nat) (n : Nat) (pairs : Nat) (register_index : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VST2_m_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int) (ebytes : Nat) (elements : Int) (m : Nat) (n : Nat) (pairs : Nat) (register_index : Bool) (wback : Bool) : SailM Unit := do
   (CheckAdvSIMDEnabled ())
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let nontemporal : Bool := false
@@ -199,7 +199,7 @@ def execute_aarch32_instrs_VST2_m_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int
   0 ≤ m ∧
   m ≤ 15 ∧
   List.elem index [0, 1, 2, 3, 4, 5, 6, 7] ∧ List.elem ebytes [1, 2, 4] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VST3_1_Op_A_txt (d : Nat) (d2 : Int) (d3 : Int) (ebytes : Nat) (index : Nat) (m : Nat) (n : Nat) (register_index : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VST3_1_Op_A_txt (d : Nat) (d2 : Int) (d3 : Int) (ebytes : Nat) (index : Nat) (m : Nat) (n : Nat) (register_index : Bool) (wback : Bool) : SailM Unit := do
   (CheckAdvSIMDEnabled ())
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__0 ← (( do (D_read d) ) : SailM (BitVec 64) )
@@ -238,7 +238,7 @@ def execute_aarch32_instrs_VST3_1_Op_A_txt (d : Nat) (d2 : Int) (d3 : Int) (ebyt
   n ≤ 15 ∧
   0 ≤ m ∧
   m ≤ 15 ∧ List.elem ebytes [1, 2, 4, 8] ∧ 0 ≤ d ∧ d ≤ 31 ∧ List.elem alignment [1, 8] -/
-def execute_aarch32_instrs_VST3_m_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int) (d3 : Int) (ebytes : Nat) (elements : Int) (m : Nat) (n : Nat) (register_index : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VST3_m_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int) (d3 : Int) (ebytes : Nat) (elements : Int) (m : Nat) (n : Nat) (register_index : Bool) (wback : Bool) : SailM Unit := do
   (CheckAdvSIMDEnabled ())
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let nontemporal : Bool := false
@@ -300,7 +300,7 @@ def execute_aarch32_instrs_VST3_m_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int
   m ≤ 15 ∧
   List.elem index [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem ebytes [1, 2, 4] ∧ 0 ≤ d ∧ d ≤ 31 ∧ List.elem alignment [1, 4, 8, 16, 32] -/
-def execute_aarch32_instrs_VST4_1_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int) (d3 : Int) (d4 : Int) (ebytes : Nat) (index : Nat) (m : Nat) (n : Nat) (register_index : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VST4_1_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int) (d3 : Int) (d4 : Int) (ebytes : Nat) (index : Nat) (m : Nat) (n : Nat) (register_index : Bool) (wback : Bool) : SailM Unit := do
   (CheckAdvSIMDEnabled ())
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let nontemporal : Bool := false
@@ -355,7 +355,7 @@ def execute_aarch32_instrs_VST4_1_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int
   0 ≤ m ∧
   m ≤ 15 ∧
   List.elem ebytes [1, 2, 4, 8] ∧ 0 ≤ d ∧ d ≤ 31 ∧ List.elem alignment [1, 4, 8, 16, 32] -/
-def execute_aarch32_instrs_VST4_m_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int) (d3 : Int) (d4 : Int) (ebytes : Nat) (elements : Int) (m : Nat) (n : Nat) (register_index : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VST4_m_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int) (d3 : Int) (d4 : Int) (ebytes : Nat) (elements : Int) (m : Nat) (n : Nat) (register_index : Bool) (wback : Bool) : SailM Unit := do
   (CheckAdvSIMDEnabled ())
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let nontemporal : Bool := false
@@ -417,7 +417,7 @@ def execute_aarch32_instrs_VST4_m_Op_A_txt (alignment : Nat) (d : Nat) (d2 : Int
 
 /-- Type quantifiers: k_add : Bool, d : Nat, n : Nat, regs : Int, k_single_regs : Bool, k_wback :
   Bool, 0 ≤ n ∧ n ≤ 15 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VSTM_Op_A_txt (add : Bool) (d : Nat) (imm32 : (BitVec 32)) (n : Nat) (regs : Int) (single_regs : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VSTM_Op_A_txt (add : Bool) (d : Nat) (imm32 : (BitVec 32)) (n : Nat) (regs : Int) (single_regs : Bool) (wback : Bool) : SailM Unit := do
   (CheckVFPEnabled true)
   let address ← (( do
     if (add : Bool)
@@ -481,7 +481,7 @@ def execute_aarch32_instrs_VSTM_Op_A_txt (add : Bool) (d : Nat) (imm32 : (BitVec
 
 /-- Type quantifiers: k_add : Bool, d : Nat, esize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch32_instrs_VSTR_Op_A_txt (add : Bool) (d : Nat) (esize : Nat) (imm32 : (BitVec 32)) (n : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_VSTR_Op_A_txt (add : Bool) (d : Nat) (esize : Nat) (imm32 : (BitVec 32)) (n : Nat) : SailM Unit := do
   (CheckVFPEnabled true)
   let address ← (( do
     if (add : Bool)
@@ -523,7 +523,7 @@ def execute_aarch32_instrs_VSTR_Op_A_txt (add : Bool) (d : Nat) (esize : Nat) (i
 
 /-- Type quantifiers: k_increment_name : Bool, n : Nat, k_wback : Bool, k_wordhigher : Bool, 0 ≤ n
   ∧ n ≤ 15 -/
-def execute_aarch32_instrs_LDM_e_Op_AS_txt (increment_name : Bool) (n : Nat) (registers : (BitVec 15)) (wback : Bool) (wordhigher : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_LDM_e_Op_AS_txt (increment_name : Bool) (n : Nat) (registers : (BitVec 15)) (wback : Bool) (wordhigher : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 3777) 32) ) : SailM (BitVec 32) )
   let length ← (( do (undefined_int_at (← occLabel 3778) ()) ) : SailM Int )
   let new_pc_value ← (( do (undefined_bitvector_at (← occLabel 3779) 32) ) : SailM (BitVec 32) )
@@ -606,7 +606,7 @@ def execute_aarch32_instrs_LDM_e_Op_AS_txt (increment_name : Bool) (n : Nat) (re
 
 
 /-- Type quantifiers: k_increment_name : Bool, n : Nat, k_wordhigher : Bool, 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_LDM_u_Op_AS_txt (increment_name : Bool) (n : Nat) (registers : (BitVec 15)) (wordhigher : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_LDM_u_Op_AS_txt (increment_name : Bool) (n : Nat) (registers : (BitVec 15)) (wordhigher : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 3780) 32) ) : SailM (BitVec 32) )
   let length ← (( do (undefined_int_at (← occLabel 3781) ()) ) : SailM Int )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -665,7 +665,7 @@ def execute_aarch32_instrs_LDM_u_Op_AS_txt (increment_name : Bool) (n : Nat) (re
 
 /-- Type quantifiers: k_increment_name : Bool, n : Nat, k_wback : Bool, k_wordhigher : Bool, 0 ≤ n
   ∧ n ≤ 15 -/
-def execute_aarch32_instrs_RFE_Op_AS_txt (increment_name : Bool) (n : Nat) (wback : Bool) (wordhigher : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_RFE_Op_AS_txt (increment_name : Bool) (n : Nat) (wback : Bool) (wordhigher : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 3787) 32) ) : SailM (BitVec 32) )
   let new_pc_value ← (( do (undefined_bitvector_at (← occLabel 3788) 32) ) : SailM (BitVec 32) )
   let spsr ← (( do (undefined_bitvector_at (← occLabel 3789) 32) ) : SailM (BitVec 32) )
@@ -714,7 +714,7 @@ def execute_aarch32_instrs_RFE_Op_AS_txt (increment_name : Bool) (n : Nat) (wbac
 
 
 /-- Type quantifiers: k_increment_name : Bool, k_wback : Bool, k_wordhigher : Bool -/
-def execute_aarch32_instrs_SRS_OpA_AS_txt (increment_name : Bool) (mode : (BitVec 5)) (wback : Bool) (wordhigher : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SRS_OpA_AS_txt (increment_name : Bool) (mode : (BitVec 5)) (wback : Bool) (wordhigher : Bool) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.EL == EL2) : Bool)
   then sailThrow ((Error_Undefined ()))

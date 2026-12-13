@@ -1,0 +1,201 @@
+-- D577/D583 (Doug 2026-12-13): signed text governs, with the D583 corrections. Verbatim from the signed freezes
+-- (IsaWitness 952f4b71395 docs/statements/historical/*.lean.txt), proofs elided. Not in today's source.
+
+-- ### cycle-phase0-statements.lean.txt (S4, S6, S7c as signed)
+/-- Outcome of `__FetchInstr pc` at EL0 AArch64 given a stage-1 translation configuration `c`. -/
+inductive FetchOutcome (s : State) (pc : BitVec 64) (c : Translate.Cfg) (acc : AccessDescriptor) : Prop where
+  /-- Translation succeeded: returns `(.__A64, w)` where `w` is the 4-byte little-endian word at the
+  translated PA, descriptor updates (if any) are applied to `t.mem`, and `InGuardedPage` records `g`. -/
+  | ok (w : BitVec 32) (t : State)
+      (hrun : __FetchInstr pc s = .ok (.__A64, w) t)
+      (haligned : pc.extractLsb' 0 2 = 0#2)
+      (halt : ∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) pc).alts,
+        ∃ pa a g p, alt.outcome = .ok pa a g p ∧
+          t.mem = Translate.applyUpdate c.ee s.mem alt.update ∧
+          w = readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa ∧
+          Register.InGuardedPage.get t.regs = g)
+      (htags : t.tags = s.tags)
+      (hchoice : t.choiceState = s.choiceState)
+  /-- Fetch raised an architectural exception (PC alignment, instruction abort with syndrome, or illegal
+  execution state), classified by S6. -/
+  | exc (cls : ExceptionClass) (t : State)
+      (hrun : __FetchInstr pc s = .error (.User (.Error_ExceptionTaken ())) t)
+      (hout : ExceptionOutcome cls s t)
+      (hcls : cls = .instrAbort ∨ cls = .alignment ∨ cls = .otherSync)
+
+/-- **S4 (Instruction fetch).**
+Under `UserReadyCycle s`, parameterized by `htr : FetchTranslationOutcome`:
+* when `htr` is `.mapped`, `__FetchInstr pc` returns the A64 word at the translated PA (or raises
+  `.alignment` / `.otherSync` if PC is misaligned or `PSTATE.IL = 1`);
+* when `htr` is `.fault k lvl`, `__FetchInstr pc` raises `.instrAbort` (or `.alignment` if PC is
+  misaligned first), classified by S6;
+* never hits a model error or halt. -/
+theorem s4_fetchInstr
+    (s : State) (c : Translate.Cfg) (acc : AccessDescriptor)
+    (hready : UserReadyCycle s)
+    (syncCfg : UserView.CycleSynchronousEntryConfig s.regs)
+    -- S3/S4 hacc amended by Doug 2026-12-09: output state free (ifetchAcc s = some acc).
+    (hacc : ifetchAcc s = some acc)
+    (htr : FetchTranslationOutcome s s.regs._PC c acc) :
+    FetchOutcome s s.regs._PC c acc ∧
+    ((∃ k lvl, ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        alt.outcome = .fault k lvl) →
+      s.regs._PC.extractLsb' 0 2 = 0#2 →
+      ∃ t, __FetchInstr s.regs._PC s = .error (.User (.Error_ExceptionTaken ())) t ∧
+        ExceptionOutcome .instrAbort s t) := …
+
+/-- **S6 (Exception entry interface).**
+`AArch64_TakeException` to a target EL ∈ {EL1, EL2} never returns normally and, whenever observed,
+raises `Error_ExceptionTaken ()` with the `ExceptionOutcome` receipt (ELR, SPSR, ESR, FAR, VBAR+offset).
+Reuses `IsaWitness.Std.Exception.Iesb.takeException_observed`. -/
+theorem s6_exceptionEntry
+    (el : BitVec 2) (hel : el = 1#2 ∨ el = 2#2)
+    (rec : ExceptionRecord) (ret : BitVec 64) (off : Int) (s : State)
+    (hc : Exception.Iesb.EntryCtx el s) (hq : Exception.CatchQuiet s) :
+    (∀ v t, AArch64_TakeException el rec ret off s ≠ .ok v t) ∧
+    ∀ (e : ArmFull.exception) (t : State),
+      AArch64_TakeException el rec ret off s = .error (.User e) t →
+      e = .Error_ExceptionTaken () ∧ ExceptionOutcome (ExceptionClass.ofException rec.exceptype) s t := …
+
+/-- **S7c (Optional decoder coverage).**
+Any 32-bit word outside the inventory (`classifyForm w = none`) and outside every non-inventory decode root whose
+decode guard can pass in `s` (`OutsideInventoryEnabled s.regs w = false`, `Std/Cycle/NonInventory`, generated)
+causes Sail's A64 decoder `__DecodeA64` to raise an unallocated/undefined/SEE exception (which
+`__InstructionExecute` converts to `AArch64_UndefinedFault ()`, giving S3 branch (b) `.undefined`).
+Amended by Doug 2026-12-09 (option A, `hscope`): without it the statement is false, e.g. BFCVTN on a state with
+FEAT_BF16 decodes and executes. -/
+theorem s7_decoder_coverage (w : BitVec 32)
+    (hnone : classifyForm w = none)
+    (real : Type) [SailReal real] (pc : Int) (s : State) (hready : UserReadyCycle s)
+    -- S7c amended by Doug 2026-12-09 (option A): the word is outside every enabled non-inventory decode root.
+    (hscope : OutsideInventoryEnabled s.regs w = false) :
+    ∃ (e : ArmFull.exception) (t : State),
+      (__DecodeA64 (real := real) pc w : SailM Unit) s = .error (.User e) t ∧
+      (IsUNDEFINED e || IsUNPREDICTABLE e || IsSEE e) = true := …
+
+-- ### l2-gb10-cycle-statements.lean.txt (D555 (2): re-signed once the thin statements exist; restated
+-- over S3 V2 at that point, since these name the retired S3Conclusion / S3RunHyps)
+/-- The non-configuration hypotheses of `s3_topLevel_cycle_classified` (Doug 2026-12-09): the fetch access
+descriptor, the stage-1 fetch translation outcome, the witnessed-inventory condition on the fetched word, and
+`hwordClassified` (every mapped fetch alternative's word is classified by the inventory); and the three hypotheses
+of the 2026-12-10 combined amendment (Doug): `hnoReset`, `noResidual`, `noLdxpDefect`, `hnoIllegal`, `syncCfg`,
+`intCfg`, `ls64Out`, `nonSecure`, `memCfg` and `gcsEnRes0` (signed 2026-12-10) (data-memory backing is added by `S3RunHyps`). -/
+structure S3RunHypsBase (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses) : Prop where
+  /-- S3/S4 hacc amended by Doug 2026-12-09 (the original form is unsatisfiable: `createAccDescIFetch_ne_self`). -/
+  hacc : UserView.ifetchAcc s = some acc
+  htr : FetchTranslationOutcome s s.regs._PC c acc
+  hwordWitnessed :
+    ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+      ∀ pa a g p, alt.outcome = .ok pa a g p →
+        ∀ f, classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = some f →
+          (inv f).isSome
+  /-- S3 classified variant (Doug 2026-12-09). -/
+  hwordClassified :
+    ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+      ∀ pa a g p, alt.outcome = .ok pa a g p →
+        classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none
+  /-- Combined amendment 2026-12-10 (Doug): no reset pending at the cycle start. -/
+  hnoReset : UserView.BttNotReset s.regs
+  /-- Combined amendment 2026-12-10 (Doug): the PC translation has no residual (unmodelled) branch. -/
+  noResidual : (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).residuals = []
+  /-- Combined amendment 2026-12-10 (Doug): named model-defect premise `ModelDefect.ldxpOverlap128` (trust list). -/
+  noLdxpDefect :
+    ∀ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+      ∀ pa a g p, alt.outcome = .ok pa a g p →
+        LdxpOverlap128Word (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) = false
+  /-- Combined amendment 2026-12-10 (Doug): not in an illegal-execution state. -/
+  hnoIllegal : s.regs.PSTATE.IL = 0#1
+  /-- Combined amendment 2026-12-10 (Doug): the synchronous-entry configuration (entry liveness, no TME, no NV2). -/
+  syncCfg : UserView.CycleSynchronousEntryConfig s.regs
+  /-- Combined amendment 2026-12-10 (Doug): the interrupt-entry configuration (entry liveness, no NMI, no TME, RAS). -/
+  intCfg : UserView.CycleInterruptEntryConfig s.regs
+  /-- Combined amendment 2026-12-10 (Doug, LS64 option (a)): with FEAT_LS64 the inventory omits the LS64 forms. -/
+  ls64Out : featureAt s.regs .FEAT_LS64 = true → ∀ f ∈ ls64Forms, inv f = none
+  /-- Combined amendment 2026-12-10 (Doug, same scope as S5): non-secure cycle (no RME, EL3, `SCR_EL3.NS = 1`). -/
+  nonSecure : UserView.NonSecureCycle s.regs
+  /-- AMENDMENT (signed by Doug 2026-12-10; scope limit): data-memory configuration at the cycle start
+  (`FEAT_LSE2 = true`, `FEAT_MTE2 = false`, `AlignmentEnforced () = some false`, i.e. `Mem.Store.MemPremises s`). -/
+  memCfg : Mem.Store.MemPremises s
+  /-- AMENDMENT (signed by Doug 2026-12-10): RES0 of `SCR_EL3.GCSEn` without FEAT_GCS. -/
+  gcsEnRes0 : featureAt s.regs .FEAT_GCS = false →
+    _get_SCR_EL3_Type_GCSEn (Register.SCR_EL3.get s.regs) = 0#1
+
+/-- `S3RunHyps`: `S3RunHypsBase` and data-memory backing, mirroring the L1 split `S3Hyp = S3HypBase + hdataBacked`. -/
+structure S3RunHyps (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses) : Prop
+    extends S3RunHypsBase s c acc inv where
+  /-- Combined amendment 2026-12-10 (Doug, option 1): kernel-maintained data-memory backing. -/
+  hdataBacked : Cycle.DataMemoryBacked s
+
+/-- (3) **`gb10_cycle`**: the S3 classified variant (`s3_topLevel_cycle_classified`) with `Cfg` and the chip-determined `UserReadyCycle` fields replaced by GB10's chip
+facts, `KernelMaintainedCfg` (which includes MAIR), `ModelTlbDisabled` and `ModelEmulatorOff`. The run
+state and S3's own run hypotheses are unchanged. -/
+theorem gb10_cycle (real : Type) [SailReal real] [SailReal.Laws real]
+    (inv : InventoryWitnesses) (s : State) (c : Translate.Cfg) (acc : AccessDescriptor)
+    (chip : MatchesChipCensus gb10 s.regs)
+    (software : KernelMaintainedCfg s.regs)
+    (tlb : ModelTlbDisabled s)
+    (emu : ModelEmulatorOff s)
+    (el0 : s.regs.PSTATE.EL = 0#2) (aarch64 : s.regs.PSTATE.nRW = 0#1)
+    (seeClean : Register.SEE.get s.regs < 0)
+    (noStep : s.regs.PSTATE.SS = 0#1)  -- combined S3 amendment (3), 2026-12-09
+    (hrun : S3RunHyps s c acc inv) :
+    S3Conclusion real inv s c acc := …
+
+/-- (4) **Satisfiability of `gb10_cycle`, fault path**: a GB10 state (the evidence-backed VHE host witness at EL0,
+with a zero level-0 descriptor) meets every hypothesis except data-memory backing (`S3RunHypsBase`, like the pilot
+sats on `S3HypBase`), including S3's run hypotheses with the amended `hacc`. The fetch is a level-0 translation
+fault on every alternative, so the word conditions are vacuous. The joint satisfiability of the full set, data
+backing included, is `gb10_cycle_satisfiable_mapped` (boss 2026-12-10). -/
+theorem gb10_cycle_satisfiable :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor),
+      MatchesChipCensus gb10 s.regs ∧ KernelMaintainedCfg s.regs ∧
+      ModelTlbDisabled s ∧ ModelEmulatorOff s ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧ s.regs.PSTATE.SS = 0#1 ∧
+      ∀ inv : InventoryWitnesses, S3RunHypsBase s c acc inv := …
+
+/-- (4) **Full satisfiability of `gb10_cycle`, mapped fetch** (boss 2026-12-09): a GB10 state whose fetch translates
+to a code page holding `ADD X0, X0, #0` meets every hypothesis for an inventory witnessing ADD (immediate); a mapped
+alternative exists and its word classifies, so the word conditions are exercised. This is the joint satisfiability
+of every hypothesis of `gb10_cycle`, including the full `S3RunHyps` (2026-12-10 amendment and data-memory
+backing). -/
+theorem gb10_cycle_satisfiable_mapped :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses),
+      MatchesChipCensus gb10 s.regs ∧ KernelMaintainedCfg s.regs ∧
+      ModelTlbDisabled s ∧ ModelEmulatorOff s ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧ s.regs.PSTATE.SS = 0#1 ∧
+      S3RunHyps s c acc inv ∧
+      ∃ alt ∈ (Translate.translate c (Translate.memOf s) (Translate.accessOf acc true) s.regs._PC).alts,
+        ∃ pa a g p, alt.outcome = .ok pa a g p ∧
+          classifyForm (readWordLE (Translate.applyUpdate c.ee s.mem alt.update) pa) ≠ none := …
+
+/-- One kept software condition or model assumption, as data for the controls. -/
+inductive KeptCondition where
+  | atom (a : Atom)        -- one of the 17 `kernelMaintainedCfgAtoms`
+  | edscrNonDebug
+  | mair                   -- F1 (KMC field `mair`)
+  | emulatorOff            -- F3 model assumption
+  | tlbDisabled            -- model assumption
+
+/-- The kept conditions: every KMC atom, EDSCR.STATUS ∈ {1,2}, MAIR, and the two model assumptions. -/
+def keptConditions : List KeptCondition :=
+  kernelMaintainedCfgAtoms.map .atom ++ [.edscrNonDebug, .mair, .emulatorOff, .tlbDisabled]
+
+/-- `s` meets condition `k`. -/
+def KeptCondition.Holds (s : State) : KeptCondition → Prop
+  | .atom a => a.holds s.regs = true
+  | .edscrNonDebug =>
+      (Atom.sys32 ._EDSCR 0 6 1#6).holds s.regs = true ∨ (Atom.sys32 ._EDSCR 0 6 2#6).holds s.regs = true
+  | .mair => MairEncodingsWellFormed s.regs
+  | .emulatorOff => ModelEmulatorOff s
+  | .tlbDisabled => ModelTlbDisabled s
+
+/-- (4) **Negative controls**: for each kept condition `k` there is a GB10 state that meets every other
+`gb10_cycle` configuration hypothesis and the run state, violates exactly `k`, and on which the S3 conclusion
+fails, so the condition is needed. Proofs come after Doug's sign-off (boss bc0f): 21 controls; a control that turns out false drops its KMC atom (pre-approved, reported to boss). -/
+theorem gb10_negativeControl (real : Type) [SailReal real] [SailReal.Laws real] (k : KeptCondition)
+    (hk : k ∈ keptConditions) :
+    ∃ (s : State) (c : Translate.Cfg) (acc : AccessDescriptor) (inv : InventoryWitnesses),
+      MatchesChipCensus gb10 s.regs ∧
+      (∀ k' ∈ keptConditions, k' ≠ k → k'.Holds s) ∧ ¬ k.Holds s ∧
+      s.regs.PSTATE.EL = 0#2 ∧ s.regs.PSTATE.nRW = 0#1 ∧ Register.SEE.get s.regs < 0 ∧ s.regs.PSTATE.SS = 0#1 ∧
+      S3RunHyps s c acc inv ∧ ¬ S3Conclusion real inv s c acc := …

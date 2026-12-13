@@ -134,7 +134,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch32_IMPDEFResets (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_IMPDEFResets (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (PMCR_read ()) ) : SailM (BitVec 32) )
   (PMCR_write (_update_PMCR_Type_IMP w__0 (Zeros (n := 8))))
   let w__1 ← (( do (PMCR_read ()) ) : SailM (BitVec 32) )

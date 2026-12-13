@@ -124,7 +124,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_subg_aarch64_instrs_integer_tags_mcsubtag (Xd : (BitVec 5)) (Xn : (BitVec 5)) (uimm4 : (BitVec 4)) (op3 : (BitVec 2)) (uimm6 : (BitVec 6)) : SailM Unit := do
+noncomputable def decode_subg_aarch64_instrs_integer_tags_mcsubtag (Xd : (BitVec 5)) (Xn : (BitVec 5)) (uimm4 : (BitVec 4)) (op3 : (BitVec 2)) (uimm6 : (BitVec 6)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -143,7 +143,7 @@ def decode_subg_aarch64_instrs_integer_tags_mcsubtag (Xd : (BitVec 5)) (Xn : (Bi
         (Sail.Int.toNatChecked (n)) offset tag_offset))
 
 
-def decode_subp_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddress (Xd : (BitVec 5)) (Xn : (BitVec 5)) (Xm : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_subp_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddress (Xd : (BitVec 5)) (Xn : (BitVec 5)) (Xm : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -161,7 +161,7 @@ def decode_subp_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddres
         (Sail.Int.toNatChecked (d)) (Sail.Int.toNatChecked (m)) (Sail.Int.toNatChecked (n)) setflags))
 
 
-def decode_subps_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddresssetflags (Xd : (BitVec 5)) (Xn : (BitVec 5)) (Xm : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_subps_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddresssetflags (Xd : (BitVec 5)) (Xn : (BitVec 5)) (Xm : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -179,13 +179,13 @@ def decode_subps_aarch64_instrs_integer_arithmetic_pointer_mcsubtracttaggedaddre
         (Sail.Int.toNatChecked (d)) (Sail.Int.toNatChecked (m)) (Sail.Int.toNatChecked (n)) setflags))
 
 
-def decode_svc_aarch64_instrs_system_exceptions_runtime_svc (imm16 : (BitVec 16)) : SailM Unit := do
+noncomputable def decode_svc_aarch64_instrs_system_exceptions_runtime_svc (imm16 : (BitVec 16)) : SailM Unit := do
   let imm : (BitVec 16) := imm16
   (__ArmCertEndOfDecode ())
   (execute_aarch64_instrs_system_exceptions_runtime_svc imm)
 
 
-def decode_tbnz_aarch64_instrs_branch_conditional_test (Rt : (BitVec 5)) (imm14 : (BitVec 14)) (b40 : (BitVec 5)) (op : (BitVec 1)) (b5 : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_tbnz_aarch64_instrs_branch_conditional_test (Rt : (BitVec 5)) (imm14 : (BitVec 14)) (b40 : (BitVec 5)) (op : (BitVec 1)) (b5 : (BitVec 1)) : SailM Unit := do
   let t : Int := (BitVec.toNat Rt)
   let datasize : Int :=
     if ((b5 == 1#1) : Bool)
@@ -199,7 +199,7 @@ def decode_tbnz_aarch64_instrs_branch_conditional_test (Rt : (BitVec 5)) (imm14 
     (Sail.Int.toNatChecked (datasize)) offset (Sail.Int.toNatChecked (t)))
 
 
-def decode_tbz_aarch64_instrs_branch_conditional_test (Rt : (BitVec 5)) (imm14 : (BitVec 14)) (b40 : (BitVec 5)) (op : (BitVec 1)) (b5 : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_tbz_aarch64_instrs_branch_conditional_test (Rt : (BitVec 5)) (imm14 : (BitVec 14)) (b40 : (BitVec 5)) (op : (BitVec 1)) (b5 : (BitVec 1)) : SailM Unit := do
   let t : Int := (BitVec.toNat Rt)
   let datasize : Int :=
     if ((b5 == 1#1) : Bool)
@@ -213,7 +213,7 @@ def decode_tbz_aarch64_instrs_branch_conditional_test (Rt : (BitVec 5)) (imm14 :
     (Sail.Int.toNatChecked (datasize)) offset (Sail.Int.toNatChecked (t)))
 
 
-def decode_tcancel_aarch64_instrs_system_tme_tcancel (imm16 : (BitVec 16)) : SailM Unit := do
+noncomputable def decode_tcancel_aarch64_instrs_system_tme_tcancel (imm16 : (BitVec 16)) : SailM Unit := do
   let w__0 ← (( do (HaveTME ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -228,7 +228,7 @@ def decode_tcancel_aarch64_instrs_system_tme_tcancel (imm16 : (BitVec 16)) : Sai
       (execute_aarch64_instrs_system_tme_tcancel reason retry))
 
 
-def decode_tcommit_aarch64_instrs_system_tme_tcommit (_ : Unit) : SailM Unit := do
+noncomputable def decode_tcommit_aarch64_instrs_system_tme_tcommit (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (HaveTME ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -241,7 +241,7 @@ def decode_tcommit_aarch64_instrs_system_tme_tcommit (_ : Unit) : SailM Unit := 
       (execute_aarch64_instrs_system_tme_tcommit ()))
 
 
-def decode_tstart_aarch64_instrs_system_tme_tstart (Rt : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_tstart_aarch64_instrs_system_tme_tstart (Rt : (BitVec 5)) : SailM Unit := do
   let VL ← (( do (CurrentVL_read ()) ) : SailM Int )
   let w__0 ← (( do (HaveTME ()) ) : SailM Bool )
   if ((! w__0) : Bool)
@@ -276,7 +276,7 @@ def decode_tstart_aarch64_instrs_system_tme_tstart (Rt : (BitVec 5)) : SailM Uni
       | _ => (pure (())))
 
 
-def decode_ttest_aarch64_instrs_system_tme_ttest (Rt : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_ttest_aarch64_instrs_system_tme_ttest (Rt : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveTME ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -290,12 +290,12 @@ def decode_ttest_aarch64_instrs_system_tme_ttest (Rt : (BitVec 5)) : SailM Unit 
       (execute_aarch64_instrs_system_tme_ttest (Sail.Int.toNatChecked (t))))
 
 
-def decode_udf_perm_undef_aarch64_instrs_udf (imm16 : (BitVec 16)) : SailM Unit := do
+noncomputable def decode_udf_perm_undef_aarch64_instrs_udf (imm16 : (BitVec 16)) : SailM Unit := do
   (__ArmCertEndOfDecode ())
   sailThrow ((Error_Undefined ()))
 
 
-def decode_umax_imm_aarch64_instrs_integer_arithmetic_max_min_umax_imm (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm8 : (BitVec 8)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_umax_imm_aarch64_instrs_integer_arithmetic_max_min_umax_imm (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm8 : (BitVec 8)) (sf : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do (HaveCSSC ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -313,7 +313,7 @@ def decode_umax_imm_aarch64_instrs_integer_arithmetic_max_min_umax_imm (Rd : (Bi
         (Sail.Int.toNatChecked (datasize)) (Sail.Int.toNatChecked (imm)) (Sail.Int.toNatChecked (n))))
 
 
-def decode_umax_reg_aarch64_instrs_integer_arithmetic_max_min_umax_reg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_umax_reg_aarch64_instrs_integer_arithmetic_max_min_umax_reg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (sf : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do (HaveCSSC ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -331,7 +331,7 @@ def decode_umax_reg_aarch64_instrs_integer_arithmetic_max_min_umax_reg (Rd : (Bi
         (Sail.Int.toNatChecked (datasize)) (Sail.Int.toNatChecked (m)) (Sail.Int.toNatChecked (n))))
 
 
-def decode_umin_reg_aarch64_instrs_integer_arithmetic_max_min_umin_reg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_umin_reg_aarch64_instrs_integer_arithmetic_max_min_umin_reg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) (sf : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do (HaveCSSC ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -349,7 +349,7 @@ def decode_umin_reg_aarch64_instrs_integer_arithmetic_max_min_umin_reg (Rd : (Bi
         (Sail.Int.toNatChecked (datasize)) (Sail.Int.toNatChecked (m)) (Sail.Int.toNatChecked (n))))
 
 
-def decode_umin_imm_aarch64_instrs_integer_arithmetic_max_min_umin_imm (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm8 : (BitVec 8)) (sf : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_umin_imm_aarch64_instrs_integer_arithmetic_max_min_umin_imm (Rd : (BitVec 5)) (Rn : (BitVec 5)) (imm8 : (BitVec 8)) (sf : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do (HaveCSSC ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -368,7 +368,7 @@ def decode_umin_imm_aarch64_instrs_integer_arithmetic_max_min_umin_imm (Rd : (Bi
 
 
 /-- Type quantifiers: d : Nat, 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_system_sysinstwithreg_wfet (d : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_sysinstwithreg_wfet (d : Nat) : SailM Unit := do
   let w__0 ← (( do (X_read d 64) ) : SailM (BitVec 64) )
   let localtimeout : Int := (BitVec.toNat w__0)
   let w__3 ← (( do
@@ -387,7 +387,7 @@ def execute_aarch64_instrs_system_sysinstwithreg_wfet (d : Nat) : SailM Unit := 
 
 
 /-- Type quantifiers: d : Nat, 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_system_sysinstwithreg_wfit (d : Nat) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_sysinstwithreg_wfit (d : Nat) : SailM Unit := do
   let w__0 ← (( do (X_read d 64) ) : SailM (BitVec 64) )
   let localtimeout : Int := (BitVec.toNat w__0)
   let w__3 ← (( do
@@ -405,7 +405,7 @@ def execute_aarch64_instrs_system_sysinstwithreg_wfit (d : Nat) : SailM Unit := 
   (Hint_WFI localtimeout WFxType_WFIT)
 
 
-def decode_xaflag_aarch64_instrs_integer_flags_xaflag (CRm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_xaflag_aarch64_instrs_integer_flags_xaflag (CRm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (HaveFlagFormatExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -418,7 +418,7 @@ def decode_xaflag_aarch64_instrs_integer_flags_xaflag (CRm : (BitVec 4)) : SailM
       (execute_aarch64_instrs_integer_flags_xaflag ()))
 
 
-def decode_xpac_aarch64_instrs_integer_pac_strip_dp_1src (Rd : (BitVec 5)) (Rn : (BitVec 5)) (D : (BitVec 1)) : SailM Unit := do
+noncomputable def decode_xpac_aarch64_instrs_integer_pac_strip_dp_1src (Rd : (BitVec 5)) (Rn : (BitVec 5)) (D : (BitVec 1)) : SailM Unit := do
   let data : Bool := (D == 1#1)
   let d : Int := (BitVec.toNat Rd)
   let n : Int := (BitVec.toNat Rn)
@@ -441,7 +441,7 @@ def decode_xpac_aarch64_instrs_integer_pac_strip_dp_1src (Rd : (BitVec 5)) (Rn :
           (execute_aarch64_instrs_integer_pac_strip_dp_1src (Sail.Int.toNatChecked (d)) data)))
 
 
-def decode_xpac_aarch64_instrs_integer_pac_strip_hint (_ : Unit) : SailM Unit := do
+noncomputable def decode_xpac_aarch64_instrs_integer_pac_strip_hint (_ : Unit) : SailM Unit := do
   let d : Nat := 30
   let data : Bool := false
   (__ArmCertEndOfDecode ())
@@ -450,7 +450,7 @@ def decode_xpac_aarch64_instrs_integer_pac_strip_hint (_ : Unit) : SailM Unit :=
 
 /-- Type quantifiers: SVL : Nat, dim_dim_esize : Nat, esize : Nat, esize = 64 ∧
   (is_VL SVL) ∧ dim_dim_esize = (SVL / esize * (SVL / esize * esize)) -/
-def execute_ZERO_ZA_I__ (SVL : Nat) (dim_dim_esize : Nat) (esize : Nat) (mask : (BitVec 8)) : SailM Unit := do
+noncomputable def execute_ZERO_ZA_I__ (SVL : Nat) (dim_dim_esize : Nat) (esize : Nat) (mask : (BitVec 8)) : SailM Unit := do
   (CheckSMEAndZAEnabled ())
   let SVL : Nat := SVL
   let dim : Nat := (Sail.Int.toNatChecked ((Int.ediv SVL esize)))
@@ -486,7 +486,7 @@ def execute_ZERO_ZA_I__ (SVL : Nat) (dim_dim_esize : Nat) (esize : Nat) (mask : 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, k_is_unsigned : Bool, m : Nat, nreg : Nat, nreg
   = 2 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_UMAX_MZ_ZZW_2x2 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UMAX_MZ_ZZW_2x2 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckStreamingSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -544,7 +544,7 @@ def execute_UMAX_MZ_ZZW_2x2 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, k_is_unsigned : Bool, m : Nat, nreg : Nat, nreg
   = 2 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_SMAX_MZ_ZZW_2x2 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_SMAX_MZ_ZZW_2x2 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckStreamingSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -602,7 +602,7 @@ def execute_SMAX_MZ_ZZW_2x2 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, k_is_unsigned : Bool, m : Nat, nreg : Nat, nreg
   = 2 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_UMAX_MZ_ZZV_2x1 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UMAX_MZ_ZZV_2x1 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckStreamingSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -660,7 +660,7 @@ def execute_UMAX_MZ_ZZV_2x1 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, k_is_unsigned : Bool, m : Nat, nreg : Nat, nreg
   = 2 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_SMAX_MZ_ZZV_2x1 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_SMAX_MZ_ZZV_2x1 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckStreamingSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))
@@ -718,7 +718,7 @@ def execute_SMAX_MZ_ZZV_2x1 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg 
 /-- Type quantifiers: VL : Nat, dn : Nat, esize : Nat, k_is_unsigned : Bool, m : Nat, nreg : Nat, nreg
   = 4 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ dn ∧ dn ≤ 31 ∧ (is_VL VL) -/
-def execute_UMAX_MZ_ZZW_4x4 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UMAX_MZ_ZZW_4x4 (VL : Nat) (dn : Nat) (esize : Nat) (m : Nat) (nreg : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckStreamingSVEEnabled ())
   let VL : Nat := VL
   let elements : Nat := (Sail.Int.toNatChecked ((Int.ediv VL esize)))

@@ -116,7 +116,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_ex10380541_ : Bool -/
-def C27bReservedControl (ssc_in : (BitVec 2)) (ssce_in : (BitVec 1)) (hmc_in : (BitVec 1)) (pxc_in : (BitVec 2)) (isbreakpnt : Bool) : SailM Bool := SailME.run do
+noncomputable def C27bReservedControl (ssc_in : (BitVec 2)) (ssce_in : (BitVec 1)) (hmc_in : (BitVec 1)) (pxc_in : (BitVec 2)) (isbreakpnt : Bool) : SailM Bool := SailME.run do
   let w__0 ← (( do (HaveRME ()) ) : SailME Bool Bool )
   if ((! w__0) : Bool)
   then
@@ -239,7 +239,7 @@ def C27bReservedControl (ssc_in : (BitVec 2)) (ssce_in : (BitVec 1)) (hmc_in : (
   (pure (reserved))
 
 
-def ContextMatchingBreakpointRange (_ : Unit) : SailM (Int × Int) := do
+noncomputable def ContextMatchingBreakpointRange (_ : Unit) : SailM (Int × Int) := do
   let b ← (( do (NumBreakpointsImplemented ()) ) : SailM Int )
   let c ← (( do (NumContextAwareBreakpointsImplemented b) ) : SailM Int )
   (pure (if ((b ≤b 16) : Bool)
@@ -251,7 +251,7 @@ def ContextMatchingBreakpointRange (_ : Unit) : SailM (Int × Int) := do
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def AArch64_BlocknTFaults (d128 : (BitVec 1)) (descriptor : (BitVec k_N)) : SailM Bool := do
+noncomputable def AArch64_BlocknTFaults (d128 : (BitVec 1)) (descriptor : (BitVec k_N)) : SailM Bool := do
   let w__0 ← (( do (HaveBlockBBM ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -276,7 +276,7 @@ def AArch64_BlocknTFaults (d128 : (BitVec 1)) (descriptor : (BitVec k_N)) : Sail
 
 
 /-- Type quantifiers: level : Int -/
-def AArch64_BlockDescSupported (d128 : (BitVec 1)) (ds : (BitVec 1)) (tgx : TGx) (level : Int) : SailM Bool := SailME.run do
+noncomputable def AArch64_BlockDescSupported (d128 : (BitVec 1)) (ds : (BitVec 1)) (tgx : TGx) (level : Int) : SailM Bool := SailME.run do
   let w__4 ← (( do
     match tgx with
     | .TGx_4KB =>
@@ -299,7 +299,7 @@ def AArch64_BlockDescSupported (d128 : (BitVec 1)) (ds : (BitVec 1)) (tgx : TGx)
   (pure (false))
 
 
-def AArch64_PhysicalAddressSize (d128 : (BitVec 1)) (encoded_ps : (BitVec 3)) (tgx : TGx) : SailM Int := do
+noncomputable def AArch64_PhysicalAddressSize (d128 : (BitVec 1)) (encoded_ps : (BitVec 3)) (tgx : TGx) : SailM Int := do
   let ps : Int := 32
   let max_ps ← (( do (undefined_int_at (← occLabel 1478) ()) ) : SailM Int )
   let ps : Int :=
@@ -355,7 +355,7 @@ def AArch64_PhysicalAddressSize (d128 : (BitVec 1)) (encoded_ps : (BitVec 3)) (t
   (pure ((Min.min ps max_ps)))
 
 
-def AArch64_S2DecodeTG0 (tg0_in : (BitVec 2)) : SailM TGx := do
+noncomputable def AArch64_S2DecodeTG0 (tg0_in : (BitVec 2)) : SailM TGx := do
   let tg0 : (BitVec 2) := tg0_in
   let tgx ← (( do (undefined_TGx (← occLabel 1502) ()) ) : SailM TGx )
   let tg0 ← (( do
@@ -385,7 +385,7 @@ def AArch64_S2DecodeTG0 (tg0_in : (BitVec 2)) : SailM TGx := do
   else (pure (tgx))
 
 
-def AArch64_S2CheckPermissions (fault_in : FaultRecord) (walkstate : TTWState) (walkparams : S2TTWParams) (ipa : AddressDescriptor) (accdesc : AccessDescriptor) : SailM (FaultRecord × Bool) := do
+noncomputable def AArch64_S2CheckPermissions (fault_in : FaultRecord) (walkstate : TTWState) (walkparams : S2TTWParams) (ipa : AddressDescriptor) (accdesc : AccessDescriptor) : SailM (FaultRecord × Bool) := do
   let memtype : MemType := walkstate.memattrs.memtype
   let permissions : Permissions := walkstate.permissions
   let fault : FaultRecord := fault_in
@@ -698,7 +698,7 @@ def AArch64_S2CheckPermissions (fault_in : FaultRecord) (walkstate : TTWState) (
   (pure ((fault, mro)))
 
 
-def AArch64_S2InvalidSL (walkparams : S2TTWParams) : SailM Bool := do
+noncomputable def AArch64_S2InvalidSL (walkparams : S2TTWParams) : SailM Bool := do
   match walkparams.tgx with
   | .TGx_4KB =>
     (do

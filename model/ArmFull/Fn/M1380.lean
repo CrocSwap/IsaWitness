@@ -114,7 +114,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_setp_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_setp_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatMOPS ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -164,7 +164,7 @@ def decode_setp_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (BitV
             (Sail.Int.toNatChecked (n)) options_name (Sail.Int.toNatChecked (s)) stage)))
 
 
-def decode_setpn_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_setpn_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatMOPS ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -214,7 +214,7 @@ def decode_setpn_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (Bit
             (Sail.Int.toNatChecked (n)) options_name (Sail.Int.toNatChecked (s)) stage)))
 
 
-def decode_setpt_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_setpt_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatMOPS ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -264,7 +264,7 @@ def decode_setpt_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (Bit
             (Sail.Int.toNatChecked (n)) options_name (Sail.Int.toNatChecked (s)) stage)))
 
 
-def decode_setptn_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_setptn_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatMOPS ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -314,7 +314,7 @@ def decode_setptn_aarch64_instrs_memory_mcpymset_set (Rd : (BitVec 5)) (Rn : (Bi
             (Sail.Int.toNatChecked (n)) options_name (Sail.Int.toNatChecked (s)) stage)))
 
 
-def decode_setgp_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_setgp_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatMOPS ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -372,7 +372,7 @@ def decode_setgp_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (Bi
                 (Sail.Int.toNatChecked (n)) options_name (Sail.Int.toNatChecked (s)) stage))))
 
 
-def decode_setgpn_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_setgpn_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatMOPS ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -430,7 +430,7 @@ def decode_setgpn_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (B
                 (Sail.Int.toNatChecked (n)) options_name (Sail.Int.toNatChecked (s)) stage))))
 
 
-def decode_setgpt_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_setgpt_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatMOPS ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -488,7 +488,7 @@ def decode_setgpt_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (B
                 (Sail.Int.toNatChecked (n)) options_name (Sail.Int.toNatChecked (s)) stage))))
 
 
-def decode_setgptn_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_setgptn_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (BitVec 5)) (op2 : (BitVec 4)) (Rs : (BitVec 5)) (sz : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do (HaveFeatMOPS ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -546,7 +546,7 @@ def decode_setgptn_aarch64_instrs_memory_mcpymset_setg (Rd : (BitVec 5)) (Rn : (
                 (Sail.Int.toNatChecked (n)) options_name (Sail.Int.toNatChecked (s)) stage))))
 
 
-def decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
+noncomputable def decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -566,7 +566,7 @@ def decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpost (Xt : (BitVec 5)) (
         postindex (Sail.Int.toNatChecked (t)) writeback zero_data))
 
 
-def decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
+noncomputable def decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -586,7 +586,7 @@ def decode_st2g_aarch64_instrs_integer_tags_mcsettagpairpre (Xt : (BitVec 5)) (X
         postindex (Sail.Int.toNatChecked (t)) writeback zero_data))
 
 
-def decode_st2g_aarch64_instrs_integer_tags_mcsettagpair (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
+noncomputable def decode_st2g_aarch64_instrs_integer_tags_mcsettagpair (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -606,7 +606,7 @@ def decode_st2g_aarch64_instrs_integer_tags_mcsettagpair (Xt : (BitVec 5)) (Xn :
         postindex (Sail.Int.toNatChecked (t)) writeback zero_data))
 
 
-def decode_stg_aarch64_instrs_integer_tags_mcsettagpost (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
+noncomputable def decode_stg_aarch64_instrs_integer_tags_mcsettagpost (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -626,7 +626,7 @@ def decode_stg_aarch64_instrs_integer_tags_mcsettagpost (Xt : (BitVec 5)) (Xn : 
         (Sail.Int.toNatChecked (t)) writeback zero_data))
 
 
-def decode_stg_aarch64_instrs_integer_tags_mcsettagpre (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
+noncomputable def decode_stg_aarch64_instrs_integer_tags_mcsettagpre (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -646,7 +646,7 @@ def decode_stg_aarch64_instrs_integer_tags_mcsettagpre (Xt : (BitVec 5)) (Xn : (
         (Sail.Int.toNatChecked (t)) writeback zero_data))
 
 
-def decode_stg_aarch64_instrs_integer_tags_mcsettag (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
+noncomputable def decode_stg_aarch64_instrs_integer_tags_mcsettag (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -666,7 +666,7 @@ def decode_stg_aarch64_instrs_integer_tags_mcsettag (Xt : (BitVec 5)) (Xn : (Bit
         (Sail.Int.toNatChecked (t)) writeback zero_data))
 
 
-def decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpost (Xt : (BitVec 5)) (Xn : (BitVec 5)) (Xt2 : (BitVec 5)) (simm7 : (BitVec 7)) : SailM Unit := do
+noncomputable def decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpost (Xt : (BitVec 5)) (Xn : (BitVec 5)) (Xt2 : (BitVec 5)) (simm7 : (BitVec 7)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -686,7 +686,7 @@ def decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpost (Xt : (BitVe
         offset postindex (Sail.Int.toNatChecked (t)) (Sail.Int.toNatChecked (t2)) writeback))
 
 
-def decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpre (Xt : (BitVec 5)) (Xn : (BitVec 5)) (Xt2 : (BitVec 5)) (simm7 : (BitVec 7)) : SailM Unit := do
+noncomputable def decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpre (Xt : (BitVec 5)) (Xn : (BitVec 5)) (Xt2 : (BitVec 5)) (simm7 : (BitVec 7)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -706,7 +706,7 @@ def decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapairpre (Xt : (BitVec
         offset postindex (Sail.Int.toNatChecked (t)) (Sail.Int.toNatChecked (t2)) writeback))
 
 
-def decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapair (Xt : (BitVec 5)) (Xn : (BitVec 5)) (Xt2 : (BitVec 5)) (simm7 : (BitVec 7)) : SailM Unit := do
+noncomputable def decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapair (Xt : (BitVec 5)) (Xn : (BitVec 5)) (Xt2 : (BitVec 5)) (simm7 : (BitVec 7)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -726,7 +726,7 @@ def decode_stgp_aarch64_instrs_integer_tags_mcsettaganddatapair (Xt : (BitVec 5)
         offset postindex (Sail.Int.toNatChecked (t)) (Sail.Int.toNatChecked (t2)) writeback))
 
 
-def decode_stilp_aarch64_instrs_memory_ordered_pair_stilp (Rt : (BitVec 5)) (Rn : (BitVec 5)) (opc2 : (BitVec 4)) (Rt2 : (BitVec 5)) (L : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_stilp_aarch64_instrs_memory_ordered_pair_stilp (Rt : (BitVec 5)) (Rn : (BitVec 5)) (opc2 : (BitVec 4)) (Rt2 : (BitVec 5)) (L : (BitVec 1)) (size : (BitVec 2)) : SailM Unit := do
   let postindex : Bool := false
   let wback : Bool := ((BitVec.setWidth 1 (BitVec.join1 [(BitVec.access opc2 0)])) == 0#1)
   let offset ← (( do (undefined_int_at (← occLabel 5001) ()) ) : SailM Int )

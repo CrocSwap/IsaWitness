@@ -15,28 +15,49 @@ Checks (requirement numbers of ~/fleet/sprint/rewrite/BRIEF.md; ARCHITECTURE.md 
                         leaves the namespace must name a foundational module, an allowed external root, an export
                         module (from Release only), or (only from the model-interface namespace) the vendored
                         model. Foundational imports only foundational or external.
-  C2f frozen            a module that is foundational at base is byte-identical in the candidate; rows of
-                        NAMESPACES.tsv present at base are unchanged
+  C2f frozen            a module that is foundational at base is byte-identical in the candidate, unless (D659, Doug)
+                        this land adds a docs/statements/**/*.diff, listed with its sha256 in its directory's
+                        SHA256SUMS and in SIGNED-REFSET.tsv (empty module column), whose hunks for the module,
+                        applied to the frozen text, give the candidate byte for byte; removal or move is always
+                        rejected. Rows of NAMESPACES.tsv present at base are unchanged
   C3 thin               foundational share <= 10% on each of: lines, non-whitespace characters, declarations.
                         Everything but the vendored Sail model counts, our own generated files included (D531)
-  C6 line-length        no line of any module is longer than 100 characters
-  C7 foundational-rfl   a foundational module holds no theorem, lemma or example whose proof is not `rfl`
+  C6 line-length        no line of any module is longer than 100 characters, except a line that is only
+                        indentation and one identifier token too long to fit at indentation 8 (D615/D616)
+  C7 foundational-rfl   a foundational module holds no theorem, lemma or example whose proof is not `rfl`; no
+                        definition in it contains a tactic proof or names a theorem proved by more than rfl (D589)
                         (export modules [X] are not foundational and may hold proofs)
   C8 export             an export module (<prefix>.Export[.*]) is imported only by the Release namespace; it may
                         import its own namespace's private modules; <Release prefix>.Signed is imported by nothing
-  C9 model-rule         outside the model-interface namespace, no `unfold`/`delta`/simp-family call names an
+  C9 model-rule         (D592) outside the model-interface namespace, no `unfold`/`delta`/simp-/rw-family call names an
                         ArmFull constant, and no `open`/`export` names ArmFull (textual)
-  C10 signed            Release's signed statements match docs/statements/ (via docs/statements/SIGNED-REFSET.tsv;
-                        until l4-fidelity commits that file the check reports that it is absent)
+  C2t tooling           (D651) modules of NAMESPACES kind `tooling` [T] hold meta code (syntax/macro/elab/tactics)
+                        and supporting lemmas. C1 and C6 apply; C7 does not; C3 counts them as private (in the
+                        denominator, never foundational); importing one never makes it foundational. A [T] module
+                        imports only external roots, foundational modules, other [T] modules and (only to step the
+                        model) the vendored model; never private code of any namespace, nor export modules. Any
+                        module may import a [T] module, except model tooling: a [T] module that imports the
+                        vendored model, a model-interface module or model tooling is imported only by
+                        model-interface and [T] modules.
+                        C9's textual rules do not apply to model tooling, and do apply to every other [T] module.
+                        Signed text may be stated in a [T] module (C10)
+  C10 signed            Release's signed statements match docs/statements/ (via docs/statements/SIGNED-REFSET.tsv,
+                        checksums in the signed SHA256SUMS), modulo whitespace and the identifier renames listed in
+                        docs/statements/NAMEMAP.tsv (D591); until SIGNED-REFSET.tsv is committed the check reports absent
+  C12 instance          (D602) instances/<chip>/ modules (NAMESPACES kind `instance`) are configuration: literal-data
+                        def/abbrev/instance, theorems proved by decide/rfl or by applying an imported generic theorem
+                        to names/literals/(by decide), imports only Release.Card, [F] and the package; nothing imports them.
+                        At land, a Lean pass (inst_values.lean, D604) checks every instance definition's value is
+                        literals and constructor applications only (a function applied to data is rejected)
   C11 generated         every gen/GENERATORS.tsv row with status `active` is regenerated and byte-compared; a built
                         module listed as generated must be `active`; model/ matches its two sha256 manifests;
                         a `sail-inputs/...` literal in a module outside the model occurs in the model (R6 lesson)
   C4 module-time        every module's recorded build time <= 60 A725-seconds; every module has a recorded time
-                        for its current build key, recorded by `land` from its own build, pinned to the A725
-                        cores 0-4,10-14 (D575)
-  C5 cold-budget        predicted cold build from recorded A725 times and the import DAG: critical path, total/cores
-                        and a simulated schedule on 20 A725 cores (stricter than the real 10 X925 + 10 A725), each
-                        <= 600 s
+                        for its current build key, recorded by `land` from its own build (D579: as measured on an
+                        A725 core, else x2.3, the worst measured X925->A725 factor)
+  C5 cold-budget        predicted cold build from recorded A725 times and the import DAG: critical path, total over
+                        the A725-equivalent capacity, and a simulated schedule on 10 X925 (at the smallest measured
+                        speedup, 1.5x) + 10 A725 cores (D579), each <= 600 s
 
 Not modules (DATA_PATHS): `.lean` files under inputs/, model/sources/, gen/ or tools/, any lakefile.lean, and symlinks
 (the model's Sail links point at vendor/lean-sail). They are generator inputs and data, never built.
@@ -51,13 +72,19 @@ from pathlib import Path
 
 NAMESPACES, TARGET = "NAMESPACES.tsv", "refs/heads/rewrite"
 INTERFACE, EXPORT, SIGNED, RELEASE = "Interface", "Export", "Signed", "release"
+TOOLING = "tooling"                                   # D651: kind [T], meta code + lemmas; counted private
 THIN_MAX, MODULE_MAX_S, COLD_MAX_S, CORES, LINE_MAX = 0.10, 60.0, 600.0, 20, 100
-# D574/D575: GB10 cores 0-4 and 10-14 are Cortex-A725 (slow), 5-9 and 15-19 Cortex-X925 (about 2x faster). The
-# budget unit is the A725-second: land builds only on the A725 cores, and C5 simulates 20 A725 cores (stricter
-# than 10 X925 + 10 A725).
-BUILD_CORES, A725_PART, CORE_TAG = (0, 1, 2, 3, 4, 10, 11, 12, 13, 14), "0xd87", "a725"
-TIMES = ".lake/rw-times.tsv"                       # in the worktree: module, build key, seconds (written by land only)
-LAND_LOGS = ".lake/rw-land"                        # in the worktree: the build logs land wrote
+# D574/D575/D579: GB10 cores 0-4 and 10-14 are Cortex-A725 (slow), 5-9 and 15-19 Cortex-X925 (1.5-2.3x faster solo,
+# measured on 10 modules). Budget unit = A725-seconds. land builds on all 20 cores and pins each Lean process to one
+# free core as soon as it starts, so every module's core is known: a time measured on an A725 core counts as is; any
+# other time (X925, or a process seen too late to attribute) is multiplied by the worst factor, so C4 never
+# under-reports. C5 simulates 10 X925 + 10 A725 cores, taking the X925 speedup at its smallest measured value.
+A725_PART, X925_PART, CORE_TAG = "0xd87", "0xd85", "a725eq"
+X925_TO_A725_WORST, X925_SPEEDUP_MIN = 2.3, 1.5
+FAST_CORES, SLOW_CORES = 10, 10
+LAST_CORE = 0                                         # D689: placed on only when the other A725 cores are busy
+LAND_DIR = Path("/home/doug/fleet/rw/land-store")    # land-owned, outside every worktree (review #1)
+TIMES, LAND_LOGS = LAND_DIR / "times.tsv", LAND_DIR / "logs"
 DATA_PATHS = ("inputs/", "model/sources/", "gen/", "tools/")
 DATA_NAMES = {"lakefile.lean"}
 HEADER_TOOL = Path(__file__).resolve().parent / "land_imports.lean"
@@ -72,6 +99,8 @@ RFL_PROOF = re.compile(r":=\s*(?:rfl|by\s+rfl)\s*$")
 UNFOLD = re.compile(r"\b(?:unfold|delta)\b([^\n;)]*)")
 SIMP = re.compile(r"\b(?:simp|simp_all|dsimp|simp_rw|simp\?|simp_all\?|dsimp\?)\b(?:[^\[\n]*?)\[([^\]]*)\]")
 OPEN = re.compile(r"^[ \t]*(?:open|export)\b([^\n]*)", re.M)
+RW = re.compile(r"\b(?:rw|rwa|erw|rewrite|rw_mod_cast|nth_rewrite|nth_rw|simp_rw)\b(?:[^\[\n]*?)\[([^\]]*)\]")
+EQN = re.compile(r"(?<![A-Za-z0-9_.'])(?:_root_\.)?ArmFull\.[A-Za-z0-9_'.]*\.(?:eq_\d+|eq_def|match_\d+|eq_unfold)\b")
 MODEL_NAME = re.compile(r"(?<![A-Za-z0-9_.'])(?:_root_\.)?ArmFull(?:\.[A-Za-z_][A-Za-z0-9_'.]*)?")
 SAIL_LIT = re.compile(r"sail-inputs/[A-Za-z0-9_.\-/]+")
 BUILT = re.compile(r"\] Built ([A-Za-z_][A-Za-z_0-9'.]*) \(((?:\d+m\s*)?[\d.]+m?s)\)")
@@ -107,6 +136,19 @@ def strip_comments(text):
         elif text.startswith("--", i):
             j = text.find("\n", i)
             i = n if j < 0 else j
+        elif text[i] == "'" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'.!?")):
+            j = i + 2 if i + 1 < n and text[i + 1] == "\\" else i + 1     # a char literal: skip to its closing quote
+            if j < n and j + 1 < n and text[j + 1] == "'":
+                out.append("' '")
+                i = j + 2
+            else:
+                out.append(text[i])
+                i += 1
+        elif text[i] == "r" and re.match(r'r#*"', text[i:i + 8]) and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'.")):
+            hashes = re.match(r'r(#*)"', text[i:]).group(1)
+            end = text.find('"' + hashes, i + 2 + len(hashes))
+            out.append('""')
+            i = n if end < 0 else end + 1 + len(hashes)
         elif text[i] == '"':
             j = i + 1
             while j < n and text[j] != '"':
@@ -120,7 +162,9 @@ def strip_comments(text):
 
 
 class Namespaces:
-    """NAMESPACES.tsv: prefix, namespace, kind (code | model-interface | vendored-model | external), source root."""
+    """NAMESPACES.tsv: prefix, namespace, kind (code | model-interface | vendored-model | external | instance |
+    tooling), source root. An `instance` row is a chip instance package under instances/<chip>/ (D601), checked by C12;
+    a `tooling` row holds meta code and its lemmas (D651, C2t)."""
 
     def __init__(self, text):
         self.rows, self.errors = [], []
@@ -128,7 +172,7 @@ class Namespaces:
             if not line.strip() or line.startswith("#"):
                 continue
             f = line.split("\t")
-            if len(f) != 4 or f[2] not in {"code", "model-interface", "vendored-model", "external"}:
+            if len(f) != 4 or f[2] not in {"code", "model-interface", "vendored-model", "external", "instance", TOOLING}:
                 self.errors.append(f"bad {NAMESPACES} row: {line!r}")
                 continue
             self.rows.append(tuple(f))
@@ -252,26 +296,166 @@ class Tree:
         return out
 
 
-def proof_violations(body):
-    """C7: theorem/lemma/example items whose proof is not `rfl`, in a comment-free module body."""
+DATA_DECL = re.compile(r"^[ \t]*(?:@\[[^\]]*\][ \t]*)*(?:(?:private|protected|public|noncomputable|unsafe|partial|nonrec|scoped|local)[ \t]+)*"
+                       r"(def|abbrev|instance|opaque|structure|class|inductive)\b", re.M)
+META_DECL = re.compile(r"^[ \t]*(?:@\[[^\]]*\][ \t]*)*(?:(?:private|protected|public|scoped|local)[ \t]+)*"
+                       r"(macro|macro_rules|elab|elab_rules|syntax|notation|infix|infixl|infixr|prefix|postfix)\b", re.M)
+
+
+def nonrfl_theorems(body):
+    """Qualified names (namespace-tracked) of the theorems/lemmas in one module body whose proof is not `rfl`."""
+    text, names, stack = strip_comments(body), set(), []
+    starts = [m.start() for m in TOP.finditer(text)] + [len(text)]
+    for a, b in zip(starts, starts[1:]):
+        item = text[a:b]
+        ns = re.match(r"(namespace|section|end)\b[ \t]*(\S*)", item)
+        if ns:
+            if ns.group(1) == "namespace":
+                stack.append(ns.group(2))
+            elif ns.group(1) == "section":
+                stack.append("")
+            elif stack:
+                stack.pop()
+            continue
+        m = PROOF_DECL.match(item)
+        if m and m.group(1) != "example" and not RFL_PROOF.search(item.rstrip()):
+            words = item[m.end():].split()
+            if words:
+                names.add(".".join([x for x in stack if x] + [words[0].removeprefix("_root_.")]))
+    return names
+
+
+def import_closure(tree, m):
+    seen, todo = set(), [m]
+    while todo:
+        for d, _ in tree.imports.get(todo.pop(), ()):
+            if d in tree.modules and d not in seen:
+                seen.add(d)
+                todo.append(d)
+    return seen
+
+
+def nonrfl_refs(item, theorems):
+    """Theorems (qualified names) an item refers to: a token equal to one, or a component-boundary suffix of one
+    (as written under an open namespace). Tokens in declaration position (`name :`, `name :=`: binders, fields,
+    field assignments) are names being declared, not references (modsys, 03:59Z)."""
+    if not theorems:
+        return []
+    suffix = {}
+    for q in theorems:
+        parts = q.split(".")
+        for i in range(len(parts)):
+            suffix.setdefault(".".join(parts[i:]), q)
+    out = []
+    for mt in IDENT.finditer(item):
+        if re.match(r"\s*:(?!:)", item[mt.end():]):
+            continue
+        q = suffix.get(mt.group(0))
+        if q:
+            out.append(mt.group(0))
+    return sorted(set(out))
+
+
+def proof_violations(body, nonrfl=frozenset()):
+    """C7, in a comment-free foundational module body: a theorem/lemma/example whose proof is not `rfl`; a `by`
+    proof inside a definition (review #5); a macro/elab/syntax command, which can declare uncounted constants
+    (review #7)."""
     text, bad = strip_comments(body), []
     starts = [m.start() for m in TOP.finditer(text)] + [len(text)]
     for a, b in zip(starts, starts[1:]):
         item = text[a:b]
+        name = item.split(None, 2)[1] if len(item.split()) > 1 else "?"
         m = PROOF_DECL.match(item)
         if m and not RFL_PROOF.search(item.rstrip()):
-            bad.append(item.split(None, 2)[1] if len(item.split()) > 1 else m.group(1))
+            bad.append(f"{name} has a proof that is not rfl")
+        elif DATA_DECL.match(item) and re.search(r"\bby\b|\bdecreasing_by\b|\btermination_by\b", item):
+            bad.append(f"{name}: a tactic proof inside a foundational definition")
+        elif DATA_DECL.match(item) and (used := [t for t in nonrfl_refs(item, nonrfl) if t != name]):
+            bad.append(f"{name}: uses theorem(s) proved by more than rfl: {', '.join(used[:5])} (D589)")
+        elif META_DECL.match(item):
+            bad.append(f"{name}: macro/elab/syntax command in a foundational module")
     return bad
 
 
-def model_rule_violations(body):
-    """C9: model constants named by unfold/delta/simp-family calls, or opened, in a comment-free module body."""
+REEXPORT = "IsaWitness.ModelIface.Model"            # D592b: modsys's re-export namespace of the model's names
+REEXPORTS = (REEXPORT, "IsaWitness.ModelIface.Core.Model")   # D605: it lives in ModelIface.Core
+MODEL_DECL = re.compile(r"^(?:(namespace|section|end)\b[ \t]*(\S*)|(?:@\[[^\]]*\][ \t]*)*(?:(?:noncomputable|private|"
+                        r"protected|partial|unsafe|nonrec)[ \t]+)*(?:def|abbrev|theorem|lemma|structure|inductive|class|"
+                        r"instance|opaque|axiom)[ \t]+([^\s(:{\[]+))", re.M)
+SCOPE = re.compile(r"(?<![A-Za-z0-9_.'])(open|export|namespace)\b([^\n]*?)(?=\bin\b|$|\n)", re.M)  # inline `open X in` too
+LEMMA_SUFFIX = re.compile(r"\.(?:eq_\d+|eq_def|eq_unfold|match_\d+)$")
+
+
+def model_suffixes(bodies):
+    """D592: every declaration name of the vendored model (namespace-tracked from its text), as the set of all its
+    suffixes at component boundaries: ArmFull.Functions.f gives f, Functions.f and ArmFull.Functions.f."""
+    out = set()
+    for body in bodies:
+        stack = []
+        for m in MODEL_DECL.finditer(body):
+            if m.group(1) == "namespace":
+                stack.append(m.group(2))
+            elif m.group(1) == "section":
+                stack.append("")
+            elif m.group(1) == "end":
+                if stack:
+                    stack.pop()
+            elif m.group(3):
+                parts = ".".join([x for x in stack if x] + [m.group(3).removeprefix("_root_.")]).split(".")
+                out.update(".".join(parts[i:]) for i in range(len(parts)))
+    return out
+
+
+MODEL_ROOTS = ("ArmFull", "Sail")
+REEXPORT_FORMS = tuple(sorted({x for r in REEXPORTS for x in (r + ".", r.split(".", 1)[1] + ".")}
+                             | {"Core.Model.", "Model."}, key=len, reverse=True))
+REEXPORT_NAMES = {f[:-1] for f in REEXPORT_FORMS}
+
+
+def model_hits(arg_text, suffixes):
+    """Identifier tokens that name a model declaration in a module that cannot open the model (C9 bans every
+    open/export/namespace that would make a bare name resolve to it): spelled with a model root (ArmFull..., Sail...),
+    or through the re-export namespace (IsaWitness.ModelIface.Model.x, ModelIface.Model.x, Model.x, x a model name),
+    equation lemmas (.eq_N, .eq_def, .eq_unfold, .match_N) included. A bare `map` or `run` is not a hit: the model
+    declares 37k names, many of them common words, and a bare name cannot reach them here."""
+    hits = []
+    for tok in IDENT.findall(arg_text):
+        t = LEMMA_SUFFIX.sub("", tok.removeprefix("_root_."))
+        if t.split(".")[0] in MODEL_ROOTS:
+            hits.append(tok)
+            continue
+        for pre in REEXPORT_FORMS:
+            if t.startswith(pre) and t[len(pre):] in suffixes:
+                hits.append(tok)
+                break
+    return hits
+
+
+def model_rule_violations(body, suffixes, foundational):
+    """C9 (D592), outside the model-interface namespace, in a comment-free module body: an unfold/delta, simp-family
+    or rw-family argument that names a model declaration (model_hits); a model equation lemma used anywhere; an
+    open/export of the model, or of the re-export namespace except in a foundational module."""
     text, bad = strip_comments(body), []
-    for regex, what in ((UNFOLD, "unfold/delta"), (SIMP, "simp"), (OPEN, "open/export")):
+    line = lambda m: text.count("\n", 0, m.start()) + 1
+    for regex, what in ((UNFOLD, "unfold/delta"), (SIMP, "simp"), (RW, "rw")):
         for m in regex.finditer(text):
-            for name in MODEL_NAME.findall(m.group(1)):
-                line = text.count("\n", 0, m.start()) + 1
-                bad.append(f"{what} names {name} (body line {line})")
+            for name in model_hits(m.group(1), suffixes):
+                bad.append(f"{what} names model declaration {name} (body line {line(m)})")
+    for m in re.finditer(r"(?<![A-Za-z0-9_.'])[A-Za-z_][A-Za-z0-9_'.]*\.(?:eq_\d+|eq_def|eq_unfold|match_\d+)\b", text):
+        if model_hits(m.group(0), suffixes):
+            bad.append(f"uses model equation lemma {m.group(0)} (body line {line(m)})")
+    for m in SCOPE.finditer(text):
+        kind = m.group(1)
+        for tok in IDENT.findall(m.group(2)):
+            t = tok.removeprefix("_root_.")
+            if t.split(".")[0] in MODEL_ROOTS:
+                bad.append(f"{kind} of model namespace {tok} (body line {line(m)})")
+            elif t in REEXPORT_NAMES or any(t.startswith(r + ".") for r in REEXPORTS):
+                if kind != "open" or not foundational:
+                    bad.append(f"{kind} of {tok}: the re-export namespace may only be opened, in a foundational "
+                               f"module (body line {line(m)})")
+            elif kind == "namespace" and (t == "IsaWitness.ModelIface" or t.startswith("IsaWitness.ModelIface.")):
+                bad.append(f"namespace {tok} outside the model-interface modules (body line {line(m)})")
     return bad
 
 
@@ -293,9 +477,24 @@ def sha256_manifest(tree_files, blob_text, prefix, manifest):
     return bad
 
 
+ONE_IDENT = re.compile(r"\s*(?:«[^»\n]*»|[^\W\d][\w'!?₀-₉ₐ-ₜ]*)(?:\.(?:«[^»\n]*»|[^\W\d][\w'!?₀-₉ₐ-ₜ]*|\d+))*\s*")
+
+
+IDENT_INDENT = 8                                    # D616: the indentation an exempt identifier line may assume
+
+
+def too_long(line):
+    """C6: over 100 characters, unless the line is only indentation and one identifier token AND the identifier
+    itself makes it too long (D615/D616: Lean cannot break an identifier; some vendored model names exceed 100
+    characters): it would still exceed 100 at an indentation of 8. Deep indentation before a short name fails."""
+    if len(line) <= LINE_MAX:
+        return False
+    return not (ONE_IDENT.fullmatch(line) and len(line.strip()) + IDENT_INDENT > LINE_MAX)
+
+
 def static_checks(repo, ref, base, ns_text=None):
     """C1, C2, C2f, C3, C6-C10 and the git-only part of C11. Returns (violations, facts, tree)."""
-    v = collections.defaultdict(list)
+    v, early = collections.defaultdict(list), {}
     ns = Namespaces(ns_text if ns_text is not None else show(repo, ref, NAMESPACES))
     if not ns.rows:
         v["C2 namespace"].append(f"{NAMESPACES} is missing or empty")
@@ -308,13 +507,15 @@ def static_checks(repo, ref, base, ns_text=None):
         if path.rsplit("/", 1)[-1] in {"lakefile.toml", "lakefile.lean"} and path not in tree.links \
                 and "allowImportAll" in git(repo, "cat-file", "-p", oid):
             v["C1 no-import-all"].append(f"{path}: allowImportAll")
-    code = {m for m in tree.modules if tree.kind(m) in {"code", "model-interface"}}
-    measure = {}
+    code = {m for m in tree.modules if tree.kind(m) in {"code", "model-interface", TOOLING}}
+    tooling = {m for m in code if tree.kind(m) == TOOLING}
+    model_tools = model_tooling(tree, tooling)
+    measure, nonrfl, suffixes = {}, None, None
     for m in code:
         text = tree.source(m)
         rows = text.split("\n")
         measure[m] = (len(rows) - (rows[-1] == ""), sum(1 for c in text if not c.isspace()), len(DECL.findall(text)))
-        long = [i + 1 for i, r in enumerate(rows) if len(r) > LINE_MAX]
+        long = [i + 1 for i, r in enumerate(rows) if too_long(r)]
         if long:
             v["C6 line-length"].append(f"{m}: {len(long)} line(s) over {LINE_MAX} characters, first at line {long[0]}")
     for m in sorted(code):
@@ -330,22 +531,34 @@ def static_checks(repo, ref, base, ns_text=None):
             elif drow[2] == "external":
                 continue
             elif drow[2] == "vendored-model":
-                if row[2] != "model-interface":
+                if row[2] not in {"model-interface", TOOLING}:
                     v["C2 namespace"].append(f"{m}: imports the vendored model ({d}) outside the model-interface namespace")
             elif d not in tree.modules:
                 v["C2 namespace"].append(f"{m}: imports {d}, which does not exist")
             elif ns.export(d):
                 if row[1] != RELEASE:
                     v["C8 export"].append(f"{m}: imports export module {d}; only the Release namespace may")
+            elif d in tooling:
+                if d in model_tools and row[2] not in {"model-interface", TOOLING}:
+                    v["C2t tooling"].append(f"{m}: imports model tooling {d}; only model-interface and [T] modules may")
+            elif row[2] == TOOLING and d not in found:
+                v["C2t tooling"].append(f"{m}: [T] imports private module {d}; [T] imports only external, foundational, "
+                                        f"[T] and vendored-model modules")
             elif mine_found and d not in found:
                 v["C2 namespace"].append(f"{m}: foundational, imports non-foundational {d}")
             if ns.signed(d):
                 v["C8 export"].append(f"{m}: imports {d}; the signed-statement module is a sink")
         body = tree.body[m].decode("utf-8", "replace")
         if mine_found:
-            v["C7 foundational-rfl"] += [f"{m}: {name} has a proof that is not rfl" for name in proof_violations(body)]
-        if row[2] != "model-interface":
-            v["C9 model-rule"] += [f"{m}: {x}" for x in model_rule_violations(body)]
+            if nonrfl is None:
+                nonrfl = {x: nonrfl_theorems(tree.body[x].decode("utf-8", "replace")) for x in code}
+            reach = set().union(*[nonrfl[d] for d in import_closure(tree, m) | {m} if d in nonrfl])
+            v["C7 foundational-rfl"] += [f"{m}: {x}" for x in proof_violations(body, reach)]
+        if row[2] != "model-interface" and m not in model_tools:
+            if suffixes is None:
+                suffixes = model_suffixes(tree.body[x].decode("utf-8", "replace") for x in tree.modules
+                                          if tree.kind(x) == "vendored-model")
+            v["C9 model-rule"] += [f"{m}: {x}" for x in model_rule_violations(body, suffixes, mine_found)]
     if base:
         old_ns = Namespaces(ns_text if ns_text is not None else show(repo, base, NAMESPACES))
         v["C2f frozen"] += [f"{NAMESPACES} row removed or changed: {chr(9).join(r)}" for r in old_ns.rows if r not in ns.rows]
@@ -353,33 +566,107 @@ def static_checks(repo, ref, base, ns_text=None):
         old_found = old.foundational_set()
         for m, (path, oid) in sorted(old.modules.items()):
             if m in old_found and tree.modules.get(m, (None, None))[1] != oid:
-                v["C2f frozen"].append(f"{m}: committed foundational module {'changed' if m in tree.modules else 'removed'}")
+                if m in tree.modules and tree.modules[m][0] == path:
+                    why = signed_change(repo, ref, old, tree, m, path, oid)
+                    if why is None:
+                        early.setdefault("signed [F] changes", []).append(m)
+                        continue
+                    v["C2f frozen"].append(f"{m}: committed foundational module changed ({why})")
+                else:
+                    v["C2f frozen"].append(f"{m}: committed foundational module removed or moved")
     found &= code
     facts = {"modules": len(code), "vendored model modules": sum(1 for m in tree.modules if tree.kind(m) == "vendored-model"),
              "namespaces": len({r[1] for r in ns.rows if r[2] != "external"}), "foundational modules":
              f"{len(found)} ({100 * len(found) / max(len(code), 1):.2f}%), of which {sum(1 for m in found if ns.named_interface(m))} named Interface",
-             "export modules": sum(1 for m in code if ns.export(m))}
+             "export modules": sum(1 for m in code if ns.export(m)),
+             "tooling modules [T]": f"{len(tooling)}, of which {len(model_tools)} model tooling"}
+    if early:
+        facts["signed [F] changes (C2f)"] = ", ".join(early["signed [F] changes"])
     for i, name in enumerate(("lines", "non-whitespace characters", "declarations")):
         total, part = sum(measure[m][i] for m in code), sum(measure[m][i] for m in found)
         share = part / total if total else 0.0
         facts[f"foundational share of {name}"] = f"{100 * share:.2f}% ({part}/{total})"
         if share > THIN_MAX:
             v["C3 thin"].append(f"foundational is {100 * share:.2f}% of {name} ({part} of {total}); limit {100 * THIN_MAX:.0f}%")
-    signed_check(repo, ref, tree, v, facts)
-    generated_static(repo, ref, tree, v, facts)
+    signed_check(repo, ref, tree, found, v, facts)
+    instance_check(tree, ns, found, v, facts)
+    generated_static(repo, ref, base, tree, v, facts)
     return v, facts, tree
 
 
-def signed_check(repo, ref, tree, v, facts):
-    """C10. SIGNED-REFSET.tsv rows: statement file (docs/statements/...), its sha256, the Release module that states
-    it. The file's sha256 must match, and each top-level `theorem` of the file must occur verbatim (whitespace
-    normalized) in that module."""
+NAMEMAP, SIGNED_SUMS = "docs/statements/NAMEMAP.tsv", "docs/statements/SHA256SUMS"
+IDENT = re.compile(r"[A-Za-z_\u00c0-\u024f\u0370-\u03ff\u1d00-\u1dbf\u2100-\u214f][A-Za-z0-9_'!?\u00c0-\u024f\u0370-\u03ff"
+                   r"\u1d00-\u1dbf\u2080-\u209c\u2100-\u214f]*(?:\.[A-Za-z_\u00c0-\u024f\u0370-\u03ff][A-Za-z0-9_'!?"
+                   r"\u00c0-\u024f\u0370-\u03ff\u2080-\u209c]*)*")
+
+
+SKIP_ITEM = re.compile(r"^(?:import|module|namespace|section|end|noncomputable\s+section|set_option)\b")
+OPEN_LINE = re.compile(r"^open\b")
+
+
+def signed_items(text):
+    """The comparable items of a signed text (comments stripped): a theorem/lemma by its statement (up to `:=`),
+    anything else (def, structure, instance, variable, open, ...) whole; layout items (import, namespace, section,
+    end, set_option) are skipped."""
+    text = strip_comments(text)
+    starts = [m.start() for m in TOP.finditer(text)] + [len(text)]
+    for a, b in zip(starts, starts[1:]):
+        item = text[a:b].strip()
+        if not item or SKIP_ITEM.match(item):
+            continue
+        yield item.split(":=", 1)[0] if PROOF_DECL.match(item) else item
+
+
+def signed_check(repo, ref, tree, found, v, facts):
+    """C10 (D591). SIGNED-REFSET.tsv rows: statement file (docs/statements/...), its sha256, and the module that
+    states it (empty until it exists). The sha256 must match the row and the signed docs/statements/SHA256SUMS. For
+    a row with a module, every item of the file (signed_items) must occur in a foundational, export or Release
+    module after (1) whitespace normalization and (2) renaming whole identifier tokens through
+    docs/statements/NAMEMAP.tsv (old, new, kind, source: name rows apply everywhere, open-ns rows only in open lines,
+    where repeated namespaces then collapse; module rows are provenance only, since import lines are skipped). Nothing else may differ."""
     text = show(repo, ref, REFSET)
     if text is None:
         facts["signed refset"] = f"absent: C10 activates when {REFSET} is committed (l4-fidelity)"
         return
-    norm = lambda s: " ".join(s.split())
+    names, opens = {}, {}
+    for line in (show(repo, ref, NAMEMAP) or "").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        f = [x.strip() for x in line.split("\t")]
+        if len(f) != 4 or f[2] not in ("module", "name", "open-ns") or not all(IDENT.fullmatch(x) for x in f[:2]):
+            v["C10 signed"].append(f"{NAMEMAP}: bad row {line!r}")
+            continue
+        if f[2] == "module":
+            continue                                  # module paths occur only in import lines, which C10 skips
+        table = opens if f[2] == "open-ns" else names
+        if table.get(f[0], f[1]) != f[1]:
+            v["C10 signed"].append(f"{NAMEMAP}: {f[0]} mapped twice")
+        table[f[0]] = f[1]
+    sums = {}                                         # every signed set's manifest, relative to its directory
+    for manifest in sorted(p for p in tree.files if p.startswith("docs/statements/") and p.endswith("/SHA256SUMS")):
+        base_dir = manifest[: -len("SHA256SUMS")]
+        for line in (show(repo, ref, manifest) or "").splitlines():
+            f = line.split()
+            if len(f) == 2:
+                sums[base_dir + f[1].lstrip("*")] = f[0]
+    norm = lambda t: " ".join(t.split())
+
+    def rename(item):
+        out = IDENT.sub(lambda m: names.get(m.group(0), m.group(0)), item)
+        if OPEN_LINE.match(item):
+            seen, toks = set(), []
+            for t in IDENT.sub(lambda m: opens.get(m.group(0), m.group(0)), out).split():
+                if t not in seen or not IDENT.fullmatch(t):
+                    toks.append(t)
+                seen.add(t)
+            out = " ".join(toks)
+        return norm(out)
+
+    stating = [m for m in tree.modules if tree.ns.row(m) and (tree.ns.row(m)[1] == RELEASE or m in found
+                                                             or tree.ns.export(m) or tree.kind(m) == TOOLING)]
+    haystack = "\0".join(norm(strip_comments(tree.source(m))) for m in sorted(stating))
     rows = [l.split("\t") for l in text.splitlines() if l.strip() and not l.startswith("#")]
+    checked = 0
     for r in rows:
         if len(r) != 3:
             v["C10 signed"].append(f"{REFSET}: bad row {chr(9).join(r)!r}")
@@ -389,22 +676,188 @@ def signed_check(repo, ref, tree, v, facts):
             v["C10 signed"].append(f"{path}: listed in {REFSET} but missing")
             continue
         blob = tree.blobs([tree.files[path]])[tree.files[path]]
-        if hashlib.sha256(blob).hexdigest() != digest:
-            v["C10 signed"].append(f"{path}: sha256 differs from {REFSET}")
-        if module not in tree.modules or tree.ns.row(module)[1] != RELEASE:
-            v["C10 signed"].append(f"{module}: not a Release module")
+        actual = hashlib.sha256(blob).hexdigest()
+        signed = sums.get(path) or (sums.get(path[:-4]) if path.endswith(".lean.txt") else None)   # a .lean kept as .lean.txt
+        if actual != digest or signed != actual:
+            v["C10 signed"].append(f"{path}: sha256 differs from {REFSET} or its directory's SHA256SUMS")
+        if not module:
+            continue                                  # not stated yet: only the text and its checksum are pinned
+        if module not in stating:
+            v["C10 signed"].append(f"{path}: {module} is not a foundational, export, [T] or Release module")
             continue
-        target = norm(strip_comments(tree.source(module)))
-        stmts = [s for s in re.split(r"(?m)^(?=theorem )", strip_comments(blob.decode("utf-8", "replace")))
-                 if s.startswith("theorem ")]
-        for s in stmts:
-            head = norm(s.split(":=", 1)[0])
-            if head not in target:
-                v["C10 signed"].append(f"{module}: signed statement {s.split()[1]} not stated verbatim")
-    facts["signed refset"] = f"{len(rows)} statement file(s)"
+        for item in signed_items(blob.decode("utf-8", "replace")):
+            checked += 1
+            if rename(item) not in haystack:
+                v["C10 signed"].append(f"{path}: not stated as signed (modulo whitespace and {NAMEMAP}): "
+                                       f"{norm(item)[:90]}")
+    facts["signed refset"] = (f"{len(rows)} statement file(s), {checked} item(s) compared, "
+                              f"{len(names)} name + {len(opens)} open-ns map row(s)")
 
 
-def generated_static(repo, ref, tree, v, facts):
+# C12-instance (D602, Doug): an instance package is configuration. Textual, on comment-stripped bodies.
+INST_LAYOUT = re.compile(r"^(?:namespace|section|end|open)\b")
+INST_DATA = re.compile(r"^(?:@\[[^\]]*\][ \t]*)*(?:(?:noncomputable|protected)[ \t]+)*(def|abbrev|instance)\b")
+INST_PROOF = re.compile(r"^(?:@\[[^\]]*\][ \t]*)*(theorem|example)\b")
+INST_TOKEN = re.compile(r"\s+|(?P<num>-?(?:0x[0-9A-Fa-f_]+|0b[01_]+|0o[0-7_]+|\d[\d_]*(?:\.\d+)?)(?:#\d+)?)|(?P<str>\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)')"
+                        r"|(?P<id>[.]?(?:«[^»]*»|[A-Za-z_\u00c0-\u024f\u0370-\u03ff][A-Za-z0-9_'!?\u00c0-\u024f\u0370-\u03ff\u2080-\u209c]*)"
+                        r"(?:\.(?:«[^»]*»|[A-Za-z_\u00c0-\u024f\u0370-\u03ff][A-Za-z0-9_'!?\u00c0-\u024f\u0370-\u03ff\u2080-\u209c]*|\d+))*)"
+                        r"|(?P<p>:=|#\[|[{}\[\]()⟨⟩,:;])|(?P<bad>.)", re.S)
+INST_KEYWORDS = {"by", "fun", "λ", "match", "if", "then", "else", "let", "do", "have", "show", "calc", "return", "from",
+                 "at", "mut", "for", "unless", "deriving", "termination_by", "decreasing_by", "native_decide",
+                 "Classical", "sorry", "private", "partial", "unsafe", "variable", "local", "open", "in"}
+INST_PROOF_ATOM = re.compile(r"\(\s*by\s+(?:decide|rfl)\s*\)|\(\s*[A-Za-z_][\w'.]*\s*:=\s*(?:by\s+(?:decide|rfl)|rfl|decide|"
+                             r"[\w'.#]+)\s*\)|[A-Za-z_][\w'.!?]*|-?\d[\w#]*|_")
+
+
+def inst_tokens(text):
+    """(kind, text) tokens of a data body; kind 'bad' for anything outside the literal-data grammar."""
+    return [(k, mt.group(k)) for mt in INST_TOKEN.finditer(text) for k in ("num", "str", "id", "p", "bad")
+            if mt.group(k) is not None]
+
+
+def literal_data_violation(item):
+    """Why a def/abbrev/instance item is not literal data, or None. Allowed: a header with no binders and a body of
+    literals (numerals, bitvector `n#w`, strings, chars), names, structure/anonymous-constructor/list/array syntax,
+    `where` fields and `with` updates; no keyword, operator or tactic."""
+    head_end = min([i for i in (item.find(":="), _word_at(item, "where")) if i >= 0] or [len(item)])
+    head = item[:head_end]
+    if re.search(r"[({\[⦃]", head.split(":", 1)[0].split(None, 2)[-1] if len(head.split(None, 2)) > 2 else ""):
+        return "has parameters: data is a constant, not a function"
+    for kind, tok in inst_tokens(item[head_end:]):
+        if kind == "bad" or (kind == "id" and tok.split(".")[0] in INST_KEYWORDS):
+            return f"`{tok}` is not literal data"
+    return None
+
+
+def _word_at(text, word):
+    m = re.search(rf"(?<![\w.]){word}(?![\w.])", text)
+    return m.start() if m else -1
+
+
+def instance_proof_violation(item):
+    """Why a theorem/example's proof is not one of: decide, rfl, by decide, by rfl, or (by exact | term mode) a
+    generic theorem applied to names, literals, `_`, (by decide), (by rfl) or named arguments of those."""
+    if ":=" not in item:
+        return "no `:=` proof"
+    proof = " ".join(item.split(":=", 1)[1].split())
+    if proof in ("decide", "rfl", "by decide", "by rfl"):
+        return None
+    proof = re.sub(r"^by exact ", "", proof)
+    rest = re.match(r"[A-Za-z_][\w'.!?]*", proof)
+    if not rest or rest.group(0) in INST_KEYWORDS:
+        return f"proof `{proof[:40]}` is not decide/rfl or a generic theorem application"
+    rest = proof[rest.end():].strip()
+    while rest:
+        m = INST_PROOF_ATOM.match(rest)
+        if not m or m.group(0).split(".")[0] in INST_KEYWORDS:
+            return f"argument `{rest[:40]}` is not a name, literal or (by decide)/(by rfl)"
+        rest = rest[m.end():].strip()
+    return None
+
+
+def signed_change(repo, ref, old, tree, m, path, old_oid):
+    """C2f (D657, Doug): a change to a committed foundational module is admitted iff this land adds a signed diff:
+    a docs/statements/**/*.diff file absent at base, listed with its sha256 in its directory's SHA256SUMS and in
+    SIGNED-REFSET.tsv (module column empty), whose hunks for `path`, applied to the frozen module, give the
+    candidate module byte for byte. Returns None when admitted, else the reason."""
+    refset = {}
+    for l in (show(repo, ref, REFSET) or "").splitlines():
+        f = l.split("\t")
+        if l.strip() and not l.startswith("#") and len(f) == 3:
+            refset[f[0]] = (f[1], f[2])
+    want, tried = tree.text[tree.modules[m][1]], 0
+    for diff in sorted(p for p in tree.files if p.startswith("docs/statements/") and p.endswith(".diff")):
+        if diff in old.files:
+            continue                                   # an old signature does not cover a new change
+        blob = tree.blobs([tree.files[diff]])[tree.files[diff]]
+        if f"a/{path}".encode() not in blob:
+            continue
+        tried += 1
+        digest = hashlib.sha256(blob).hexdigest()
+        d, name = diff.rsplit("/", 1)
+        sums = show(repo, ref, f"{d}/SHA256SUMS") or ""
+        if not any(l.split() == [digest, name] or l.split() == [digest, "*" + name] for l in sums.splitlines()):
+            continue
+        if refset.get(diff) != (digest, ""):
+            continue
+        with tempfile.TemporaryDirectory(prefix="rwc2f-") as tmp:
+            target = Path(tmp) / path
+            target.parent.mkdir(parents=True)
+            target.write_bytes(old.text[old_oid])
+            (Path(tmp) / "s.diff").write_bytes(blob)
+            run = subprocess.run(["git", "apply", "--unsafe-paths", f"--include={path}", "s.diff"], cwd=tmp,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if run.returncode == 0 and target.read_bytes() == want:
+                return None
+    return ("no signed diff added by this land covers it" if not tried else
+            "the signed diff, applied to the frozen module, does not give the candidate byte for byte "
+            "(or it is not in its SHA256SUMS and SIGNED-REFSET.tsv)")
+
+
+def model_tooling(tree, tooling):
+    """C2t (D651): the [T] modules that step the model: those importing the vendored model or a model-interface
+    module directly, and, to a fixed point, those importing model tooling."""
+    out = {m for m in tooling if any(tree.kind(d) in {"vendored-model", "model-interface"}
+                                     for d, _ in tree.imports.get(m, ()))}
+    while True:
+        more = {m for m in tooling - out if any(d in out for d, _ in tree.imports.get(m, ()))}
+        if not more:
+            return out
+        out |= more
+
+
+def instance_check(tree, ns, found, v, facts):
+    """C12-instance (D602). Modules of `instance` rows: a `module` header, no import all; imports only
+    <Release prefix>.Card, foundational modules and the package's own modules; items: layout (namespace, section,
+    end, open of anything but the model), literal-data def/abbrev/instance, and theorem/example proved by decide/rfl
+    or a generic theorem application; nothing else. No other module imports an instance module."""
+    inst = {m for m in tree.modules if tree.kind(m) == "instance"}
+    release = [r[0] for r in ns.rows if r[1] == RELEASE]
+    card = {f"{p}.Card" for p in release}
+    for m in sorted(tree.modules):
+        if m not in inst:
+            for d, _ in tree.imports.get(m, ()):
+                if d in inst:
+                    v["C12 instance"].append(f"{m}: imports instance module {d}; instance packages are sinks")
+    items = 0
+    for m in sorted(inst):
+        row = ns.row(m)
+        if not tree.is_module[m]:
+            v["C12 instance"].append(f"{m}: no `module` header")
+        for d, is_all in sorted(tree.imports[m]):
+            drow = ns.row(d)
+            if is_all:
+                v["C12 instance"].append(f"{m}: import all {d}")
+            if not (d in card or d in found or (drow and drow[0] == row[0])):
+                v["C12 instance"].append(f"{m}: imports {d}; only Release.Card, [F] modules and its own package")
+        text = strip_comments(tree.body[m].decode("utf-8", "replace"))
+        long = [i + 1 for i, r in enumerate(tree.source(m).split("\n")) if too_long(r)]
+        if long:
+            v["C6 line-length"].append(f"{m}: {len(long)} line(s) over {LINE_MAX} characters, first at line {long[0]}")
+        starts = [x.start() for x in TOP.finditer(text)] + [len(text)]
+        for a, b in zip(starts, starts[1:]):
+            item = text[a:b].strip()
+            if not item:
+                continue
+            items += 1
+            name = " ".join(item.split()[:3])[:50]
+            if INST_LAYOUT.match(item):
+                if item.startswith("open") and (re.search(r"(?<![\w.])in(?![\w.])", item) or any(
+                        t.removeprefix("_root_.").split(".")[0] in MODEL_ROOTS for t in IDENT.findall(item[4:]))):
+                    v["C12 instance"].append(f"{m}: `{item[:60]}`: open of the model or `open ... in`")
+                continue
+            if INST_DATA.match(item):
+                why = literal_data_violation(item)
+            elif INST_PROOF.match(item):
+                why = instance_proof_violation(item)
+            else:
+                why = "only literal data, decide/rfl theorems and generic-theorem instantiations are allowed"
+            if why:
+                v["C12 instance"].append(f"{m}: {name}: {why}")
+    facts["instance modules"] = f"{len(inst)} ({items} item(s))"
+
+
+def generated_static(repo, ref, base, tree, v, facts):
     """C11 (git-only part): model manifests, generated modules must be `active`, sail-inputs literals."""
     paths = [p for prefix, m in MODEL_MANIFESTS for p in [m]]
     want = set(paths)
@@ -417,6 +870,17 @@ def generated_static(repo, ref, tree, v, facts):
     for prefix, manifest in MODEL_MANIFESTS:
         v["C11 generated"] += sha256_manifest(tree.files, blob_text, prefix, manifest)
     rows = active_generators(repo, ref)
+    if base:                                     # rows at base may change only their status (review #6)
+        key = lambda r: tuple(sorted((k, x) for k, x in r.items() if k != "status"))
+        have = collections.Counter(key(r) for r in rows["all"])
+        for r, n in collections.Counter(key(r) for r in active_generators(repo, base)["all"]).items():
+            if have[r] < n:
+                v["C11 generated"].append(f"{GENERATORS}: row {dict(r).get('generated_path')} removed or changed beyond its status")
+    for r in rows["active"]:
+        cmd = r.get("regeneration_command", "")
+        if r["generated_path"] in cmd or not re.search(r"(?:^|[ /])(?:gen|tools)/\S+", cmd):
+            v["C11 generated"].append(f"{GENERATORS}: active row {r['generated_path']}: the command must run a generator "
+                                      f"under gen/ or tools/ and must not name its own output")
     built = {path: m for m, (path, _) in tree.modules.items()}
     for r in rows["all"]:
         if r["generated_path"] in built and r["status"] != "active":
@@ -424,7 +888,7 @@ def generated_static(repo, ref, tree, v, facts):
                                       f"{r['status']!r}; generated modules must be `active` (regenerated at land)")
     model_text = b"".join(tree.text[o] for m, (_, o) in tree.modules.items() if tree.kind(m) == "vendored-model")
     for m in sorted(tree.modules):
-        if tree.kind(m) in {"code", "model-interface"}:
+        if tree.kind(m) in {"code", "model-interface", TOOLING}:
             for lit in set(SAIL_LIT.findall(tree.source(m))):
                 if lit.encode() not in model_text:
                     v["C11 generated"].append(f"{m}: cites {lit}, which the model no longer contains (stale)")
@@ -442,19 +906,25 @@ def active_generators(repo, ref):
 
 
 def generated_land(worktree, v):
-    """C11 (land part): run every `active` generator with RW_GEN_OUT=<tmp>, byte-compare its output."""
+    """C11 (land part): run every distinct regeneration command of the `active` rows once, with RW_GEN_OUT=<tmp>,
+    and byte-compare each row's output. Rows sharing a command get the same run: the same command in the same
+    environment writes the same files, so the verdict equals running it once per row (surge-stageb, 05:11Z)."""
+    by_cmd = collections.defaultdict(list)
     for r in active_generators(worktree, "HEAD")["active"]:
-        target = r["generated_path"]
+        by_cmd[r["regeneration_command"]].append(r["generated_path"])
+    for cmd, targets in by_cmd.items():
         with tempfile.TemporaryDirectory(prefix="rwgen-") as out:
-            run = subprocess.run(r["regeneration_command"], shell=True, cwd=worktree, env={**os.environ, "RW_GEN_OUT": out},
+            run = subprocess.run(cmd, shell=True, cwd=worktree, env={**os.environ, "RW_GEN_OUT": out},
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-            produced = Path(out) / target
-            if run.returncode != 0:
-                v["C11 generated"].append(f"{target}: generator failed (rc {run.returncode}): {run.stdout.strip()[-200:]}")
-            elif not produced.is_file():
-                v["C11 generated"].append(f"{target}: generator did not write $RW_GEN_OUT/{target}")
-            elif produced.read_bytes() != (Path(worktree) / target).read_bytes():
-                v["C11 generated"].append(f"{target}: committed file differs from its regeneration")
+            for target in targets:
+                produced = Path(out) / target
+                if run.returncode != 0:
+                    v["C11 generated"].append(f"{target}: generator failed (rc {run.returncode}): {run.stdout.strip()[-200:]}")
+                elif not produced.is_file():
+                    v["C11 generated"].append(f"{target}: generator did not write $RW_GEN_OUT/{target}")
+                elif produced.read_bytes() != (Path(worktree) / target).read_bytes():
+                    v["C11 generated"].append(f"{target}: committed file differs from its regeneration")
+    return len(by_cmd)
 
 
 def seconds(text):
@@ -483,65 +953,165 @@ def trace_keys(worktree):
     return out
 
 
-def a725_cores():
-    """The slow cores (Cortex-A725, CPU part 0xd87) this land pins its build to; refuse if the machine differs."""
+def core_parts():
+    """cpu number -> CPU part, from /proc/cpuinfo; refuse if the machine is not 10 A725 + 10 X925."""
     part, cur = {}, None
     for line in Path("/proc/cpuinfo").read_text().splitlines():
         if line.startswith("processor"):
             cur = int(line.split(":")[1])
         elif line.startswith("CPU part") and cur is not None:
             part[cur] = line.split(":")[1].strip()
-    bad = [c for c in BUILD_CORES if part.get(c) != A725_PART]
-    if bad:
-        raise SystemExit(f"rwcheck: cores {bad} are not Cortex-A725 ({A725_PART}); C4 times would not be A725-seconds")
-    return ",".join(map(str, BUILD_CORES))
+    kinds = collections.Counter(part.values())
+    if kinds.get(A725_PART) != SLOW_CORES or kinds.get(X925_PART) != FAST_CORES:
+        raise SystemExit(f"rwcheck: expected {SLOW_CORES} A725 + {FAST_CORES} X925 cores, found {dict(kinds)}")
+    return part
+
+
+def lean_output_module(pid, root):
+    """The module a Lean process builds, from its `-o .../build/lib/lean/A/B.olean` argument; None if it is not a
+    Lean process of this land (its cwd and its -o path must both be under `root`, the land worktree)."""
+    try:
+        args = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+        cwd = os.readlink(f"/proc/{pid}/cwd")
+    except OSError:
+        return None
+    if not (cwd + "/").startswith(root + "/"):
+        return None
+    if not args or not args[0].endswith(b"lean"):
+        return None
+    for a, b in zip(args, args[1:]):
+        if a == b"-o" and b"/build/lib/lean/" in b and b.endswith(b".olean") and os.path.realpath(
+                os.path.join(cwd, b.decode())).startswith(root + "/"):
+            return b.split(b"/build/lib/lean/", 1)[1][:-6].decode().replace("/", ".")
+    return None
+
+
+def pin_and_watch(proc, parts, placed, root):
+    """While `proc` (lake) runs: pin each new Lean process to a free core (a core no pinned Lean is using) and
+    record module -> core. Polls every 50 ms."""
+    pinned = {}                                      # pid -> core
+    cores = sorted(parts)
+    while proc.poll() is None:
+        alive = set()
+        for d in os.listdir("/proc"):
+            if not d.isdigit():
+                continue
+            pid = int(d)
+            if pid in pinned:
+                alive.add(pid)
+                continue
+            module = lean_output_module(pid, root)
+            if module is None:
+                continue
+            busy = set(pinned[p] for p in pinned if p in alive or Path(f"/proc/{p}").exists())
+            free = [c for c in cores if c not in busy] or cores
+            try:
+                now = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[36])
+                # A725 first (measured, not converted; D599); core 0 last among them (D689: it also runs the
+                # land's own unpinned processes, and small lands serialized onto it at 1.5-2.7x)
+                free.sort(key=lambda c: (parts[c] != A725_PART, c == LAST_CORE, c != now, c))
+                core = free[0]
+                os.sched_setaffinity(pid, {core})
+            except (OSError, ValueError, IndexError):
+                continue
+            pinned[pid] = core
+            alive.add(pid)
+            placed[module] = core
+        for p in [p for p in pinned if p not in alive and not Path(f"/proc/{p}").exists()]:
+            del pinned[p]
+        time.sleep(0.05)
 
 
 def land_build(worktree, sha, v):
-    """D5: land runs the build itself and records only the times in the log it wrote. D575: the build is pinned to
-    the A725 cores, so every recorded time is in A725-seconds; a time without that tag does not count. If an
-    up-to-date module has no A725 time, land deletes the build outputs and rebuilds from nothing."""
-    cores = a725_cores()
-    logdir = Path(worktree) / LAND_LOGS
-    logdir.mkdir(parents=True, exist_ok=True)
-    log = logdir / f"{sha}-{int(time.time())}.log"
+    """D5: land runs the build itself and records only the times in the log it wrote, converted to A725-seconds
+    (D579): as measured if the module's Lean process was pinned to an A725 core, else x X925_TO_A725_WORST."""
+    parts = core_parts()
+    LAND_LOGS.mkdir(parents=True, exist_ok=True)
+    log = LAND_LOGS / f"{sha}-{int(time.time())}.log"
     times_now, keys = stored_times(worktree)
-    cold = bool(keys) and any(m not in times_now for m in keys)
-    if cold:
-        for build in [Path(worktree) / ".lake/build"] + [p / ".lake/build" for p in Path(worktree).iterdir() if p.is_dir()]:
-            if build.is_dir():
-                shutil.rmtree(build)
-    t0 = time.monotonic()
-    env = {**os.environ, "LEAN_NUM_THREADS": str(len(BUILD_CORES))}
+    # A module built earlier but with no valid stored time for its current key (untagged, discarded, or built
+    # outside land) must be rebuilt so land times it: delete its trace file, which makes Lake rebuild it and its
+    # dependents. Modules whose sources changed are rebuilt by Lake anyway. Only a cone rebuilds, not the model.
+    untimed = [m for m in keys if m not in times_now]
+    cold = len(untimed)
+    for lake in [Path(worktree) / ".lake"] + [p / ".lake" for p in Path(worktree).iterdir() if p.is_dir()]:
+        for m in untimed:
+            trace = lake / "build/lib/lean" / (m.replace(".", "/") + ".trace")
+            if trace.is_file():
+                trace.unlink()
+    t0, placed = time.monotonic(), {}
     with log.open("w") as w:
         for cmd in (["lake", "-d", "model", "build"], ["lake", "build"]):
-            w.write(f"$ taskset -c {cores} {' '.join(cmd)}\n")
+            w.write(f"$ {' '.join(cmd)}\n")
             w.flush()
-            rc = subprocess.run(["taskset", "-c", cores, *cmd], cwd=worktree, env=env, stdout=w,
-                                stderr=subprocess.STDOUT).returncode
-            if rc != 0:
-                v["C4 module-time"].append(f"`{' '.join(cmd)}` failed (rc {rc}); see {log}")
+            env = {k: x for k, x in os.environ.items() if k != "LEAN_NUM_THREADS"}   # Lake's job pool = all cores;
+            proc = subprocess.Popen(cmd, cwd=worktree, stdout=w, stderr=subprocess.STDOUT, env=env)  # lean gets -j1
+            pin_and_watch(proc, parts, placed, os.path.realpath(worktree))
+            if proc.returncode != 0:
+                v["C4 module-time"].append(f"`{' '.join(cmd)}` failed (rc {proc.returncode}); see {log}")
                 break
     keys, times = trace_keys(worktree), log_times([log])
-    store = Path(worktree) / TIMES
-    with store.open("a") as w:
+    on_a725 = 0
+    with TIMES.open("a") as w:
         for module, t in sorted(times.items()):
             if module in keys:
-                w.write(f"{module}\t{keys[module]}\t{t:.3f}\t{CORE_TAG}\n")
-    return {"build": f"{time.monotonic() - t0:.1f} s wall on A725 cores {cores}, {len(times)} module(s) built"
-                     f"{' (cold: untagged times found)' if cold else ''}, log {log.name}"}
+                core = placed.get(module, -1)
+                slow = parts.get(core) == A725_PART
+                on_a725 += slow
+                w.write(f"{module}\t{keys[module]}\t{a725_seconds(t, slow):.3f}\t{CORE_TAG}\t{log.name}\t{core}\n")
+    return {"build": f"{time.monotonic() - t0:.1f} s wall on 20 cores, {len(times)} module(s) built "
+                     f"({on_a725} on A725, {len(times) - on_a725} converted x{X925_TO_A725_WORST})"
+                     f"{f' ({cold} untimed module(s) forced to rebuild)' if cold else ''}, log {log.name}"}
+
+
+def a725_seconds(t, on_a725):
+    return t if on_a725 else t * X925_TO_A725_WORST
 
 
 def stored_times(worktree):
-    """module -> A725-seconds for the module's CURRENT build key. A time recorded for another key, or without the
-    A725 tag (D575), does not count."""
+    """module -> A725-seconds for the module's CURRENT build key. A row counts only if it is tagged (D579), names a
+    land log in the land-owned log dir, that log has this module's Built line, and the stored value is that time
+    converted for the recorded core (review #1: the store cannot be fed by hand)."""
     keys, out = trace_keys(worktree), {}
-    store = Path(worktree) / TIMES
-    for line in store.read_text().splitlines() if store.is_file() else ():
+    parts = core_parts()
+    logs = {}
+    for line in TIMES.read_text().splitlines() if TIMES.is_file() else ():
         f = line.split("\t")
-        if len(f) == 4 and f[3] == CORE_TAG and keys.get(f[0]) == f[1]:
+        if len(f) != 6 or f[3] != CORE_TAG or keys.get(f[0]) != f[1]:
+            continue
+        path = LAND_LOGS / f[4]
+        if f[4] not in logs:
+            logs[f[4]] = log_times([path]) if path.is_file() and "/" not in f[4] else {}
+        t = logs[f[4]].get(f[0])
+        if t is not None and abs(a725_seconds(t, parts.get(int(f[5])) == A725_PART) - float(f[2])) < 0.002:
             out[f[0]] = float(f[2])
     return out, keys
+
+
+INST_TOOL = Path(__file__).resolve().parent / "inst_values.lean"
+
+
+def instance_values(worktree, tree, v, facts):
+    """C12, Lean half (D604): after the build, every definition of an instance module must have a literal-data
+    value (inst_values.lean: literals, constructor applications, literal encodings, names without value
+    arguments). The textual half (instance_check) cannot tell a constructor from a function; this can."""
+    inst = sorted(m for m in tree.modules if tree.kind(m) == "instance")
+    if not inst:
+        facts["instance values (Lean)"] = "no instance modules"
+        return
+    t0 = time.monotonic()
+    r = subprocess.run(["lake", "env", "lean", "--run", str(INST_TOOL), *inst], cwd=worktree,
+                       capture_output=True, text=True)
+    lines = r.stdout.splitlines()
+    for line in lines:
+        f = line.split("\t")
+        if len(f) == 3:
+            v["C12 instance"].append(f"{f[0]}: {f[1]}: {f[2]}")
+    done = [l for l in lines if l.startswith("ok ")]
+    if not done:
+        v["C12 instance"].append(f"inst_values.lean did not finish (rc {r.returncode}): {r.stderr.strip()[:200]}")
+    facts["instance values (Lean)"] = (f"{done[0][3:] if done else '?'} definition(s) in {len(inst)} module(s), "
+                                       f"{time.monotonic() - t0:.1f} s")
 
 
 def budget_checks(tree, times, v):
@@ -578,19 +1148,25 @@ def budget_checks(tree, times, v):
         for d in set(deps[m]):
             users[d].append(m)
     ready = sorted(m for m in mods if waiting[m] == 0)
-    running, now, makespan, i = [], 0.0, 0.0, 0
+    running, now, makespan = [], 0.0, 0.0
     ready = collections.deque(ready)
+    free = [X925_SPEEDUP_MIN] * FAST_CORES + [1.0] * SLOW_CORES      # D579: 10 X925 + 10 A725; fast cores first
     while ready or running:
-        while ready and len(running) < CORES:
+        while ready and free:
             m = ready.popleft()
-            heapq.heappush(running, (now + cost[m], m))
-        now, m = heapq.heappop(running)
+            speed = free.pop(0)
+            heapq.heappush(running, (now + cost[m] / speed, m, speed))
+        now, m, speed = heapq.heappop(running)
+        free.append(speed)
+        free.sort(reverse=True)
         makespan = now
         for u in sorted(users[m]):
             waiting[u] -= 1
             if waiting[u] == 0:
                 ready.append(u)
-    for name, value in (("critical path", critical), (f"total / {CORES} cores", total / CORES), (f"simulated schedule on {CORES} cores", makespan)):
+    capacity = FAST_CORES * X925_SPEEDUP_MIN + SLOW_CORES
+    for name, value in (("critical path (A725)", critical), (f"total / {capacity:g} A725-equivalent cores", total / capacity),
+                        (f"simulated schedule on {FAST_CORES} X925 + {SLOW_CORES} A725 cores", makespan)):
         if value > COLD_MAX_S:
             v["C5 cold-budget"].append(f"{name} {value:.0f} s > {COLD_MAX_S:.0f} s")
     end = max(finish, key=finish.get) if finish else None
@@ -599,9 +1175,9 @@ def budget_checks(tree, times, v):
         chain.append(end)
         end = max(deps[end], key=lambda d: finish[d], default=None)
     return {"modules with a time": len(mods) - len(missing), "modules over 60 s": sum(1 for m in mods if cost[m] > MODULE_MAX_S),
-            "slowest module": f"{max(cost.values(), default=0):.1f} s", "total build time": f"{total:.0f} core-s",
-            f"total / {CORES} cores": f"{total / CORES:.0f} s", "critical path": f"{critical:.0f} s over {len(chain)} modules",
-            "simulated cold build": f"{makespan:.0f} s", "upper bound (any greedy schedule)": f"{total / CORES + critical * (1 - 1 / CORES):.0f} s",
+            "slowest module": f"{max(cost.values(), default=0):.1f} s", "total build time": f"{total:.0f} A725 core-s",
+            f"total / {capacity:g} A725-equivalent cores": f"{total / capacity:.0f} s", "critical path": f"{critical:.0f} A725-s over {len(chain)} modules",
+            "simulated cold build": f"{makespan:.0f} s", "upper bound (any greedy schedule)": f"{total / capacity + critical:.0f} s",
             "critical path head": " <- ".join(chain[:4])}
 
 
@@ -642,10 +1218,11 @@ def main():
         raise SystemExit("rwcheck: tracked changes in the worktree; commit first")
     v, facts, tree = static_checks(a.worktree, "HEAD", base)
     t1 = time.monotonic()
-    generated_land(a.worktree, v)
-    facts["static checks"] = f"{t1 - t0:.2f} s; generators {time.monotonic() - t1:.2f} s"
+    runs = generated_land(a.worktree, v)
+    facts["static checks"] = f"{t1 - t0:.2f} s; generators {time.monotonic() - t1:.2f} s ({runs} distinct command(s))"
     sha = git(a.worktree, "rev-parse", "--short", "HEAD").strip()
     facts.update(land_build(a.worktree, sha, v))
+    instance_values(a.worktree, tree, v, facts)
     times, keys = stored_times(a.worktree)
     v["C4 module-time"] += [f"{m}: not built (no Lake trace)" for m in sorted(tree.modules) if m not in keys][:50]
     facts.update(budget_checks(tree, times, v))

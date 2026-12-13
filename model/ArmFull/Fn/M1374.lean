@@ -111,7 +111,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_strh_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm9 : (BitVec 9)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_strh_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_idx (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm9 : (BitVec 9)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
   let wback : Bool := true
   let postindex : Bool := false
   let scale : Int := (BitVec.toNat size)
@@ -221,7 +221,7 @@ def decode_strh_imm_aarch64_instrs_memory_single_general_immediate_signed_pre_id
     tagchecked wb_unknown wback)
 
 
-def decode_strh_imm_aarch64_instrs_memory_single_general_immediate_unsigned (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_strh_imm_aarch64_instrs_memory_single_general_immediate_unsigned (Rt : (BitVec 5)) (Rn : (BitVec 5)) (imm12 : (BitVec 12)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
   let wback : Bool := false
   let postindex : Bool := false
   let scale : Int := (BitVec.toNat size)
@@ -331,7 +331,7 @@ def decode_strh_imm_aarch64_instrs_memory_single_general_immediate_unsigned (Rt 
     tagchecked wb_unknown wback)
 
 
-def decode_ldr_reg_gen_aarch64_instrs_memory_single_general_register (Rt : (BitVec 5)) (Rn : (BitVec 5)) (S : (BitVec 1)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_ldr_reg_gen_aarch64_instrs_memory_single_general_register (Rt : (BitVec 5)) (Rn : (BitVec 5)) (S : (BitVec 1)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
   let wback : Bool := false
   let postindex : Bool := false
   let scale : Int := (BitVec.toNat size)
@@ -461,7 +461,7 @@ def decode_ldr_reg_gen_aarch64_instrs_memory_single_general_register (Rt : (BitV
         is_signed (Sail.Int.toNatChecked (t)) tagchecked wb_unknown wback))
 
 
-def decode_ldrb_reg_aarch64_instrs_memory_single_general_register (Rt : (BitVec 5)) (Rn : (BitVec 5)) (S : (BitVec 1)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_ldrb_reg_aarch64_instrs_memory_single_general_register (Rt : (BitVec 5)) (Rn : (BitVec 5)) (S : (BitVec 1)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
   let wback : Bool := false
   let postindex : Bool := false
   let scale : Int := (BitVec.toNat size)
@@ -591,7 +591,7 @@ def decode_ldrb_reg_aarch64_instrs_memory_single_general_register (Rt : (BitVec 
         is_signed (Sail.Int.toNatChecked (t)) tagchecked wb_unknown wback))
 
 
-def decode_ldrh_reg_aarch64_instrs_memory_single_general_register (Rt : (BitVec 5)) (Rn : (BitVec 5)) (S : (BitVec 1)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
+noncomputable def decode_ldrh_reg_aarch64_instrs_memory_single_general_register (Rt : (BitVec 5)) (Rn : (BitVec 5)) (S : (BitVec 1)) (option_name : (BitVec 3)) (Rm : (BitVec 5)) (opc : (BitVec 2)) (size : (BitVec 2)) : SailM Unit := do
   let wback : Bool := false
   let postindex : Bool := false
   let scale : Int := (BitVec.toNat size)

@@ -131,7 +131,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch32_WriteMode (mode : (BitVec 5)) : SailM Unit := do
+noncomputable def AArch32_WriteMode (mode : (BitVec 5)) : SailM Unit := do
   let el ← (( do (undefined_bitvector_at (← occLabel 643) 2) ) : SailM (BitVec 2) )
   let valid_name ← (( do (undefined_bool_at (← occLabel 644) ()) ) : SailM Bool )
   let w__0 ← (( do (ELFromM32 mode) ) : SailM (Bool × (BitVec 2)) )
@@ -151,7 +151,7 @@ def AArch32_WriteMode (mode : (BitVec 5)) : SailM Unit := do
     else 1#1 }
 
 
-def AArch32_GenerateDebugExceptionsFrom (from_el : (BitVec 2)) (from_state : SecurityState) : SailM Bool := do
+noncomputable def AArch32_GenerateDebugExceptionsFrom (from_el : (BitVec 2)) (from_state : SecurityState) : SailM Bool := do
   let mask ← (( do (undefined_bitvector_at (← occLabel 652) 1) ) : SailM (BitVec 1) )
   let spd ← (( do (undefined_bitvector_at (← occLabel 653) 2) ) : SailM (BitVec 2) )
   let w__0 ← (( do (DebugTargetFrom from_state) ) : SailM (BitVec 2) )
@@ -233,7 +233,7 @@ def AArch32_GenerateDebugExceptionsFrom (from_el : (BitVec 2)) (from_state : Sec
             (pure (enabled)))))
 
 
-def AArch64_MaybeZeroRegisterUppers (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_MaybeZeroRegisterUppers (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:8998.25-8998.26"
   let first : Int := 0
@@ -313,7 +313,7 @@ def AArch64_MaybeZeroRegisterUppers (_ : Unit) : SailM Unit := do
     (pure loop_vars))
 
 
-def InterruptPending (_ : Unit) : SailM Bool := do
+noncomputable def InterruptPending (_ : Unit) : SailM Bool := do
   let fiq_pending ← (( do (undefined_bool_at (← occLabel 735) ()) ) : SailM Bool )
   let irq_pending ← (( do (undefined_bool_at (← occLabel 736) ()) ) : SailM Bool )
   let pending_virtual_interrupt : Bool := false
@@ -395,7 +395,7 @@ def InterruptPending (_ : Unit) : SailM Bool := do
   (pure ((pending_physical_interrupt || pending_virtual_interrupt)))
 
 
-def IsHCRXEL2Enabled (_ : Unit) : SailM Bool := do
+noncomputable def IsHCRXEL2Enabled (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (HaveFeatHCX ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -416,7 +416,7 @@ def IsHCRXEL2Enabled (_ : Unit) : SailM Bool := do
           (EL2Enabled ())))
 
 
-def UsePrimarySpaceEL10 (_ : Unit) : SailM Bool := do
+noncomputable def UsePrimarySpaceEL10 (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (MPAM3_EL3_read ()) ) : SailM (BitVec 64) )
   if (((_get_MPAM3_EL3_Type_ALTSP_HEN w__0) == 0#1) : Bool)
   then
@@ -441,7 +441,7 @@ def UsePrimarySpaceEL10 (_ : Unit) : SailM Bool := do
           (pure ((((_get_MPAM2_EL2_Type_ALTSP_HFC w__5) == 0#1) : Bool)))))
 
 
-def MPAMisVirtual (el : (BitVec 2)) : SailM Bool := do
+noncomputable def MPAMisVirtual (el : (BitVec 2)) : SailM Bool := do
   if ((← do
        if ((← do
             let w__0 ← (( do readReg MPAMIDR_EL1 ) : SailM (BitVec 64) )
@@ -484,7 +484,7 @@ def MPAMisVirtual (el : (BitVec 2)) : SailM Bool := do
 
 
 /-- Type quantifiers: k_InD : Bool, k_InSM : Bool -/
-def getMPAM_PARTID (MPAMn : (BitVec 2)) (InD : Bool) (InSM : Bool) : SailM (BitVec 16) := do
+noncomputable def getMPAM_PARTID (MPAMn : (BitVec 2)) (InD : Bool) (InSM : Bool) : SailM (BitVec 16) := do
   let partid ← (( do (undefined_bitvector_at (← occLabel 763) 16) ) : SailM PARTIDtype )
   let el2avail ← (( do (EL2Enabled ()) ) : SailM Bool )
   if (InSM : Bool)
@@ -557,7 +557,7 @@ def getMPAM_PARTID (MPAMn : (BitVec 2)) (InD : Bool) (InSM : Bool) : SailM (BitV
 
 
 /-- Type quantifiers: k_InD : Bool, k_InSM : Bool -/
-def getMPAM_PMG (MPAMn : (BitVec 2)) (InD : Bool) (InSM : Bool) : SailM (BitVec 8) := do
+noncomputable def getMPAM_PMG (MPAMn : (BitVec 2)) (InD : Bool) (InSM : Bool) : SailM (BitVec 8) := do
   let pmg ← (( do (undefined_bitvector_at (← occLabel 764) 8) ) : SailM PMGtype )
   let el2avail ← (( do (EL2Enabled ()) ) : SailM Bool )
   if (InSM : Bool)
@@ -629,7 +629,7 @@ def getMPAM_PMG (MPAMn : (BitVec 2)) (InD : Bool) (InSM : Bool) : SailM (BitVec 
               (__UNKNOWN_PMGtype ()))))
 
 
-def ExtAbortToA64 (fault : FaultRecord) : SailM Bool := do
+noncomputable def ExtAbortToA64 (fault : FaultRecord) : SailM Bool := do
   let route_to_aarch64 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -721,7 +721,7 @@ def ExtAbortToA64 (fault : FaultRecord) : SailM Bool := do
   else (pure false)
 
 
-def IsSCTLR2EL2Enabled (_ : Unit) : SailM Bool := do
+noncomputable def IsSCTLR2EL2Enabled (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (HaveFeatSCTLR2 ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))

@@ -1,0 +1,13 @@
+--- signed (s3-scoped-v2.lean.txt, AllForms/Defs)
+111:def allForms : List Form := gen_all_forms%
++++ IsaWitness/Base/Interface/Classify.lean (generated, literal)
+20:def allForms : List Form := [
+21-  .«abs_aarch64_instrs_integer_arithmetic_unary_abs»,
+22-  .«abs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_sisd»,
+23-  .«abs_advsimd_aarch64_instrs_vector_arithmetic_unary_diff_neg_int_simd»,
+  ... (786 constructor lines, declaration order) ...
+`SEE` to `see`). -/
+def classifyFormAbove (see : Int) (w : BitVec 32) : Option Form :=
+
++++ IsaWitness/Base/AllFormsCheck.lean (private)
+27:theorem allForms_eq_ctors : allForms = gen_all_forms% := rfl

@@ -1,0 +1,32 @@
+diff --git a/IsaWitness/Base/Interface/FormValid.lean b/IsaWitness/Base/Interface/FormValid.lean
+index 40ec2509910..0cfd99c9d8d 100644
+--- a/IsaWitness/Base/Interface/FormValid.lean
++++ b/IsaWitness/Base/Interface/FormValid.lean
+@@ -18,7 +18,7 @@ open IsaWitness.ModelIface
+ `Cycle.Kit.Step.Defs.RunOK2`.) -/
+ def Prog.DrawsSafe : Prog → Prop
+   | .done => True
+-  | .setRegs _ _ _ k => Prog.DrawsSafe k
++  | .setRegs _ _ k => Prog.DrawsSafe k
+   | .bump _ k => Prog.DrawsSafe k
+   | .skip _ k => Prog.DrawsSafe k
+   | .peek _ k => ∀ v, Prog.DrawsSafe (k v)
+@@ -31,7 +31,7 @@ def Prog.DrawsSafe : Prog → Prop
+ about the registers. (Verbatim v10 `Cycle.Kit.Step.Defs.RunOK2`.) -/
+ def Prog.CallArgs (Q : ∀ {α : Type}, State → Call α → Prop) : (Regs → Prop) → Prog → Prop
+   | _, .done => True
+-  | G, .setRegs g _ _ k => Prog.CallArgs Q (fun r => ∃ s : State, G s.regs ∧ r = g s s.regs) k
++  | G, .setRegs g _ k => Prog.CallArgs Q (fun r => ∃ s : State, G s.regs ∧ r = g s s.regs) k
+   | G, .bump _ k => Prog.CallArgs Q G k
+   | G, .skip _ k => Prog.CallArgs Q G k
+   | G, .peek f k => ∀ v, Prog.CallArgs Q (fun r => G r ∧ f r = v) (k v)
+@@ -106,6 +106,9 @@ structure FormValid {form : Form} (d : FormData form) (Q : ∀ {α : Type}, Stat
+   `V := (·.ViewQuietTS Exception.Iesb.entryReadLocs PartTakenTerm)`, Cycle [F]
+   `IsaWitness.Cycle.S3.Calls`; census field 4). -/
+   viewQuiet_ok : d.AllProgs V
++  /-- NEW (D623 e, D651; replaces the signed `frames` field of `Prog.setRegs`): every register
++  update restores its footprint. -/
++  framesOk : d.AllProgs (·.FramesOK)
+ 
+ variable {form : Form} {d : FormData form} {Q : ∀ {α : Type}, State → Call α → Prop}
+   {V : Prog → Prop}

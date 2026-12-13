@@ -1,0 +1,5 @@
+--- docs/statements/vocabulary.lean.txt (signed D593)
++++ (D623 e)
+@@ line 833 (Prog.CallArgs) @@
+-  | G, .setRegs g _ _ k => Prog.CallArgs Q (fun r => ∃ s : State, G s.regs ∧ r = g s s.regs) k
++  | G, .setRegs g _ k => Prog.CallArgs Q (fun r => ∃ s : State, G s.regs ∧ r = g s s.regs) k

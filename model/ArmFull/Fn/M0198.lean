@@ -130,7 +130,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_S1E0POEnabled (regime : Regime) (nv1 : (BitVec 1)) : SailM Bool := do
+noncomputable def AArch64_S1E0POEnabled (regime : Regime) (nv1 : (BitVec 1)) : SailM Bool := do
   ArmFull.assert (HasUnprivileged regime) "sail-inputs/03-v8_base.sail:24035.34-24035.35"
   let w__0 ← (( do (HaveS1POExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
@@ -162,7 +162,7 @@ def AArch64_S1E0POEnabled (regime : Regime) (nv1 : (BitVec 1)) : SailM Bool := d
           (undefined_bool_at (← occLabel 1420) ())))
 
 
-def AArch64_S1POEnabled (regime : Regime) : SailM Bool := do
+noncomputable def AArch64_S1POEnabled (regime : Regime) : SailM Bool := do
   let w__0 ← (( do (HaveS1POExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -206,7 +206,7 @@ def AArch64_S1POEnabled (regime : Regime) : SailM Bool := do
 
 
 /-- Type quantifiers: k_s1aarch64 : Bool -/
-def AArch64_RLS2TTWParams (s1aarch64 : Bool) : SailM S2TTWParams := do
+noncomputable def AArch64_RLS2TTWParams (s1aarch64 : Bool) : SailM S2TTWParams := do
   let walkparams ← (( do (AArch64_NSS2TTWParams s1aarch64) ) : SailM S2TTWParams )
   let w__2 ← (( do
     if ((← do
@@ -226,7 +226,7 @@ def AArch64_RLS2TTWParams (s1aarch64 : Bool) : SailM S2TTWParams := do
   (pure (walkparams))
 
 
-def IsD128Enabled (el : (BitVec 2)) : SailM Bool := do
+noncomputable def IsD128Enabled (el : (BitVec 2)) : SailM Bool := do
   let d128enabled ← (( do (undefined_bool_at (← occLabel 1657) ()) ) : SailM Bool )
   let w__0 ← (( do (Have128BitDescriptorExt ()) ) : SailM Bool )
   if (w__0 : Bool)
@@ -298,7 +298,7 @@ def IsD128Enabled (el : (BitVec 2)) : SailM Bool := do
   else (pure (false))
 
 
-def GCSPCREnabled (el : (BitVec 2)) : SailM Bool := do
+noncomputable def GCSPCREnabled (el : (BitVec 2)) : SailM Bool := do
   if ((← do
        (GCSPCRSelected el)) : Bool)
   then
@@ -307,7 +307,7 @@ def GCSPCREnabled (el : (BitVec 2)) : SailM Bool := do
   else (pure false)
 
 
-def CheckMOPSEnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckMOPSEnabled (_ : Unit) : SailM Unit := do
   let w__12 ← (( do
     if ((← do
          if ((← do
@@ -399,7 +399,7 @@ def CheckMOPSEnabled (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: k_implicit_esb : Bool -/
-def AArch64_PhysicalSErrorSyndrome (implicit_esb : Bool) : SailM (BitVec 25) := do
+noncomputable def AArch64_PhysicalSErrorSyndrome (implicit_esb : Bool) : SailM (BitVec 25) := do
   let syndrome : (BitVec 25) := (Zeros (n := 25))
   let fault ← (( do (GetPendingPhysicalSError ()) ) : SailM FaultRecord )
   let errorstate ← (( do (AArch64_PEErrorState fault) ) : SailM ErrorState )
@@ -432,7 +432,7 @@ def AArch64_PhysicalSErrorSyndrome (implicit_esb : Bool) : SailM (BitVec 25) := 
           (pure (syndrome))))
 
 
-def AArch64_PhysicalSErrorTarget (_ : Unit) : SailM (Bool × (BitVec 2)) := do
+noncomputable def AArch64_PhysicalSErrorTarget (_ : Unit) : SailM (Bool × (BitVec 2)) := do
   let route_to_el3 ← (( do (undefined_bool_at (← occLabel 1920) ()) ) : SailM Bool )
   let route_to_el2 ← (( do (undefined_bool_at (← occLabel 1921) ()) ) : SailM Bool )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )

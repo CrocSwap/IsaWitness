@@ -144,7 +144,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def CollectPhysicalAddress (_ : Unit) : SailM Bool := do
+noncomputable def CollectPhysicalAddress (_ : Unit) : SailM Bool := do
   let owning_el ← (( do (undefined_bitvector_at (← occLabel 1626) 2) ) : SailM (BitVec 2) )
   let owning_ss ← (( do (undefined_SecurityState (← occLabel 1627) ()) ) : SailM SecurityState )
   let w__0 ← (( do (StatisticalProfilingEnabled ()) ) : SailM Bool )
@@ -188,7 +188,7 @@ def CollectPhysicalAddress (_ : Unit) : SailM Bool := do
           (pure (((_get_PMSCR_EL1_Type_PA w__10) == 1#1)))))
 
 
-def SPESetDataVirtualAddress (vaddress : (BitVec 64)) : SailM Unit := do
+noncomputable def SPESetDataVirtualAddress (vaddress : (BitVec 64)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let tbi ← (( do (EffectiveTBI vaddress false w__0.EL) ) : SailM (BitVec 1) )
   let non_tbi_is_zeros ← (( do (__IMPDEF_boolean "SPE non-tbi tag is zero") ) : SailM Bool )
@@ -216,7 +216,7 @@ def SPESetDataVirtualAddress (vaddress : (BitVec 64)) : SailM Unit := do
   writeReg SPESampleAddressValid (vectorUpdate w__7 SPEAddrPosDataVirtual true)
 
 
-def ProtectionEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
+noncomputable def ProtectionEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
   let w__0 ← (( do (HaveEL el) ) : SailME Bool Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:28485.21-28485.22"
   let regime ← (( do (S1TranslationRegime el) ) : SailME Bool (BitVec 2) )
@@ -266,7 +266,7 @@ def ProtectionEnabled (el : (BitVec 2)) : SailM Bool := SailME.run do
 
 
 /-- Type quantifiers: index : Int, width : Nat, width ≥ 0 -/
-def ZAvector_read (index : Int) (width : Nat) : SailM (BitVec width) := do
+noncomputable def ZAvector_read (index : Int) (width : Nat) : SailM (BitVec width) := do
   let SVL ← (( do (CurrentSVL_read ()) ) : SailM Int )
   ArmFull.assert (width == SVL) "sail-inputs/03-v8_base.sail:31144.23-31144.24"
   ArmFull.assert ((index ≥b 0) && (index <b (Int.ediv width 8))) "sail-inputs/03-v8_base.sail:31145.45-31145.46"
@@ -277,7 +277,7 @@ def ZAvector_read (index : Int) (width : Nat) : SailM (BitVec width) := do
 
 
 /-- Type quantifiers: index : Int, width : Nat, width ≥ 0 -/
-def ZAvector_set (index : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
+noncomputable def ZAvector_set (index : Int) (width : Nat) (value_name : (BitVec width)) : SailM Unit := do
   let SVL ← (( do (CurrentSVL_read ()) ) : SailM Int )
   ArmFull.assert (width == SVL) "sail-inputs/03-v8_base.sail:31154.23-31154.24"
   ArmFull.assert ((index ≥b 0) && (index <b (Int.ediv width 8))) "sail-inputs/03-v8_base.sail:31155.45-31155.46"
@@ -298,7 +298,7 @@ def ZAvector_set (index : Int) (width : Nat) (value_name : (BitVec width)) : Sai
           (Sail.Int.toNatChecked ((width -i 1))) 0 (Sail.BitVec.castWidth value_name)))))
 
 
-def AArch32_PhysicalSErrorSyndrome (_ : Unit) : SailM (BitVec 16) := do
+noncomputable def AArch32_PhysicalSErrorSyndrome (_ : Unit) : SailM (BitVec 16) := do
   let syndrome : (BitVec 32) := (Zeros (n := 32))
   let fault ← (( do (GetPendingPhysicalSError ()) ) : SailM FaultRecord )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -320,7 +320,7 @@ def AArch32_PhysicalSErrorSyndrome (_ : Unit) : SailM (BitVec 16) := do
   (pure ((Sail.BitVec.extractLsb syndrome 15 0)))
 
 
-def AArch64_vESBOperation (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_vESBOperation (_ : Unit) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -407,7 +407,7 @@ def AArch64_vESBOperation (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: k_cold : Bool -/
-def AArch32_AutoGen_ArchitectureReset__seg0 (cold : Bool) : SailM Bool := do
+noncomputable def AArch32_AutoGen_ArchitectureReset__seg0 (cold : Bool) : SailM Bool := do
   let w__0 ← (( do (ICC_SGI1R_read ()) ) : SailM (BitVec 64) )
   (ICC_SGI1R_write (Mk_ICC_SGI1R_Type (set_slice 8 w__0 56 0b00000000#8)))
   let w__1 ← (( do (ICC_SGI1R_read ()) ) : SailM (BitVec 64) )

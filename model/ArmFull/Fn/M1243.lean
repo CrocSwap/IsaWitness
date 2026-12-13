@@ -139,7 +139,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: k_increment_name : Bool, k_wback : Bool, k_wordhigher : Bool -/
-def execute_aarch32_instrs_SRS_OpT_AS_txt (increment_name : Bool) (mode : (BitVec 5)) (wback : Bool) (wordhigher : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SRS_OpT_AS_txt (increment_name : Bool) (mode : (BitVec 5)) (wback : Bool) (wordhigher : Bool) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.EL == EL2) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -214,7 +214,7 @@ def execute_aarch32_instrs_SRS_OpT_AS_txt (increment_name : Bool) (mode : (BitVe
 
 
 /-- Type quantifiers: k_increment_name : Bool, n : Nat, k_wordhigher : Bool, 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_STM_u_Op_AS_txt (increment_name : Bool) (n : Nat) (registers : (BitVec 16)) (wordhigher : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_STM_u_Op_AS_txt (increment_name : Bool) (n : Nat) (registers : (BitVec 16)) (wordhigher : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 3791) 32) ) : SailM (BitVec 32) )
   let length ← (( do (undefined_int_at (← occLabel 3792) ()) ) : SailM Int )
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -277,7 +277,7 @@ def execute_aarch32_instrs_STM_u_Op_AS_txt (increment_name : Bool) (n : Nat) (re
 
 
 /-- Type quantifiers: n : Nat, t : Nat, 0 ≤ t ∧ t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_LDA_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_LDA_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let _ : Unit := (AArch32_SetLSInstructionSyndrome 4 false t true)
   let w__0 ← (( do (MemO_read address 4) ) : SailM (BitVec (8 * 4)) )
@@ -285,7 +285,7 @@ def execute_aarch32_instrs_LDA_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: n : Nat, t : Nat, 0 ≤ t ∧ t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_LDAB_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_LDAB_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let _ : Unit := (AArch32_SetLSInstructionSyndrome 1 false t true)
   let w__0 ← (( do (MemO_read address 1) ) : SailM (BitVec (8 * 1)) )
@@ -293,7 +293,7 @@ def execute_aarch32_instrs_LDAB_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: n : Nat, t : Nat, 0 ≤ t ∧ t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_LDAEX_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_LDAEX_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   (AArch32_SetExclusiveMonitors address 4)
   let _ : Unit := (AArch32_SetLSInstructionSyndrome 4 false t true)
@@ -302,7 +302,7 @@ def execute_aarch32_instrs_LDAEX_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: n : Nat, t : Nat, 0 ≤ t ∧ t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_LDAEXB_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_LDAEXB_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   (AArch32_SetExclusiveMonitors address 1)
   let _ : Unit := (AArch32_SetLSInstructionSyndrome 1 false t true)
@@ -312,7 +312,7 @@ def execute_aarch32_instrs_LDAEXB_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := d
 
 /-- Type quantifiers: n : Nat, t : Nat, t2 : Nat, 0 ≤ t2 ∧
   t2 ≤ 16 ∧ 0 ≤ t ∧ t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_LDAEXD_Op_A_txt (n : Nat) (t : Nat) (t2 : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_LDAEXD_Op_A_txt (n : Nat) (t : Nat) (t2 : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   (AArch32_SetExclusiveMonitors address 8)
   let _ : Unit := (AArch32_SetLSInstructionSyndrome 8 false t true)
@@ -332,7 +332,7 @@ def execute_aarch32_instrs_LDAEXD_Op_A_txt (n : Nat) (t : Nat) (t2 : Nat) : Sail
 
 
 /-- Type quantifiers: n : Nat, t : Nat, 0 ≤ t ∧ t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_LDAEXH_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_LDAEXH_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   (AArch32_SetExclusiveMonitors address 2)
   let _ : Unit := (AArch32_SetLSInstructionSyndrome 2 false t true)
@@ -341,7 +341,7 @@ def execute_aarch32_instrs_LDAEXH_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := d
 
 
 /-- Type quantifiers: n : Nat, t : Nat, 0 ≤ t ∧ t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_LDAH_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_LDAH_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let _ : Unit := (AArch32_SetLSInstructionSyndrome 2 false t true)
   let w__0 ← (( do (MemO_read address 2) ) : SailM (BitVec (8 * 2)) )
@@ -349,7 +349,7 @@ def execute_aarch32_instrs_LDAH_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: n : Nat, t : Nat, 0 ≤ t ∧ t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_STL_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_STL_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let _ : Unit := (AArch32_SetLSInstructionSyndrome 4 false t true)
   let w__0 ← (( do (R_read t) ) : SailM (BitVec 32) )
@@ -357,7 +357,7 @@ def execute_aarch32_instrs_STL_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: n : Nat, t : Nat, 0 ≤ t ∧ t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_STLB_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_STLB_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let _ : Unit := (AArch32_SetLSInstructionSyndrome 1 false t true)
   let w__0 ← (( do (R_read t) ) : SailM (BitVec 32) )
@@ -366,7 +366,7 @@ def execute_aarch32_instrs_STLB_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
 
 /-- Type quantifiers: d : Nat, n : Nat, t : Nat, 0 ≤ t ∧
   t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_STLEX_Op_A_txt (d : Nat) (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_STLEX_Op_A_txt (d : Nat) (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__0 ← (( do (AArch32_ExclusiveMonitorsPass address 4) ) : SailM Bool )
   if (w__0 : Bool)
@@ -383,7 +383,7 @@ def execute_aarch32_instrs_STLEX_Op_A_txt (d : Nat) (n : Nat) (t : Nat) : SailM 
 
 /-- Type quantifiers: d : Nat, n : Nat, t : Nat, 0 ≤ t ∧
   t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_STLEXB_Op_A_txt (d : Nat) (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_STLEXB_Op_A_txt (d : Nat) (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__0 ← (( do (AArch32_ExclusiveMonitorsPass address 1) ) : SailM Bool )
   if (w__0 : Bool)
@@ -400,7 +400,7 @@ def execute_aarch32_instrs_STLEXB_Op_A_txt (d : Nat) (n : Nat) (t : Nat) : SailM
 
 /-- Type quantifiers: d : Nat, n : Nat, t : Nat, t2 : Nat, 0 ≤ t2 ∧
   t2 ≤ 16 ∧ 0 ≤ t ∧ t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_STLEXD_Op_A_txt (d : Nat) (n : Nat) (t : Nat) (t2 : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_STLEXD_Op_A_txt (d : Nat) (n : Nat) (t : Nat) (t2 : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__0 ← (( do (BigEndian AccessType_GPR) ) : SailM Bool )
   let value_name ← (( do
@@ -429,7 +429,7 @@ def execute_aarch32_instrs_STLEXD_Op_A_txt (d : Nat) (n : Nat) (t : Nat) (t2 : N
 
 /-- Type quantifiers: d : Nat, n : Nat, t : Nat, 0 ≤ t ∧
   t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 ∧ 0 ≤ d ∧ d ≤ 15 -/
-def execute_aarch32_instrs_STLEXH_Op_A_txt (d : Nat) (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_STLEXH_Op_A_txt (d : Nat) (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let w__0 ← (( do (AArch32_ExclusiveMonitorsPass address 2) ) : SailM Bool )
   if (w__0 : Bool)
@@ -445,14 +445,14 @@ def execute_aarch32_instrs_STLEXH_Op_A_txt (d : Nat) (n : Nat) (t : Nat) : SailM
 
 
 /-- Type quantifiers: n : Nat, t : Nat, 0 ≤ t ∧ t ≤ 15 ∧ 0 ≤ n ∧ n ≤ 15 -/
-def execute_aarch32_instrs_STLH_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_STLH_Op_A_txt (n : Nat) (t : Nat) : SailM Unit := do
   let address ← (( do (R_read n) ) : SailM (BitVec 32) )
   let _ : Unit := (AArch32_SetLSInstructionSyndrome 2 false t true)
   let w__0 ← (( do (R_read t) ) : SailM (BitVec 32) )
   (MemO_set address 2 (Sail.BitVec.extractLsb w__0 15 0))
 
 
-def decode_aarch32_instrs_VMMLA_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VMMLA_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (HaveAArch32BF16Ext ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -469,7 +469,7 @@ def decode_aarch32_instrs_VMMLA_A1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (
     (Sail.Int.toNatChecked (n)))
 
 
-def decode_aarch32_instrs_VMMLA_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_VMMLA_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (Vd : (BitVec 4)) (N : (BitVec 1)) (M : (BitVec 1)) (Vm : (BitVec 4)) : SailM Unit := do
   let w__0 ← (( do (InITBlock ()) ) : SailM Bool )
   if (w__0 : Bool)
   then sailThrow ((Error_Unpredictable ()))
@@ -493,7 +493,7 @@ def decode_aarch32_instrs_VMMLA_T1enc_A_txt (D : (BitVec 1)) (Vn : (BitVec 4)) (
 /-- Type quantifiers: d : Nat, datasize : Nat, esize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧ List.elem datasize [16, 32, 64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_reduce_add_sisd (d : Nat) (datasize : Nat) (esize : Nat) (n : Nat) (op : ReduceOp) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_reduce_add_sisd (d : Nat) (datasize : Nat) (esize : Nat) (n : Nat) (op : ReduceOp) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -506,7 +506,7 @@ def execute_aarch64_instrs_vector_reduce_add_sisd (d : Nat) (datasize : Nat) (es
 /-- Type quantifiers: d : Nat, datasize : Nat, esize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧
   List.elem esize [8, 16, 32, 64] ∧ List.elem datasize [64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_reduce_add_simd (d : Nat) (datasize : Nat) (esize : Nat) (n : Nat) (op : ReduceOp) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_reduce_add_simd (d : Nat) (datasize : Nat) (esize : Nat) (n : Nat) (op : ReduceOp) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -515,7 +515,7 @@ def execute_aarch64_instrs_vector_reduce_add_simd (d : Nat) (datasize : Nat) (es
   (V_set d esize (Sail.BitVec.castWidth w__0))
 
 
-def decode_bfmmla_advsimd_aarch64_instrs_vector_bfmmla (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_bfmmla_advsimd_aarch64_instrs_vector_bfmmla (Rd : (BitVec 5)) (Rn : (BitVec 5)) (Rm : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveBF16Ext ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -534,7 +534,7 @@ def decode_bfmmla_advsimd_aarch64_instrs_vector_bfmmla (Rd : (BitVec 5)) (Rn : (
 
 /-- Type quantifiers: d : Nat, n : Nat, s : Nat, 0 ≤ s ∧
   s ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_memory_mcpymset_cpy (d : Nat) (n : Nat) (options_name : (BitVec 4)) (s : Nat) (stage : MOPSStage) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_mcpymset_cpy (d : Nat) (n : Nat) (options_name : (BitVec 4)) (s : Nat) (stage : MOPSStage) : SailM Unit := do
   let N ← (( do (MaxBlockSizeCopiedBytes ()) ) : SailM Nat )
   let toaddress ← (( do (X_read d 64) ) : SailM (BitVec 64) )
   let fromaddress ← (( do (X_read s 64) ) : SailM (BitVec 64) )

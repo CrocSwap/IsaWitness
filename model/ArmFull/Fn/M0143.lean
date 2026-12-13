@@ -159,7 +159,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: t : Int -/
-def ICH_AP1R_SysRegWrite32_9d0709acdf26e0db (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
+noncomputable def ICH_AP1R_SysRegWrite32_9d0709acdf26e0db (el : (BitVec 2)) (coproc : (BitVec 4)) (opc1 : (BitVec 3)) (CRn : (BitVec 4)) (opc2 : (BitVec 3)) (CRm : (BitVec 4)) (t : Int) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let __PSTATE_EL : (BitVec 2) := w__0.EL
   let w__1 ← (( do readReg HSTR_EL2 ) : SailM (BitVec 64) )
@@ -173,31 +173,31 @@ def ICH_AP1R_SysRegWrite32_9d0709acdf26e0db (el : (BitVec 2)) (coproc : (BitVec 
   sailThrow ((Error_Undefined ()))
 
 
-def execute_aarch32_instrs_CLREX_Op_A_txt (_ : Unit) : Unit :=
+noncomputable def execute_aarch32_instrs_CLREX_Op_A_txt (_ : Unit) : Unit :=
   (ClearExclusiveLocal (ProcessorID ()))
 
 
-def execute_aarch32_instrs_ISB_Op_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_ISB_Op_A_txt (_ : Unit) : SailM Unit := do
   (InstructionSynchronizationBarrier ())
 
 
-def execute_aarch32_instrs_SB_Op_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SB_Op_A_txt (_ : Unit) : SailM Unit := do
   (SpeculationBarrier ())
 
 
-def execute_aarch32_instrs_SEV_Op_A_txt (_ : Unit) : Unit :=
+noncomputable def execute_aarch32_instrs_SEV_Op_A_txt (_ : Unit) : Unit :=
   (SendEvent ())
 
 
-def execute_aarch32_instrs_YIELD_Op_A_txt (_ : Unit) : Unit :=
+noncomputable def execute_aarch32_instrs_YIELD_Op_A_txt (_ : Unit) : Unit :=
   (Hint_Yield ())
 
 
-def execute_aarch32_instrs_SEVL_Op_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SEVL_Op_A_txt (_ : Unit) : SailM Unit := do
   (SendEventLocal ())
 
 
-def execute_aarch32_instrs_SETPAN_Op_A_txt (value_name : (BitVec 1)) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SETPAN_Op_A_txt (value_name : (BitVec 1)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.EL != EL0) : Bool)
   then
@@ -207,39 +207,39 @@ def execute_aarch32_instrs_SETPAN_Op_A_txt (value_name : (BitVec 1)) : SailM Uni
   else (pure (()))
 
 
-def execute_aarch32_instrs_TSB_Op_A_txt (_ : Unit) : Unit :=
+noncomputable def execute_aarch32_instrs_TSB_Op_A_txt (_ : Unit) : Unit :=
   (TraceSynchronizationBarrier ())
 
 
-def execute_aarch32_instrs_CSDB_Op_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_CSDB_Op_A_txt (_ : Unit) : SailM Unit := do
   (ConsumptionOfSpeculativeDataBarrier ())
 
 
-def execute_aarch32_instrs_SSBB_Op_A_txt (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_SSBB_Op_A_txt (_ : Unit) : SailM Unit := do
   (SpeculativeStoreBypassBarrierToVA ())
 
 
-def execute_aarch32_instrs_PSSBB_Op_A_txt (_ : Unit) : Unit :=
+noncomputable def execute_aarch32_instrs_PSSBB_Op_A_txt (_ : Unit) : Unit :=
   (SpeculativeStoreBypassBarrierToPA ())
 
 
-def execute_aarch32_instrs_CLRBHB_Op_A_txt (_ : Unit) : Unit :=
+noncomputable def execute_aarch32_instrs_CLRBHB_Op_A_txt (_ : Unit) : Unit :=
   (Hint_CLRBHB ())
 
 
-def execute_aarch64_instrs_system_monitors (_ : Unit) : Unit :=
+noncomputable def execute_aarch64_instrs_system_monitors (_ : Unit) : Unit :=
   (ClearExclusiveLocal (ProcessorID ()))
 
 
-def execute_aarch64_instrs_system_barriers_dmb (domain : MBReqDomain) (types : MBReqTypes) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_barriers_dmb (domain : MBReqDomain) (types : MBReqTypes) : SailM Unit := do
   (DataMemoryBarrier domain types)
 
 
-def execute_aarch64_instrs_system_barriers_sb (_ : Unit) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_barriers_sb (_ : Unit) : SailM Unit := do
   (SpeculationBarrier ())
 
 
-def __DefaultCond (enc : __InstrEnc) : SailM (BitVec 4) := do
+noncomputable def __DefaultCond (enc : __InstrEnc) : SailM (BitVec 4) := do
   let cond ← (( do (undefined_bitvector_at (← occLabel 7631) 4) ) : SailM (BitVec 4) )
   let w__1 ← (( do
     if ((((BEq.beq enc __A64) || (BEq.beq enc __A32)) : Bool) : Bool)
@@ -258,7 +258,7 @@ def __DefaultCond (enc : __InstrEnc) : SailM (BitVec 4) := do
       (pure (cond)))
 
 
-def initialize_registers_0 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_0 (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (undefined_int_at (.site 7641) ()) ) : SailM Int )
   writeReg SEE w__0
   let w__1 ← (( do (undefined_bool_at (.site 7642) ()) ) : SailM Bool )
@@ -360,7 +360,7 @@ def initialize_registers_0 (_ : Unit) : SailM Unit := do
   let w__51 ← (( do (undefined_bitvector_at (.site 7688) 64) ) : SailM (BitVec 64) )
   writeReg R29 w__51
 
-def initialize_registers_1 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_1 (_ : Unit) : SailM Unit := do
   let w__52 ← (( do (undefined_bitvector_at (.site 7689) 64) ) : SailM (BitVec 64) )
   writeReg R30 w__52
   let w__53 ← (( do (undefined_bitvector_at (.site 7690) 64) ) : SailM (BitVec 64) )
@@ -462,7 +462,7 @@ def initialize_registers_1 (_ : Unit) : SailM Unit := do
   let w__103 ← (( do (undefined_bitvector_at (.site 7736) 56) ) : SailM (BitVec 56) )
   writeReg __CNTEL0BaseN w__103
 
-def initialize_registers_2 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_2 (_ : Unit) : SailM Unit := do
   let w__104 ← (( do (undefined_bitvector_at (.site 7737) 56) ) : SailM (BitVec 56) )
   writeReg __CNTCTLBase w__104
   let w__105 ← (( do (undefined_bitvector_at (.site 7738) 56) ) : SailM (BitVec 56) )
@@ -566,7 +566,7 @@ def initialize_registers_2 (_ : Unit) : SailM Unit := do
   let w__157 ← (( do (undefined_SDER32_EL3_Type (.site 7784) ()) ) : SailM (BitVec 64) )
   writeReg _SDER32_EL3 w__157
 
-def initialize_registers_3 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_3 (_ : Unit) : SailM Unit := do
   let w__158 ← (( do (undefined_SDER_Type (.site 7785) ()) ) : SailM (BitVec 32) )
   writeReg _SDER w__158
   let w__159 ← (( do (undefined_PMICNTR_EL0_Type (.site 7786) ()) ) : SailM (BitVec 64) )
@@ -669,7 +669,7 @@ def initialize_registers_3 (_ : Unit) : SailM Unit := do
   let w__210 ← (( do (undefined_bitvector_at (.site 7832) 64) ) : SailM (BitVec 64) )
   writeReg SP_EL1 w__210
 
-def initialize_registers_4 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_4 (_ : Unit) : SailM Unit := do
   let w__211 ← (( do (undefined_bitvector_at (.site 7833) 64) ) : SailM (BitVec 64) )
   writeReg SP_EL2 w__211
   let w__212 ← (( do (undefined_bitvector_at (.site 7834) 64) ) : SailM (BitVec 64) )
@@ -767,7 +767,7 @@ def initialize_registers_4 (_ : Unit) : SailM Unit := do
   let w__258 ← (( do (undefined_bitvector_at (.site 7880) 64) ) : SailM (BitVec 64) )
   writeReg VBAR_EL3 w__258
 
-def initialize_registers_5 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_5 (_ : Unit) : SailM Unit := do
   let w__259 ← (( do (undefined_bitvector_at (.site 7881) 32) ) : SailM (BitVec 32) )
   writeReg _VBAR_NS w__259
   let w__260 ← (( do (undefined_bitvector_at (.site 7882) 32) ) : SailM (BitVec 32) )
@@ -865,7 +865,7 @@ def initialize_registers_5 (_ : Unit) : SailM Unit := do
   let w__306 ← (( do (undefined_IFSR_Type (.site 7928) ()) ) : SailM (BitVec 32) )
   writeReg _IFSR_NS w__306
 
-def initialize_registers_6 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_6 (_ : Unit) : SailM Unit := do
   let w__307 ← (( do (undefined_IFSR_Type (.site 7929) ()) ) : SailM (BitVec 32) )
   writeReg IFSR_S w__307
   let w__308 ← (( do (undefined_DBGDSCRint_Type (.site 7930) ()) ) : SailM (BitVec 32) )
@@ -963,7 +963,7 @@ def initialize_registers_6 (_ : Unit) : SailM Unit := do
   let w__354 ← (( do (undefined_PIR_EL3_Type (.site 7976) ()) ) : SailM (BitVec 64) )
   writeReg PIR_EL3 w__354
 
-def initialize_registers_7 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_7 (_ : Unit) : SailM Unit := do
   let w__355 ← (( do (undefined_SCTLR2_EL3_Type (.site 7977) ()) ) : SailM (BitVec 64) )
   writeReg SCTLR2_EL3 w__355
   let w__356 ← (( do (undefined_TTBR0_EL3_Type (.site 7978) ()) ) : SailM (BitVec 64) )
@@ -1067,7 +1067,7 @@ def initialize_registers_7 (_ : Unit) : SailM Unit := do
   let w__408 ← (( do (undefined_RCWSMASK_EL1_Type (.site 8024) ()) ) : SailM (BitVec 128) )
   writeReg RCWSMASK_EL1 w__408
 
-def initialize_registers_8 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_8 (_ : Unit) : SailM Unit := do
   let w__409 ← (( do (undefined_VNCR_EL2_Type (.site 8025) ()) ) : SailM (BitVec 64) )
   writeReg VNCR_EL2 w__409
   let w__410 ← (( do (undefined_HFGITR_EL2_Type (.site 8026) ()) ) : SailM (BitVec 64) )
@@ -1168,7 +1168,7 @@ def initialize_registers_8 (_ : Unit) : SailM Unit := do
   let w__459 ← (( do (undefined_PAR_Type (.site 8072) ()) ) : SailM (BitVec 64) )
   writeReg PAR_NS w__459
 
-def initialize_registers_9 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_9 (_ : Unit) : SailM Unit := do
   let w__460 ← (( do (undefined_PAR_Type (.site 8073) ()) ) : SailM (BitVec 64) )
   writeReg PAR_S w__460
   let w__461 ← (( do (undefined_PAR_EL1_Type (.site 8074) ()) ) : SailM (BitVec 128) )
@@ -1274,7 +1274,7 @@ def initialize_registers_9 (_ : Unit) : SailM Unit := do
   let w__515 ← (( do (undefined_ICC_HPPIR0_EL1_Type (.site 8120) ()) ) : SailM (BitVec 64) )
   writeReg ICC_HPPIR0_EL1 w__515
 
-def initialize_registers_10 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_10 (_ : Unit) : SailM Unit := do
   let w__516 ← (( do (undefined_HAFGRTR_EL2_Type (.site 8121) ()) ) : SailM (BitVec 64) )
   writeReg HAFGRTR_EL2 w__516
   let w__517 ← (( do (undefined_ICC_BPR0_EL1_Type (.site 8122) ()) ) : SailM (BitVec 64) )
@@ -1377,7 +1377,7 @@ def initialize_registers_10 (_ : Unit) : SailM Unit := do
   let w__568 ← (( do (undefined_vector 4 w__567) ) : SailM (Vector (BitVec 64) 4) )
   writeReg ICC_AP1R_EL1_NS w__568
 
-def initialize_registers_11 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_11 (_ : Unit) : SailM Unit := do
   let w__569 ← (( do (undefined_bitvector_at (.site 8169) 64) ) : SailM (BitVec 64) )
   writeReg HFGITR2_EL2 w__569
   let w__570 ← (( do (undefined_CNTHV_TVAL_EL2_Type (.site 8170) ()) ) : SailM (BitVec 64) )
@@ -1476,7 +1476,7 @@ def initialize_registers_11 (_ : Unit) : SailM Unit := do
   let w__617 ← (( do (undefined_ICH_VMCR_EL2_Type (.site 8216) ()) ) : SailM (BitVec 64) )
   writeReg ICH_VMCR_EL2 w__617
 
-def initialize_registers_12 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_12 (_ : Unit) : SailM Unit := do
   let w__618 ← (( do (undefined_VPIDR_EL2_Type (.site 8217) ()) ) : SailM (BitVec 64) )
   writeReg VPIDR_EL2 w__618
   let w__619 ← (( do (undefined_bitvector_at (.site 8218) 64) ) : SailM (BitVec 64) )
@@ -1574,7 +1574,7 @@ def initialize_registers_12 (_ : Unit) : SailM Unit := do
   let w__665 ← (( do (undefined_ICC_SGI1R_EL1_Type (.site 8264) ()) ) : SailM (BitVec 64) )
   writeReg ICC_SGI1R_EL1 w__665
 
-def initialize_registers_13 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_13 (_ : Unit) : SailM Unit := do
   let w__666 ← (( do (undefined_bitvector_at (.site 8265) 64) ) : SailM (BitVec 64) )
   writeReg HACR_EL2 w__666
   let w__667 ← (( do (undefined_MVFR2_EL1_Type (.site 8266) ()) ) : SailM (BitVec 64) )
@@ -1679,7 +1679,7 @@ def initialize_registers_13 (_ : Unit) : SailM Unit := do
   let w__720 ← (( do (undefined_AMCFGR_EL0_Type (.site 8312) ()) ) : SailM (BitVec 64) )
   writeReg AMCFGR_EL0 w__720
 
-def initialize_registers_14 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_14 (_ : Unit) : SailM Unit := do
   let w__721 ← (( do (undefined_bitvector_at (.site 8313) 64) ) : SailM (BitVec 64) )
   let w__722 ← (( do (undefined_vector 16 w__721) ) : SailM (Vector (BitVec 64) 16) )
   writeReg AMEVCNTVOFF1_EL2 w__722
@@ -1782,7 +1782,7 @@ def initialize_registers_14 (_ : Unit) : SailM Unit := do
   let w__773 ← (( do (undefined_PMVCIDSR_Type (.site 8360) ()) ) : SailM (BitVec 64) )
   writeReg PMVCIDSR w__773
 
-def initialize_registers_15 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_15 (_ : Unit) : SailM Unit := do
   let w__774 ← (( do (undefined_ICH_ELRSR_Type (.site 8361) ()) ) : SailM (BitVec 32) )
   writeReg _ICH_ELRSR w__774
   let w__775 ← (( do (undefined_ICC_IAR1_Type (.site 8362) ()) ) : SailM (BitVec 32) )
@@ -1882,7 +1882,7 @@ def initialize_registers_15 (_ : Unit) : SailM Unit := do
   let w__823 ← (( do (undefined_bitvector_at (.site 8408) 32) ) : SailM (BitVec 32) )
   writeReg _ADFSR_NS w__823
 
-def initialize_registers_16 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_16 (_ : Unit) : SailM Unit := do
   let w__824 ← (( do (undefined_CNTHCTL_Type (.site 8409) ()) ) : SailM (BitVec 32) )
   writeReg _CNTHCTL w__824
   let w__825 ← (( do (undefined_ICC_EOIR0_Type (.site 8410) ()) ) : SailM (BitVec 32) )
@@ -1984,7 +1984,7 @@ def initialize_registers_16 (_ : Unit) : SailM Unit := do
   let w__875 ← (( do (undefined_ICH_HCR_Type (.site 8456) ()) ) : SailM (BitVec 32) )
   writeReg _ICH_HCR w__875
 
-def initialize_registers_17 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_17 (_ : Unit) : SailM Unit := do
   let w__876 ← (( do (undefined_RMR_Type (.site 8457) ()) ) : SailM (BitVec 32) )
   writeReg _RMR w__876
   let w__877 ← (( do (undefined_PMCEID3_Type (.site 8458) ()) ) : SailM (BitVec 32) )
@@ -2084,7 +2084,7 @@ def initialize_registers_17 (_ : Unit) : SailM Unit := do
   let w__925 ← (( do (undefined_ICV_DIR_Type (.site 8504) ()) ) : SailM (BitVec 32) )
   writeReg _ICV_DIR w__925
 
-def initialize_registers_18 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_18 (_ : Unit) : SailM Unit := do
   let w__926 ← (( do (undefined_MPIDR_Type (.site 8505) ()) ) : SailM (BitVec 32) )
   writeReg _MPIDR w__926
   let w__927 ← (( do (undefined_ICH_LRC_Type (.site 8506) ()) ) : SailM (BitVec 32) )
@@ -2185,7 +2185,7 @@ def initialize_registers_18 (_ : Unit) : SailM Unit := do
   let w__976 ← (( do (undefined_GICM_SETSPI_NSR_Type (.site 8552) ()) ) : SailM (BitVec 32) )
   writeReg GICM_SETSPI_NSR w__976
 
-def initialize_registers_19 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_19 (_ : Unit) : SailM Unit := do
   let w__977 ← (( do (undefined_GICR_WAKER_Type (.site 8553) ()) ) : SailM (BitVec 32) )
   writeReg GICR_WAKER w__977
   let w__978 ← (( do (undefined_GITS_PARTIDR_Type (.site 8554) ()) ) : SailM (BitVec 32) )
@@ -2283,7 +2283,7 @@ def initialize_registers_19 (_ : Unit) : SailM Unit := do
   let w__1024 ← (( do (undefined_GICR_INMIR0_Type (.site 8600) ()) ) : SailM (BitVec 32) )
   writeReg GICR_INMIR0 w__1024
 
-def initialize_registers_20 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_20 (_ : Unit) : SailM Unit := do
   let w__1025 ← (( do (undefined_GICD_CLRSPI_SR_Type (.site 8601) ()) ) : SailM (BitVec 32) )
   writeReg GICD_CLRSPI_SR w__1025
   let w__1026 ← (( do (undefined_GICV_CTLR_Type (.site 8602) ()) ) : SailM (BitVec 32) )
@@ -2381,7 +2381,7 @@ def initialize_registers_20 (_ : Unit) : SailM Unit := do
   let w__1072 ← (( do (undefined_AMCIDR3_Type (.site 8648) ()) ) : SailM (BitVec 32) )
   writeReg AMCIDR3 w__1072
 
-def initialize_registers_21 (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers_21 (_ : Unit) : SailM Unit := do
   let w__1073 ← (( do (undefined_AMDEVARCH_Type (.site 8649) ()) ) : SailM (BitVec 32) )
   writeReg AMDEVARCH w__1073
   let w__1074 ← (( do (undefined_AMPIDR0_Type (.site 8650) ()) ) : SailM (BitVec 32) )
@@ -2429,7 +2429,7 @@ def initialize_registers_21 (_ : Unit) : SailM Unit := do
   let w__1095 ← (( do (undefined_PMPIDR4_Type (.site 8671) ()) ) : SailM (BitVec 32) )
   writeReg PMPIDR4 w__1095
 
-def initialize_registers (_ : Unit) : SailM Unit := do
+noncomputable def initialize_registers (_ : Unit) : SailM Unit := do
   initialize_registers_0 ()
   initialize_registers_1 ()
   initialize_registers_2 ()

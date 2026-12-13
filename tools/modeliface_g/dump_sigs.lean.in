@@ -1,0 +1,55 @@
+import @LAST@
+open Lean Meta Elab Command
+
+/-- Compact Lean source for a summary-literal subterm: constructors as `.ctor args` (expected type known
+from the FnSummary/Loc fields), numerals as digits, other constants by full name. -/
+partial def sgbSer (e : Expr) : MetaM String := do
+  let e := e.consumeMData
+  match e with
+  | .lit (.natVal n) => return toString n
+  | .const c _ =>
+    if (← getEnv).isConstructor c then return "." ++ c.getString! else return c.toString
+  | _ =>
+    let f := e.getAppFn
+    let args := e.getAppArgs
+    match f with
+    | .const c _ =>
+      if c == ``OfNat.ofNat && args.size == 3 then return ← sgbSer args[1]!
+      if c == ``List.nil then return "[]"
+      if c == ``List.cons then
+        let mut xs : Array String := #[]
+        let mut t := e
+        while t.isAppOfArity ``List.cons 3 do
+          xs := xs.push (← sgbSer t.appFn!.appArg!)
+          t := t.appArg!.consumeMData
+        unless t.isAppOfArity ``List.nil 1 do throwError "sgbSer: open list tail {t}"
+        return "[" ++ ", ".intercalate xs.toList ++ "]"
+      match (← getEnv).find? c with
+      | some (.ctorInfo ci) =>
+        let explicit := args.extract ci.numParams args.size
+        let parts ← explicit.mapM sgbSer
+        return "(." ++ c.getString! ++ " " ++ " ".intercalate parts.toList ++ ")"
+      | _ =>
+        let parts ← args.mapM sgbSer
+        return "(" ++ c.toString ++ " " ++ " ".intercalate parts.toList ++ ")"
+    | _ => throwError "sgbSer: unexpected {e}"
+
+/-- One line per function in $G_ORDER: name, then the 9 fields of sig.F (writes, wmask expr, reads, rmask expr,
+elChange, raises, calls, mayFail, choice), tab-separated, in sgbSer form. -/
+elab "#sgb_dump" : command => do
+  let some inp ← IO.getEnv "G_ORDER" | throwError "G_ORDER unset"
+  let some out ← IO.getEnv "G_DUMP_OUT" | throwError "G_DUMP_OUT unset"
+  let fns := ((← IO.FS.lines inp).filter (· ≠ "")).map String.toName
+  let hd ← IO.FS.Handle.mk out .write
+  let mut miss := 0
+  for f in fns do
+    let n := `IsaWitness.ModelIface.G.sig ++ f
+    let some (.defnInfo d) := (← getEnv).find? n | miss := miss + 1; continue
+    let v := d.value.consumeMData
+    unless v.isAppOfArity ``IsaWitness.ModelIface.FnSummary.mk 9 do
+      throwError "sgb_dump: {n} is not a FnSummary.mk literal: {v.getAppFn}"
+    let parts ← liftTermElabM (v.getAppArgs.mapM fun a => (sgbSer a : MetaM String))
+    hd.putStrLn (f.toString ++ "\t" ++ "\t".intercalate parts.toList)
+  logInfo m!"sgb_dump: {fns.size - miss} dumped, {miss} without sig"
+
+#sgb_dump

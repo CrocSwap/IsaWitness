@@ -139,7 +139,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def IsSVEEnabled (el : (BitVec 2)) : SailM Bool := do
+noncomputable def IsSVEEnabled (el : (BitVec 2)) : SailM Bool := do
   let w__2 ← (( do
     if ((← do
          (HaveSME ())) : Bool)
@@ -162,7 +162,7 @@ def IsSVEEnabled (el : (BitVec 2)) : SailM Bool := do
       else (pure (false)))
 
 
-def ShouldBRBEFreeze (_ : Unit) : SailM Bool := do
+noncomputable def ShouldBRBEFreeze (_ : Unit) : SailM Bool := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do (BranchRecordAllowed w__0.EL) ) : SailM Bool )
   if ((! w__1) : Bool)
@@ -195,7 +195,7 @@ def ShouldBRBEFreeze (_ : Unit) : SailM Bool := do
 
 
 /-- Type quantifiers: k_N : Nat, 4 < k_N -/
-def DebugExceptionReturnSS (spsr : (BitVec k_N)) : SailM (BitVec 1) := do
+noncomputable def DebugExceptionReturnSS (spsr : (BitVec k_N)) : SailM (BitVec 1) := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -285,13 +285,13 @@ def DebugExceptionReturnSS (spsr : (BitVec k_N)) : SailM (BitVec 1) := do
   else (pure (0#1))
 
 
-def SCTLR_read__1 (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def SCTLR_read__1 (_ : Unit) : SailM (BitVec 64) := do
   let w__0 ← (( do (S1TranslationRegime__1 ()) ) : SailM (BitVec 2) )
   (SCTLR_read w__0)
 
 
 /-- Type quantifiers: k_N : Nat, 26 < k_N -/
-def RestoredITBits (spsr : (BitVec k_N)) : SailM (BitVec 8) := do
+noncomputable def RestoredITBits (spsr : (BitVec k_N)) : SailM (BitVec 8) := do
   let it : (BitVec 8) :=
     ((Sail.BitVec.extractLsb spsr 15 10) +++ (Sail.BitVec.extractLsb spsr 26 25))
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -327,17 +327,17 @@ def RestoredITBits (spsr : (BitVec k_N)) : SailM (BitVec 8) := do
             else it))))
 
 
-def ESR_set__1 (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def ESR_set__1 (value_name : (BitVec 64)) : SailM Unit := do
   let w__0 ← (( do (S1TranslationRegime__1 ()) ) : SailM (BitVec 2) )
   (ESR_set w__0 value_name)
 
 
-def VBAR_read__1 (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def VBAR_read__1 (_ : Unit) : SailM (BitVec 64) := do
   let w__0 ← (( do (S1TranslationRegime__1 ()) ) : SailM (BitVec 2) )
   (VBAR_read w__0)
 
 
-def GenMPAMatEL (acctype : AccessType) (el : (BitVec 2)) : SailM MPAMinfo := SailME.run do
+noncomputable def GenMPAMatEL (acctype : AccessType) (el : (BitVec 2)) : SailM MPAMinfo := SailME.run do
   let mpamEL ← (( do (undefined_bitvector_at (← occLabel 768) 2) ) : SailME MPAMinfo (BitVec 2)
     )
   let validEL_name : Bool := false
@@ -523,7 +523,7 @@ def GenMPAMatEL (acctype : AccessType) (el : (BitVec 2)) : SailM MPAMinfo := Sai
               (genMPAM mpamEL InD InSM pspace))))
 
 
-def AlignmentEnforced (_ : Unit) : SailM Bool := do
+noncomputable def AlignmentEnforced (_ : Unit) : SailM Bool := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let regime ← (( do (TranslationRegime w__0.EL) ) : SailM Regime )
   let A ← (( do (undefined_bitvector_at (← occLabel 771) 1) ) : SailM (BitVec 1) )
@@ -571,26 +571,26 @@ def AlignmentEnforced (_ : Unit) : SailM Bool := do
   (pure ((A == 1#1)))
 
 
-def EAEisOne (_ : Unit) : SailM Bool := do
+noncomputable def EAEisOne (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (TTBCR_read ()) ) : SailM (BitVec 32) )
   (pure (((_get_TTBCR_Type_EAE w__0) == 1#1)))
 
 
-def TTBR0_EL1_read (_ : Unit) : SailM (BitVec 128) := do
+noncomputable def TTBR0_EL1_read (_ : Unit) : SailM (BitVec 128) := do
   let r ← (( do readReg _TTBR0_EL1 ) : SailM TTBR0_EL1_Type )
   let w__0 ← (( do (TTBR0_read ()) ) : SailM (BitVec 64) )
   let r := ((Sail.BitVec.updateSubrange r 63 0 (BitVec.slice w__0 0 64)) : (BitVec 128))
   (pure (r))
 
 
-def TTBR1_EL1_read (_ : Unit) : SailM (BitVec 128) := do
+noncomputable def TTBR1_EL1_read (_ : Unit) : SailM (BitVec 128) := do
   let r ← (( do readReg _TTBR1_EL1 ) : SailM TTBR1_EL1_Type )
   let w__0 ← (( do (TTBR1_read ()) ) : SailM (BitVec 64) )
   let r := ((Sail.BitVec.updateSubrange r 63 0 (BitVec.slice w__0 0 64)) : (BitVec 128))
   (pure (r))
 
 
-def AArch32_EnterHypModeInDebugState (except : ExceptionRecord) : SailM Unit := do
+noncomputable def AArch32_EnterHypModeInDebugState (except : ExceptionRecord) : SailM Unit := do
   let _ : Unit := (SynchronizeContext ())
   let w__4 ← (( do
     if ((← do
@@ -649,12 +649,12 @@ def AArch32_EnterHypModeInDebugState (except : ExceptionRecord) : SailM Unit := 
 
 
 /-- Type quantifiers: n : Int -/
-def R_set (n : Int) (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def R_set (n : Int) (value_name : (BitVec 32)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   (Rmode_set n w__0.M value_name)
 
 
-def ExcVectorBase (_ : Unit) : SailM (BitVec 32) := do
+noncomputable def ExcVectorBase (_ : Unit) : SailM (BitVec 32) := do
   let w__0 ← (( do (SCTLR_read__2 ()) ) : SailM (BitVec 32) )
   if (((_get_SCTLR_Type_V w__0) == 1#1) : Bool)
   then (pure (((Ones (n := 16)) +++ (Zeros (n := 16)))))
@@ -665,7 +665,7 @@ def ExcVectorBase (_ : Unit) : SailM (BitVec 32) := do
 
 
 /-- Type quantifiers: k_route_to_monitor : Bool -/
-def AArch32_ReportDataAbort (route_to_monitor : Bool) (fault : FaultRecord) (vaddress : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_ReportDataAbort (route_to_monitor : Bool) (fault : FaultRecord) (vaddress : (BitVec 32)) : SailM Unit := do
   let long_format ← (( do (undefined_bool_at (← occLabel 853) ()) ) : SailM Bool )
   let w__1 ← (( do
     if ((route_to_monitor : Bool) : Bool)

@@ -114,7 +114,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def SDER_write (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def SDER_write (value_name : (BitVec 32)) : SailM Unit := do
   let r : SDER_Type := value_name
   let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
   if (w__0 : Bool)
@@ -129,7 +129,7 @@ def SDER_write (value_name : (BitVec 32)) : SailM Unit := do
   writeReg _SDER r
 
 
-def MPAM1_EL1_write (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def MPAM1_EL1_write (value_name : (BitVec 64)) : SailM Unit := do
   let r : MPAM1_EL1_Type := value_name
   let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
   if (w__0 : Bool)
@@ -145,7 +145,7 @@ def MPAM1_EL1_write (value_name : (BitVec 64)) : SailM Unit := do
 
 
 /-- Type quantifiers: k_cold : Bool -/
-def AArch64_AutoGen_ArchitectureReset__seg0 (cold : Bool) : SailM Bool := do
+noncomputable def AArch64_AutoGen_ArchitectureReset__seg0 (cold : Bool) : SailM Bool := do
   let w__0 ← (( do readReg ID_MMFR2_EL1 ) : SailM (BitVec 64) )
   writeReg ID_MMFR2_EL1 (Sail.BitVec.updateSubrange w__0 63 32 0b00000000000000000000000000000000#32)
   let w__1 ← (( do readReg ID_MMFR2_EL1 ) : SailM (BitVec 64) )

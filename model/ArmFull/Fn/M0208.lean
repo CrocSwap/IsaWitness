@@ -114,28 +114,28 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def PAR_EL1_read (_ : Unit) : SailM (BitVec 128) := do
+noncomputable def PAR_EL1_read (_ : Unit) : SailM (BitVec 128) := do
   let r ← (( do readReg _PAR_EL1 ) : SailM PAR_EL1_Type )
   let w__0 ← (( do (PAR_read ()) ) : SailM (BitVec 64) )
   let r := ((Sail.BitVec.updateSubrange r 63 0 (BitVec.slice w__0 0 64)) : (BitVec 128))
   (pure (r))
 
 
-def PAR_EL1_write (value_name : (BitVec 128)) : SailM Unit := do
+noncomputable def PAR_EL1_write (value_name : (BitVec 128)) : SailM Unit := do
   let r : PAR_EL1_Type := value_name
   let w__0 ← (( do (PAR_read ()) ) : SailM (BitVec 64) )
   (PAR_write (Mk_PAR_Type (set_slice 64 w__0 0 (BitVec.slice r 0 64))))
   writeReg _PAR_EL1 r
 
 
-def TTBR0_EL1_write (value_name : (BitVec 128)) : SailM Unit := do
+noncomputable def TTBR0_EL1_write (value_name : (BitVec 128)) : SailM Unit := do
   let r : TTBR0_EL1_Type := value_name
   let w__0 ← (( do (TTBR0_read ()) ) : SailM (BitVec 64) )
   (TTBR0_write (Mk_TTBR0_Type (set_slice 64 w__0 0 (BitVec.slice r 0 64))))
   writeReg _TTBR0_EL1 r
 
 
-def TTBR1_EL1_write (value_name : (BitVec 128)) : SailM Unit := do
+noncomputable def TTBR1_EL1_write (value_name : (BitVec 128)) : SailM Unit := do
   let r : TTBR1_EL1_Type := value_name
   let w__0 ← (( do (TTBR1_read ()) ) : SailM (BitVec 64) )
   (TTBR1_write (Mk_TTBR1_Type (set_slice 64 w__0 0 (BitVec.slice r 0 64))))
@@ -143,7 +143,7 @@ def TTBR1_EL1_write (value_name : (BitVec 128)) : SailM Unit := do
 
 
 /-- Type quantifiers: k_cold : Bool -/
-def AArch64_AutoGen_ArchitectureReset__seg1 (cold : Bool) : SailM Bool := do
+noncomputable def AArch64_AutoGen_ArchitectureReset__seg1 (cold : Bool) : SailM Bool := do
   let w__354 ← (( do readReg HFGITR_EL2 ) : SailM (BitVec 64) )
   writeReg HFGITR_EL2 (Sail.BitVec.updateSubrange w__354 21 21 0#1)
   let w__355 ← (( do readReg HFGITR_EL2 ) : SailM (BitVec 64) )

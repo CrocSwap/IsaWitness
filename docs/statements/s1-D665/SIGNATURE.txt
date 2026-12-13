@@ -1,0 +1,3 @@
+# SIGNATURE: boss-signed D668 under D666 (Doug asleep), 2026-12-13 09:18Z, PENDING DOUG'S RATIFICATION.
+# Condition met 09:22Z: prog_respects elaborates at this text in runtime-arch's Core.P build 18.
+# Manifest SHA256SUMS 792a6c84b9c217ac covers README.md, REVIEW-cycle-design.md, s1-summary.diff.

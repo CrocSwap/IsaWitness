@@ -120,7 +120,7 @@ open ATAccess
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   esize = 16 ∧ d_esize = 16 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_UCVTF_Z_P_Z_H2FP16 (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat) (g : Nat) (n : Nat) (rounding : FPRounding) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UCVTF_Z_P_Z_H2FP16 (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat) (g : Nat) (n : Nat) (rounding : FPRounding) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -166,7 +166,7 @@ def execute_UCVTF_Z_P_Z_H2FP16 (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   esize = 32 ∧ d_esize = 16 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_UCVTF_Z_P_Z_W2FP16 (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat) (g : Nat) (n : Nat) (rounding : FPRounding) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UCVTF_Z_P_Z_W2FP16 (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat) (g : Nat) (n : Nat) (rounding : FPRounding) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -212,7 +212,7 @@ def execute_UCVTF_Z_P_Z_W2FP16 (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   esize = 64 ∧ d_esize = 16 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_UCVTF_Z_P_Z_X2FP16 (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat) (g : Nat) (n : Nat) (rounding : FPRounding) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UCVTF_Z_P_Z_X2FP16 (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat) (g : Nat) (n : Nat) (rounding : FPRounding) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -254,7 +254,7 @@ def execute_UCVTF_Z_P_Z_X2FP16 (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FRECPE_Z_Z__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_FRECPE_Z_Z__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -283,7 +283,7 @@ def execute_FRECPE_Z_Z__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM Un
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FRSQRTE_Z_Z__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_FRSQRTE_Z_Z__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -314,7 +314,7 @@ def execute_FRSQRTE_Z_Z__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) : SailM U
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FRECPX_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_FRECPX_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -356,7 +356,7 @@ def execute_FRECPX_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FRINTA_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
+noncomputable def execute_FRINTA_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -398,7 +398,7 @@ def execute_FRINTA_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FRINTI_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
+noncomputable def execute_FRINTI_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -440,7 +440,7 @@ def execute_FRINTI_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FRINTM_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
+noncomputable def execute_FRINTM_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -482,7 +482,7 @@ def execute_FRINTM_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FRINTN_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
+noncomputable def execute_FRINTN_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -524,7 +524,7 @@ def execute_FRINTN_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FRINTP_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
+noncomputable def execute_FRINTP_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -566,7 +566,7 @@ def execute_FRINTP_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FRINTX_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
+noncomputable def execute_FRINTX_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -608,7 +608,7 @@ def execute_FRINTX_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_FRINTZ_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
+noncomputable def execute_FRINTZ_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g : Nat) (n : Nat) (rounding : FPRounding) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -652,7 +652,7 @@ def execute_FRINTZ_Z_P_Z__ (VL : Nat) (d : Nat) (esize : Nat) (exact : Bool) (g 
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   esize = 64 ∧ d_esize = 32 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_UCVTF_Z_P_Z_X2S (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat) (g : Nat) (n : Nat) (rounding : FPRounding) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UCVTF_Z_P_Z_X2S (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat) (g : Nat) (n : Nat) (rounding : FPRounding) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -698,7 +698,7 @@ def execute_UCVTF_Z_P_Z_X2S (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat) (
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   esize = 64 ∧ d_esize = 64 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_UCVTF_Z_P_Z_X2D (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat) (g : Nat) (n : Nat) (rounding : FPRounding) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_UCVTF_Z_P_Z_X2D (VL : Nat) (d : Nat) (d_esize : Nat) (esize : Nat) (g : Nat) (n : Nat) (rounding : FPRounding) (s_esize : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))

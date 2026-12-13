@@ -146,7 +146,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: size : Int -/
-def AArch32_CheckWatchpoint (fault_in : FaultRecord) (vaddress : (BitVec 32)) (accdesc : AccessDescriptor) (size : Int) : SailM FaultRecord := SailME.run do
+noncomputable def AArch32_CheckWatchpoint (fault_in : FaultRecord) (vaddress : (BitVec 32)) (accdesc : AccessDescriptor) (size : Int) : SailM FaultRecord := SailME.run do
   let reason ← (( do (undefined_bitvector_at (← occLabel 2677) 6) ) : SailME FaultRecord
     (BitVec 6) )
   let w__0 ← (( do (S1TranslationRegime__1 ()) ) : SailME FaultRecord (BitVec 2) )
@@ -219,7 +219,7 @@ def AArch32_CheckWatchpoint (fault_in : FaultRecord) (vaddress : (BitVec 32)) (a
     (pure (fault)))
 
 
-def decode_aarch32_instrs_HLT_A1enc_A_txt (cond : (BitVec 4)) (imm12 : (BitVec 12)) (imm4 : (BitVec 4)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_HLT_A1enc_A_txt (cond : (BitVec 4)) (imm12 : (BitVec 12)) (imm4 : (BitVec 4)) : SailM Unit := do
   ArmFull.assert (cond != 0b1111#4) "sail-inputs/14-instrs32.sail:42755.25-42755.26"
   let w__2 ← (( do
     if ((← do
@@ -239,7 +239,7 @@ def decode_aarch32_instrs_HLT_A1enc_A_txt (cond : (BitVec 4)) (imm12 : (BitVec 1
   (execute_aarch32_instrs_HLT_Op_A_txt ())
 
 
-def decode_aarch32_instrs_HLT_T1enc_A_txt (imm6 : (BitVec 6)) : SailM Unit := do
+noncomputable def decode_aarch32_instrs_HLT_T1enc_A_txt (imm6 : (BitVec 6)) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do (EDSCR_read ()) ) : SailM (BitVec 32) )
@@ -256,7 +256,7 @@ def decode_aarch32_instrs_HLT_T1enc_A_txt (imm6 : (BitVec 6)) : SailM Unit := do
 
 
 /-- Type quantifiers: vect_offset_in : Int -/
-def AArch64_TakeException (target_el : (BitVec 2)) (exception_in : ExceptionRecord) (preferred_exception_return : (BitVec 64)) (vect_offset_in : Int) : SailM Unit := do
+noncomputable def AArch64_TakeException (target_el : (BitVec 2)) (exception_in : ExceptionRecord) (preferred_exception_return : (BitVec 64)) (vect_offset_in : Int) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -675,7 +675,7 @@ def AArch64_TakeException (target_el : (BitVec 2)) (exception_in : ExceptionReco
 
 
 /-- Type quantifiers: vect_offset : Int -/
-def AArch32_EnterHypMode (except : ExceptionRecord) (preferred_exception_return : (BitVec 32)) (vect_offset : Int) : SailM Unit := do
+noncomputable def AArch32_EnterHypMode (except : ExceptionRecord) (preferred_exception_return : (BitVec 32)) (vect_offset : Int) : SailM Unit := do
   let _ : Unit := (SynchronizeContext ())
   let w__4 ← (( do
     if ((← do

@@ -116,7 +116,7 @@ open ATAccess
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, imm : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 15 ∧
   List.elem imm [0, 1, 2, 3, 4, 5, 6, 7] ∧ esize = 64 ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_PMOV_Z_PI_D (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_PMOV_Z_PI_D (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -152,7 +152,7 @@ def execute_PMOV_Z_PI_D (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat)
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, imm : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ imm = 0 ∧ esize = 8 ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_PMOV_P_ZI_B (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_PMOV_P_ZI_B (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -180,7 +180,7 @@ def execute_PMOV_P_ZI_B (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat)
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, imm : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ List.elem imm [0, 1] ∧ esize = 16 ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_PMOV_P_ZI_H (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_PMOV_P_ZI_H (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -208,7 +208,7 @@ def execute_PMOV_P_ZI_H (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat)
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, imm : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧ List.elem imm [0, 1, 2, 3] ∧ esize = 32 ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_PMOV_P_ZI_S (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_PMOV_P_ZI_S (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -237,7 +237,7 @@ def execute_PMOV_P_ZI_S (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat)
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, imm : Nat, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧
   List.elem imm [0, 1, 2, 3, 4, 5, 6, 7] ∧ esize = 64 ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_PMOV_P_ZI_D (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
+noncomputable def execute_PMOV_P_ZI_D (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -266,7 +266,7 @@ def execute_PMOV_P_ZI_D (VL : Nat) (d : Nat) (esize : Nat) (imm : Nat) (n : Nat)
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, n : Nat, part : Nat, List.elem part
   [0, 1, 2, 3] ∧
   0 ≤ n ∧ n ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_PEXT_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) (part : Nat) : SailM Unit := do
+noncomputable def execute_PEXT_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) (part : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -305,7 +305,7 @@ def execute_PEXT_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) (part : Na
 /-- Type quantifiers: VL : Nat, d0 : Nat, d1 : Int, esize : Nat, n : Nat, part : Nat, List.elem part
   [0, 1] ∧
   0 ≤ n ∧ n ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d0 ∧ d0 ≤ 15 ∧ (is_VL VL) -/
-def execute_PEXT_PP_RR__ (VL : Nat) (d0 : Nat) (d1 : Int) (esize : Nat) (n : Nat) (part : Nat) : SailM Unit := do
+noncomputable def execute_PEXT_PP_RR__ (VL : Nat) (d0 : Nat) (d1 : Int) (esize : Nat) (n : Nat) (part : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -360,7 +360,7 @@ def execute_PEXT_PP_RR__ (VL : Nat) (d0 : Nat) (d1 : Int) (esize : Nat) (n : Nat
 
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, List.elem esize [8, 16, 32, 64] ∧
   0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_PTRUE_PN_I__ (VL : Nat) (d : Nat) (esize : Nat) : SailM Unit := do
+noncomputable def execute_PTRUE_PN_I__ (VL : Nat) (d : Nat) (esize : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -381,7 +381,7 @@ def execute_PTRUE_PN_I__ (VL : Nat) (d : Nat) (esize : Nat) : SailM Unit := do
 /-- Type quantifiers: VL : Nat, d : Nat, esize : Nat, n : Nat, width : Nat, List.elem width [2, 4]
   ∧
   0 ≤ n ∧ n ≤ 15 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 31 ∧ (is_VL VL) -/
-def execute_CNTP_R_PN__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) (width : Nat) : SailM Unit := do
+noncomputable def execute_CNTP_R_PN__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) (width : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -424,7 +424,7 @@ def execute_CNTP_R_PN__ (VL : Nat) (d : Nat) (esize : Nat) (n : Nat) (width : Na
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_WHILELO_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
+noncomputable def execute_WHILELO_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -494,7 +494,7 @@ def execute_WHILELO_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_WHILELS_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
+noncomputable def execute_WHILELS_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -564,7 +564,7 @@ def execute_WHILELS_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_WHILELT_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
+noncomputable def execute_WHILELT_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -634,7 +634,7 @@ def execute_WHILELT_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_WHILELE_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
+noncomputable def execute_WHILELE_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -704,7 +704,7 @@ def execute_WHILELE_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_WHILEHI_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
+noncomputable def execute_WHILEHI_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then

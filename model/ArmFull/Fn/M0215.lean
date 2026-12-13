@@ -143,7 +143,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def BigEndian (acctype : AccessType) : SailM Bool := do
+noncomputable def BigEndian (acctype : AccessType) : SailM Bool := do
   let bigend ← (( do (undefined_bool_at (← occLabel 739) ()) ) : SailM Bool )
   let w__1 ← (( do
     (pure ((← do
@@ -178,12 +178,12 @@ def BigEndian (acctype : AccessType) : SailM Bool := do
               (pure (bigend)))))
 
 
-def GenMPAMcurEL (acctype : AccessType) : SailM MPAMinfo := do
+noncomputable def GenMPAMcurEL (acctype : AccessType) : SailM MPAMinfo := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   (GenMPAMatEL acctype w__0.EL)
 
 
-def ASID_read (_ : Unit) : SailM (BitVec 16) := do
+noncomputable def ASID_read (_ : Unit) : SailM (BitVec 16) := do
   let w__5 ← (( do
     if ((← do
          if ((← do
@@ -250,7 +250,7 @@ def ASID_read (_ : Unit) : SailM (BitVec 16) := do
                   (pure ((Sail.BitVec.zeroExtend (_get_TTBR0_Type_ASID w__19) 16)))))))
 
 
-def AArch32_EnterModeInDebugState (target_mode : (BitVec 5)) : SailM Unit := do
+noncomputable def AArch32_EnterModeInDebugState (target_mode : (BitVec 5)) : SailM Unit := do
   let _ : Unit := (SynchronizeContext ())
   let w__2 ← (( do
     if ((← do
@@ -323,7 +323,7 @@ def AArch32_EnterModeInDebugState (target_mode : (BitVec 5)) : SailM Unit := do
   (EndOfInstruction ())
 
 
-def AArch32_EnterMonitorModeInDebugState (_ : Unit) : SailM Unit := do
+noncomputable def AArch32_EnterMonitorModeInDebugState (_ : Unit) : SailM Unit := do
   let _ : Unit := (SynchronizeContext ())
   let w__2 ← (( do
     if ((← do
@@ -402,7 +402,7 @@ def AArch32_EnterMonitorModeInDebugState (_ : Unit) : SailM Unit := do
   (EndOfInstruction ())
 
 
-def GenericCounterTick (_ : Unit) : SailM Unit := do
+noncomputable def GenericCounterTick (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg CNTCR ) : SailM (BitVec 32) )
   if (((_get_CNTCR_Type_EN w__0) == 0#1) : Bool)
   then
@@ -453,7 +453,7 @@ def GenericCounterTick (_ : Unit) : SailM Unit := do
       (TestEventCNTV prev_physical_count w__11))
 
 
-def AArch64_S1TTWParamsEL10 (varange : VARange) : SailM S1TTWParams := do
+noncomputable def AArch64_S1TTWParamsEL10 (varange : VARange) : SailM S1TTWParams := do
   let walkparams ← (( do (undefined_S1TTWParams (← occLabel 1260) ()) ) : SailM S1TTWParams )
   let w__2 ← (( do
     if ((← do

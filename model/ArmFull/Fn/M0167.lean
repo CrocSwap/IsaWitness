@@ -120,23 +120,23 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def getNumBreakpoints (_ : Unit) : SailM Int := do
+noncomputable def getNumBreakpoints (_ : Unit) : SailM Int := do
   (C27cEnsureDebugConfig ())
   readReg NUM_BREAKPOINTS
 
 
-def getNumCtxBreakpoints (_ : Unit) : SailM Int := do
+noncomputable def getNumCtxBreakpoints (_ : Unit) : SailM Int := do
   (C27cEnsureDebugConfig ())
   readReg __num_ctx_breakpoints
 
 
-def getNumWatchpoints (_ : Unit) : SailM Int := do
+noncomputable def getNumWatchpoints (_ : Unit) : SailM Int := do
   (C27cEnsureDebugConfig ())
   readReg NUM_WATCHPOINTS
 
 
 /-- Type quantifiers: idx : Int, increment_name : Int -/
-def PMUEvent__2 (pmuevent : (BitVec 16)) (increment_name : Int) (idx : Int) : SailM Unit := do
+noncomputable def PMUEvent__2 (pmuevent : (BitVec 16)) (increment_name : Int) (idx : Int) : SailM Unit := do
   let w__0 ← (( do (HavePMUv3 ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (()))
@@ -173,7 +173,7 @@ def PMUEvent__2 (pmuevent : (BitVec 16)) (increment_name : Int) (idx : Int) : Sa
 
 
 /-- Type quantifiers: width : Nat, width ≥ 0 -/
-def ConstrainUnpredictableBits (which : Unpredictable) (width : Nat) : SailM (Constraint × (BitVec width)) := do
+noncomputable def ConstrainUnpredictableBits (which : Unpredictable) (width : Nat) : SailM (Constraint × (BitVec width)) := do
   let bounded : Bool :=
     ((BEq.beq which Unpredictable_EL2TIMESTAMP) || ((BEq.beq which Unpredictable_EL1TIMESTAMP) || ((BEq.beq
             which Unpredictable_RESERVEDNSxB) || ((BEq.beq which Unpredictable_RESTCF) || ((BEq.beq
@@ -216,7 +216,7 @@ def ConstrainUnpredictableBits (which : Unpredictable) (width : Nat) : SailM (Co
       (pure (((w__2, w__3) : (Constraint × (BitVec width))))))
 
 
-def PhysicalOffsetIsValid (_ : Unit) : SailM Bool := do
+noncomputable def PhysicalOffsetIsValid (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (HaveAArch64 ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -273,7 +273,7 @@ def PhysicalOffsetIsValid (_ : Unit) : SailM Bool := do
                   (pure (w__13))))))
 
 
-def BranchEncCycleCount (_ : Unit) : SailM ((BitVec 1) × (BitVec 14)) := do
+noncomputable def BranchEncCycleCount (_ : Unit) : SailM ((BitVec 1) × (BitVec 14)) := do
   let cc ← (( do (BranchRawCycleCount ()) ) : SailM Int )
   let w__2 ← (( do
     if ((← do
@@ -320,7 +320,7 @@ def BranchEncCycleCount (_ : Unit) : SailM ((BitVec 1) × (BitVec 14)) := do
       (pure ((0#1, (E +++ M)))))
 
 
-def CurrentInstrSet (_ : Unit) : SailM InstrSet := do
+noncomputable def CurrentInstrSet (_ : Unit) : SailM InstrSet := do
   let result ← (( do (undefined_InstrSet (← occLabel 571) ()) ) : SailM InstrSet )
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   if (w__0 : Bool)
@@ -336,7 +336,7 @@ def CurrentInstrSet (_ : Unit) : SailM InstrSet := do
 
 
 /-- Type quantifiers: N : Nat, List.elem N [32, 64] -/
-def GetPSRFromPSTATE (targetELState : ExceptionalOccurrenceTargetState) (N : Nat) : SailM (BitVec N) := do
+noncomputable def GetPSRFromPSTATE (targetELState : ExceptionalOccurrenceTargetState) (N : Nat) : SailM (BitVec N) := do
   let w__1 ← (( do
     (pure ((← do
           (UsingAArch32 ())) && ((BEq.beq targetELState AArch32_NonDebugState) : Bool))) ) : SailM
@@ -513,7 +513,7 @@ def GetPSRFromPSTATE (targetELState : ExceptionalOccurrenceTargetState) (N : Nat
 
 
 /-- Type quantifiers: N : Nat, N ≥ 0 -/
-def ThisInstrAddr (N : Nat) : SailM (BitVec N) := do
+noncomputable def ThisInstrAddr (N : Nat) : SailM (BitVec N) := do
   let w__2 ← (( do
     if (((N == 64) : Bool) : Bool)
     then (pure true)
@@ -529,12 +529,12 @@ def ThisInstrAddr (N : Nat) : SailM (BitVec N) := do
   (pure ((Sail.BitVec.castWidth (Sail.BitVec.extractLsb w__3 (Sail.Int.toNatChecked ((N -i 1))) 0))))
 
 
-def IsHighestEL (el : (BitVec 2)) : SailM Bool := do
+noncomputable def IsHighestEL (el : (BitVec 2)) : SailM Bool := do
   let w__0 ← (( do (HighestEL ()) ) : SailM (BitVec 2) )
   (pure ((w__0 == el)))
 
 
-def AArch64_ExceptionClass (exceptype : Exception) (target_el : (BitVec 2)) : SailM (Int × (BitVec 1)) := do
+noncomputable def AArch64_ExceptionClass (exceptype : Exception) (target_el : (BitVec 2)) : SailM (Int × (BitVec 1)) := do
   let il_is_valid : Bool := true
   let from_32 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   let ec ← (( do (undefined_int_at (← occLabel 671) ()) ) : SailM Int )

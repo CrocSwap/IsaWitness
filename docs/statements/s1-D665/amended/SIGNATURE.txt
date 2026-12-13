@@ -1,0 +1,1 @@
+# SIGNATURE: part of boss D668 (D677 placement), PENDING DOUG'S RATIFICATION: root s1-summary.lean.txt with s1-D665/s1-summary.diff applied.

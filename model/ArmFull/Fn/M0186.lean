@@ -117,7 +117,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: value_name : Int -/
-def __SetConfig (arg : String) (value_name : Int) : SailM Unit := do
+noncomputable def __SetConfig (arg : String) (value_name : Int) : SailM Unit := do
   if ((arg == "ZCR_EL3.LEN") : Bool)
   then
     (do

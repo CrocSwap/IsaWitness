@@ -124,7 +124,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: i : Int -/
-def C27bSimpleAllowed (which : Unpredictable) (i : Int) : SailM Bool := do
+noncomputable def C27bSimpleAllowed (which : Unpredictable) (i : Int) : SailM Bool := do
   if ((BEq.beq which Unpredictable_EL2TIMESTAMP) : Bool)
   then
     if ((i != 2) : Bool)
@@ -189,7 +189,7 @@ def C27bSimpleAllowed (which : Unpredictable) (i : Int) : SailM Bool := do
                           else true))))))))
 
 
-def EffectiveSCR_EL3_RW (_ : Unit) : SailM (BitVec 1) := SailME.run do
+noncomputable def EffectiveSCR_EL3_RW (_ : Unit) : SailM (BitVec 1) := SailME.run do
   let w__0 ← (( do (HaveAArch64 ()) ) : SailME (BitVec 1) Bool )
   if ((! w__0) : Bool)
   then (pure (0#1))
@@ -251,7 +251,7 @@ def EffectiveSCR_EL3_RW (_ : Unit) : SailM (BitVec 1) := SailME.run do
           (pure ((_get_SCR_EL3_Type_RW w__13)))))
 
 
-def ExternalRealmInvasiveDebugEnabled (_ : Unit) : SailM Bool := do
+noncomputable def ExternalRealmInvasiveDebugEnabled (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (HaveRME ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -266,7 +266,7 @@ def ExternalRealmInvasiveDebugEnabled (_ : Unit) : SailM Bool := do
       else (pure false))
 
 
-def BRBEMispredictAllowed (_ : Unit) : SailM Bool := do
+noncomputable def BRBEMispredictAllowed (_ : Unit) : SailM Bool := do
   let w__2 ← (( do
     if ((← do
          (HaveEL EL2)) : Bool)
@@ -287,7 +287,7 @@ def BRBEMispredictAllowed (_ : Unit) : SailM Bool := do
       (pure (w__4)))
 
 
-def BRBCycleCountingEnabled (_ : Unit) : SailM Bool := do
+noncomputable def BRBCycleCountingEnabled (_ : Unit) : SailM Bool := do
   let w__2 ← (( do
     if ((← do
          (HaveEL EL2)) : Bool)
@@ -308,7 +308,7 @@ def BRBCycleCountingEnabled (_ : Unit) : SailM Bool := do
       (pure (w__4)))
 
 
-def BadMode (mode : (BitVec 5)) : SailM Bool := do
+noncomputable def BadMode (mode : (BitVec 5)) : SailM Bool := do
   let valid_name ← (( do (undefined_bool_at (← occLabel 572) ()) ) : SailM Bool )
   let questionMark := mode
   let valid_name ← (( do
@@ -370,7 +370,7 @@ def BadMode (mode : (BitVec 5)) : SailM Bool := do
 
 
 /-- Type quantifiers: nbits_in : Int -/
-def ImplementedSVEVectorLength (nbits_in : Int) : SailM Int := SailME.run do
+noncomputable def ImplementedSVEVectorLength (nbits_in : Int) : SailM Int := SailME.run do
   let maxbits ← (( do (MaxImplementedVL ()) ) : SailME Int Int )
   let w__1 ← (( do
     if ((((128 ≤b maxbits) && (maxbits ≤b 2048)) : Bool) : Bool)
@@ -402,7 +402,7 @@ def ImplementedSVEVectorLength (nbits_in : Int) : SailM Int := SailME.run do
 
 
 /-- Type quantifiers: nbits_in : Int -/
-def ImplementedSMEVectorLength (nbits_in : Int) : SailM Int := SailME.run do
+noncomputable def ImplementedSMEVectorLength (nbits_in : Int) : SailM Int := SailME.run do
   let maxbits ← (( do (MaxImplementedSVL ()) ) : SailME Int Int )
   ArmFull.assert (((((maxbits == 128) || (maxbits == 256)) || (maxbits == 512)) || (maxbits == 1024)) || (maxbits == 2048)) "sail-inputs/03-v8_base.sail:6939.38-6939.39"
   let nbits : Int := (Min.min nbits_in maxbits)
@@ -443,11 +443,11 @@ def ImplementedSMEVectorLength (nbits_in : Int) : SailM Int := SailME.run do
 
 
 /-- Type quantifiers: k_N : Nat, y : Int, k_N ≥ 0 -/
-def IsAligned__1 (x : (BitVec k_N)) (y : Int) : Bool :=
+noncomputable def IsAligned__1 (x : (BitVec k_N)) (y : Int) : Bool :=
   (x == (Align_bits x y))
 
 
-def EffectiveSCR_EL3_NSE (_ : Unit) : SailM (BitVec 1) := do
+noncomputable def EffectiveSCR_EL3_NSE (_ : Unit) : SailM (BitVec 1) := do
   let w__0 ← (( do (HaveRME ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (0#1))
@@ -457,7 +457,7 @@ def EffectiveSCR_EL3_NSE (_ : Unit) : SailM (BitVec 1) := do
       (pure ((_get_SCR_EL3_Type_NSE w__1))))
 
 
-def PLOfEL (el : (BitVec 2)) : SailM PrivilegeLevel := do
+noncomputable def PLOfEL (el : (BitVec 2)) : SailM PrivilegeLevel := do
   let questionMark := el
   if ((questionMark == EL3) : Bool)
   then
@@ -485,7 +485,7 @@ def PLOfEL (el : (BitVec 2)) : SailM PrivilegeLevel := do
                   (undefined_PrivilegeLevel (← occLabel 668) ())))))
 
 
-def PFAR_set (regime : (BitVec 2)) (value_name : (BitVec 64)) : SailM Unit := do
+noncomputable def PFAR_set (regime : (BitVec 2)) (value_name : (BitVec 64)) : SailM Unit := do
   let r : (BitVec 64) := value_name
   let w__3 ← (( do
     if ((← do
@@ -518,7 +518,7 @@ def PFAR_set (regime : (BitVec 2)) (value_name : (BitVec 64)) : SailM Unit := do
               (Unreachable ()))))
 
 
-def EffectiveEA (_ : Unit) : SailM (BitVec 1) := do
+noncomputable def EffectiveEA (_ : Unit) : SailM (BitVec 1) := do
   let w__2 ← (( do
     if ((← do
          (Halted ())) : Bool)
@@ -543,7 +543,7 @@ def EffectiveEA (_ : Unit) : SailM (BitVec 1) := do
           (pure ((_get_SCR_Type_EA w__5)))))
 
 
-def ExceptionSyndrome (exceptype : Exception) : SailM ExceptionRecord := do
+noncomputable def ExceptionSyndrome (exceptype : Exception) : SailM ExceptionRecord := do
   let r ← (( do (undefined_ExceptionRecord (← occLabel 721) ()) ) : SailM ExceptionRecord )
   let r : ExceptionRecord := { r with exceptype := exceptype }
   let r : ExceptionRecord := { r with syndrome := (Zeros (n := 25)) }
@@ -561,7 +561,7 @@ def ExceptionSyndrome (exceptype : Exception) : SailM ExceptionRecord := do
   (pure (r))
 
 
-def AArch64_ExecutingBROrBLROrRetInstr (_ : Unit) : SailM Bool := do
+noncomputable def AArch64_ExecutingBROrBLROrRetInstr (_ : Unit) : SailM Bool := do
   let opc ← (( do (undefined_bitvector_at (.site 722) 4) ) : SailM (BitVec 4) )
   let w__0 ← (( do (HaveBTIExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
@@ -577,7 +577,7 @@ def AArch64_ExecutingBROrBLROrRetInstr (_ : Unit) : SailM Bool := do
         else false)))
 
 
-def AArch64_ExecutingBTIInstr (_ : Unit) : SailM Bool := do
+noncomputable def AArch64_ExecutingBTIInstr (_ : Unit) : SailM Bool := do
   let CRm ← (( do (undefined_bitvector_at (.site 723) 4) ) : SailM (BitVec 4) )
   let op2 ← (( do (undefined_bitvector_at (.site 724) 3) ) : SailM (BitVec 3) )
   let w__0 ← (( do (HaveBTIExt ()) ) : SailM Bool )
@@ -597,7 +597,7 @@ def AArch64_ExecutingBTIInstr (_ : Unit) : SailM Bool := do
 
 
 /-- Type quantifiers: localtimeout : Int -/
-def WaitForEvent (localtimeout : Int) : SailM Unit := do
+noncomputable def WaitForEvent (localtimeout : Int) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          (IsEventRegisterSet ())) : Bool)
@@ -621,7 +621,7 @@ def WaitForEvent (localtimeout : Int) : SailM Unit := do
 
 
 /-- Type quantifiers: localtimeout : Int -/
-def WaitForInterrupt (localtimeout : Int) : SailM Unit := do
+noncomputable def WaitForInterrupt (localtimeout : Int) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveFeatWFxT ())) : Bool)
@@ -639,7 +639,7 @@ def WaitForInterrupt (localtimeout : Int) : SailM Unit := do
   else (pure (()))
 
 
-def MPAM1_EL1_read (_ : Unit) : SailM (BitVec 64) := do
+noncomputable def MPAM1_EL1_read (_ : Unit) : SailM (BitVec 64) := do
   let r ← (( do readReg _MPAM1_EL1 ) : SailM MPAM1_EL1_Type )
   let w__0 ← (( do (HaveEL EL3) ) : SailM Bool )
   if (w__0 : Bool)
@@ -655,7 +655,7 @@ def MPAM1_EL1_read (_ : Unit) : SailM (BitVec 64) := do
       (pure (r)))
 
 
-def MAP_vPARTID (vpartid : (BitVec 16)) : SailM ((BitVec 16) × Bool) := do
+noncomputable def MAP_vPARTID (vpartid : (BitVec 16)) : SailM ((BitVec 16) × Bool) := do
   let ret ← (( do (undefined_bitvector_at (← occLabel 759) 16) ) : SailM PARTIDtype )
   let err ← (( do (undefined_bool_at (← occLabel 760) ()) ) : SailM Bool )
   let virt : Int := (BitVec.toNat vpartid)
@@ -705,7 +705,7 @@ def MAP_vPARTID (vpartid : (BitVec 16)) : SailM ((BitVec 16) × Bool) := do
   (pure ((ret, err)))
 
 
-def InStreamingMode (_ : Unit) : SailM Bool := do
+noncomputable def InStreamingMode (_ : Unit) : SailM Bool := do
   if ((← do
        (HaveSME ())) : Bool)
   then
@@ -716,7 +716,7 @@ def InStreamingMode (_ : Unit) : SailM Bool := do
 
 
 /-- Type quantifiers: k_N : Nat, k_N = 32 -/
-def UnsignedRSqrtEstimate (operand : (BitVec k_N)) : SailM (BitVec k_N) := do
+noncomputable def UnsignedRSqrtEstimate (operand : (BitVec k_N)) : SailM (BitVec k_N) := do
   let estimate ← (( do (undefined_int_at (← occLabel 818) ()) ) : SailM Int )
   let increasedprecision_name ← (( do (undefined_bool_at (← occLabel 819) ()) ) : SailM Bool )
   ArmFull.assert ((Sail.BitVec.length operand) == 32) "sail-inputs/03-v8_base.sail:13171.19-13171.20"
@@ -742,7 +742,7 @@ def UnsignedRSqrtEstimate (operand : (BitVec k_N)) : SailM (BitVec k_N) := do
 
 
 /-- Type quantifiers: k_iswrite : Bool, size : Int -/
-def HandleExternalTTWAbort (memretstatus : PhysMemRetStatus) (iswrite : Bool) (memaddrdesc : AddressDescriptor) (accdesc : AccessDescriptor) (size : Int) (input_fault : FaultRecord) : SailM FaultRecord := do
+noncomputable def HandleExternalTTWAbort (memretstatus : PhysMemRetStatus) (iswrite : Bool) (memaddrdesc : AddressDescriptor) (accdesc : AccessDescriptor) (size : Int) (input_fault : FaultRecord) : SailM FaultRecord := do
   let output_fault : FaultRecord := input_fault
   let output_fault : FaultRecord := { output_fault with extflag := memretstatus.extflag }
   let output_fault : FaultRecord := { output_fault with statuscode := memretstatus.statuscode }

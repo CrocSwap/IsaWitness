@@ -160,7 +160,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_PMUCycle (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_PMUCycle (_ : Unit) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          let w__0 ← (( do readReg PMCR_EL0 ) : SailM (BitVec 64) )
@@ -219,7 +219,7 @@ def AArch64_PMUCycle (_ : Unit) : SailM Unit := do
           (CheckForPMUOverflow ())))
 
 
-def AArch64_ExceptionReturn (new_pc_in : (BitVec 64)) (spsr : (BitVec 64)) : SailM Unit := do
+noncomputable def AArch64_ExceptionReturn (new_pc_in : (BitVec 64)) (spsr : (BitVec 64)) : SailM Unit := do
   let iesb_req ← (( do (undefined_bool_at (← occLabel 2454) ()) ) : SailM Bool )
   let sync_errors ← (( do (undefined_bool_at (← occLabel 2455) ()) ) : SailM Bool )
   let new_pc : (BitVec 64) := new_pc_in
@@ -336,7 +336,7 @@ def AArch64_ExceptionReturn (new_pc_in : (BitVec 64)) (spsr : (BitVec 64)) : Sai
   (CheckExceptionCatch false)
 
 
-def AArch32_S2Walk (fault_in : FaultRecord) (walkparams : S2TTWParams) (s1level : (Option Int)) (accdesc : AccessDescriptor) (ipa : AddressDescriptor) : SailM (FaultRecord × TTWState) := SailME.run do
+noncomputable def AArch32_S2Walk (fault_in : FaultRecord) (walkparams : S2TTWParams) (s1level : (Option Int)) (accdesc : AccessDescriptor) (ipa : AddressDescriptor) : SailM (FaultRecord × TTWState) := SailME.run do
   let finalwalkstate ← (( do (undefined_TTWState (← occLabel 2542) ()) ) : SailME
     (FaultRecord × TTWState) TTWState )
   let fault : FaultRecord := fault_in
@@ -607,7 +607,7 @@ def AArch32_S2Walk (fault_in : FaultRecord) (walkparams : S2TTWParams) (s1level 
 
 
 /-- Type quantifiers: size : Int -/
-def AArch32_CheckDebug (vaddress : (BitVec 32)) (accdesc : AccessDescriptor) (size : Int) : SailM FaultRecord := do
+noncomputable def AArch32_CheckDebug (vaddress : (BitVec 32)) (accdesc : AccessDescriptor) (size : Int) : SailM FaultRecord := do
   let fault ← (( do (NoFault__1 accdesc) ) : SailM FaultRecord )
   let d_side : Bool := ((IsDataAccess accdesc.acctype) || (BEq.beq accdesc.acctype AccessType_DC))
   let i_side : Bool := (BEq.beq accdesc.acctype AccessType_IFETCH)
@@ -651,7 +651,7 @@ def AArch32_CheckDebug (vaddress : (BitVec 32)) (accdesc : AccessDescriptor) (si
   else (pure (fault))
 
 
-def AArch32_ExceptionReturn (new_pc_in : (BitVec 32)) (spsr : (BitVec 32)) : SailM Unit := do
+noncomputable def AArch32_ExceptionReturn (new_pc_in : (BitVec 32)) (spsr : (BitVec 32)) : SailM Unit := do
   let new_pc : (BitVec 32) := new_pc_in
   let _ : Unit := (SynchronizeContext ())
   writeReg __InstructionStep false
@@ -683,7 +683,7 @@ def AArch32_ExceptionReturn (new_pc_in : (BitVec 32)) (spsr : (BitVec 32)) : Sai
   (CheckExceptionCatch false)
 
 
-def AArch64_BranchTargetException (vaddress : (BitVec 52)) : SailM Unit := do
+noncomputable def AArch64_BranchTargetException (vaddress : (BitVec 52)) : SailM Unit := do
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
   let except ← (( do (ExceptionSyndrome Exception_BranchTarget) ) : SailM ExceptionRecord )
@@ -725,7 +725,7 @@ def AArch64_BranchTargetException (vaddress : (BitVec 52)) : SailM Unit := do
   (AArch64_TakeException target_el except preferred_exception_return vect_offset)
 
 
-def AArch64_WFxTrap (wfxtype : WFxType) (target_el : (BitVec 2)) : SailM Unit := do
+noncomputable def AArch64_WFxTrap (wfxtype : WFxType) (target_el : (BitVec 2)) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   ArmFull.assert ((BitVec.toNat target_el) >b (BitVec.toNat w__0.EL)) "sail-inputs/03-v8_base.sail:10655.44-10655.45"
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )

@@ -116,7 +116,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def decode_ldg_aarch64_instrs_integer_tags_mcgettag (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
+noncomputable def decode_ldg_aarch64_instrs_integer_tags_mcgettag (Xt : (BitVec 5)) (Xn : (BitVec 5)) (imm9 : (BitVec 9)) : SailM Unit := do
   let w__0 ← (( do (HaveMTEExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -133,7 +133,7 @@ def decode_ldg_aarch64_instrs_integer_tags_mcgettag (Xt : (BitVec 5)) (Xn : (Bit
         (Sail.Int.toNatChecked (t))))
 
 
-def decode_ldgm_aarch64_instrs_integer_tags_mcgettagarray (Xt : (BitVec 5)) (Xn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_ldgm_aarch64_instrs_integer_tags_mcgettagarray (Xt : (BitVec 5)) (Xn : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveMTE2Ext ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -149,7 +149,7 @@ def decode_ldgm_aarch64_instrs_integer_tags_mcgettagarray (Xt : (BitVec 5)) (Xn 
         (Sail.Int.toNatChecked (t))))
 
 
-def decode_stgm_aarch64_instrs_integer_tags_mcsettagarray (Xt : (BitVec 5)) (Xn : (BitVec 5)) : SailM Unit := do
+noncomputable def decode_stgm_aarch64_instrs_integer_tags_mcsettagarray (Xt : (BitVec 5)) (Xn : (BitVec 5)) : SailM Unit := do
   let w__0 ← (( do (HaveMTE2Ext ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then
@@ -166,7 +166,7 @@ def decode_stgm_aarch64_instrs_integer_tags_mcsettagarray (Xt : (BitVec 5)) (Xn 
 
 
 /-- Type quantifiers: pc : Int -/
-def __DecodeA64_SVE__seg8 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
+noncomputable def __DecodeA64_SVE__seg8 (pc : Int) (__opcode : (BitVec 32)) : SailM Bool := do
   let w__685 ← (( do
     if (((((Sail.BitVec.castWidth (m := 8) (Sail.BitVec.extractLsb __opcode 31 24)) == (0x04#8 : (BitVec 8))) && ((Sail.BitVec.castWidth (m := 9) (Sail.BitVec.extractLsb
              __opcode 21 13)) == (0b010000101#9 : (BitVec 9)))) : Bool) : Bool)

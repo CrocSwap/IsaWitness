@@ -132,7 +132,7 @@ open ATAccess
 
 /-- Type quantifiers: k_acquire : Bool, n : Nat, k_release : Bool, s : Nat, k_soft : Bool, t : Nat, k_tagchecked
   : Bool, 0 ≤ t ∧ t ≤ 31 ∧ 0 ≤ s ∧ s ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_memory_rcws_swp (acquire : Bool) (n : Nat) (release : Bool) (s : Nat) (soft : Bool) (t : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_rcws_swp (acquire : Bool) (n : Nat) (release : Bool) (s : Nat) (soft : Bool) (t : Nat) (tagchecked : Bool) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do (IsD128Enabled w__0.EL) ) : SailM Bool )
   if (w__1 : Bool)
@@ -172,7 +172,7 @@ def execute_aarch64_instrs_memory_rcws_swp (acquire : Bool) (n : Nat) (release :
 
 /-- Type quantifiers: k_acquire : Bool, n : Nat, k_release : Bool, k_soft : Bool, t : Nat, t2 : Nat, k_tagchecked
   : Bool, 0 ≤ t2 ∧ t2 ≤ 31 ∧ 0 ≤ t ∧ t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_memory_rcws_swp_128 (acquire : Bool) (n : Nat) (release : Bool) (soft : Bool) (t : Nat) (t2 : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_rcws_swp_128 (acquire : Bool) (n : Nat) (release : Bool) (soft : Bool) (t : Nat) (t2 : Nat) (tagchecked : Bool) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do (IsD128Enabled w__0.EL) ) : SailM Bool )
   if ((! w__1) : Bool)
@@ -227,7 +227,7 @@ def execute_aarch64_instrs_memory_rcws_swp_128 (acquire : Bool) (n : Nat) (relea
 
 /-- Type quantifiers: k_acquire : Bool, n : Nat, k_release : Bool, s : Nat, k_soft : Bool, t : Nat, k_tagchecked
   : Bool, 0 ≤ t ∧ t ≤ 31 ∧ 0 ≤ s ∧ s ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_memory_rcw_swp (acquire : Bool) (n : Nat) (release : Bool) (s : Nat) (soft : Bool) (t : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_rcw_swp (acquire : Bool) (n : Nat) (release : Bool) (s : Nat) (soft : Bool) (t : Nat) (tagchecked : Bool) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do (IsD128Enabled w__0.EL) ) : SailM Bool )
   if (w__1 : Bool)
@@ -267,7 +267,7 @@ def execute_aarch64_instrs_memory_rcw_swp (acquire : Bool) (n : Nat) (release : 
 
 /-- Type quantifiers: k_acquire : Bool, n : Nat, k_release : Bool, k_soft : Bool, t : Nat, t2 : Nat, k_tagchecked
   : Bool, 0 ≤ t2 ∧ t2 ≤ 31 ∧ 0 ≤ t ∧ t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_memory_rcw_swp_128 (acquire : Bool) (n : Nat) (release : Bool) (soft : Bool) (t : Nat) (t2 : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_rcw_swp_128 (acquire : Bool) (n : Nat) (release : Bool) (soft : Bool) (t : Nat) (t2 : Nat) (tagchecked : Bool) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let w__1 ← (( do (IsD128Enabled w__0.EL) ) : SailM Bool )
   if ((! w__1) : Bool)
@@ -324,7 +324,7 @@ def execute_aarch64_instrs_memory_rcw_swp_128 (acquire : Bool) (n : Nat) (releas
   : Bool, n : Nat, 0 ≤ n ∧
   n ≤ 31 ∧
   List.elem esize [16, 32, 64] ∧ List.elem datasize [16, 32, 64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_shift_conv_int_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (fracbits : Int) (n : Nat) (rounding : FPRounding) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_shift_conv_int_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (fracbits : Int) (n : Nat) (rounding : FPRounding) (is_unsigned : Bool) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -371,7 +371,7 @@ def execute_aarch64_instrs_vector_shift_conv_int_sisd (d : Nat) (datasize : Nat)
   : Nat, 0 ≤ n ∧
   n ≤ 31 ∧
   List.elem esize [16, 32, 64] ∧ List.elem datasize [16, 32, 64, 128] ∧ 0 ≤ d ∧ d ≤ 31 -/
-def execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_int_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (n : Nat) (is_unsigned : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_int_sisd (d : Nat) (datasize : Nat) (elements : Int) (esize : Nat) (n : Nat) (is_unsigned : Bool) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let operand ← (( do ((Sail.BitVec.castWidth ) <$> (V_read n datasize)) ) : SailM
     (BitVec datasize) )
@@ -417,7 +417,7 @@ def execute_aarch64_instrs_vector_arithmetic_unary_fp16_conv_int_sisd (d : Nat) 
 
 /-- Type quantifiers: n : Nat, t : Nat, k_tagchecked : Bool, 0 ≤ t ∧
   t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_memory_atomicops_st_acc_st64b (lst : (BitVec 2)) (memop : MemOp) (n : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_atomicops_st_acc_st64b (lst : (BitVec 2)) (memop : MemOp) (n : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
   (CheckLDST64BEnabled ())
   let data ← (( do (undefined_bitvector_at (← occLabel 4985) 512) ) : SailM (BitVec 512) )
   let address ← (( do (undefined_bitvector_at (← occLabel 4986) 64) ) : SailM (BitVec 64) )
@@ -465,7 +465,7 @@ def execute_aarch64_instrs_memory_atomicops_st_acc_st64b (lst : (BitVec 2)) (mem
 
 /-- Type quantifiers: n : Nat, s : Nat, t : Nat, k_tagchecked : Bool, 0 ≤ t ∧
   t ≤ 31 ∧ 0 ≤ s ∧ s ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_memory_atomicops_st_acc_st64bv (Rs : (BitVec 5)) (lst : (BitVec 2)) (memop : MemOp) (n : Nat) (s : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_atomicops_st_acc_st64bv (Rs : (BitVec 5)) (lst : (BitVec 2)) (memop : MemOp) (n : Nat) (s : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
   (CheckST64BVEnabled ())
   let data ← (( do (undefined_bitvector_at (← occLabel 4988) 512) ) : SailM (BitVec 512) )
   let address ← (( do (undefined_bitvector_at (← occLabel 4989) 64) ) : SailM (BitVec 64) )
@@ -519,7 +519,7 @@ def execute_aarch64_instrs_memory_atomicops_st_acc_st64bv (Rs : (BitVec 5)) (lst
 
 /-- Type quantifiers: n : Nat, s : Nat, t : Nat, k_tagchecked : Bool, 0 ≤ t ∧
   t ≤ 31 ∧ 0 ≤ s ∧ s ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_memory_atomicops_st_acc_st64bv0 (Rs : (BitVec 5)) (lst : (BitVec 2)) (memop : MemOp) (n : Nat) (s : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_atomicops_st_acc_st64bv0 (Rs : (BitVec 5)) (lst : (BitVec 2)) (memop : MemOp) (n : Nat) (s : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
   (CheckST64BV0Enabled ())
   let data ← (( do (undefined_bitvector_at (← occLabel 4991) 512) ) : SailM (BitVec 512) )
   let address ← (( do (undefined_bitvector_at (← occLabel 4992) 64) ) : SailM (BitVec 64) )
@@ -589,7 +589,7 @@ def execute_aarch64_instrs_memory_atomicops_st_acc_st64bv0 (Rs : (BitVec 5)) (ls
   0 ≤ s ∧
   s ≤ 31 ∧
   List.elem regsize [32, 64] ∧ 0 ≤ n ∧ n ≤ 31 ∧ List.elem datasize [8, 16, 32, 64] -/
-def execute_aarch64_instrs_memory_atomicops_swp (acquire : Bool) (datasize : Nat) (n : Nat) (regsize : Nat) (release : Bool) (s : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_atomicops_swp (acquire : Bool) (datasize : Nat) (n : Nat) (regsize : Nat) (release : Bool) (s : Nat) (t : Nat) (tagchecked : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 5017) 64) ) : SailM (BitVec 64) )
   let accdesc ← (( do (CreateAccDescAtomicOp MemAtomicOp_SWP acquire release tagchecked) ) : SailM
     AccessDescriptor )
@@ -627,7 +627,7 @@ def execute_aarch64_instrs_memory_atomicops_swp (acquire : Bool) (datasize : Nat
 
 /-- Type quantifiers: k_acquire : Bool, n : Nat, k_release : Bool, t : Nat, t2 : Nat, k_tagchecked :
   Bool, 0 ≤ t2 ∧ t2 ≤ 31 ∧ 0 ≤ t ∧ t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 -/
-def execute_aarch64_instrs_memory_atomicops_swp_128 (acquire : Bool) (n : Nat) (release : Bool) (t : Nat) (t2 : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_atomicops_swp_128 (acquire : Bool) (n : Nat) (release : Bool) (t : Nat) (t2 : Nat) (tagchecked : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 5018) 64) ) : SailM (BitVec 64) )
   let value1_name ← (( do (X_read t 64) ) : SailM (BitVec 64) )
   let value2_name ← (( do (X_read t2 64) ) : SailM (BitVec 64) )
@@ -665,7 +665,7 @@ def execute_aarch64_instrs_memory_atomicops_swp_128 (acquire : Bool) (n : Nat) (
   n ≤ 31 ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧
   List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_FCMGE_P_P_Z0__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (op : SVECmp) : SailM Unit := do
+noncomputable def execute_FCMGE_P_P_Z0__ (VL : Nat) (d : Nat) (esize : Nat) (g : Nat) (n : Nat) (op : SVECmp) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))

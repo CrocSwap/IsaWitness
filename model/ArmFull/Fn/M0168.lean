@@ -125,7 +125,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: N : Nat, N ≥ 0 -/
-def SPSR_set {N : _} (value_name : (BitVec N)) : SailM Unit := do
+noncomputable def SPSR_set {N : _} (value_name : (BitVec N)) : SailM Unit := do
   let w__0 ← (( do (UsingAArch32 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -246,7 +246,7 @@ def SPSR_set {N : _} (value_name : (BitVec N)) : SailM Unit := do
                   (Unreachable ())))))
 
 
-def MPAMisEnabled (_ : Unit) : SailM Bool := do
+noncomputable def MPAMisEnabled (_ : Unit) : SailM Bool := do
   let el ← (( do (HighestEL ()) ) : SailM (BitVec 2) )
   let questionMark := el
   if ((questionMark == EL3) : Bool)
@@ -273,7 +273,7 @@ def MPAMisEnabled (_ : Unit) : SailM Bool := do
               (undefined_bool_at (← occLabel 745) ()))))
 
 
-def AdvSIMDExpandImm (op : (BitVec 1)) (cmode : (BitVec 4)) (imm8 : (BitVec 8)) : SailM (BitVec 64) := do
+noncomputable def AdvSIMDExpandImm (op : (BitVec 1)) (cmode : (BitVec 4)) (imm8 : (BitVec 8)) : SailM (BitVec 64) := do
   let imm32 ← (( do (undefined_bitvector_at (← occLabel 827) 32) ) : SailM (BitVec 32) )
   let imm8a ← (( do (undefined_bitvector_at (← occLabel 828) 8) ) : SailM (BitVec 8) )
   let imm8b ← (( do (undefined_bitvector_at (← occLabel 829) 8) ) : SailM (BitVec 8) )
@@ -367,7 +367,7 @@ def AdvSIMDExpandImm (op : (BitVec 1)) (cmode : (BitVec 4)) (imm8 : (BitVec 8)) 
 
 
 /-- Type quantifiers: level : Int -/
-def EncodeLDFSC (statuscode : Fault) (level : Int) : SailM (BitVec 6) := do
+noncomputable def EncodeLDFSC (statuscode : Fault) (level : Int) : SailM (BitVec 6) := do
   let result ← (( do (undefined_bitvector_at (← occLabel 841) 6) ) : SailM (BitVec 6) )
   if ((level == (Neg.neg 2)) : Bool)
   then
@@ -477,7 +477,7 @@ def EncodeLDFSC (statuscode : Fault) (level : Int) : SailM (BitVec 6) := do
               (pure (result)))))
 
 
-def NoFault (_ : Unit) : SailM FaultRecord := do
+noncomputable def NoFault (_ : Unit) : SailM FaultRecord := do
   let fault ← (( do (undefined_FaultRecord (← occLabel 884) ()) ) : SailM FaultRecord )
   let fault : FaultRecord := { fault with statuscode := Fault_None }
   let w__0 ← (( do (__UNKNOWN_AccessDescriptor ()) ) : SailM AccessDescriptor )
@@ -496,7 +496,7 @@ def NoFault (_ : Unit) : SailM FaultRecord := do
   (pure (fault))
 
 
-def NoFault__1 (accdesc : AccessDescriptor) : SailM FaultRecord := do
+noncomputable def NoFault__1 (accdesc : AccessDescriptor) : SailM FaultRecord := do
   let fault ← (( do (undefined_FaultRecord (← occLabel 885) ()) ) : SailM FaultRecord )
   let fault : FaultRecord := { fault with statuscode := Fault_None }
   let fault : FaultRecord := { fault with access := accdesc }
@@ -516,7 +516,7 @@ def NoFault__1 (accdesc : AccessDescriptor) : SailM FaultRecord := do
 
 
 /-- Type quantifiers: N : Nat, List.elem N [16, 32, 64] -/
-def FPDefaultNaN__1 (fpcr : (BitVec 64)) (N : Nat) : SailM (BitVec N) := do
+noncomputable def FPDefaultNaN__1 (fpcr : (BitVec 64)) (N : Nat) : SailM (BitVec N) := do
   ArmFull.assert ((N == 16) || ((N == 32) || (N == 64))) "sail-inputs/03-v8_base.sail:16141.38-16141.39"
   let E : Nat :=
     if ((N == 16) : Bool)
@@ -545,7 +545,7 @@ def FPDefaultNaN__1 (fpcr : (BitVec 64)) (N : Nat) : SailM (BitVec N) := do
 
 
 /-- Type quantifiers: N : Nat, N ≥ 0 -/
-def SPSR_read {N : _} : SailM (BitVec N) := do
+noncomputable def SPSR_read {N : _} : SailM (BitVec N) := do
   let result ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 1152)
       (Sail.Int.toNatChecked (N)))) ) : SailM (BitVec N) )
@@ -668,7 +668,7 @@ def SPSR_read {N : _} : SailM (BitVec N) := do
 
 
 /-- Type quantifiers: k_N : Nat, k_N ≥ 0 -/
-def BranchToAddr (target : (BitVec k_N)) (branch_type : BranchType) : SailM Unit := do
+noncomputable def BranchToAddr (target : (BitVec k_N)) (branch_type : BranchType) : SailM Unit := do
   (Hint_Branch branch_type)
   if (((Sail.BitVec.length target) == 32) : Bool)
   then
@@ -693,7 +693,7 @@ def BranchToAddr (target : (BitVec k_N)) (branch_type : BranchType) : SailM Unit
 
 
 /-- Type quantifiers: k_ex10380511_ : Bool -/
-def C27bMAIR (s1aarch64 : Bool) : SailM (BitVec 8) := do
+noncomputable def C27bMAIR (s1aarch64 : Bool) : SailM (BitVec 8) := do
   let allowed : (BitVec 256) := (Zeros (n := 256))
   let allowed ← (( do
     let loop_i_lower : Nat := 0
@@ -716,7 +716,7 @@ def C27bMAIR (s1aarch64 : Bool) : SailM (BitVec 8) := do
 
 
 /-- Type quantifiers: k_s2aarch64 : Bool -/
-def S2CombineS1MemAttrs (s1_memattrs : MemoryAttributes) (s2_memattrs : MemoryAttributes) (s2aarch64 : Bool) : SailM MemoryAttributes := do
+noncomputable def S2CombineS1MemAttrs (s1_memattrs : MemoryAttributes) (s2_memattrs : MemoryAttributes) (s2aarch64 : Bool) : SailM MemoryAttributes := do
   let memattrs ← (( do (undefined_MemoryAttributes (← occLabel 1221) ()) ) : SailM
     MemoryAttributes )
   let memattrs ← (( do

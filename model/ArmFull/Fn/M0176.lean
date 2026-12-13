@@ -117,7 +117,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def __set_HSCTLR (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def __set_HSCTLR (value_name : (BitVec 32)) : SailM Unit := do
   let r : HSCTLR_Type := value_name
   let w__0 ← (( do (HSCTLR_read ()) ) : SailM (BitVec 32) )
   (HSCTLR_write (Mk_HSCTLR_Type (set_slice 5 w__0 0 (BitVec.slice r 0 5))))
@@ -141,7 +141,7 @@ def __set_HSCTLR (value_name : (BitVec 32)) : SailM Unit := do
   else (pure (()))
 
 
-def __set_SCTLR_S (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def __set_SCTLR_S (value_name : (BitVec 32)) : SailM Unit := do
   let r : SCTLR_Type := value_name
   let w__0 ← (( do readReg SCTLR_S ) : SailM (BitVec 32) )
   writeReg SCTLR_S (Sail.BitVec.updateSubrange w__0 4 0 (BitVec.slice r 0 5))
@@ -165,7 +165,7 @@ def __set_SCTLR_S (value_name : (BitVec 32)) : SailM Unit := do
   else (pure (()))
 
 
-def __set_SCTLR_NS (value_name : (BitVec 32)) : SailM Unit := do
+noncomputable def __set_SCTLR_NS (value_name : (BitVec 32)) : SailM Unit := do
   let r : SCTLR_Type := value_name
   let w__0 ← (( do (SCTLR_NS_read ()) ) : SailM (BitVec 32) )
   (SCTLR_NS_write (Mk_SCTLR_Type (set_slice 5 w__0 0 (BitVec.slice r 0 5))))
@@ -189,7 +189,7 @@ def __set_SCTLR_NS (value_name : (BitVec 32)) : SailM Unit := do
   else (pure (()))
 
 
-def __get_SCTLR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def __get_SCTLR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   let tmp : SCTLR_EL1_Type := value_name
   let tmp : SCTLR_EL1_Type :=
     (Mk_SCTLR_EL1_Type
@@ -215,7 +215,7 @@ def __get_SCTLR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   (pure (tmp))
 
 
-def __get_FPEXC32_EL2 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def __get_FPEXC32_EL2 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   let tmp : FPEXC32_EL2_Type := value_name
   let w__0 ← (( do
     (__IMPDEF_boolean "IMPLEMENTED_trapping of Invalid Operation floating-point exceptions") ) :
@@ -291,7 +291,7 @@ def __get_FPEXC32_EL2 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   (pure (tmp))
 
 
-def __get_PMCR_EL0 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def __get_PMCR_EL0 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   let tmp : PMCR_EL0_Type := value_name
   let tmp : PMCR_EL0_Type :=
     (Mk_PMCR_EL0_Type (tmp &&& (Complement.complement 0xFFFFFFFE00000506#64)))
@@ -315,7 +315,7 @@ def __get_PMCR_EL0 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   (pure (tmp))
 
 
-def __get_PMSDSFR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def __get_PMSDSFR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   let tmp : PMSDSFR_EL1_Type := value_name
   let w__0 ← (( do (__IMPDEF_boolean "filtering on Data Source [m] is supported") ) : SailM Bool )
   let tmp : (BitVec 64) :=
@@ -325,7 +325,7 @@ def __get_PMSDSFR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   (pure (tmp))
 
 
-def __get_PMSEVFR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def __get_PMSEVFR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   let tmp : PMSEVFR_EL1_Type := value_name
   let tmp : PMSEVFR_EL1_Type :=
     (Mk_PMSEVFR_EL1_Type
@@ -527,7 +527,7 @@ def __get_PMSEVFR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   (pure (tmp))
 
 
-def __get_PMSNEVFR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
+noncomputable def __get_PMSNEVFR_EL1 (value_name : (BitVec 64)) : SailM (BitVec 64) := do
   let tmp : PMSNEVFR_EL1_Type := value_name
   let tmp : PMSNEVFR_EL1_Type :=
     (Mk_PMSNEVFR_EL1_Type

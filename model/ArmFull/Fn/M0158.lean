@@ -130,7 +130,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def EncodePARange (_ : Unit) : SailM (BitVec 4) := do
+noncomputable def EncodePARange (_ : Unit) : SailM (BitVec 4) := do
   let w__0 ← (( do readReg __supported_pa_size ) : SailM Int )
   match w__0 with
   | 32 => (pure (0b0000#4))
@@ -152,7 +152,7 @@ def EncodePARange (_ : Unit) : SailM (BitVec 4) := do
   | _ => (pure (0b0110#4))
 
 
-def EncodeVARange (_ : Unit) : SailM (BitVec 4) := do
+noncomputable def EncodeVARange (_ : Unit) : SailM (BitVec 4) := do
   let w__0 ← (( do readReg __supported_va_size ) : SailM Int )
   match w__0 with
   | 48 => (pure (0b0000#4))
@@ -171,7 +171,7 @@ def EncodeVARange (_ : Unit) : SailM (BitVec 4) := do
       (undefined_bitvector_at (← occLabel 2400) 4))
 
 
-def SPEResetSampleStorage (_ : Unit) : SailM Unit := do
+noncomputable def SPEResetSampleStorage (_ : Unit) : SailM Unit := do
   writeReg SPESampleContextEL1 (Zeros (n := 32))
   writeReg SPESampleContextEL1Valid false
   writeReg SPESampleContextEL2 (Zeros (n := 32))
@@ -227,7 +227,7 @@ def SPEResetSampleStorage (_ : Unit) : SailM Unit := do
   writeReg SPESampleInstIsNV2 false
 
 
-def SPECycle (_ : Unit) : SailM Unit := do
+noncomputable def SPECycle (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (HaveStatisticalProfiling ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (()))
@@ -269,7 +269,7 @@ def SPECycle (_ : Unit) : SailM Unit := do
   N = 32 ∨
   N = 64 ∨
   (not ((Sail.Int.toNatChecked (shift : Int)) ≥ 0 ∧ (Sail.Int.toNatChecked (shift : Int)) ≤ 4)) -/
-def ExtendReg (reg : Int) (exttype : ExtendType) (shift : Int) (N : Nat) : SailM (BitVec N) := do
+noncomputable def ExtendReg (reg : Int) (exttype : ExtendType) (shift : Int) (N : Nat) : SailM (BitVec N) := do
   ArmFull.assert ((shift ≥b 0) && (shift ≤b 4)) "sail-inputs/03-v8_base.sail:35791.34-35791.35"
   let val_name ← (( do ((Sail.BitVec.castWidth ) <$> (X_read reg N)) ) : SailM (BitVec N) )
   let is_unsigned ← (( do (undefined_bool_at (← occLabel 2457) ()) ) : SailM Bool )
@@ -317,7 +317,7 @@ def ExtendReg (reg : Int) (exttype : ExtendType) (shift : Int) (N : Nat) : SailM
 
 
 /-- Type quantifiers: N : Nat, amount : Int, reg : Int, List.elem N [8, 16, 32, 64] -/
-def ShiftReg (reg : Int) (shiftype : ShiftType) (amount : Int) (N : Nat) : SailM (BitVec N) := do
+noncomputable def ShiftReg (reg : Int) (shiftype : ShiftType) (amount : Int) (N : Nat) : SailM (BitVec N) := do
   let result ← (( do ((Sail.BitVec.castWidth ) <$> (X_read reg N)) ) : SailM (BitVec N) )
   match shiftype with
   | .ShiftType_LSL =>
@@ -336,7 +336,7 @@ def ShiftReg (reg : Int) (shiftype : ShiftType) (amount : Int) (N : Nat) : SailM
       (pure (result)))
 
 
-def HasLargeAddress (regime : Regime) : SailM Bool := do
+noncomputable def HasLargeAddress (regime : Regime) : SailM Bool := do
   let w__0 ← (( do (Have52BitIPAAndPASpaceExt ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -365,7 +365,7 @@ def HasLargeAddress (regime : Regime) : SailM Bool := do
           (undefined_bool_at (← occLabel 2471) ())))
 
 
-def AArch64_TLBIP_RVA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Xt : (BitVec 128)) : SailM Unit := do
+noncomputable def AArch64_TLBIP_RVA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Xt : (BitVec 128)) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -417,7 +417,7 @@ def AArch64_TLBIP_RVA (security : SecurityState) (regime : Regime) (vmid : (BitV
       (pure (())))
 
 
-def AArch64_TLBIP_RVAA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Xt : (BitVec 128)) : SailM Unit := do
+noncomputable def AArch64_TLBIP_RVAA (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Xt : (BitVec 128)) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -472,7 +472,7 @@ def AArch64_TLBIP_RVAA (security : SecurityState) (regime : Regime) (vmid : (Bit
       (pure (())))
 
 
-def AArch64_TLBIP_RIPAS2 (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Xt : (BitVec 128)) : SailM Unit := do
+noncomputable def AArch64_TLBIP_RIPAS2 (security : SecurityState) (regime : Regime) (vmid : (BitVec 16)) (shareability : Shareability) (level : TLBILevel) (attr : TLBIMemAttr) (Xt : (BitVec 128)) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
@@ -545,7 +545,7 @@ def AArch64_TLBIP_RIPAS2 (security : SecurityState) (regime : Regime) (vmid : (B
       (pure (())))
 
 
-def AArch64_TLBI_RPA (level : TLBILevel) (Xt : (BitVec 64)) (shareability : Shareability) : SailM Unit := do
+noncomputable def AArch64_TLBI_RPA (level : TLBILevel) (Xt : (BitVec 64)) (shareability : Shareability) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveRME ())) : Bool)
@@ -613,7 +613,7 @@ def AArch64_TLBI_RPA (level : TLBILevel) (Xt : (BitVec 64)) (shareability : Shar
   (pure (()))
 
 
-def AArch64_TLBI_PAALL (shareability : Shareability) : SailM Unit := do
+noncomputable def AArch64_TLBI_PAALL (shareability : Shareability) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveRME ())) : Bool)
@@ -635,7 +635,7 @@ def AArch64_TLBI_PAALL (shareability : Shareability) : SailM Unit := do
   (pure (()))
 
 
-def AArch32_GetVARange (va : (BitVec 32)) (t0sz : (BitVec 3)) (t1sz : (BitVec 3)) : SailM VARange := do
+noncomputable def AArch32_GetVARange (va : (BitVec 32)) (t0sz : (BitVec 3)) (t1sz : (BitVec 3)) : SailM VARange := do
   let lo_iasize : Int := (AArch32_S1IASize t0sz)
   let up_iasize : Int := (AArch32_S1IASize t1sz)
   if (((t1sz == 0b000#3) && (t0sz == 0b000#3)) : Bool)
@@ -667,7 +667,7 @@ def AArch32_GetVARange (va : (BitVec 32)) (t0sz : (BitVec 3)) (t1sz : (BitVec 3)
                       (__UNKNOWN_VARange ()))))))
 
 
-def AArch32_S1TTWParamsEL2 (_ : Unit) : SailM S1TTWParams := do
+noncomputable def AArch32_S1TTWParamsEL2 (_ : Unit) : SailM S1TTWParams := do
   let walkparams ← (( do (undefined_S1TTWParams (← occLabel 2505) ()) ) : SailM S1TTWParams )
   let walkparams : S1TTWParams := { walkparams with tgx := TGx_4KB }
   let w__0 ← (( do (HTCR_read ()) ) : SailM (BitVec 32) )
@@ -709,7 +709,7 @@ def AArch32_S1TTWParamsEL2 (_ : Unit) : SailM S1TTWParams := do
   (pure (walkparams))
 
 
-def AArch32_S1LDHasPermissionsFault (regime : Regime) (walkparams : S1TTWParams) (perms : Permissions) (memtype : MemType) (paspace : PASpace) (accdesc : AccessDescriptor) : SailM Bool := do
+noncomputable def AArch32_S1LDHasPermissionsFault (regime : Regime) (walkparams : S1TTWParams) (perms : Permissions) (memtype : MemType) (paspace : PASpace) (accdesc : AccessDescriptor) : SailM Bool := do
   let constraint_name ← (( do (undefined_Constraint (← occLabel 2514) ()) ) : SailM Constraint )
   let pan ← (( do (undefined_bitvector_at (← occLabel 2515) 1) ) : SailM (BitVec 1) )
   let px ← (( do (undefined_bitvector_at (← occLabel 2516) 1) ) : SailM (BitVec 1) )

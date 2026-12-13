@@ -1,0 +1,21 @@
+diff --git a/IsaWitness/Base/ReadinessCycle.lean b/IsaWitness/Base/Interface/ReadinessCycle.lean
+index fd8fe944eb5..792deabae1f 100644
+--- a/IsaWitness/Base/ReadinessCycle.lean
++++ b/IsaWitness/Base/Interface/ReadinessCycle.lean
+@@ -5,5 +5,5 @@ module
+ public import IsaWitness.ModelIface.Core.Interface.Roots
+ public import IsaWitness.ModelIface.Core.Interface.Model
+-public import IsaWitness.Base.Features
++public import IsaWitness.Base.Interface.Features
+ 
+ @[expose] public noncomputable section
+@@ -43,6 +43,7 @@ structure CycleReady (r : Regs) : Prop where
+ 
+ instance (r : Regs) : Decidable (EmulatorTerminationOff r) :=
+-    by unfold EmulatorTerminationOff; infer_instance
+-instance (r : Regs) : Decidable (EdesrZero r) := by unfold EdesrZero; infer_instance
++    inferInstanceAs (Decidable (r.__emulator_termination_opcode = none))
++instance (r : Regs) : Decidable (EdesrZero r) :=
++    inferInstanceAs (Decidable (Register.EDESR.get r = 0#32))
+ 
+ end IsaWitness.Std

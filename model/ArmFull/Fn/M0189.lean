@@ -130,7 +130,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def StoreOnlyTagCheckingEnabled (el : (BitVec 2)) : SailM Bool := do
+noncomputable def StoreOnlyTagCheckingEnabled (el : (BitVec 2)) : SailM Bool := do
   let w__0 ← (( do (HaveMTEStoreOnlyExt ()) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:22830.32-22830.33"
   let tcso ← (( do (undefined_bitvector_at (← occLabel 1353) 1) ) : SailM (BitVec 1) )
@@ -176,7 +176,7 @@ def StoreOnlyTagCheckingEnabled (el : (BitVec 2)) : SailM Bool := do
 
 
 /-- Type quantifiers: k_N : Nat, k_s2fs1mro : Bool, k_N ≥ 0 -/
-def AArch64_S1NextWalkStateTable (currentstate : TTWState) (s2fs1mro : Bool) (regime : Regime) (walkparams : S1TTWParams) (descriptor : (BitVec k_N)) : SailM TTWState := do
+noncomputable def AArch64_S1NextWalkStateTable (currentstate : TTWState) (s2fs1mro : Bool) (regime : Regime) (walkparams : S1TTWParams) (descriptor : (BitVec k_N)) : SailM TTWState := do
   let skl ← (( do (undefined_bitvector_at (← occLabel 1497) 2) ) : SailM (BitVec 2) )
   let nextstate ← (( do (undefined_TTWState (← occLabel 1498) ()) ) : SailM TTWState )
   let tablebase ← (( do (undefined_FullAddress (← occLabel 1499) ()) ) : SailM FullAddress )
@@ -267,7 +267,7 @@ def AArch64_S1NextWalkStateTable (currentstate : TTWState) (s2fs1mro : Bool) (re
 
 
 /-- Type quantifiers: k_s1aarch64 : Bool -/
-def AArch64_NSS2TTWParams (s1aarch64 : Bool) : SailM S2TTWParams := do
+noncomputable def AArch64_NSS2TTWParams (s1aarch64 : Bool) : SailM S2TTWParams := do
   let walkparams ← (( do (undefined_S2TTWParams (← occLabel 1504) ()) ) : SailM S2TTWParams )
   let w__0 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
   let w__1 ← (( do readReg HCR_EL2 ) : SailM (BitVec 64) )
@@ -468,7 +468,7 @@ def AArch64_NSS2TTWParams (s1aarch64 : Bool) : SailM S2TTWParams := do
 
 
 /-- Type quantifiers: k_s1aarch64 : Bool -/
-def AArch64_SS2TTWParams (ipaspace : PASpace) (s1aarch64 : Bool) : SailM S2TTWParams := do
+noncomputable def AArch64_SS2TTWParams (ipaspace : PASpace) (s1aarch64 : Bool) : SailM S2TTWParams := do
   let walkparams ← (( do (undefined_S2TTWParams (← occLabel 1507) ()) ) : SailM S2TTWParams )
   let w__0 ← (( do (Have128BitDescriptorExt ()) ) : SailM Bool )
   let w__2 ← (( do

@@ -127,7 +127,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def IsSCTLR2EL1Enabled (_ : Unit) : SailM Bool := do
+noncomputable def IsSCTLR2EL1Enabled (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (HaveFeatSCTLR2 ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -166,7 +166,7 @@ def IsSCTLR2EL1Enabled (_ : Unit) : SailM Bool := do
           (pure (w__9))))
 
 
-def SecurityStateForRegime (regime : Regime) : SailM SecurityState := do
+noncomputable def SecurityStateForRegime (regime : Regime) : SailM SecurityState := do
   match regime with
   | .Regime_EL3 =>
     (do
@@ -183,7 +183,7 @@ def SecurityStateForRegime (regime : Regime) : SailM SecurityState := do
       (SecurityStateAtEL EL1))
 
 
-def IsTCR2EL1Enabled (_ : Unit) : SailM Bool := do
+noncomputable def IsTCR2EL1Enabled (_ : Unit) : SailM Bool := do
   let w__0 ← (( do (HaveFeatTCR2 ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then (pure (false))
@@ -222,7 +222,7 @@ def IsTCR2EL1Enabled (_ : Unit) : SailM Bool := do
           (pure (w__9))))
 
 
-def AArch64_S1TTWParamsEL2 (ss : SecurityState) : SailM S1TTWParams := do
+noncomputable def AArch64_S1TTWParamsEL2 (ss : SecurityState) : SailM S1TTWParams := do
   let walkparams ← (( do (undefined_S1TTWParams (← occLabel 1265) ()) ) : SailM S1TTWParams )
   let w__0 ← (( do readReg TCR_EL2 ) : SailM (BitVec 64) )
   let w__1 ← (( do (AArch64_S1DecodeTG0 (_get_TCR_EL2_Type_TG0 w__0)) ) : SailM TGx )
@@ -461,7 +461,7 @@ def AArch64_S1TTWParamsEL2 (ss : SecurityState) : SailM S1TTWParams := do
     (pure (walkparams)))
 
 
-def AArch64_S1TTWParamsEL20 (ss : SecurityState) (varange : VARange) : SailM S1TTWParams := do
+noncomputable def AArch64_S1TTWParamsEL20 (ss : SecurityState) (varange : VARange) : SailM S1TTWParams := do
   let walkparams ← (( do (undefined_S1TTWParams (← occLabel 1267) ()) ) : SailM S1TTWParams )
   let w__2 ← (( do
     if ((← do

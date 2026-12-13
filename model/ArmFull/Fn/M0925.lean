@@ -120,7 +120,7 @@ open ATAccess
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_WHILEHS_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
+noncomputable def execute_WHILEHS_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -190,7 +190,7 @@ def execute_WHILEHS_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_WHILEGT_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
+noncomputable def execute_WHILEGT_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -260,7 +260,7 @@ def execute_WHILEGT_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (
   0 ≤ n ∧
   n ≤ 31 ∧
   0 ≤ m ∧ m ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ 0 ≤ d ∧ d ≤ 15 ∧ (is_VL VL) -/
-def execute_WHILEGE_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
+noncomputable def execute_WHILEGE_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (m : Nat) (n : Nat) (op : SVECmp) (rsize : Nat) (is_unsigned : Bool) (width : Nat) : SailM Unit := do
   let w__0 ← (( do (HaveSVE2p1 ()) ) : SailM Bool )
   if (w__0 : Bool)
   then
@@ -329,7 +329,7 @@ def execute_WHILEGE_PN_RR__ (VL : Nat) (d : Nat) (esize : Nat) (invert : Bool) (
   0 ≤ n ∧
   n ≤ 31 ∧
   List.elem level [0, 1, 2, 3] ∧ List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧ esize = 8 ∧ (is_VL VL) -/
-def execute_PRFB_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : Nat) (offset : Int) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
+noncomputable def execute_PRFB_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : Nat) (offset : Int) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -376,7 +376,7 @@ def execute_PRFB_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : 
   n ≤ 31 ∧
   List.elem level [0, 1, 2, 3] ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧ esize = 16 ∧ (is_VL VL) -/
-def execute_PRFH_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : Nat) (offset : Int) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
+noncomputable def execute_PRFH_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : Nat) (offset : Int) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -423,7 +423,7 @@ def execute_PRFH_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : 
   n ≤ 31 ∧
   List.elem level [0, 1, 2, 3] ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧ esize = 32 ∧ (is_VL VL) -/
-def execute_PRFW_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : Nat) (offset : Int) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
+noncomputable def execute_PRFW_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : Nat) (offset : Int) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -470,7 +470,7 @@ def execute_PRFW_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : 
   n ≤ 31 ∧
   List.elem level [0, 1, 2, 3] ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧ esize = 64 ∧ (is_VL VL) -/
-def execute_PRFD_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : Nat) (offset : Int) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
+noncomputable def execute_PRFD_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : Nat) (offset : Int) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -518,7 +518,7 @@ def execute_PRFD_I_P_BI_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (n : 
   0 ≤ m ∧
   m ≤ 31 ∧
   List.elem level [0, 1, 2, 3] ∧ List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧ esize = 8 ∧ (is_VL VL) -/
-def execute_PRFB_I_P_BR_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (m : Nat) (n : Nat) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
+noncomputable def execute_PRFB_I_P_BR_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (m : Nat) (n : Nat) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -574,7 +574,7 @@ def execute_PRFB_I_P_BR_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (m : 
   m ≤ 31 ∧
   List.elem level [0, 1, 2, 3] ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧ esize = 16 ∧ (is_VL VL) -/
-def execute_PRFH_I_P_BR_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (m : Nat) (n : Nat) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
+noncomputable def execute_PRFH_I_P_BR_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (m : Nat) (n : Nat) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -630,7 +630,7 @@ def execute_PRFH_I_P_BR_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (m : 
   m ≤ 31 ∧
   List.elem level [0, 1, 2, 3] ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧ esize = 32 ∧ (is_VL VL) -/
-def execute_PRFW_I_P_BR_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (m : Nat) (n : Nat) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
+noncomputable def execute_PRFW_I_P_BR_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (m : Nat) (n : Nat) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))
@@ -686,7 +686,7 @@ def execute_PRFW_I_P_BR_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (m : 
   m ≤ 31 ∧
   List.elem level [0, 1, 2, 3] ∧
   List.elem g [0, 1, 2, 3, 4, 5, 6, 7] ∧ esize = 64 ∧ (is_VL VL) -/
-def execute_PRFD_I_P_BR_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (m : Nat) (n : Nat) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
+noncomputable def execute_PRFD_I_P_BR_S (VL : Nat) (esize : Nat) (g : Nat) (level : Nat) (m : Nat) (n : Nat) (pref_hint : PrefetchHint) (scale : Nat) (stream : Bool) : SailM Unit := do
   (CheckSVEEnabled ())
   let VL : Nat := VL
   let PL : Nat := (Sail.Int.toNatChecked ((Int.ediv VL 8)))

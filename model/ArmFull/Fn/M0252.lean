@@ -127,7 +127,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def AArch64_CheckForSVCTrap (immediate : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch64_CheckForSVCTrap (immediate : (BitVec 16)) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2409) ()) ) : SailM ExceptionRecord
     )
   let route_to_el2 ← (( do (undefined_bool_at (← occLabel 2410) ()) ) : SailM Bool )
@@ -226,7 +226,7 @@ def AArch64_CheckForSVCTrap (immediate : (BitVec 16)) : SailM Unit := do
   (pure (()))
 
 
-def AArch64_CheckForSMCUndefOrTrap (imm : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch64_CheckForSMCUndefOrTrap (imm : (BitVec 16)) : SailM Unit := do
   let except ← (( do (undefined_ExceptionRecord (← occLabel 2412) ()) ) : SailM ExceptionRecord
     )
   let vect_offset ← (( do (undefined_int_at (← occLabel 2413) ()) ) : SailM Int )
@@ -328,7 +328,7 @@ def AArch64_CheckForSMCUndefOrTrap (imm : (BitVec 16)) : SailM Unit := do
   else (pure (()))
 
 
-def AArch64_MonitorModeTrap (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_MonitorModeTrap (_ : Unit) : SailM Unit := do
   let preferred_exception_return ← (( do (ThisInstrAddr 64) ) : SailM (BitVec 64) )
   let vect_offset : Int := (BitVec.toNat 0x0#4)
   let except ← (( do (ExceptionSyndrome Exception_Uncategorized) ) : SailM ExceptionRecord )
@@ -342,7 +342,7 @@ def AArch64_MonitorModeTrap (_ : Unit) : SailM Unit := do
 
 
 /-- Type quantifiers: ec : Int -/
-def AArch64_SystemAccessTrap (target_el : (BitVec 2)) (ec : Int) : SailM Unit := do
+noncomputable def AArch64_SystemAccessTrap (target_el : (BitVec 2)) (ec : Int) : SailM Unit := do
   let w__3 ← (( do
     if ((← do
          (pure ((← do
@@ -361,7 +361,7 @@ def AArch64_SystemAccessTrap (target_el : (BitVec 2)) (ec : Int) : SailM Unit :=
 
 
 /-- Type quantifiers: ec : Int -/
-def AArch64_AArch32SystemAccessTrap (target_el : (BitVec 2)) (ec : Int) : SailM Unit := do
+noncomputable def AArch64_AArch32SystemAccessTrap (target_el : (BitVec 2)) (ec : Int) : SailM Unit := do
   let w__3 ← (( do
     if ((← do
          (pure ((← do
@@ -380,7 +380,7 @@ def AArch64_AArch32SystemAccessTrap (target_el : (BitVec 2)) (ec : Int) : SailM 
 
 
 /-- Type quantifiers: k_implicit_esb : Bool -/
-def AArch64_TakePhysicalSErrorException (implicit_esb : Bool) : SailM Unit := do
+noncomputable def AArch64_TakePhysicalSErrorException (implicit_esb : Bool) : SailM Unit := do
   let route_to_el3 ← (( do
     if ((← do
          (HaveEL EL3)) : Bool)
@@ -453,7 +453,7 @@ def AArch64_TakePhysicalSErrorException (implicit_esb : Bool) : SailM Unit := do
   (AArch64_TakeException target_el except preferred_exception_return vect_offset)
 
 
-def AArch64_TakeVirtualSErrorException (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_TakeVirtualSErrorException (_ : Unit) : SailM Unit := do
   let impdef_syndrome ← (( do (undefined_bool_at (← occLabel 2420) ()) ) : SailM Bool )
   let w__4 ← (( do
     if ((← do
@@ -511,7 +511,7 @@ def AArch64_TakeVirtualSErrorException (_ : Unit) : SailM Unit := do
   (AArch64_TakeException EL1 except preferred_exception_return vect_offset)
 
 
-def AArch64_TakePhysicalIRQException (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_TakePhysicalIRQException (_ : Unit) : SailM Unit := do
   let route_to_el3 ← (( do
     if ((← do
          (HaveEL EL3)) : Bool)
@@ -580,7 +580,7 @@ def AArch64_TakePhysicalIRQException (_ : Unit) : SailM Unit := do
           (AArch64_TakeException EL1 except preferred_exception_return vect_offset)))
 
 
-def AArch64_TakeVirtualIRQException (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_TakeVirtualIRQException (_ : Unit) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -612,7 +612,7 @@ def AArch64_TakeVirtualIRQException (_ : Unit) : SailM Unit := do
   (AArch64_TakeException EL1 except preferred_exception_return vect_offset)
 
 
-def AArch64_TakePhysicalFIQException (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_TakePhysicalFIQException (_ : Unit) : SailM Unit := do
   let route_to_el3 ← (( do
     if ((← do
          (HaveEL EL3)) : Bool)
@@ -681,7 +681,7 @@ def AArch64_TakePhysicalFIQException (_ : Unit) : SailM Unit := do
           (AArch64_TakeException EL1 except preferred_exception_return vect_offset)))
 
 
-def AArch64_TakeVirtualFIQException (_ : Unit) : SailM Unit := do
+noncomputable def AArch64_TakeVirtualFIQException (_ : Unit) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          if ((← do
@@ -713,7 +713,7 @@ def AArch64_TakeVirtualFIQException (_ : Unit) : SailM Unit := do
   (AArch64_TakeException EL1 except preferred_exception_return vect_offset)
 
 
-def AArch64_SoftwareBreakpoint (immediate : (BitVec 16)) : SailM Unit := do
+noncomputable def AArch64_SoftwareBreakpoint (immediate : (BitVec 16)) : SailM Unit := do
   let route_to_el2 ← (( do
     if ((← do
          if ((← do

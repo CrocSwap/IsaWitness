@@ -155,7 +155,7 @@ open AccessType
 open ATAccess
 
 /-- Type quantifiers: n : Nat, size : Int, 0 ≤ n ∧ n < 64 -/
-def AArch64_WatchpointMatch (n : Nat) (vaddress : (BitVec 64)) (size : Int) (accdesc : AccessDescriptor) : SailM Bool := do
+noncomputable def AArch64_WatchpointMatch (n : Nat) (vaddress : (BitVec 64)) (size : Int) (accdesc : AccessDescriptor) : SailM Bool := do
   let w__0 ← (( do (S1TranslationRegime__1 ()) ) : SailM (BitVec 2) )
   let w__1 ← (( do (ELUsingAArch32 w__0) ) : SailM Bool )
   ArmFull.assert (! w__1) "sail-inputs/03-v8_base.sail:23786.61-23786.62"
@@ -222,7 +222,7 @@ def AArch64_WatchpointMatch (n : Nat) (vaddress : (BitVec 64)) (size : Int) (acc
 
 
 /-- Type quantifiers: n : Nat, size : Int, 0 ≤ n ∧ n < 16 -/
-def AArch32_BreakpointMatch (n : Nat) (vaddress : (BitVec 32)) (accdesc : AccessDescriptor) (size : Int) : SailM (Bool × Bool) := do
+noncomputable def AArch32_BreakpointMatch (n : Nat) (vaddress : (BitVec 32)) (accdesc : AccessDescriptor) (size : Int) : SailM (Bool × Bool) := do
   let match_i ← (( do (undefined_bool_at (← occLabel 2659) ()) ) : SailM Bool )
   let mismatch_i ← (( do (undefined_bool_at (← occLabel 2660) ()) ) : SailM Bool )
   let value_match_name ← (( do (undefined_bool_at (← occLabel 2661) ()) ) : SailM Bool )
@@ -309,7 +309,7 @@ def AArch32_BreakpointMatch (n : Nat) (vaddress : (BitVec 32)) (accdesc : Access
 
 
 /-- Type quantifiers: n : Nat, size : Int, 0 ≤ n ∧ n < 16 -/
-def AArch32_WatchpointMatch (n : Nat) (vaddress : (BitVec 32)) (size : Int) (accdesc : AccessDescriptor) : SailM Bool := do
+noncomputable def AArch32_WatchpointMatch (n : Nat) (vaddress : (BitVec 32)) (size : Int) (accdesc : AccessDescriptor) : SailM Bool := do
   let w__0 ← (( do (S1TranslationRegime__1 ()) ) : SailM (BitVec 2) )
   let w__1 ← (( do (ELUsingAArch32 w__0) ) : SailM Bool )
   ArmFull.assert w__1 "sail-inputs/03-v8_base.sail:40732.51-40732.52"
@@ -355,7 +355,7 @@ def AArch32_WatchpointMatch (n : Nat) (vaddress : (BitVec 32)) (size : Int) (acc
   (pure ((((value_match_name && state_match) && ls_match) && enabled)))
 
 
-def ALUWritePC (address : (BitVec 32)) : SailM Unit := do
+noncomputable def ALUWritePC (address : (BitVec 32)) : SailM Unit := do
   let w__0 ← (( do (CurrentInstrSet ()) ) : SailM InstrSet )
   if ((BEq.beq w__0 InstrSet_A32) : Bool)
   then
@@ -366,12 +366,12 @@ def ALUWritePC (address : (BitVec 32)) : SailM Unit := do
       (BranchWritePC address BranchType_INDIR))
 
 
-def LoadWritePC (address : (BitVec 32)) : SailM Unit := do
+noncomputable def LoadWritePC (address : (BitVec 32)) : SailM Unit := do
   (BXWritePC address BranchType_INDIR)
 
 
 /-- Type quantifiers: k_cold : Bool -/
-def TakeReset (cold : Bool) : SailM Unit := do
+noncomputable def TakeReset (cold : Bool) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          let w__0 ← (( do (HighestEL ()) ) : SailM (BitVec 2) )
@@ -506,12 +506,12 @@ def TakeReset (cold : Bool) : SailM Unit := do
   else (pure (()))
 
 
-def execute_aarch32_instrs_B_Op_A_txt (imm32 : (BitVec 32)) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_B_Op_A_txt (imm32 : (BitVec 32)) : SailM Unit := do
   let w__0 ← (( do (PC_read__1 ()) ) : SailM (BitVec 32) )
   (BranchWritePC (w__0 + imm32) BranchType_DIR)
 
 
-def execute_aarch32_instrs_BL_i_Op_A_txt (imm32 : (BitVec 32)) (targetInstrSet : InstrSet) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_BL_i_Op_A_txt (imm32 : (BitVec 32)) (targetInstrSet : InstrSet) : SailM Unit := do
   let w__0 ← (( do (CurrentInstrSet ()) ) : SailM InstrSet )
   if ((BEq.beq w__0 InstrSet_A32) : Bool)
   then
@@ -541,7 +541,7 @@ def execute_aarch32_instrs_BL_i_Op_A_txt (imm32 : (BitVec 32)) (targetInstrSet :
 
 
 /-- Type quantifiers: m : Nat, 0 ≤ m ∧ m ≤ 15 -/
-def execute_aarch32_instrs_BLX_r_Op_A_txt (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_BLX_r_Op_A_txt (m : Nat) : SailM Unit := do
   let target ← (( do (R_read m) ) : SailM (BitVec 32) )
   let next_instr_addr ← (( do (undefined_bitvector_at (← occLabel 2982) 32) ) : SailM
     (BitVec 32) )
@@ -561,19 +561,19 @@ def execute_aarch32_instrs_BLX_r_Op_A_txt (m : Nat) : SailM Unit := do
 
 
 /-- Type quantifiers: m : Nat, 0 ≤ m ∧ m ≤ 15 -/
-def execute_aarch32_instrs_BX_Op_A_txt (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_BX_Op_A_txt (m : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read m) ) : SailM (BitVec 32) )
   (BXWritePC w__0 BranchType_INDIR)
 
 
 /-- Type quantifiers: m : Nat, 0 ≤ m ∧ m ≤ 15 -/
-def execute_aarch32_instrs_BXJ_Op_A_txt (m : Nat) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_BXJ_Op_A_txt (m : Nat) : SailM Unit := do
   let w__0 ← (( do (R_read m) ) : SailM (BitVec 32) )
   (BXWritePC w__0 BranchType_INDIR)
 
 
 /-- Type quantifiers: n : Nat, k_nonzero : Bool, List.elem n [0, 1, 2, 3, 4, 5, 6, 7] -/
-def execute_aarch32_instrs_CBNZ_Op_A_txt (imm32 : (BitVec 32)) (n : Nat) (nonzero : Bool) : SailM Unit := do
+noncomputable def execute_aarch32_instrs_CBNZ_Op_A_txt (imm32 : (BitVec 32)) (n : Nat) (nonzero : Bool) : SailM Unit := do
   let w__0 ← (( do (R_read n) ) : SailM (BitVec 32) )
   if ((neq_bool nonzero (IsZero w__0)) : Bool)
   then
@@ -584,7 +584,7 @@ def execute_aarch32_instrs_CBNZ_Op_A_txt (imm32 : (BitVec 32)) (n : Nat) (nonzer
 
 
 /-- Type quantifiers: k_retry : Bool -/
-def execute_aarch64_instrs_system_tme_tcancel (reason : (BitVec 15)) (retry : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_system_tme_tcancel (reason : (BitVec 15)) (retry : Bool) : SailM Unit := do
   let w__0 ← (( do (IsTMEEnabled ()) ) : SailM Bool )
   if ((! w__0) : Bool)
   then sailThrow ((Error_Undefined ()))
@@ -598,7 +598,7 @@ def execute_aarch64_instrs_system_tme_tcancel (reason : (BitVec 15)) (retry : Bo
 
 
 /-- Type quantifiers: k_is_async : Bool -/
-def Halt__1 (reason : (BitVec 6)) (is_async : Bool) : SailM Unit := do
+noncomputable def Halt__1 (reason : (BitVec 6)) (is_async : Bool) : SailM Unit := do
   let w__2 ← (( do
     if ((← do
          (HaveTME ())) : Bool)
@@ -745,7 +745,7 @@ def Halt__1 (reason : (BitVec 6)) (is_async : Bool) : SailM Unit := do
   else (pure (()))
 
 
-def AArch64_TakeExceptionInDebugState (target_el : (BitVec 2)) (exception_in : ExceptionRecord) : SailM Unit := do
+noncomputable def AArch64_TakeExceptionInDebugState (target_el : (BitVec 2)) (exception_in : ExceptionRecord) : SailM Unit := do
   let w__4 ← (( do
     if ((← do
          if ((← do

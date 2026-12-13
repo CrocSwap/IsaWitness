@@ -116,7 +116,7 @@ open ArchVersion
 open AccessType
 open ATAccess
 
-def CheckOriginalSVEEnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckOriginalSVEEnabled (_ : Unit) : SailM Unit := do
   let w__0 ← (( do (HaveSVE ()) ) : SailM Bool )
   ArmFull.assert w__0 "sail-inputs/03-v8_base.sail:29260.20-29260.21"
   let disabled ← (( do (undefined_bool_at (← occLabel 1710) ()) ) : SailM Bool )
@@ -327,7 +327,7 @@ def CheckOriginalSVEEnabled (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def CheckSMEEnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckSMEEnabled (_ : Unit) : SailM Unit := do
   let disabled ← (( do (undefined_bool_at (← occLabel 1711) ()) ) : SailM Bool )
   let w__4 ← (( do
     if ((← do
@@ -504,7 +504,7 @@ def CheckSMEEnabled (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def CheckSMEZT0Enabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckSMEZT0Enabled (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   if ((w__0.ZA == 0#1) : Bool)
   then
@@ -580,7 +580,7 @@ def CheckSMEZT0Enabled (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def CheckSMEAccess (_ : Unit) : SailM Unit := do
+noncomputable def CheckSMEAccess (_ : Unit) : SailM Unit := do
   let disabled ← (( do (undefined_bool_at (← occLabel 1712) ()) ) : SailM Bool )
   let w__4 ← (( do
     if ((← do
@@ -702,7 +702,7 @@ def CheckSMEAccess (_ : Unit) : SailM Unit := do
   else (pure (()))
 
 
-def CheckGCSSTREnabled (_ : Unit) : SailM Unit := do
+noncomputable def CheckGCSSTREnabled (_ : Unit) : SailM Unit := do
   let w__0 ← (( do readReg PSTATE ) : SailM ProcState )
   let questionMark := w__0.EL
   if ((questionMark == EL0) : Bool)

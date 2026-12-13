@@ -1,0 +1,127 @@
+diff --git a/IsaWitness/Base/Interface/FormSchema.lean b/IsaWitness/Base/Interface/FormSchema.lean
+index 1d21e305d5c..a13ea86f74f 100644
+--- a/IsaWitness/Base/Interface/FormSchema.lean
++++ b/IsaWitness/Base/Interface/FormSchema.lean
+@@ -39,8 +39,9 @@ The pieces are closed by construction:
+   `skip` advances a register-dependent list of such draws (v2.3.1).
+ * **Encoding.** `encode` lands in the form's pattern, is injective, and is onto the pattern minus
+   the earlier overlapping clauses.
+-* **Frames.** Every `setRegs` carries a canonical `Footprint` (disjoint `Loc`s) and a proof that
+-  restoring it gives back the whole register file. Memory, tags and events change only inside calls.
++* **Frames.** Every `setRegs` carries a canonical `Footprint` (disjoint `Loc`s); `Prog.FramesOK`
++  states that restoring it gives back the whole register file. Memory, tags and events change
++  only inside calls.
+ * **Reads.** `reads` lists the locations the program's functions may read (`Prog.Reads`).
+ * **Outcomes.** An ok result is normal completion; `.error (.User e)` is an exception; a value that
+   depends on a `choose` draw is a named residual. `Prog.Safe` gives the per-path conditions under
+@@ -662,7 +663,7 @@ draw site whose value is unused. `choose` draws with a model generator. `test` b
+ condition. `call` runs a fixed-vocabulary call. `raise` throws an architectural exception. -/
+ inductive Prog : Type 1 where
+   | done
+-  | setRegs (g : State → Regs → Regs) (fp : Footprint) (frames : ∀ s, fp.Frames (g s)) (k : Prog)
++  | setRegs (g : State → Regs → Regs) (fp : Footprint) (k : Prog)
+   | bump (site : Nat) (k : Prog)
+   /-- (v2.3.1) Advances the draw sites `ks r`, computed from the registers, in order; their values
+   are unused. -/
+@@ -684,7 +685,7 @@ noncomputable def skipSites : List Nat → SailM Unit
+ 
+ noncomputable def Prog.run : Prog → SailM Unit
+   | .done => pure ()
+-  | .setRegs g _ _ k => do
++  | .setRegs g _ k => do
+       let s ← get
+       set { s with regs := g s s.regs }
+       k.run
+@@ -715,13 +716,13 @@ noncomputable def Prog.run : Prog → SailM Unit
+ 
+ /-- Every function in the program reads only the locations `ls` of the register file. For a register
+ update this means: its values on its footprint depend only on `ls` (outside the footprint it is the
+-identity, by `frames`). -/
++identity, by `Prog.FramesOK`). -/
+ inductive Prog.Reads (ls : List Loc) : Prog → Prop where
+   | done : Prog.Reads ls .done
+-  | setRegs {g fp fr k} :
++  | setRegs {g fp k} :
+       (∀ (s s' : State) (r r' : Regs), Agree ls s.regs s'.regs → Agree ls r r' → Agree fp (g s r) (g
+           s' r')) →
+-      Prog.Reads ls k → Prog.Reads ls (.setRegs g fp fr k)
++      Prog.Reads ls k → Prog.Reads ls (.setRegs g fp k)
+   | bump {site k} : Prog.Reads ls k → Prog.Reads ls (.bump site k)
+   | skip {ks k} : (∀ r r' : Regs, Agree ls r r' → ks r = ks r') → Prog.Reads ls k → Prog.Reads ls
+       (.skip ks k)
+@@ -741,7 +742,7 @@ inductive Prog.Reads (ls : List Loc) : Prog → Prop where
+ footprint is contained in `ws`). Calls are classified separately (`Prog.Calls`). -/
+ inductive Prog.Writes (ws : List Loc) : Prog → Prop where
+   | done : Prog.Writes ws .done
+-  | setRegs {g fp fr k} : (∀ l ∈ fp, l ∈ ws) → Prog.Writes ws k → Prog.Writes ws (.setRegs g fp fr
++  | setRegs {g fp k} : (∀ l ∈ fp, l ∈ ws) → Prog.Writes ws k → Prog.Writes ws (.setRegs g fp
+       k)
+   | bump {site k} : Prog.Writes ws k → Prog.Writes ws (.bump site k)
+   | skip {ks k} : Prog.Writes ws k → Prog.Writes ws (.skip ks k)
+@@ -755,7 +756,7 @@ inductive Prog.Writes (ws : List Loc) : Prog → Prop where
+ /-- (v2.3.1) Every call in the program has one of the kinds `cs`. -/
+ inductive Prog.Calls (cs : List CallKind) : Prog → Prop where
+   | done : Prog.Calls cs .done
+-  | setRegs {g fp fr k} : Prog.Calls cs k → Prog.Calls cs (.setRegs g fp fr k)
++  | setRegs {g fp k} : Prog.Calls cs k → Prog.Calls cs (.setRegs g fp k)
+   | bump {site k} : Prog.Calls cs k → Prog.Calls cs (.bump site k)
+   | skip {ks k} : Prog.Calls cs k → Prog.Calls cs (.skip ks k)
+   | peek {α} {f : Regs → α} {k} : (∀ v, Prog.Calls cs (k v)) → Prog.Calls cs (.peek f k)
+@@ -770,7 +771,7 @@ inductive Prog.Calls (cs : List CallKind) : Prog → Prop where
+ (`bump`/`skip` advance sites whose values are unused.) -/
+ inductive Prog.ChoiceSites (ks : List Nat) : Prog → Prop where
+   | done : Prog.ChoiceSites ks .done
+-  | setRegs {g fp fr k} : Prog.ChoiceSites ks k → Prog.ChoiceSites ks (.setRegs g fp fr k)
++  | setRegs {g fp k} : Prog.ChoiceSites ks k → Prog.ChoiceSites ks (.setRegs g fp k)
+   | bump {site k} : Prog.ChoiceSites ks k → Prog.ChoiceSites ks (.bump site k)
+   | skip {sites k} : Prog.ChoiceSites ks k → Prog.ChoiceSites ks (.skip sites k)
+   | peek {α} {f : Regs → α} {k} : (∀ v, Prog.ChoiceSites ks (k v)) → Prog.ChoiceSites ks (.peek f k)
+@@ -785,7 +786,7 @@ inductive Prog.ChoiceSites (ks : List Nat) : Prog → Prop where
+ records). -/
+ inductive Prog.NoRaise : Prog → Prop where
+   | done : Prog.NoRaise .done
+-  | setRegs {g fp fr k} : Prog.NoRaise k → Prog.NoRaise (.setRegs g fp fr k)
++  | setRegs {g fp k} : Prog.NoRaise k → Prog.NoRaise (.setRegs g fp k)
+   | bump {site k} : Prog.NoRaise k → Prog.NoRaise (.bump site k)
+   | skip {sites k} : Prog.NoRaise k → Prog.NoRaise (.skip sites k)
+   | peek {α} {f : Regs → α} {k} : (∀ v, Prog.NoRaise (k v)) → Prog.NoRaise (.peek f k)
+@@ -796,7 +797,7 @@ inductive Prog.NoRaise : Prog → Prop where
+ /-- (v2.5) Every `raise` of the program throws an exception whose kind is in `ks`. -/
+ inductive Prog.Raises (ks : List RaiseKind) : Prog → Prop where
+   | done : Prog.Raises ks .done
+-  | setRegs {g fp fr k} : Prog.Raises ks k → Prog.Raises ks (.setRegs g fp fr k)
++  | setRegs {g fp k} : Prog.Raises ks k → Prog.Raises ks (.setRegs g fp k)
+   | bump {site k} : Prog.Raises ks k → Prog.Raises ks (.bump site k)
+   | skip {sites k} : Prog.Raises ks k → Prog.Raises ks (.skip sites k)
+   | peek {α} {f : Regs → α} {k} : (∀ v, Prog.Raises ks (k v)) → Prog.Raises ks (.peek f k)
+@@ -824,7 +825,7 @@ a model-internal error at the state where it is made. `Prog.noModelError_of_safe
+ `p.Safe → p.NoModelError`. -/
+ inductive Prog.Safe : Prog → Prop where
+   | done : Prog.Safe .done
+-  | setRegs {g fp fr k} : Prog.Safe k → Prog.Safe (.setRegs g fp fr k)
++  | setRegs {g fp k} : Prog.Safe k → Prog.Safe (.setRegs g fp k)
+   | bump {site k} : Prog.Safe k → Prog.Safe (.bump site k)
+   | skip {ks k} : Prog.Safe k → Prog.Safe (.skip ks k)
+   | peek {α} {f : Regs → α} {k} : (∀ v, Prog.Safe (k v)) → Prog.Safe (.peek f k)
+@@ -836,6 +837,21 @@ inductive Prog.Safe : Prog → Prop where
+       Prog.Safe (.call c k)
+   | raise {e} : Prog.Safe (.raise e)
+ 
++/-- (D623 e) Every register update restores its footprint: for each `setRegs g fp`, restoring `fp`
++from `g s` gives back the whole register file (`Footprint.Frames`). Formerly the `frames` field of
++`setRegs`; a separate fact, so `Prog` is data only. -/
++inductive Prog.FramesOK : Prog → Prop where
++  | done : Prog.FramesOK .done
++  | setRegs {g fp k} : (∀ s, fp.Frames (g s)) → Prog.FramesOK k → Prog.FramesOK (.setRegs g fp k)
++  | bump {site k} : Prog.FramesOK k → Prog.FramesOK (.bump site k)
++  | skip {ks k} : Prog.FramesOK k → Prog.FramesOK (.skip ks k)
++  | peek {α} {f : Regs → α} {k} : (∀ v, Prog.FramesOK (k v)) → Prog.FramesOK (.peek f k)
++  | choose {α site} {u : Undef α} {k} : (∀ v, Prog.FramesOK (k v)) →
++      Prog.FramesOK (.choose site u k)
++  | test {c t e} : Prog.FramesOK t → Prog.FramesOK e → Prog.FramesOK (.test c t e)
++  | call {α} {c : State → Call α} {k} : (∀ v, Prog.FramesOK (k v)) → Prog.FramesOK (.call c k)
++  | raise {e} : Prog.FramesOK (.raise e)
++
+ /-! ## Premises above L1
+ 
+ Model-error census findings (v2.4) that are reachable on legal states and are not step outcomes. A

@@ -131,7 +131,7 @@ open ATAccess
   List.elem selem [1, 2, 3, 4] ∧
   List.elem rpt [1, 2, 3, 4] ∧
   0 ≤ n ∧ n ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ List.elem datasize [64, 128] -/
-def execute_aarch64_instrs_memory_vector_multiple_no_wb (datasize : Nat) (elements : Int) (esize : Nat) (m : Int) (memop : MemOp) (n : Nat) (nontemporal : Bool) (rpt : Nat) (selem : Nat) (t : Nat) (tagchecked : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_vector_multiple_no_wb (datasize : Nat) (elements : Int) (esize : Nat) (m : Int) (memop : MemOp) (n : Nat) (nontemporal : Bool) (rpt : Nat) (selem : Nat) (t : Nat) (tagchecked : Bool) (wback : Bool) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let address ← (( do (undefined_bitvector_at (← occLabel 4362) 64) ) : SailM (BitVec 64) )
   let rval ← (( do
@@ -234,7 +234,7 @@ def execute_aarch64_instrs_memory_vector_multiple_no_wb (datasize : Nat) (elemen
   t__arg ≤ 31 ∧
   List.elem selem [1, 2, 3, 4] ∧
   0 ≤ n ∧ n ≤ 31 ∧ List.elem esize [8, 16, 32, 64] ∧ List.elem datasize [64, 128] -/
-def execute_aarch64_instrs_memory_vector_single_no_wb_ordered (datasize : Nat) (esize : Nat) (index : Int) (m : Int) (memop : MemOp) (n : Nat) (replicate : Bool) (selem : Nat) (t__arg : Nat) (tagchecked : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_vector_single_no_wb_ordered (datasize : Nat) (esize : Nat) (index : Int) (m : Int) (memop : MemOp) (n : Nat) (replicate : Bool) (selem : Nat) (t__arg : Nat) (tagchecked : Bool) (wback : Bool) : SailM Unit := do
   let t : Int := t__arg
   (CheckFPAdvSIMDEnabled64 ())
   let address ← (( do (undefined_bitvector_at (← occLabel 4392) 64) ) : SailM (BitVec 64) )
@@ -344,7 +344,7 @@ def execute_aarch64_instrs_memory_vector_single_no_wb_ordered (datasize : Nat) (
   t ≤ 31 ∧
   List.elem regsize [32, 64] ∧
   List.elem offset [0, 1, 2, 4, 8] ∧ 0 ≤ n ∧ n ≤ 31 ∧ List.elem datasize [8, 16, 32, 64] -/
-def execute_aarch64_instrs_memory_ordered_rcpc (datasize : Nat) (n : Nat) (offset : Nat) (regsize : Nat) (t : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_ordered_rcpc (datasize : Nat) (n : Nat) (offset : Nat) (regsize : Nat) (t : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4397) 64) ) : SailM (BitVec 64) )
   let dbytes : Nat := (Sail.Int.toNatChecked ((Int.ediv datasize 8)))
   let accdesc ← (( do (CreateAccDescLDAcqPC tagchecked) ) : SailM AccessDescriptor )
@@ -396,7 +396,7 @@ def execute_aarch64_instrs_memory_ordered_rcpc (datasize : Nat) (n : Nat) (offse
   : Bool, t : Nat, k_tagchecked : Bool, k_wb_unknown : Bool, k_wback : Bool, 0 ≤ t ∧
   t ≤ 31 ∧
   List.elem regsize [32, 64] ∧ 0 ≤ n ∧ n ≤ 31 ∧ List.elem datasize [8, 16, 32, 64] -/
-def execute_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl (datasize : Nat) (memop : MemOp) (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (is_signed : Bool) (t : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl (datasize : Nat) (memop : MemOp) (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (regsize : Nat) (rt_unknown : Bool) (is_signed : Bool) (t : Nat) (tagchecked : Bool) (wb_unknown : Bool) (wback : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4398) 64) ) : SailM (BitVec 64) )
   let data ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 4399)
@@ -504,7 +504,7 @@ def execute_aarch64_instrs_memory_single_general_immediate_signed_offset_lda_stl
 /-- Type quantifiers: datasize : Nat, n : Nat, k_postindex : Bool, t : Nat, k_tagchecked : Bool, k_wback
   : Bool, 0 ≤ t ∧
   t ≤ 31 ∧ 0 ≤ n ∧ n ≤ 31 ∧ List.elem datasize [8, 16, 32, 64, 128, 256, 512, 1024] -/
-def execute_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered (datasize : Nat) (memop : MemOp) (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (tagchecked : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered (datasize : Nat) (memop : MemOp) (n : Nat) (offset : (BitVec 64)) (postindex : Bool) (t : Nat) (tagchecked : Bool) (wback : Bool) : SailM Unit := do
   (CheckFPAdvSIMDEnabled64 ())
   let address ← (( do (undefined_bitvector_at (← occLabel 4428) 64) ) : SailM (BitVec 64) )
   let data ← (( do
@@ -567,7 +567,7 @@ def execute_aarch64_instrs_memory_single_simdfp_immediate_signed_offset_ordered 
   : Bool, t : Nat, k_tagchecked : Bool, k_wback : Bool, 0 ≤ t ∧
   t ≤ 31 ∧
   List.elem regsize [32, 64] ∧ 0 ≤ n ∧ n ≤ 31 ∧ List.elem datasize [8, 16, 32, 64] -/
-def execute_aarch64_instrs_memory_ordered (datasize : Nat) (limitedordered : Bool) (memop : MemOp) (n : Nat) (offset : Int) (regsize : Nat) (rt_unknown : Bool) (t : Nat) (tagchecked : Bool) (wback : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_ordered (datasize : Nat) (limitedordered : Bool) (memop : MemOp) (n : Nat) (offset : Int) (regsize : Nat) (rt_unknown : Bool) (t : Nat) (tagchecked : Bool) (wback : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4430) 64) ) : SailM (BitVec 64) )
   let data ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 4431)
@@ -647,7 +647,7 @@ def execute_aarch64_instrs_memory_ordered (datasize : Nat) (limitedordered : Boo
   s ≤ 31 ∧
   List.elem regsize [32, 64] ∧
   0 ≤ n ∧ n ≤ 31 ∧ List.elem elsize [32, 64] ∧ List.elem datasize [32, 64, 128] -/
-def execute_aarch64_instrs_memory_exclusive_pair (acqrel : Bool) (datasize : Nat) (elsize : Nat) (memop : MemOp) (n : Nat) (pair : Bool) (regsize : Nat) (rn_unknown : Bool) (rt_unknown : Bool) (s : Nat) (t : Nat) (t2 : Nat) (tagchecked : Bool) : SailM Unit := do
+noncomputable def execute_aarch64_instrs_memory_exclusive_pair (acqrel : Bool) (datasize : Nat) (elsize : Nat) (memop : MemOp) (n : Nat) (pair : Bool) (regsize : Nat) (rn_unknown : Bool) (rt_unknown : Bool) (s : Nat) (t : Nat) (t2 : Nat) (tagchecked : Bool) : SailM Unit := do
   let address ← (( do (undefined_bitvector_at (← occLabel 4433) 64) ) : SailM (BitVec 64) )
   let data ← (( do
     ((Sail.BitVec.castWidth ) <$> (undefined_bitvector_at (← occLabel 4434)

@@ -1,0 +1,40 @@
+-- Signed-statement reference text, extracted from IsaWitness 952f4b71395 by stmtx.py (proofs elided).
+
+-- ===== IsaWitness/Std/Release/Card/Internal/L1Card.lean (namespace IsaWitness.Std.L1) =====
+-- open IsaWitness.Std
+/-- A kernel-checked producer for one obligation in the generated inventory. -/
+structure Evidence where
+  claim : Prop
+  proof : claim
+
+/-- The inventory key identifies the obligation even while its proof is open. -/
+structure Obligation where
+  key : String
+  evidence : Option Evidence
+
+/-- The ten L1 completion items. A field records the evidence and open obligations
+for that item without making a completion claim about other fields. -/
+structure Card where
+  forms : List Obligation
+  kit : List Obligation
+  cycle : List Obligation
+  memory : List Obligation
+  translation : List Obligation
+  exception : List Obligation
+  choice : List Obligation
+  debug : List Obligation
+  userView : List Obligation
+  shadows : List Obligation
+
+-- ===== IsaWitness/Chip/GB10/W11LandCardV2.lean (namespace IsaWitness.Chip.GB10) =====
+-- open IsaWitness.Std.L1 IsaWitness.Std.Cycle.Proof
+/-- Supplement the versioned card without changing the frozen release. -/
+public def releaseL1CardLandV2 : Card :=
+  { releaseL1Card357 with
+    cycle := releaseL1Card357.cycle ++ [
+      ⟨"SCOPE (D363) CfgScope at the actual initial state requires enSpmAtom, pmuSwAtom, " ++
+        "FEAT_S1PIE and FEAT_S1POE absent, and tdccAtom. These are run conditions.", none⟩,
+      ⟨"SCOPE (D322/D332/D335/D338/D357) LandScopeQ357S retains D167/D173/D195 and excludes " ++
+        "implementation-defined MRS/MSR, PMU/debug/GIC writes excluded by SysRWScopeNoEnc and " ++
+        "PMXEVCNTR_EL0 reads. The structural check covers executing retry forms too.", none⟩] ++
+      landCycleEvidenceV2 }
