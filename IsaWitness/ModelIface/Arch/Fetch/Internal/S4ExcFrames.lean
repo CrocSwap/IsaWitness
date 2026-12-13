@@ -88,11 +88,4 @@ IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
     (scope : InScope s va acc c) (regs : t.regs = cutRegs s) (mem : t.mem = s.mem),
     InScope t va acc c
 
-omit hMF in
-/-- D847 OPEN: the S4ExcFrames.Facts fields with no proof in rewrite yet (5 of 9);
-the rest are proved in `Arch.Fetch.Internal.{S4Proofs,Receipt}` and `S4ExcFrames.Facts` follows
-(Arch.Export.S4). -/
-class _root_.IsaWitness.ModelIface.Arch.Fetch.Internal.S4ExcFrames.Open [hMF :
-IsaWitness.ModelIface.ModelFacts.ForArch] : Prop where
-
 end IsaWitness.Std.UserView

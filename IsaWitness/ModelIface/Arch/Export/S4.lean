@@ -50,9 +50,9 @@ instance s4FramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Exception.EntryAb
   fetch_word_and_guarded := S4Frames.Open.fetch_word_and_guarded
   haltedAt_of_off := HaltedOff.haltedAt_of_off
 
-/-- D847: `S4ExcFrames.Facts` from its OPEN part plus the proved fields. -/
+/-- D847/D869: `S4ExcFrames.Facts`, every field proved (Lo32 and FetchCongr OPEN). -/
 instance s4ExcFramesFacts [IsaWitness.ModelIface.Step.StepFacts] [Fetch.FetchCongr.Open]
-    [Receipt.Lo32.Open] [S4ExcFrames.Open] :
+    [Receipt.Lo32.Open] :
     S4ExcFrames.Facts where
   receipt_transport := IsaWitness.Std.Exception.Iesb.receipt_transport
   entryInertLocs_eq := IsaWitness.Std.Exception.Iesb.entryInertLocs_eq
